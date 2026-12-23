@@ -493,27 +493,20 @@ public class MTECircuitAssemblyLine extends MTEEnhancedMultiBlockBase<MTECircuit
     public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
         this.glassTier = -1;
         if (!checkPiece(STRUCTURE_PIECE_FIRST, 0, 0, 0, errors)) return;
+
+        int recognizedLayers = checkMachine(true, errors);
+        if (!errors.isEmpty()) {
+            // Otherwise, we create a new list to hold the error for the r2l structure
+            List<StructureError> errors2 = new ArrayList<>();
+            int recognizedLayers2 = checkMachine(false, errors2);
+            if (errors2.isEmpty() || recognizedLayers < recognizedLayers2) {
+                errors.clear();
+                errors.addAll(errors2);
+            }
+        }
+
         if (this.glassTier < VoltageIndex.EV) {
             errors.add(StructureErrors.glassTierNotEnough(VoltageIndex.EV));
-        }
-        int recognizedLayers = checkMachine(true, errors);
-        // If the l2r structure is already formed, we early exit
-        if (errors.isEmpty()) return;
-
-        // Otherwise, we create a new list to hold the error for the r2l structure
-        List<StructureError> errors2 = new ArrayList<>();
-        int recognizedLayers2 = checkMachine(false, errors2);
-        if (errors2.isEmpty()) {
-            // Make sure we remove all error from l2r structure from the real list
-            errors.clear();
-            return;
-        }
-
-        // Both failed, we want to emit diagnostic for whoever have more recognized layers
-        if (recognizedLayers < recognizedLayers2) {
-            // Move all diagnostic to the real error list.
-            errors.clear();
-            errors.addAll(errors2);
         }
     }
 
