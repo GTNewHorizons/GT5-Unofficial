@@ -887,8 +887,10 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
             mCoolingTowerZ = coolingTower.getInteger("z");
         }
 
-        mRoughnessMultiplier = MathHelper
-            .clamp_float(aNBT.getFloat("mRoughnessMultiplier"), 100f / MAX_TRACE_SIZE, 100f / MIN_TRACE_SIZE);
+        if (aNBT.hasKey("mRoughnessMultiplier")) {
+            mRoughnessMultiplier = MathHelper
+                .clamp_float(aNBT.getFloat("mRoughnessMultiplier"), 100f / MAX_TRACE_SIZE, 100f / MIN_TRACE_SIZE);
+        }
         mTier = aNBT.getByte("mTier");
     }
 
