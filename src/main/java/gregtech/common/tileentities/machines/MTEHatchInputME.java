@@ -67,6 +67,7 @@ import gregtech.api.enums.ItemList;
 import gregtech.api.interfaces.IDataCopyable;
 import gregtech.api.interfaces.IMEConnectable;
 import gregtech.api.interfaces.ITexture;
+import gregtech.api.interfaces.OCMethod;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
@@ -76,6 +77,7 @@ import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.recipe.check.SimpleCheckRecipeResult;
 import gregtech.api.render.TextureFactory;
+import gregtech.api.util.DataStickDisplay;
 import gregtech.api.util.GTDataUtils;
 import gregtech.api.util.GTSplit;
 import gregtech.api.util.GTUtility;
@@ -233,35 +235,25 @@ public class MTEHatchInputME extends MTEHatchInput implements IPowerChannelState
 
             if (curr.getStackSize() < minAutoPullAmount) continue;
 
-            Slot oldSlot = slots[index];
-            FluidStack oldStack = null;
-            if (oldSlot != null && oldSlot.extracted != null) oldStack = oldSlot.extracted.copy();
-
-            setSlotConfig(index, GTUtility.copyAmount(1, curr.getFluidStack()));
-
-            Slot newSlot = slots[index];
-            FluidStack newStack = null;
-            if (newSlot != null) {
-                newSlot.extracted = newStack = curr.getFluidStack();
-                newSlot.extractedAmount = newSlot.extracted.amount;
-            }
-            boolean sametype = GTUtility.areFluidsEqual(oldStack, newStack);
-            if (newStack != null) {
-                // lower amount/disappearance is not considered 'new fluids'
-                if (sametype) {
-                    if (newStack.amount > oldStack.amount) {
-                        justHadNewFluids = true; // same type, higher amount
-                    }
-                } else {
-                    justHadNewFluids = true; // different type
-                }
-            }
-            if (!((oldStack == null && newStack == null) || sametype)) {
+            Slot slot = slots[index];
+            FluidStack newStack = GTUtility.createFluidStack(curr.getFluidStack(), curr.getStackSize());
+            // lower amount/disappearance is not considered 'new fluids'
+            if (slot == null || !GTUtility.areFluidsEqual(slot.config, newStack)) {
+                slots[index] = slot = new Slot(GTUtility.copyAmount(1, newStack));
                 configChanged = true;
+                justHadNewFluids = true; // different type
+            } else if (slot.extracted == null || curr.getStackSize() > GTUtility.getFluidAmount(slot.extracted)) {
+                justHadNewFluids = true; // same type, higher amount
             }
+            slot.extracted = newStack;
+            slot.extractedAmount = curr.getStackSize();
             index++;
         }
-        Arrays.fill(slots, index, slots.length, null);
+        for (int i = index; i < slots.length; i++) {
+            if (slots[i] == null) continue;
+            slots[i] = null;
+            configChanged = true;
+        }
         if (configChanged) configureWatchers();
     }
 
@@ -358,11 +350,16 @@ public class MTEHatchInputME extends MTEHatchInput implements IPowerChannelState
 
     @Override
     public FluidStack drain(ForgeDirection side, FluidStack fluid, boolean doDrain) {
-        return drain(side, fluid, fluid == null ? 0 : fluid.amount, doDrain);
+        return drain(side, fluid, fluid == null ? 0 : GTUtility.getFluidAmount(fluid), doDrain);
     }
 
     @Override
     public FluidStack drain(ForgeDirection side, FluidStack fluid, int amount, boolean doDrain) {
+        return drain(side, fluid, (long) amount, doDrain);
+    }
+
+    @Override
+    public FluidStack drain(ForgeDirection side, FluidStack fluid, long amount, boolean doDrain) {
         // this is an ME input hatch. allowing draining via logistics would be very wrong (and against
         // canTankBeEmptied()) but we do need to support draining from controller, which uses the UNKNOWN direction.
         if (side != ForgeDirection.UNKNOWN) return null;
@@ -372,12 +369,12 @@ public class MTEHatchInputME extends MTEHatchInput implements IPowerChannelState
             Slot slot = getMatchingSlot(fluid, true);
             if (slot == null) return null;
 
-            int toDrain = Math.min(slot.extracted.amount, amount);
+            long toDrain = Math.min(GTUtility.getFluidAmount(slot.extracted), amount);
 
             FluidStack drained = GTUtility.copyAmount(toDrain, slot.extracted);
 
             if (doDrain) {
-                slot.extracted.amount -= toDrain;
+                GTUtility.decFluidAmount(slot.extracted, toDrain);
             }
 
             return drained;
@@ -412,7 +409,7 @@ public class MTEHatchInputME extends MTEHatchInput implements IPowerChannelState
                 result = sg.extractItems(request, Actionable.SIMULATE, getRequestSource());
             }
 
-            return result == null ? null : result.getFluidStack();
+            return result == null ? null : GTUtility.createFluidStack(result.getFluidStack(), result.getStackSize());
         }
     }
 
@@ -457,13 +454,13 @@ public class MTEHatchInputME extends MTEHatchInput implements IPowerChannelState
 
             if (slot == null || slot.extracted == null || slot.extractedAmount == 0) continue;
 
-            int toExtract = slot.extractedAmount - slot.extracted.amount;
+            long toExtract = slot.extractedAmount - GTUtility.getFluidAmount(slot.extracted);
 
             if (toExtract <= 0) continue;
 
             // Reset the extracted amount to prevent double endRecipeProcessing calls from extracting twice, but keep
             // the extracted stack intact so that it looks nice.
-            slot.extractedAmount = slot.extracted.amount;
+            slot.extractedAmount = GTUtility.getFluidAmount(slot.extracted);
 
             IAEFluidStack request = AEFluidStack.create(slot.extracted);
             request.setStackSize(toExtract);
@@ -568,26 +565,32 @@ public class MTEHatchInputME extends MTEHatchInput implements IPowerChannelState
         return getProxy().isActive();
     }
 
+    @OCMethod
     public int getMinAutoPullAmount() {
         return minAutoPullAmount;
     }
 
+    @OCMethod
     public void setMinAutoPullAmount(int minAutoPullAmount) {
         this.minAutoPullAmount = minAutoPullAmount;
     }
 
+    @OCMethod
     public int getAutoPullRefreshTime() {
         return autoPullRefreshTime;
     }
 
+    @OCMethod
     public void setAutoPullRefreshTime(int autoPullRefreshTime) {
         this.autoPullRefreshTime = autoPullRefreshTime;
     }
 
+    @OCMethod
     public boolean isAutoPullFluidList() {
         return autoPullFluidList;
     }
 
+    @OCMethod
     public void setAutoPullFluidList(boolean pullFluidList) {
         if (!autoPullAvailable) {
             return;
@@ -626,6 +629,28 @@ public class MTEHatchInputME extends MTEHatchInput implements IPowerChannelState
         configureWatchers();
     }
 
+    @OCMethod
+    public FluidStack getSlotConfig(int index) {
+        Slot slot = GTDataUtils.getIndexSafe(slots, index);
+
+        return slot == null || slot.config == null ? null : slot.config.copy();
+    }
+
+    @OCMethod
+    public boolean setSlotConfigAndUpdate(int index, FluidStack config) {
+        if (index < 0 || index >= slots.length) return false;
+
+        setSlotConfig(index, config);
+
+        try {
+            updateInformationSlot(index);
+        } catch (GridAccessException e) {
+            // :)
+        }
+
+        return true;
+    }
+
     /**
      * Polls the AE network to update the available fluids for the given slot.
      */
@@ -643,12 +668,12 @@ public class MTEHatchInputME extends MTEHatchInput implements IPowerChannelState
             .getFluidInventory();
 
         IAEFluidStack request = AEFluidStack.create(slot.config);
-        request.setStackSize(Integer.MAX_VALUE);
+        request.setStackSize(Long.MAX_VALUE);
 
         IAEFluidStack result = sg.extractItems(request, Actionable.SIMULATE, getRequestSource());
 
-        slot.extracted = result != null ? result.getFluidStack() : null;
-        slot.extractedAmount = slot.extracted == null ? 0 : slot.extracted.amount;
+        slot.extracted = result != null ? GTUtility.createFluidStack(result.getFluid(), result.getStackSize()) : null;
+        slot.extractedAmount = slot.extracted == null ? 0 : GTUtility.getFluidAmount(slot.extracted);
 
     }
 
@@ -816,7 +841,7 @@ public class MTEHatchInputME extends MTEHatchInput implements IPowerChannelState
                 NBTTagList slotList = aNBT.getTagList("slots", Constants.NBT.TAG_COMPOUND);
 
                 // noinspection unchecked
-                for (NBTTagCompound tag : (List<NBTTagCompound>) slotList.tagList) {
+                for (NBTTagCompound tag : (List<NBTTagCompound>) (List<?>) slotList.tagList) {
                     Slot slot = Slot.readFromNBT(tag);
 
                     if (slot != null) slots[tag.getInteger("index")] = slot;
@@ -922,8 +947,7 @@ public class MTEHatchInputME extends MTEHatchInput implements IPowerChannelState
         ItemStack dataStick = aPlayer.inventory.getCurrentItem();
         if (!ItemList.Tool_DataStick.isStackEqual(dataStick, false, true)) return;
 
-        dataStick.stackTagCompound = getCopiedData(aPlayer);
-        dataStick.setStackDisplayName("Stocking Input Hatch Configuration");
+        DataStickDisplay.write(dataStick, getCopiedData(aPlayer), "stocking_hatch");
         aPlayer.addChatMessage(new ChatComponentTranslation("GT5U.machines.stocking_bus.saved"));
     }
 
@@ -973,7 +997,7 @@ public class MTEHatchInputME extends MTEHatchInput implements IPowerChannelState
         public final FluidStack config;
 
         /** The amount of stuff initially in the ME system when the recipe check started. */
-        public int extractedAmount;
+        public long extractedAmount;
         /**
          * The extracted stack (almost certainly equal to config). This is shared as a reference to the multiblock,
          * which decrements the stored amount as it gets consumed. After the recipe check has finished, the amount in
@@ -1006,7 +1030,7 @@ public class MTEHatchInputME extends MTEHatchInput implements IPowerChannelState
         public Slot copy() {
             Slot copy = new Slot(this.config.copy());
 
-            copy.extracted = this.extracted;
+            copy.extracted = extracted == null ? null : this.extracted.copy();
             copy.extractedAmount = this.extractedAmount;
 
             return copy;
@@ -1016,7 +1040,7 @@ public class MTEHatchInputME extends MTEHatchInput implements IPowerChannelState
             tag.setTag("config", config.writeToNBT(new NBTTagCompound()));
             if (extracted != null) {
                 tag.setTag("extracted", extracted.writeToNBT(new NBTTagCompound()));
-                tag.setInteger("extractedAmount", extractedAmount);
+                tag.setLong("extractedAmount", extractedAmount);
             }
         }
 
@@ -1026,8 +1050,8 @@ public class MTEHatchInputME extends MTEHatchInput implements IPowerChannelState
             if (slot.config == null) return null;
 
             if (tag.hasKey("extracted")) {
-                slot.extracted = FluidStack.loadFluidStackFromNBT(tag.getCompoundTag("extracted"));
-                slot.extractedAmount = tag.getInteger("extractedAmount");
+                slot.extracted = GTUtility.loadFluid(tag, "extracted");
+                slot.extractedAmount = tag.getLong("extractedAmount");
             }
 
             return slot;

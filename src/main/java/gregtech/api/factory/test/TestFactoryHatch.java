@@ -1,7 +1,5 @@
 package gregtech.api.factory.test;
 
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -10,19 +8,23 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
+import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
 import it.unimi.dsi.fastutil.Pair;
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
 import tectech.thing.metaTileEntity.hatch.MTEBaseFactoryHatch;
-import tectech.util.CommonValues;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class TestFactoryHatch extends MTEBaseFactoryHatch implements TestFactoryElement {
 
     public TestFactoryHatch(int aID, String aName, int aTier) {
@@ -30,8 +32,7 @@ public class TestFactoryHatch extends MTEBaseFactoryHatch implements TestFactory
             aID,
             aName,
             aTier,
-            new String[] { CommonValues.TEC_MARK_EM,
-                StatCollector.translateToLocal("gt.blockmachines.hatch.datain.desc.0"),
+            new String[] { StatCollector.translateToLocal("gt.blockmachines.hatch.datain.desc.0"),
                 StatCollector.translateToLocal("gt.blockmachines.hatch.datain.desc.1"),
                 EnumChatFormatting.AQUA + StatCollector.translateToLocal("gt.blockmachines.hatch.datain.desc.2") });
     }
@@ -69,20 +70,20 @@ public class TestFactoryHatch extends MTEBaseFactoryHatch implements TestFactory
     }
 
     @Override
-    public String[] getInfoData() {
-        List<String> data = new ArrayList<>(Arrays.asList(super.getInfoData()));
+    public void getInfoData(List<IChatComponent> data) {
+        super.getInfoData(data);
 
         if (network == null) {
-            data.add(StatCollector.translateToLocal("GT5U.infodata.no_network"));
+            data.add(new ChatComponentTranslation("GT5U.infodata.no_network"));
         } else {
             for (TestFactoryHatch hatch : network.getComponents(TestFactoryHatch.class)) {
                 IGregTechTileEntity base = hatch.getBaseMetaTileEntity();
 
-                data.add(base.getXCoord() + ", " + base.getYCoord() + ", " + base.getZCoord() + ": " + hatch);
+                data.add(
+                    new ChatComponentText(
+                        base.getXCoord() + ", " + base.getYCoord() + ", " + base.getZCoord() + ": " + hatch));
             }
         }
-
-        return data.toArray(new String[data.size()]);
     }
 
     @Override

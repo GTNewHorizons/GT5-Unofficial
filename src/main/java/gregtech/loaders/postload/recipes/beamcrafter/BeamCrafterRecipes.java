@@ -10,6 +10,7 @@ import static gtPlusPlus.core.material.MaterialsElements.STANDALONE.ADVANCED_NIT
 import static gtnhlanth.common.beamline.Particle.ELECTRON;
 import static gtnhlanth.common.beamline.Particle.ELECTRONNEUTRINO;
 import static gtnhlanth.common.beamline.Particle.ETA;
+import static gtnhlanth.common.beamline.Particle.GLUEBALL;
 import static gtnhlanth.common.beamline.Particle.GRAVITON;
 import static gtnhlanth.common.beamline.Particle.HIGGS;
 import static gtnhlanth.common.beamline.Particle.JPSI;
@@ -18,12 +19,12 @@ import static gtnhlanth.common.beamline.Particle.MUON;
 import static gtnhlanth.common.beamline.Particle.MUONNEUTRINO;
 import static gtnhlanth.common.beamline.Particle.NEUTRON;
 import static gtnhlanth.common.beamline.Particle.OMEGA;
+import static gtnhlanth.common.beamline.Particle.PION;
 import static gtnhlanth.common.beamline.Particle.PROTON;
 import static gtnhlanth.common.beamline.Particle.TAU;
 import static gtnhlanth.common.beamline.Particle.TAUNEUTRINO;
 import static gtnhlanth.common.beamline.Particle.UPSILON;
 
-import net.minecraft.item.ItemStack;
 import net.minecraftforge.fluids.FluidStack;
 
 import bartworks.system.material.WerkstoffLoader;
@@ -33,10 +34,8 @@ import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.TierEU;
 import gtPlusPlus.core.fluids.GTPPFluids;
-import gtPlusPlus.core.item.ModItems;
 import gtPlusPlus.core.material.MaterialsElements;
 import gtPlusPlus.core.material.MaterialsOres;
-import gtPlusPlus.core.material.Particle;
 import gtPlusPlus.xmod.gregtech.api.enums.GregtechItemList;
 import gtPlusPlus.xmod.thermalfoundation.fluid.TFFluids;
 
@@ -46,7 +45,7 @@ public class BeamCrafterRecipes implements Runnable {
     public void run() {
         GTValues.RA.stdBuilder()
             .fluidInputs(Materials.Hydrogen.getGas(2000L))
-            .itemOutputs(new ItemStack(ModItems.itemStandarParticleBase, 1, 24))
+            .itemOutputs(ItemList.UnknownParticle.get(1))
             // unknown particle
             .metadata(
                 BEAMCRAFTER_METADATA,
@@ -63,15 +62,15 @@ public class BeamCrafterRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .fluidInputs(new FluidStack(GTPPFluids.LiquidHydrogen, 1000))
-            .itemOutputs(new ItemStack(ModItems.itemStandarParticleBase, 64, 24))
+            .itemOutputs(ItemList.UnknownParticle.get(64))
             // unknown particle better recipe
             .metadata(
                 BEAMCRAFTER_METADATA,
                 BeamCrafterMetadata.builder()
                     .particleID_A(PROTON.getId())
                     .particleID_B(MUON.getId())
-                    .amount_A(5)
-                    .amount_B(3)
+                    .amount_A(500)
+                    .amount_B(300)
                     .build())
             .outputChances(9900)
             .duration(1 * SECONDS)
@@ -80,7 +79,7 @@ public class BeamCrafterRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .fluidInputs(Materials.Duranium.getMolten(40L))
-            .itemInputs(new ItemStack(ModItems.itemStandarParticleBase, 1, 24))
+            .itemInputs(ItemList.UnknownParticle.get(1))
             .itemOutputs(GregtechItemList.Laser_Lens_Special.get(1)) // q anomaly
             .metadata(
                 BEAMCRAFTER_METADATA,
@@ -150,7 +149,7 @@ public class BeamCrafterRecipes implements Runnable {
             .metadata(
                 BEAMCRAFTER_METADATA,
                 BeamCrafterMetadata.builder()
-                    .particleID_A(UPSILON.getId())
+                    .particleID_A(GLUEBALL.getId())
                     .particleID_B(OMEGA.getId())
                     .amount_A(750)
                     .amount_B(750)
@@ -177,9 +176,7 @@ public class BeamCrafterRecipes implements Runnable {
             .addTo(beamcrafterRecipes);
 
         GTValues.RA.stdBuilder()
-            .itemInputs(
-                Particle.getBaseParticle(Particle.UNKNOWN, 8),
-                MaterialsElements.getInstance().PLUTONIUM238.getDust(1))
+            .itemInputs(ItemList.UnknownParticle.get(8), MaterialsElements.getInstance().PLUTONIUM238.getDust(1))
             .fluidInputs(new FluidStack(TFFluids.fluidEnder, 1000))
             .itemOutputs(MaterialsOres.DEEP_EARTH_REACTOR_FUEL_DEPOSIT.getDust(1))
             .metadata(
@@ -203,7 +200,7 @@ public class BeamCrafterRecipes implements Runnable {
                 BEAMCRAFTER_METADATA,
                 BeamCrafterMetadata.builder()
                     .particleID_A(PROTON.getId())
-                    .particleID_B(LAMBDA.getId())
+                    .particleID_B(PION.getId())
                     .amount_A(1000)
                     .amount_B(1000)
                     .build())
@@ -219,7 +216,7 @@ public class BeamCrafterRecipes implements Runnable {
                 BEAMCRAFTER_METADATA,
                 BeamCrafterMetadata.builder()
                     .particleID_A(NEUTRON.getId())
-                    .particleID_B(LAMBDA.getId())
+                    .particleID_B(PION.getId())
                     .amount_A(1000)
                     .amount_B(1000)
                     .build())
@@ -236,8 +233,8 @@ public class BeamCrafterRecipes implements Runnable {
                 BeamCrafterMetadata.builder()
                     .particleID_A(JPSI.getId())
                     .particleID_B(JPSI.getId())
-                    .amount_A(1000)
-                    .amount_B(1000)
+                    .amount_A(500)
+                    .amount_B(500)
                     .build())
             .eut(TierEU.RECIPE_UMV)
             .duration(2 * SECONDS)
@@ -251,9 +248,9 @@ public class BeamCrafterRecipes implements Runnable {
                 BEAMCRAFTER_METADATA,
                 BeamCrafterMetadata.builder()
                     .particleID_A(ETA.getId())
-                    .particleID_B(ETA.getId())
+                    .particleID_B(LAMBDA.getId())
                     .amount_A(1000)
-                    .amount_B(1000)
+                    .amount_B(200)
                     .build())
             .eut(TierEU.RECIPE_UMV)
             .duration(2 * SECONDS)
@@ -268,8 +265,8 @@ public class BeamCrafterRecipes implements Runnable {
                 BeamCrafterMetadata.builder()
                     .particleID_A(UPSILON.getId())
                     .particleID_B(UPSILON.getId())
-                    .amount_A(700)
-                    .amount_B(700)
+                    .amount_A(200)
+                    .amount_B(200)
                     .build())
             .eut(TierEU.RECIPE_UMV)
             .duration(2 * SECONDS)
@@ -284,8 +281,8 @@ public class BeamCrafterRecipes implements Runnable {
                 BeamCrafterMetadata.builder()
                     .particleID_A(HIGGS.getId())
                     .particleID_B(HIGGS.getId())
-                    .amount_A(85)
-                    .amount_B(85)
+                    .amount_A(25)
+                    .amount_B(25)
                     .build())
             .eut(TierEU.RECIPE_UMV)
             .duration(2 * SECONDS)

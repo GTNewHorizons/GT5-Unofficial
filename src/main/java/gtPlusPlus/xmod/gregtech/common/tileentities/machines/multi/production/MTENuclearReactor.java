@@ -1,6 +1,6 @@
 package gtPlusPlus.xmod.gregtech.common.tileentities.machines.multi.production;
 
-import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofChain;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.onElementPass;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.transpose;
@@ -17,27 +17,33 @@ import java.util.List;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.FluidStack;
 
 import org.jetbrains.annotations.NotNull;
 
+import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.Iterables;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 
-import gregtech.api.enums.TAE;
+import gregtech.GTMod;
+import gregtech.api.casing.Casings;
 import gregtech.api.enums.Textures;
+import gregtech.api.enums.VoltageIndex;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
+import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.metatileentity.MetaTileEntity;
+import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchDynamo;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
-import gregtech.api.metatileentity.implementations.MTEHatchMaintenance;
 import gregtech.api.metatileentity.implementations.MTEHatchMuffler;
 import gregtech.api.metatileentity.implementations.MTEHatchOutput;
 import gregtech.api.recipe.RecipeMap;
@@ -45,29 +51,41 @@ import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.recipe.check.SimpleCheckRecipeResult;
-import gregtech.api.render.TextureFactory;
 import gregtech.api.structure.error.ErrorType;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrors;
 import gregtech.api.structure.error.TranslatableText;
+import gregtech.api.util.GTLog;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.shutdown.ShutDownReasonRegistry;
+import gregtech.common.pollution.Pollution;
 import gregtech.common.tileentities.machines.outputme.MTEHatchOutputME;
-import gtPlusPlus.core.block.ModBlocks;
 import gtPlusPlus.core.material.MaterialsElements;
 import gtPlusPlus.core.material.nuclear.MaterialsNuclides;
 import gtPlusPlus.core.util.math.MathUtils;
-import gtPlusPlus.xmod.gregtech.api.metatileentity.implementations.base.GTPPMultiBlockBase;
 
-public class MTENuclearReactor extends GTPPMultiBlockBase<MTENuclearReactor> implements ISurvivalConstructable {
+@IMetaTileEntity.SkipGenerateDescription
+public class MTENuclearReactor extends MTEExtendedPowerMultiBlockBase<MTENuclearReactor>
+    implements ISurvivalConstructable, ICasingTextureProvider {
 
-    protected int mFuelRemaining = 0;
+    private int remainingFuel = 0;
 
-    private int mCasing;
+    private int casingAmount;
+    // spotless:off
+    private static final String[][] structure = {
+        { "CCCCCCC", "COOOOOC", "COXXXOC", "COXXXOC", "COXXXOC", "COOOOOC", "CCCCCCC" },
+        { "GGGGGGG", "G-----G", "G-----G", "G-----G", "G-----G", "G-----G", "GGGGGGG" },
+        { "GGGGGGG", "G-----G", "G-----G", "G-----G", "G-----G", "G-----G", "GGGGGGG" },
+        { "CCC~CCC", "COOOOOC", "COOOOOC", "COOOOOC", "COOOOOC", "COOOOOC", "CCCCCCC" }, };
+    // spotless:on
+    private static final String STRUCTURE_PIECE_MAIN = "main";
     private static IStructureDefinition<MTENuclearReactor> STRUCTURE_DEFINITION = null;
+
+    private static final int U233_CHANCE_TICKS = 300;
+    private static final int WARMUP_SECONDS = 250;
 
     public MTENuclearReactor(final int aID, final String aName, final String aNameRegional) {
         super(aID, aName, aNameRegional);
@@ -80,11 +98,6 @@ public class MTENuclearReactor extends GTPPMultiBlockBase<MTENuclearReactor> imp
     @Override
     public long maxEUStore() {
         return (640000000L * (Math.min(16, this.mEnergyHatches.size()))) / 16L;
-    }
-
-    @Override
-    public String getMachineType() {
-        return "Molten Salt Reactor, LFTR";
     }
 
     @Override
@@ -105,127 +118,76 @@ public class MTENuclearReactor extends GTPPMultiBlockBase<MTENuclearReactor> imp
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(getMachineType())
-            .addInfo("Controller Block for the Liquid Fluoride Thorium Reactor")
-            .addInfo("Produces energy and new elements from Radioactive Beta Decay!")
-            .addInfo("Input LFTB and a molten salt as fuel, and match the four 4A dynamo hatches:")
-            .addInfo("LFTR Fuel 1 (4 EV Hatches), LFTR Fuel 2 (4 IV Hatches), LFTR Fuel 3 (4 LuV Hatches)")
-            .addInfo("If using better hatches for a worse fuel, only 1 hatch outputs EU")
-            .addInfo("Outputs U-233 every 10 seconds, on average, while the reactor is running")
-            .addInfo("Check NEI to see the other 3 outputs - they differ between fuels")
+        // spotless:off
+        tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.molten_salt_reactor"))
+            .addMarkdown(
+                new ResourceLocation("gregtech", "nuclear-reactor"),
+                ImmutableMap.<String, Object>builder()
+                    .put("warmup", formatNumber(WARMUP_SECONDS))
+                    .put("tier1", GTUtility.getColoredTierNameFromTier((byte) VoltageIndex.EV))
+                    .put("tier2", GTUtility.getColoredTierNameFromTier((byte) VoltageIndex.IV))
+                    .put("tier3", GTUtility.getColoredTierNameFromTier((byte) VoltageIndex.LuV))
+                    .build())
             .addPollutionAmount(getPollutionPerSecond(null))
             .beginStructureBlock(7, 4, 7, true)
-            .addController("Front bottom center")
-            .addCasing("27-86", "Hastelloy-N Reactor Casing", false)
-            .addCasing("26", "Reactor Shield Casing", false)
-            .addDynamoHatch("4", "Any edge casing (EV-LuV)", 1)
-            .addMaintenanceHatch("1", "Any edge casing", 1)
-            .addMufflerHatch("4", "Any top 3x3 center casing (IV+)", 2)
-            .addInputHatch("1+", "Any edge casing (IV+)", 1)
-            .addOutputHatch("4+", "Any edge casing (IV+)", 1)
-            .addAir("Interior of the structure")
+            .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_bottom_center"))
+            .addCasing("27-86", Casings.HastelloyNReactorCasing.getLocalizedName(), false)
+            .addCasing("26", Casings.ReactorShieldCasing.getLocalizedName(), false)
+            .addDynamoHatch("4", StatCollector.translateToLocalFormatted("gt.mbtt.structure.any_edge_casing_tier", "EV-LuV"), 1)
+            .addMaintenanceHatch("1", StatCollector.translateToLocal("gt.mbtt.structure.any_edge_casing"), 1)
+            .addMufflerHatch("4", StatCollector.translateToLocalFormatted("gt.mbtt.structure.any_top_3x3_center_casing_tier", "IV+"), 2)
+            .addInputHatch("1+", StatCollector.translateToLocalFormatted("gt.mbtt.structure.any_edge_casing_tier", "IV+"), 1)
+            .addOutputHatch("4+", StatCollector.translateToLocalFormatted("gt.mbtt.structure.any_edge_casing_tier", "IV+"), 1)
+            .addAir(StatCollector.translateToLocal("gt.mbtt.structure.interior"))
             .addStructureInfo("")
             .addStructureFooter(StatCollector.translateToLocal("GT5U.MBTT.Structure.DynamoLimit"))
-            .addStructureFooter("One ME output hatch can replace the four regular output hatches")
+            .addStructureFooter(StatCollector.translateToLocal("gt.mbtt.structure.me_output_hatch_replaces_four"))
             .toolTipFinisher();
+        // spotless:on
         return tt;
     }
 
     @Override
-    public ITexture[] getTexture(final IGregTechTileEntity aBaseMetaTileEntity, final ForgeDirection side,
-        final ForgeDirection facing, final int aColorIndex, final boolean aActive, final boolean aRedstone) {
-        boolean aWarmedUp = this.mEfficiency == this.getMaxEfficiency(null);
-        if (!aBaseMetaTileEntity.isActive() || !aWarmedUp) {
-            if (side == facing) {
-                if (aActive) return new ITexture[] { Textures.BlockIcons.getCasingTextureForId(TAE.GTPP_INDEX(12)),
-                    TextureFactory.builder()
-                        .addIcon(Textures.BlockIcons.OVERLAY_FRONT_NUCLEAR_REACTOR_ACTIVE)
-                        .extFacing()
-                        .build() };
-                return new ITexture[] { Textures.BlockIcons.getCasingTextureForId(TAE.GTPP_INDEX(12)),
-                    TextureFactory.builder()
-                        .addIcon(Textures.BlockIcons.OVERLAY_FRONT_NUCLEAR_REACTOR)
-                        .extFacing()
-                        .build() };
-            }
-            return new ITexture[] { Textures.BlockIcons.getCasingTextureForId(TAE.GTPP_INDEX(12)) };
-        } else if (aBaseMetaTileEntity.isActive() && aWarmedUp) {
-            if (side == facing) {
-                if (aActive) return new ITexture[] { Textures.BlockIcons.getCasingTextureForId(TAE.GTPP_INDEX(13)),
-                    TextureFactory.builder()
-                        .addIcon(Textures.BlockIcons.OVERLAY_FRONT_NUCLEAR_REACTOR_ACTIVE)
-                        .extFacing()
-                        .build() };
-                return new ITexture[] { Textures.BlockIcons.getCasingTextureForId(TAE.GTPP_INDEX(13)),
-                    TextureFactory.builder()
-                        .addIcon(Textures.BlockIcons.OVERLAY_FRONT_NUCLEAR_REACTOR)
-                        .extFacing()
-                        .build() };
-            }
-            return new ITexture[] { Textures.BlockIcons.getCasingTextureForId(TAE.GTPP_INDEX(13)) };
-        }
-        return new ITexture[] { Textures.BlockIcons.getCasingTextureForId(TAE.GTPP_INDEX(12)) };
+    public ITexture[] getTexture(IGregTechTileEntity baseMetaTileEntity, ForgeDirection side, ForgeDirection facing,
+        int colorIndex, boolean active, boolean redstoneLevel) {
+        return Textures.BlockIcons.createTextureWithCasing(
+            this,
+            side,
+            facing,
+            active,
+            Textures.BlockIcons.OVERLAY_FRONT_NUCLEAR_REACTOR,
+            Textures.BlockIcons.OVERLAY_FRONT_NUCLEAR_REACTOR,
+            Textures.BlockIcons.OVERLAY_FRONT_NUCLEAR_REACTOR_ACTIVE,
+            Textures.BlockIcons.OVERLAY_FRONT_NUCLEAR_REACTOR_ACTIVE);
     }
 
-    public final boolean addNuclearReactorEdgeList(IGregTechTileEntity aTileEntity, int aBaseCasingIndex) {
-        if (aTileEntity == null) return false;
-        IMetaTileEntity aMetaTileEntity = aTileEntity.getMetaTileEntity();
-        if (aMetaTileEntity instanceof MTEHatchMaintenance || aMetaTileEntity instanceof MTEHatchDynamo
-            || aMetaTileEntity instanceof MTEHatchInput
-            || aMetaTileEntity instanceof MTEHatchOutput) {
-            return addToMachineList(aTileEntity, aBaseCasingIndex);
-        }
-        return false;
-    }
-
-    public final boolean addNuclearReactorTopList(IGregTechTileEntity aTileEntity, int aBaseCasingIndex) {
-        if (aTileEntity == null) return false;
-        IMetaTileEntity aMetaTileEntity = aTileEntity.getMetaTileEntity();
-        if (aMetaTileEntity instanceof MTEHatchMuffler) {
-            return addToMachineList(aTileEntity, aBaseCasingIndex);
-        }
-        return false;
+    @Override
+    public ITexture getCasingTexture() {
+        return Casings.HastelloyNReactorCasing.getCasingTexture();
     }
 
     @Override
     public IStructureDefinition<MTENuclearReactor> getStructureDefinition() {
         if (STRUCTURE_DEFINITION == null) {
             STRUCTURE_DEFINITION = StructureDefinition.<MTENuclearReactor>builder()
-                .addShape(
-                    mName,
-                    transpose(
-                        new String[][] {
-                            { "CCCCCCC", "COOOOOC", "COXXXOC", "COXXXOC", "COXXXOC", "COOOOOC", "CCCCCCC" },
-                            { "GGGGGGG", "G-----G", "G-----G", "G-----G", "G-----G", "G-----G", "GGGGGGG" },
-                            { "GGGGGGG", "G-----G", "G-----G", "G-----G", "G-----G", "G-----G", "GGGGGGG" },
-                            { "CCC~CCC", "COOOOOC", "COOOOOC", "COOOOOC", "COOOOOC", "COOOOOC", "CCCCCCC" }, }))
+                .addShape(STRUCTURE_PIECE_MAIN, transpose(structure))
                 .addElement(
                     'C',
                     ofChain(
-                        buildHatchAdder(MTENuclearReactor.class).atLeast(Maintenance)
-                            .casingIndex(TAE.GTPP_INDEX(12))
+                        buildHatchAdder(MTENuclearReactor.class).atLeast(Maintenance, InputHatch, OutputHatch, Dynamo)
+                            .casingIndex(Casings.HastelloyNReactorCasing.textureId)
                             .hint(1)
                             .build(),
-                        buildHatchAdder(MTENuclearReactor.class).atLeast(InputHatch, OutputHatch)
-                            .adder(MTENuclearReactor::addNuclearReactorEdgeList)
-                            .casingIndex(TAE.GTPP_INDEX(12))
-                            .hint(1)
-                            .build(),
-                        buildHatchAdder(MTENuclearReactor.class).atLeast(Dynamo)
-                            .adder(MTENuclearReactor::addNuclearReactorEdgeList)
-                            .casingIndex(TAE.GTPP_INDEX(12))
-                            .hint(1)
-                            .build(),
-                        onElementPass(x -> ++x.mCasing, ofBlock(ModBlocks.blockCasingsMisc, 12))))
+                        onElementPass(x -> ++x.casingAmount, Casings.HastelloyNReactorCasing.asElement())))
                 .addElement(
                     'X',
                     buildHatchAdder(MTENuclearReactor.class).atLeast(Muffler)
-                        .adder(MTENuclearReactor::addNuclearReactorTopList)
-                        .casingIndex(TAE.GTPP_INDEX(12))
+                        .casingIndex(Casings.HastelloyNReactorCasing.textureId)
                         .hint(2)
-                        .buildAndChain(onElementPass(x -> ++x.mCasing, ofBlock(ModBlocks.blockCasingsMisc, 12))))
-                .addElement('O', ofBlock(ModBlocks.blockCasingsMisc, 12))
-                .addElement('G', ofBlock(ModBlocks.blockCasingsMisc, 13))
+                        .buildAndChain(
+                            onElementPass(x -> ++x.casingAmount, Casings.HastelloyNReactorCasing.asElement())))
+                .addElement('O', Casings.HastelloyNReactorCasing.asElement())
+                .addElement('G', Casings.ReactorShieldCasing.asElement())
                 .build();
         }
         return STRUCTURE_DEFINITION;
@@ -233,20 +195,20 @@ public class MTENuclearReactor extends GTPPMultiBlockBase<MTENuclearReactor> imp
 
     @Override
     public void construct(ItemStack stackSize, boolean hintsOnly) {
-        buildPiece(mName, stackSize, hintsOnly, 3, 3, 0);
+        buildPiece(STRUCTURE_PIECE_MAIN, stackSize, hintsOnly, 3, 3, 0);
     }
 
     @Override
     public int survivalConstruct(ItemStack stackSize, int elementBudget, ISurvivalBuildEnvironment env) {
         if (mMachine) return -1;
-        return survivalBuildPiece(mName, stackSize, 3, 3, 0, elementBudget, env, false, true);
+        return survivalBuildPiece(STRUCTURE_PIECE_MAIN, stackSize, 3, 3, 0, elementBudget, env, false, true);
     }
 
     @Override
     public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
-        mCasing = 0;
-        if (!checkPiece(mName, 3, 3, 0, errors)) return;
-        checkCasingMin(errors, mCasing, 27);
+        casingAmount = 0;
+        if (!checkPiece(STRUCTURE_PIECE_MAIN, 3, 3, 0, errors)) return;
+        checkCasingMin(errors, casingAmount, 27);
         boolean hasNoMEOutputHatch = GTUtility.getMTEsOfType(mOutputHatches, MTEHatchOutputME.class)
             .isEmpty();
         checkHatchExact(errors, Dynamo, 4);
@@ -306,9 +268,6 @@ public class MTENuclearReactor extends GTPPMultiBlockBase<MTENuclearReactor> imp
                 break;
             }
         }
-        if (errors.isEmpty()) {
-            this.turnCasingActive(false);
-        }
     }
 
     @Override
@@ -317,43 +276,8 @@ public class MTENuclearReactor extends GTPPMultiBlockBase<MTENuclearReactor> imp
     }
 
     @Override
-    public boolean explodesOnComponentBreak(final ItemStack aStack) {
-        return true;
-    }
-
-    @Override
     public IMetaTileEntity newMetaEntity(final IGregTechTileEntity aTileEntity) {
         return new MTENuclearReactor(this.mName);
-    }
-
-    public boolean turnCasingActive(final boolean status) {
-        // TODO
-        if (this.mDynamoHatches != null) {
-            for (final MTEHatchDynamo hatch : this.mDynamoHatches) {
-                hatch.updateTexture(status ? TAE.GTPP_INDEX(13) : TAE.GTPP_INDEX(12));
-            }
-        }
-        if (this.mMufflerHatches != null) {
-            for (final MTEHatchMuffler hatch : this.mMufflerHatches) {
-                hatch.updateTexture(status ? TAE.GTPP_INDEX(13) : TAE.GTPP_INDEX(12));
-            }
-        }
-        if (this.mOutputHatches != null) {
-            for (final MTEHatchOutput hatch : this.mOutputHatches) {
-                hatch.updateTexture(status ? TAE.GTPP_INDEX(13) : TAE.GTPP_INDEX(12));
-            }
-        }
-        if (this.mInputHatches != null) {
-            for (final MTEHatchInput hatch : this.mInputHatches) {
-                hatch.updateTexture(status ? TAE.GTPP_INDEX(13) : TAE.GTPP_INDEX(12));
-            }
-        }
-        if (this.mMaintenanceHatches != null) {
-            for (final MTEHatchMaintenance hatch : this.mMaintenanceHatches) {
-                hatch.updateTexture(status ? TAE.GTPP_INDEX(13) : TAE.GTPP_INDEX(12));
-            }
-        }
-        return true;
     }
 
     @Override
@@ -380,27 +304,27 @@ public class MTENuclearReactor extends GTPPMultiBlockBase<MTENuclearReactor> imp
             @NotNull
             @Override
             protected CheckRecipeResult validateRecipe(@NotNull GTRecipe recipe) {
-                mFuelRemaining = 0;
+                remainingFuel = 0;
                 int li2bef4 = 0;
-                FluidStack aFuelFluid = null;
-                for (FluidStack aFluidInput : recipe.mFluidInputs) {
-                    if (!aFluidInput.getFluid()
+                FluidStack fuelFluid = null;
+                for (FluidStack fluidInput : recipe.mFluidInputs) {
+                    if (!fluidInput.getFluid()
                         .equals(MaterialsNuclides.Li2BeF4.getFluid())) {
-                        aFuelFluid = aFluidInput;
+                        fuelFluid = fluidInput;
                         break;
                     }
                 }
-                if (aFuelFluid != null) {
+                if (fuelFluid != null) {
                     for (FluidStack fluidStack : inputFluids) {
-                        if (fluidStack.isFluidEqual(aFuelFluid)) {
-                            mFuelRemaining += fluidStack.amount;
+                        if (fluidStack.isFluidEqual(fuelFluid)) {
+                            remainingFuel += fluidStack.amount;
                         } else if (fluidStack.getFluid()
                             .equals(MaterialsNuclides.Li2BeF4.getFluid())) {
                                 li2bef4 += fluidStack.amount;
                             }
                     }
                 }
-                if (mFuelRemaining < 100) {
+                if (remainingFuel < 100) {
                     return CheckRecipeResultRegistry.NO_FUEL_FOUND;
                 }
                 if (li2bef4 < 200) {
@@ -413,7 +337,6 @@ public class MTENuclearReactor extends GTPPMultiBlockBase<MTENuclearReactor> imp
 
     protected void resetMultiProcessing() {
         this.mEfficiency = 0;
-        this.mLastRecipe = null;
         stopMachine(ShutDownReasonRegistry.NONE);
     }
 
@@ -438,51 +361,20 @@ public class MTENuclearReactor extends GTPPMultiBlockBase<MTENuclearReactor> imp
 
     @Override
     public void explodeMultiblock() {
-        this.mInventory[1] = null;
-        long explodevalue;
-        for (final MetaTileEntity tTileEntity : this.mInputBusses) {
-            explodevalue = MathUtils.randLong(Integer.MAX_VALUE, 8589934588L);
-            tTileEntity.getBaseMetaTileEntity()
-                .doExplosion(explodevalue);
+        GTLog.writeExplosionLog(this, "MultiBlockExplosion");
+
+        Pollution.addPollution(getBaseMetaTileEntity(), GTMod.proxy.mPollutionOnExplosion);
+        mInventory[1] = null;
+        // noinspection unchecked
+        Iterable<MetaTileEntity> allHatches = Iterables
+            .concat(mInputHatches, mOutputHatches, mDynamoHatches, mMufflerHatches, mMaintenanceHatches);
+        for (MetaTileEntity hatch : allHatches) {
+            if (hatch != null && hatch.getBaseMetaTileEntity() != null) {
+                hatch.getBaseMetaTileEntity()
+                    .doExplosion(MathUtils.randLong(Integer.MAX_VALUE, 8589934588L));
+            }
         }
-        for (final MetaTileEntity tTileEntity : this.mOutputBusses) {
-            explodevalue = MathUtils.randLong(Integer.MAX_VALUE, 8589934588L);
-            tTileEntity.getBaseMetaTileEntity()
-                .doExplosion(explodevalue);
-        }
-        for (final MetaTileEntity tTileEntity : this.mInputHatches) {
-            explodevalue = MathUtils.randLong(Integer.MAX_VALUE, 8589934588L);
-            tTileEntity.getBaseMetaTileEntity()
-                .doExplosion(explodevalue);
-        }
-        for (final MetaTileEntity tTileEntity : this.mOutputHatches) {
-            explodevalue = MathUtils.randLong(Integer.MAX_VALUE, 8589934588L);
-            tTileEntity.getBaseMetaTileEntity()
-                .doExplosion(explodevalue);
-        }
-        for (final MetaTileEntity tTileEntity : this.mDynamoHatches) {
-            explodevalue = MathUtils.randLong(Integer.MAX_VALUE, 8589934588L);
-            tTileEntity.getBaseMetaTileEntity()
-                .doExplosion(explodevalue);
-        }
-        for (final MetaTileEntity tTileEntity : this.mMufflerHatches) {
-            explodevalue = MathUtils.randLong(Integer.MAX_VALUE, 8589934588L);
-            tTileEntity.getBaseMetaTileEntity()
-                .doExplosion(explodevalue);
-        }
-        for (final MetaTileEntity tTileEntity : this.mEnergyHatches) {
-            explodevalue = MathUtils.randLong(Integer.MAX_VALUE, 8589934588L);
-            tTileEntity.getBaseMetaTileEntity()
-                .doExplosion(explodevalue);
-        }
-        for (final MetaTileEntity tTileEntity : this.mMaintenanceHatches) {
-            explodevalue = MathUtils.randLong(Integer.MAX_VALUE, 8589934588L);
-            tTileEntity.getBaseMetaTileEntity()
-                .doExplosion(explodevalue);
-        }
-        explodevalue = MathUtils.randLong(Integer.MAX_VALUE, 8589934588L);
-        this.getBaseMetaTileEntity()
-            .doExplosion(explodevalue);
+        getBaseMetaTileEntity().doExplosion(MathUtils.randLong(Integer.MAX_VALUE, 8589934588L));
     }
 
     @Override
@@ -491,24 +383,11 @@ public class MTENuclearReactor extends GTPPMultiBlockBase<MTENuclearReactor> imp
     }
 
     @Override
-    public void onPostTick(IGregTechTileEntity aBaseMetaTileEntity, long aTick) {
-        if (aBaseMetaTileEntity.getWorld().isRemote) {
-            if (aBaseMetaTileEntity.isActive()) {
-                // Set casings active if we're warmed up.
-                this.turnCasingActive(this.mEfficiency == this.getMaxEfficiency(null));
-            } else {
-                this.turnCasingActive(false);
-            }
-        }
-        super.onPostTick(aBaseMetaTileEntity, aTick);
-    }
-
-    @Override
     public boolean onRunningTick(ItemStack aStack) {
         // See if we're warmed up.
         if (this.mEfficiency == this.getMaxEfficiency(null)) {
             // Try output some Uranium-233
-            if (MathUtils.randInt(1, 300) == 1) {
+            if (MathUtils.randInt(1, U233_CHANCE_TICKS) == 1) {
                 this.addOutputPartial(
                     MaterialsElements.getInstance().URANIUM233.getFluidStack(MathUtils.randInt(1, 10)));
             }
@@ -518,18 +397,28 @@ public class MTENuclearReactor extends GTPPMultiBlockBase<MTENuclearReactor> imp
 
     @Override
     public void saveNBTData(NBTTagCompound aNBT) {
-        aNBT.setInteger("mFuelRemaining", this.mFuelRemaining);
+        aNBT.setInteger("mFuelRemaining", this.remainingFuel);
         super.saveNBTData(aNBT);
     }
 
     @Override
     public void loadNBTData(NBTTagCompound aNBT) {
-        this.mFuelRemaining = aNBT.getInteger("mFuelRemaining");
+        this.remainingFuel = aNBT.getInteger("mFuelRemaining");
         super.loadNBTData(aNBT);
     }
 
     @Override
     public boolean getDefaultHasMaintenanceChecks() {
         return false;
+    }
+
+    @Override
+    public boolean supportsVoidProtection() {
+        return true;
+    }
+
+    @Override
+    public boolean supportsBatchMode() {
+        return true;
     }
 }

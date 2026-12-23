@@ -68,6 +68,8 @@ import gregtech.api.enums.Materials;
 import gregtech.api.enums.OreDictNames;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.ToolDictNames;
+import gregtech.api.enums.ToolboxSlot;
+import gregtech.api.enums.Variants;
 import gregtech.api.interfaces.IDamagableItem;
 import gregtech.api.interfaces.IItemContainer;
 import gregtech.api.interfaces.internal.IGTCraftingRecipe;
@@ -78,6 +80,7 @@ import gregtech.api.objects.GTItemStack;
 import gregtech.api.objects.ItemData;
 import gregtech.api.recipe.RecipeCategories;
 import gregtech.common.items.ItemGTToolbox;
+import gregtech.common.items.ItemScrapbox;
 import gregtech.common.items.toolbox.ToolboxDelegateInventory;
 import gregtech.common.items.toolbox.ToolboxUtil;
 import gregtech.mixin.interfaces.accessors.ShapedOreRecipeAccessor;
@@ -200,9 +203,7 @@ public class GTModHandler {
      * Returns a Liquid Stack with given amount of distilled Water.
      */
     public static FluidStack getDistilledWater(long aAmount) {
-        FluidStack tFluid = FluidRegistry.getFluidStack("ic2distilledwater", (int) aAmount);
-        if (tFluid == null) tFluid = Materials.Water.getFluid(aAmount);
-        return tFluid;
+        return Materials.DistilledWater.getFluid(aAmount);
     }
 
     /**
@@ -435,7 +436,7 @@ public class GTModHandler {
         if (aOutput == null || aChance <= 0) return false;
         aOutput.stackSize = 1;
         if (GTConfig.troll && !GTUtility.areStacksEqual(aOutput, new ItemStack(Items.wooden_hoe, 1, 0))) return false;
-        Recipes.scrapboxDrops.addDrop(GTUtility.copyOrNull(aOutput), aChance);
+        ItemScrapbox.ScrapDrop.addDrop(aChance, GTUtility.copyOrNull(aOutput));
         return true;
     }
 
@@ -606,6 +607,34 @@ public class GTModHandler {
     }
 
     /**
+     * Shapeless Crafting Recipes. Deletes conflicting Recipes too.
+     */
+    public static boolean addCraftingRecipe(ItemStack aResult, Enchantment[] aEnchantmentsAdded,
+        int[] aEnchantmentLevelsAdded, Object[] aRecipe, Variants... variants) {
+        if (Variants.checkIfActive(variants)) {
+            return false;
+        }
+        return addCraftingRecipe(
+            aResult,
+            aEnchantmentsAdded,
+            aEnchantmentLevelsAdded,
+            false,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            true,
+            aRecipe);
+    }
+
+    /**
      * Regular Crafting Recipes. Deletes conflicting Recipes too.
      * <p/>
      * You can insert instances of IItemContainer into the Recipe Input Array directly without having to call "get(1)"
@@ -615,13 +644,12 @@ public class GTModHandler {
      * <p/>
      * Lowercase Letters are reserved for Tools. They are as follows:
      * <p/>
-     * 'b' ToolDictNames.craftingToolBlade 'c' ToolDictNames.craftingToolCrowbar, 'd'
-     * ToolDictNames.craftingToolScrewdriver, 'f' ToolDictNames.craftingToolFile, 'h'
-     * ToolDictNames.craftingToolHardHammer, 'i' ToolDictNames.craftingToolSolderingIron, 'j'
-     * ToolDictNames.craftingToolSolderingMetal, 'k' ToolDictNames.craftingToolKnive 'm'
-     * ToolDictNames.craftingToolMortar, 'p' ToolDictNames.craftingToolDrawplate, 'r'
-     * ToolDictNames.craftingToolSoftMallet, 's' ToolDictNames.craftingToolSaw, 'w' ToolDictNames.craftingToolWrench,
-     * 'x' ToolDictNames.craftingToolWireCutter,
+     * 'b' ToolDictNames.craftingToolBlade, 'c' ToolDictNames.craftingToolCrowbar,
+     * 'd' ToolDictNames.craftingToolScrewdriver, 'f' ToolDictNames.craftingToolFile,
+     * 'h' ToolDictNames.craftingToolHardHammer, 'i' ToolDictNames.craftingToolSolderingIron,
+     * 'k' ToolDictNames.craftingToolKnive, 'm' ToolDictNames.craftingToolMortar,
+     * 'p' ToolDictNames.craftingToolDrawplate, 'r' ToolDictNames.craftingToolSoftMallet,
+     * 's' ToolDictNames.craftingToolSaw, 'w' ToolDictNames.craftingToolWrench, 'x' ToolDictNames.craftingToolWireCutter
      */
     public static boolean addCraftingRecipe(ItemStack aResult, Object[] aRecipe) {
         return addCraftingRecipe(aResult, 0, aRecipe);
@@ -637,13 +665,36 @@ public class GTModHandler {
      * <p/>
      * Lowercase Letters are reserved for Tools. They are as follows:
      * <p/>
-     * 'b' ToolDictNames.craftingToolBlade 'c' ToolDictNames.craftingToolCrowbar, 'd'
-     * ToolDictNames.craftingToolScrewdriver, 'f' ToolDictNames.craftingToolFile, 'h'
-     * ToolDictNames.craftingToolHardHammer, 'i' ToolDictNames.craftingToolSolderingIron, 'j'
-     * ToolDictNames.craftingToolSolderingMetal, 'k' ToolDictNames.craftingToolKnive 'm'
-     * ToolDictNames.craftingToolMortar, 'p' ToolDictNames.craftingToolDrawplate, 'r'
-     * ToolDictNames.craftingToolSoftMallet, 's' ToolDictNames.craftingToolSaw, 'w' ToolDictNames.craftingToolWrench,
-     * 'x' ToolDictNames.craftingToolWireCutter,
+     * 'b' ToolDictNames.craftingToolBlade, 'c' ToolDictNames.craftingToolCrowbar,
+     * 'd' ToolDictNames.craftingToolScrewdriver, 'f' ToolDictNames.craftingToolFile,
+     * 'h' ToolDictNames.craftingToolHardHammer, 'i' ToolDictNames.craftingToolSolderingIron,
+     * 'k' ToolDictNames.craftingToolKnive, 'm' ToolDictNames.craftingToolMortar,
+     * 'p' ToolDictNames.craftingToolDrawplate, 'r' ToolDictNames.craftingToolSoftMallet,
+     * 's' ToolDictNames.craftingToolSaw, 'w' ToolDictNames.craftingToolWrench, 'x' ToolDictNames.craftingToolWireCutter
+     */
+    public static boolean addCraftingRecipe(ItemStack aResult, Object[] aRecipe, Variants... variants) {
+        if (Variants.checkIfActive(variants)) {
+            return false;
+        }
+        return addCraftingRecipe(aResult, 0, aRecipe);
+    }
+
+    /**
+     * Regular Crafting Recipes. Deletes conflicting Recipes too.
+     * <p/>
+     * You can insert instances of IItemContainer into the Recipe Input Array directly without having to call "get(1)"
+     * on them.
+     * <p/>
+     * Enums are automatically getting their "name()"-Method called in order to deliver an OreDict String.
+     * <p/>
+     * Lowercase Letters are reserved for Tools. They are as follows:
+     * <p/>
+     * 'b' ToolDictNames.craftingToolBlade, 'c' ToolDictNames.craftingToolCrowbar,
+     * 'd' ToolDictNames.craftingToolScrewdriver, 'f' ToolDictNames.craftingToolFile,
+     * 'h' ToolDictNames.craftingToolHardHammer, 'i' ToolDictNames.craftingToolSolderingIron,
+     * 'k' ToolDictNames.craftingToolKnive, 'm' ToolDictNames.craftingToolMortar,
+     * 'p' ToolDictNames.craftingToolDrawplate, 'r' ToolDictNames.craftingToolSoftMallet,
+     * 's' ToolDictNames.craftingToolSaw, 'w' ToolDictNames.craftingToolWrench, 'x' ToolDictNames.craftingToolWireCutter
      */
     public static boolean addCraftingRecipe(ItemStack aResult, long aBitMask, Object[] aRecipe) {
         return addCraftingRecipe(
@@ -666,7 +717,60 @@ public class GTModHandler {
             aRecipe);
     }
 
+    /**
+     * Regular Crafting Recipes. Deletes conflicting Recipes too.
+     * <p/>
+     * You can insert instances of IItemContainer into the Recipe Input Array directly without having to call "get(1)"
+     * on them.
+     * <p/>
+     * Enums are automatically getting their "name()"-Method called in order to deliver an OreDict String.
+     * <p/>
+     * Lowercase Letters are reserved for Tools. They are as follows:
+     * <p/>
+     * 'b' ToolDictNames.craftingToolBlade, 'c' ToolDictNames.craftingToolCrowbar,
+     * 'd' ToolDictNames.craftingToolScrewdriver, 'f' ToolDictNames.craftingToolFile,
+     * 'h' ToolDictNames.craftingToolHardHammer, 'i' ToolDictNames.craftingToolSolderingIron,
+     * 'k' ToolDictNames.craftingToolKnive, 'm' ToolDictNames.craftingToolMortar,
+     * 'p' ToolDictNames.craftingToolDrawplate, 'r' ToolDictNames.craftingToolSoftMallet,
+     * 's' ToolDictNames.craftingToolSaw, 'w' ToolDictNames.craftingToolWrench, 'x' ToolDictNames.craftingToolWireCutter
+     */
+    public static boolean addCraftingRecipe(ItemStack aResult, long aBitMask, Object[] aRecipe, Variants... variants) {
+        if (Variants.checkIfActive(variants)) {
+            return false;
+        }
+        return addCraftingRecipe(
+            aResult,
+            null,
+            null,
+            (aBitMask & RecipeBits.MIRRORED) != 0,
+            (aBitMask & RecipeBits.BUFFERED) != 0,
+            (aBitMask & RecipeBits.KEEPNBT) != 0,
+            (aBitMask & RecipeBits.NOT_REMOVABLE) == 0,
+            (aBitMask & RecipeBits.REVERSIBLE) != 0,
+            (aBitMask & RecipeBits.DELETE_ALL_OTHER_RECIPES) != 0,
+            (aBitMask & RecipeBits.DELETE_ALL_OTHER_RECIPES_IF_SAME_NBT) != 0,
+            (aBitMask & RecipeBits.DELETE_ALL_OTHER_SHAPED_RECIPES) != 0,
+            (aBitMask & RecipeBits.DELETE_ALL_OTHER_NATIVE_RECIPES) != 0,
+            (aBitMask & RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS) == 0,
+            (aBitMask & RecipeBits.ONLY_ADD_IF_THERE_IS_ANOTHER_RECIPE_FOR_IT) != 0,
+            (aBitMask & RecipeBits.ONLY_ADD_IF_RESULT_IS_NOT_NULL) != 0,
+            (aBitMask & RecipeBits.DONT_UNIFY_OUTPUT) == 0,
+            aRecipe);
+    }
+
     public static void addMachineCraftingRecipe(ItemStack aResult, Object @Nullable [] aRecipe, int machineTier) {
+        addMachineCraftingRecipe(
+            aResult,
+            RecipeBits.BITS | RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
+            aRecipe,
+            machineTier);
+    }
+
+    public static void addMachineCraftingRecipe(ItemStack aResult, Object @Nullable [] aRecipe, int machineTier,
+        Variants... variants) {
+        if (Variants.checkIfActive(variants)) {
+            return;
+        }
         addMachineCraftingRecipe(
             aResult,
             RecipeBits.BITS | RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
@@ -718,7 +822,7 @@ public class GTModHandler {
                     case  6 -> ItemList.Hull_LuV;
                     case  7 -> ItemList.Hull_ZPM;
                     case  8 -> ItemList.Hull_UV;
-                    default -> ItemList.Hull_MAX;
+                    default -> ItemList.Hull_UHV;
                 };
 
                 case WIRE -> switch (machineTier) {
@@ -1058,10 +1162,6 @@ public class GTModHandler {
                     case 'i' -> {
                         tRecipeList.add(c);
                         tRecipeList.add(ToolDictNames.craftingToolSolderingIron.name());
-                    }
-                    case 'j' -> {
-                        tRecipeList.add(c);
-                        tRecipeList.add(ToolDictNames.craftingToolSolderingMetal.name());
                     }
                     case 'k' -> {
                         tRecipeList.add(c);
@@ -2007,11 +2107,11 @@ public class GTModHandler {
             if (searchRecyclerCache(aInput, recyclerBlacklist)) {
                 return null;
             } else {
-                return ItemList.IC2_Scrap.get(1);
+                return ItemList.Scrap.get(1);
             }
         } else {
             if (searchRecyclerCache(aInput, recyclerWhitelist)) {
-                return ItemList.IC2_Scrap.get(1);
+                return ItemList.Scrap.get(1);
             } else {
                 return null;
             }
@@ -2039,13 +2139,6 @@ public class GTModHandler {
         }
         // ic2.api.recipe.RecipeInputItemStack#matches expects item with wildcard meta to accept arbitrary meta
         return set.contains(GTUtility.ItemId.createAsWildcard(stack));
-    }
-
-    /**
-     * For the Scrapboxinator
-     */
-    public static ItemStack getRandomScrapboxDrop() {
-        return Recipes.scrapboxDrops.getDrop(ItemList.IC2_Scrapbox.get(1), false);
     }
 
     /**
@@ -2180,19 +2273,38 @@ public class GTModHandler {
         if (GTUtility.isStackInList(aStack, GregTechAPI.sSolderingToolList)) {
             if (aPlayer instanceof EntityPlayer tPlayer) {
                 if (tPlayer.capabilities.isCreativeMode) return true;
-                if (isElectricItem(aStack) && ic2.api.item.ElectricItem.manager.getCharge(aStack) > 1000.0d) {
+
+                ItemStack stackToTest = aStack;
+                final Optional<ToolboxSlot> slot = ToolboxUtil.getSelectedToolType(aStack);
+
+                if (slot.isPresent()) {
+                    // This will always be present if slot is present.
+                    // noinspection OptionalGetWithoutIsPresent
+                    stackToTest = ToolboxUtil.getSelectedTool(aStack)
+                        .get();
+                }
+
+                if (isElectricItem(stackToTest) && ic2.api.item.ElectricItem.manager.getCharge(stackToTest) > 1000.0d) {
                     if ((aExternalInventory != null && consumeSolderingMaterial(aExternalInventory))
                         || consumeSolderingMaterial(tPlayer)) {
-                        if (canUseElectricItem(aStack, 10000)) {
-                            return GTModHandler.useElectricItem(aStack, 10000, (EntityPlayer) aPlayer);
+                        if (canUseElectricItem(stackToTest, 10000)) {
+                            final boolean returnValue = GTModHandler.useElectricItem(stackToTest, 10000, tPlayer);
+                            if (slot.isPresent()) {
+                                ToolboxUtil.saveItemInside(aStack, stackToTest, slot.get());
+                            }
+                            return returnValue;
                         }
                         GTModHandler.useElectricItem(
-                            aStack,
-                            (int) ic2.api.item.ElectricItem.manager.getCharge(aStack),
-                            (EntityPlayer) aPlayer);
+                            stackToTest,
+                            (int) ic2.api.item.ElectricItem.manager.getCharge(stackToTest),
+                            tPlayer);
+
+                        if (slot.isPresent()) {
+                            ToolboxUtil.saveItemInside(aStack, stackToTest, slot.get());
+                        }
                         return false;
                     } else {
-                        GTUtility.sendChatTrans((EntityPlayer) aPlayer, "GT5U.chat.soldering_iron.not_enough");
+                        GTUtility.sendChatTrans(tPlayer, "GT5U.chat.soldering_iron.not_enough");
                     }
                 }
             } else {

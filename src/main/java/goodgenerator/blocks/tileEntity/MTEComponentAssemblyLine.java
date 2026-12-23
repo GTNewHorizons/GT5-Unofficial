@@ -14,7 +14,9 @@ import javax.annotation.Nonnull;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.IChatComponent;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
 
@@ -31,12 +33,12 @@ import goodgenerator.loader.Loaders;
 import gregtech.api.GregTechAPI;
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.Materials;
+import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.Textures;
 import gregtech.api.enums.VoltageIndex;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
@@ -51,7 +53,9 @@ import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.OverclockCalculator;
 import gregtech.common.misc.GTStructureChannels;
+import gregtech.crossmod.ae2.PatternTargetKey.MaxSpecialValue;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class MTEComponentAssemblyLine extends MTEExtendedPowerMultiBlockBase<MTEComponentAssemblyLine>
     implements ISurvivalConstructable, ICasingTextureProvider {
 
@@ -214,39 +218,31 @@ public class MTEComponentAssemblyLine extends MTEExtendedPowerMultiBlockBase<MTE
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType("High-Capacity Component Assembler, CoAL")
-            .addInfo("Assembles basic components (motors, pumps, etc.) in large batches")
-            .addInfo(
-                "The " + EnumChatFormatting.BOLD
-                    + EnumChatFormatting.YELLOW
-                    + "Component Assembly Line Casing "
-                    + EnumChatFormatting.RESET
-                    + EnumChatFormatting.GRAY
-                    + "limits the recipes the machine can perform. See the NEI pages for details")
-            .addInfo("Using casings above the required recipe tier provides a speed bonus:")
-            .addInfo(EnumChatFormatting.YELLOW + "Halves recipe time per tier above recipe")
-            .addInfo(EnumChatFormatting.ITALIC + "Much more efficient than other competing brands!")
+        // spotless:off
+        tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.component_assembler_coal"))
+            .addMarkdown(new ResourceLocation("gregtech", "component-assembly-line"))
             .addSupportAny()
             .addUnlimitedTierSkips()
             .beginStructureBlock(9, 10, 33, true)
-            .addController("Front center, 8th layer")
-            .addCasing("516-646", "Advanced Iridium Plated Machine Casing", false)
-            .addCasing("280", "UV+ Tiered Glass", false)
-            .addCasing("126", "PBI Pipe Casing", false)
-            .addCasing("124", "Advanced Filter Casing", false)
-            .addCasing("55", "Assembly Line Casing", false)
-            .addCasing("43", "Component Assembly Line Casing", true)
-            .addCasing("30", "Assembler Machine Casing", false)
-            .addCasing("2-4", "Tungstensteel Frame Box", false)
-            .addEnergyHatch("1+", "Any outer iridium casing on the 2nd to top layer", 3)
-            .addMaintenanceHatch("1", "Any casing around controller", 4)
-            .addInputBus("1-8", "Any casing or frame box at front of conveyor belt", 1)
-            .addInputHatch("0+", "Any side bottom edge casing", 2)
-            .addOutputBus("1+", "Any casing at end of conveyor belt", 5)
+            .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_8th_layer"))
+            .addCasing("516-646", StatCollector.translateToLocal("gt.blockcasings8.7.name"), false)
+            .addCasing("280", StatCollector.translateToLocalFormatted("gt.mbtt.structure.min_tiered_glass", GTValues.VN[VoltageIndex.UV]), false)
+            .addCasing("126", StatCollector.translateToLocal("gt.blockcasings9.0.name"), false)
+            .addCasing("124", StatCollector.translateToLocal("gt.blockcasings9.1.name"), false)
+            .addCasing("55", StatCollector.translateToLocal("gt.blockcasings2.5.name"), false)
+            .addCasing("43", StatCollector.translateToLocal("componentAssemblyLineCasing.name"), true)
+            .addCasing("30", StatCollector.translateToLocal("gt.blockcasings2.9.name"), false)
+            .addCasing("2-4", OrePrefixes.frameGt.getLocalizedNameForItem(Materials.TungstenSteel), false)
+            .addEnergyHatch("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_outer_iridium_casing_2nd_to_top_layer"), 3)
+            .addMaintenanceHatch("1", StatCollector.translateToLocal("gt.mbtt.structure.any_casing_around_controller"), 4)
+            .addInputBus("1-8", StatCollector.translateToLocal("gt.mbtt.structure.any_casing_or_frame_box_at_conveyor_start"), 1)
+            .addInputHatch("0+", StatCollector.translateToLocal("gt.mbtt.structure.any_side_bottom_edge_casing"), 2)
+            .addOutputBus("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_casing_at_conveyor_end"), 5)
             .addStructureInfo("")
             .addSubChannel(GTStructureChannels.BOROGLASS)
             .addSubChannel(GTStructureChannels.COMPONENT_ASSEMBLYLINE_CASING)
-            .toolTipFinisher(EnumChatFormatting.AQUA + "MadMan310");
+            .toolTipFinisher();
+        // spotless:on
         return tt;
     }
 
@@ -259,15 +255,13 @@ public class MTEComponentAssemblyLine extends MTEExtendedPowerMultiBlockBase<MTE
      * Changes and adds new information to the default info data for the scanner.
      */
     @Override
-    public String[] getInfoData() {
-        String[] origin = super.getInfoData();
-        String[] ret = new String[origin.length + 1];
-        System.arraycopy(origin, 0, ret, 0, origin.length);
-        ret[origin.length] = IGregTechDeviceInformation.encode(
-            "scanner.info.CASS.tier",
-            casingTier >= 0 ? GTValues.VN[casingTier + 1]
-                : StatCollector.translateToLocal("scanner.info.CASS.tier.none"));
-        return ret;
+    public void getInfoData(List<IChatComponent> info) {
+        super.getInfoData(info);
+        info.add(
+            new ChatComponentTranslation(
+                "scanner.info.CASS.tier",
+                casingTier >= 0 ? GTValues.VN[casingTier + 1]
+                    : new ChatComponentTranslation("scanner.info.CASS.tier.none")));
     }
 
     @Override
@@ -290,13 +284,18 @@ public class MTEComponentAssemblyLine extends MTEExtendedPowerMultiBlockBase<MTE
     }
 
     @Override
+    protected MaxSpecialValue getPatternRecipeFilter() {
+        return new MaxSpecialValue(casingTier + 1);
+    }
+
+    @Override
     protected ProcessingLogic createProcessingLogic() {
         return new ProcessingLogic() {
 
             @NotNull
             @Override
             protected CheckRecipeResult validateRecipe(@NotNull GTRecipe recipe) {
-                if (recipe.mSpecialValue > casingTier + 1) {
+                if (!getPatternRecipeFilter().test(recipe)) {
                     return CheckRecipeResultRegistry.insufficientMachineTier(recipe.mSpecialValue);
                 }
                 return CheckRecipeResultRegistry.SUCCESSFUL;

@@ -4,7 +4,6 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.util.EnumChatFormatting;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import org.jetbrains.annotations.Nullable;
@@ -13,6 +12,7 @@ import gregtech.api.enums.ItemList;
 import gregtech.api.interfaces.IDataCopyable;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
+import gregtech.api.util.DataStickDisplay;
 import gregtech.api.util.GTUtility;
 
 /// A hatch that emits or receives a redstone signal. This does not perform any redstone logic.
@@ -22,8 +22,16 @@ public abstract class MTEHatchConfigurableBase extends MTEBaseFactoryHatch imple
         super(id, name, tier, description);
     }
 
+    public MTEHatchConfigurableBase(int id, String name, int tier, int inventorySlots, String[] description) {
+        super(id, name, tier, inventorySlots, description);
+    }
+
     public MTEHatchConfigurableBase(MTEHatchConfigurableBase prototype) {
         super(prototype);
+    }
+
+    public MTEHatchConfigurableBase(MTEHatchConfigurableBase prototype, int inventorySlots) {
+        super(prototype, inventorySlots);
     }
 
     @Override
@@ -37,16 +45,24 @@ public abstract class MTEHatchConfigurableBase extends MTEBaseFactoryHatch imple
     public abstract String getCopiedDataIdentifier(EntityPlayer player);
 
     public void setOutput(boolean active) {
+        setOutput(active ? 15 : 0);
+    }
+
+    public void setOutput(int power) {
         IGregTechTileEntity igte = getBaseMetaTileEntity();
 
         if (igte == null || igte.isDead()) return;
 
+        ForgeDirection front = igte.getFrontFacing();
+
         for (ForgeDirection dir : ForgeDirection.VALID_DIRECTIONS) {
-            igte.setStrongOutputRedstoneSignal(dir, (byte) 0);
+            if (dir != front) {
+                igte.setStrongOutputRedstoneSignal(dir, (byte) 0);
+            }
         }
 
-        igte.setStrongOutputRedstoneSignal(igte.getFrontFacing(), (byte) (active ? 15 : 0));
-        igte.setActive(active);
+        igte.setStrongOutputRedstoneSignal(igte.getFrontFacing(), (byte) (power));
+        igte.setActive(power > 0);
     }
 
     @Override
@@ -61,8 +77,7 @@ public abstract class MTEHatchConfigurableBase extends MTEBaseFactoryHatch imple
         ItemStack heldItem = player.getHeldItem();
         if (!ItemList.Tool_DataStick.isStackEqual(heldItem, false, true)) return;
 
-        heldItem.setTagCompound(getCopiedData(player));
-        heldItem.setStackDisplayName(EnumChatFormatting.RESET + getStackForm(1).getDisplayName() + " Config");
+        DataStickDisplay.write(heldItem, getCopiedData(player), "machine_config", getStackForm(1));
 
         GTUtility.sendChatTrans(player, "GT5U.machines.controller_hatch.saved");
     }

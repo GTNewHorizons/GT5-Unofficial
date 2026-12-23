@@ -18,6 +18,7 @@ import com.cleanroommc.modularui.value.sync.PanelSyncManager;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.api.enums.GTValues;
+import gregtech.api.enums.Mods;
 import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
@@ -37,6 +38,7 @@ import tectech.util.CommonValues;
 /**
  * Created by Tec on 23.03.2017.
  */
+@IMetaTileEntity.SkipGenerateDescription
 public class MTEDebugPowerGenerator extends MTETieredMachineBlock implements IConnectsToEnergyTunnel {
 
     public static ITexture GENNY;
@@ -54,7 +56,7 @@ public class MTEDebugPowerGenerator extends MTETieredMachineBlock implements ICo
             aNameRegional,
             aTier,
             0,
-            new String[] { CommonValues.TEC_MARK_GENERAL, translateToLocal("gt.blockmachines.debug.tt.genny.desc.0"),
+            new String[] { translateToLocal("gt.blockmachines.debug.tt.genny.desc.0"),
                 EnumChatFormatting.AQUA + translateToLocal("gt.blockmachines.debug.tt.genny.desc.3"),
                 EnumChatFormatting.BLUE + translateToLocal("gt.blockmachines.debug.tt.genny.desc.1"),
                 EnumChatFormatting.BLUE + translateToLocal("gt.blockmachines.debug.tt.genny.desc.2") });
@@ -83,7 +85,7 @@ public class MTEDebugPowerGenerator extends MTETieredMachineBlock implements ICo
     @SideOnly(Side.CLIENT)
     public void registerIcons(IIconRegister aBlockIconRegister) {
         super.registerIcons(aBlockIconRegister);
-        GENNY = TextureFactory.of(Textures.BlockIcons.custom("iconsets/GENNY"));
+        GENNY = TextureFactory.of(Textures.BlockIcons.custom(Mods.GregTech.resourceDomain, "iconsets/GENNY"));
     }
 
     @Override

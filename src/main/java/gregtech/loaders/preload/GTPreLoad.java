@@ -29,12 +29,10 @@ import cpw.mods.fml.common.ModContainer;
 import gregtech.GTMod;
 import gregtech.api.GregTechAPI;
 import gregtech.api.enums.GTValues;
-import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.util.GTConfig;
 import gregtech.api.util.GTLanguageManager;
-import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTRecipeBuilder;
 import gregtech.api.util.GTUtility;
 import gregtech.client.renderer.waila.TTRenderGTProgressBar;
@@ -247,7 +245,10 @@ public class GTPreLoad {
             final String reEnable = mMTTags.get(i);
             OrePrefixes tPrefix = OrePrefixes.getOrePrefix(reEnable);
             if (tPrefix != null) {
-                Materials tName = Materials.get(reEnable.replaceFirst(tPrefix.toString(), ""));
+                Materials tName = Materials.get(
+                    reEnable.substring(
+                        tPrefix.getName()
+                            .length()));
                 tPrefix.mDisabledItems.remove(tName);
                 tPrefix.mGeneratedItems.add(tName);
                 if (tPrefix == OrePrefixes.screw) {
@@ -282,23 +283,6 @@ public class GTPreLoad {
                 GT_FML_LOGGER.info("noPrefix {}", reEnable);
             }
         }
-    }
-
-    public static void adjustScrap() {
-        GT_FML_LOGGER.info("GTMod: Removing all original Scrapbox Drops.");
-        try {
-            Objects.requireNonNull(GTUtility.getField("ic2.core.item.ItemScrapbox$Drop", "topChance", true, true))
-                .set(null, 0);
-            ((List<?>) Objects
-                .requireNonNull(GTUtility.getFieldContent(ic2.api.recipe.Recipes.scrapboxDrops, "drops", true, true)))
-                    .clear();
-        } catch (Exception e) {
-            if (GTValues.D1) {
-                GT_FML_LOGGER.error(e);
-            }
-        }
-        GT_FML_LOGGER.debug("GTMod: Adding Scrap with a Weight of 200.0F to the Scrapbox Drops.");
-        GTModHandler.addScrapboxDrop(200.0F, ItemList.IC2_Scrap.get(1L));
     }
 
     public static void loadConfig() {
@@ -353,6 +337,8 @@ public class GTPreLoad {
         GTMod.proxy.gt6Cable = Gregtech.general.gt6Cable;
         GTMod.proxy.ic2EnergySourceCompat = Gregtech.general.ic2EnergySourceCompat;
         GTMod.proxy.costlyCableConnection = Gregtech.general.costlyCableConnection;
+        GTMod.proxy.cableMultiConnectEnabled = Gregtech.general.cableMultiConnectEnabled;
+        GTMod.proxy.cableMultiConnectLimit = Gregtech.general.cableMultiConnectLimit;
         GTMod.proxy.crashOnNullRecipeInput = Gregtech.general.crashOnNullRecipeInput;
         if ((boolean) Launch.blackboard.get("fml.deobfuscatedEnvironment")) {
             GTMod.proxy.crashOnNullRecipeInput = false; // Use flags in GTRecipeBuilder instead!
@@ -373,7 +359,6 @@ public class GTPreLoad {
         GTValues.enableChunkloaders = Gregtech.machines.enableChunkloaders;
         GTValues.alwaysReloadChunkloaders = Gregtech.machines.alwaysReloadChunkloaders;
         GTValues.debugChunkloaders = Gregtech.debug.debugChunkloaders;
-        GTValues.disableDigitalChestsExternalAccess = Gregtech.machines.disableDigitalChestsExternalAccess;
         GregTechAPI.sMachineExplosions = Gregtech.machines.machineExplosions;
         GregTechAPI.sMachineFlammable = Gregtech.machines.machineFlammable;
         GregTechAPI.sMachineNonWrenchExplosions = Gregtech.machines.machineNonWrenchExplosions;

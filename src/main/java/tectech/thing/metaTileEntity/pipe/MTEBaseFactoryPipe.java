@@ -1,22 +1,23 @@
 package tectech.thing.metaTileEntity.pipe;
 
 import static gregtech.api.enums.Dyes.MACHINE_METAL;
-import static gregtech.api.util.GTRecipeBuilder.SECONDS;
 
 import java.util.ArrayList;
 import java.util.List;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.IChatComponent;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import gregtech.api.enums.Dyes;
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.HarvestTool;
+import gregtech.api.enums.Mods;
 import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.ITexture;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaPipeEntity;
 import gregtech.api.render.TextureFactory;
@@ -24,9 +25,12 @@ import io.netty.buffer.ByteBuf;
 
 public abstract class MTEBaseFactoryPipe extends MetaPipeEntity {
 
-    public static final IIconContainer EM_PIPE = Textures.BlockIcons.custom("iconsets/EM_DATA");
-    public static final IIconContainer EM_BAR = Textures.BlockIcons.custom("iconsets/EM_BAR");
-    public static final IIconContainer EM_BAR_ACTIVE = Textures.BlockIcons.custom("iconsets/EM_BAR_ACTIVE");
+    public static final IIconContainer EM_PIPE = Textures.BlockIcons
+        .custom(Mods.GregTech.resourceDomain, "iconsets/EM_DATA");
+    public static final IIconContainer EM_BAR = Textures.BlockIcons
+        .custom(Mods.GregTech.resourceDomain, "iconsets/EM_BAR");
+    public static final IIconContainer EM_BAR_ACTIVE = Textures.BlockIcons
+        .custom(Mods.GregTech.resourceDomain, "iconsets/EM_BAR_ACTIVE");
 
     private boolean mIsActive;
 
@@ -112,10 +116,19 @@ public abstract class MTEBaseFactoryPipe extends MetaPipeEntity {
         return mIsActive;
     }
 
+    public void setActive(boolean active) {
+        if (mIsActive != active) {
+            mIsActive = active;
+            getBaseMetaTileEntity().issueTileUpdate();
+        }
+    }
+
     @Override
     public void onFirstTick(IGregTechTileEntity base) {
         super.onFirstTick(base);
-        onPostTick(base, 31);
+        if (base.isServerSide()) {
+            checkConnections();
+        }
     }
 
     @Override
@@ -128,24 +141,14 @@ public abstract class MTEBaseFactoryPipe extends MetaPipeEntity {
         super.onPostTick(base, aTick);
 
         if (base.isServerSide()) {
-            if (mCheckConnections && base.isServerSide()) {
+            if (mCheckConnections) {
                 mCheckConnections = false;
                 checkConnections();
             }
-
-            if (aTick % SECONDS == 0) {
-
-                boolean isActive = checkActive();
-                if (mIsActive != isActive) {
-                    mIsActive = isActive;
-                    base.issueTileUpdate();
-                }
+            if (aTick > 1) {
+                base.tryDisableTicking();
             }
         }
-    }
-
-    protected boolean checkActive() {
-        return false;
     }
 
     @Override
@@ -154,7 +157,7 @@ public abstract class MTEBaseFactoryPipe extends MetaPipeEntity {
     }
 
     @Override
-    protected void checkConnections() {
+    public void checkConnections() {
         mCheckConnections = false;
     }
 
@@ -164,9 +167,10 @@ public abstract class MTEBaseFactoryPipe extends MetaPipeEntity {
     }
 
     @Override
-    public String[] getInfoData() {
-        return new String[] { getActive() ? IGregTechDeviceInformation.encode("tt.infodata.pipe.active")
-            : IGregTechDeviceInformation.encode("tt.infodata.pipe.inactive") };
+    public void getInfoData(List<IChatComponent> info) {
+        info.add(
+            getActive() ? new ChatComponentTranslation("tt.infodata.pipe.active")
+                : new ChatComponentTranslation("tt.infodata.pipe.inactive"));
     }
 
     @Override

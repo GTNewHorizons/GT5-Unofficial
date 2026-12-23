@@ -50,6 +50,7 @@ import goodgenerator.loader.Loaders;
 import gregtech.api.GregTechAPI;
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.Materials;
+import gregtech.api.enums.Mods;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.SoundResource;
 import gregtech.api.enums.Textures;
@@ -80,17 +81,20 @@ import gregtech.api.util.tooltip.TooltipHelper;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.tileentities.machines.IDualInputHatch;
+import gregtech.crossmod.ae2.PatternTargetKey.MaxSpecialValue;
 
 @IMetaTileEntity.SkipGenerateDescription
 public class MTEPreciseAssembler extends MTEExtendedPowerMultiBlockBase<MTEPreciseAssembler>
     implements ISurvivalConstructable {
 
-    private static final IIconContainer textureFontOn = Textures.BlockIcons.custom("iconsets/OVERLAY_QTANK");
+    private static final IIconContainer textureFontOn = Textures.BlockIcons
+        .custom(Mods.GregTech.resourceDomain, "iconsets/OVERLAY_QTANK");
     private static final IIconContainer textureFontOn_Glow = Textures.BlockIcons
-        .customOptional("iconsets/OVERLAY_QTANK_GLOW");
-    private static final IIconContainer textureFontOff = Textures.BlockIcons.custom("iconsets/OVERLAY_QCHEST");
+        .customOptional(Mods.GregTech.resourceDomain, "iconsets/OVERLAY_QTANK_GLOW");
+    private static final IIconContainer textureFontOff = Textures.BlockIcons
+        .custom(Mods.GregTech.resourceDomain, "iconsets/OVERLAY_QCHEST");
     private static final IIconContainer textureFontOff_Glow = Textures.BlockIcons
-        .customOptional("iconsets/OVERLAY_QCHEST_GLOW");
+        .customOptional(Mods.GregTech.resourceDomain, "iconsets/OVERLAY_QCHEST_GLOW");
 
     protected IStructureDefinition<MTEPreciseAssembler> multiDefinition = null;
     protected int casingAmount;
@@ -126,7 +130,14 @@ public class MTEPreciseAssembler extends MTEExtendedPowerMultiBlockBase<MTEPreci
                     'C',
                     GTStructureChannels.PRASS_UNIT_CASING.use(
                         buildHatchAdder(MTEPreciseAssembler.class)
-                            .atLeast(InputBus, InputHatch, OutputBus, Maintenance, Muffler, ExoticEnergy.or(Energy))
+                            .atLeast(
+                                InputBus,
+                                InputHatch,
+                                OutputBus,
+                                OutputHatch,
+                                Maintenance,
+                                Muffler,
+                                ExoticEnergy.or(Energy))
                             .casingIndex(CASING_INDEX)
                             .hint(1)
                             .buildAndChain(
@@ -188,16 +199,20 @@ public class MTEPreciseAssembler extends MTEExtendedPowerMultiBlockBase<MTEPreci
     }
 
     @Override
+    protected MaxSpecialValue getPatternRecipeFilter() {
+        return machineMode == MACHINEMODE_PRECISE ? new MaxSpecialValue(casingTier + 1) : null;
+    }
+
+    @Override
     protected ProcessingLogic createProcessingLogic() {
         return new ProcessingLogic() {
 
             @Nonnull
             @Override
             protected CheckRecipeResult validateRecipe(@Nonnull GTRecipe recipe) {
-                if (machineMode == MACHINEMODE_PRECISE) {
-                    if (recipe.mSpecialValue > (casingTier + 1)) {
-                        return CheckRecipeResultRegistry.insufficientMachineTier(recipe.mSpecialValue);
-                    }
+                final MaxSpecialValue filter = getPatternRecipeFilter();
+                if (filter != null && !filter.test(recipe)) {
+                    return CheckRecipeResultRegistry.insufficientMachineTier(recipe.mSpecialValue);
                 }
                 return CheckRecipeResultRegistry.SUCCESSFUL;
             }

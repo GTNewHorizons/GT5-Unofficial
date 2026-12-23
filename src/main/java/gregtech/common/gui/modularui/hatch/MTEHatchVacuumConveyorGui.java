@@ -55,6 +55,7 @@ import gregtech.api.modularui2.GTGuiTextures;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.StringUtils;
 import gregtech.common.gui.modularui.hatch.base.MTEHatchBaseGui;
+import gregtech.common.gui.modularui.widget.NanochipCCDisplayWidget;
 import gregtech.common.tileentities.machines.multi.nanochip.hatches.MTEHatchVacuumConveyor;
 import gregtech.common.tileentities.machines.multi.nanochip.util.CircuitComponent;
 import gregtech.common.tileentities.machines.multi.nanochip.util.CircuitComponentPacket;
@@ -71,7 +72,6 @@ public class MTEHatchVacuumConveyorGui extends MTEHatchBaseGui<MTEHatchVacuumCon
             .child(createButtonHoldingColumn(panel, syncManager));
     }
 
-    // todo: add more functionality from the ticket
     protected Flow createButtonHoldingColumn(ModularPanel panel, PanelSyncManager syncManager) {
         Flow column = Flow.column()
             .width(40)
@@ -95,19 +95,19 @@ public class MTEHatchVacuumConveyorGui extends MTEHatchBaseGui<MTEHatchVacuumCon
             .deserializer(buf -> new CircuitComponentPacket((NBTTagCompound) NetworkUtils.readNBTBase(buf)))
             .serializer((buf, item) -> NetworkUtils.writeNBTBase(buf, item.writeToNBT()))
             .equals(CircuitComponentPacket::equals)
-            .build()
-            .allowC2S();
+            .build();
         syncManager.syncValue("contents", contentsSyncHandler);
+        syncManager.registerSyncedAction("voidCCs", Side.SERVER, p -> {
+            machine.contents = new CircuitComponentPacket();
+            machine.markDirty();
+        });
         syncManager.registerSyncedAction("dumpCCs", Side.SERVER, p -> {
-            GenericSyncValue<CircuitComponentPacket, ?> syncContents = syncManager
-                .findSyncHandler("contents", GenericSyncValue.class);
-
             ItemStack stack = machine.inventoryHandler.getStackInSlot(0);
             if (stack == null) return;
             if (!(stack.getItem() instanceof ItemBasicStorageCell)) return;
 
-            CircuitComponentPacket ccs = syncContents.getValue();
-            if (ccs.isEmpty()) return;
+            CircuitComponentPacket ccs = machine.contents;
+            if (ccs == null || ccs.isEmpty()) return;
 
             BaseActionSource src = new BaseActionSource();
 
@@ -132,6 +132,7 @@ public class MTEHatchVacuumConveyorGui extends MTEHatchBaseGui<MTEHatchVacuumCon
                 }
             }
             machine.contents = new CircuitComponentPacket(leftovers);
+            machine.markDirty();
         });
     }
 
@@ -183,7 +184,7 @@ public class MTEHatchVacuumConveyorGui extends MTEHatchBaseGui<MTEHatchVacuumCon
     }
 
     private Widget<?> createSlotWidget(ItemStack item, long amount, PanelSyncManager syncManager) {
-        return new Widget<>().size(18)
+        return new NanochipCCDisplayWidget(item).size(18)
             .background(
                 GTGuiTextures.SLOT_ITEM_NANOCHIP,
                 new DynamicDrawable(
@@ -204,13 +205,9 @@ public class MTEHatchVacuumConveyorGui extends MTEHatchBaseGui<MTEHatchVacuumCon
     }
 
     protected ButtonWidget<?> createVoidButton(PanelSyncManager syncManager) {
-        @SuppressWarnings("unchecked")
-        GenericSyncValue<CircuitComponentPacket, ?> syncContents = syncManager
-            .findSyncHandler("contents", GenericSyncValue.class);
-
         return new ButtonWidget<>().overlay(GuiTextures.CODE)
             .onMousePressed(mouseButton -> {
-                syncContents.setValue(new CircuitComponentPacket());
+                syncManager.callSyncedAction("voidCCs");
                 return true;
             })
             .addTooltipLine(StatCollector.translateToLocal("GT5U.tooltip.nac.interface.delete_stored"));

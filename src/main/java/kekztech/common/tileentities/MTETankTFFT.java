@@ -8,13 +8,13 @@ import static gregtech.api.enums.HatchElement.Energy;
 import static gregtech.api.enums.HatchElement.InputHatch;
 import static gregtech.api.enums.HatchElement.Maintenance;
 import static gregtech.api.enums.HatchElement.OutputHatch;
+import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.trueFalse;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
+import static gregtech.api.util.tooltip.TooltipHelper.anyCasingText;
 import static net.minecraft.util.StatCollector.translateToLocal;
 
 import java.math.BigInteger;
-import java.text.MessageFormat;
-import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -25,7 +25,11 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
@@ -36,6 +40,9 @@ import net.minecraftforge.fluids.FluidTankInfo;
 
 import org.jetbrains.annotations.NotNull;
 
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentFluid;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentFluidName;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.StructureLibAPI;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.AutoPlaceEnvironment;
@@ -46,6 +53,7 @@ import com.gtnewhorizon.structurelib.structure.StructureUtility;
 import com.gtnewhorizon.structurelib.util.ItemStackPredicate;
 
 import gregtech.api.enums.GTValues;
+import gregtech.api.enums.Mods;
 import gregtech.api.enums.Textures;
 import gregtech.api.enums.VoltageIndex;
 import gregtech.api.fluid.GTFluidTank;
@@ -54,7 +62,6 @@ import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEEnhancedMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchOutput;
@@ -109,12 +116,14 @@ public class MTETankTFFT extends MTEEnhancedMultiBlockBase<MTETankTFFT>
 
     private enum TFFTMultiHatch implements IHatchElement<MTETankTFFT> {
 
-        INSTANCE;
+        INSTANCE("GT5U.MBTT.TFFTHatch");
 
+        private final String name;
         private final List<? extends Class<? extends IMetaTileEntity>> mteClasses;
 
         @SafeVarargs
-        TFFTMultiHatch(Class<? extends IMetaTileEntity>... mteClasses) {
+        TFFTMultiHatch(String name, Class<? extends IMetaTileEntity>... mteClasses) {
+            this.name = name;
             this.mteClasses = Arrays.asList(mteClasses);
         }
 
@@ -131,6 +140,16 @@ public class MTETankTFFT extends MTEEnhancedMultiBlockBase<MTETankTFFT>
         @Override
         public long count(MTETankTFFT t) {
             return t.tfftHatch == null ? 0 : 1;
+        }
+
+        @Override
+        public String getDisplayName() {
+            return StatCollector.translateToLocal(name);
+        }
+
+        @Override
+        public String getDescriptionLangKey() {
+            return name;
         }
     }
 
@@ -200,11 +219,14 @@ public class MTETankTFFT extends MTEEnhancedMultiBlockBase<MTETankTFFT>
         }
     }
 
-    private static final IIconContainer TEXTURE_TFFT = Textures.BlockIcons.custom("iconsets/TFFT");
-    private static final IIconContainer TEXTURE_TFFT_GLOW = Textures.BlockIcons.customOptional("iconsets/TFFT_GLOW");
-    private static final IIconContainer TEXTURE_TFFT_ACTIVE = Textures.BlockIcons.custom("iconsets/TFFT_ACTIVE");
+    private static final IIconContainer TEXTURE_TFFT = Textures.BlockIcons
+        .custom(Mods.GregTech.resourceDomain, "iconsets/TFFT");
+    private static final IIconContainer TEXTURE_TFFT_GLOW = Textures.BlockIcons
+        .customOptional(Mods.GregTech.resourceDomain, "iconsets/TFFT_GLOW");
+    private static final IIconContainer TEXTURE_TFFT_ACTIVE = Textures.BlockIcons
+        .custom(Mods.GregTech.resourceDomain, "iconsets/TFFT_ACTIVE");
     private static final IIconContainer TEXTURE_TFFT_ACTIVE_GLOW = Textures.BlockIcons
-        .customOptional("iconsets/TFFT_ACTIVE_GLOW");
+        .customOptional(Mods.GregTech.resourceDomain, "iconsets/TFFT_ACTIVE_GLOW");
     private static final int CASING_TEXTURE_ID_1 = (12 << 7) | 127;
     private static final int CASING_TEXTURE_ID_2 = 176;
 
@@ -347,8 +369,8 @@ public class MTETankTFFT extends MTEEnhancedMultiBlockBase<MTETankTFFT>
             .addMarkdown(new ResourceLocation("gregtech", "tfft-fluid-tank"))
             .beginVariableStructureBlock(5, 5, 5, 5, 5, 15, false)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center"))
-            .addEnergyHatch("0+", StatCollector.translateToLocal("gt.mbtt.structure.any_casing"), 1, 2)
-            .addMaintenanceHatch("1", StatCollector.translateToLocal("gt.mbtt.structure.any_casing"), 1, 2)
+            .addEnergyHatch("0+", anyCasingText(), 1, 2)
+            .addMaintenanceHatch("1", anyCasingText(), 1, 2)
             .addMiscHatch(
                 "0-1",
                 StatCollector.translateToLocal("kekztech.multiblock.TankTFFT.multi_io_hatch"),
@@ -376,7 +398,11 @@ public class MTETankTFFT extends MTEEnhancedMultiBlockBase<MTETankTFFT>
                 MIN_CASING_AMOUNT + "-46",
                 StatCollector.translateToLocal("tile.kekztech_tfftstoragefield_block.0.name"),
                 false)
-            .addCasing("27", StatCollector.translateToLocal("kekztech.multiblock.TankTFFT.field_storage_block"), true)
+            .addCasing(
+                "27",
+                StatCollector.translateToLocal("kekztech.multiblock.TankTFFT.field_storage_block"),
+                true,
+                true)
             .addStructureInfo("")
             .addStructureInfo(StatCollector.translateToLocal("GT5U.MBTT.Structure.Slice"))
             .addCasing(
@@ -384,7 +410,11 @@ public class MTETankTFFT extends MTEEnhancedMultiBlockBase<MTETankTFFT>
                 StatCollector
                     .translateToLocalFormatted("gt.mbtt.structure.min_tiered_glass", GTValues.VN[VoltageIndex.EV]),
                 false)
-            .addCasing("9", StatCollector.translateToLocal("kekztech.multiblock.TankTFFT.field_storage_block"), true)
+            .addCasing(
+                "9",
+                StatCollector.translateToLocal("kekztech.multiblock.TankTFFT.field_storage_block"),
+                true,
+                true)
             .addStructureInfo("")
             .addStructureFooter(StatCollector.translateToLocal("kekztech.multiblock.TankTFFT.footer1"))
             .addStructureFooter(StatCollector.translateToLocal("kekztech.multiblock.TankTFFT.footer2"))
@@ -582,47 +612,46 @@ public class MTETankTFFT extends MTEEnhancedMultiBlockBase<MTETankTFFT>
     }
 
     @Override
-    public String[] getInfoData() {
-        ArrayList<String> ll = new ArrayList<>();
-        NumberFormat nf = NumberFormat.getNumberInstance();
-
-        ll.add(IGregTechDeviceInformation.encode("kekztech.infodata.tank.tfft.stored_fluids"));
+    public void getInfoData(List<IChatComponent> ll) {
+        ll.add(new ChatComponentTranslation("kekztech.infodata.tank.tfft.stored_fluids"));
         for (int i = 0; i < MAX_DISTINCT_FLUIDS; i++) {
             GTFluidTank tank = STORE[i];
-            if (tank.isEmpty()) {
-                ll.add(
-                    MessageFormat.format(
-                        "{0} - {1}: {2}L ({3}%)",
-                        i,
-                        StatCollector.translateToLocal("kekztech.infodata.tank.tfft.stored_fluids.null"),
-                        0,
-                        0));
-            } else {
-                ll.add(
-                    MessageFormat.format(
-                        "{0} - {1}: {2}L ({3}%)",
-                        i,
-                        STORE[i].get()
-                            .getLocalizedName(),
-                        nf.format(STORE[i].amount()),
-                        capacityPerFluid > 0 ? STORE[i].amount() * 100 / capacityPerFluid : 0));
-            }
+            final boolean empty = tank.isEmpty();
+            ll.add(
+                new ChatComponentText(i + " - ")
+                    .appendSibling(
+                        empty ? new ChatComponentTranslation("kekztech.infodata.tank.tfft.stored_fluids.null")
+                            : new ChatComponentFluidName(tank.get()))
+                    .appendText(": ")
+                    .appendSibling(new ChatComponentFluid(empty ? 0 : tank.amount()))
+                    .appendText(" (")
+                    .appendSibling(
+                        new ChatComponentNumber(
+                            empty || capacityPerFluid <= 0 ? 0 : tank.amount() * 100 / capacityPerFluid))
+                    .appendText("%)"));
         }
-        ll.add(IGregTechDeviceInformation.encode("kekztech.infodata.operational_data"));
-        ll.add(IGregTechDeviceInformation.encode("kekztech.infodata.tank.tfft.used", nf.format(getStoredAmount())));
-        ll.add(IGregTechDeviceInformation.encode("kekztech.infodata.tank.tfft.total", nf.format(capacity)));
+        ll.add(new ChatComponentTranslation("kekztech.infodata.operational_data"));
         ll.add(
-            IGregTechDeviceInformation
-                .encode("kekztech.infodata.tank.tfft.per_fluid_capacity", nf.format(capacityPerFluid)));
-        ll.add(IGregTechDeviceInformation.encode("kekztech.infodata.tank.tfft.running_cost", getActualEnergyUsage()));
-        ll.add(IGregTechDeviceInformation.encode("kekztech.infodata.tank.tfft.auto_voiding", doVoidExcess));
+            new ChatComponentTranslation(
+                "kekztech.infodata.tank.tfft.used",
+                new ChatComponentFluid(getStoredAmount())));
+        ll.add(new ChatComponentTranslation("kekztech.infodata.tank.tfft.total", new ChatComponentFluid(capacity)));
         ll.add(
-            IGregTechDeviceInformation.encode(
+            new ChatComponentTranslation(
+                "kekztech.infodata.tank.tfft.per_fluid_capacity",
+                new ChatComponentFluid(capacityPerFluid)));
+        ll.add(
+            new ChatComponentTranslation(
+                "kekztech.infodata.tank.tfft.running_cost",
+                new ChatComponentNumber(getActualEnergyUsage())));
+        ll.add(new ChatComponentTranslation("kekztech.infodata.tank.tfft.auto_voiding", trueFalse(doVoidExcess)));
+        ll.add(
+            new ChatComponentTranslation(
                 getRepairStatus() == getIdealStatus() ? "kekztech.infodata.multi.maintenance_status.ok"
                     : "kekztech.infodata.multi.maintenance_status.bad"));
-        ll.add(EnumChatFormatting.STRIKETHROUGH + "---------------------------------------------");
-
-        return ll.toArray(new String[0]);
+        ll.add(
+            new ChatComponentText("---------------------------------------------")
+                .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.STRIKETHROUGH)));
     }
 
     @Override
@@ -664,7 +693,9 @@ public class MTETankTFFT extends MTEEnhancedMultiBlockBase<MTETankTFFT>
         ItemStack aTool) {
         super.onScrewdriverRightClick(side, aPlayer, aX, aY, aZ, aTool);
         this.setDoVoidExcess(!doVoidExcess);
-        GTUtility.sendChatToPlayer(aPlayer, "Auto-voiding " + (this.doVoidExcess ? "enabled" : "disabled"));
+        GTUtility.sendChatTrans(
+            aPlayer,
+            this.doVoidExcess ? "yottank.chat.voidExcessEnabled" : "yottank.chat.voidExcessDisabled");
     }
 
     @Override

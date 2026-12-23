@@ -1,6 +1,5 @@
 package goodgenerator.blocks.tileEntity;
 
-import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.*;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
@@ -15,30 +14,30 @@ import java.util.List;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
+import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import org.jetbrains.annotations.NotNull;
 
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
-import com.gtnewhorizons.modularui.api.NumberFormatMUI;
-import com.gtnewhorizons.modularui.api.math.Alignment;
-import com.gtnewhorizons.modularui.common.widget.DynamicPositionedColumn;
-import com.gtnewhorizons.modularui.common.widget.FakeSyncWidget;
-import com.gtnewhorizons.modularui.common.widget.SlotWidget;
-import com.gtnewhorizons.modularui.common.widget.TextWidget;
 
 import goodgenerator.api.recipe.GoodGeneratorRecipeMaps;
+import goodgenerator.blocks.tileEntity.GTMetaTileEntity.MTEHatchNeutronSensor;
 import goodgenerator.blocks.tileEntity.GTMetaTileEntity.MTENeutronAccelerator;
-import goodgenerator.blocks.tileEntity.GTMetaTileEntity.MTENeutronSensor;
 import goodgenerator.loader.Loaders;
 import goodgenerator.util.ItemRefer;
 import gregtech.api.GregTechAPI;
 import gregtech.api.enums.Materials;
+import gregtech.api.enums.Mods;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.IHatchElement;
@@ -46,10 +45,8 @@ import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
-import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.objects.XSTR;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.check.CheckRecipeResult;
@@ -61,6 +58,8 @@ import gregtech.api.util.GTUtility;
 import gregtech.api.util.IGTHatchAdder;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.OverclockCalculator;
+import gregtech.common.gui.modularui.multiblock.MTENeutronActivatorGui;
+import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import gregtech.common.misc.GTStructureChannels;
 import tectech.thing.metaTileEntity.multi.base.INameFunction;
 import tectech.thing.metaTileEntity.multi.base.IStatusFunction;
@@ -71,6 +70,7 @@ import tectech.thing.metaTileEntity.multi.base.TTMultiblockBase;
 @IMetaTileEntity.SkipGenerateDescription
 public class MTENeutronActivator extends TTMultiblockBase implements ISurvivalConstructable, ICasingTextureProvider {
 
+    // TODO remove after 2.9
     public Parameters.Group.ParameterIn batchSetting;
 
     /** Name of the batch setting */
@@ -79,30 +79,33 @@ public class MTENeutronActivator extends TTMultiblockBase implements ISurvivalCo
     /** Status of the batch setting */
     public static final IStatusFunction<MTENeutronActivator> BATCH_STATUS = (base, p) -> LedStatus
         .fromLimitsInclusiveOuterBoundary(p.get(), 1, 0, 32, 128);
+    protected static final int WORLD_COORDINATE_LIMIT = 30_000_000;
+    protected static final int MINIMUM_STRUCTURE_HEIGHT = 4;
     protected static IStructureDefinition<MTENeutronActivator> multiDefinition = null;
     protected final ArrayList<MTENeutronAccelerator> mNeutronAccelerator = new ArrayList<>();
-    protected final ArrayList<MTENeutronSensor> mNeutronSensor = new ArrayList<>();
+    protected final ArrayList<MTEHatchNeutronSensor> mNeutronSensor = new ArrayList<>();
     protected int casingAmount = 0;
     protected int height = 0;
     protected int eV = 0, mCeil = 0, mFloor = 0;
-    protected static final NumberFormatMUI numberFormat;
-    static {
-        numberFormat = new NumberFormatMUI();
-        numberFormat.setMinimumFractionDigits(2);
-        numberFormat.setMaximumFractionDigits(2);
-    }
     final XSTR R = new XSTR();
 
-    private static final IIconContainer textureFontOn = Textures.BlockIcons.custom("icons/NeutronActivator_On");
+    private static final IIconContainer textureFontOn = Textures.BlockIcons
+        .custom(Mods.GregTech.resourceDomain, "icons/NeutronActivator_On");
     private static final IIconContainer textureFontOn_Glow = Textures.BlockIcons
-        .customOptional("icons/NeutronActivator_On_GLOW");
-    private static final IIconContainer textureFontOff = Textures.BlockIcons.custom("icons/NeutronActivator_Off");
+        .customOptional(Mods.GregTech.resourceDomain, "icons/NeutronActivator_On_GLOW");
+    private static final IIconContainer textureFontOff = Textures.BlockIcons
+        .custom(Mods.GregTech.resourceDomain, "icons/NeutronActivator_Off");
     private static final IIconContainer textureFontOff_Glow = Textures.BlockIcons
-        .customOptional("icons/NeutronActivator_Off_GLOW");
+        .customOptional(Mods.GregTech.resourceDomain, "icons/NeutronActivator_Off_GLOW");
 
     protected final String NA_BOTTOM = mName + "buttom";
     protected final String NA_MID = mName + "mid";
     protected final String NA_TOP = mName + "top";
+
+    private int getMaximumStructureHeight() {
+        long maximumHeight = (long) WORLD_COORDINATE_LIMIT - getBaseMetaTileEntity().getYCoord() - 1L;
+        return (int) Math.max(MINIMUM_STRUCTURE_HEIGHT, Math.min(Integer.MAX_VALUE, maximumHeight));
+    }
 
     public MTENeutronActivator(String name) {
         super(name);
@@ -110,6 +113,10 @@ public class MTENeutronActivator extends TTMultiblockBase implements ISurvivalCo
 
     public MTENeutronActivator(int id, String name, String nameRegional) {
         super(id, name, nameRegional);
+    }
+
+    public int geteV() {
+        return eV;
     }
 
     @Override
@@ -228,6 +235,7 @@ public class MTENeutronActivator extends TTMultiblockBase implements ISurvivalCo
                 .addShape(NA_TOP, transpose(new String[][] { { "CCCCC", "CDDDC", "CDDDC", "CDDDC", "CCCCC" } }))
                 .addShape(NA_MID, transpose(new String[][] { { "F   F", " GGG ", " GPG ", " GGG ", "F   F" } }))
                 .addShape(NA_BOTTOM, transpose(new String[][] { { "XX~XX", "XDDDX", "XDDDX", "XDDDX", "XXXXX" } }))
+                .addChannel(GTStructureChannels.STRUCTURE_HEIGHT.get(), 4, 256)
                 .addElement(
                     'C',
                     ofChain(
@@ -306,12 +314,12 @@ public class MTENeutronActivator extends TTMultiblockBase implements ISurvivalCo
             return false;
         } else {
             IMetaTileEntity aMetaTileEntity = aTileEntity.getMetaTileEntity();
-            if (aMetaTileEntity instanceof MTENeutronAccelerator) {
-                ((MTEHatch) aMetaTileEntity).updateTexture(aBaseCasingIndex);
-                return this.mNeutronAccelerator.add((MTENeutronAccelerator) aMetaTileEntity);
-            } else if (aMetaTileEntity instanceof MTENeutronSensor) {
-                ((MTEHatch) aMetaTileEntity).updateTexture(aBaseCasingIndex);
-                return this.mNeutronSensor.add((MTENeutronSensor) aMetaTileEntity);
+            if (aMetaTileEntity instanceof MTENeutronAccelerator neutronAccelerator) {
+                neutronAccelerator.updateTexture(aBaseCasingIndex);
+                return this.mNeutronAccelerator.add(neutronAccelerator);
+            } else if (aMetaTileEntity instanceof MTEHatchNeutronSensor neutronSensor) {
+                neutronSensor.updateTexture(aBaseCasingIndex);
+                return this.mNeutronSensor.add(neutronSensor);
             }
         }
         return false;
@@ -329,12 +337,6 @@ public class MTENeutronActivator extends TTMultiblockBase implements ISurvivalCo
     protected void parametersInstantiation_EM() {
         batchSetting = parametrization.getGroup(9, true)
             .makeInParameter(1, 1, BATCH_SETTING_NAME, BATCH_STATUS);
-    }
-
-    @Override
-    protected int getMaxBatchSize() {
-        // Batch size 1~128
-        return (int) Math.min(Math.max(batchSetting.get(), 1.0D), 128.0D);
     }
 
     @Override
@@ -381,7 +383,7 @@ public class MTENeutronActivator extends TTMultiblockBase implements ISurvivalCo
             if (this.eV < 0) this.eV = 0;
             if (this.eV > maxNeutronKineticEnergy()) doExplosion(4 * 32);
 
-            for (MTENeutronSensor tHatch : mNeutronSensor) {
+            for (MTEHatchNeutronSensor tHatch : mNeutronSensor) {
                 tHatch.updateRedstoneOutput(this.eV);
             }
 
@@ -407,7 +409,8 @@ public class MTENeutronActivator extends TTMultiblockBase implements ISurvivalCo
     @Override
     public void construct(ItemStack stackSize, boolean hintsOnly) {
         buildPiece(NA_BOTTOM, stackSize, hintsOnly, 2, 0, 0);
-        int heights = stackSize.stackSize + 3;
+        int heights = GTStructureChannels.STRUCTURE_HEIGHT
+            .getValueLimited(stackSize, MINIMUM_STRUCTURE_HEIGHT, getMaximumStructureHeight());
         buildPiece(NA_TOP, stackSize, hintsOnly, 2, heights + 1, 0);
         while (heights > 0) {
             buildPiece(NA_MID, stackSize, hintsOnly, 2, heights, 0);
@@ -416,7 +419,7 @@ public class MTENeutronActivator extends TTMultiblockBase implements ISurvivalCo
     }
 
     @Override
-    public String[] getInfoData() {
+    public void getInfoData(List<IChatComponent> info) {
         int currentNKEInput = 0;
         boolean anyWorking = false;
         for (MTENeutronAccelerator tHatch : mNeutronAccelerator) {
@@ -428,15 +431,24 @@ public class MTENeutronActivator extends TTMultiblockBase implements ISurvivalCo
             }
         }
         if (!anyWorking) currentNKEInput = -72000;
-        return new String[] {
-            IGregTechDeviceInformation.encode(
+        info.add(
+            new ChatComponentTranslation(
                 "gg.scanner.info.neutron_activator.progress",
-                Integer.toString(this.mProgresstime / 20),
-                Integer.toString(this.mMaxProgresstime / 20)),
-            IGregTechDeviceInformation.encode("gg.scanner.info.neutron_activator.input", formatNumber(currentNKEInput)),
-            IGregTechDeviceInformation
-                .encode("gg.infodata.neutron_activator.nke", formatNumber(getCurrentNeutronKineticEnergy())),
-            IGregTechDeviceInformation.encode("GT5U.multiblock.recipesDone.fmt", formatNumber(recipesDone)) };
+                new ChatComponentNumber(this.mProgresstime / 20),
+                new ChatComponentNumber(this.mMaxProgresstime / 20)));
+        info.add(
+            new ChatComponentTranslation(
+                "gg.scanner.info.neutron_activator.input",
+                new ChatComponentNumber(currentNKEInput)));
+        info.add(
+            new ChatComponentTranslation(
+                "gg.infodata.neutron_activator.nke",
+                new ChatComponentNumber(getCurrentNeutronKineticEnergy())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.LIGHT_PURPLE))));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.multiblock.recipesDone.fmt",
+                new ChatComponentNumber(recipesDone).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
     }
 
     @Override
@@ -464,7 +476,8 @@ public class MTENeutronActivator extends TTMultiblockBase implements ISurvivalCo
 
         int built = survivalBuildPiece(NA_BOTTOM, stackSize, 2, 0, 0, elementBudget, env, false, true);
         if (built >= 0) return built;
-        int heights = stackSize.stackSize + 3;
+        int heights = GTStructureChannels.STRUCTURE_HEIGHT
+            .getValueLimited(stackSize, MINIMUM_STRUCTURE_HEIGHT, getMaximumStructureHeight());
         for (int i = 1; i <= heights; i++) {
             built = survivalBuildPiece(NA_MID, stackSize, 2, i, 0, elementBudget, env, false, true);
             if (built >= 0) return built;
@@ -476,34 +489,18 @@ public class MTENeutronActivator extends TTMultiblockBase implements ISurvivalCo
         casingAmount++;
     }
 
-    @Override
-    protected void drawTexts(DynamicPositionedColumn screenElements, SlotWidget inventorySlot) {
-        super.drawTexts(screenElements, inventorySlot);
-
-        screenElements
-            .widget(
-                new TextWidget(StatCollector.translateToLocal("gui.NeutronActivator.0"))
-                    .setTextAlignment(Alignment.CenterLeft)
-                    .setDefaultColor(COLOR_TEXT_WHITE.get())
-                    .setEnabled(widget -> getErrorDisplayID() == 0))
-            .widget(
-                new TextWidget().setStringSupplier(() -> numberFormat.format(eV / 1_000_000d) + " MeV")
-                    .setTextAlignment(Alignment.CenterLeft)
-                    .setDefaultColor(COLOR_TEXT_WHITE.get())
-                    .setEnabled(widget -> getErrorDisplayID() == 0))
-            .widget(new FakeSyncWidget.IntegerSyncer(() -> eV, val -> eV = val));
-    }
-
     private enum NeutronHatchElement implements IHatchElement<MTENeutronActivator> {
 
-        NeutronSensor(MTENeutronActivator::addAcceleratorAndSensor, MTENeutronSensor.class) {
+        NeutronSensor("GT5U.MBTT.NeutronSensorHatch", MTENeutronActivator::addAcceleratorAndSensor,
+            MTEHatchNeutronSensor.class) {
 
             @Override
             public long count(MTENeutronActivator t) {
                 return t.mNeutronSensor.size();
             }
         },
-        NeutronAccelerator(MTENeutronActivator::addAcceleratorAndSensor, MTENeutronAccelerator.class) {
+        NeutronAccelerator("GT5U.MBTT.NeutronAcceleratorHatch", MTENeutronActivator::addAcceleratorAndSensor,
+            MTENeutronAccelerator.class) {
 
             @Override
             public long count(MTENeutronActivator t) {
@@ -511,11 +508,14 @@ public class MTENeutronActivator extends TTMultiblockBase implements ISurvivalCo
             }
         };
 
+        private final String name;
         private final List<Class<? extends IMetaTileEntity>> mteClasses;
         private final IGTHatchAdder<MTENeutronActivator> adder;
 
         @SafeVarargs
-        NeutronHatchElement(IGTHatchAdder<MTENeutronActivator> adder, Class<? extends IMetaTileEntity>... mteClasses) {
+        NeutronHatchElement(String name, IGTHatchAdder<MTENeutronActivator> adder,
+            Class<? extends IMetaTileEntity>... mteClasses) {
+            this.name = name;
             this.mteClasses = Collections.unmodifiableList(Arrays.asList(mteClasses));
             this.adder = adder;
         }
@@ -529,5 +529,25 @@ public class MTENeutronActivator extends TTMultiblockBase implements ISurvivalCo
         public IGTHatchAdder<? super MTENeutronActivator> adder() {
             return adder;
         }
+
+        @Override
+        public String getDisplayName() {
+            return StatCollector.translateToLocal(name);
+        }
+
+        @Override
+        public String getDescriptionLangKey() {
+            return name;
+        }
+    }
+
+    @Override
+    protected boolean useMui2() {
+        return true;
+    }
+
+    @Override
+    protected @NotNull MTEMultiBlockBaseGui<?> getGui() {
+        return new MTENeutronActivatorGui(this);
     }
 }

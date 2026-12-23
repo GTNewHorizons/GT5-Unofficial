@@ -331,9 +331,8 @@ public class ItemGTToolbox extends GTGenericItem implements IGuiHolder<PlayerInv
                         "GT5U.item.toolbox.tooltip.tool_durability",
                         StatCollector.translateToLocalFormatted(
                             "gt.item.desc.durability",
-                            EnumChatFormatting.GREEN + formatNumber(
-                                maxDamage - MetaGeneratedTool.getToolDamage(tool)
-                            ) + " ", " " + formatNumber(maxDamage))) + EnumChatFormatting.GRAY);
+                            formatNumber(maxDamage - MetaGeneratedTool.getToolDamage(tool)),
+                            formatNumber(maxDamage))) + EnumChatFormatting.GRAY);
         }
 
         final Optional<ItemStack> battery = ToolboxUtil.getBattery(toolbox);
@@ -436,6 +435,7 @@ public class ItemGTToolbox extends GTGenericItem implements IGuiHolder<PlayerInv
     }
 
     @Override
+    @SideOnly(Side.CLIENT)
     public ModularScreen createScreen(final PlayerInventoryGuiData data, final ModularPanel mainPanel) {
         return new ModularScreen(GregTech.ID, mainPanel);
     }

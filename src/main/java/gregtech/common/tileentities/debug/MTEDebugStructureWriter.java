@@ -4,6 +4,7 @@ import static gregtech.GTLoggers.GT_FML_LOGGER;
 import static net.minecraft.util.StatCollector.translateToLocal;
 
 import java.util.HashMap;
+import java.util.List;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.Tessellator;
@@ -11,7 +12,9 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.IChatComponent;
 import net.minecraftforge.client.event.RenderWorldLastEvent;
 import net.minecraftforge.common.util.ForgeDirection;
 
@@ -29,6 +32,7 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.ITexture;
+import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.metatileentity.implementations.MTETieredMachineBlock;
@@ -36,6 +40,7 @@ import gregtech.api.render.TextureFactory;
 import gregtech.api.util.DebugWriterHelper;
 import gregtech.common.gui.modularui.singleblock.MTEDebugStructureWriterGui;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class MTEDebugStructureWriter extends MTETieredMachineBlock {
 
     private static final HashMap<MTEDebugStructureWriter, BoundHighlighter> bondingBoxes = new HashMap<>(1);
@@ -201,8 +206,7 @@ public class MTEDebugStructureWriter extends MTETieredMachineBlock {
         String pseudoJavaCode = getPseudoJavaCode();
         GT_FML_LOGGER.info(pseudoJavaCode);
         result = pseudoJavaCode.split("\\n");
-        aPlayer.addChatMessage(
-            new ChatComponentTranslation(translateToLocal("GT5U.machines.debugstructurewriter.printed")));
+        aPlayer.addChatMessage(new ChatComponentTranslation("GT5U.machines.debugstructurewriter.printed"));
     }
 
     @Override
@@ -236,8 +240,8 @@ public class MTEDebugStructureWriter extends MTETieredMachineBlock {
     }
 
     @Override
-    public String[] getInfoData() {
-        return result;
+    public void getInfoData(List<IChatComponent> info) {
+        for (String codeLine : result) info.add(new ChatComponentText(codeLine));
     }
 
     @Override

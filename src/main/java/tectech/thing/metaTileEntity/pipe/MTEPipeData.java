@@ -16,6 +16,7 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.api.enums.Dyes;
 import gregtech.api.enums.HarvestTool;
+import gregtech.api.enums.Mods;
 import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.ITexture;
@@ -26,11 +27,11 @@ import gregtech.api.metatileentity.MetaPipeEntity;
 import gregtech.api.render.TextureFactory;
 import io.netty.buffer.ByteBuf;
 import tectech.mechanics.pipe.IConnectsToDataPipe;
-import tectech.util.CommonValues;
 
 /**
  * Created by Tec on 26.02.2017.
  */
+@IMetaTileEntity.SkipGenerateDescription
 public class MTEPipeData extends MetaPipeEntity implements IConnectsToDataPipe {
 
     private static IIconContainer EMpipe;
@@ -55,9 +56,9 @@ public class MTEPipeData extends MetaPipeEntity implements IConnectsToDataPipe {
     @Override
     @SideOnly(Side.CLIENT)
     public void registerIcons(IIconRegister aBlockIconRegister) {
-        EMpipe = Textures.BlockIcons.custom("iconsets/EM_DATA");
-        EMbar = Textures.BlockIcons.custom("iconsets/EM_BAR");
-        EMbarActive = Textures.BlockIcons.custom("iconsets/EM_BAR_ACTIVE");
+        EMpipe = Textures.BlockIcons.custom(Mods.GregTech.resourceDomain, "iconsets/EM_DATA");
+        EMbar = Textures.BlockIcons.custom(Mods.GregTech.resourceDomain, "iconsets/EM_BAR");
+        EMbarActive = Textures.BlockIcons.custom(Mods.GregTech.resourceDomain, "iconsets/EM_BAR_ACTIVE");
         super.registerIcons(aBlockIconRegister);
     }
 
@@ -102,9 +103,9 @@ public class MTEPipeData extends MetaPipeEntity implements IConnectsToDataPipe {
 
     @Override
     public String[] getDescription() {
-        return new String[] { CommonValues.TEC_MARK_EM, translateToLocal("gt.blockmachines.pipe.datastream.desc.0"), // Advanced
-                                                                                                                     // data
-                                                                                                                     // transmission
+        return new String[] { translateToLocal("gt.blockmachines.pipe.datastream.desc.0"), // Advanced
+                                                                                           // data
+                                                                                           // transmission
             EnumChatFormatting.AQUA.toString() + EnumChatFormatting.BOLD
                 + translateToLocal("gt.blockmachines.pipe.datastream.desc.1"), // Don't stare at the beam!
             EnumChatFormatting.AQUA + translateToLocal("gt.blockmachines.pipe.datastream.desc.2"), // Must be

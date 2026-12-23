@@ -7,7 +7,6 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_BOARD_PROCESS
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_BOARD_PROCESSOR_ACTIVE_GLOW;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_BOARD_PROCESSOR_GLOW;
 import static net.minecraft.util.StatCollector.translateToLocal;
-import static net.minecraft.util.StatCollector.translateToLocalFormatted;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -18,6 +17,7 @@ import java.util.Objects;
 import net.minecraft.block.Block;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
@@ -25,6 +25,7 @@ import net.minecraftforge.fluids.FluidStack;
 
 import org.jetbrains.annotations.NotNull;
 
+import com.google.common.collect.ImmutableMap;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 
 import goodgenerator.items.GGMaterial;
@@ -40,17 +41,19 @@ import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.recipe.metadata.BoardProcessingModuleFluidKey;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.GTRecipe;
+import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.common.gui.modularui.multiblock.MTEBoardProcessorModuleGui;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import gregtech.common.tileentities.machines.multi.nanochip.MTENanochipAssemblyModuleBase;
+import gregtech.common.tileentities.machines.multi.nanochip.hatches.MTEHatchNanochipRedstone;
 import gregtech.common.tileentities.machines.multi.nanochip.util.ModuleStructureDefinition;
 import gregtech.common.tileentities.machines.multi.nanochip.util.ModuleTypes;
 import gtPlusPlus.core.material.MaterialsAlloy;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class MTEBoardProcessorModule extends MTENanochipAssemblyModuleBase<MTEBoardProcessorModule> {
 
-    protected static final String STRUCTURE_PIECE_MAIN = "main";
     protected static final int BOARD_OFFSET_X = 3;
     protected static final int BOARD_OFFSET_Y = 4;
     protected static final int BOARD_OFFSET_Z = 0;
@@ -127,21 +130,18 @@ public class MTEBoardProcessorModule extends MTENanochipAssemblyModuleBase<MTEBo
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
+        // spotless:off
         return new MultiblockTooltipBuilder().addMachineType(getModuleType().getMachineModeText())
-            .addInfo(TOOLTIP_MODULE_DESCRIPTION)
-            .addInfo(translateToLocalFormatted("GT5U.tooltip.nac.module.board_processor.action", TOOLTIP_CCs))
-            .addSeparator()
-            .addInfo(translateToLocalFormatted("GT5U.tooltip.nac.module.board_processor.body.1"))
-            .addInfo(translateToLocalFormatted("GT5U.tooltip.nac.module.board_processor.body.2"))
-            .addInfo(translateToLocalFormatted("GT5U.tooltip.nac.module.board_processor.body.3"))
-            .addInfo(translateToLocalFormatted("GT5U.tooltip.nac.module.board_processor.body.4"))
-            .addSeparator()
-            .addInfo(translateToLocalFormatted("GT5U.tooltip.nac.module.board_processor.body.5"))
-            .addInfo(translateToLocalFormatted("GT5U.tooltip.nac.module.board_processor.body.6"))
-            .addInfo(translateToLocalFormatted("GT5U.tooltip.nac.module.board_processor.body.7"))
-            .addInfo(translateToLocalFormatted("GT5U.tooltip.nac.module.board_processor.body.8"))
-            .addSeparator()
-            .addInfo(tooltipFlavorText(translateToLocal("GT5U.tooltip.nac.module.board_processor.flavor.1")))
+            .addMarkdown(
+                new ResourceLocation("gregtech", "nanochip-board-processor"),
+                ImmutableMap.<String, Object>builder()
+                    .put("capacity", TANK_CAPACITY)
+                    .put("flush", DEFAULT_AUTO_FLUSH_PERCENTAGE)
+                    .put("low", Math.round(LOW_IMPURITY_THRESHOLD * 100))
+                    .put("high", Math.round(HIGH_IMPURITY_THRESHOLD * 100))
+                    .put("low_base", Math.round(LOW_IMPURITY_BASE_MULTIPLIER * 100))
+                    .put("low_slope", LOW_IMPURITY_SLOPE)
+                    .build())
             .beginStructureBlock(7, 7, 7, false)
             .addController(translateToLocal("GT5U.tooltip.nac.interface.structure.module_controller"))
             // Nanochip Complex Glass
@@ -149,25 +149,18 @@ public class MTEBoardProcessorModule extends MTENanochipAssemblyModuleBase<MTEBo
             // Nanochip Reinforcement Casing
             .addCasing("27", translateToLocal("gt.blockcasings12.2.name"), false)
             // Octiron Frame Box
-            .addCasing("19", "Octiron Frame Box", false)
+            .addCasing("19", MaterialsAlloy.OCTIRON.getFrameBox(1).getDisplayName(), false)
             // Nanochip Mesh Interface Casing
             .addCasing("10", translateToLocal("gt.blockcasings12.1.name"), false)
             .addInputHatch("1+", translateToLocal("GT5U.tooltip.nac.interface.structure.module_hatches"), 3)
             .addOutputHatch("1+", translateToLocal("GT5U.tooltip.nac.interface.structure.module_hatches"), 3)
-            .addMiscHatch(
-                "0+",
-                TOOLTIP_VCI_LONG,
-                translateToLocal("GT5U.tooltip.nac.interface.structure.module_hatches"),
-                3)
-            .addMiscHatch(
-                "0+",
-                TOOLTIP_VCO_LONG,
-                translateToLocal("GT5U.tooltip.nac.interface.structure.module_hatches"),
-                3)
+            .addMiscHatch("0+", TOOLTIP_VCI_LONG, translateToLocal("GT5U.tooltip.nac.interface.structure.module_hatches"), 3)
+            .addMiscHatch( "0+", TOOLTIP_VCO_LONG, translateToLocal("GT5U.tooltip.nac.interface.structure.module_hatches"), 3)
             .addStructureInfo("")
             .addStructureFooter(translateToLocal("GT5U.tooltip.nac.interface.structure.module_cost"))
             .addStructureFooter(translateToLocal("GT5U.tooltip.nac.interface.structure.module_power"))
             .toolTipFinisher();
+        // spotless:on
     }
 
     @Override
@@ -189,7 +182,7 @@ public class MTEBoardProcessorModule extends MTENanochipAssemblyModuleBase<MTEBo
     }
 
     @Override
-    protected @NotNull MTEMultiBlockBaseGui getGui() {
+    protected @NotNull MTEMultiBlockBaseGui<?> getGui() {
         return new MTEBoardProcessorModuleGui(this);
     }
 
@@ -232,11 +225,11 @@ public class MTEBoardProcessorModule extends MTENanochipAssemblyModuleBase<MTEBo
     }
 
     @Override
-    protected float getEUDiscountModifier() {
-        return euMultiplier;
+    protected float getModuleDurationModifier() {
+        return durationMultiplier;
     }
 
-    float euMultiplier = 1;
+    float durationMultiplier = 1;
 
     protected FluidStack storedFluidStack;
     protected int fluidAmount;
@@ -249,19 +242,27 @@ public class MTEBoardProcessorModule extends MTENanochipAssemblyModuleBase<MTEBo
     private static final int IMPURITY_THRESHOLD = 1000;
     private static final int IMPURITY_INCREASE = 100;
 
-    private int autoFlushPercentage = 100;
+    private static final int TANK_CAPACITY = 1_000_000;
+    private static final int DEFAULT_AUTO_FLUSH_PERCENTAGE = 100;
+    private static final double LOW_IMPURITY_THRESHOLD = 0.15;
+    private static final double HIGH_IMPURITY_THRESHOLD = 0.65;
+    private static final double LOW_IMPURITY_BASE_MULTIPLIER = 0.7;
+    private static final int LOW_IMPURITY_SLOPE = 2;
+
+    private int autoFlushPercentage = DEFAULT_AUTO_FLUSH_PERCENTAGE;
 
     protected static final HashSet<Fluid> LEGAL_FLUIDS = new HashSet<>(
         Arrays.asList(
             Materials.IronIIIChloride.mFluid,
             Materials.GrowthMediumSterilized.mFluid,
             Materials.BioMediumSterilized.mFluid,
-            Materials.PrismaticAcid.mFluid));
+            Materials.PrismaticAcid.mFluid,
+            Materials.UUMatter.mFluid));
 
     @NotNull
     @Override
     public CheckRecipeResult validateRecipe(@NotNull GTRecipe recipe) {
-        euMultiplier = 1;
+        durationMultiplier = 1;
 
         if (storedFluidStack == null) {
             return CheckRecipeResultRegistry.NO_IMMERSION_FLUID;
@@ -294,10 +295,15 @@ public class MTEBoardProcessorModule extends MTENanochipAssemblyModuleBase<MTEBo
             return CheckRecipeResultRegistry.NO_RECIPE;
         }
 
-        if (getImpurityPercentage() <= 0.15) {
-            euMultiplier = (float) (1 - 0.3 + getImpurityPercentage() * 2);
-        } else if (getImpurityPercentage() >= 0.65) {
-            euMultiplier = (float) (1 + 2 * (getImpurityPercentage() - 0.65));
+        if (recipe.getMetadata(BoardProcessingModuleFluidKey.INSTANCE) == 5
+            && !storedFluidStack.isFluidEqual(Materials.UUMatter.getFluid(0))) {
+            return CheckRecipeResultRegistry.NO_RECIPE;
+        }
+
+        if (getImpurityPercentage() <= LOW_IMPURITY_THRESHOLD) {
+            durationMultiplier = (float) (LOW_IMPURITY_BASE_MULTIPLIER + getImpurityPercentage() * LOW_IMPURITY_SLOPE);
+        } else if (getImpurityPercentage() >= HIGH_IMPURITY_THRESHOLD) {
+            durationMultiplier = (float) (1 + 2 * (getImpurityPercentage() - HIGH_IMPURITY_THRESHOLD));
         }
 
         return super.validateRecipe(recipe);
@@ -325,6 +331,12 @@ public class MTEBoardProcessorModule extends MTENanochipAssemblyModuleBase<MTEBo
 
         if (aTick % 20 == 0) {
 
+            for (MTEHatchNanochipRedstone hatch : this.redstoneHatches) {
+                if (hatch.getRedstoneInput() > 0) {
+                    flushTank();
+                    break;
+                }
+            }
             if (getImpurityPercentage() >= ((double) autoFlushPercentage / 100)) {
                 flushTank();
             }
@@ -340,14 +352,18 @@ public class MTEBoardProcessorModule extends MTENanochipAssemblyModuleBase<MTEBo
         ArrayList<FluidStack> inputFluid = getStoredFluids();
         for (FluidStack fluid : inputFluid) {
             if (LEGAL_FLUIDS.contains(fluid.getFluid())) {
+                // Safe cast long amount to int
+                // Because the amount requested is 1M L at max
+                // based on getCapacity()
                 if (storedFluidStack == null) {
-                    int depleted = depleteInputQuantity(new FluidStack(fluid, getCapacity()), false);
+                    int depleted = GTUtility
+                        .longToInt(depleteInputQuantity(new FluidStack(fluid, getCapacity()), false));
                     storedFluidStack = new FluidStack(fluid, Math.min(getCapacity(), depleted));
                 } else if (storedFluidStack.isFluidEqual(fluid)) {
                     int max = getCapacity() - storedFluidStack.amount;
                     // If we're already full don't cause a 0L drain.
                     if (max == 0) return;
-                    int depleted = depleteInputQuantity(new FluidStack(fluid, max), false);
+                    int depleted = GTUtility.longToInt(depleteInputQuantity(new FluidStack(fluid, max), false));
                     storedFluidStack.amount += Math.min(max, depleted);
                 }
 
@@ -361,6 +377,8 @@ public class MTEBoardProcessorModule extends MTENanochipAssemblyModuleBase<MTEBo
                         impurityFluidStack = Materials.BioMediumRaw.getFluid(0);
                     } else if (storedFluidStack.isFluidEqual(Materials.PrismaticAcid.getFluid(0))) {
                         impurityFluidStack = Materials.PrismaticGas.getFluid(0);
+                    } else if (storedFluidStack.isFluidEqual(Materials.UUMatter.getFluid(0))) {
+                        impurityFluidStack = Materials.UUAmplifier.getFluid(0);
                     }
                 }
             }
@@ -402,7 +420,7 @@ public class MTEBoardProcessorModule extends MTENanochipAssemblyModuleBase<MTEBo
 
     @Override
     public int getCapacity() {
-        return 1000000;
+        return TANK_CAPACITY;
     }
 
     protected double getFillPercentage() {
@@ -423,10 +441,6 @@ public class MTEBoardProcessorModule extends MTENanochipAssemblyModuleBase<MTEBo
 
     public double getImpurityPercentage() {
         return (double) impurityFluidAmount / fluidAmount;
-    }
-
-    public float getEuMultiplier() {
-        return euMultiplier;
     }
 
     public int getAutoFlushPercentage() {

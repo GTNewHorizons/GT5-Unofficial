@@ -20,6 +20,7 @@ import net.minecraft.client.particle.EffectRenderer;
 import net.minecraft.client.particle.EntityDiggingFX;
 import net.minecraft.client.renderer.RenderBlocks;
 import net.minecraft.client.renderer.Tessellator;
+import net.minecraft.client.renderer.entity.RenderItem;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
@@ -98,7 +99,8 @@ public class GTRendererBlock implements ISimpleBlockRenderingHandler {
 
         final ITexture[] overlays = RenderOverlay.get(ctx.getBlockAccess(), ctx.getX(), ctx.getY(), ctx.getZ());
         final ITexture[] overlayHolder = this.overlayHolder;
-        if (overlays != null) {
+        if (overlays != null && !ctx.getRenderBlocks()
+            .hasOverrideBlockTexture()) {
             ctx.renderNegativeYFacing(aTextures[SIDE_DOWN]);
             if (overlays[SIDE_DOWN] != null) {
                 overlayHolder[0] = overlays[SIDE_DOWN];
@@ -209,6 +211,20 @@ public class GTRendererBlock implements ISimpleBlockRenderingHandler {
 
     @Override
     public void renderInventoryBlock(Block aBlock, int aMeta, int aModelID, RenderBlocks aRenderer) {
+        if (RenderItem.renderInFrame && aBlock instanceof BlockMachines) {
+            GL11.glPushMatrix();
+            try {
+                GL11.glRotatef(90.0F, 0.0F, 1.0F, 0.0F);
+                renderInventoryModel(aBlock, aMeta, aModelID, aRenderer);
+            } finally {
+                GL11.glPopMatrix();
+            }
+            return;
+        }
+        renderInventoryModel(aBlock, aMeta, aModelID, aRenderer);
+    }
+
+    private void renderInventoryModel(Block aBlock, int aMeta, int aModelID, RenderBlocks aRenderer) {
         final IMetaTileEntity imte = getMTE(aBlock, aMeta);
         // Nested capture can cache an incomplete model; let the outer renderer own that render instead.
         if (((TesselatorAccessor) Tessellator.instance).gt5u$isDrawing() || TessellatorManager.isCurrentlyCapturing()
@@ -266,11 +282,10 @@ public class GTRendererBlock implements ISimpleBlockRenderingHandler {
 
     private void renderInventoryBlockImmediate(Block aBlock, int aMeta, int aModelID, RenderBlocks aRenderer,
         IMetaTileEntity imte) {
-        final ISBRInventoryContext ctx = sbrContextHolder.getSBRInventoryContext(aBlock, aMeta, aModelID, aRenderer);
+        final SBRInventoryContext ctx = (SBRInventoryContext) sbrContextHolder
+            .getSBRInventoryContext(aBlock, aMeta, aModelID, aRenderer);
         final boolean enableAO = aRenderer.enableAO;
         final boolean useInventoryTint = aRenderer.useInventoryTint;
-        final Tessellator tessellator = Tessellator.instance;
-        final boolean startedDrawing = !((TesselatorAccessor) tessellator).gt5u$isDrawing();
         aRenderer.enableAO = false;
         aRenderer.useInventoryTint = true;
 
@@ -278,7 +293,7 @@ public class GTRendererBlock implements ISimpleBlockRenderingHandler {
         GL11.glTranslatef(-0.5F, -0.5F, -0.5F);
 
         try {
-            if (startedDrawing) tessellator.startDrawingQuads();
+            final boolean startedDrawing = ctx.beginInventoryBatch();
             try {
                 if (imte != null && !imte.renderInInventory(ctx)) {
                     renderNormalInventoryMetaTileEntity(ctx, imte);
@@ -290,7 +305,7 @@ public class GTRendererBlock implements ISimpleBlockRenderingHandler {
                     }
                 }
             } finally {
-                if (startedDrawing && ((TesselatorAccessor) tessellator).gt5u$isDrawing()) tessellator.draw();
+                if (startedDrawing) ctx.endInventoryBatch();
             }
         } finally {
             aRenderer.setRenderBounds(BLOCK_MIN, BLOCK_MIN, BLOCK_MIN, BLOCK_MAX, BLOCK_MAX, BLOCK_MAX);

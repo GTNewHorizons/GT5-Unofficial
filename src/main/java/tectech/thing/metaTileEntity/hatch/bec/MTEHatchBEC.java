@@ -1,25 +1,37 @@
 package tectech.thing.metaTileEntity.hatch.bec;
 
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.IChatComponent;
+import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.common.util.ForgeDirection;
 
+import org.apache.commons.lang3.ArrayUtils;
+
+import com.gtnewhorizon.gtnhlib.util.data.Lazy;
+
+import gregtech.api.enums.GTValues;
+import gregtech.api.enums.Mods;
+import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.util.GTUtility;
+import gregtech.api.util.tooltip.MarkdownTooltipLoader;
 import tectech.mechanics.boseEinsteinCondensate.BECFactoryElement;
 import tectech.mechanics.boseEinsteinCondensate.BECFactoryGrid;
 import tectech.mechanics.boseEinsteinCondensate.BECFactoryNetwork;
 import tectech.thing.metaTileEntity.hatch.MTEBaseFactoryHatch;
 import tectech.thing.metaTileEntity.multi.base.MTEBECMultiblockBase;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class MTEHatchBEC extends MTEBaseFactoryHatch implements BECFactoryElement {
 
     private BECFactoryNetwork network;
+    private Lazy<List<String>> tooltip = null;
 
     private final HashSet<MTEBECMultiblockBase<?>> controllers = new HashSet<>();
 
@@ -42,12 +54,13 @@ public class MTEHatchBEC extends MTEBaseFactoryHatch implements BECFactoryElemen
     }
 
     @Override
-    public String[] getInfoData() {
-        List<String> data = new ArrayList<>(Arrays.asList(super.getInfoData()));
+    public void getInfoData(List<IChatComponent> data) {
+        super.getInfoData(data);
 
-        data.add("BEC Network: " + (network == null ? "None" : network.id));
-
-        return data.toArray(new String[0]);
+        data.add(
+            new ChatComponentTranslation(
+                "tt.infodata.bec.network",
+                network == null ? new ChatComponentTranslation("GT5U.infodata.none") : network.id));
     }
 
     @Override
@@ -71,6 +84,19 @@ public class MTEHatchBEC extends MTEBaseFactoryHatch implements BECFactoryElemen
         }
 
         neighbours.addAll(controllers);
+    }
+
+    @Override
+    public String[] getDescription() {
+        if (tooltip == null) {
+            tooltip = new Lazy<>(
+                () -> MarkdownTooltipLoader.STANDARD
+                    .loadStandardPath(new ResourceLocation(Mods.ModIDs.GREG_TECH, "bec/hatch"), new HashMap<>()));
+        }
+        return ArrayUtils.addAll(
+            super.getDescription(),
+            tooltip.get()
+                .toArray(GTValues.emptyStringArray));
     }
 
     @Override

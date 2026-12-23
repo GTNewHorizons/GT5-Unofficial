@@ -45,10 +45,10 @@ public abstract class MTEBasicTank extends MTETieredMachineBlock implements IAdd
     public FluidStack mFluid;
     // Due to class initializing order, getCapacity might not work properly at this time.
     // So we pass supplier instead of current value here.
-    public final FluidStackTank fluidTank = new FluidStackTank(
-        () -> mFluid,
-        fluidStack -> mFluid = fluidStack,
-        this::getRealCapacity);
+    public final FluidStackTank fluidTank = new FluidStackTank(() -> mFluid, fluidStack -> {
+        mFluid = fluidStack;
+        this.markDirty();
+    }, this::getRealCapacity);
 
     public FluidStackTank getFluidTank() {
         return fluidTank;
@@ -208,11 +208,9 @@ public abstract class MTEBasicTank extends MTETieredMachineBlock implements IAdd
 
     @Override
     public int fill(FluidStack aFluid, boolean doFill) {
-        if (aFluid == null || aFluid.getFluid()
-            .getID() <= 0 || aFluid.amount <= 0 || !canTankBeFilled() || !isFluidInputAllowed(aFluid)) return 0;
+        if (aFluid == null || aFluid.amount <= 0 || !canTankBeFilled() || !isFluidInputAllowed(aFluid)) return 0;
 
-        if (getFillableStack() == null || getFillableStack().getFluid()
-            .getID() <= 0) {
+        if (getFillableStack() == null) {
             if (aFluid.amount <= getCapacity()) {
                 if (doFill) {
                     setFillableStack(aFluid.copy());

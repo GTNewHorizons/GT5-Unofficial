@@ -12,6 +12,8 @@ import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -25,6 +27,8 @@ import com.cleanroommc.modularui.utils.item.IItemHandlerModifiable;
 import com.cleanroommc.modularui.utils.item.ItemStackHandler;
 
 import appeng.api.crafting.ICraftingIconProvider;
+import appeng.api.crafting.IPatternTargetKey;
+import appeng.api.crafting.IPatternTargetKeyProvider;
 import appeng.api.implementations.IPowerChannelState;
 import appeng.api.networking.energy.IEnergyGrid;
 import appeng.api.networking.pathing.IPathingGrid;
@@ -41,6 +45,7 @@ import gregtech.api.gui.GUIColorOverride;
 import gregtech.api.gui.modularui.GUITextureSet;
 import gregtech.api.interfaces.ICleanroomReceiver;
 import gregtech.api.interfaces.IConfigurationCircuitSupport;
+import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTECable;
 import gregtech.api.util.GTLanguageManager;
@@ -69,7 +74,8 @@ import tectech.thing.metaTileEntity.pipe.MTEPipeLaser;
  * "GT_E_Furnace", "Automatic E-Furnace");"
  */
 @SuppressWarnings("unused")
-public abstract class MetaTileEntity extends CommonMetaTileEntity implements ICraftingIconProvider {
+public abstract class MetaTileEntity extends CommonMetaTileEntity
+    implements ICraftingIconProvider, IPatternTargetKeyProvider {
 
     /**
      * Inventory wrapper for ModularUI
@@ -119,7 +125,9 @@ public abstract class MetaTileEntity extends CommonMetaTileEntity implements ICr
         setBaseMetaTileEntity(GregTechAPI.constructBaseMetaTileEntity());
         getBaseMetaTileEntity().setMetaTileID((short) aID);
 
-        GTLanguageManager.addStringLocalization("gt.blockmachines." + mName + ".name", aRegionalName);
+        if (getClass().getAnnotation(IMetaTileEntity.SkipGenerateName.class) == null) {
+            GTLanguageManager.addStringLocalization("gt.blockmachines." + mName + ".name", aRegionalName);
+        }
 
         inventoryHandler = new MTEItemStackHandler(mInventory, this);
     }
@@ -175,7 +183,7 @@ public abstract class MetaTileEntity extends CommonMetaTileEntity implements ICr
         if (capability == ICleanroomReceiver.class) {
             return capability.cast(cleanroomReference);
         }
-        if (capability == ICraftingIconProvider.class) {
+        if (capability == ICraftingIconProvider.class || capability == IPatternTargetKeyProvider.class) {
             return capability.cast(this);
         }
         return super.getCapability(capability, side);
@@ -189,6 +197,19 @@ public abstract class MetaTileEntity extends CommonMetaTileEntity implements ICr
     @Override
     public String getLocalNameKey() {
         return "gt.blockmachines." + mName + ".name";
+    }
+
+    /**
+     * Whether this exact class builds its own name, as opposed to reading one key per instance.
+     * <p>
+     * Classes annotated with {@link IMetaTileEntity.SkipGenerateName} format their name from a key shared by the whole
+     * family, which does not fit their subclasses. The annotation is not inherited, so a subclass that does not build
+     * its own name reads its own key instead.
+     *
+     * @see #getLocalName()
+     */
+    protected final boolean hasOwnLocalName() {
+        return getClass().getAnnotation(IMetaTileEntity.SkipGenerateName.class) != null;
     }
 
     @Override
@@ -565,7 +586,7 @@ public abstract class MetaTileEntity extends CommonMetaTileEntity implements ICr
     @ApiStatus.ScheduledForRemoval
     public int fill_default(ForgeDirection side, FluidStack aFluid, boolean doFill) {
         int filled = fill(aFluid, doFill);
-        if (filled > 0) {
+        if (doFill && filled > 0) {
             markDirty();
         }
         return filled;
@@ -580,8 +601,10 @@ public abstract class MetaTileEntity extends CommonMetaTileEntity implements ICr
                     aFluid.amount / 2,
                     getBaseMetaTileEntity().getSteamCapacity() - getBaseMetaTileEntity().getStoredSteam()));
             if (tSteam > 0) {
-                markDirty();
-                if (doFill) getBaseMetaTileEntity().increaseStoredSteam(tSteam, true);
+                if (doFill) {
+                    markDirty();
+                    getBaseMetaTileEntity().increaseStoredSteam(tSteam, true);
+                }
                 return tSteam * 2;
             }
         } else {
@@ -702,6 +725,12 @@ public abstract class MetaTileEntity extends CommonMetaTileEntity implements ICr
         return getStackForm(1);
     }
 
+    @Nullable
+    @Override
+    public IPatternTargetKey getTargetKey() {
+        return null;
+    }
+
     // === Waila compat ===
 
     @Override
@@ -745,26 +774,27 @@ public abstract class MetaTileEntity extends CommonMetaTileEntity implements ICr
         }
     }
 
-    protected String getAEDiagnostics() {
+    /** Why the hatch isn't online, as a lang key the reader's client translates. Empty when nothing is wrong. */
+    protected IChatComponent getAEDiagnostics() {
+        return new ChatComponentTranslation(getAEDiagnosticsKey());
+    }
+
+    private String getAEDiagnosticsKey() {
         try {
-            if (getProxy() == null) return StatCollector.translateToLocal("GT5U.infodata.hatch.me.diagnostics.proxy");
-            if (getProxy().getNode() == null)
-                return StatCollector.translateToLocal("GT5U.infodata.hatch.me.diagnostics.node");
+            if (getProxy() == null) return "GT5U.infodata.hatch.me.diagnostics.proxy";
+            if (getProxy().getNode() == null) return "GT5U.infodata.hatch.me.diagnostics.node";
             if (getProxy().getNode()
-                .getGrid() == null) return StatCollector.translateToLocal("GT5U.infodata.hatch.me.diagnostics.grid");
+                .getGrid() == null) return "GT5U.infodata.hatch.me.diagnostics.grid";
             if (!getProxy().getNode()
-                .meetsChannelRequirements())
-                return StatCollector.translateToLocal("GT5U.infodata.hatch.me.diagnostics.channels");
+                .meetsChannelRequirements()) return "GT5U.infodata.hatch.me.diagnostics.channels";
             IPathingGrid pg = getProxy().getNode()
                 .getGrid()
                 .getCache(IPathingGrid.class);
-            if (!pg.isNetworkBooting())
-                return StatCollector.translateToLocal("GT5U.infodata.hatch.me.diagnostics.booting");
+            if (!pg.isNetworkBooting()) return "GT5U.infodata.hatch.me.diagnostics.booting";
             IEnergyGrid eg = getProxy().getNode()
                 .getGrid()
                 .getCache(IEnergyGrid.class);
-            if (!eg.isNetworkPowered())
-                return StatCollector.translateToLocal("GT5U.infodata.hatch.me.diagnostics.power");
+            if (!eg.isNetworkPowered()) return "GT5U.infodata.hatch.me.diagnostics.power";
         } catch (Exception ex) {
             GT_FML_LOGGER.error(ex);
         }

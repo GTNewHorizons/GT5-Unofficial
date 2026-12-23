@@ -49,8 +49,10 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.ChunkCoordinates;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -58,14 +60,16 @@ import net.minecraftforge.fluids.FluidStack;
 
 import org.jetbrains.annotations.NotNull;
 
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import gregtech.api.enums.ItemList;
+import gregtech.GTMod;
 import gregtech.api.enums.Materials;
+import gregtech.api.enums.Mods;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.SoundResource;
 import gregtech.api.enums.Textures;
@@ -73,17 +77,13 @@ import gregtech.api.interfaces.IHatchElement;
 import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
 import gregtech.api.metatileentity.implementations.MTEHatchInputBus;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.render.TextureFactory;
-import gregtech.api.structure.error.ErrorType;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrorRegistry;
-import gregtech.api.structure.error.StructureErrors;
-import gregtech.api.threads.RunnableMachineUpdate;
 import gregtech.api.util.GTOreDictUnificator;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.HatchElementBuilder;
@@ -92,7 +92,6 @@ import gregtech.api.util.ItemEjectionHelper;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import gregtech.common.gui.modularui.multiblock.godforge.MTEForgeOfGodsGui;
-import gregtech.common.tileentities.machines.outputme.MTEHatchOutputBusME;
 import tectech.loader.ConfigHandler;
 import tectech.recipe.TecTechRecipeMaps;
 import tectech.thing.block.BlockGodforgeGlass;
@@ -102,6 +101,7 @@ import tectech.thing.metaTileEntity.multi.godforge.structure.ForgeOfGodsRingsStr
 import tectech.thing.metaTileEntity.multi.godforge.structure.ForgeOfGodsStructureString;
 import tectech.thing.metaTileEntity.multi.godforge.util.ForgeOfGodsData;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstructable {
 
     private static IIconContainer ScreenON;
@@ -236,7 +236,7 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
     @Override
     @SideOnly(Side.CLIENT)
     public void registerIcons(IIconRegister aBlockIconRegister) {
-        ScreenON = Textures.BlockIcons.custom("iconsets/GODFORGE_CONTROLLER");
+        ScreenON = Textures.BlockIcons.custom(Mods.GregTech.resourceDomain, "iconsets/GODFORGE_CONTROLLER");
         super.registerIcons(aBlockIconRegister);
     }
 
@@ -306,17 +306,9 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
                 errors.add(StructureErrorRegistry.NO_ENERGY_HATCH_NEEDED);
             }
         }
-        checkHatchExact(errors, InputBus, 1);
-        checkHatchExact(errors, InputHatch, 1);
-
-        // Check there is 1 me output bus
-        {
-            if (mOutputBusses.size() != 1) {
-                errors.add(StructureErrors.hatchCount(ErrorType.NOT_MATCH, OutputBus, mOutputBusses.size(), 1));
-            } else if (!(mOutputBusses.get(0) instanceof MTEHatchOutputBusME)) {
-                errors.add(StructureErrors.missingHatch(ItemList.Hatch_Output_Bus_ME.get(1)));
-            }
-        }
+        checkOneInputBus(errors);
+        checkOneInputHatch(errors);
+        checkOneOutputBus(errors);
 
         if (!errors.isEmpty()) return;
 
@@ -549,7 +541,7 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
 
     public enum moduleElement implements IHatchElement<MTEForgeOfGods> {
 
-        Module(MTEForgeOfGods::addModuleToMachineList, MTEBaseModule.class) {
+        Module("GT5U.MBTT.AnyModule", MTEForgeOfGods::addModuleToMachineList, MTEBaseModule.class) {
 
             @Override
             public long count(MTEForgeOfGods tileEntity) {
@@ -557,13 +549,17 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
             }
         };
 
+        private final String name;
+
         private final List<Class<? extends IMetaTileEntity>> mteClasses;
         private final IGTHatchAdder<MTEForgeOfGods> adder;
 
         @SafeVarargs
-        moduleElement(IGTHatchAdder<MTEForgeOfGods> adder, Class<? extends IMetaTileEntity>... mteClasses) {
+        moduleElement(String name, IGTHatchAdder<MTEForgeOfGods> adder,
+            Class<? extends IMetaTileEntity>... mteClasses) {
             this.mteClasses = Collections.unmodifiableList(Arrays.asList(mteClasses));
             this.adder = adder;
+            this.name = name;
         }
 
         @Override
@@ -574,6 +570,16 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
         @Override
         public IGTHatchAdder<? super MTEForgeOfGods> adder() {
             return adder;
+        }
+
+        @Override
+        public String getDisplayName() {
+            return StatCollector.translateToLocal(name);
+        }
+
+        @Override
+        public String getDescriptionLangKey() {
+            return name;
         }
     }
 
@@ -616,8 +622,10 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
             .getWorld()
             .getTileEntity(renderPos.posX, renderPos.posY, renderPos.posZ);
 
-        boolean wasStructureCheckEnabled = RunnableMachineUpdate.isEnabled();
-        RunnableMachineUpdate.setEnabled(false);
+        boolean wasStructureCheckEnabled = GTMod.proxy.getRunnableUpdateManager()
+            .isEnabled();
+        GTMod.proxy.getRunnableUpdateManager()
+            .setEnabled(false);
 
         switch (data.getRingAmount()) {
             case 2 -> {
@@ -632,7 +640,8 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
             default -> destroyFirstRing();
         }
 
-        RunnableMachineUpdate.setEnabled(wasStructureCheckEnabled);
+        GTMod.proxy.getRunnableUpdateManager()
+            .setEnabled(wasStructureCheckEnabled);
 
         rendererTileEntity.setRenderRotation(getRotation(), getDirection());
         updateRenderer();
@@ -647,8 +656,10 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
             .getWorld()
             .setBlock(renderPos.posX, renderPos.posY, renderPos.posZ, Blocks.air);
 
-        boolean wasStructureCheckEnabled = RunnableMachineUpdate.isEnabled();
-        RunnableMachineUpdate.setEnabled(false);
+        boolean wasStructureCheckEnabled = GTMod.proxy.getRunnableUpdateManager()
+            .isEnabled();
+        GTMod.proxy.getRunnableUpdateManager()
+            .setEnabled(false);
 
         switch (data.getRingAmount()) {
             case 2 -> {
@@ -663,7 +674,8 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
             default -> buildFirstRing();
         }
 
-        RunnableMachineUpdate.setEnabled(wasStructureCheckEnabled);
+        GTMod.proxy.getRunnableUpdateManager()
+            .setEnabled(wasStructureCheckEnabled);
 
         data.setRenderActive(false);
         disableWorking();
@@ -715,7 +727,8 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
             if (data.isRenderActive()) destroyRenderer();
         }
         aPlayer.addChatMessage(
-            new ChatComponentText("Animations are now " + (data.isRendererDisabled() ? "disabled" : "enabled") + "."));
+            new ChatComponentTranslation(
+                data.isRendererDisabled() ? "GT5U.machines.animations.disabled" : "GT5U.machines.animations.enabled"));
     }
 
     @Override
@@ -741,18 +754,19 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
     }
 
     @Override
-    public String[] getInfoData() {
-        ArrayList<String> str = new ArrayList<>(Arrays.asList(super.getInfoData()));
-        str.add(SCANNER_INFO_BAR);
-        str.add(IGregTechDeviceInformation.encode("tt.infodata.fog.rings", data.getRingAmount()));
+    public void getInfoData(List<IChatComponent> str) {
+        super.getInfoData(str);
+        str.add(new ChatComponentText(SCANNER_INFO_BAR));
+        str.add(new ChatComponentTranslation("tt.infodata.fog.rings", new ChatComponentNumber(data.getRingAmount())));
         str.add(
-            IGregTechDeviceInformation.encode(
+            new ChatComponentTranslation(
                 "tt.infodata.fog.upgrades.unlocked",
-                data.getUpgrades()
-                    .getTotalActiveUpgrades()));
-        str.add(IGregTechDeviceInformation.encode("tt.infodata.fog.connected", moduleHatches.size()));
-        str.add(SCANNER_INFO_BAR);
-        return str.toArray(new String[0]);
+                new ChatComponentNumber(
+                    data.getUpgrades()
+                        .getTotalActiveUpgrades())));
+        str.add(
+            new ChatComponentTranslation("tt.infodata.fog.connected", new ChatComponentNumber(moduleHatches.size())));
+        str.add(new ChatComponentText(SCANNER_INFO_BAR));
     }
 
     @Override
@@ -810,7 +824,7 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_15th_layer"))
             .addInputHatch("1", StatCollector.translateToLocal("gt.mbtt.structure.around_controller"), 1)
             .addInputBus("1", StatCollector.translateToLocal("gt.mbtt.structure.around_controller"), 1)
-            .addOutputBus("1", StatCollector.translateToLocal("GT5U.tooltip.forge-of-gods.output-bus-pos"), 1)
+            .addOutputBus("1", StatCollector.translateToLocal("gt.mbtt.structure.around_controller"), 1)
             .addStructureInfo("")
             .addStructureInfo(StatCollector.translateToLocal("GT5U.MBTT.Structure.Base") + EnumChatFormatting.AQUA + " (T1)")
             .addCasing("3949", TranscendentallyAmplifiedMagneticConfinementCasing.getLocalizedName(), false)
@@ -834,7 +848,7 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
             .addStructureInfo(EnumChatFormatting.BLUE + StatCollector.translateToLocal("GT5U.tooltip.forge-of-gods.third-ring") + EnumChatFormatting.AQUA + " (T3)")
             .addCasing("3728", TranscendentallyAmplifiedMagneticConfinementCasing.getLocalizedName(), false)
             .addCasing("1736", SingularityReinforcedStellarShieldingCasing.getLocalizedName(), false)
-            .addCasing("397", CentralGravitonFlowModulator.getLocalizedName(), false)
+            .addCasing("395", CentralGravitonFlowModulator.getLocalizedName(), false)
             .addCasing("312", CelestialMatterGuidanceCasing.getLocalizedName(), false)
             .addCasing("101", SpatiallyTranscendentGravitationalLens.getLocalizedName(), false)
             .addCasing("14", BoundlessGravitationallySeveredStructureCasing.getLocalizedName(), false)

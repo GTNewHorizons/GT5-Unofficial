@@ -16,6 +16,7 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.api.enums.Dyes;
 import gregtech.api.enums.HarvestTool;
+import gregtech.api.enums.Mods;
 import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.ITexture;
@@ -27,8 +28,8 @@ import gregtech.api.metatileentity.MetaPipeEntity;
 import gregtech.api.render.TextureFactory;
 import io.netty.buffer.ByteBuf;
 import tectech.mechanics.pipe.IConnectsToEnergyTunnel;
-import tectech.util.CommonValues;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class MTEPipeLaser extends MetaPipeEntity implements IConnectsToEnergyTunnel {
 
     static IIconContainer EMcandy, EMCandyActive;
@@ -53,9 +54,9 @@ public class MTEPipeLaser extends MetaPipeEntity implements IConnectsToEnergyTun
     @Override
     @SideOnly(Side.CLIENT)
     public void registerIcons(IIconRegister aBlockIconRegister) {
-        EMcandy = Textures.BlockIcons.custom("iconsets/EM_CANDY");
-        EMCandyActive = Textures.BlockIcons.custom("iconsets/EM_CANDY_ACTIVE");
-        EMpipe = Textures.BlockIcons.custom("iconsets/EM_LASER");
+        EMcandy = Textures.BlockIcons.custom(Mods.GregTech.resourceDomain, "iconsets/EM_CANDY");
+        EMCandyActive = Textures.BlockIcons.custom(Mods.GregTech.resourceDomain, "iconsets/EM_CANDY_ACTIVE");
+        EMpipe = Textures.BlockIcons.custom(Mods.GregTech.resourceDomain, "iconsets/EM_LASER");
         super.registerIcons(aBlockIconRegister);
     }
 
@@ -91,7 +92,7 @@ public class MTEPipeLaser extends MetaPipeEntity implements IConnectsToEnergyTun
     }
 
     @ApiStatus.OverrideOnly
-    protected void updateSelf(IGregTechTileEntity aBaseMetaTileEntity) {
+    public void updateSelf(IGregTechTileEntity aBaseMetaTileEntity) {
         mConnections = 0;
         connectionCount = 0;
 
@@ -158,7 +159,7 @@ public class MTEPipeLaser extends MetaPipeEntity implements IConnectsToEnergyTun
     }
 
     @Override
-    protected boolean deferCheckConnection() {
+    public boolean deferCheckConnection() {
         return false;
     }
 
@@ -208,7 +209,7 @@ public class MTEPipeLaser extends MetaPipeEntity implements IConnectsToEnergyTun
 
     @Override
     public String[] getDescription() {
-        return new String[] { CommonValues.TEC_MARK_EM, translateToLocal("gt.blockmachines.pipe.energystream.desc.0"), // Laser
+        return new String[] { translateToLocal("gt.blockmachines.pipe.energystream.desc.0"), // Laser
             // tunneling
             // device.
             EnumChatFormatting.AQUA.toString() + EnumChatFormatting.BOLD

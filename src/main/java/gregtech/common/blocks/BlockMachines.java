@@ -24,8 +24,11 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.AxisAlignedBB;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.IIcon;
+import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.util.StatCollector;
+import net.minecraft.util.Vec3;
 import net.minecraft.world.Explosion;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
@@ -56,6 +59,8 @@ import gregtech.api.metatileentity.BaseMetaPipeEntity;
 import gregtech.api.metatileentity.BaseMetaTileEntity;
 import gregtech.api.metatileentity.BaseTileEntity;
 import gregtech.api.metatileentity.CoverableTileEntity;
+import gregtech.api.metatileentity.MetaPipeEntity;
+import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.util.GTLog;
 import gregtech.api.util.GTUtility;
 import gregtech.common.covers.Cover;
@@ -157,7 +162,8 @@ public class BlockMachines extends GTGenericBlock implements IDebugableBlock, IT
 
     @Override
     public int getFireSpreadSpeed(IBlockAccess aWorld, int aX, int aY, int aZ, ForgeDirection face) {
-        return GregTechAPI.sMachineFlammable && (aWorld.getBlockMetadata(aX, aY, aZ) == 0) ? 100 : 0;
+        return !isHatchAt(aWorld, aX, aY, aZ) && GregTechAPI.sMachineFlammable
+            && aWorld.getBlockMetadata(aX, aY, aZ) == 0 ? 100 : 0;
     }
 
     @Override
@@ -167,12 +173,20 @@ public class BlockMachines extends GTGenericBlock implements IDebugableBlock, IT
 
     @Override
     public boolean isFireSource(World aWorld, int aX, int aY, int aZ, ForgeDirection side) {
-        return GregTechAPI.sMachineFlammable && (aWorld.getBlockMetadata(aX, aY, aZ) == 0);
+        return !isHatchAt(aWorld, aX, aY, aZ) && GregTechAPI.sMachineFlammable
+            && aWorld.getBlockMetadata(aX, aY, aZ) == 0;
     }
 
     @Override
     public boolean isFlammable(IBlockAccess aWorld, int aX, int aY, int aZ, ForgeDirection face) {
-        return GregTechAPI.sMachineFlammable && (aWorld.getBlockMetadata(aX, aY, aZ) == 0);
+        return !isHatchAt(aWorld, aX, aY, aZ) && GregTechAPI.sMachineFlammable
+            && aWorld.getBlockMetadata(aX, aY, aZ) == 0;
+    }
+
+    private static boolean isHatchAt(IBlockAccess aWorld, int aX, int aY, int aZ) {
+        if (!(aWorld instanceof World world)) return false;
+        TileEntity te = world.getTileEntity(aX, aY, aZ);
+        return te instanceof BaseMetaTileEntity bmte && bmte.getMetaTileEntity() instanceof MTEHatch;
     }
 
     @Override
@@ -315,6 +329,32 @@ public class BlockMachines extends GTGenericBlock implements IDebugableBlock, IT
                 .getCollisionBoundingBoxFromPool(aWorld, aX, aY, aZ);
         }
         return super.getSelectedBoundingBoxFromPool(aWorld, aX, aY, aZ);
+    }
+
+    @Override
+    public MovingObjectPosition collisionRayTrace(World aWorld, int aX, int aY, int aZ, Vec3 startVec, Vec3 endVec) {
+        final TileEntity tTileEntity = aWorld.getTileEntity(aX, aY, aZ);
+        if (tTileEntity instanceof IGregTechTileEntity gtTE && gtTE.canAccessData()
+            && gtTE.getMetaTileEntity() instanceof MetaPipeEntity pipe) {
+            final List<AxisAlignedBB> boxes = pipe.getRayTraceBoxes(aX, aY, aZ);
+            if (boxes != null) {
+                // Raytrace each part of the pipe on its own, so clicks can pass between them. This can't go through
+                // super.collisionRayTrace, since that resets the block bounds via setBlockBoundsBasedOnState.
+                MovingObjectPosition closestHit = null;
+                double closestDistance = Double.MAX_VALUE;
+                for (AxisAlignedBB box : boxes) {
+                    final MovingObjectPosition hit = box.calculateIntercept(startVec, endVec);
+                    if (hit == null) continue;
+                    final double distance = hit.hitVec.squareDistanceTo(startVec);
+                    if (distance < closestDistance) {
+                        closestDistance = distance;
+                        closestHit = new MovingObjectPosition(aX, aY, aZ, hit.sideHit, hit.hitVec);
+                    }
+                }
+                return closestHit;
+            }
+        }
+        return super.collisionRayTrace(aWorld, aX, aY, aZ, startVec, endVec);
     }
 
     @Override // THIS
@@ -537,7 +577,7 @@ public class BlockMachines extends GTGenericBlock implements IDebugableBlock, IT
 
             if (tTileEntity instanceof IGregTechTileEntity gtTE
                 && gtTE.getMetaTileEntity() instanceof MTEDigitalTankBase tankMTE) {
-                tankMTE.resetFluidLockOnShiftBreak();
+                tankMTE.resetOnShiftBreak();
             }
         }
         // This delays deletion of the block until after getDrops
@@ -694,12 +734,12 @@ public class BlockMachines extends GTGenericBlock implements IDebugableBlock, IT
     }
 
     @Override
-    public ArrayList<String> getDebugInfo(EntityPlayer aPlayer, int aX, int aY, int aZ, int aLogLevel) {
-        final TileEntity tTileEntity = aPlayer.worldObj.getTileEntity(aX, aY, aZ);
+    public void addDebugInfoComp(EntityPlayer player, int x, int y, int z, int logLevel,
+        ArrayList<IChatComponent> components) {
+        final TileEntity tTileEntity = player.worldObj.getTileEntity(x, y, z);
         if (tTileEntity instanceof IDebugableTileEntity) {
-            return ((IDebugableTileEntity) tTileEntity).getDebugInfo(aPlayer, aLogLevel);
+            ((IDebugableTileEntity) tTileEntity).addDebugInfoComp(player, logLevel, components);
         }
-        return new ArrayList<>();
     }
 
     @Override
