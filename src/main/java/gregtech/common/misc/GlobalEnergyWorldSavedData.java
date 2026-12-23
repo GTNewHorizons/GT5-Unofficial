@@ -1,16 +1,11 @@
 package gregtech.common.misc;
 
 import static gregtech.GTLoggers.GT_FML_LOGGER;
-import static gregtech.common.misc.GlobalVariableStorage.GlobalEnergy;
 
 import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.ObjectInputStream;
-import java.io.ObjectOutputStream;
 import java.math.BigInteger;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
@@ -20,10 +15,13 @@ import net.minecraft.world.WorldSavedData;
 import net.minecraft.world.storage.MapStorage;
 import net.minecraftforge.event.world.WorldEvent;
 
+import cpw.mods.fml.common.eventhandler.EventPriority;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import gregtech.common.misc.spaceprojects.SpaceProjectManager;
 
 /**
+ * Moves wireless EU saved before 2.10 into the owners' teams, once per world. The old data stays in this file until the
+ * teams holding the EU have been written, so a crash before that just runs the migration again.
  * TODO: Please remove past 2.10.0!
  */
 @Deprecated
@@ -37,11 +35,12 @@ public class GlobalEnergyWorldSavedData extends WorldSavedData {
     private static final String GlobalEnergyNBTTag = "GregTech_GlobalEnergy_MapNBTTag";
     private static final String GlobalEnergyTeamNBTTag = "GregTech_GlobalEnergyTeam_MapNBTTag";
 
-    private boolean deprecated = false;
+    /** The data from before teams, null once there's nothing left to move. */
+    private NBTTagCompound legacyData;
+    /** Set when the old data couldn't be read. Nothing was moved then, so it's kept instead of being thrown away. */
+    private boolean unreadable;
 
     private static void loadInstance(World world) {
-
-        GlobalEnergy.clear();
 
         MapStorage storage = world.mapStorage;
         INSTANCE = (GlobalEnergyWorldSavedData) storage.loadData(GlobalEnergyWorldSavedData.class, DATA_NAME);
@@ -60,6 +59,28 @@ public class GlobalEnergyWorldSavedData extends WorldSavedData {
         }
     }
 
+    // GTNHLib writes the teams in these same events at normal priority, so by now they are on disk.
+    @SuppressWarnings("unused")
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public void onWorldSave(WorldEvent.Save event) {
+        finishMigration(event.world);
+    }
+
+    // With saving turned off there is no save event, but GTNHLib still writes the teams on unload.
+    @SuppressWarnings("unused")
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public void onWorldUnload(WorldEvent.Unload event) {
+        finishMigration(event.world);
+    }
+
+    private static void finishMigration(World world) {
+        if (world.isRemote || world.provider.dimensionId != 0) return;
+        if (INSTANCE == null || INSTANCE.legacyData == null || INSTANCE.unreadable) return;
+        INSTANCE.legacyData = null;
+        INSTANCE.markDirty();
+        world.mapStorage.saveAllData();
+    }
+
     public GlobalEnergyWorldSavedData() {
         super(DATA_NAME);
     }
@@ -70,73 +91,80 @@ public class GlobalEnergyWorldSavedData extends WorldSavedData {
     }
 
     @Override
-    @SuppressWarnings("unchecked")
     public void readFromNBT(NBTTagCompound nbtTagCompound) {
-        deprecated = true;
-        if (nbtTagCompound.hasKey(DEPRECATED)) {
-            // only load data once for migration
+        // only load data once for migration
+        if (nbtTagCompound.hasKey(DEPRECATED)) return;
+
+        legacyData = (NBTTagCompound) nbtTagCompound.copy();
+        if (nbtTagCompound.hasKey(GlobalEnergyNBTTag)) migrateEnergy(nbtTagCompound.getByteArray(GlobalEnergyNBTTag));
+        if (nbtTagCompound.hasKey(GlobalEnergyTeamNBTTag))
+            migrateOldTeams(nbtTagCompound.getByteArray(GlobalEnergyTeamNBTTag));
+    }
+
+    private void migrateEnergy(byte[] data) {
+        Map<?, ?> energy;
+        try {
+            energy = readMap(data);
+        } catch (IOException | ClassNotFoundException | RuntimeException exception) {
+            GT_FML_LOGGER.error("Could not read the old wireless EU, none of it was moved to teams", exception);
+            unreadable = true;
             return;
         }
-
-        try {
-            byte[] ba = nbtTagCompound.getByteArray(GlobalEnergyNBTTag);
-            InputStream byteArrayInputStream = new ByteArrayInputStream(ba);
-            ObjectInputStream objectInputStream = new ObjectInputStream(byteArrayInputStream);
-            Object data = objectInputStream.readObject();
-            HashMap<Object, BigInteger> hashData = (HashMap<Object, BigInteger>) data;
-            for (Map.Entry<Object, BigInteger> entry : hashData.entrySet()) {
-                try {
-                    UUID leaderUUID = UUID.fromString(
-                        entry.getKey()
-                            .toString());
-                    WirelessNetworkManager.setUserEU(leaderUUID, entry.getValue());
-                } catch (RuntimeException ignored) {
-                    // probably a malformed uuid. in any case, try carry on with the load
+        for (Map.Entry<?, ?> entry : energy.entrySet()) {
+            try {
+                UUID owner = UUID.fromString(
+                    entry.getKey()
+                        .toString());
+                BigInteger eu = (BigInteger) entry.getValue();
+                if (eu.signum() == 0) continue;
+                // Several owners can share a team, so add to its balance instead of replacing it.
+                if (WirelessNetworkManager.addEUToGlobalEnergyMap(owner, eu)) {
+                    GT_FML_LOGGER.info("Moved {} wireless EU from {} to their team", eu, owner);
+                } else {
+                    GT_FML_LOGGER.error("Could not move {} wireless EU from {} to their team", eu, owner);
                 }
+            } catch (RuntimeException exception) {
+                // probably a malformed uuid. in any case, try carry on with the load
+                GT_FML_LOGGER.error("Could not move old wireless EU entry {}", entry, exception);
             }
-        } catch (IOException | ClassNotFoundException exception) {
-            GT_FML_LOGGER.error(GlobalEnergyNBTTag + " FAILED");
-            GT_FML_LOGGER.error(exception);
         }
+    }
+
+    private static void migrateOldTeams(byte[] data) {
+        Map<?, ?> oldTeams;
         try {
-            if (!nbtTagCompound.hasKey(GlobalEnergyTeamNBTTag)) return;
-            byte[] ba = nbtTagCompound.getByteArray(GlobalEnergyTeamNBTTag);
-            InputStream byteArrayInputStream = new ByteArrayInputStream(ba);
-            ObjectInputStream objectInputStream = new ObjectInputStream(byteArrayInputStream);
-            Object data = objectInputStream.readObject();
-            HashMap<String, String> oldTeams = (HashMap<String, String>) data;
-            for (String member : oldTeams.keySet()) {
-                String leader = oldTeams.get(member);
-                try {
-                    SpaceProjectManager.putInTeam(UUID.fromString(member), UUID.fromString(leader));
-                } catch (RuntimeException ignored) {
-                    // probably a malformed uuid. in any case, try carry on with the load
-                }
+            oldTeams = readMap(data);
+        } catch (IOException | ClassNotFoundException | RuntimeException exception) {
+            GT_FML_LOGGER.error("{} FAILED", GlobalEnergyTeamNBTTag, exception);
+            return;
+        }
+        for (Map.Entry<?, ?> entry : oldTeams.entrySet()) {
+            try {
+                SpaceProjectManager
+                    .putInTeam(UUID.fromString((String) entry.getKey()), UUID.fromString((String) entry.getValue()));
+            } catch (RuntimeException ignored) {
+                // probably a malformed uuid. in any case, try carry on with the load
             }
-        } catch (IOException | ClassNotFoundException exception) {
-            GT_FML_LOGGER.error("{} FAILED", GlobalEnergyTeamNBTTag);
-            GT_FML_LOGGER.error(exception);
+        }
+    }
+
+    private static Map<?, ?> readMap(byte[] data) throws IOException, ClassNotFoundException {
+        try (ObjectInputStream stream = new ObjectInputStream(new ByteArrayInputStream(data))) {
+            return (Map<?, ?>) stream.readObject();
         }
     }
 
     @Override
     public void writeToNBT(NBTTagCompound nbtTagCompound) {
-        if (deprecated) {
+        if (legacyData == null) {
             nbtTagCompound.setBoolean(DEPRECATED, true);
-            // stop saving data, not needed anymore after migration
             return;
         }
-        try {
-            ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
-            ObjectOutputStream objectOutputStream = new ObjectOutputStream(byteArrayOutputStream);
-            objectOutputStream.writeObject(GlobalEnergy);
-            objectOutputStream.flush();
-            byte[] data = byteArrayOutputStream.toByteArray();
-            nbtTagCompound.setByteArray(GlobalEnergyNBTTag, data);
-            nbtTagCompound.setBoolean(DEPRECATED, true);
-        } catch (IOException exception) {
-            GT_FML_LOGGER.error("{} SAVE FAILED", GlobalEnergyNBTTag);
-            GT_FML_LOGGER.error(exception);
-        }
+        copyLegacyTag(nbtTagCompound, GlobalEnergyNBTTag);
+        copyLegacyTag(nbtTagCompound, GlobalEnergyTeamNBTTag);
+    }
+
+    private void copyLegacyTag(NBTTagCompound target, String key) {
+        if (legacyData.hasKey(key)) target.setByteArray(key, legacyData.getByteArray(key));
     }
 }
