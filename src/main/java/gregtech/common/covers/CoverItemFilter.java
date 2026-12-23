@@ -4,6 +4,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTBase;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentText;
 import net.minecraftforge.common.util.Constants;
 
 import org.jetbrains.annotations.NotNull;
@@ -85,6 +86,11 @@ public class CoverItemFilter extends Cover {
     }
 
     @Override
+    protected void readSettingsDataFromNbt(NBTBase nbt) {
+        if (nbt instanceof NBTTagCompound tag) mWhitelist = tag.getBoolean("mWhitelist");
+    }
+
+    @Override
     public void readDataFromPacket(ByteArrayDataInput byteData) {
         mWhitelist = byteData.readBoolean();
         filter.deserializeNBT(GTByteBuffer.readCompoundTagFromGreggyByteBuf(byteData));
@@ -141,7 +147,11 @@ public class CoverItemFilter extends Cover {
         final ItemStack tStack = aPlayer.inventory.getCurrentItem();
         if (tStack != null) {
             filter.setStackInSlot(0, tStack);
-            GTUtility.sendChatTrans(aPlayer, "GT5U.chat.cover.item_filter", new ChatComponentItemName(tStack));
+            GTUtility.sendChatTrans(
+                aPlayer,
+                "GT5U.chat.cover.item_filter",
+                new ChatComponentText("[").appendSibling(new ChatComponentItemName(tStack))
+                    .appendText("]"));
         } else {
             filter.setStackInSlot(0, null);
             GTUtility.sendChatTrans(aPlayer, "GT5U.chat.cover.item_filter.cleared");

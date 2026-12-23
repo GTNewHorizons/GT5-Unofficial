@@ -180,12 +180,6 @@ public enum ItemList implements IItemContainer {
     PadSticky,
     FenceIron,
 
-    Credit_Copper,
-    Credit_Iron,
-    Credit_Silver,
-    Credit_Gold,
-    Credit_Platinum,
-    Credit_Osmium,
     Credit_Greg_Copper,
     Credit_Greg_Cupronickel,
     Credit_Greg_Silver,
@@ -2234,6 +2228,7 @@ public enum ItemList implements IItemContainer {
     Quark_Creation_Catalyst_Bottom,
     Quark_Creation_Catalyst_Top,
     Quark_Creation_Catalyst_Unaligned,
+    UnknownParticle,
     GlassOmniPurposeInfinityFused,
     GlassQuarkContainment,
     BlockQuarkPipe,
@@ -2837,6 +2832,7 @@ public enum ItemList implements IItemContainer {
     Armor_Frame_Infinity,
 
     Augment_NightVision,
+    Augment_Haste,
     Augment_Magnet,
     Augment_CreativeFlight,
     Augment_Jetpack,
@@ -3211,6 +3207,9 @@ public enum ItemList implements IItemContainer {
     MetaMaterial_FieldManipulator3,
     MetaMaterial_FieldManipulator4,
 
+    Scrap,
+    Scrapbox,
+
     Ice_Cream_Machine,
     Ice_Cream_Random,
     Ice_Cream_Acid,
@@ -3320,6 +3319,9 @@ public enum ItemList implements IItemContainer {
     // Reserved for Ice creams, don't you dare (to 700)
     Ice_Cream_Trophy,
     QuadcellPlasmaCollider,
+
+    Sofc_Mk1,
+    Sofc_Mk2,
     // semicolon after the comment to reduce merge conflicts
     ;
 

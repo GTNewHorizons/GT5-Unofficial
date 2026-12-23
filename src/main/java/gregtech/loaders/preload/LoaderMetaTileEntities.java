@@ -6,6 +6,7 @@ import static gregtech.api.enums.Mods.ElectroMagicTools;
 import static gregtech.api.enums.Mods.Forestry;
 import static gregtech.api.enums.Mods.StorageDrawers;
 import static gregtech.api.enums.Mods.Thaumcraft;
+import static gregtech.api.enums.Variants.AlteredPricing;
 import static gregtech.api.recipe.RecipeMaps.alloySmelterRecipes;
 import static gregtech.api.recipe.RecipeMaps.amplifierRecipes;
 import static gregtech.api.recipe.RecipeMaps.arcFurnaceRecipes;
@@ -46,7 +47,9 @@ import static gregtech.api.recipe.RecipeMaps.wiremillRecipes;
 import codechicken.nei.api.API;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.MachineType;
+import gregtech.api.enums.MetaTileEntityIDs;
 import gregtech.api.enums.SoundResource;
+import gregtech.api.enums.Variants;
 import gregtech.api.enums.VoltageIndex;
 import gregtech.api.metatileentity.implementations.MTEBasicBatteryBuffer;
 import gregtech.api.metatileentity.implementations.MTEBasicHull;
@@ -223,6 +226,8 @@ import gregtech.common.tileentities.machines.multi.MTEPlasmaForge;
 import gregtech.common.tileentities.machines.multi.MTEPyrolyseOven;
 import gregtech.common.tileentities.machines.multi.MTEQuadcellPlasmaCollider;
 import gregtech.common.tileentities.machines.multi.MTEResearchCompleter;
+import gregtech.common.tileentities.machines.multi.MTESOFuelCellMK1;
+import gregtech.common.tileentities.machines.multi.MTESOFuelCellMK2;
 import gregtech.common.tileentities.machines.multi.MTESolarFactory;
 import gregtech.common.tileentities.machines.multi.MTESpinmatron;
 import gregtech.common.tileentities.machines.multi.MTEThermalBoiler;
@@ -954,6 +959,18 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 QuadcellPlasmaCollider.ID,
                 "multimachine.quadcell_plasma_collider",
                 "Quad-Cell Plasma Collider").getStackForm(1));
+
+        ItemList.Sofc_Mk1.set(
+            new MTESOFuelCellMK1(
+                MetaTileEntityIDs.SOFC_MK1.ID,
+                "multimachine.fuelcellmk1",
+                "Solid-Oxide Fuel Cell Mk I").getStackForm(1));
+
+        ItemList.Sofc_Mk2.set(
+            new MTESOFuelCellMK2(
+                MetaTileEntityIDs.SOFC_MK2.ID,
+                "multimachine.fuelcellmk2",
+                "Solid-Oxide Fuel Cell Mk II").getStackForm(1));
     }
 
     private static void registerSteamMachines() {
@@ -1076,14 +1093,14 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
     }
 
     private static void registerAssemblingMachine() {
-
+        int inputSlots = Variants.checkIfActive(AlteredPricing) ? 25 : 9;
         ItemList.Machine_LV_Assembler.set(
             MTEBasicMachineWithRecipeBuilder.builder(ASSEMBLER_LV.ID)
                 .setName("basicmachine.assembler.tier.01", "Basic Assembling Machine")
                 .setTier(1)
                 .setDescription(MachineType.ASSEMBLER.tooltipDescription())
                 .setRecipes(assemblerRecipes)
-                .setSlotsCount(6, 1)
+                .setSlotsCount(Variants.checkIfActive(AlteredPricing) ? 25 : 6, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("ASSEMBLER")
                 .setFluidSlots(true, false)
@@ -1096,7 +1113,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(2)
                 .setDescription(MachineType.ASSEMBLER.tooltipDescription())
                 .setRecipes(assemblerRecipes)
-                .setSlotsCount(9, 1)
+                .setSlotsCount(inputSlots, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("ASSEMBLER")
                 .setFluidSlots(true, false)
@@ -1109,7 +1126,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(3)
                 .setDescription(MachineType.ASSEMBLER.tooltipDescription())
                 .setRecipes(assemblerRecipes)
-                .setSlotsCount(9, 1)
+                .setSlotsCount(inputSlots, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("ASSEMBLER")
                 .setFluidSlots(true, false)
@@ -1122,7 +1139,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(4)
                 .setDescription(MachineType.ASSEMBLER.tooltipDescription())
                 .setRecipes(assemblerRecipes)
-                .setSlotsCount(9, 1)
+                .setSlotsCount(inputSlots, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("ASSEMBLER")
                 .setFluidSlots(true, false)
@@ -1135,7 +1152,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(5)
                 .setDescription(MachineType.ASSEMBLER.tooltipDescription())
                 .setRecipes(assemblerRecipes)
-                .setSlotsCount(9, 1)
+                .setSlotsCount(inputSlots, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("ASSEMBLER")
                 .setFluidSlots(true, false)
@@ -1148,7 +1165,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(6)
                 .setDescription(MachineType.ASSEMBLER.tooltipDescription())
                 .setRecipes(assemblerRecipes)
-                .setSlotsCount(9, 1)
+                .setSlotsCount(inputSlots, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("ASSEMBLER")
                 .setFluidSlots(true, false)
@@ -1161,7 +1178,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(7)
                 .setDescription(MachineType.ASSEMBLER.tooltipDescription())
                 .setRecipes(assemblerRecipes)
-                .setSlotsCount(9, 1)
+                .setSlotsCount(inputSlots, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("ASSEMBLER")
                 .setFluidSlots(true, false)
@@ -1174,7 +1191,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(8)
                 .setDescription(MachineType.ASSEMBLER.tooltipDescription())
                 .setRecipes(assemblerRecipes)
-                .setSlotsCount(9, 1)
+                .setSlotsCount(inputSlots, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("ASSEMBLER")
                 .setFluidSlots(true, false)
@@ -1187,7 +1204,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(9)
                 .setDescription(MachineType.ASSEMBLER.tooltipDescription())
                 .setRecipes(assemblerRecipes)
-                .setSlotsCount(9, 1)
+                .setSlotsCount(inputSlots, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("ASSEMBLER")
                 .setFluidSlots(true, false)
@@ -1200,7 +1217,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(10)
                 .setDescription(MachineType.ASSEMBLER.tooltipDescription())
                 .setRecipes(assemblerRecipes)
-                .setSlotsCount(9, 1)
+                .setSlotsCount(inputSlots, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("ASSEMBLER")
                 .setFluidSlots(true, false)
@@ -1213,7 +1230,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(11)
                 .setDescription(MachineType.ASSEMBLER.tooltipDescription())
                 .setRecipes(assemblerRecipes)
-                .setSlotsCount(9, 1)
+                .setSlotsCount(inputSlots, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("ASSEMBLER")
                 .setFluidSlots(true, false)
@@ -1226,7 +1243,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(12)
                 .setDescription(MachineType.ASSEMBLER.tooltipDescription())
                 .setRecipes(assemblerRecipes)
-                .setSlotsCount(9, 1)
+                .setSlotsCount(inputSlots, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("ASSEMBLER")
                 .setFluidSlots(true, false)
@@ -8295,13 +8312,15 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
     }
 
     private void registerCircuitAssembler() {
+        int inputSlots5x5 = Variants.checkIfActive(AlteredPricing) ? 25 : 6;
+        int inputSlots7x7 = Variants.checkIfActive(AlteredPricing) ? 49 : 6;
         ItemList.Machine_LV_CircuitAssembler.set(
             MTEBasicMachineWithRecipeBuilder.builder(CIRCUIT_ASSEMBLER_LV.ID)
                 .setName("basicmachine.circuitassembler.tier.01", "Basic Circuit Assembler")
                 .setTier(1)
                 .setDescription(MachineType.CIRCUIT_ASSEMBLER.tooltipDescription())
                 .setRecipes(circuitAssemblerRecipes)
-                .setSlotsCount(6, 1)
+                .setSlotsCount(inputSlots5x5, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("CIRCUITASSEMBLER")
                 .setFluidSlots(true, false)
@@ -8314,7 +8333,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(2)
                 .setDescription(MachineType.CIRCUIT_ASSEMBLER.tooltipDescription())
                 .setRecipes(circuitAssemblerRecipes)
-                .setSlotsCount(6, 1)
+                .setSlotsCount(inputSlots5x5, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("CIRCUITASSEMBLER")
                 .setFluidSlots(true, false)
@@ -8327,7 +8346,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(3)
                 .setDescription(MachineType.CIRCUIT_ASSEMBLER.tooltipDescription())
                 .setRecipes(circuitAssemblerRecipes)
-                .setSlotsCount(6, 1)
+                .setSlotsCount(inputSlots5x5, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("CIRCUITASSEMBLER")
                 .setFluidSlots(true, false)
@@ -8340,7 +8359,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(4)
                 .setDescription(MachineType.CIRCUIT_ASSEMBLER.tooltipDescription())
                 .setRecipes(circuitAssemblerRecipes)
-                .setSlotsCount(6, 1)
+                .setSlotsCount(inputSlots5x5, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("CIRCUITASSEMBLER")
                 .setFluidSlots(true, false)
@@ -8353,7 +8372,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(5)
                 .setDescription(MachineType.CIRCUIT_ASSEMBLER.tooltipDescription())
                 .setRecipes(circuitAssemblerRecipes)
-                .setSlotsCount(6, 1)
+                .setSlotsCount(inputSlots7x7, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("CIRCUITASSEMBLER")
                 .setFluidSlots(true, false)
@@ -8366,7 +8385,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(6)
                 .setDescription(MachineType.CIRCUIT_ASSEMBLER.tooltipDescription())
                 .setRecipes(circuitAssemblerRecipes)
-                .setSlotsCount(6, 1)
+                .setSlotsCount(inputSlots7x7, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("CIRCUITASSEMBLER")
                 .setFluidSlots(true, false)
@@ -8379,7 +8398,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(7)
                 .setDescription(MachineType.CIRCUIT_ASSEMBLER.tooltipDescription())
                 .setRecipes(circuitAssemblerRecipes)
-                .setSlotsCount(6, 1)
+                .setSlotsCount(inputSlots7x7, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("CIRCUITASSEMBLER")
                 .setFluidSlots(true, false)
@@ -8392,7 +8411,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(8)
                 .setDescription(MachineType.CIRCUIT_ASSEMBLER.tooltipDescription())
                 .setRecipes(circuitAssemblerRecipes)
-                .setSlotsCount(6, 1)
+                .setSlotsCount(inputSlots7x7, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("CIRCUITASSEMBLER")
                 .setFluidSlots(true, false)
@@ -8405,7 +8424,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(9)
                 .setDescription(MachineType.CIRCUIT_ASSEMBLER.tooltipDescription())
                 .setRecipes(circuitAssemblerRecipes)
-                .setSlotsCount(6, 1)
+                .setSlotsCount(inputSlots7x7, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("CIRCUITASSEMBLER")
                 .setFluidSlots(true, false)
@@ -8418,7 +8437,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(10)
                 .setDescription(MachineType.CIRCUIT_ASSEMBLER.tooltipDescription())
                 .setRecipes(circuitAssemblerRecipes)
-                .setSlotsCount(6, 1)
+                .setSlotsCount(inputSlots7x7, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("CIRCUITASSEMBLER")
                 .setFluidSlots(true, false)
@@ -8431,7 +8450,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(11)
                 .setDescription(MachineType.CIRCUIT_ASSEMBLER.tooltipDescription())
                 .setRecipes(circuitAssemblerRecipes)
-                .setSlotsCount(6, 1)
+                .setSlotsCount(inputSlots7x7, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("CIRCUITASSEMBLER")
                 .setFluidSlots(true, false)
@@ -8444,7 +8463,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(12)
                 .setDescription(MachineType.CIRCUIT_ASSEMBLER.tooltipDescription())
                 .setRecipes(circuitAssemblerRecipes)
-                .setSlotsCount(6, 1)
+                .setSlotsCount(inputSlots7x7, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("CIRCUITASSEMBLER")
                 .setFluidSlots(true, false)
@@ -8457,7 +8476,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(13)
                 .setDescription(MachineType.CIRCUIT_ASSEMBLER.tooltipDescription())
                 .setRecipes(circuitAssemblerRecipes)
-                .setSlotsCount(6, 1)
+                .setSlotsCount(inputSlots7x7, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("CIRCUITASSEMBLER")
                 .setFluidSlots(true, false)
@@ -8470,7 +8489,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(14)
                 .setDescription(MachineType.CIRCUIT_ASSEMBLER.tooltipDescription())
                 .setRecipes(circuitAssemblerRecipes)
-                .setSlotsCount(6, 1)
+                .setSlotsCount(inputSlots7x7, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("CIRCUITASSEMBLER")
                 .setFluidSlots(true, false)

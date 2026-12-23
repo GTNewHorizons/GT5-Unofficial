@@ -44,7 +44,7 @@ public class CoverFluidLimiter extends Cover {
     }
 
     @Override
-    protected void readDataFromNbt(NBTBase nbt) {
+    protected void readSettingsDataFromNbt(NBTBase nbt) {
         if (nbt instanceof NBTTagCompound tag) {
             this.threshold = tag.getFloat("threshold");
         }

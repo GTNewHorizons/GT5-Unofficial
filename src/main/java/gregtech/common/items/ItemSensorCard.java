@@ -1,7 +1,6 @@
 package gregtech.common.items;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.UUID;
@@ -13,6 +12,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ChunkCoordinates;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 
@@ -22,6 +22,7 @@ import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.api.enums.Mods;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.items.GTGenericItem;
+import gregtech.api.util.scanner.SyncedChatText;
 import shedar.mods.ic2.nuclearcontrol.api.CardState;
 import shedar.mods.ic2.nuclearcontrol.api.ICardWrapper;
 import shedar.mods.ic2.nuclearcontrol.api.IPanelDataSource;
@@ -80,13 +81,13 @@ public class ItemSensorCard extends GTGenericItem implements IRemoteSensor, IPan
         if (((tTileEntity instanceof IGregTechDeviceInformation))
             && (((IGregTechDeviceInformation) tTileEntity).isGivingInformation())) {
             IGregTechDeviceInformation info = (IGregTechDeviceInformation) tTileEntity;
-            List<String> tInfoList = new ArrayList<>(Arrays.asList(info.getInfoData()));
+            List<IChatComponent> tInfoList = new ArrayList<>();
+            info.getInfoData(tInfoList);
             info.getExtraInfoData(tInfoList);
-            String[] tInfoData = tInfoList.toArray(new String[0]);
-            for (int i = 0; i < tInfoData.length; i++) {
-                aCard.setString("mString" + i, tInfoData[i]);
+            for (int i = 0; i < tInfoList.size(); i++) {
+                aCard.setString("mString" + i, SyncedChatText.encode(tInfoList.get(i)));
             }
-            aCard.setInt("mString", strCount = tInfoData.length);
+            aCard.setInt("mString", strCount = tInfoList.size());
             return CardState.OK;
         }
         return CardState.NO_TARGET;
@@ -98,7 +99,7 @@ public class ItemSensorCard extends GTGenericItem implements IRemoteSensor, IPan
         for (int i = 0; i < (strCount = aCard.getInt("mString")); i++) {
             if ((aSettings & 1 << i) != 0) {
                 PanelString line = new PanelString();
-                line.textLeft = IGregTechDeviceInformation.decode(aCard.getString("mString" + i));
+                line.textLeft = SyncedChatText.format(aCard.getString("mString" + i));
                 rList.add(line);
             }
         }
