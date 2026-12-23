@@ -38,7 +38,7 @@ public class GregtechIndustrialMassFabricator {
 
         // Basic UUA1
         GTValues.RA.stdBuilder()
-            .itemInputs(ItemList.IC2_Scrap.get(9L))
+            .itemInputs(ItemList.Scrap.get(9L))
             .circuit(9)
             .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.UUAmplifier, FluidShapes.fluidGt, 1))
             .duration(9 * SECONDS)
@@ -47,7 +47,7 @@ public class GregtechIndustrialMassFabricator {
 
         // Basic UUA2
         GTValues.RA.stdBuilder()
-            .itemInputs(ItemList.IC2_Scrapbox.get(1L))
+            .itemInputs(ItemList.Scrapbox.get(1L))
             .circuit(19)
             .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.UUAmplifier, FluidShapes.fluidGt, 1))
             .duration(9 * SECONDS)
@@ -56,7 +56,7 @@ public class GregtechIndustrialMassFabricator {
 
         // Boosted UUA1
         GTValues.RA.stdBuilder()
-            .itemInputs(ItemList.IC2_Scrap.get(9L))
+            .itemInputs(ItemList.Scrap.get(9L))
             .circuit(10)
             .fluidInputs(MaterialLibAPI.getFluidStack(Materials.UUMatter, FluidShapes.fluidGt, 1))
             .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.UUAmplifier, FluidShapes.fluidGt, 10))
@@ -66,7 +66,7 @@ public class GregtechIndustrialMassFabricator {
 
         // Boosted UUA2
         GTValues.RA.stdBuilder()
-            .itemInputs(ItemList.IC2_Scrapbox.get(1L))
+            .itemInputs(ItemList.Scrapbox.get(1L))
             .circuit(20)
             .fluidInputs(MaterialLibAPI.getFluidStack(Materials.UUMatter, FluidShapes.fluidGt, 1))
             .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.UUAmplifier, FluidShapes.fluidGt, 10))

@@ -71,6 +71,7 @@ import gregtech.api.enums.materials.Materials;
 import gregtech.api.enums.materials.Shapes;
 import gregtech.api.enums.materials.TEBlockShapes;
 import gregtech.api.gui.modularui.GTUIInfos;
+import gregtech.api.hazards.Radiation;
 import gregtech.api.material.MaterialData;
 import gregtech.api.material.MaterialDeclarationValidator;
 import gregtech.api.metatileentity.BaseMetaPipeEntity;
@@ -369,6 +370,8 @@ public class GTMod {
         new EnchantmentEnderDamage();
         new EnchantmentRadioactivity();
 
+        new Radiation();
+
         OrePrefixes.lateStaticInit();
         sMaterialsReady = true;
         proxy.catchUpPreExistingOreDictEntries();
@@ -377,7 +380,6 @@ public class GTMod {
         GTPreLoad.initLocalization(
             event.getModConfigurationDirectory()
                 .getParentFile());
-        GTPreLoad.adjustScrap();
 
         AE2Compat.onPreInit();
         ChatComponentCustomRegistry.register(ChatComponentNumberForm::new);

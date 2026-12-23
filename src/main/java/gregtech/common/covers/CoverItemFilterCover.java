@@ -130,6 +130,11 @@ public class CoverItemFilterCover extends Cover {
     }
 
     @Override
+    protected void readSettingsDataFromNbt(NBTBase nbt) {
+        if (nbt instanceof NBTTagCompound tag) mFilterMode = tag.getInteger("mFilterMode");
+    }
+
+    @Override
     public void readDataFromPacket(ByteArrayDataInput byteData) {
         mFilterMode = byteData.readByte();
         filter.deserializeNBT(GTByteBuffer.readCompoundTagFromGreggyByteBuf(byteData));
