@@ -508,7 +508,7 @@ public class MTELargeNeutralizationEngine extends MTEEnhancedMultiBlockBase<MTEL
         aNBT.setInteger("robotArmTier", robotArmTier);
         aNBT.setInteger("robotArmAmount", robotArmAmount);
         aNBT.setInteger("residueCapacity", residueCapacity);
-        aNBT.setInteger("ticksRobotArmUsed", robotArmTicksTimer);
+        aNBT.setInteger("robotArmTicksTimer", robotArmTicksTimer);
     }
 
     @Override
@@ -532,7 +532,7 @@ public class MTELargeNeutralizationEngine extends MTEEnhancedMultiBlockBase<MTEL
         robotArmTier = aNBT.getInteger("robotArmTier");
         robotArmAmount = aNBT.getInteger("robotArmAmount");
         residueCapacity = aNBT.getInteger("residueCapacity");
-        robotArmTicksTimer = aNBT.getInteger("ticksRobotArmUsed");
+        robotArmTicksTimer = aNBT.getInteger("robotArmTicksTimer");
     }
 
     @Override
@@ -633,7 +633,7 @@ public class MTELargeNeutralizationEngine extends MTEEnhancedMultiBlockBase<MTEL
             // robot arms are being used to remove the residue. In
             // either case, the timer should
             // count down.
-            if (this.isAllowedToWork() || this.toxicResidue > 0) {
+            if (getBaseMetaTileEntity().isActive() || this.toxicResidue > 0) {
                 robotArmTicksTimer--;
             }
         } else {
