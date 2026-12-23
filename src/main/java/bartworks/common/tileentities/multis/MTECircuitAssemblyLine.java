@@ -496,10 +496,14 @@ public class MTECircuitAssemblyLine extends MTEEnhancedMultiBlockBase<MTECircuit
 
         int recognizedLayers = checkMachine(true, errors);
         if (!errors.isEmpty()) {
-            // Otherwise, we create a new list to hold the error for the r2l structure
+            // If l2r failed, create a new list to hold errors for the r2l structure
             List<StructureError> errors2 = new ArrayList<>();
             int recognizedLayers2 = checkMachine(false, errors2);
-            if (errors2.isEmpty() || recognizedLayers < recognizedLayers2) {
+            if (errors2.isEmpty()) {
+                // Make sure we remove all errors from l2r structure from the real list
+                errors.clear();
+            } else if (recognizedLayers < recognizedLayers2) {
+                // Both failed, we want to emit diagnostics for whichever has more recognized layers
                 errors.clear();
                 errors.addAll(errors2);
             }
