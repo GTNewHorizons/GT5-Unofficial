@@ -656,7 +656,7 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
     }
 
     public int getTraceSize() {
-        return (int) ((1f / mRoughnessMultiplier) * 100f);
+        return Math.round(100f / mRoughnessMultiplier);
     }
 
     public void setTraceSize(int value) {
