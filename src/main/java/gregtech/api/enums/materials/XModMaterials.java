@@ -30,7 +30,7 @@ public class XModMaterials {
 
     public static void init() {
         MaterialBuilder fluix = MaterialLibAPI.newMaterial("gregtech", "Fluix", TextureSet.of("gregtech", "NONE"))
-            .setTint(0xFFFFFFFF)
+            .setTint(0xFF8354B8)
             .setProperty(GTMaterialProperties.LOCAL_NAME, "Fluix")
             .setLocalizationKey("Material.fluix")
             .setProperty(

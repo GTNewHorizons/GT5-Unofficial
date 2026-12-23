@@ -193,13 +193,6 @@ public class Textures {
             OVERLAY_AUTOMAINTENANCE_IDLE_GLOW = createOptional("OVERLAY_AUTOMAINTENANCE_IDLE_GLOW"),
 
             PIPE_RESTRICTOR = create("PIPE_RESTRICTOR"),
-            INSULATION_FULL = create("INSULATION_FULL"),
-            INSULATION_TINY = create("INSULATION_TINY"),
-            INSULATION_SMALL = create("INSULATION_SMALL"),
-            INSULATION_MEDIUM = create("INSULATION_MEDIUM"),
-            INSULATION_MEDIUM_PLUS = create("INSULATION_MEDIUM_PLUS"),
-            INSULATION_LARGE = create("INSULATION_LARGE"),
-            INSULATION_HUGE = create("INSULATION_HUGE"),
 
             SOLARPANEL = create("SOLARPANEL"),
             SOLARPANEL_8V = create("SOLARPANEL_8V"),

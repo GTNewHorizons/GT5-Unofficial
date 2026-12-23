@@ -132,7 +132,7 @@ public class ToolHardHammer extends GTTool {
     @Override
     public IIconContainer getIcon(boolean aIsToolHead, ItemStack aStack) {
         return aIsToolHead ? GTMaterialIcons.item("toolHeadHammer", MetaGeneratedTool.getPrimaryMaterialML(aStack))
-            : GTMaterialIcons.item("stick", MetaGeneratedTool.getSecondaryMaterialML(aStack));
+            : GTMaterialIcons.item("handleMallet", MetaGeneratedTool.getSecondaryMaterialML(aStack));
     }
 
     @Override

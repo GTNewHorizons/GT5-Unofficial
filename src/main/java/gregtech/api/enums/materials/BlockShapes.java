@@ -2,13 +2,10 @@ package gregtech.api.enums.materials;
 
 import static gregtech.api.enums.materials.GTShapeStore.reg;
 
-import java.util.Locale;
-
 import com.ruling_0.materiallib.api.MaterialLibAPI;
 import com.ruling_0.materiallib.api.Shape;
 
 import gregtech.api.GregTechAPI;
-import gregtech.api.material.MaterialUtils;
 import gregtech.common.blocks.SheetmetalShapeBlock;
 
 /// Simple block shapes. More advanced TE-holding ones are set in [TEBlockShapes].
@@ -25,9 +22,6 @@ public class BlockShapes {
                 .localizationFormatKey("gt.oreprefix.block_of_material")
                 .oreDict("block")
                 .harvestLevel((material, variant) -> 1)
-                .iconPath(
-                    (shape, material) -> "gregtech:materials/blocks/" + MaterialUtils.internalName(material)
-                        .toLowerCase(Locale.ROOT))
                 .onPlace(GregTechAPI::causeMachineUpdate)
                 .onBreak(GregTechAPI::causeMachineUpdate)
                 .beaconBase()
