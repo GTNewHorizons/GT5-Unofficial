@@ -52,6 +52,28 @@ public class MTEWorldAccelerator extends MTETieredMachineBlock {
             return type.getSimpleName();
         }
     };
+    private static final ClassValue<String> canonicalNameCache = new ClassValue<>() {
+
+        @Override
+        protected String computeValue(Class<?> type) {
+            String canonicalName = type.getCanonicalName();
+            return canonicalName != null ? canonicalName.toLowerCase() : "";
+        }
+    };
+    private static final ClassValue<Boolean> staticBlacklistCache = new ClassValue<>() {
+
+        @Override
+        protected Boolean computeValue(Class<?> type) {
+            String tSimpleClassName = simpleNameCache.get(type);
+            String tCanonicalName = canonicalNameCache.get(type);
+            return tSimpleClassName.contains("conduit") || tSimpleClassName.contains("wire")
+                || tSimpleClassName.contains("cable")
+                || tCanonicalName.contains("appeng")
+                || tCanonicalName.contains(GregTech.ID)
+                || tSimpleClassName.contains("solar")
+                || tCanonicalName.contains("solar");
+        }
+    };
     private static final HashSet<Class<? extends TileEntity>> _mBlacklistedTiles = new HashSet<>();
 
     public static boolean addTileToBlacklist(Class<? extends TileEntity> clazz) {
@@ -419,34 +441,22 @@ public class MTEWorldAccelerator extends MTETieredMachineBlock {
             return true; // Obvious
         }
 
-        String tSimpleClassName = simpleNameCache.get(pTile.getClass());
-        String tCanonicalName = pTile.getClass()
-            .getCanonicalName()
-            .toLowerCase();
-        if (tSimpleClassName.contains("conduit") || tSimpleClassName.contains("wire")
-            || tSimpleClassName.contains("cable")) {
+        Class<? extends TileEntity> tileClass = pTile.getClass();
+        if (staticBlacklistCache.get(tileClass)) {
             return true;
         }
-        if (tCanonicalName.contains("appeng") || tCanonicalName.contains(GregTech.ID)) // Don't accelerate ANY gregtech
-        // machines
-        {
-            return true;
-        }
-        if (tSimpleClassName.contains("solar") || tCanonicalName.contains("solar")) // Don't accelerate ANY solars
-        {
+        if (_mBlacklistedTiles.contains(tileClass)) {
             return true;
         }
 
+        String tCanonicalName = canonicalNameCache.get(tileClass);
         for (String tS : GTValues.blacklistedTileEntiyClassNamesForWA) {
             if (tCanonicalName.equalsIgnoreCase(tS)) {
                 return true;
             }
         }
 
-        return MTEWorldAccelerator._mBlacklistedTiles.stream()
-            .map(Class::getCanonicalName)
-            .map(String::toLowerCase)
-            .anyMatch(tCanonicalName::equalsIgnoreCase);
+        return false;
     }
 
     /**
@@ -461,22 +471,23 @@ public class MTEWorldAccelerator extends MTETieredMachineBlock {
             getBaseMetaTileEntity().setActive(true);
         }
 
-        Random rnd = new Random();
+        int radius = getRadiusTierOverride();
+        int speed = getSpeedTierOverride();
         int tX = pBaseMetaTileEntity.getXCoord();
         int tY = pBaseMetaTileEntity.getYCoord();
         int tZ = pBaseMetaTileEntity.getZCoord();
 
-        int tX1 = tX - getRadiusTierOverride();
-        int tX2 = tX + getRadiusTierOverride();
-        int tY1 = Math.max(tY - getRadiusTierOverride(), 0); // Limit to bedrock
-        int tY2 = Math.min(tY + getRadiusTierOverride(), 255); // Limit to build height
-        int tZ1 = tZ - getRadiusTierOverride();
-        int tZ2 = tZ + getRadiusTierOverride();
+        int tX1 = tX - radius;
+        int tX2 = tX + radius;
+        int tY1 = Math.max(tY - radius, 0); // Limit to bedrock
+        int tY2 = Math.min(tY + radius, 255); // Limit to build height
+        int tZ1 = tZ - radius;
+        int tZ2 = tZ + radius;
 
         for (int xi = tX1; xi <= tX2; xi++) {
             for (int yi = tY1; yi <= tY2; yi++) {
                 for (int zi = tZ1; zi <= tZ2; zi++) {
-                    tryTickBlock(pWorld, xi, yi, zi, rnd);
+                    tryTickBlock(pWorld, xi, yi, zi, pWorld.rand, speed);
                 }
             }
         }
@@ -490,14 +501,16 @@ public class MTEWorldAccelerator extends MTETieredMachineBlock {
      * @param pY
      * @param pZ
      * @param pRnd
+     * @param speed
      */
-    private void tryTickBlock(World pWorld, int pX, int pY, int pZ, Random pRnd) {
+    private void tryTickBlock(World pWorld, int pX, int pY, int pZ, Random pRnd, int speed) {
         try {
-            for (int j = 0; j < getSpeedTierOverride(); j++) {
+            for (int j = 0; j < speed; j++) {
                 Block tBlock = pWorld.getBlock(pX, pY, pZ);
-                if (tBlock.getTickRandomly()) {
-                    tBlock.updateTick(pWorld, pX, pY, pZ, pRnd);
+                if (!tBlock.getTickRandomly()) {
+                    return;
                 }
+                tBlock.updateTick(pWorld, pX, pY, pZ, pRnd);
             }
         } catch (Exception e) {
             GT_FML_LOGGER.error("MTEWorldAccelerator.tryTickBlock.crash\n{}", e.getMessage());
