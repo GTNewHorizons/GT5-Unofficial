@@ -32,22 +32,22 @@ import ic2.api.energy.tile.IEnergySink;
 class EnergyConsumerLifecycleTest {
 
     private final RunnableUpdateManager updateManager = new RunnableUpdateManager();
-    private GTProxy previousProxy;
+    private MockedStatic<GTMod> gtMod;
 
     @BeforeEach
     void setup() {
         BaseMetaPipeEntity.clearManagedCables();
-        previousProxy = GTMod.proxy();
-        GTMod.proxy = mock(GTProxy.class);
-        when(
-            GTMod.proxy()
-                .getRunnableUpdateManager()).thenReturn(updateManager);
+        final GTProxy proxy = mock(GTProxy.class);
+        when(proxy.getRunnableUpdateManager()).thenReturn(updateManager);
+        gtMod = mockStatic(GTMod.class);
+        gtMod.when(GTMod::proxy)
+            .thenReturn(proxy);
     }
 
     @AfterEach
     void cleanup() {
         BaseMetaPipeEntity.clearManagedCables();
-        GTMod.proxy = previousProxy;
+        gtMod.close();
     }
 
     @Test

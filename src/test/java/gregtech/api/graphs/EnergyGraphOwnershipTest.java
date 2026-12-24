@@ -40,16 +40,16 @@ class EnergyGraphOwnershipTest {
     private final Map<String, TileEntity> tiles = new HashMap<>();
     private final AtomicInteger tick = new AtomicInteger();
     private final RunnableUpdateManager updateManager = new RunnableUpdateManager();
-    private GTProxy previousProxy;
+    private MockedStatic<GTMod> gtMod;
 
     @BeforeEach
     void setup() {
         BaseMetaPipeEntity.clearManagedCables();
-        previousProxy = GTMod.proxy();
-        GTMod.proxy = mock(GTProxy.class);
-        when(
-            GTMod.proxy()
-                .getRunnableUpdateManager()).thenReturn(updateManager);
+        final GTProxy proxy = mock(GTProxy.class);
+        when(proxy.getRunnableUpdateManager()).thenReturn(updateManager);
+        gtMod = mockStatic(GTMod.class);
+        gtMod.when(GTMod::proxy)
+            .thenReturn(proxy);
         servers = mockStatic(MinecraftServer.class);
         MinecraftServer server = mock(MinecraftServer.class);
         servers.when(MinecraftServer::getServer)
@@ -66,7 +66,7 @@ class EnergyGraphOwnershipTest {
         try {
             updateManager.endCableTick();
         } finally {
-            GTMod.proxy = previousProxy;
+            gtMod.close();
             BaseMetaPipeEntity.clearManagedCables();
             servers.close();
         }
