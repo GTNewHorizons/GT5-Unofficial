@@ -425,12 +425,6 @@ public class GTProxy implements IFuelHandler {
     }
 
     public GTProxy() {
-        // This is a hack to remain backward
-        // compatible after renaming the proxy
-        // for mods still refering the old name
-        // noinspection deprecation
-        GTMod.gregtechproxy = this;
-
         GameRegistry.registerFuelHandler(this);
         MinecraftForge.EVENT_BUS.register(this);
         MinecraftForge.ORE_GEN_BUS.register(this);

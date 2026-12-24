@@ -201,6 +201,7 @@ import ic2.api.recipe.RecipeOutput;
 public class GTMod {
 
     public static final int NBT_VERSION = calculateTotalGTVersion(VERSION_MAJOR, VERSION_MINOR, VERSION_PATCH);
+    public static final boolean DEBUG = Boolean.getBoolean("gt.debug");
 
     @Mod.Instance(Mods.ModIDs.GREG_TECH)
     public static GTMod GT;
@@ -210,11 +211,6 @@ public class GTMod {
         clientSide = "gregtech.common.GTClient",
         serverSide = "gregtech.common.GTProxy")
     public static GTProxy proxy;
-    /** Field renamed, reference {@link gregtech.GTMod#proxy} instead */
-    @SuppressWarnings("DeprecatedIsStillUsed")
-    @Deprecated // should be removed after all mods have updated..
-    public static GTProxy gregtechproxy;
-    public static final boolean DEBUG = Boolean.getBoolean("gt.debug");
 
     public static GTAchievements achievements;
 
