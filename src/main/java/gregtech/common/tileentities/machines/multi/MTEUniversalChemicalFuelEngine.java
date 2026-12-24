@@ -216,7 +216,11 @@ public class MTEUniversalChemicalFuelEngine extends TTMultiblockBase
 
     protected CheckRecipeResult processFuel(ArrayList<FluidStack> tFluids, RecipeMap<FuelBackend> recipeMap,
         long PromoterAmount, double efficiencyCoefficient, double FuelsValueBonus) {
-        for (GTRecipe recipe : recipeMap.getAllRecipes()) {
+        FuelBackend backend = recipeMap.getBackend();
+        for (FluidStack inputFluid : tFluids) {
+            if (inputFluid == null || inputFluid.amount <= 0) continue;
+            GTRecipe recipe = backend.findFuel(inputFluid);
+            if (recipe == null) continue;
             FluidStack tFuel = findFuel(recipe);
             if (tFuel == null) continue;
             long FuelAmount = findLiquidAmount(tFuel, tFluids);
