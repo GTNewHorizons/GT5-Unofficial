@@ -144,15 +144,17 @@ public class SingleRecipeCheck {
                 ItemId requiredKey = only.getKey();
                 int requiredAmount = only.getValue();
                 int available = 0;
+                boolean present = false;
                 for (ItemStack itemStack : itemInputs) {
                     if (itemStack == null) continue;
                     if (requiredKey.equals(ItemId.createNoCopy(itemStack))) {
+                        present = true;
                         available += itemStack.stackSize;
                     }
                 }
                 if (requiredAmount > 0) {
                     currentParallel = Math.min(currentParallel, available / requiredAmount);
-                } else if (available == 0) {
+                } else if (!present) {
                     return 0;
                 }
                 if (currentParallel <= 0) {
