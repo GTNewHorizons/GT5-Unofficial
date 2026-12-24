@@ -855,11 +855,11 @@ public class GTRecipe implements Comparable<GTRecipe> {
         "gregtech.common.GTRecipeAdder");
 
     private static boolean shouldCaptureRecipeOwnerInfo() {
-        return GTMod.proxy.mNEIRecipeOwner || RecipeLookupValidator.shouldCaptureRecipeCallsites();
+        return GTMod.proxy().mNEIRecipeOwner || RecipeLookupValidator.shouldCaptureRecipeCallsites();
     }
 
     private static boolean shouldCaptureRecipeCallsites() {
-        return GTMod.proxy.mNEIRecipeOwnerStackTrace || RecipeLookupValidator.shouldCaptureRecipeCallsites();
+        return GTMod.proxy().mNEIRecipeOwnerStackTrace || RecipeLookupValidator.shouldCaptureRecipeCallsites();
     }
 
     public void reloadOwner() {

@@ -27,7 +27,7 @@ public class MTEBoilerSteel extends MTEBoilerBronze {
             aNameRegional,
             new String[] { "Faster than the Bronze Boiler",
                 "Produces %%%" + formatFluid(300) + "%%% of Steam per second",
-                "Causes %%%" + formatNumber(GTMod.proxy.mPollutionHighPressureCoalBoilerPerSecond)
+                "Causes %%%" + formatNumber(GTMod.proxy().mPollutionHighPressureCoalBoilerPerSecond)
                     + "%%% Pollution per second" });
     }
 
@@ -73,7 +73,7 @@ public class MTEBoilerSteel extends MTEBoilerBronze {
 
     @Override
     protected int getPollution() {
-        return GTMod.proxy.mPollutionHighPressureCoalBoilerPerSecond;
+        return GTMod.proxy().mPollutionHighPressureCoalBoilerPerSecond;
     }
 
     @Override

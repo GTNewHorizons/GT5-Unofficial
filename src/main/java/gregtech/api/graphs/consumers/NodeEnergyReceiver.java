@@ -64,8 +64,8 @@ public class NodeEnergyReceiver extends ConsumerNode {
                 tY + .5,
                 tZ + .5);
             tWorld.setBlock(tX, tY, tZ, Blocks.air);
-            if (GregTechAPI.sMachineExplosions) if (GTMod.proxy.mPollution)
-                Pollution.addPollution(tWorld.getChunkFromBlockCoords(tX, tZ), GTMod.proxy.mPollutionOnExplosion);
+            if (GregTechAPI.sMachineExplosions) if (GTMod.proxy().mPollution)
+                Pollution.addPollution(tWorld.getChunkFromBlockCoords(tX, tZ), GTMod.proxy().mPollutionOnExplosion);
 
             new WorldSpawnedEventBuilder.ExplosionEffectEventBuilder().setStrength(tStrength)
                 .setSmoking(true)

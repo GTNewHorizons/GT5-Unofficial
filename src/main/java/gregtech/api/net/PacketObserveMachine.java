@@ -108,8 +108,8 @@ public class PacketObserveMachine extends GTPacket {
     @Override
     public void process(IBlockAccess world) {
         if (player == null) {
-            if (this.statusTag != null && GTMod.proxy.cameraViewportManager != null) {
-                GTMod.proxy.cameraViewportManager.setObservedMachineStatus(this.statusTag);
+            if (this.statusTag != null && GTMod.proxy().cameraViewportManager != null) {
+                GTMod.proxy().cameraViewportManager.setObservedMachineStatus(this.statusTag);
             }
             return;
         }

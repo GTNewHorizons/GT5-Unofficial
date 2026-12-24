@@ -170,7 +170,7 @@ public class MTEImplosionCompressor extends MTEExtendedPowerMultiBlockBase<MTEIm
 
     @Override
     public int getPollutionPerSecond(ItemStack aStack) {
-        return GTMod.proxy.mPollutionImplosionCompressorPerSecond;
+        return GTMod.proxy().mPollutionImplosionCompressorPerSecond;
     }
 
     @Override

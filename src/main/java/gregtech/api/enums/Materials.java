@@ -1582,7 +1582,7 @@ public class Materials implements IColorModulationContainer, IOreMaterial {
         setArmorEnchantments();
 
         new ProcessingConfig();
-        if (!GTMod.proxy.mEnableAllMaterials) new ProcessingModSupport();
+        if (!GTMod.proxy().mEnableAllMaterials) new ProcessingModSupport();
 
         // This is where addon mods can add/manipulate materials
         mMaterialHandlers.forEach(IMaterialHandler::onMaterialsInit);
@@ -1725,17 +1725,17 @@ public class Materials implements IColorModulationContainer, IOreMaterial {
 
     private static void addHarvestLevelNerfs(Materials aMaterial) {
         /* Moved the harvest level changes from GTMod to have fewer things iterating over MATERIALS_ARRAY */
-        if (GTMod.proxy.mChangeHarvestLevels && aMaterial.mToolQuality > 0
-            && aMaterial.mMetaItemSubID < GTMod.proxy.mHarvestLevel.length
+        if (GTMod.proxy().mChangeHarvestLevels && aMaterial.mToolQuality > 0
+            && aMaterial.mMetaItemSubID < GTMod.proxy().mHarvestLevel.length
             && aMaterial.mMetaItemSubID >= 0) {
-            GTMod.proxy.mHarvestLevel[aMaterial.mMetaItemSubID] = aMaterial.mToolQuality;
+            GTMod.proxy().mHarvestLevel[aMaterial.mMetaItemSubID] = aMaterial.mToolQuality;
         }
     }
 
     private static void addHarvestLevels() {
-        GTMod.proxy.mChangeHarvestLevels = Gregtech.harvestLevel.activateHarvestLevelChange;
-        GTMod.proxy.mMaxHarvestLevel = Math.min(15, Gregtech.harvestLevel.maxHarvestLevel);
-        GTMod.proxy.mGraniteHavestLevel = Gregtech.harvestLevel.graniteHarvestLevel;
+        GTMod.proxy().mChangeHarvestLevels = Gregtech.harvestLevel.activateHarvestLevelChange;
+        GTMod.proxy().mMaxHarvestLevel = Math.min(15, Gregtech.harvestLevel.maxHarvestLevel);
+        GTMod.proxy().mGraniteHavestLevel = Gregtech.harvestLevel.graniteHarvestLevel;
     }
 
     public static void initMaterialProperties() {

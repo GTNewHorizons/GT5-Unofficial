@@ -45,9 +45,9 @@ class EnergyGraphOwnershipTest {
     @BeforeEach
     void setup() {
         BaseMetaPipeEntity.clearManagedCables();
-        previousProxy = GTMod.proxy;
+        previousProxy = GTMod.proxy();
         GTMod.proxy = mock(GTProxy.class);
-        when(GTMod.proxy.getRunnableUpdateManager()).thenReturn(updateManager);
+        when(GTMod.proxy().getRunnableUpdateManager()).thenReturn(updateManager);
         servers = mockStatic(MinecraftServer.class);
         MinecraftServer server = mock(MinecraftServer.class);
         servers.when(MinecraftServer::getServer)

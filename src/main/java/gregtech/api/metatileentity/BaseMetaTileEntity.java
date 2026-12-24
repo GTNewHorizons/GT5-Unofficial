@@ -1402,7 +1402,7 @@ public class BaseMetaTileEntity extends CommonBaseMetaTileEntity implements IAct
             mReleaseEnergy = false;
             // Normal Explosion Code
             tMetaTileEntity.onExplosion();
-            if (GTMod.proxy.mExplosionItemDrop) {
+            if (GTMod.proxy().mExplosionItemDrop) {
                 for (int i = 0; i < this.getSizeInventory(); i++) {
                     final ItemStack tItem = this.getStackInSlot(i);
                     if ((tItem != null) && (tItem.stackSize > 0) && (this.isValidSlot(i))) {
@@ -1411,7 +1411,7 @@ public class BaseMetaTileEntity extends CommonBaseMetaTileEntity implements IAct
                     }
                 }
             }
-            Pollution.addPollution((TileEntity) this, GTMod.proxy.mPollutionOnExplosion);
+            Pollution.addPollution((TileEntity) this, GTMod.proxy().mPollutionOnExplosion);
             tMetaTileEntity.doExplosion(aAmount);
         }
     }
@@ -1596,7 +1596,7 @@ public class BaseMetaTileEntity extends CommonBaseMetaTileEntity implements IAct
                             if (shouldEnable) {
                                 if (!mWorks) {
                                     if (isServerSide()) {
-                                        GTMod.proxy.powerfailTracker.removePowerfailEvents(this);
+                                        GTMod.proxy().powerfailTracker.removePowerfailEvents(this);
                                     }
                                     enableWorking();
                                 }

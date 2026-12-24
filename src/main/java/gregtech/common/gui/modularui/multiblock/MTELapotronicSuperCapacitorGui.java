@@ -326,7 +326,7 @@ public class MTELapotronicSuperCapacitorGui extends MTEMultiBlockBaseGui<MTELapo
     public boolean getShowWarning(PanelSyncManager syncManager) {
         if (syncManager.getContainer() == null || syncManager.getPlayer() == null) return true;
         var player = syncManager.getPlayer();
-        var clientPref = GTMod.proxy.getClientPreference(player.getPersistentID());
+        var clientPref = GTMod.proxy().getClientPreference(player.getPersistentID());
         return clientPref == null || clientPref.enableLSCWirelessWarning();
     }
 

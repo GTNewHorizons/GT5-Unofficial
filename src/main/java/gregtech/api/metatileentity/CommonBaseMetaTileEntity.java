@@ -263,7 +263,7 @@ public abstract class CommonBaseMetaTileEntity extends CoverableTileEntity
         if (!mNeedsUpdate) {
             return;
         }
-        if (GTMod.proxy.mUseBlockUpdateHandler) {
+        if (GTMod.proxy().mUseBlockUpdateHandler) {
             BlockUpdateHandler.Instance.enqueueBlockUpdate(worldObj, new WorldCoord(this));
         } else {
             worldObj.markBlockForUpdate(xCoord, yCoord, zCoord);

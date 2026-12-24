@@ -581,7 +581,7 @@ public class AssemblerRecipes implements Runnable {
         }
 
         // If Cleanroom is enabled, add an assembler recipe
-        if (GTMod.proxy.mEnableCleanroom) {
+        if (GTMod.proxy().mEnableCleanroom) {
             GTValues.RA.stdBuilder()
                 .itemInputs(
                     ItemList.Hull_HV.get(1L),

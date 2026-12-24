@@ -300,7 +300,7 @@ public class TooltipHelper {
      * @return The tooltip as it was, but with a warning placed first if pollution is toggled off in config
      */
     public static String[] pollutionDisabledTooltip(String[] description) {
-        if (GTMod.proxy.mPollution) {
+        if (GTMod.proxy().mPollution) {
             return description;
         }
         String[] descriptionWithWarning = Arrays.copyOf(description, description.length + 1);

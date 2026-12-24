@@ -104,7 +104,7 @@ public class MTEHatchWirelessDynamoMulti extends MTEHatchDynamoMulti implements 
             owner_uuid = aBaseMetaTileEntity.getOwnerUuid();
             strongCheckOrAddUser(owner_uuid);
 
-            GTMod.proxy.wirelessNetworkManager.addHatch(this);
+            GTMod.proxy().wirelessNetworkManager.addHatch(this);
         }
     }
 

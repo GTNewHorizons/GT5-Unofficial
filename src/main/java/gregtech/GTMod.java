@@ -210,7 +210,7 @@ public class GTMod {
         modId = Mods.ModIDs.GREG_TECH,
         clientSide = "gregtech.common.GTClient",
         serverSide = "gregtech.common.GTProxy")
-    public static GTProxy proxy;
+    private static GTProxy proxy;
 
     public static GTAchievements achievements;
 
@@ -262,6 +262,10 @@ public class GTMod {
         }
 
         UnificationOreAdapter.load();
+    }
+
+    public static GTProxy proxy() {
+        return proxy;
     }
 
     public static GTClient clientProxy() {

@@ -3552,7 +3552,7 @@ public enum ItemList implements IItemContainer {
 
     @Override
     public IItemContainer setRender(IItemRenderer aRenderer) {
-        if (GTMod.proxy.isClientSide()) {
+        if (GTMod.proxy().isClientSide()) {
             GTMod.clientProxy().metaItemRenderer.registerSpecialRenderer(this, aRenderer);
         }
         return this;

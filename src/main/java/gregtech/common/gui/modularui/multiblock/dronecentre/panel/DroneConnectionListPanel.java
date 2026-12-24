@@ -636,7 +636,7 @@ public class DroneConnectionListPanel extends ModularPanel {
             button.tooltipBuilder(t -> t.addLine(IKey.lang("GT5U.gui.button.drone_observe")))
                 .onMousePressed(mouseButton -> {
                     if (mouseButton == 0) {
-                        ((CameraViewportClientManager) GTMod.proxy.cameraViewportManager).startObserving(conn);
+                        ((CameraViewportClientManager) GTMod.proxy().cameraViewportManager).startObserving(conn);
                         cameraObservePanel.openPanel();
                         if (machineListPanel != null) {
                             machineListPanel.closePanel();

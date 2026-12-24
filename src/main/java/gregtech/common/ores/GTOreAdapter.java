@@ -63,10 +63,10 @@ public final class GTOreAdapter implements IOreAdapter<Materials> {
             StoneType.Stone,
             StoneType.Netherrack,
             StoneType.Endstone,
-            GTMod.proxy.enableBlackGraniteOres ? StoneType.BlackGranite : null,
-            GTMod.proxy.enableRedGraniteOres ? StoneType.RedGranite : null,
-            GTMod.proxy.enableMarbleOres ? StoneType.Marble : null,
-            GTMod.proxy.enableBasaltOres ? StoneType.Basalt : null,
+            GTMod.proxy().enableBlackGraniteOres ? StoneType.BlackGranite : null,
+            GTMod.proxy().enableRedGraniteOres ? StoneType.RedGranite : null,
+            GTMod.proxy().enableMarbleOres ? StoneType.Marble : null,
+            GTMod.proxy().enableBasaltOres ? StoneType.Basalt : null,
             StoneType.Moon,
         });
         GTBlockOre ores2 = new GTBlockOre(3, new StoneType[] {
@@ -250,7 +250,7 @@ public final class GTOreAdapter implements IOreAdapter<Materials> {
         if (info.isSmall) {
             return getSmallOreDrops(random, info, fortune);
         } else {
-            OreDropSystem oreDropSystem = GTMod.proxy.oreDropSystem;
+            OreDropSystem oreDropSystem = GTMod.proxy().oreDropSystem;
 
             if (silktouch) oreDropSystem = OreDropSystem.Block;
 
@@ -282,7 +282,7 @@ public final class GTOreAdapter implements IOreAdapter<Materials> {
 
             return drops2;
         } else {
-            return getBigOreDrops(ThreadLocalRandom.current(), GTMod.proxy.oreDropSystem, info, 0);
+            return getBigOreDrops(ThreadLocalRandom.current(), GTMod.proxy().oreDropSystem, info, 0);
         }
     }
 

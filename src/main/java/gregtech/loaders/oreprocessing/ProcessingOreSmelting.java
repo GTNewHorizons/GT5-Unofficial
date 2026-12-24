@@ -67,7 +67,7 @@ public class ProcessingOreSmelting implements gregtech.api.interfaces.IOreRecipe
             case "crushed", "crushedPurified", "crushedCentrifuged" -> {
                 if (material.mDirectSmelting == material) {
                     addSmeltingRecipe(material, stack, OrePrefixes.nugget, 10);
-                } else if (GTMod.proxy.mMixedOreOnlyYieldsTwoThirdsOfPureOre) {
+                } else if (GTMod.proxy().mMixedOreOnlyYieldsTwoThirdsOfPureOre) {
                     addSmeltingRecipe(material, stack, OrePrefixes.nugget, 6);
                 } else {
                     addSmeltingRecipe(material, stack, OrePrefixes.ingot, 1);
@@ -76,7 +76,7 @@ public class ProcessingOreSmelting implements gregtech.api.interfaces.IOreRecipe
             case "dust" -> {
                 if (material.mDirectSmelting == material) {
                     addSmeltingRecipe(material, stack, OrePrefixes.ingot, 1);
-                } else if (GTMod.proxy.mMixedOreOnlyYieldsTwoThirdsOfPureOre) {
+                } else if (GTMod.proxy().mMixedOreOnlyYieldsTwoThirdsOfPureOre) {
                     addSmeltingRecipe(material, stack, OrePrefixes.nugget, 6);
                 } else {
                     addSmeltingRecipe(material, stack, OrePrefixes.ingot, 1);
@@ -84,7 +84,7 @@ public class ProcessingOreSmelting implements gregtech.api.interfaces.IOreRecipe
 
                 if (material.mDirectSmelting == material) return;
 
-                final int outputAmount = GTMod.proxy.mMixedOreOnlyYieldsTwoThirdsOfPureOre ? 2 : 3;
+                final int outputAmount = GTMod.proxy().mMixedOreOnlyYieldsTwoThirdsOfPureOre ? 2 : 3;
 
                 if (!material.contains(SubTag.DONT_ADD_DEFAULT_BBF_RECIPE)
                     && material.mDirectSmelting.getIngots(1) != null) {
@@ -102,7 +102,7 @@ public class ProcessingOreSmelting implements gregtech.api.interfaces.IOreRecipe
             case "dustImpure", "dustPure", "dustRefined" -> {
                 if (material.mDirectSmelting == material) {
                     addSmeltingRecipe(material, stack, OrePrefixes.ingot, 1);
-                } else if (GTMod.proxy.mMixedOreOnlyYieldsTwoThirdsOfPureOre) {
+                } else if (GTMod.proxy().mMixedOreOnlyYieldsTwoThirdsOfPureOre) {
                     addSmeltingRecipe(material, stack, OrePrefixes.nugget, 6);
                 } else {
                     addSmeltingRecipe(material, stack, OrePrefixes.ingot, 1);

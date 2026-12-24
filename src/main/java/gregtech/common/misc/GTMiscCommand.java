@@ -67,7 +67,7 @@ public final class GTMiscCommand extends GTBaseCommand {
         list.add(new ChatComponentTranslation("GT5U.chat.command.gt.help.cleanroom_bypass", "cleanroom_bypass <on|off|status> <all|cleanroom|lowgrav>"));
         list.add(new ChatComponentTranslation("GT5U.chat.command.gt.help.dump_music_durations", "dump_music_durations"));
         list.add(new ChatComponentTranslation("GT5U.chat.command.gt.help.oregenpattern", "oregenpattern [set <pattern> [confirm]]"));
-        list.add(new ChatComponentTranslation("GT5U.chat.command.gt.help.pollution", "pollution <amount>", GTMod.proxy.mPollutionSmogLimit));
+        list.add(new ChatComponentTranslation("GT5U.chat.command.gt.help.pollution", "pollution <amount>", GTMod.proxy().mPollutionSmogLimit));
         list.add(new ChatComponentTranslation("GT5U.chat.command.gt.help.debug", "toggle D1"));
         list.add(new ChatComponentTranslation("GT5U.chat.command.gt.help.debug2", "toggle D2"));
         list.add(new ChatComponentTranslation("GT5U.chat.command.gt.help.debug_chunkloaders", "toggle debugChunkloaders"));
@@ -271,7 +271,7 @@ public final class GTMiscCommand extends GTBaseCommand {
 
     private void processPollutionCommand(ICommandSender sender, String[] args) {
         ChunkCoordinates coordinates = sender.getPlayerCoordinates();
-        int amount = (args.length < 2) ? GTMod.proxy.mPollutionSmogLimit : parseInt(sender, args[1]);
+        int amount = (args.length < 2) ? GTMod.proxy().mPollutionSmogLimit : parseInt(sender, args[1]);
         Pollution.addPollution(
             sender.getEntityWorld()
                 .getChunkFromBlockCoords(coordinates.posX, coordinates.posZ),

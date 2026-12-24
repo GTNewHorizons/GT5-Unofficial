@@ -83,8 +83,8 @@ public class MTEDieselGenerator extends MTEBasicGenerator {
 
     @Override
     protected String[] getTooltipLines() {
-        int pollution = (int) (GTMod.proxy.mPollutionBaseDieselGeneratorPerSecond
-            * GTMod.proxy.mPollutionDieselGeneratorReleasedByTier[mTier]);
+        int pollution = (int) (GTMod.proxy().mPollutionBaseDieselGeneratorPerSecond
+            * GTMod.proxy().mPollutionDieselGeneratorReleasedByTier[mTier]);
         return GTSplit.splitLocalizedFormatted("gt.blockmachines.basicgenerator.diesel.tooltip", pollution);
     }
 
@@ -243,7 +243,7 @@ public class MTEDieselGenerator extends MTEBasicGenerator {
 
     @Override
     public int getPollution() {
-        return (int) (GTMod.proxy.mPollutionBaseDieselGeneratorPerSecond
-            * GTMod.proxy.mPollutionDieselGeneratorReleasedByTier[mTier]);
+        return (int) (GTMod.proxy().mPollutionBaseDieselGeneratorPerSecond
+            * GTMod.proxy().mPollutionDieselGeneratorReleasedByTier[mTier]);
     }
 }

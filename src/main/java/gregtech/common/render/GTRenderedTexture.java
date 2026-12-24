@@ -69,7 +69,7 @@ public class GTRenderedTexture extends GTTextureBase implements IColorModulation
         ctx.reset();
         final boolean enableAO = renderBlocks.enableAO;
         if (glow) {
-            if (!GTMod.proxy.mRenderGlowTextures) return;
+            if (!GTMod.proxy().mRenderGlowTextures) return;
             renderBlocks.enableAO = false;
             ctx.setLightnessOverride(1.0F);
             ctx.setBrightnessOverride(MAX_BRIGHTNESS);
@@ -102,7 +102,7 @@ public class GTRenderedTexture extends GTTextureBase implements IColorModulation
         ctx.reset();
         final boolean enableAO = renderBlocks.enableAO;
         if (glow) {
-            if (!GTMod.proxy.mRenderGlowTextures) return;
+            if (!GTMod.proxy().mRenderGlowTextures) return;
             renderBlocks.enableAO = false;
             ctx.setLightnessOverride(1.0F);
             ctx.setBrightnessOverride(MAX_BRIGHTNESS);
@@ -135,7 +135,7 @@ public class GTRenderedTexture extends GTTextureBase implements IColorModulation
         ctx.reset();
         final boolean enableAO = renderBlocks.enableAO;
         if (glow) {
-            if (!GTMod.proxy.mRenderGlowTextures) return;
+            if (!GTMod.proxy().mRenderGlowTextures) return;
             renderBlocks.enableAO = false;
             ctx.setLightnessOverride(1.0F);
             ctx.setBrightnessOverride(MAX_BRIGHTNESS);
@@ -168,7 +168,7 @@ public class GTRenderedTexture extends GTTextureBase implements IColorModulation
         ctx.reset();
         final boolean enableAO = renderBlocks.enableAO;
         if (glow) {
-            if (!GTMod.proxy.mRenderGlowTextures) return;
+            if (!GTMod.proxy().mRenderGlowTextures) return;
             renderBlocks.enableAO = false;
             ctx.setLightnessOverride(1.0F);
             ctx.setBrightnessOverride(MAX_BRIGHTNESS);
@@ -201,7 +201,7 @@ public class GTRenderedTexture extends GTTextureBase implements IColorModulation
         ctx.reset();
         final boolean enableAO = renderBlocks.enableAO;
         if (glow) {
-            if (!GTMod.proxy.mRenderGlowTextures) return;
+            if (!GTMod.proxy().mRenderGlowTextures) return;
             renderBlocks.enableAO = false;
             ctx.setLightnessOverride(1.0F);
             ctx.setBrightnessOverride(MAX_BRIGHTNESS);
@@ -234,7 +234,7 @@ public class GTRenderedTexture extends GTTextureBase implements IColorModulation
         ctx.reset();
         final boolean enableAO = renderBlocks.enableAO;
         if (glow) {
-            if (!GTMod.proxy.mRenderGlowTextures) return;
+            if (!GTMod.proxy().mRenderGlowTextures) return;
             renderBlocks.enableAO = false;
             ctx.setLightnessOverride(1.0F);
             ctx.setBrightnessOverride(MAX_BRIGHTNESS);
@@ -489,7 +489,7 @@ public class GTRenderedTexture extends GTTextureBase implements IColorModulation
     private ExtendedFacing getExtendedFacing(ISBRContext ctx) {
         if (!useExtFacing || ctx instanceof ISBRInventoryContext) return ExtendedFacing.DEFAULT;
 
-        final EntityPlayer player = GTMod.proxy.getThePlayer();
+        final EntityPlayer player = GTMod.proxy().getThePlayer();
         if (player == null) return ExtendedFacing.DEFAULT;
 
         final World w = player.getEntityWorld();

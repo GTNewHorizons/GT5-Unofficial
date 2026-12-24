@@ -70,10 +70,10 @@ public final class ProxiedMteGui implements IGuiHolder<ProxiedMteGui.ProxiedMteG
     public ModularPanel buildUI(ProxiedMteGuiData data, PanelSyncManager syncManager, UISettings uiSettings) {
         syncManager.addCloseListener(player -> {
             if (syncManager.isClient()) {
-                if (GTMod.proxy.cameraViewportManager != null
-                    && GTMod.proxy.cameraViewportManager.isObservingActive()) {
-                    GTMod.proxy.cameraViewportManager.setSwitchingToRemoteGui(true);
-                    ((CameraViewportClientManager) GTMod.proxy.cameraViewportManager).returningFromRemoteGui = true;
+                if (GTMod.proxy().cameraViewportManager != null
+                    && GTMod.proxy().cameraViewportManager.isObservingActive()) {
+                    GTMod.proxy().cameraViewportManager.setSwitchingToRemoteGui(true);
+                    ((CameraViewportClientManager) GTMod.proxy().cameraViewportManager).returningFromRemoteGui = true;
                 }
             } else if (player instanceof EntityPlayerMP playerMP
                 && CameraViewportManager.sessions.containsKey(player.getUniqueID())) {
@@ -89,8 +89,8 @@ public final class ProxiedMteGui implements IGuiHolder<ProxiedMteGui.ProxiedMteG
         UUID playerUUID = (syncManager.isClient()) ? null
             : data.getPlayer()
                 .getUniqueID();
-        boolean isRemote = GTMod.proxy.cameraViewportManager != null
-            && GTMod.proxy.cameraViewportManager.isObservingActive(playerUUID);
+        boolean isRemote = GTMod.proxy().cameraViewportManager != null
+            && GTMod.proxy().cameraViewportManager.isObservingActive(playerUUID);
 
         if (isRemote) {
             syncManager.onCommonTick(new Runnable() {

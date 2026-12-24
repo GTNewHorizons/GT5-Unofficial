@@ -23,7 +23,7 @@ public class MTELargeBoilerBronze extends MTELargeBoilerBase {
             EUT_GENERATED,
             EFFICIENCY_INCREASE,
             SUPERHEATED,
-            GTMod.proxy.mPollutionLargeBronzeBoilerPerSecond);
+            GTMod.proxy().mPollutionLargeBronzeBoilerPerSecond);
     }
 
     public MTELargeBoilerBronze(String aName) {
@@ -35,7 +35,7 @@ public class MTELargeBoilerBronze extends MTELargeBoilerBase {
             EUT_GENERATED,
             EFFICIENCY_INCREASE,
             SUPERHEATED,
-            GTMod.proxy.mPollutionLargeBronzeBoilerPerSecond);
+            GTMod.proxy().mPollutionLargeBronzeBoilerPerSecond);
     }
 
     @Override

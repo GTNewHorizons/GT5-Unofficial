@@ -58,7 +58,7 @@ public class MTEBoilerBronze extends MTEBoiler {
             aNameRegional,
             new String[] { "An early way to get Steam Power",
                 "Produces %%%" + formatFluid(120) + "%%% of Steam per second",
-                "Causes %%%" + formatNumber(GTMod.proxy.mPollutionSmallCoalBoilerPerSecond)
+                "Causes %%%" + formatNumber(GTMod.proxy().mPollutionSmallCoalBoilerPerSecond)
                     + "%%% Pollution per second" });
     }
 
@@ -165,7 +165,7 @@ public class MTEBoilerBronze extends MTEBoiler {
 
     @Override
     protected int getPollution() {
-        return GTMod.proxy.mPollutionSmallCoalBoilerPerSecond;
+        return GTMod.proxy().mPollutionSmallCoalBoilerPerSecond;
     }
 
     @Override

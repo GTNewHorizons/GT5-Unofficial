@@ -363,7 +363,7 @@ public class MTENuclearReactor extends MTEExtendedPowerMultiBlockBase<MTENuclear
     public void explodeMultiblock() {
         GTLog.writeExplosionLog(this, "MultiBlockExplosion");
 
-        Pollution.addPollution(getBaseMetaTileEntity(), GTMod.proxy.mPollutionOnExplosion);
+        Pollution.addPollution(getBaseMetaTileEntity(), GTMod.proxy().mPollutionOnExplosion);
         mInventory[1] = null;
         // noinspection unchecked
         Iterable<MetaTileEntity> allHatches = Iterables

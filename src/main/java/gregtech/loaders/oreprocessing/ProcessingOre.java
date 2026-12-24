@@ -56,15 +56,15 @@ public class ProcessingOre implements IOreRecipeRegistrator {
         // For Sake of god of balance!
 
         // Dense ore
-        if (GTMod.proxy.mRichOreYieldMultiplier) {
+        if (GTMod.proxy().mRichOreYieldMultiplier) {
             tIsRich = (aPrefix == OrePrefixes.oreRich) || (aPrefix == OrePrefixes.oreDense);
         }
         // NetherOre
-        if (GTMod.proxy.mNetherOreYieldMultiplier && !tIsRich) {
+        if (GTMod.proxy().mNetherOreYieldMultiplier && !tIsRich) {
             tIsRich = (aPrefix == OrePrefixes.oreNetherrack) || (aPrefix == OrePrefixes.oreNether);
         }
         // EndOre
-        if (GTMod.proxy.mEndOreYieldMultiplier && !tIsRich) {
+        if (GTMod.proxy().mEndOreYieldMultiplier && !tIsRich) {
             tIsRich = (aPrefix == OrePrefixes.oreEndstone) || (aPrefix == OrePrefixes.oreEnd);
         }
 

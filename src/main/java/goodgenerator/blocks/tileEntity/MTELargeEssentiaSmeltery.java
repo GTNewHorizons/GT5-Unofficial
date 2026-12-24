@@ -568,7 +568,7 @@ public class MTELargeEssentiaSmeltery extends TTMultiblockBase implements ISurvi
 
         final int VENT_AMOUNT = 10_000;
         // Early exit if pollution is disabled
-        if (!GTMod.proxy.mPollution) return true;
+        if (!GTMod.proxy().mPollution) return true;
         mPollution += aPollutionLevel;
         if (mPollution < VENT_AMOUNT) return true;
         if (mMufflerHatches.isEmpty()) {

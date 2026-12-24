@@ -159,7 +159,7 @@ public class MTEHatchWirelessMulti extends MTEHatchEnergyMulti implements IWirel
 
             transferEnergy();
 
-            GTMod.proxy.wirelessNetworkManager.addHatch(this);
+            GTMod.proxy().wirelessNetworkManager.addHatch(this);
         }
     }
 

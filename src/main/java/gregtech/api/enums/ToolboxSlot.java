@@ -172,7 +172,7 @@ public enum ToolboxSlot {
         return (ItemStack itemStack) -> {
             if (toolSet.length == 0 || !(itemStack.getItem() instanceof final MetaGeneratedTool mgTool)
                 || BANNED_TOOLS.contains(mgTool.getToolStats(itemStack).getClass())
-                || GTMod.proxy.toolboxBans.contains(mgTool)
+                || GTMod.proxy().toolboxBans.contains(mgTool)
             ) {
                 return false;
             }
@@ -202,6 +202,6 @@ public enum ToolboxSlot {
             return false;
         }
 
-        return !GTMod.proxy.toolboxBans.contains(itemStack.getItem());
+        return !GTMod.proxy().toolboxBans.contains(itemStack.getItem());
     }
 }

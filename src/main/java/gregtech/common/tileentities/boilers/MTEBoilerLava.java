@@ -71,7 +71,7 @@ public class MTEBoilerLava extends MTEBoiler {
             aNameRegional,
             new String[] { "A Boiler running off Lava",
                 "Produces %%%" + formatFluid(PRODUCTION_PER_SECOND) + "%%% of Steam per second",
-                "Causes %%%" + formatNumber(GTMod.proxy.mPollutionHighPressureLavaBoilerPerSecond)
+                "Causes %%%" + formatNumber(GTMod.proxy().mPollutionHighPressureLavaBoilerPerSecond)
                     + "%%% Pollution per second",
                 "Consumes %%%" + formatFluid((double) CONSUMPTION_PER_HEATUP / ENERGY_PER_LAVA)
                     + "%%% of Lava every %%%"
@@ -145,7 +145,7 @@ public class MTEBoilerLava extends MTEBoiler {
 
     @Override
     protected int getPollution() {
-        return GTMod.proxy.mPollutionHighPressureLavaBoilerPerSecond;
+        return GTMod.proxy().mPollutionHighPressureLavaBoilerPerSecond;
     }
 
     @Override

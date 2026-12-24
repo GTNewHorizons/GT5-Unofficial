@@ -97,11 +97,11 @@ public class MTEMonsterRepellent extends MTETieredMachineBlock {
                 this.mPowered = false;
             }
             if (prevRange != mRange) {
-                GTMod.proxy.spawnEventHandler.putRepellent(mte, mRange);
+                GTMod.proxy().spawnEventHandler.putRepellent(mte, mRange);
             }
         } else {
             if (mRange != -1) {
-                GTMod.proxy.spawnEventHandler.removeRepellent(mte);
+                GTMod.proxy().spawnEventHandler.removeRepellent(mte);
                 mRange = -1;
                 this.mPowered = false;
             }
@@ -112,7 +112,7 @@ public class MTEMonsterRepellent extends MTETieredMachineBlock {
     public void onRemoval() {
         final IGregTechTileEntity mte = this.getBaseMetaTileEntity();
         if (mte.isServerSide()) {
-            GTMod.proxy.spawnEventHandler.removeRepellent(mte);
+            GTMod.proxy().spawnEventHandler.removeRepellent(mte);
         }
     }
 
@@ -120,7 +120,7 @@ public class MTEMonsterRepellent extends MTETieredMachineBlock {
     public void onUnload() {
         final IGregTechTileEntity mte = this.getBaseMetaTileEntity();
         if (mte.isServerSide()) {
-            GTMod.proxy.spawnEventHandler.removeRepellent(mte);
+            GTMod.proxy().spawnEventHandler.removeRepellent(mte);
         }
     }
 

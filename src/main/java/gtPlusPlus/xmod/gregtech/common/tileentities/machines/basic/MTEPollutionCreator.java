@@ -219,7 +219,7 @@ public class MTEPollutionCreator extends MTETieredMachineBlock {
     public int pollutionMultiplier = 1;
 
     private void showPollution(final EntityPlayer playerIn) {
-        if (!GTMod.proxy.mPollution) {
+        if (!GTMod.proxy().mPollution) {
             GTUtility.sendChatTrans(playerIn, "GT5U.chat.pollution.disabled");
         } else {
             addPollution();

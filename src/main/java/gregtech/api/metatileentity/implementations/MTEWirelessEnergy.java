@@ -100,7 +100,7 @@ public class MTEWirelessEnergy extends MTEHatchEnergy implements IWirelessHatch 
 
         transferEnergy();
 
-        GTMod.proxy.wirelessNetworkManager.addHatch(this);
+        GTMod.proxy().wirelessNetworkManager.addHatch(this);
     }
 
     @Override

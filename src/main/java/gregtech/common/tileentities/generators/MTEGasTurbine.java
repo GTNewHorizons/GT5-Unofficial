@@ -72,8 +72,8 @@ public class MTEGasTurbine extends MTEBasicGenerator {
 
     @Override
     protected String[] getTooltipLines() {
-        int pollution = (int) (GTMod.proxy.mPollutionBaseGasTurbinePerSecond
-            * GTMod.proxy.mPollutionGasTurbineReleasedByTier[mTier]);
+        int pollution = (int) (GTMod.proxy().mPollutionBaseGasTurbinePerSecond
+            * GTMod.proxy().mPollutionGasTurbineReleasedByTier[mTier]);
         return GTSplit.splitLocalizedFormatted("gt.blockmachines.basicgenerator.gasturbine.tooltip", pollution);
     }
 
@@ -191,7 +191,7 @@ public class MTEGasTurbine extends MTEBasicGenerator {
 
     @Override
     public int getPollution() {
-        return (int) (GTMod.proxy.mPollutionBaseGasTurbinePerSecond
-            * GTMod.proxy.mPollutionGasTurbineReleasedByTier[mTier]);
+        return (int) (GTMod.proxy().mPollutionBaseGasTurbinePerSecond
+            * GTMod.proxy().mPollutionGasTurbineReleasedByTier[mTier]);
     }
 }

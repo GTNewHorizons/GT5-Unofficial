@@ -324,7 +324,7 @@ public class ItemGTToolbox extends GTGenericItem implements IGuiHolder<PlayerInv
             tooltipList.add(
                 StatCollector.translateToLocalFormatted(
                     "gt.behaviour.switch_mode.tooltip",
-                    GameSettings.getKeyDisplayString(GTMod.proxy.TOOL_MODE_SWITCH_KEYBIND.getKeyCode())));
+                    GameSettings.getKeyDisplayString(GTMod.proxy().TOOL_MODE_SWITCH_KEYBIND.getKeyCode())));
             tooltipList.add(
                 EnumChatFormatting.WHITE +
                     StatCollector.translateToLocalFormatted(

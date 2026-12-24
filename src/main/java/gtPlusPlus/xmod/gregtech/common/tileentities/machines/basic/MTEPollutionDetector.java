@@ -218,7 +218,7 @@ public class MTEPollutionDetector extends MTETieredMachineBlock {
     }
 
     private void showPollution(final EntityPlayer playerIn) {
-        if (!GTMod.proxy.mPollution) {
+        if (!GTMod.proxy().mPollution) {
             GTUtility.sendChatTrans(playerIn, "GT5U.chat.pollution.disabled");
         } else {
             GTUtility.sendChatTrans(playerIn, "GT5U.chat.pollution.chunk", getCurrentChunkPollution());

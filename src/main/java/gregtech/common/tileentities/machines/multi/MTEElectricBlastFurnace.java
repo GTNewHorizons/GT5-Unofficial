@@ -177,7 +177,7 @@ public class MTEElectricBlastFurnace extends MTEAbstractMultiFurnace<MTEElectric
 
     @Override
     public int getPollutionPerSecond(ItemStack aStack) {
-        return GTMod.proxy.mPollutionEBFPerSecond;
+        return GTMod.proxy().mPollutionEBFPerSecond;
     }
 
     @Override

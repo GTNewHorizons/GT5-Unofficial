@@ -425,7 +425,7 @@ public class MTEHatchCokeOven extends MTEHatch {
     @Override
     public ITexture[] getTexturesActive(ITexture baseTexture) {
         ITexture pipe = TextureFactory.of(mode == Mode.Input ? OVERLAY_PIPE_IN : OVERLAY_PIPE_OUT);
-        if (!GTMod.proxy.mRenderIndicatorsOnHatch) return new ITexture[] { baseTexture, pipe };
+        if (!GTMod.proxy().mRenderIndicatorsOnHatch) return new ITexture[] { baseTexture, pipe };
         return new ITexture[] { baseTexture, pipe, TextureFactory.of(switch (mode) {
                 case Input -> ITEM_IN_SIGN;
                 case OutputItem -> ITEM_OUT_SIGN;

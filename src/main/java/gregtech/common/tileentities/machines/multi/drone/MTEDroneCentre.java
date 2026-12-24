@@ -559,7 +559,7 @@ public class MTEDroneCentre extends MTEExtendedPowerMultiBlockBase<MTEDroneCentr
                 if (linkedMachine != null) {
                     IGregTechTileEntity igte = linkedMachine.getBaseMetaTileEntity();
                     if (igte != null && igte.getLastShutDownReason() == ShutDownReasonRegistry.POWER_LOSS) {
-                        GTMod.proxy.powerfailTracker.removePowerfailEvents(igte);
+                        GTMod.proxy().powerfailTracker.removePowerfailEvents(igte);
                     }
                     linkedMachine.enableWorking();
                 }

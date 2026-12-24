@@ -818,7 +818,7 @@ public class MarkdownTooltipLoader {
                 length = Integer.parseInt(arg);
             }
 
-            switch (GTMod.proxy.getSeparatorStyle()) {
+            switch (GTMod.proxy().getSeparatorStyle()) {
                 case Empty -> lineOutput.append(" ");
                 case Dashes -> lineOutput.append(StringUtils.getRepetitionOf('-', length));
                 case ContinuousLine -> lineOutput.append(GTUtility.FORMAT_PUSH_STACK)

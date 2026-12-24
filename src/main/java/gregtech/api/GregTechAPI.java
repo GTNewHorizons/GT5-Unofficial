@@ -264,7 +264,7 @@ public class GregTechAPI {
      */
     public static boolean causeMachineUpdate(World aWorld, int aX, int aY, int aZ) {
         if (aWorld != null && !aWorld.isRemote && !isDummyWorld(aWorld)) { // World might be null during World-gen
-            GTMod.proxy.getRunnableUpdateManager()
+            GTMod.proxy().getRunnableUpdateManager()
                 .setMachineUpdateValues(aWorld, aX, aY, aZ);
             return true;
         }
@@ -276,7 +276,7 @@ public class GregTechAPI {
         if (aWorld == null || aWorld.isRemote || isDummyWorld(aWorld)) {
             return false;
         } // World might be null during World-gen
-        GTMod.proxy.getRunnableUpdateManager()
+        GTMod.proxy().getRunnableUpdateManager()
             .setCableUpdateValues(aWorld, aX, aY, aZ);
         return true;
     }

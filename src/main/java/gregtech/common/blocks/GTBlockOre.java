@@ -332,11 +332,11 @@ public class GTBlockOre extends GTGenericBlock implements IBlockWithTextures, IB
 
             int smallOreBonus = info.isSmall ? -1 : 0;
 
-            int harvestLevel = GTMod.proxy.mChangeHarvestLevels
-                ? GTMod.proxy.mHarvestLevel[info.material.mMetaItemSubID]
+            int harvestLevel = GTMod.proxy().mChangeHarvestLevels
+                ? GTMod.proxy().mHarvestLevel[info.material.mMetaItemSubID]
                 : info.material.mToolQuality;
 
-            return GTUtility.clamp(harvestLevel + smallOreBonus, 0, GTMod.proxy.mMaxHarvestLevel);
+            return GTUtility.clamp(harvestLevel + smallOreBonus, 0, GTMod.proxy().mMaxHarvestLevel);
         }
     }
 

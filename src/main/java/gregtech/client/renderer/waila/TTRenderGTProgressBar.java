@@ -35,8 +35,8 @@ public class TTRenderGTProgressBar implements IWailaVariableWidthTooltipRenderer
             maxStringW,
             12,
             1,
-            GTMod.proxy.wailaProgressBorderColor1,
-            GTMod.proxy.wailaProgressBorderColor2,
+            GTMod.proxy().wailaProgressBorderColor1,
+            GTMod.proxy().wailaProgressBorderColor2,
             -1);
         int progresstime = Integer.parseInt(params[0]);
         int maxProgresstime = Integer.parseInt(params[1]);
@@ -46,7 +46,7 @@ public class TTRenderGTProgressBar implements IWailaVariableWidthTooltipRenderer
         ratio = Math.clamp(ratio, 0.0, 1.0);
         int progress = (int) ((maxStringW - 1) * ratio);
         for (int xx = 1; xx < progress; xx++) {
-            int color = (xx & 1) == 0 ? GTMod.proxy.wailaProgressBarColor1 : GTMod.proxy.wailaProgressBarColor2;
+            int color = (xx & 1) == 0 ? GTMod.proxy().wailaProgressBarColor1 : GTMod.proxy().wailaProgressBarColor2;
             drawVerticalLine(xx, 1, 12 - 1, color);
         }
         DisplayUtil.drawString(

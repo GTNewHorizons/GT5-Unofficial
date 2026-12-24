@@ -161,7 +161,7 @@ public class MTEHatchTurbineProvider extends MTEHatchInputBus {
     public void onScrewdriverRightClick(ForgeDirection side, EntityPlayer aPlayer, float aX, float aY, float aZ,
         ItemStack aTool) {
         if (aPlayer != null) {
-            if (GTMod.proxy.CTRL_KEYBIND.isKeyDown(aPlayer)) {
+            if (GTMod.proxy().CTRL_KEYBIND.isKeyDown(aPlayer)) {
                 mDescending = !mDescending;
                 GTUtility.sendChatTrans(
                     aPlayer,

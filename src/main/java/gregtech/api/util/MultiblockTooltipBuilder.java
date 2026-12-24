@@ -380,7 +380,7 @@ public class MultiblockTooltipBuilder {
      * @return Instance this method was called on.
      */
     public MultiblockTooltipBuilder addSeparator(EnumChatFormatting color, int length) {
-        switch (GTMod.proxy.getSeparatorStyle()) {
+        switch (GTMod.proxy().getSeparatorStyle()) {
             case Empty -> iLines.add(" ");
             case Dashes -> iLines.add(color + StringUtils.getRepetitionOf('-', length));
             case ContinuousLine -> iLines
@@ -1564,7 +1564,7 @@ public class MultiblockTooltipBuilder {
     public MultiblockTooltipBuilder addStructureInfoSeparator(EnumChatFormatting color, int length,
         boolean useFinisherConfig) {
         if (useFinisherConfig) {
-            switch (GTMod.proxy.tooltipFinisherStyle) {
+            switch (GTMod.proxy().tooltipFinisherStyle) {
                 case 0 -> {}
                 case 1 -> sLines.add(" ");
                 case 2 -> sLines.add(color + StringUtils.getRepetitionOf('-', length));
@@ -1572,7 +1572,7 @@ public class MultiblockTooltipBuilder {
                     color.toString() + EnumChatFormatting.STRIKETHROUGH + StringUtils.getRepetitionOf('-', length));
             }
         } else {
-            switch (GTMod.proxy.getSeparatorStyle()) {
+            switch (GTMod.proxy().getSeparatorStyle()) {
                 case Empty -> sLines.add(" ");
                 case Dashes -> sLines.add(color + StringUtils.getRepetitionOf('-', length));
                 case ContinuousLine -> sLines.add(
@@ -1681,7 +1681,7 @@ public class MultiblockTooltipBuilder {
 
     public MultiblockTooltipBuilder toolTipFinisher(EnumChatFormatting separatorColor, int separatorLength) {
 
-        switch (GTMod.proxy.tooltipFinisherStyle) {
+        switch (GTMod.proxy().tooltipFinisherStyle) {
             case 0 -> {}
             case 1 -> iLines.add(" ");
             case 2 -> iLines.add(separatorColor + StringUtils.getRepetitionOf('-', separatorLength));

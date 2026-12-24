@@ -85,7 +85,7 @@ public final class GTBlockTextureBuilder {
     }
 
     private static boolean isCTMBlock(Block fromBlock, int fromMeta) {
-        return GTMod.proxy.mCTMBlockCache.computeIfAbsent(fromBlock, fromMeta, GTBlockTextureBuilder::apply);
+        return GTMod.proxy().mCTMBlockCache.computeIfAbsent(fromBlock, fromMeta, GTBlockTextureBuilder::apply);
     }
 
     private static Boolean apply(Block b, int m) {

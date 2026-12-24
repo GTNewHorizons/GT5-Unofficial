@@ -21,7 +21,7 @@ public class PortalSpawnCheckMixin {
             value = "INVOKE",
             target = "Lnet/minecraft/item/ItemMonsterPlacer;spawnCreature(Lnet/minecraft/world/World;IDDD)Lnet/minecraft/entity/Entity;"))
     private Entity gt$blockRepelledPortalSpawn(World world, int id, double x, double y, double z) {
-        GTSpawnEventHandler handler = GTMod.proxy.spawnEventHandler;
+        GTSpawnEventHandler handler = GTMod.proxy().spawnEventHandler;
         if (handler != null && handler.isAreaProtected(world, x, y, z)) return null;
         return ItemMonsterPlacer.spawnCreature(world, id, x, y, z);
     }

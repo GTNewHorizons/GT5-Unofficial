@@ -49,7 +49,7 @@ public class CameraObservePanel extends ModularPanel {
     private static final float SIDEBAR_TEXT_SCALE = 0.75F;
     private static final float HELP_TEXT_SCALE = 0.7F;
 
-    private final CameraViewportClientManager cameraManager = (CameraViewportClientManager) GTMod.proxy.cameraViewportManager;
+    private final CameraViewportClientManager cameraManager = (CameraViewportClientManager) GTMod.proxy().cameraViewportManager;
 
     /** Recipe sidebar lines. The detail lines are shown below a divider, which is hidden when they are empty. */
     private final List<String> recipeLines = new ArrayList<>();
@@ -78,8 +78,8 @@ public class CameraObservePanel extends ModularPanel {
                     .child(createFooter()))
             .child(ButtonWidget.panelCloseButton())
             .onCloseAction(() -> {
-                if (syncManager.isClient() && !GTMod.proxy.cameraViewportManager.isSwitchingToRemoteGui()) {
-                    GTMod.proxy.cameraViewportManager.stopObserving();
+                if (syncManager.isClient() && !GTMod.proxy().cameraViewportManager.isSwitchingToRemoteGui()) {
+                    GTMod.proxy().cameraViewportManager.stopObserving();
                     if (closeCallback != null) {
                         closeCallback.run();
                     }
@@ -90,9 +90,9 @@ public class CameraObservePanel extends ModularPanel {
     @Override
     public void onOpen(ModularScreen screen) {
         super.onOpen(screen);
-        if (GTMod.proxy.cameraViewportManager != null) {
-            GTMod.proxy.cameraViewportManager.setSwitchingToRemoteGui(false);
-            if (GTMod.proxy.cameraViewportManager instanceof CameraViewportClientManager cvm) {
+        if (GTMod.proxy().cameraViewportManager != null) {
+            GTMod.proxy().cameraViewportManager.setSwitchingToRemoteGui(false);
+            if (GTMod.proxy().cameraViewportManager instanceof CameraViewportClientManager cvm) {
                 cvm.hideScreenMainPanel(screen);
                 Mouse.setGrabbed(false);
             }

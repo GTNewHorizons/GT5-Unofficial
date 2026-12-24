@@ -23,7 +23,7 @@ public class MTELargeBoilerTitanium extends MTELargeBoilerBase {
             EUT_GENERATED,
             EFFICIENCY_INCREASE,
             SUPERHEATED,
-            GTMod.proxy.mPollutionLargeTitaniumBoilerPerSecond);
+            GTMod.proxy().mPollutionLargeTitaniumBoilerPerSecond);
     }
 
     public MTELargeBoilerTitanium(String aName) {
@@ -35,7 +35,7 @@ public class MTELargeBoilerTitanium extends MTELargeBoilerBase {
             EUT_GENERATED,
             EFFICIENCY_INCREASE,
             SUPERHEATED,
-            GTMod.proxy.mPollutionLargeTitaniumBoilerPerSecond);
+            GTMod.proxy().mPollutionLargeTitaniumBoilerPerSecond);
     }
 
     @Override

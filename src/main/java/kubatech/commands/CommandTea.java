@@ -90,7 +90,7 @@ public class CommandTea extends CommandBase {
             sender.addChatMessage(new ChatComponentText(INVALID_OPTION.get()));
             return;
         }
-        UUID player = GTMod.proxy.getPlayersUUID(args[0]);
+        UUID player = GTMod.proxy().getPlayersUUID(args[0]);
         if (player == null) {
             sender.addChatMessage(new ChatComponentText(PLAYER_NOT_FOUND.get()));
             return;

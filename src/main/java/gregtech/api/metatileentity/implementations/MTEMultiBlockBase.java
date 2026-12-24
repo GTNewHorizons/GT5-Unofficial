@@ -916,7 +916,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
     public boolean polluteEnvironment(int aPollutionLevel) {
         final int VENT_AMOUNT = 10_000;
         // Early exit if pollution is disabled
-        if (!GTMod.proxy.mPollution) return true;
+        if (!GTMod.proxy().mPollution) return true;
         mPollution += aPollutionLevel;
         if (mPollution < VENT_AMOUNT) return true;
         if (mMufflerHatches.isEmpty()) {
@@ -1663,7 +1663,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
             sendSound(INTERRUPT_SOUND_INDEX);
         }
         if (makePowerfailEvents && reason == ShutDownReasonRegistry.POWER_LOSS) {
-            GTMod.proxy.powerfailTracker.createPowerfailEvent(igte);
+            GTMod.proxy().powerfailTracker.createPowerfailEvent(igte);
         }
     }
 
@@ -1733,7 +1733,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
 
         GTLog.writeExplosionLog(this, "MultiBlockExplosion");
 
-        Pollution.addPollution(getBaseMetaTileEntity(), GTMod.proxy.mPollutionOnExplosion);
+        Pollution.addPollution(getBaseMetaTileEntity(), GTMod.proxy().mPollutionOnExplosion);
         mInventory[1] = null;
         // noinspection unchecked // In this case, the inspection only indicates that the array can be abused in runtime
         Iterable<MetaTileEntity> allHatches = Iterables.concat(
@@ -3007,7 +3007,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
                     tag.getInteger("progress")));
         }
         // Show ns on the tooltip
-        if (GTMod.proxy.wailaAverageNS && tag.hasKey("averageNS")) {
+        if (GTMod.proxy().wailaAverageNS && tag.hasKey("averageNS")) {
             int tAverageTime = tag.getInteger("averageNS");
             currentTip
                 .add(translateToLocalFormatted("GT5U.waila.multiblock.status.cpu_load", formatNumber(tAverageTime)));
@@ -3138,7 +3138,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
             }
         }
 
-        final GTClientPreference preference = GTMod.proxy.getClientPreference(player.getUniqueID());
+        final GTClientPreference preference = GTMod.proxy().getClientPreference(player.getUniqueID());
         if (preference != null && preference.isWailaAverageNSEnabled()) {
             getBaseMetaTileEntity().startTimeStatistics();
             int tAverageTime = 0;
@@ -3192,7 +3192,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
         IGregTechTileEntity igte = getBaseMetaTileEntity();
 
         if (igte != null && igte.isServerSide()) {
-            GTMod.proxy.powerfailTracker.removePowerfailEvents(igte);
+            GTMod.proxy().powerfailTracker.removePowerfailEvents(igte);
         }
     }
 
@@ -3205,7 +3205,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
         IGregTechTileEntity igte = getBaseMetaTileEntity();
 
         if (igte != null && igte.isServerSide()) {
-            GTMod.proxy.powerfailTracker.removePowerfailEvents(igte);
+            GTMod.proxy().powerfailTracker.removePowerfailEvents(igte);
         }
 
     }

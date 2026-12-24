@@ -106,7 +106,7 @@ public abstract class MapGenRuins extends WorldGenerator {
     private TileEntity setGTMachineBlock(World worldObj, int x, int y, int z, int meta) {
         boolean isEnabled;
         try {
-            isEnabled = GTMod.proxy.getRunnableUpdateManager()
+            isEnabled = GTMod.proxy().getRunnableUpdateManager()
                 .isEnabled();
         } catch (Exception ignored) {
             isEnabled = false;
@@ -146,7 +146,7 @@ public abstract class MapGenRuins extends WorldGenerator {
     protected void setGTMachine(World worldObj, int x, int y, int z, int meta, String ownerName,
         ForgeDirection facing) {
         try {
-            GTMod.proxy.getRunnableUpdateManager()
+            GTMod.proxy().getRunnableUpdateManager()
                 .setDisabled();
         } catch (Exception ignored) {}
         this.setGTMachineBlock(worldObj, x, y, z, meta);
@@ -156,7 +156,7 @@ public abstract class MapGenRuins extends WorldGenerator {
         BTE = (BaseMetaTileEntity) worldObj.getTileEntity(x, y, z);
         this.checkTile(BTE, worldObj, x, y, z, meta, ownerName, facing, 0);
         try {
-            GTMod.proxy.getRunnableUpdateManager()
+            GTMod.proxy().getRunnableUpdateManager()
                 .setEnabled();
         } catch (Exception ignored) {}
     }
@@ -184,7 +184,7 @@ public abstract class MapGenRuins extends WorldGenerator {
 
     protected void setGTCable(World worldObj, int x, int y, int z, int meta) {
         try {
-            GTMod.proxy.getRunnableUpdateManager()
+            GTMod.proxy().getRunnableUpdateManager()
                 .setDisabled();
         } catch (Exception ignored) {}
         BaseMetaPipeEntity BTE = (BaseMetaPipeEntity) this.setGTMachineBlock(worldObj, x, y, z, meta);
@@ -199,7 +199,7 @@ public abstract class MapGenRuins extends WorldGenerator {
         }
         MPE.mConnections = BTE.mConnections;
         try {
-            GTMod.proxy.getRunnableUpdateManager()
+            GTMod.proxy().getRunnableUpdateManager()
                 .setEnabled();
         } catch (Exception ignored) {}
     }

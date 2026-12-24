@@ -92,7 +92,7 @@ public class MTECokeOven extends MTEEnhancedMultiBlockBase<MTECokeOven>
             .addMarkdown(
                 new ResourceLocation("gregtech", "coke-oven"),
                 ImmutableMap.<String, Object>builder().build())
-            .addPollutionAmount(GTMod.proxy.mPollutionCokeOvenPerSecond)
+            .addPollutionAmount(GTMod.proxy().mPollutionCokeOvenPerSecond)
             .beginStructureBlock(3, 3, 3, true)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center"))
             .addCasing("0-25", Casings.CokeOvenBricks.getLocalizedName(), false)
@@ -334,7 +334,7 @@ public class MTECokeOven extends MTEEnhancedMultiBlockBase<MTECokeOven>
             setErrorDisplayID(mMachine ? 0 : INCOMPLETE_STRUCTURE_ERROR);
 
             if (baseMetaTileEntity.isActive()) {
-                Pollution.addPollution(baseMetaTileEntity, GTMod.proxy.mPollutionCokeOvenPerSecond);
+                Pollution.addPollution(baseMetaTileEntity, GTMod.proxy().mPollutionCokeOvenPerSecond);
             }
         }
 

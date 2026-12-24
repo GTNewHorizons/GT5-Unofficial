@@ -194,7 +194,7 @@ public class MTEPyrolyseOven extends MTEExtendedPowerMultiBlockBase<MTEPyrolyseO
 
     @Override
     public int getPollutionPerSecond(ItemStack aStack) {
-        return GTMod.proxy.mPollutionPyrolyseOvenPerSecond;
+        return GTMod.proxy().mPollutionPyrolyseOvenPerSecond;
     }
 
     @Override

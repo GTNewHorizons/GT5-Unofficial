@@ -208,7 +208,7 @@ public final class SBRWorldContext extends SBRContextBase implements ISBRWorldCo
         this.hasBrightnessOverride = false;
         this.hasColorOverride = false;
         this.hasLightnessOverride = false;
-        this.renderBlocks.enableAO = Minecraft.isAmbientOcclusionEnabled() && GTMod.proxy.mRenderTileAmbientOcclusion;
+        this.renderBlocks.enableAO = Minecraft.isAmbientOcclusionEnabled() && GTMod.proxy().mRenderTileAmbientOcclusion;
         return this;
     }
 

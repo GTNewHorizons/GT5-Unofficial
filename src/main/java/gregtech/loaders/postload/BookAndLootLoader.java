@@ -18,7 +18,7 @@ public class BookAndLootLoader implements Runnable {
     @Override
     public void run() {
         GT_FML_LOGGER.debug("GTMod: Adding worldgenerated Chest Content.");
-        if (GTMod.proxy.mIncreaseDungeonLoot) {
+        if (GTMod.proxy().mIncreaseDungeonLoot) {
             ChestGenHooks tChest = ChestGenHooks.getInfo("bonusChest");
             tChest.setMax(tChest.getMax() + 8);
             tChest.setMin(tChest.getMin() + 4);

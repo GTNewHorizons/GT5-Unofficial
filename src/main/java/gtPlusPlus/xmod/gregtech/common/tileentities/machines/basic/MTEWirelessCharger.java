@@ -397,11 +397,11 @@ public class MTEWirelessCharger extends MTETieredMachineBlock implements IWirele
             int prevRange = this.maxCurrentRange;
             maxCurrentRange = getMaxRange();
             if (prevRange != maxCurrentRange) {
-                GTMod.proxy.wirelessChargerManager.addCharger(this, maxCurrentRange);
+                GTMod.proxy().wirelessChargerManager.addCharger(this, maxCurrentRange);
             }
         } else {
             if (maxCurrentRange != -1) {
-                GTMod.proxy.wirelessChargerManager.removeCharger(this);
+                GTMod.proxy().wirelessChargerManager.removeCharger(this);
                 maxCurrentRange = -1;
             }
         }
@@ -466,7 +466,7 @@ public class MTEWirelessCharger extends MTETieredMachineBlock implements IWirele
     public void onRemoval() {
         final IGregTechTileEntity mte = this.getBaseMetaTileEntity();
         if (mte.isServerSide()) {
-            GTMod.proxy.wirelessChargerManager.removeCharger(this);
+            GTMod.proxy().wirelessChargerManager.removeCharger(this);
         }
         super.onRemoval();
     }
@@ -475,7 +475,7 @@ public class MTEWirelessCharger extends MTETieredMachineBlock implements IWirele
     public void onUnload() {
         final IGregTechTileEntity mte = this.getBaseMetaTileEntity();
         if (mte.isServerSide()) {
-            GTMod.proxy.wirelessChargerManager.removeCharger(this);
+            GTMod.proxy().wirelessChargerManager.removeCharger(this);
         }
         super.onUnload();
     }

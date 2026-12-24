@@ -90,7 +90,7 @@ public class MTEHatchInput extends MTEHatch implements ISmartInputHatch {
     public ITexture[] getTexturesActive(ITexture aBaseTexture) {
         byte color = getBaseMetaTileEntity().getColorization();
         ITexture coloredPipeOverlay = TextureFactory.of(OVERLAY_PIPE_COLORS[color + 1]);
-        return GTMod.proxy.mRenderIndicatorsOnHatch
+        return GTMod.proxy().mRenderIndicatorsOnHatch
             ? new ITexture[] { aBaseTexture, TextureFactory.of(OVERLAY_PIPE_IN), coloredPipeOverlay,
                 TextureFactory.of(FLUID_IN_SIGN) }
             : new ITexture[] { aBaseTexture, TextureFactory.of(OVERLAY_PIPE_IN), coloredPipeOverlay };
@@ -100,7 +100,7 @@ public class MTEHatchInput extends MTEHatch implements ISmartInputHatch {
     public ITexture[] getTexturesInactive(ITexture aBaseTexture) {
         byte color = getBaseMetaTileEntity().getColorization();
         ITexture coloredPipeOverlay = TextureFactory.of(OVERLAY_PIPE_COLORS[color + 1]);
-        return GTMod.proxy.mRenderIndicatorsOnHatch
+        return GTMod.proxy().mRenderIndicatorsOnHatch
             ? new ITexture[] { aBaseTexture, TextureFactory.of(OVERLAY_PIPE_IN), coloredPipeOverlay,
                 TextureFactory.of(FLUID_IN_SIGN) }
             : new ITexture[] { aBaseTexture, TextureFactory.of(OVERLAY_PIPE_IN), coloredPipeOverlay };
@@ -135,7 +135,7 @@ public class MTEHatchInput extends MTEHatch implements ISmartInputHatch {
     @Override
     public void initDefaultModes(NBTTagCompound aNBT) {
         if (!getBaseMetaTileEntity().getWorld().isRemote) {
-            GTClientPreference preference = GTMod.proxy.getClientPreference(getBaseMetaTileEntity().getOwnerUuid());
+            GTClientPreference preference = GTMod.proxy().getClientPreference(getBaseMetaTileEntity().getOwnerUuid());
             if (preference != null) {
                 disableFilter = !preference.isInputHatchInitialFilterEnabled();
             }

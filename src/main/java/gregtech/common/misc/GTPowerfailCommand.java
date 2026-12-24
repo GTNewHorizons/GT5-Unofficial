@@ -93,17 +93,17 @@ public class GTPowerfailCommand extends GTBaseCommand {
 
         switch (args[0]) {
             case "clear" -> {
-                GTMod.proxy.powerfailTracker.clearPowerfails(player, OptionalInt.empty());
+                GTMod.proxy().powerfailTracker.clearPowerfails(player, OptionalInt.empty());
                 ChatMessage.PowerfailsCleared.send(player);
             }
             case "clear-dim" -> {
-                GTMod.proxy.powerfailTracker
+                GTMod.proxy().powerfailTracker
                     .clearPowerfails(player, OptionalInt.of(player.worldObj.provider.dimensionId));
 
                 ChatMessage.PowerfailsClearedDim.send(player);
             }
             case "list" -> {
-                List<GTPowerfailTracker.Powerfail> powerfails = GTMod.proxy.powerfailTracker
+                List<GTPowerfailTracker.Powerfail> powerfails = GTMod.proxy().powerfailTracker
                     .getPowerfails(player, OptionalInt.empty());
 
                 sendChatToPlayer(sender, "");

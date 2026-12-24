@@ -120,7 +120,7 @@ public class MTELargeTurbineGas extends MTELargeTurbineBase {
 
     @Override
     public int getPollutionPerSecond(ItemStack aStack) {
-        return GTMod.proxy.mPollutionLargeGasTurbinePerSecond;
+        return GTMod.proxy().mPollutionLargeGasTurbinePerSecond;
     }
 
     public int getFuelValue(FluidStack aLiquid) {

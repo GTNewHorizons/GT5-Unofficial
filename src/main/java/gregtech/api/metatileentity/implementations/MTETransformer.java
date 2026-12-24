@@ -289,10 +289,10 @@ public class MTETransformer extends MTETieredMachineBlock {
                     "%s %s(%dA) -> %s(%dA)",
                     (allowedToWork ? (GREEN + StatCollector.translateToLocal("GT5U.waila.transformer.step_down"))
                         : (RED + StatCollector.translateToLocal("GT5U.waila.transformer.step_up"))) + RESET,
-                    GTMod.proxy.mWailaTransformerVoltageTier ? GTUtility.getColoredTierNameFromTier(inputTier)
+                    GTMod.proxy().mWailaTransformerVoltageTier ? GTUtility.getColoredTierNameFromTier(inputTier)
                         : tag.getLong("maxEUInput"),
                     tag.getLong("displayedAmperesIn"),
-                    GTMod.proxy.mWailaTransformerVoltageTier ? GTUtility.getColoredTierNameFromTier(outputTier)
+                    GTMod.proxy().mWailaTransformerVoltageTier ? GTUtility.getColoredTierNameFromTier(outputTier)
                         : tag.getLong("maxEUOutput"),
                     tag.getLong("maxAmperesOut")));
         }
@@ -301,14 +301,14 @@ public class MTETransformer extends MTETieredMachineBlock {
             currenttip.add(
                 GOLD + StatCollector.translateToLocalFormatted(
                     "GT5U.waila.transformer.input",
-                    GTMod.proxy.mWailaTransformerVoltageTier ? GTUtility.getColoredTierNameFromTier(inputTier)
+                    GTMod.proxy().mWailaTransformerVoltageTier ? GTUtility.getColoredTierNameFromTier(inputTier)
                         : tag.getLong("maxEUInput"),
                     tag.getLong("maxAmperesIn")));
         } else {
             currenttip.add(
                 BLUE + StatCollector.translateToLocalFormatted(
                     "GT5U.waila.transformer.output",
-                    GTMod.proxy.mWailaTransformerVoltageTier ? GTUtility.getColoredTierNameFromTier(outputTier)
+                    GTMod.proxy().mWailaTransformerVoltageTier ? GTUtility.getColoredTierNameFromTier(outputTier)
                         : tag.getLong("maxEUOutput"),
                     tag.getLong("maxAmperesOut")));
         }

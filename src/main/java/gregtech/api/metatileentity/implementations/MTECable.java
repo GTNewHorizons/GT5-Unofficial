@@ -509,14 +509,14 @@ public class MTECable extends MetaPipeEntity implements IMetaTileEntityCable, IL
     @Override
     public boolean onWireCutterRightClick(ForgeDirection side, ForgeDirection wrenchingSide, EntityPlayer aPlayer,
         float aX, float aY, float aZ, ItemStack aTool) {
-        if (GTMod.proxy.gt6Cable) {
-            if (!aPlayer.isSneaking() || !GTMod.proxy.cableMultiConnectEnabled) {
+        if (GTMod.proxy().gt6Cable) {
+            if (!aPlayer.isSneaking() || !GTMod.proxy().cableMultiConnectEnabled) {
                 // Regular connection.
                 if (consumeDurabilityForConnection(aPlayer)) {
                     if (isConnectedAtSide(wrenchingSide)) {
                         disconnect(wrenchingSide);
                         GTUtility.sendChatTrans(aPlayer, "GT5U.chat.disconnected");
-                    } else if (!GTMod.proxy.costlyCableConnection) {
+                    } else if (!GTMod.proxy().costlyCableConnection) {
                         if (connect(wrenchingSide) > 0) GTUtility.sendChatTrans(aPlayer, "GT5U.chat.connected");
                     }
                     return true;
@@ -580,7 +580,7 @@ public class MTECable extends MetaPipeEntity implements IMetaTileEntityCable, IL
                         MTECable cable = ConnectedNext.remove();
                         ForgeDirection from = ConnectedFrom.remove();
                         ++cablesTraversed;
-                        if (cablesTraversed > GTMod.proxy.cableMultiConnectLimit) {
+                        if (cablesTraversed > GTMod.proxy().cableMultiConnectLimit) {
                             GTUtility.sendChatTrans(aPlayer, "GT5U.item.cable.multi.infinite_loop");
                             return true;
                         }
@@ -697,12 +697,12 @@ public class MTECable extends MetaPipeEntity implements IMetaTileEntityCable, IL
     @Override
     public boolean onSolderingToolRightClick(ForgeDirection side, ForgeDirection wrenchingSide, EntityPlayer aPlayer,
         float aX, float aY, float aZ, ItemStack aTool) {
-        if (GTMod.proxy.gt6Cable
+        if (GTMod.proxy().gt6Cable
             && GTModHandler.damageOrDechargeItem(aPlayer.inventory.getCurrentItem(), 1, 500, aPlayer)) {
             if (isConnectedAtSide(wrenchingSide)) {
                 disconnect(wrenchingSide);
                 GTUtility.sendChatTrans(aPlayer, "GT5U.chat.disconnected");
-            } else if (!GTMod.proxy.costlyCableConnection || GTModHandler.consumeSolderingMaterial(aPlayer)) {
+            } else if (!GTMod.proxy().costlyCableConnection || GTModHandler.consumeSolderingMaterial(aPlayer)) {
                 if (connect(wrenchingSide) > 0) GTUtility.sendChatTrans(aPlayer, "GT5U.chat.connected");
             }
             return true;
@@ -763,7 +763,7 @@ public class MTECable extends MetaPipeEntity implements IMetaTileEntityCable, IL
                 && ((IEnergySink) ic2Energy).acceptsEnergyFrom((TileEntity) baseMetaTile, oppositeSide)) return true;
 
             // IC2 Source Compat
-            if (GTMod.proxy.ic2EnergySourceCompat && (ic2Energy instanceof IEnergySource)) {
+            if (GTMod.proxy().ic2EnergySourceCompat && (ic2Energy instanceof IEnergySource)) {
                 if (((IEnergySource) ic2Energy).emitsEnergyTo((TileEntity) baseMetaTile, oppositeSide)) {
                     return true;
                 }
@@ -781,7 +781,7 @@ public class MTECable extends MetaPipeEntity implements IMetaTileEntityCable, IL
     @Override
     public boolean getGT6StyleConnection() {
         // Yes if GT6 Cables are enabled
-        return GTMod.proxy.gt6Cable;
+        return GTMod.proxy().gt6Cable;
     }
 
     @Override
@@ -812,12 +812,12 @@ public class MTECable extends MetaPipeEntity implements IMetaTileEntityCable, IL
 
     @Override
     public void saveNBTData(NBTTagCompound aNBT) {
-        if (GTMod.proxy.gt6Cable) aNBT.setByte("mConnections", mConnections);
+        if (GTMod.proxy().gt6Cable) aNBT.setByte("mConnections", mConnections);
     }
 
     @Override
     public void loadNBTData(NBTTagCompound aNBT) {
-        if (GTMod.proxy.gt6Cable) {
+        if (GTMod.proxy().gt6Cable) {
             mConnections = aNBT.getByte("mConnections");
         }
     }
@@ -869,7 +869,7 @@ public class MTECable extends MetaPipeEntity implements IMetaTileEntityCable, IL
 
     @Override
     public boolean shouldJoinIc2Enet() {
-        if (!GTMod.proxy.ic2EnergySourceCompat) return false;
+        if (!GTMod.proxy().ic2EnergySourceCompat) return false;
 
         if (mConnections != 0) {
             final IGregTechTileEntity baseMeta = getBaseMetaTileEntity();

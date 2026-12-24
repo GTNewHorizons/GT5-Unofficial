@@ -75,6 +75,6 @@ public class GTPacketClearPowerfail extends GTPacket {
     }
 
     private void clearServer() {
-        GTMod.proxy.powerfailTracker.removePowerfailEvents(dim, x, y, z);
+        GTMod.proxy().powerfailTracker.removePowerfailEvents(dim, x, y, z);
     }
 }

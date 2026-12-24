@@ -422,10 +422,10 @@ public class GTClient extends GTProxy {
         if (GregTech.ID.equals(e.modID)) {
             // refresh client preference and send to server, since it's the only config we allow changing at runtime.
             mPreference = new GTClientPreference();
-            final boolean renderIndicatorsOnHatch = GTMod.proxy.mRenderIndicatorsOnHatch;
+            final boolean renderIndicatorsOnHatch = GTMod.proxy().mRenderIndicatorsOnHatch;
             GTPreLoad.loadClientConfig();
             GTRendererBlock.clearInventoryDisplayListCache();
-            if (renderIndicatorsOnHatch != GTMod.proxy.mRenderIndicatorsOnHatch) {
+            if (renderIndicatorsOnHatch != GTMod.proxy().mRenderIndicatorsOnHatch) {
                 for (int i = 1; i < GregTechAPI.METATILEENTITIES.length; i++) {
                     if (GregTechAPI.METATILEENTITIES[i] instanceof CommonMetaTileEntity metaTileEntity) {
                         metaTileEntity.clearInventoryTextureCache();

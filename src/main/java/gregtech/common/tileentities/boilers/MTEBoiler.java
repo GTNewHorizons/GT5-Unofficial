@@ -423,7 +423,7 @@ public abstract class MTEBoiler extends MTEBasicTank implements IGetTitleColor {
     }
 
     protected boolean isAutomatable() {
-        return GTMod.proxy.mAllowSmallBoilerAutomation;
+        return GTMod.proxy().mAllowSmallBoilerAutomation;
     }
 
     @Override

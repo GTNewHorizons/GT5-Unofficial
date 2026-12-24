@@ -338,7 +338,7 @@ public class MTELargeCombustionEngine extends MTEExtendedPowerMultiBlockBase<MTE
 
     @Override
     public int getPollutionPerSecond(ItemStack aStack) {
-        return GTMod.proxy.mPollutionLargeCombustionEnginePerSecond;
+        return GTMod.proxy().mPollutionLargeCombustionEnginePerSecond;
     }
 
     @Override

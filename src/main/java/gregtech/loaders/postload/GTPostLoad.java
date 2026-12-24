@@ -372,7 +372,7 @@ public class GTPostLoad {
     }
 
     public static void changeWoodenVanillaTools() {
-        if (!GTMod.proxy.mChangeWoodenVanillaTools) {
+        if (!GTMod.proxy().mChangeWoodenVanillaTools) {
             return;
         }
 
@@ -501,6 +501,6 @@ public class GTPostLoad {
             }
         }
 
-        GTMod.proxy.toolboxBans = builder.build();
+        GTMod.proxy().toolboxBans = builder.build();
     }
 }

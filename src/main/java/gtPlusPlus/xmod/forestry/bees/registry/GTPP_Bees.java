@@ -29,7 +29,7 @@ public class GTPP_Bees {
     public static HashMap<Integer, GTPPCombType> sCombMappings = new HashMap<>();
 
     public GTPP_Bees() {
-        if (Forestry.isModLoaded() && GTMod.proxy.mGTBees) {
+        if (Forestry.isModLoaded() && GTMod.proxy().mGTBees) {
             propolis = new GTPPPropolis();
             pollen = new GTPPPollen();
             drop = new GTPPDrop();

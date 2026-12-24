@@ -44,8 +44,8 @@ public class BaseItemMilledOre extends BaseOreComponent {
                 && (tPrefix != OrePrefixes.oreEnd) // distinct from OrePrefixes.oreEndstone
                 && (tPrefix != OrePrefixes.oreNether) // distinct from OrePrefixes.oreNetherrack
             ) {
-                boolean tIsRich = (GTMod.proxy.mNetherOreYieldMultiplier && tPrefix == OrePrefixes.oreNetherrack)
-                    || (GTMod.proxy.mEndOreYieldMultiplier && tPrefix == OrePrefixes.oreEndstone);
+                boolean tIsRich = (GTMod.proxy().mNetherOreYieldMultiplier && tPrefix == OrePrefixes.oreNetherrack)
+                    || (GTMod.proxy().mEndOreYieldMultiplier && tPrefix == OrePrefixes.oreEndstone);
                 ItemStack oreStack = ItemUtils.getItemStackOfAmountFromOreDictNoBroken(
                     tPrefix.getName() + StringUtils.sanitizeString(material.getUnlocalizedName()),
                     tIsRich ? 8 : 16);

@@ -81,7 +81,7 @@ public class GTPacketSendCoverData extends GTPacket {
                 EntityPlayer player = GTMod.GT.getThePlayer();
                 if (player == null) return;
                 World realWorld = player.getEntityWorld();
-                if (GTMod.proxy.mUseBlockUpdateHandler) {
+                if (GTMod.proxy().mUseBlockUpdateHandler) {
                     BlockUpdateHandler.Instance.enqueueBlockUpdate(realWorld, new WorldCoord(x, y, z));
                 } else {
                     realWorld.markBlockForUpdate(x, y, z);

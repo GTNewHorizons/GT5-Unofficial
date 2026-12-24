@@ -226,7 +226,7 @@ public class MTECharcoalPit extends MTETooltipMultiBlockBase implements ICasingT
 
     @Override
     public int getPollutionPerSecond(ItemStack aStack) {
-        return GTMod.proxy.mPollutionCharcoalPitPerSecond;
+        return GTMod.proxy().mPollutionCharcoalPitPerSecond;
     }
 
     @Override

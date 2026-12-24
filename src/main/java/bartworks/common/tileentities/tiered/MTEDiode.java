@@ -155,7 +155,7 @@ public class MTEDiode extends MTEBasicHull {
         IWailaConfigHandler config) {
         final NBTTagCompound tag = accessor.getNBTData();
         final long voltage = tag.getLong("maxEUOutput");
-        final Object displayedVoltage = GTMod.proxy.mWailaTransformerVoltageTier
+        final Object displayedVoltage = GTMod.proxy().mWailaTransformerVoltageTier
             ? GTUtility.getColoredTierNameFromVoltage(voltage)
             : voltage;
 

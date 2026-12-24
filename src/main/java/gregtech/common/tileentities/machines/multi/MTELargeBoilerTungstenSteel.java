@@ -23,7 +23,7 @@ public class MTELargeBoilerTungstenSteel extends MTELargeBoilerBase {
             EUT_GENERATED,
             EFFICIENCY_INCREASE,
             SUPERHEATED,
-            GTMod.proxy.mPollutionLargeTungstenSteelBoilerPerSecond);
+            GTMod.proxy().mPollutionLargeTungstenSteelBoilerPerSecond);
     }
 
     public MTELargeBoilerTungstenSteel(String aName) {
@@ -35,7 +35,7 @@ public class MTELargeBoilerTungstenSteel extends MTELargeBoilerBase {
             EUT_GENERATED,
             EFFICIENCY_INCREASE,
             SUPERHEATED,
-            GTMod.proxy.mPollutionLargeTungstenSteelBoilerPerSecond);
+            GTMod.proxy().mPollutionLargeTungstenSteelBoilerPerSecond);
     }
 
     @Override

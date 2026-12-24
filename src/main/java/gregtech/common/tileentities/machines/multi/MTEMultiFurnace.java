@@ -162,7 +162,7 @@ public class MTEMultiFurnace extends MTEAbstractMultiFurnace<MTEMultiFurnace>
 
     @Override
     public int getPollutionPerSecond(ItemStack aStack) {
-        return GTMod.proxy.mPollutionMultiSmelterPerSecond;
+        return GTMod.proxy().mPollutionMultiSmelterPerSecond;
     }
 
     // Not GPL
