@@ -39,10 +39,10 @@ public abstract class CoverAdvancedRedstoneTransmitterBase extends CoverAdvanced
     }
 
     @Override
-    protected void readDataFromNbt(NBTBase nbt) {
+    protected void readSettingsDataFromNbt(NBTBase nbt) {
         String oldFrequency = frequency;
         UUID oldUuid = uuid;
-        super.readDataFromNbt(nbt);
+        super.readSettingsDataFromNbt(nbt);
         unregisterOldSignal(oldUuid, oldFrequency);
 
         NBTTagCompound tag = (NBTTagCompound) nbt;
