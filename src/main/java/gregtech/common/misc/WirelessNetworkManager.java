@@ -14,7 +14,6 @@ import com.gtnewhorizon.gtnhlib.util.ServerPlayerUtils;
 
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
-import gregtech.GTLoggers;
 import gregtech.api.interfaces.metatileentity.IWirelessHatch;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
