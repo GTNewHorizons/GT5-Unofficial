@@ -144,12 +144,13 @@ public class MTEEndothermicFridge extends MTEExtendedPowerMultiBlockBase<MTEEndo
         .addElement('I', ofSheetMetal(Materials.Ledox))
         .addElement(
             'J',
-            ofBlocksTiered(
-                MTEEndothermicFridge::getTierFromBlock,
-                ImmutableList.of(Pair.of(GregTechAPI.sBlockCasings2, 1), Pair.of(GregTechAPI.sBlockCasings8, 14)),
-                -1,
-                MTEEndothermicFridge::setMachineTier,
-                MTEEndothermicFridge::getMachineTier))
+            GTStructureChannels.STRUCTURE_TIER.use(
+                ofBlocksTiered(
+                    MTEEndothermicFridge::getTierFromBlock,
+                    ImmutableList.of(Pair.of(GregTechAPI.sBlockCasings2, 1), Pair.of(GregTechAPI.sBlockCasings8, 14)),
+                    -1,
+                    MTEEndothermicFridge::setMachineTier,
+                    MTEEndothermicFridge::getMachineTier)))
         .build();
 
     public MTEEndothermicFridge(final int aID, final String aName, final String aNameRegional) {
@@ -216,7 +217,7 @@ public class MTEEndothermicFridge extends MTEExtendedPowerMultiBlockBase<MTEEndo
             .addCasing("208", Casings.InfinityCooledCasing.getLocalizedName(), false)
             .addCasing("143", Casings.FrostProofMachineCasing.getLocalizedName(), false)
             .addStructureInfo("")
-            .addMasterChannel(StatCollector.translateToLocal("channels.gregtech.master.structuretier"))
+            .addSubChannel(GTStructureChannels.STRUCTURE_TIER)
             .addSubChannel(GTStructureChannels.BOROGLASS)
             .toolTipFinisher();
         // spotless:on
@@ -224,17 +225,17 @@ public class MTEEndothermicFridge extends MTEExtendedPowerMultiBlockBase<MTEEndo
     }
 
     @Override
-    public void construct(ItemStack stackSize, boolean hintsOnly) {
-        buildPiece(STRUCTURE_PIECE_MAIN, stackSize, hintsOnly, HORIZONTAL_OFFSET, VERTICAL_OFFSET, DEPTH_OFFSET);
+    public void construct(ItemStack holoStack, boolean hintsOnly) {
+        buildPiece(STRUCTURE_PIECE_MAIN, holoStack, hintsOnly, HORIZONTAL_OFFSET, VERTICAL_OFFSET, DEPTH_OFFSET);
     }
 
     @Override
-    public int survivalConstruct(ItemStack stackSize, int elementBudget, ISurvivalBuildEnvironment env) {
+    public int survivalConstruct(ItemStack holoStack, int elementBudget, ISurvivalBuildEnvironment env) {
         if (mMachine) return -1;
         int realBudget = elementBudget >= 200 ? elementBudget : Math.min(200, elementBudget * 5);
         return survivalBuildPiece(
             STRUCTURE_PIECE_MAIN,
-            stackSize,
+            holoStack,
             HORIZONTAL_OFFSET,
             VERTICAL_OFFSET,
             DEPTH_OFFSET,

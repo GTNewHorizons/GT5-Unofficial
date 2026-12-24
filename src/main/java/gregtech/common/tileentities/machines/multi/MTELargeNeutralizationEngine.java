@@ -80,6 +80,7 @@ import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.scanner.ChatComponentFluidUnit;
 import gregtech.common.gui.modularui.multiblock.MTELargeNeutralizationEngineGui;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
+import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.tileentities.machines.IDualInputHatch;
 
 @IMetaTileEntity.SkipGenerateDescription
@@ -306,15 +307,16 @@ public class MTELargeNeutralizationEngine extends MTEEnhancedMultiBlockBase<MTEL
                             .build(),
                         onElementPass(
                             m -> m.mCasing++,
-                            ofBlocksTiered(
-                                MTELargeNeutralizationEngine::getStructureCasingTier,
-                                ImmutableList.of(
-                                    Pair.of(getBlock(), Casings.StrengthenedInanimateCasing.getBlockMeta()),
-                                    Pair.of(getBlock(), Casings.PreciseStationaryCasing.getBlockMeta()),
-                                    Pair.of(getBlock(), Casings.UltimateStaticCasing.getBlockMeta())),
-                                -1,
-                                (m, t) -> m.structureTier = t,
-                                m -> m.structureTier))))
+                            GTStructureChannels.METAL_MACHINE_CASING.use(
+                                ofBlocksTiered(
+                                    MTELargeNeutralizationEngine::getStructureCasingTier,
+                                    ImmutableList.of(
+                                        Pair.of(getBlock(), Casings.StrengthenedInanimateCasing.getBlockMeta()),
+                                        Pair.of(getBlock(), Casings.PreciseStationaryCasing.getBlockMeta()),
+                                        Pair.of(getBlock(), Casings.UltimateStaticCasing.getBlockMeta())),
+                                    -1,
+                                    (m, t) -> m.structureTier = t,
+                                    m -> m.structureTier)))))
                 .addElement('F', ofFrame(Materials.Polytetrafluoroethylene))
                 .addElement('P', ofBlock(GregTechAPI.sBlockCasings8, 1))
                 .build();
@@ -367,7 +369,7 @@ public class MTELargeNeutralizationEngine extends MTEEnhancedMultiBlockBase<MTEL
             .addInputBus("0+", StatCollector.translateToLocal("gt.mbtt.structure.any_machine_casing"), 1)
             .addInputHatch("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_machine_casing"), 1)
             .addStructureInfo("")
-            .addMasterChannel(StatCollector.translateToLocal("channels.gregtech.master.casingtier"))
+            .addSubChannel(GTStructureChannels.METAL_MACHINE_CASING)
             .toolTipFinisher();
         return tt;
     }
@@ -431,8 +433,8 @@ public class MTELargeNeutralizationEngine extends MTEEnhancedMultiBlockBase<MTEL
     }
 
     @Override
-    public void construct(ItemStack stackSize, boolean hintsOnly) {
-        buildPiece(STRUCTURE_PIECE_MAIN, stackSize, hintsOnly, HORIZONTAL_OFF_SET, VERTICAL_OFF_SET, DEPTH_OFF_SET);
+    public void construct(ItemStack holoStack, boolean hintsOnly) {
+        buildPiece(STRUCTURE_PIECE_MAIN, holoStack, hintsOnly, HORIZONTAL_OFF_SET, VERTICAL_OFF_SET, DEPTH_OFF_SET);
     }
 
     @Override
@@ -523,11 +525,11 @@ public class MTELargeNeutralizationEngine extends MTEEnhancedMultiBlockBase<MTEL
     }
 
     @Override
-    public int survivalConstruct(ItemStack stackSize, int elementBudget, ISurvivalBuildEnvironment env) {
+    public int survivalConstruct(ItemStack holoStack, int elementBudget, ISurvivalBuildEnvironment env) {
         if (mMachine) return -1;
         return survivalBuildPiece(
             STRUCTURE_PIECE_MAIN,
-            stackSize,
+            holoStack,
             HORIZONTAL_OFF_SET,
             VERTICAL_OFF_SET,
             DEPTH_OFF_SET,

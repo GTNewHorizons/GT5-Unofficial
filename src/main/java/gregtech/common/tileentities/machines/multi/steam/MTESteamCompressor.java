@@ -8,6 +8,7 @@ import static gregtech.api.GregTechAPI.sBlockMetal6;
 import static gregtech.api.enums.HatchElement.InputHatch;
 import static gregtech.api.util.GTRecipeConstants.COMPRESSION_TIER;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
+import static gregtech.common.misc.GTStructureChannels.STEAM_PRESSURE_TIER;
 
 import java.util.List;
 
@@ -113,17 +114,6 @@ public class MTESteamCompressor extends MTESteamMultiBlockBase<MTESteamCompresso
     }
 
     @Nullable
-    public Integer getTierGearboxCasing(Block block, int meta) {
-        if (block == sBlockCasings2 && meta == 2) {
-            return 1;
-        }
-        if (block == sBlockCasings2 && meta == 3) {
-            return 2;
-        }
-        return null;
-    }
-
-    @Nullable
     public static Integer getTierBlock(Block block, int meta) {
         if (block == Blocks.iron_block) {
             return 1;
@@ -212,45 +202,48 @@ public class MTESteamCompressor extends MTESteamMultiBlockBase<MTESteamCompresso
                             .casingIndex(10)
                             .hint(1)
                             .buildAndChain(),
-                        ofBlocksTiered(
-                            this::getTierMachineCasing,
-                            ImmutableList.of(Pair.of(sBlockCasings1, 10), Pair.of(sBlockCasings2, 0)),
-                            -1,
-                            (t, m) -> t.tierMachineCasing = m,
-                            t -> t.tierMachineCasing)))
+                        STEAM_PRESSURE_TIER.use(
+                            ofBlocksTiered(
+                                this::getTierMachineCasing,
+                                ImmutableList.of(Pair.of(sBlockCasings1, 10), Pair.of(sBlockCasings2, 0)),
+                                -1,
+                                (t, m) -> t.tierMachineCasing = m,
+                                t -> t.tierMachineCasing))))
                 .addElement(
                     'C',
-                    ofBlocksTiered(
-                        MTESteamCompressor::getTierPipe,
-                        ImmutableList.of(
-                            Pair.of(Casings.BronzePipeCasing.getBlock(), Casings.BronzePipeCasing.getBlockMeta()),
-                            Pair.of(Casings.SteelPipeCasing.getBlock(), Casings.SteelPipeCasing.getBlockMeta())),
-                        -1,
-                        (t, m) -> t.tierPipeCasing = m,
-                        t -> t.tierPipeCasing))
+                    STEAM_PRESSURE_TIER.use(
+                        ofBlocksTiered(
+                            MTESteamCompressor::getTierPipe,
+                            ImmutableList.of(
+                                Pair.of(Casings.BronzePipeCasing.getBlock(), Casings.BronzePipeCasing.getBlockMeta()),
+                                Pair.of(Casings.SteelPipeCasing.getBlock(), Casings.SteelPipeCasing.getBlockMeta())),
+                            -1,
+                            (t, m) -> t.tierPipeCasing = m,
+                            t -> t.tierPipeCasing)))
                 .addElement(
                     'E',
-                    ofBlocksTiered(
-                        MTESteamCompressor::getTierBlock,
-                        ImmutableList.of(Pair.of(Blocks.iron_block, 0), Pair.of(sBlockMetal6, 13)),
-                        -1,
-                        (t, m) -> t.tierBlock = m,
-                        t -> t.tierBlock))
+                    STEAM_PRESSURE_TIER.use(
+                        ofBlocksTiered(
+                            MTESteamCompressor::getTierBlock,
+                            ImmutableList.of(Pair.of(Blocks.iron_block, 0), Pair.of(sBlockMetal6, 13)),
+                            -1,
+                            (t, m) -> t.tierBlock = m,
+                            t -> t.tierBlock)))
                 .build();
         }
         return STRUCTURE_DEFINITION;
     }
 
     @Override
-    public void construct(ItemStack stackSize, boolean hintsOnly) {
-        buildPiece(STRUCTURE_PIECE_MAIN, stackSize, hintsOnly, HORIZONTAL_OFFSET, VERTICAL_OFFSET, DEPTH_OFFSET);
+    public void construct(ItemStack holoStack, boolean hintsOnly) {
+        buildPiece(STRUCTURE_PIECE_MAIN, holoStack, hintsOnly, HORIZONTAL_OFFSET, VERTICAL_OFFSET, DEPTH_OFFSET);
     }
 
     @Override
-    public int survivalConstruct(ItemStack stackSize, int elementBudget, ISurvivalBuildEnvironment env) {
+    public int survivalConstruct(ItemStack holoStack, int elementBudget, ISurvivalBuildEnvironment env) {
         return survivalBuildPiece(
             STRUCTURE_PIECE_MAIN,
-            stackSize,
+            holoStack,
             HORIZONTAL_OFFSET,
             VERTICAL_OFFSET,
             DEPTH_OFFSET,
@@ -350,7 +343,7 @@ public class MTESteamCompressor extends MTESteamMultiBlockBase<MTESteamCompresso
             .addCasing("10", Casings.SteelPipeCasing.getLocalizedName(), false)
             .addCasing("6", OrePrefixes.block.getLocalizedNameForItem(Materials.Steel), false)
             .addStructureInfo("")
-            .addMasterChannel(StatCollector.translateToLocal("channels.gregtech.master.structuretier"))
+            .addSubChannel(STEAM_PRESSURE_TIER)
             .toolTipFinisher();
         return tt;
     }
