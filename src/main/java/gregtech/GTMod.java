@@ -67,6 +67,7 @@ import gregtech.api.enums.Mods;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.StoneType;
 import gregtech.api.gui.modularui.GTUIInfos;
+import gregtech.api.hazards.Radiation;
 import gregtech.api.metatileentity.BaseMetaPipeEntity;
 import gregtech.api.modularui2.GTGuiTextures;
 import gregtech.api.modularui2.GTGuiTheme;
@@ -330,12 +331,13 @@ public class GTMod {
         new EnchantmentEnderDamage();
         new EnchantmentRadioactivity();
 
+        new Radiation();
+
         Materials.init();
 
         GTPreLoad.initLocalization(
             event.getModConfigurationDirectory()
                 .getParentFile());
-        GTPreLoad.adjustScrap();
 
         AE2Compat.onPreInit();
         ChatComponentCustomRegistry.register(ChatComponentNumberForm::new);
