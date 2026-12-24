@@ -82,7 +82,10 @@ public class CommonProxy {
         if (Thaumcraft.isModLoaded()) TCLoader.init();
     }
 
-    public void serverAboutToStart(FMLServerAboutToStartEvent event) {}
+    public void serverAboutToStart(FMLServerAboutToStartEvent event) {
+        // a client can still have the values of the last server it joined
+        Config.synchronizeConfiguration();
+    }
 
     public void serverStarting(FMLServerStartingEvent event) {
         RecipeLoader.addRecipesLate();

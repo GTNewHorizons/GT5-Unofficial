@@ -67,8 +67,8 @@ public class CoverWirelessItemDetector extends CoverAdvancedRedstoneTransmitterB
     }
 
     @Override
-    protected void readDataFromNbt(NBTBase nbt) {
-        super.readDataFromNbt(nbt);
+    protected void readSettingsDataFromNbt(NBTBase nbt) {
+        super.readSettingsDataFromNbt(nbt);
 
         NBTTagCompound tag = (NBTTagCompound) nbt;
         threshold = tag.getInteger("threshold");
