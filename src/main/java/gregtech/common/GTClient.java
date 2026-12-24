@@ -158,6 +158,7 @@ import gregtech.loaders.misc.GTBees;
 import gregtech.loaders.preload.GTPreLoad;
 import gregtech.nei.NEIGTConfig;
 import gtPlusPlus.xmod.gregtech.api.enums.GregtechItemList;
+import kekztech.client.render.RenderLapotronicEnergyUnit;
 import mcp.mobius.waila.api.impl.ModuleRegistrar;
 import paulscode.sound.SoundSystemConfig;
 import paulscode.sound.SoundSystemException;
@@ -231,6 +232,7 @@ public class GTClient extends GTProxy {
         super.onInitialization(event);
         RenderingRegistry.registerBlockHandler(new GTRendererBlock());
         RenderingRegistry.registerBlockHandler(new GTRendererCasing());
+        RenderingRegistry.registerBlockHandler(new RenderLapotronicEnergyUnit());
 
         ClientRegistry.bindTileEntitySpecialRenderer(RenderingTileEntityLaser.class, new LaserRenderer());
         ClientRegistry.bindTileEntitySpecialRenderer(RenderingTileEntityWormhole.class, new WormholeRenderer());
