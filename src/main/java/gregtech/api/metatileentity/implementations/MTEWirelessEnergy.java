@@ -16,6 +16,7 @@ import gregtech.api.enums.GTValues;
 import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
+import gregtech.api.interfaces.metatileentity.IWirelessHatch;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.util.GTSplit;
@@ -23,7 +24,7 @@ import gregtech.common.misc.WirelessNetworkManager;
 
 @IMetaTileEntity.SkipGenerateDescription
 @IMetaTileEntity.SkipGenerateName
-public class MTEWirelessEnergy extends MTEHatchEnergy {
+public class MTEWirelessEnergy extends MTEHatchEnergy implements IWirelessHatch {
 
     private final BigInteger eu_transferred_per_operation = BigInteger
         .valueOf(2 * V[mTier] * TICKS_BETWEEN_ENERGY_ADDITION);
@@ -97,7 +98,7 @@ public class MTEWirelessEnergy extends MTEHatchEnergy {
 
         WirelessNetworkManager.processInitialSettings(getBaseMetaTileEntity());
 
-        tryFetchingEnergy();
+        transferEnergy();
 
         GTMod.proxy.wirelessNetworkManager.addHatch(this);
     }
@@ -122,7 +123,8 @@ public class MTEWirelessEnergy extends MTEHatchEnergy {
         return false;
     }
 
-    public final void tryFetchingEnergy() {
+    @Override
+    public final void transferEnergy() {
         long currentEU = getBaseMetaTileEntity().getStoredEU();
         long maxEU = maxEUStore();
         long euToTransfer = min(maxEU - currentEU, eu_transferred_per_operation_long);

@@ -31,9 +31,11 @@ public class LoadConfigPacket implements IMessage {
 
     public static final LoadConfigPacket instance = new LoadConfigPacket();
 
+    private double playerOnlyDropsModifier;
+
     @Override
     public void fromBytes(ByteBuf buf) {
-        Config.MobHandler.playerOnlyDropsModifier = buf.readDouble();
+        playerOnlyDropsModifier = buf.readDouble();
     }
 
     @Override
@@ -46,6 +48,7 @@ public class LoadConfigPacket implements IMessage {
         @Override
         public IMessage onMessage(LoadConfigPacket message, MessageContext ctx) {
             kubatech.LOG.info("Received KubaTech config, parsing");
+            Config.MobHandler.playerOnlyDropsModifier = message.playerOnlyDropsModifier;
             return null;
         }
     }
