@@ -67,7 +67,8 @@ public class GTPacketOnPowerfail extends GTPacket {
 
     @Override
     public void process(IBlockAccess blockAccess) {
-        EntityPlayer player = GTMod.proxy().getThePlayer();
+        EntityPlayer player = GTMod.proxy()
+            .getThePlayer();
 
         GTPowerfailRenderer renderer = GTMod.clientProxy().powerfailRenderer;
 

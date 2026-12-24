@@ -489,7 +489,8 @@ public class GTRenderedTexture extends GTTextureBase implements IColorModulation
     private ExtendedFacing getExtendedFacing(ISBRContext ctx) {
         if (!useExtFacing || ctx instanceof ISBRInventoryContext) return ExtendedFacing.DEFAULT;
 
-        final EntityPlayer player = GTMod.proxy().getThePlayer();
+        final EntityPlayer player = GTMod.proxy()
+            .getThePlayer();
         if (player == null) return ExtendedFacing.DEFAULT;
 
         final World w = player.getEntityWorld();

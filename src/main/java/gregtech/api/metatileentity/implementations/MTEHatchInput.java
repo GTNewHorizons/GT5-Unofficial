@@ -135,7 +135,8 @@ public class MTEHatchInput extends MTEHatch implements ISmartInputHatch {
     @Override
     public void initDefaultModes(NBTTagCompound aNBT) {
         if (!getBaseMetaTileEntity().getWorld().isRemote) {
-            GTClientPreference preference = GTMod.proxy().getClientPreference(getBaseMetaTileEntity().getOwnerUuid());
+            GTClientPreference preference = GTMod.proxy()
+                .getClientPreference(getBaseMetaTileEntity().getOwnerUuid());
             if (preference != null) {
                 disableFilter = !preference.isInputHatchInitialFilterEnabled();
             }

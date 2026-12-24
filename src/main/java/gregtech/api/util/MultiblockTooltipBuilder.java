@@ -380,7 +380,8 @@ public class MultiblockTooltipBuilder {
      * @return Instance this method was called on.
      */
     public MultiblockTooltipBuilder addSeparator(EnumChatFormatting color, int length) {
-        switch (GTMod.proxy().getSeparatorStyle()) {
+        switch (GTMod.proxy()
+            .getSeparatorStyle()) {
             case Empty -> iLines.add(" ");
             case Dashes -> iLines.add(color + StringUtils.getRepetitionOf('-', length));
             case ContinuousLine -> iLines
@@ -1572,7 +1573,8 @@ public class MultiblockTooltipBuilder {
                     color.toString() + EnumChatFormatting.STRIKETHROUGH + StringUtils.getRepetitionOf('-', length));
             }
         } else {
-            switch (GTMod.proxy().getSeparatorStyle()) {
+            switch (GTMod.proxy()
+                .getSeparatorStyle()) {
                 case Empty -> sLines.add(" ");
                 case Dashes -> sLines.add(color + StringUtils.getRepetitionOf('-', length));
                 case ContinuousLine -> sLines.add(

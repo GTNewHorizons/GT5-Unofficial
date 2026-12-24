@@ -49,7 +49,8 @@ public class LinearSound implements ISoundPosition {
 
     @Override
     public Vector3f getPosition() {
-        EntityPlayer player = GTMod.proxy().getThePlayer();
+        EntityPlayer player = GTMod.proxy()
+            .getThePlayer();
 
         IGregTechTileEntity igte = multi.getBaseMetaTileEntity();
 

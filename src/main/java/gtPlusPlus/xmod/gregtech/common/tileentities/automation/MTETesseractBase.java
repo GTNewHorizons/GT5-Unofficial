@@ -82,7 +82,9 @@ public abstract class MTETesseractBase extends MTEBasicTank {
         UUID owner = base.getOwnerUuid();
         if (owner == null || owner.equals(GTUtility.defaultUuid)) {
             String name = base.getOwnerName();
-            owner = name == null || name.isEmpty() ? null : GTMod.proxy().getPlayersUUID(name);
+            owner = name == null || name.isEmpty() ? null
+                : GTMod.proxy()
+                    .getPlayersUUID(name);
         }
         if (owner != null && !owner.equals(GTUtility.defaultUuid)) {
             ownerUuid = owner;

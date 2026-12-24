@@ -154,7 +154,8 @@ public class MTEHatchInputBus extends MTEHatch
     @Override
     public void initDefaultModes(NBTTagCompound aNBT) {
         if (!getBaseMetaTileEntity().getWorld().isRemote) {
-            GTClientPreference tPreference = GTMod.proxy().getClientPreference(getBaseMetaTileEntity().getOwnerUuid());
+            GTClientPreference tPreference = GTMod.proxy()
+                .getClientPreference(getBaseMetaTileEntity().getOwnerUuid());
             if (tPreference != null) disableFilter = !tPreference.isInputBusInitialFilterEnabled();
         }
     }

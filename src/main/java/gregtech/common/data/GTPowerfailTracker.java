@@ -339,7 +339,8 @@ public class GTPowerfailTracker {
     }
 
     private static EntityPlayerMP getPlayer(UUID id) {
-        return GTMod.proxy().getPlayerMP(id);
+        return GTMod.proxy()
+            .getPlayerMP(id);
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)

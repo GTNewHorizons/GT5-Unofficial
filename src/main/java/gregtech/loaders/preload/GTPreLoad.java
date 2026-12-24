@@ -382,20 +382,25 @@ public class GTPreLoad {
         GTMod.proxy().mPollutionPrimitveBlastFurnacePerSecond = PollutionConfig.pollutionPrimitveBlastFurnacePerSecond;
         GTMod.proxy().mPollutionCharcoalPitPerSecond = PollutionConfig.pollutionCharcoalPitPerSecond;
         GTMod.proxy().mPollutionEBFPerSecond = PollutionConfig.pollutionEBFPerSecond;
-        GTMod.proxy().mPollutionLargeCombustionEnginePerSecond = PollutionConfig.pollutionLargeCombustionEnginePerSecond;
-        GTMod.proxy().mPollutionExtremeCombustionEnginePerSecond = PollutionConfig.pollutionExtremeCombustionEnginePerSecond;
+        GTMod
+            .proxy().mPollutionLargeCombustionEnginePerSecond = PollutionConfig.pollutionLargeCombustionEnginePerSecond;
+        GTMod
+            .proxy().mPollutionExtremeCombustionEnginePerSecond = PollutionConfig.pollutionExtremeCombustionEnginePerSecond;
         GTMod.proxy().mPollutionImplosionCompressorPerSecond = PollutionConfig.pollutionImplosionCompressorPerSecond;
         GTMod.proxy().mPollutionLargeBronzeBoilerPerSecond = PollutionConfig.pollutionLargeBronzeBoilerPerSecond;
         GTMod.proxy().mPollutionLargeSteelBoilerPerSecond = PollutionConfig.pollutionLargeSteelBoilerPerSecond;
         GTMod.proxy().mPollutionLargeTitaniumBoilerPerSecond = PollutionConfig.pollutionLargeTitaniumBoilerPerSecond;
-        GTMod.proxy().mPollutionLargeTungstenSteelBoilerPerSecond = PollutionConfig.pollutionLargeTungstenSteelBoilerPerSecond;
+        GTMod
+            .proxy().mPollutionLargeTungstenSteelBoilerPerSecond = PollutionConfig.pollutionLargeTungstenSteelBoilerPerSecond;
         GTMod.proxy().mPollutionReleasedByThrottle = PollutionConfig.pollutionReleasedByThrottle;
         GTMod.proxy().mPollutionLargeGasTurbinePerSecond = PollutionConfig.pollutionLargeGasTurbinePerSecond;
         GTMod.proxy().mPollutionMultiSmelterPerSecond = PollutionConfig.pollutionMultiSmelterPerSecond;
         GTMod.proxy().mPollutionPyrolyseOvenPerSecond = PollutionConfig.pollutionPyrolyseOvenPerSecond;
         GTMod.proxy().mPollutionSmallCoalBoilerPerSecond = PollutionConfig.pollutionSmallCoalBoilerPerSecond;
-        GTMod.proxy().mPollutionHighPressureLavaBoilerPerSecond = PollutionConfig.pollutionHighPressureLavaBoilerPerSecond;
-        GTMod.proxy().mPollutionHighPressureCoalBoilerPerSecond = PollutionConfig.pollutionHighPressureCoalBoilerPerSecond;
+        GTMod
+            .proxy().mPollutionHighPressureLavaBoilerPerSecond = PollutionConfig.pollutionHighPressureLavaBoilerPerSecond;
+        GTMod
+            .proxy().mPollutionHighPressureCoalBoilerPerSecond = PollutionConfig.pollutionHighPressureCoalBoilerPerSecond;
         GTMod.proxy().mPollutionBaseDieselGeneratorPerSecond = PollutionConfig.pollutionBaseDieselGeneratorPerSecond;
         double[] mPollutionDieselGeneratorReleasedByTier = PollutionConfig.pollutionDieselGeneratorReleasedByTier;
         if (mPollutionDieselGeneratorReleasedByTier.length
@@ -517,6 +522,7 @@ public class GTPreLoad {
             }
         }
 
-        GTMod.proxy().reloadNEICache();
+        GTMod.proxy()
+            .reloadNEICache();
     }
 }

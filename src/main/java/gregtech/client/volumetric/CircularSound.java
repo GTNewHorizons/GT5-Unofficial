@@ -50,7 +50,8 @@ public class CircularSound implements ISoundPosition {
     @Override
     @Nullable
     public Vector3f getPosition() {
-        EntityPlayer player = GTMod.proxy().getThePlayer();
+        EntityPlayer player = GTMod.proxy()
+            .getThePlayer();
 
         IGregTechTileEntity igte = multi.getBaseMetaTileEntity();
 

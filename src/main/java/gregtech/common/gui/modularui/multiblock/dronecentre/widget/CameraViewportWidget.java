@@ -62,7 +62,8 @@ public class CameraViewportWidget extends ParentWidget<CameraViewportWidget> imp
     private static final int NOISE_BAND_COLOR = Color.BLACK.main;
     private static final int NOISE_FLASH_COLOR = Color.WHITE.darker(5);
 
-    private final CameraViewportClientManager cameraManager = (CameraViewportClientManager) GTMod.proxy().cameraViewportManager;
+    private final CameraViewportClientManager cameraManager = (CameraViewportClientManager) GTMod
+        .proxy().cameraViewportManager;
 
     /** Lines of the info box, rebuilt only when the hovered machine or its synced status changes. */
     private final List<String> infoBoxLines = new ArrayList<>();

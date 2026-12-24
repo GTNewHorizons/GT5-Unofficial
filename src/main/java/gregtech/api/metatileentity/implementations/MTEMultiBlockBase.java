@@ -3138,7 +3138,8 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
             }
         }
 
-        final GTClientPreference preference = GTMod.proxy().getClientPreference(player.getUniqueID());
+        final GTClientPreference preference = GTMod.proxy()
+            .getClientPreference(player.getUniqueID());
         if (preference != null && preference.isWailaAverageNSEnabled()) {
             getBaseMetaTileEntity().startTimeStatistics();
             int tAverageTime = 0;
