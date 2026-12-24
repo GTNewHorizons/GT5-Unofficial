@@ -408,8 +408,10 @@ public class MTEFluidPipe extends MetaPipeEntity implements ILocalizedMetaPipeEn
         final FluidStack tFluid = mFluids[index];
         if (tFluid == null) return;
 
-        final IFluidHandler[] tTanks = new IFluidHandler[6];
-        final ForgeDirection[] tSides = new ForgeDirection[6];
+        IFluidHandler firstTank = null;
+        ForgeDirection firstSide = null;
+        IFluidHandler[] tTanks = null;
+        ForgeDirection[] tSides = null;
         int tankCount = 0;
 
         final int amount = tFluid.amount;
@@ -419,22 +421,32 @@ public class MTEFluidPipe extends MetaPipeEntity implements ILocalizedMetaPipeEn
             // Get a list of tanks accepting fluids, and what side they're on
             final ForgeDirection side = ForgeDirection.getOrientation((i + tOffset) % 6);
             if (!isConnectedAtSide(side) || (mLastReceivedFrom & side.flag) != 0) continue;
+            if (!aBaseMetaTileEntity.getCoverAtSide(side)
+                .letsFluidOut(fluid)) continue;
 
             final IFluidHandler tTank = aBaseMetaTileEntity.getITankContainerAtSide(side);
             if (tTank == null) continue;
 
             final ForgeDirection oppositeSide = side.getOpposite();
-            final IGregTechTileEntity gTank = tTank instanceof IGregTechTileEntity ? (IGregTechTileEntity) tTank : null;
-            if (!aBaseMetaTileEntity.getCoverAtSide(side)
-                .letsFluidOut(fluid)
-                || (gTank != null && !gTank.getCoverAtSide(oppositeSide)
-                    .letsFluidIn(fluid))) {
+            if (tTank instanceof IGregTechTileEntity gTank && !gTank.getCoverAtSide(oppositeSide)
+                .letsFluidIn(fluid)) {
                 continue;
             }
 
             if (tTank.fill(oppositeSide, tFluid, false) > 0) {
-                tTanks[tankCount] = tTank;
-                tSides[tankCount] = oppositeSide;
+                if (tankCount == 0) {
+                    firstTank = tTank;
+                    firstSide = oppositeSide;
+                } else {
+                    if (tTanks == null) {
+                        tTanks = new IFluidHandler[6];
+                        tSides = new ForgeDirection[6];
+                        tTanks[0] = firstTank;
+                        tSides[0] = firstSide;
+                    }
+                    tTanks[tankCount] = tTank;
+                    tSides[tankCount] = oppositeSide;
+                }
                 tankCount++;
             }
             tFluid.amount = amount; // Because some mods do actually modify input fluid stack
@@ -447,10 +459,9 @@ public class MTEFluidPipe extends MetaPipeEntity implements ILocalizedMetaPipeEn
 
         if (tankCount == 1) {
             final int toFill = (int) tAmount;
-            if (toFill <= 0) return;
-            final int tFilledAmount = tTanks[0].fill(tSides[0], drainFromIndex(toFill, false, index), false);
+            final int tFilledAmount = firstTank.fill(firstSide, drainFromIndex(toFill, false, index), false);
             if (tFilledAmount > 0) {
-                tTanks[0].fill(tSides[0], drainFromIndex(tFilledAmount, true, index), true);
+                firstTank.fill(firstSide, drainFromIndex(tFilledAmount, true, index), true);
             }
             return;
         }
