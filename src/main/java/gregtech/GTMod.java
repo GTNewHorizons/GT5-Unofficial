@@ -18,6 +18,8 @@ import java.util.Arrays;
 import java.util.Locale;
 import java.util.Map;
 
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
@@ -268,12 +270,9 @@ public class GTMod {
         return proxy;
     }
 
+    @SideOnly(Side.CLIENT)
     public static GTClient clientProxy() {
-        if (proxy.isClientSide()) {
-            return (GTClient) proxy;
-        } else {
-            throw new RuntimeException("Client Proxy accessed from the dedicated server!");
-        }
+        return (GTClient) proxy;
     }
 
     public boolean isClientSide() {
