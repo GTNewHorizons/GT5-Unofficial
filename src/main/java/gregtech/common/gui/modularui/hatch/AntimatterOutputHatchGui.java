@@ -84,7 +84,7 @@ public class AntimatterOutputHatchGui extends MTEHatchBaseGui<AntimatterOutputHa
         screen.child(textColumn);
 
         // needed for the mode setter button tooltip
-        syncManager.syncValue("lockedFluidSlotSH", new FluidSlotSyncHandler(fluidLockSlotWidget));
+        syncManager.syncValue("lockedFluidSlotSH", new FluidSlotSyncHandler(fluidLockSlotWidget).phantom(true));
         FluidSlotSyncHandler fluidSlotSH = new FluidSlotSyncHandler(fluidLockSlotWidget).phantom(true);
 
         // fluid lock slot

@@ -586,7 +586,7 @@ public abstract class MetaTileEntity extends CommonMetaTileEntity
     @ApiStatus.ScheduledForRemoval
     public int fill_default(ForgeDirection side, FluidStack aFluid, boolean doFill) {
         int filled = fill(aFluid, doFill);
-        if (filled > 0) {
+        if (doFill && filled > 0) {
             markDirty();
         }
         return filled;
@@ -601,8 +601,10 @@ public abstract class MetaTileEntity extends CommonMetaTileEntity
                     aFluid.amount / 2,
                     getBaseMetaTileEntity().getSteamCapacity() - getBaseMetaTileEntity().getStoredSteam()));
             if (tSteam > 0) {
-                markDirty();
-                if (doFill) getBaseMetaTileEntity().increaseStoredSteam(tSteam, true);
+                if (doFill) {
+                    markDirty();
+                    getBaseMetaTileEntity().increaseStoredSteam(tSteam, true);
+                }
                 return tSteam * 2;
             }
         } else {
