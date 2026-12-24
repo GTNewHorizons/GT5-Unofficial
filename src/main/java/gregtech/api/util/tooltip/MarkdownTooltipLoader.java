@@ -6,6 +6,7 @@ import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.ge
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -512,7 +513,7 @@ public class MarkdownTooltipLoader {
 
         IResource resource = manager.getResource(loc);
 
-        return IOUtils.readLines(resource.getInputStream());
+        return IOUtils.readLines(resource.getInputStream(), StandardCharsets.UTF_8);
     }
 
     public static List<String> loadFile(ResourceLocation loc) throws IOException {
@@ -524,7 +525,7 @@ public class MarkdownTooltipLoader {
                 throw new IOException("Could not find jar asset " + path);
             }
 
-            return IOUtils.readLines(is);
+            return IOUtils.readLines(is, StandardCharsets.UTF_8);
         }
     }
 

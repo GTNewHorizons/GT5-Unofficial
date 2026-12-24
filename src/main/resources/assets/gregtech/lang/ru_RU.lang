@@ -3148,6 +3148,7 @@ channels.gregtech.solenoid=Определяет тир Соленоидной с
 channels.gregtech.capacitor=Определяет тир Лазуротронового конденсатора. Начинается с §6Пустой§r со значением 1 и заканчивается §6UMV§r со значением 10.
 channels.gregtech.height=Определяет высоту повторяющихся секций. Допустимый диапазон варьируется от мульти к мульти.
 channels.gregtech.length=Определяет длину повторяющихся секций. Допустимый диапазон варьируется от мульти к мульти.
+channels.gregtech.width=Определяет ширину повторяющихся секций. Допустимый диапазон варьируется от мульти к мульти.
 channels.gregtech.pipe=Определяет тир Полого корпуса. Начинается с §6Бронзовый полый корпус§r со значением 1 и заканчивается §6Полый корпус из вольфрамовой стали§r со значением 4.
 channels.gregtech.item_pipe=Определяет тир Предметного полого корпуса. Начинается с §6Оловянный предметный полый корпус§r со значением 1 и заканчивается §6Предметный полый корпус из чёрного плутония§r со значением 8.
 channels.gregtech.cell=Определяет тир Ванадевой редокс энергоячейки. Начинается с §6EV§r со значением 1 и заканчивается §6UHV§r со значением 6.
@@ -3177,6 +3178,7 @@ channels.gregtech.subchannel.solenoid=тир соленоида
 channels.gregtech.subchannel.lsc_capacitor=тир конденсатора
 channels.gregtech.subchannel.structure_height=высоту структуры
 channels.gregtech.subchannel.structure_length=длину структуры
+channels.gregtech.subchannel.structure_width=ширину структуры
 channels.gregtech.subchannel.pipe_casing=тир полого корпуса
 channels.gregtech.subchannel.item_pipe_casing=тир предметного полого корпуса
 channels.gregtech.subchannel.pss_cell=тир ванадиевой редокс-энергоячейки
@@ -8115,6 +8117,11 @@ GT5U.infodata.max_energy_income_tier=Предел подачи энергии: %
 GT5U.infodata.problems_efficiency=Проблемы: %s Эффективность: %s
 GT5U.infodata.cable.failed=§cНе удалось получить данные энергоузла§r
 
+GT5U.infodata.hatch.magical_maintenance.vis=%s: %s / %s вис (%s)
+GT5U.infodata.hatch.magical_maintenance.rate=+%s вис/с
+GT5U.infodata.hatch.magical_maintenance.full=Заполнен
+GT5U.infodata.hatch.magical_maintenance.cost=Ремонт стоит %s вис каждого типа
+
 GT5U.infodata.hatch.output=§9Выходной шлюз§r
 GT5U.infodata.hatch.output.fluid=Хранящаяся жидкость: §6%s§r
 GT5U.infodata.hatch.output.fluid.none=Нет жидкости
@@ -10158,6 +10165,9 @@ Material.uumatter.flavorText=Универсальная материя
 Material.whitedwarfmatter.flavorText=Сердце мёртвой звезды
 
 # Material inflection overrides
+gt.oreprefix.small_material_fluid_pipe.material.redstone.fluidpipe.newname=Маленькая жидкостная труба высокого давления
+gt.oreprefix.material_fluid_pipe.material.redstone.fluidpipe.newname=Жидкостная труба высокого давления
+gt.oreprefix.large_material_fluid_pipe.material.redstone.fluidpipe.newname=Большая жидкостная труба высокого давления
 
 # Fluid inflection overrides
 

@@ -294,6 +294,9 @@ public class GTRecipeConstants {
     public static final RecipeMetadataKey<CircuitCalibration> CIRCUIT_CALIBRATION_TYPE = SimpleRecipeMetadataKey
         .create(CircuitCalibration.class, "circuit-calibration");
 
+    public static final RecipeMetadataKey<Float> SCRAPBOX_DROP_WEIGHT = SimpleRecipeMetadataKey
+        .create(Float.class, "scrapbox_drop_weight");
+
     /**
      * Localization key describing the required dimension(s) for an Air Intake Hatch NEI recipe.
      */
