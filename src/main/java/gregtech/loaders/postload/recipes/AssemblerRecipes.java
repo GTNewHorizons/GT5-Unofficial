@@ -4,7 +4,6 @@ import static goodgenerator.loader.Loaders.compactFusionCoil;
 import static gregtech.api.enums.Mods.AppliedEnergistics2;
 import static gregtech.api.enums.Mods.AvaritiaAddons;
 import static gregtech.api.enums.Mods.BuildCraftFactory;
-import static gregtech.api.enums.Mods.ExtraUtilities;
 import static gregtech.api.enums.Mods.Forestry;
 import static gregtech.api.enums.Mods.GalacticraftCore;
 import static gregtech.api.enums.Mods.GalacticraftMars;
@@ -16,6 +15,7 @@ import static gregtech.api.enums.Mods.NewHorizonsCoreMod;
 import static gregtech.api.enums.Mods.OpenComputers;
 import static gregtech.api.enums.Mods.Railcraft;
 import static gregtech.api.enums.Mods.TwilightForest;
+import static gregtech.api.enums.Mods.UtilitiesInExcess;
 import static gregtech.api.enums.Variants.AlteredPricing;
 import static gregtech.api.enums.Variants.WirelessPower;
 import static gregtech.api.recipe.RecipeMaps.assemblerRecipes;
@@ -4059,14 +4059,16 @@ public class AssemblerRecipes implements Runnable {
                 .addTo(assemblerRecipes);
         }
 
-        if (!ExtraUtilities.isModLoaded()) {
+        if (!UtilitiesInExcess.isModLoaded()) {
             return;
         }
 
         // Void bus
         {
             GTValues.RA.stdBuilder()
-                .itemInputs(ItemList.Hatch_Output_Bus_LV.get(1), getModItem(ExtraUtilities.ID, "trashcan", 1L, 0))
+                .itemInputs(
+                    ItemList.Hatch_Output_Bus_LV.get(1),
+                    getModItem(UtilitiesInExcess.ID, "trash_can_item", 1L, 0))
                 .itemOutputs(ItemList.Hatch_Void_Bus.get(1))
                 .duration(20 * SECONDS)
                 .eut(TierEU.RECIPE_LV)
@@ -4082,7 +4084,7 @@ public class AssemblerRecipes implements Runnable {
                     GTOreDictUnificator.get(OrePrefixes.screw, Materials.Diamond, 2),
                     new ItemStack(Items.diamond_sword, 1))
                 .circuit(1)
-                .itemOutputs(getModItem(ExtraUtilities.ID, "spike_base_diamond", 2L, 0))
+                .itemOutputs(getModItem(UtilitiesInExcess.ID, "diamond_spike", 2L, 0))
                 .duration(5 * SECONDS)
                 .eut(TierEU.RECIPE_LV)
                 .addTo(assemblerRecipes);
@@ -4094,7 +4096,7 @@ public class AssemblerRecipes implements Runnable {
                     GTOreDictUnificator.get(OrePrefixes.screw, Materials.Gold, 2),
                     new ItemStack(Items.golden_sword, 1))
                 .circuit(1)
-                .itemOutputs(getModItem(ExtraUtilities.ID, "spike_base_gold", 2L, 0))
+                .itemOutputs(getModItem(UtilitiesInExcess.ID, "gold_spike", 2L, 0))
                 .duration(5 * SECONDS)
                 .eut(TierEU.RECIPE_LV)
                 .addTo(assemblerRecipes);
@@ -4106,7 +4108,7 @@ public class AssemblerRecipes implements Runnable {
                     GTOreDictUnificator.get(OrePrefixes.screw, Materials.Iron, 2),
                     new ItemStack(Items.iron_sword, 1))
                 .circuit(1)
-                .itemOutputs(getModItem(ExtraUtilities.ID, "spike_base", 2L, 0))
+                .itemOutputs(getModItem(UtilitiesInExcess.ID, "iron_spike", 2L, 0))
                 .duration(5 * SECONDS)
                 .eut(TierEU.RECIPE_LV)
                 .addTo(assemblerRecipes);
@@ -4118,7 +4120,7 @@ public class AssemblerRecipes implements Runnable {
                     GTOreDictUnificator.get(OrePrefixes.screw, Materials.Wood, 2),
                     new ItemStack(Items.wooden_sword, 1))
                 .circuit(1)
-                .itemOutputs(getModItem(ExtraUtilities.ID, "spike_base_wood", 2L, 0))
+                .itemOutputs(getModItem(UtilitiesInExcess.ID, "wood_spike", 2L, 0))
                 .duration(5 * SECONDS)
                 .eut(TierEU.RECIPE_LV)
                 .addTo(assemblerRecipes);
@@ -4634,14 +4636,14 @@ public class AssemblerRecipes implements Runnable {
                 .addTo(assemblerRecipes);
         }
 
-        if (!ExtraUtilities.isModLoaded()) {
+        if (!UtilitiesInExcess.isModLoaded()) {
             return;
         }
 
         // Void hatch
         {
             GTValues.RA.stdBuilder()
-                .itemInputs(ItemList.Hatch_Output_LV.get(1), getModItem(ExtraUtilities.ID, "trashcan", 1L, 1))
+                .itemInputs(ItemList.Hatch_Output_LV.get(1), getModItem(UtilitiesInExcess.ID, "trash_can_fluid", 1L, 1))
                 .itemOutputs(ItemList.Hatch_Void.get(1))
                 .duration(20 * SECONDS)
                 .eut(TierEU.RECIPE_LV)
@@ -6584,7 +6586,7 @@ public class AssemblerRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .itemInputs(
-                getModItem(ExtraUtilities.ID, "trashcan", 1L, 0),
+                getModItem(UtilitiesInExcess.ID, "trash_can_item", 1L, 0),
                 GTOreDictUnificator.get(OrePrefixes.plate, Materials.Obsidian, 4))
             .circuit(1)
             .itemOutputs(getModItem(Railcraft.ID, "machine.beta", 1L, 11))

@@ -67,6 +67,7 @@ public final class OreDictRegistrationHandler {
             "blockLeather",
             "blockHeeEndium",
             "ingotUnstable",
+            "ingotInverted",
             "gemFluorite",
             "shardAir",
             "shardWater",
