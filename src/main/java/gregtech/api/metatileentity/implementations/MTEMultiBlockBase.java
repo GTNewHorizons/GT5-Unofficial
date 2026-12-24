@@ -18,6 +18,7 @@ import static mcp.mobius.waila.api.SpecialChars.RESET;
 import static net.minecraft.util.StatCollector.translateToLocal;
 import static net.minecraft.util.StatCollector.translateToLocalFormatted;
 
+import java.math.BigInteger;
 import java.text.DecimalFormat;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -2702,11 +2703,25 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
         return true;
     }
 
+    private record InputEnergy(BigInteger stored, BigInteger capacity, int hatchCount) {}
+
+    private InputEnergy getInputEnergy() {
+        BigInteger stored = BigInteger.ZERO;
+        BigInteger capacity = BigInteger.ZERO;
+        int hatchCount = 0;
+        for (MTEHatch hatch : getExoticAndNormalEnergyHatchList()) {
+            IGregTechTileEntity te = hatch.getBaseMetaTileEntity();
+            if (te == null) continue;
+            stored = stored.add(BigInteger.valueOf(te.getStoredEU()));
+            capacity = capacity.add(BigInteger.valueOf(te.getEUCapacity()));
+            hatchCount++;
+        }
+        return new InputEnergy(stored, capacity, hatchCount);
+    }
+
     @Override
     public void getInfoData(List<IChatComponent> info) {
-        long storedEnergy = 0;
-        long maxEnergy = 0;
-        int hatchCount = 0;
+        InputEnergy energy = getInputEnergy();
         long seconds = (this.mTotalRunTime / 20);
         long minutes = TimeUnit.SECONDS.toMinutes(seconds);
         long hours = TimeUnit.SECONDS.toHours(seconds);
@@ -2722,15 +2737,6 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
                 : minutes > 0 ? "GT5U.multiblock.scanner.totalRunMinutes"
                 : seconds > 0 ? "GT5U.multiblock.scanner.totalRunSeconds"
                 : "GT5U.multiblock.scanner.totalRunTicks";
-
-        for (MTEHatch tHatch : getExoticAndNormalEnergyHatchList()) {
-            final IGregTechTileEntity te = tHatch.getBaseMetaTileEntity();
-            if (te != null) {
-                storedEnergy += te.getStoredEU();
-                maxEnergy += te.getEUCapacity();
-                hatchCount++;
-            }
-        }
 
         if (getBaseMetaTileEntity() != null) {
             IGregTechTileEntity te = getBaseMetaTileEntity();
@@ -2758,13 +2764,13 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
                         .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
         }
 
-        if (hatchCount > 0) {
+        if (energy.hatchCount() > 0) {
             info.add(
                 new ChatComponentTranslation(
                     "GT5U.multiblock.scanner.energy",
-                    new ChatComponentNumber(storedEnergy)
+                    new ChatComponentNumber(energy.stored())
                         .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
-                    new ChatComponentNumber(maxEnergy)
+                    new ChatComponentNumber(energy.capacity())
                         .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
 
             long totalInputPower = this.getMaxInputEu();
@@ -2907,6 +2913,13 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
             currentTip.add(RED + translateToLocal("GT5U.waila.multiblock.status.has_problem") + efficiency);
         } else if (!tag.getBoolean("incompleteStructure")) {
             currentTip.add(GREEN + translateToLocal("GT5U.waila.multiblock.status.running_fine") + efficiency);
+        }
+
+        if (tag.hasKey("inputEuCapacity")) {
+            GTWaila.addEnergyBar(
+                currentTip,
+                new BigInteger(tag.getByteArray("inputEuStored")),
+                new BigInteger(tag.getByteArray("inputEuCapacity")));
         }
 
         boolean isActive = tag.getBoolean("isActive");
@@ -3066,6 +3079,20 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
         tag.setInteger("progress", mProgresstime);
         tag.setInteger("maxProgress", mMaxProgresstime);
         tag.setBoolean("incompleteStructure", (getErrorDisplayID() & 64) != 0);
+        if (mMachine) {
+            InputEnergy energy = getInputEnergy();
+            if (energy.capacity()
+                .signum() > 0) {
+                tag.setByteArray(
+                    "inputEuStored",
+                    energy.stored()
+                        .toByteArray());
+                tag.setByteArray(
+                    "inputEuCapacity",
+                    energy.capacity()
+                        .toByteArray());
+            }
+        }
         tag.setInteger("maxParallelRecipes", localMaxParallel);
         boolean recipeLocked = isRecipeLockingEnabled();
         tag.setBoolean("isLockedToRecipe", recipeLocked);
