@@ -424,7 +424,7 @@ public class GTProxy implements IFuelHandler {
         oreDictBurnTimes.put("dustTinyDiamond", 11378);
     }
 
-    public GTProxy() {
+    public GTProxy() {// TEST
         // This is a hack to remain backward
         // compatible after renaming the proxy
         // for mods still refering the old name
