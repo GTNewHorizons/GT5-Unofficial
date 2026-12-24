@@ -177,12 +177,6 @@ public enum ItemList implements IItemContainer {
     PadSticky,
     FenceIron,
 
-    Credit_Copper,
-    Credit_Iron,
-    Credit_Silver,
-    Credit_Gold,
-    Credit_Platinum,
-    Credit_Osmium,
     Credit_Greg_Copper,
     Credit_Greg_Cupronickel,
     Credit_Greg_Silver,
@@ -3208,6 +3202,9 @@ public enum ItemList implements IItemContainer {
     MetaMaterial_FieldManipulator2,
     MetaMaterial_FieldManipulator3,
     MetaMaterial_FieldManipulator4,
+
+    Scrap,
+    Scrapbox,
 
     Ice_Cream_Machine,
     Ice_Cream_Random,

@@ -110,7 +110,7 @@ public class CoverFluidRegulator extends Cover {
     }
 
     @Override
-    protected void readDataFromNbt(NBTBase nbt) {
+    protected void readSettingsDataFromNbt(NBTBase nbt) {
         if (!(nbt instanceof NBTTagCompound tag)) return; // not very good...
         speed = tag.getInteger("mSpeed");
         tickRate = tag.getInteger("mTickRate");

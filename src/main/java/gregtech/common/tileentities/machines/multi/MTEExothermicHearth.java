@@ -31,6 +31,10 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
+import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
@@ -40,6 +44,8 @@ import net.minecraftforge.fluids.FluidStack;
 import org.jetbrains.annotations.NotNull;
 
 import com.google.common.collect.ImmutableMap;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentFluid;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -373,19 +379,27 @@ public class MTEExothermicHearth extends MTEExtendedPowerMultiBlockBase<MTEExoth
     }
 
     @Override
-    public void getExtraInfoData(List<String> info) {
-        info.add(StatCollector.translateToLocalFormatted("GT5U.EBF.heat.s", formatNumber(this.heatingCapacity)));
+    public void getExtraInfoData(List<IChatComponent> info) {
         info.add(
-            StatCollector.translateToLocal(
+            new ChatComponentTranslation(
+                "GT5U.EBF.heat.s",
+                new ChatComponentNumber(this.heatingCapacity)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
+        info.add(
+            new ChatComponentTranslation(
                 this.isPyroSupplied ? "GT5U.gui.text.button.pyrotheum.enabled"
                     : "GT5U.gui.text.button.pyrotheum.disabled"));
         info.add(
-            StatCollector.translateToLocalFormatted("GT5U.waila.mebf.parallel", formatNumber(this.parallelModifier)));
+            new ChatComponentTranslation(
+                "GT5U.waila.mebf.parallel",
+                new ChatComponentNumber(this.parallelModifier)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GOLD))));
         if (this.isPyroSupplied) {
             info.add(
-                StatCollector.translateToLocalFormatted(
+                new ChatComponentTranslation(
                     "GT5U.waila.mebf.pyrotheum",
-                    formatFluid((int) Math.floor(PYROTHEUM_DRAIN_BASE * this.parallelModifier))));
+                    new ChatComponentFluid((int) Math.floor(PYROTHEUM_DRAIN_BASE * this.parallelModifier))
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED))));
         }
     }
 

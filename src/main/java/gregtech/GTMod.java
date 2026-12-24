@@ -33,6 +33,7 @@ import org.apache.logging.log4j.Logger;
 
 import com.falsepattern.chunk.api.DataRegistry;
 import com.google.common.base.Stopwatch;
+import com.gtnewhorizon.gtnhlib.chat.ChatComponentCustomRegistry;
 import com.gtnewhorizon.gtnhlib.config.ConfigurationManager;
 
 import bwcrossmod.galacticgreg.VoidMinerLoader;
@@ -66,6 +67,7 @@ import gregtech.api.enums.Mods;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.StoneType;
 import gregtech.api.gui.modularui.GTUIInfos;
+import gregtech.api.hazards.Radiation;
 import gregtech.api.metatileentity.BaseMetaPipeEntity;
 import gregtech.api.modularui2.GTGuiTextures;
 import gregtech.api.modularui2.GTGuiTheme;
@@ -75,7 +77,6 @@ import gregtech.api.objects.XSTR;
 import gregtech.api.recipe.RecipeLookupValidator;
 import gregtech.api.recipe.RecipeMapBackend;
 import gregtech.api.registries.LHECoolantRegistry;
-import gregtech.api.registries.RemovedMetaRegistry;
 import gregtech.api.util.AssemblyLineServer;
 import gregtech.api.util.GTForestryCompat;
 import gregtech.api.util.GTLanguageManager;
@@ -85,6 +86,9 @@ import gregtech.api.util.GTOreDictUnificator;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTRecipeRegistrator;
 import gregtech.api.util.GTUtility;
+import gregtech.api.util.scanner.ChatComponentCheckRecipeResult;
+import gregtech.api.util.scanner.ChatComponentFluidUnit;
+import gregtech.api.util.scanner.ChatComponentNumberForm;
 import gregtech.common.GTCapesLoader;
 import gregtech.common.GTClient;
 import gregtech.common.GTDummyWorld;
@@ -326,14 +330,18 @@ public class GTMod {
         new EnchantmentEnderDamage();
         new EnchantmentRadioactivity();
 
+        new Radiation();
+
         Materials.init();
 
         GTPreLoad.initLocalization(
             event.getModConfigurationDirectory()
                 .getParentFile());
-        GTPreLoad.adjustScrap();
 
         AE2Compat.onPreInit();
+        ChatComponentCustomRegistry.register(ChatComponentNumberForm::new);
+        ChatComponentCustomRegistry.register(ChatComponentCheckRecipeResult::new);
+        ChatComponentCustomRegistry.register(ChatComponentFluidUnit::new);
 
         GTPreLoad.runMineTweakerCompat();
 
@@ -831,7 +839,6 @@ public class GTMod {
         if (event.remappedIds.isEmpty()) return;
 
         GTRecipe.reInit();
-        RemovedMetaRegistry.init();
     }
 
     @Mod.EventHandler

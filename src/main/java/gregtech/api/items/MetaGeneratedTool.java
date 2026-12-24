@@ -1,5 +1,6 @@
 package gregtech.api.items;
 
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatFluid;
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static net.minecraft.util.StatCollector.canTranslate;
 import static net.minecraft.util.StatCollector.translateToLocal;
@@ -505,9 +506,9 @@ public abstract class MetaGeneratedTool extends MetaBaseItem
                         + EnumChatFormatting.GRAY
                         + " | "
                         + String.format(
-                            "%s L/t > %s EU/t | %s",
+                            "%s/t > %s EU/t | %s",
                             EnumChatFormatting.GOLD
-                                + formatNumber(GTUtility.safeInt((long) (turbine.getOptimalSteamFlow())))
+                                + formatFluid(GTUtility.safeInt((long) (turbine.getOptimalSteamFlow())))
                                 + EnumChatFormatting.GRAY,
                             EnumChatFormatting.DARK_GREEN
                                 + formatNumber(GTUtility.safeInt((long) (turbine.getOptimalSteamEUt())))
@@ -523,9 +524,9 @@ public abstract class MetaGeneratedTool extends MetaBaseItem
                         + EnumChatFormatting.GRAY
                         + " | "
                         + String.format(
-                            "%s L/t > %s EU/t | %s",
+                            "%s/t > %s EU/t | %s",
                             EnumChatFormatting.GOLD
-                                + formatNumber(GTUtility.safeInt((long) (turbine.getOptimalLooseSteamFlow())))
+                                + formatFluid(GTUtility.safeInt((long) (turbine.getOptimalLooseSteamFlow())))
                                 + EnumChatFormatting.GRAY,
                             EnumChatFormatting.DARK_GREEN
                                 + formatNumber(GTUtility.safeInt((long) (turbine.getOptimalLooseSteamEUt())))
@@ -791,7 +792,7 @@ public abstract class MetaGeneratedTool extends MetaBaseItem
 
     public IToolStats getToolStats(ItemStack aStack) {
         isItemStackUsable(aStack);
-        return getToolStatsInternal(aStack);
+        return getToolStatsReadOnly(aStack);
     }
 
     public byte getToolMaxMode(ItemStack aStack) {
@@ -802,7 +803,11 @@ public abstract class MetaGeneratedTool extends MetaBaseItem
         return 1;
     }
 
-    private IToolStats getToolStatsInternal(ItemStack aStack) {
+    /**
+     * Returns tool stats without running {@link #isItemStackUsable(ItemStack)} enchantment synchronization.
+     */
+    public IToolStats getToolStatsReadOnly(ItemStack aStack) {
+        if (aStack == null) return null;
         if (aStack.getItem() instanceof ItemGTToolbox) {
             aStack = ToolboxUtil.getSelectedTool(aStack)
                 .orElse(null);
@@ -941,7 +946,7 @@ public abstract class MetaGeneratedTool extends MetaBaseItem
     @Override
     public boolean isItemStackUsable(ItemStack aStack) {
         if (aStack == null) return false;
-        IToolStats tStats = getToolStatsInternal(aStack);
+        IToolStats tStats = getToolStatsReadOnly(aStack);
         if (aStack.getItemDamage() % 2 != 0 || tStats == null) {
             ItemStackNBT.removeTag(aStack, "ench");
             return false;
