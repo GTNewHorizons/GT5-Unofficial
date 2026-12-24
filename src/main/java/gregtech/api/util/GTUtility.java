@@ -11,7 +11,6 @@ import static gregtech.api.enums.GTValues.NW;
 import static gregtech.api.enums.GTValues.V;
 import static gregtech.api.enums.Materials.FLUID_MAP;
 import static gregtech.api.enums.Mods.Translocator;
-import static gregtech.api.util.GTRecipeBuilder.INGOTS;
 import static gregtech.api.util.GTRecipeBuilder.WILDCARD;
 import static net.minecraft.util.StatCollector.translateToLocal;
 import static net.minecraft.util.StatCollector.translateToLocalFormatted;
@@ -23,9 +22,7 @@ import static net.minecraftforge.common.util.ForgeDirection.UNKNOWN;
 import static net.minecraftforge.common.util.ForgeDirection.UP;
 import static net.minecraftforge.common.util.ForgeDirection.WEST;
 
-import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
-import java.lang.reflect.Method;
 import java.math.BigInteger;
 import java.math.RoundingMode;
 import java.text.DecimalFormat;
@@ -38,7 +35,6 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.IllegalFormatException;
 import java.util.Iterator;
@@ -48,14 +44,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
-import java.util.function.BiConsumer;
-import java.util.function.BinaryOperator;
 import java.util.function.Function;
 import java.util.function.Predicate;
-import java.util.function.Supplier;
 import java.util.stream.Collector;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -80,7 +71,6 @@ import net.minecraft.init.Items;
 import net.minecraft.inventory.IInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NBTBase;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.nbt.NBTTagString;
@@ -90,7 +80,6 @@ import net.minecraft.network.play.server.S1FPacketSetExperience;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionEffect;
 import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.DamageSource;
@@ -135,7 +124,6 @@ import org.joml.Vector3i;
 import com.google.auto.value.AutoValue;
 import com.google.common.base.Splitter;
 import com.google.common.collect.ImmutableMap;
-import com.google.common.collect.Maps;
 import com.gtnewhorizon.gtnhlib.item.ItemStackNBT;
 import com.gtnewhorizon.gtnhlib.util.numberformatting.options.CompactOptions;
 import com.gtnewhorizon.structurelib.alignment.enumerable.ExtendedFacing;
@@ -162,14 +150,11 @@ import gregtech.api.enums.GTValues;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.Mods;
-import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.SoundResource;
 import gregtech.api.enums.SubTag;
 import gregtech.api.enums.Textures;
-import gregtech.api.enums.ToolDictNames;
 import gregtech.api.hazards.HazardProtection;
 import gregtech.api.hazards.Radiation;
-import gregtech.api.interfaces.IBlockContainer;
 import gregtech.api.interfaces.IHasIndexedTexture;
 import gregtech.api.interfaces.IProjectileItem;
 import gregtech.api.interfaces.ITexture;
@@ -178,7 +163,6 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.items.GTGenericItem;
 import gregtech.api.items.ItemEnergyArmor;
-import gregtech.api.items.MetaGeneratedTool;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.net.GTPacketSound;
 import gregtech.api.objects.CollectorUtils;
@@ -191,11 +175,8 @@ import gregtech.common.items.ItemGTToolbox;
 import gregtech.common.items.ItemIntegratedCircuit;
 import gregtech.common.items.toolbox.ToolboxUtil;
 import gregtech.common.ores.OreManager;
-import gregtech.nei.FluidDisplayStackMode;
 import ic2.api.recipe.ICannerBottleRecipeManager;
 import ic2.api.recipe.IRecipeInput;
-import ic2.api.recipe.RecipeInputItemStack;
-import ic2.api.recipe.RecipeInputOreDict;
 import ic2.api.recipe.RecipeOutput;
 import ic2.core.init.BlocksItems;
 import ic2.core.init.InternalName;
@@ -258,18 +239,6 @@ public class GTUtility {
         return integral + decimal;
     }
 
-    public static Field getField(Object aObject, String aField) {
-        Field rField = null;
-        try {
-            rField = aObject.getClass()
-                .getDeclaredField(aField);
-            rField.setAccessible(true);
-        } catch (Exception e) {
-            if (D1) GT_FML_LOGGER.error(e);
-        }
-        return rField;
-    }
-
     public static Field getField(Class<?> clazz, String fieldName) {
         try {
             final Field field = clazz.getDeclaredField(fieldName);
@@ -311,90 +280,6 @@ public class GTUtility {
         return null;
     }
 
-    public static Object callPublicMethod(Object aObject, String aMethod, Object... aParameters) {
-        return callMethod(aObject, aMethod, false, false, true, aParameters);
-    }
-
-    public static Object callPrivateMethod(Object aObject, String aMethod, Object... aParameters) {
-        return callMethod(aObject, aMethod, true, false, true, aParameters);
-    }
-
-    public static Object callMethod(Object aObject, String aMethod, boolean aPrivate, boolean aUseUpperCasedDataTypes,
-        boolean aLogErrors, Object... aParameters) {
-        try {
-            Class<?>[] tParameterTypes = new Class<?>[aParameters.length];
-            for (byte i = 0; i < aParameters.length; i++) {
-                if (aParameters[i] instanceof Class) {
-                    tParameterTypes[i] = (Class<?>) aParameters[i];
-                    aParameters[i] = null;
-                } else {
-                    tParameterTypes[i] = aParameters[i].getClass();
-                }
-                if (!aUseUpperCasedDataTypes) {
-                    if (tParameterTypes[i] == Boolean.class) tParameterTypes[i] = boolean.class;
-                    else if (tParameterTypes[i] == Byte.class) tParameterTypes[i] = byte.class;
-                    else if (tParameterTypes[i] == Short.class) tParameterTypes[i] = short.class;
-                    else if (tParameterTypes[i] == Integer.class) tParameterTypes[i] = int.class;
-                    else if (tParameterTypes[i] == Long.class) tParameterTypes[i] = long.class;
-                    else if (tParameterTypes[i] == Float.class) tParameterTypes[i] = float.class;
-                    else if (tParameterTypes[i] == Double.class) tParameterTypes[i] = double.class;
-                }
-            }
-
-            Method tMethod = (aObject instanceof Class) ? ((Class<?>) aObject).getMethod(aMethod, tParameterTypes)
-                : aObject.getClass()
-                    .getMethod(aMethod, tParameterTypes);
-            if (aPrivate) tMethod.setAccessible(true);
-            return tMethod.invoke(aObject, aParameters);
-        } catch (Exception e) {
-            if (aLogErrors) GT_FML_LOGGER.error(e);
-        }
-        return null;
-    }
-
-    public static Object callConstructor(Class<?> aClass, int aConstructorIndex, Object aReplacementObject,
-        boolean aLogErrors, Object... aParameters) {
-        if (aConstructorIndex < 0) {
-            try {
-                for (Constructor<?> tConstructor : aClass.getConstructors()) {
-                    try {
-                        return tConstructor.newInstance(aParameters);
-                    } catch (Exception e) {
-                        if (D1) GT_FML_LOGGER.error(e);
-                    }
-                }
-            } catch (Exception e) {
-                if (aLogErrors) GT_FML_LOGGER.error(e);
-            }
-        } else {
-            try {
-                return aClass.getConstructors()[aConstructorIndex].newInstance(aParameters);
-            } catch (Exception e) {
-                if (aLogErrors) GT_FML_LOGGER.error(e);
-            }
-        }
-        return aReplacementObject;
-    }
-
-    public static <T> T getFieldValue(Class<?> clazz, String name) {
-        try {
-            Field field = clazz.getDeclaredField(name);
-            field.setAccessible(true);
-            // noinspection unchecked
-            return (T) field.get(null);
-        } catch (NoSuchFieldException | IllegalAccessException e) {
-            throw new RuntimeException(e);
-        }
-    }
-
-    public static String capitalizeString(String s) {
-        if (s != null && !s.isEmpty()) {
-            return s.substring(0, 1)
-                .toUpperCase() + s.substring(1);
-        }
-        return "";
-    }
-
     public static String getClassName(Object aObject) {
         if (aObject == null) return "null";
         return aObject.getClass()
@@ -416,25 +301,6 @@ public class GTUtility {
             }
         }
         return false;
-    }
-
-    public static ItemStack suckOneItemStackAt(World aWorld, double aX, double aY, double aZ, double aL, double aH,
-        double aW) {
-        for (EntityItem tItem : aWorld.getEntitiesWithinAABB(
-            EntityItem.class,
-            AxisAlignedBB.getBoundingBox(aX, aY, aZ, aX + aL, aY + aH, aZ + aW))) {
-            if (!tItem.isDead) {
-                aWorld.removeEntity(tItem);
-                tItem.setDead();
-                return tItem.getEntityItem();
-            }
-        }
-        return null;
-    }
-
-    public static byte getOppositeSide(ForgeDirection side) {
-        return (byte) side.getOpposite()
-            .ordinal();
     }
 
     /**
@@ -688,21 +554,11 @@ public class GTUtility {
     }
 
     public static void addSeparatorIfNeeded(List<String> tooltip) {
-        if (!tooltip.isEmpty() && !tooltip.get(tooltip.size() - 1)
+        if (!tooltip.isEmpty() && !tooltip.getLast()
             .trim()
             .isEmpty()) {
             tooltip.add("");
         }
-    }
-
-    /**
-     * Isolates any formatting within the given text, returning to the original formatting once the text is rendered.
-     *
-     * @param message The text to format.
-     * @return The formatted string
-     */
-    public static String wrapStack(String message) {
-        return FORMAT_PUSH_STACK + message + FORMAT_POP_STACK;
     }
 
     /**
@@ -907,16 +763,6 @@ public class GTUtility {
         slots.clear();
 
         return didSomething.booleanValue();
-    }
-
-    public static void swapSlots(IInventory inv, int a, int b) {
-        ItemStack stackA = inv.getStackInSlot(a);
-        ItemStack stackB = inv.getStackInSlot(b);
-
-        inv.setInventorySlotContents(a, stackB);
-        inv.setInventorySlotContents(b, stackA);
-
-        inv.markDirty();
     }
 
     public static boolean cleanInventory(IInventory inv) {
@@ -1132,36 +978,6 @@ public class GTUtility {
         return false;
     }
 
-    public static boolean listContainsItem(Collection<ItemStack> aList, ItemStack aStack, boolean aTIfListEmpty,
-        boolean aInvertFilter) {
-        if (aStack == null || aStack.stackSize < 1) return false;
-        if (aList == null) return aTIfListEmpty;
-        boolean tEmpty = true;
-        for (ItemStack tStack : aList) {
-            if (tStack != null) {
-                tEmpty = false;
-                if (areStacksEqual(aStack, tStack)) {
-                    return !aInvertFilter;
-                }
-            }
-        }
-        return tEmpty ? aTIfListEmpty : aInvertFilter;
-    }
-
-    public static boolean areStacksOrToolsEqual(ItemStack aStack1, ItemStack aStack2) {
-        if (aStack1 != null && aStack2 != null && aStack1.getItem() == aStack2.getItem()) {
-            if (aStack1.getItem()
-                .isDamageable()) return true;
-            return ((aStack1.getTagCompound() == null) == (aStack2.getTagCompound() == null))
-                && (aStack1.getTagCompound() == null || aStack1.getTagCompound()
-                    .equals(aStack2.getTagCompound()))
-                && (Items.feather.getDamage(aStack1) == Items.feather.getDamage(aStack2)
-                    || Items.feather.getDamage(aStack1) == WILDCARD
-                    || Items.feather.getDamage(aStack2) == WILDCARD);
-        }
-        return false;
-    }
-
     public static boolean areFluidsEqual(FluidStack aFluid1, FluidStack aFluid2) {
         return areFluidsEqual(aFluid1, aFluid2, false);
     }
@@ -1190,35 +1006,6 @@ public class GTUtility {
 
     public static boolean areStacksEqualOrNull(ItemStack stack1, ItemStack stack2) {
         return (stack1 == null && stack2 == null) || GTUtility.areStacksEqual(stack1, stack2);
-    }
-
-    /**
-     * Treat both null list, or both null item stack at same list position as equal.
-     * <p>
-     * Since ItemStack doesn't override equals and hashCode, you cannot just use Objects.equals
-     */
-    public static boolean areStackListsEqual(List<ItemStack> lhs, List<ItemStack> rhs, boolean ignoreStackSize,
-        boolean ignoreNBT) {
-        if (lhs == null) return rhs == null;
-        if (rhs == null) return false;
-        if (lhs.size() != rhs.size()) return false;
-        for (Iterator<ItemStack> it1 = lhs.iterator(), it2 = rhs.iterator(); it1.hasNext() && it2.hasNext();) {
-            if (!areStacksEqualExtended(it1.next(), it2.next(), ignoreStackSize, ignoreNBT)) return false;
-        }
-        return true;
-    }
-
-    private static boolean areStacksEqualExtended(ItemStack lhs, ItemStack rhs, boolean ignoreStackSize,
-        boolean ignoreNBT) {
-        if (lhs == null) return rhs == null;
-        if (rhs == null) return false;
-        return lhs.getItem() == rhs.getItem()
-            && (ignoreNBT || Objects.equals(lhs.stackTagCompound, rhs.stackTagCompound))
-            && (ignoreStackSize || lhs.stackSize == rhs.stackSize);
-    }
-
-    public static boolean areUnificationsEqual(ItemStack aStack1, ItemStack aStack2) {
-        return areUnificationsEqual(aStack1, aStack2, false);
     }
 
     public static boolean areUnificationsEqual(ItemStack aStack1, ItemStack aStack2, boolean aIgnoreNBT) {
@@ -1287,13 +1074,6 @@ public class GTUtility {
     public static int calculateRecipeEU(Materials aMaterial, int defaultRecipeEUPerTick) {
         return aMaterial.getProcessingMaterialTierEU() == 0 ? defaultRecipeEUPerTick
             : aMaterial.getProcessingMaterialTierEU();
-    }
-
-    public static ItemStack getFluidDisplayStack(FluidStack fluid, FluidDisplayStackMode stackMode) {
-        return getFluidDisplayStack(
-            fluid,
-            stackMode == FluidDisplayStackMode.SHOWN,
-            stackMode == FluidDisplayStackMode.HIDDEN);
     }
 
     public static ItemStack getFluidDisplayStack(Fluid aFluid) {
@@ -1493,59 +1273,6 @@ public class GTUtility {
         return rReturn;
     }
 
-    public static synchronized void bulkRemoveSimpleIC2MachineRecipe(Map<ItemStack, ItemStack> toRemove,
-        Map<IRecipeInput, RecipeOutput> aRecipeList) {
-        if (aRecipeList == null || aRecipeList.isEmpty()) return;
-        toRemove.entrySet()
-            .removeIf(aEntry -> (isStackInvalid(aEntry.getKey()) && isStackInvalid(aEntry.getValue())));
-        final Map<ItemStack, ItemStack> finalToRemove = Maps.transformValues(toRemove, GTOreDictUnificator::get_nocopy);
-
-        aRecipeList.entrySet()
-            .removeIf(
-                tEntry -> finalToRemove.entrySet()
-                    .stream()
-                    .anyMatch(aEntry -> {
-                        final ItemStack aInput = aEntry.getKey(), aOutput = aEntry.getValue();
-                        final List<ItemStack> tList = tEntry.getValue().items;
-
-                        if (tList == null) return false;
-                        if (aInput != null && !tEntry.getKey()
-                            .matches(aInput)) return false;
-
-                        return tList.stream()
-                            .anyMatch(
-                                tOutput -> (aOutput == null
-                                    || areStacksEqual(GTOreDictUnificator.get(tOutput), aOutput)));
-                    }));
-    }
-
-    public static boolean addSimpleIC2MachineRecipe(ItemStack aInput, Map<IRecipeInput, RecipeOutput> aRecipeList,
-        NBTTagCompound aNBT, Object... aOutput) {
-        if (isStackInvalid(aInput) || aOutput.length == 0 || aRecipeList == null) return false;
-        ItemData tOreName = GTOreDictUnificator.getAssociation(aInput);
-        for (Object o : aOutput) {
-            if (o == null) {
-                GT_FML_LOGGER.info("EmptyIC2Output!{}", aInput.getUnlocalizedName());
-                return false;
-            }
-        }
-        ItemStack[] tStack = GTOreDictUnificator.getStackArray(true, aOutput);
-        if (tStack.length > 0 && areStacksEqual(aInput, tStack[0])) return false;
-        if (tOreName != null) {
-            if (tOreName.toString()
-                .equals("dustAsh")
-                && tStack[0].getUnlocalizedName()
-                    .equals("tile.volcanicAsh"))
-                return false;
-            aRecipeList
-                .put(new RecipeInputOreDict(tOreName.toString(), aInput.stackSize), new RecipeOutput(aNBT, tStack));
-        } else {
-            aRecipeList
-                .put(new RecipeInputItemStack(copyOrNull(aInput), aInput.stackSize), new RecipeOutput(aNBT, tStack));
-        }
-        return true;
-    }
-
     public static ItemStack getWrittenBook(String aMapping, ItemStack aStackToPutNBT) {
         if (isStringInvalid(aMapping)) return null;
         ItemStack rStack = GregTechAPI.sBookList.get(aMapping);
@@ -1603,11 +1330,6 @@ public class GTUtility {
         return doSoundAtClient(sound.resourceLocation, aTimeUntilNextSound, aSoundStrength, GTMod.GT.getThePlayer());
     }
 
-    public static boolean doSoundAtClient(ResourceLocation aSoundResourceLocation, int aTimeUntilNextSound,
-        float aSoundStrength) {
-        return doSoundAtClient(aSoundResourceLocation, aTimeUntilNextSound, aSoundStrength, GTMod.GT.getThePlayer());
-    }
-
     public static boolean doSoundAtClient(String aSoundName, int aTimeUntilNextSound, float aSoundStrength,
         Entity aEntity) {
         if (aEntity == null || aSoundName == null) return false;
@@ -1658,18 +1380,6 @@ public class GTUtility {
     public static boolean doSoundAtClient(SoundResource aSound, int aTimeUntilNextSound, float aSoundStrength,
         double aX, double aY, double aZ) {
         return doSoundAtClient(aSound.resourceLocation, aTimeUntilNextSound, aSoundStrength, aX, aY, aZ);
-    }
-
-    public static boolean doSoundAtClient(SoundResource aSound, int aTimeUntilNextSound, float aSoundStrength,
-        float aSoundModulation, double aX, double aY, double aZ) {
-        return doSoundAtClient(
-            aSound.resourceLocation,
-            aTimeUntilNextSound,
-            aSoundStrength,
-            aSoundModulation,
-            aX,
-            aY,
-            aZ);
     }
 
     public static boolean doSoundAtClient(ResourceLocation aSoundResourceLocation, int aTimeUntilNextSound,
@@ -1731,24 +1441,11 @@ public class GTUtility {
         return Item.getIdFromItem(aItem) | (aMeta << 16);
     }
 
-    public static int stackToWildcard(ItemStack aStack) {
-        if (isStackInvalid(aStack)) return 0;
-        return Item.getIdFromItem(aStack.getItem()) | (WILDCARD << 16);
-    }
-
     public static ItemStack intToStack(int aStack) {
         int tID = aStack & (~0 >>> 16), tMeta = aStack >>> 16;
         Item tItem = Item.getItemById(tID);
         if (tItem != null) return new ItemStack(tItem, 1, tMeta);
         return null;
-    }
-
-    public static int[] stacksToIntArray(ItemStack... aStacks) {
-        int[] rArray = new int[aStacks.length];
-        for (int i = 0; i < rArray.length; i++) {
-            rArray[i] = stackToInt(aStacks[i]);
-        }
-        return rArray;
     }
 
     public static boolean arrayContains(Object aObject, Object... aObjects) {
@@ -1921,105 +1618,9 @@ public class GTUtility {
         return false;
     }
 
-    /**
-     * Return texture id from page and index, for use when determining hatches, but can also be precomputed from:
-     * (page<<7)+index
-     *
-     * @param page  0 to 127 page
-     * @param index 0 to 127 texture index
-     * @return casing texture 0 to 16383
-     */
-    public static int getTextureId(byte page, byte index) {
-        if (page >= 0 && index >= 0) {
-            return (page << 7) + index;
-        }
-        throw new RuntimeException("Index out of range: [" + page + "][" + index + "]");
-    }
-
-    /**
-     * Return texture id from page and index, for use when determining hatches, but can also be precomputed from:
-     * (page<<7)+index
-     *
-     * @param page       0 to 127 page
-     * @param startIndex 0 to 127 start texture index
-     * @param blockMeta  meta of the block
-     * @return casing texture 0 to 16383
-     */
-    public static int getTextureId(byte page, byte startIndex, byte blockMeta) {
-        if (page >= 0 && startIndex >= 0 && blockMeta >= 0 && (startIndex + blockMeta) <= 127) {
-            return (page << 7) + (startIndex + blockMeta);
-        }
-        throw new RuntimeException(
-            "Index out of range: [" + page
-                + "]["
-                + startIndex
-                + "+"
-                + blockMeta
-                + "="
-                + (startIndex + blockMeta)
-                + "]");
-    }
-
-    /**
-     * Return texture id from item stack, unoptimized but readable?
-     *
-     * @return casing texture 0 to 16383
-     */
-    public static int getTextureId(Block blockFromBlock, int metaFromBlock) {
-        for (int page = 0; page < Textures.BlockIcons.casingTexturePages.length; page++) {
-            ITexture[] casingTexturePage = Textures.BlockIcons.casingTexturePages[page];
-            if (casingTexturePage != null) {
-                for (int index = 0; index < casingTexturePage.length; index++) {
-                    ITexture iTexture = casingTexturePage[index];
-                    if (iTexture instanceof IBlockContainer) {
-                        Block block = ((IBlockContainer) iTexture).getBlock();
-                        int meta = ((IBlockContainer) iTexture).getMeta();
-                        if (meta == metaFromBlock && blockFromBlock == block) {
-                            return (page << 7) + index;
-                        }
-                    }
-                }
-            }
-        }
-        throw new RuntimeException(
-            "Probably missing mapping or different texture class used for: " + blockFromBlock.getUnlocalizedName()
-                + " meta:"
-                + metaFromBlock);
-    }
-
-    public static NBTTagCompound getNBTContainingBoolean(NBTTagCompound aNBT, Object aTag, boolean aValue) {
-        if (aNBT == null) aNBT = new NBTTagCompound();
-        aNBT.setBoolean(aTag.toString(), aValue);
-        return aNBT;
-    }
-
-    public static NBTTagCompound getNBTContainingByte(NBTTagCompound aNBT, Object aTag, byte aValue) {
-        if (aNBT == null) aNBT = new NBTTagCompound();
-        aNBT.setByte(aTag.toString(), aValue);
-        return aNBT;
-    }
-
     public static NBTTagCompound getNBTContainingShort(NBTTagCompound aNBT, Object aTag, short aValue) {
         if (aNBT == null) aNBT = new NBTTagCompound();
         aNBT.setShort(aTag.toString(), aValue);
-        return aNBT;
-    }
-
-    public static NBTTagCompound getNBTContainingInteger(NBTTagCompound aNBT, Object aTag, int aValue) {
-        if (aNBT == null) aNBT = new NBTTagCompound();
-        aNBT.setInteger(aTag.toString(), aValue);
-        return aNBT;
-    }
-
-    public static NBTTagCompound getNBTContainingFloat(NBTTagCompound aNBT, Object aTag, float aValue) {
-        if (aNBT == null) aNBT = new NBTTagCompound();
-        aNBT.setFloat(aTag.toString(), aValue);
-        return aNBT;
-    }
-
-    public static NBTTagCompound getNBTContainingDouble(NBTTagCompound aNBT, Object aTag, double aValue) {
-        if (aNBT == null) aNBT = new NBTTagCompound();
-        aNBT.setDouble(aTag.toString(), aValue);
         return aNBT;
     }
 
@@ -2188,12 +1789,6 @@ public class GTUtility {
 
     @Contract("null -> null")
     public static ItemStack copyOrNull(ItemStack stack) {
-        if (isStackValid(stack)) return stack.copy();
-        return null;
-    }
-
-    @Contract("null -> null")
-    public static FluidStack copyOrNull(FluidStack stack) {
         if (isStackValid(stack)) return stack.copy();
         return null;
     }
@@ -2379,21 +1974,6 @@ public class GTUtility {
         return aList.get(aIndex);
     }
 
-    @SafeVarargs
-    public static <E> E selectItemInList(int aIndex, E aReplacement, E... aList) {
-        if (aList == null || aList.length == 0) return aReplacement;
-        if (aList.length <= aIndex) return aList[aList.length - 1];
-        if (aIndex < 0) return aList[0];
-        return aList[aIndex];
-    }
-
-    public static boolean isStackInStackSet(ItemStack aStack, Set<ItemStack> aSet) {
-        if (aStack == null) return false;
-        if (aSet.contains(aStack)) return true;
-
-        return aSet.contains(GTItemStack.internalCopyStack(aStack, true));
-    }
-
     public static boolean isStackInList(ItemStack aStack, Collection<GTItemStack> aList) {
         if (aStack == null) {
             return false;
@@ -2430,13 +2010,6 @@ public class GTUtility {
         LinkedHashMap<X, Y> rMap = new LinkedHashMap<>();
         for (Map.Entry<X, Y> tEntry : tEntrySet) rMap.put(tEntry.getKey(), tEntry.getValue());
         return rMap;
-    }
-
-    /**
-     * Translates a Material Amount into an Amount of Fluid in Fluid Material Units.
-     */
-    public static long translateMaterialToFluidAmount(long aMaterialAmount, boolean aRoundUp) {
-        return translateMaterialToAmount(aMaterialAmount, 1 * INGOTS, aRoundUp);
     }
 
     /**
@@ -2776,14 +2349,6 @@ public class GTUtility {
                 new GameProfile(aBaseMetaTileEntity.getOwnerUuid(), aBaseMetaTileEntity.getOwnerName()));
         }
         return null;
-    }
-
-    public static int hashCode(int... values) {
-        return Arrays.hashCode(values);
-    }
-
-    public static long hashCode(long... values) {
-        return Arrays.hashCode(values);
     }
 
     public static boolean eraseBlockByFakePlayer(FakePlayer aPlayer, int aX, int aY, int aZ, boolean isSimulate) {
@@ -3253,11 +2818,6 @@ public class GTUtility {
             && GTOreDictUnificator.getAssociation(aStack).mMaterial.mMaterial.equals(aMaterials);
     }
 
-    public static boolean isPartOfOrePrefix(ItemStack aStack, OrePrefixes aPrefix) {
-        return GTOreDictUnificator.getAssociation(aStack) != null
-            && GTOreDictUnificator.getAssociation(aStack).mPrefix.equals(aPrefix);
-    }
-
     public static boolean isOre(Block block, int meta) {
         OptionalBoolean isOre = OreManager.isOre(block, meta);
 
@@ -3280,139 +2840,6 @@ public class GTUtility {
         }
         sOreTable.put(tItem, false);
         return false;
-    }
-
-    public static Optional<GTRecipe> reverseShapelessRecipe(ItemStack output, Object... aRecipe) {
-        if (output == null) {
-            return Optional.empty();
-        }
-
-        List<ItemStack> inputs = new ArrayList<>();
-
-        for (Object o : aRecipe) {
-            switch (o) {
-                case ItemStack itemStack -> {
-                    ItemStack toAdd = itemStack.copy();
-                    inputs.add(toAdd);
-                }
-                case String s -> {
-                    ItemStack stack = GTOreDictUnificator.get(o, 1);
-                    if (stack == null) {
-                        Optional<ItemStack> oStack = OreDictionary.getOres(s)
-                            .stream()
-                            .findAny();
-                        if (oStack.isPresent()) {
-                            ItemStack copy = oStack.get()
-                                .copy();
-                            inputs.add(copy);
-                        }
-                    } else {
-                        ItemStack copy = stack.copy();
-                        inputs.add(copy);
-                    }
-                }
-                case Item item -> inputs.add(new ItemStack(item));
-                case Block block -> inputs.add(new ItemStack(block));
-                case null, default ->
-                    throw new IllegalStateException("A Recipe contains an invalid input! Output: " + output);
-            }
-        }
-
-        inputs.removeIf(x -> x.getItem() instanceof MetaGeneratedTool);
-
-        return Optional.of(
-            new GTRecipe(
-                new ItemStack[] { output },
-                inputs.toArray(new ItemStack[0]),
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                300,
-                30,
-                0));
-    }
-
-    public static Optional<GTRecipe> reverseShapedRecipe(ItemStack output, Object... aRecipe) {
-        if (output == null) {
-            return Optional.empty();
-        }
-
-        Map<Object, Integer> recipeAsMap = new HashMap<>();
-        Map<Character, Object> ingridients = new HashMap<>();
-        Map<Character, Integer> amounts = new HashMap<>();
-        boolean startFound = false;
-        for (int i = 0, aRecipeLength = aRecipe.length; i < aRecipeLength; i++) {
-            Object o = aRecipe[i];
-            if (!startFound) {
-                if (o instanceof String) {
-                    for (Character c : ((String) o).toCharArray()) amounts.merge(c, 1, (a, b) -> ++a);
-                } else if (o instanceof Character) startFound = true;
-            } else if (!(o instanceof Character)) ingridients.put((Character) aRecipe[i - 1], o);
-        }
-        for (Map.Entry<Character, Object> characterObjectEntry : ingridients.entrySet()) {
-            for (Map.Entry<Character, Integer> characterIntegerEntry : amounts.entrySet()) {
-                if (characterObjectEntry.getKey() != characterIntegerEntry.getKey()) continue;
-                recipeAsMap.put(characterObjectEntry.getValue(), characterIntegerEntry.getValue());
-            }
-        }
-        List<ItemStack> inputs = new ArrayList<>();
-
-        for (Map.Entry<Object, Integer> o : recipeAsMap.entrySet()) {
-            final int amount = o.getValue();
-            switch (o.getKey()) {
-                case ItemStack itemStack -> {
-                    ItemStack toAdd = itemStack.copy();
-                    toAdd.stackSize = amount;
-                    inputs.add(toAdd);
-                }
-                case String dictName -> {
-                    // Do not register tools dictName in inputs
-                    if (ToolDictNames.contains(dictName)) continue;
-                    ItemStack stack = GTOreDictUnificator.get(dictName, null, amount, false, true);
-                    if (stack == null) {
-                        Optional<ItemStack> oStack = OreDictionary.getOres(dictName)
-                            .stream()
-                            .findAny();
-                        if (oStack.isPresent()) {
-                            ItemStack copy = oStack.get()
-                                .copy();
-                            copy.stackSize = amount;
-                            inputs.add(copy);
-                        }
-                    } else {
-                        ItemStack copy = stack.copy();
-                        copy.stackSize = amount;
-                        inputs.add(copy);
-                    }
-                }
-                case Item item -> inputs.add(new ItemStack(item, amount));
-                case Block block -> inputs.add(new ItemStack(block, amount));
-                case null, default ->
-                    throw new IllegalStateException("A Recipe contains an invalid input! Output: " + output);
-            }
-        }
-
-        // Remove tools from inputs in case a recipe has one as a direct Item or ItemStack reference
-        inputs.removeIf(x -> x.getItem() instanceof MetaGeneratedTool);
-
-        return Optional.of(
-            new GTRecipe(
-                new ItemStack[] { output },
-                inputs.toArray(new ItemStack[0]),
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                300,
-                30,
-                0));
     }
 
     /**
@@ -3866,40 +3293,6 @@ public class GTUtility {
             (b, t) -> b.put(keyMapper.apply(t), valueMapper.apply(t)),
             (b1, b2) -> b1.putAll(b2.build()),
             ImmutableMap.Builder::build);
-    }
-
-    public static <NBT extends NBTBase> Collector<NBT, ?, NBTTagList> toNBTTagList() {
-        return new Collector<NBT, NBTTagList, NBTTagList>() {
-
-            @Override
-            public Supplier<NBTTagList> supplier() {
-                return NBTTagList::new;
-            }
-
-            @Override
-            public BiConsumer<NBTTagList, NBT> accumulator() {
-                return NBTTagList::appendTag;
-            }
-
-            @Override
-            public BinaryOperator<NBTTagList> combiner() {
-                return (from, to) -> {
-                    to.tagList.addAll(from.tagList);
-
-                    return to;
-                };
-            }
-
-            @Override
-            public Function<NBTTagList, NBTTagList> finisher() {
-                return Function.identity();
-            }
-
-            @Override
-            public Set<Characteristics> characteristics() {
-                return new HashSet<>(Arrays.asList(Characteristics.IDENTITY_FINISH));
-            }
-        };
     }
 
     public static boolean isArrayEmptyOrNull(Object[] arr) {
