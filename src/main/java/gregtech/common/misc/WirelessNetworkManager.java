@@ -6,29 +6,44 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.UUID;
 
+import org.jetbrains.annotations.Nullable;
+
 import com.gtnewhorizon.gtnhlib.teams.Team;
 import com.gtnewhorizon.gtnhlib.teams.TeamManager;
+import com.gtnewhorizon.gtnhlib.util.ServerPlayerUtils;
 
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
-import gregtech.GTLoggers;
+import gregtech.api.interfaces.metatileentity.IWirelessHatch;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.metatileentity.implementations.MTEWirelessEnergy;
+import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
+import it.unimi.dsi.fastutil.longs.Long2ObjectMaps;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 
 public class WirelessNetworkManager {
 
-    private final List<MTEWirelessEnergy> hatches = new ArrayList<>();
+    private final Long2ObjectMap<List<IWirelessHatch>> hatchesByInterval = new Long2ObjectOpenHashMap<>();
     private long tick = 0;
 
     public WirelessNetworkManager() {}
 
+    /**
+     * Makes sure the player has a team, which holds their wireless network.
+     */
     public static void strongCheckOrAddUser(UUID user_uuid) {
-        // a player always is in a team, and a teams' data always is initialized if registered.
-        Team team = TeamManager.getTeamByPlayer(user_uuid);
-        if (team == null) {
-            GTLoggers.GT_FML_LOGGER
-                .error("Player ({}) is not in a team. How? Did you forget to create a team for your test?", user_uuid);
-        }
+        getTeam(user_uuid);
+    }
+
+    /**
+     * The player's team, made for them if they don't have one yet. GTNHLib only makes a team when a player logs in, so
+     * an owner who hasn't joined since teams came in has none while their machines keep running. Teams belong to the
+     * server, so only call this there.
+     */
+    @Nullable
+    private static Team getTeam(@Nullable UUID user_uuid) {
+        if (user_uuid == null) return null;
+        String name = ServerPlayerUtils.getPlayerName(user_uuid);
+        return TeamManager.getOrCreateTeam(name != null ? name : user_uuid.toString(), user_uuid);
     }
 
     // ------------------------------------------------------------------------------------
@@ -49,9 +64,8 @@ public class WirelessNetworkManager {
      * You should call these methods as infrequently as possible and bulk store values to add to the global map.
      */
     public static boolean addEUToGlobalEnergyMap(UUID user_uuid, BigInteger EU) {
-        // LSC is a "bitch" and tries to access global energy with a null UUID.
-        if (user_uuid == null) return false;
-        Team team = TeamManager.getTeamByPlayer(user_uuid);
+        Team team = getTeam(user_uuid);
+        if (team == null) return false;
         var data = (WirelessTeamData) team.getData(WirelessTeamData.DATA_KEY);
         // this should never happen unless the data is unregistered!
         if (data == null) return false;
@@ -87,9 +101,8 @@ public class WirelessNetworkManager {
      * Get the EU of a team, any member UUID can be used. Will fetch the team for you.
      */
     public static BigInteger getUserEU(UUID user_uuid) {
-        // LSC is a "bitch" and tries to access global energy with a null UUID.
-        if (user_uuid == null) return BigInteger.ZERO;
-        Team team = TeamManager.getTeamByPlayer(user_uuid);
+        Team team = getTeam(user_uuid);
+        if (team == null) return BigInteger.ZERO;
         var data = (WirelessTeamData) team.getData(WirelessTeamData.DATA_KEY);
         // this should never happen unless the data is unregistered!
         if (data == null) return BigInteger.ZERO;
@@ -101,9 +114,8 @@ public class WirelessNetworkManager {
      * Any member UUID can be used, will fetch the team for you.
      */
     public static void setUserEU(UUID user_uuid, BigInteger EU) {
-        // LSC is a "bitch" and tries to access global energy with a null UUID.
-        if (user_uuid == null) return;
-        Team team = TeamManager.getTeamByPlayer(user_uuid);
+        Team team = getTeam(user_uuid);
+        if (team == null) return;
         var data = (WirelessTeamData) team.getData(WirelessTeamData.DATA_KEY);
         // this should never happen unless the data is unregistered!
         if (data == null) return;
@@ -123,8 +135,18 @@ public class WirelessNetworkManager {
             });
     }
 
-    public void addHatch(MTEWirelessEnergy e) {
-        hatches.add(e);
+    public void addHatch(IWirelessHatch hatch) {
+        final long interval = hatch.getTicksBetweenEnergyAddition();
+        if (interval < 1) {
+            throw new AssertionError(
+                hatch.getClass()
+                    .getName() + ".getTicksBetweenEnergyAddition() returned "
+                    + interval
+                    + ", expected greater than zero");
+        }
+
+        hatchesByInterval.computeIfAbsent(interval, _ -> new ArrayList<>())
+            .add(hatch);
     }
 
     // endregion
@@ -133,8 +155,7 @@ public class WirelessNetworkManager {
         // UUID and username of the owner.
         final UUID UUID = machine.getOwnerUuid();
 
-        // a player always is in a team, assert has no effect unless assertions are enabled.
-        assert null != TeamManager.getTeamByPlayer(UUID);
+        strongCheckOrAddUser(UUID);
         return UUID;
     }
 
@@ -145,17 +166,19 @@ public class WirelessNetworkManager {
         // This is set up in a way to be as optimized as possible.
         // If a user has a relatively plentiful energy network, it should make no difference to them.
         // Minimizing the number of operations on BigInteger is essential.
-        // Every ticks_between_energy_addition adds eu_transferred_per_operation to internal EU storage from the
-        // network.
-        if (tick % TICKS_BETWEEN_ENERGY_ADDITION != 0L) return;
-        Iterator<MTEWirelessEnergy> it = hatches.iterator();
-        while (it.hasNext()) {
-            MTEWirelessEnergy hatch = it.next();
-            if (!hatch.isValid()) {
-                it.remove();
-                continue;
+        for (Long2ObjectMap.Entry<List<IWirelessHatch>> intervalHatches : Long2ObjectMaps
+            .fastIterable(hatchesByInterval)) {
+            if (tick % intervalHatches.getLongKey() != 0L) continue;
+            Iterator<IWirelessHatch> it = intervalHatches.getValue()
+                .iterator();
+            while (it.hasNext()) {
+                IWirelessHatch hatch = it.next();
+                if (!hatch.isValid()) {
+                    it.remove();
+                    continue;
+                }
+                hatch.transferEnergy();
             }
-            hatch.tryFetchingEnergy();
         }
     }
 

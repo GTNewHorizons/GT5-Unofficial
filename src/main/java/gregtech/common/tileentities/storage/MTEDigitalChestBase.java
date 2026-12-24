@@ -1,6 +1,7 @@
 package gregtech.common.tileentities.storage;
 
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumberCompact;
 import static gregtech.api.enums.ItemList.Tool_DataStick;
 import static gregtech.api.enums.Textures.BlockIcons.MACHINE_CASINGS;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_PIPE;
@@ -16,13 +17,16 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.OptionalInt;
 
+import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.Constants;
@@ -35,15 +39,19 @@ import com.cleanroommc.modularui.factory.PosGuiData;
 import com.cleanroommc.modularui.screen.ModularPanel;
 import com.cleanroommc.modularui.screen.UISettings;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
+import com.google.common.io.ByteArrayDataInput;
 import com.gtnewhorizon.gtnhlib.capability.item.ItemIO;
 import com.gtnewhorizon.gtnhlib.capability.item.ItemSink;
 import com.gtnewhorizon.gtnhlib.capability.item.ItemSource;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentItemName;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.gtnhlib.item.AbstractInventoryIterator;
 import com.gtnewhorizon.gtnhlib.item.ImmutableItemStack;
 import com.gtnewhorizon.gtnhlib.item.InventoryIterator;
 import com.gtnewhorizon.gtnhlib.item.ItemStackNBT;
 import com.gtnewhorizon.gtnhlib.item.SimpleItemIO;
 import com.gtnewhorizon.gtnhlib.util.ItemUtil;
+import com.gtnewhorizon.gtnhlib.util.numberformatting.options.CompactOptions;
 
 import appeng.api.config.AccessRestriction;
 import appeng.api.config.Actionable;
@@ -56,6 +64,9 @@ import appeng.api.storage.data.IItemList;
 import appeng.util.item.AEItemStack;
 import appeng.util.item.ItemList;
 import cpw.mods.fml.common.Optional;
+import cpw.mods.fml.common.network.ByteBufUtils;
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 import fox.spiteful.avaritia.items.ItemMatterCluster;
 import fox.spiteful.avaritia.items.ItemStackWrapper;
 import gregtech.api.enums.Mods;
@@ -64,18 +75,36 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IItemLockable;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTETieredMachineBlock;
+import gregtech.api.render.ISBRInventoryContext;
+import gregtech.api.render.ISBRWorldContext;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.util.DataStickDisplay;
+import gregtech.api.util.GTByteBuffer;
 import gregtech.api.util.GTItemTransfer;
 import gregtech.api.util.GTUtility;
 import gregtech.common.gui.modularui.singleblock.base.MTEDigitalChestBaseGui;
+import gregtech.common.render.DigitalStorageRenderer;
+import gregtech.common.render.IMTERenderer;
 import gregtech.crossmod.ae2.IMEAwareItemInventory;
 import gregtech.crossmod.ae2.MEItemInventoryHandler;
+import io.netty.buffer.ByteBuf;
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
 
 public abstract class MTEDigitalChestBase extends MTETieredMachineBlock
-    implements IMEMonitor<IAEItemStack>, IMEAwareItemInventory, IDataCopyable, IItemLockable {
+    implements IMEMonitor<IAEItemStack>, IMEAwareItemInventory, IDataCopyable, IItemLockable, IMTERenderer {
+
+    private static final long RENDER_UPDATE_INTERVAL = 20;
+    public static final CompactOptions DISPLAY_COUNT_FORMAT = new CompactOptions().setDecimalPlaces(1);
+
+    private ItemStack lastRenderItem;
+    private int lastRenderCount;
+    private long lastRenderPacketTick = Long.MIN_VALUE;
+
+    private ItemStack displayItem;
+    private String displayItemCountText;
+    private EntityItem displayEntity;
+    private ItemStack displayEntityStack;
 
     protected boolean mVoidOverflow = false;
     private boolean mVoidFull;
@@ -261,6 +290,109 @@ public abstract class MTEDigitalChestBase extends MTETieredMachineBlock
 
     public MTEDigitalChestBase(String aName, int aTier, String[] aDescription, ITexture[][][] aTextures) {
         super(aName, aTier, 3, aDescription, aTextures);
+    }
+
+    @Override
+    @SideOnly(Side.CLIENT)
+    public boolean renderInWorld(ISBRWorldContext ctx) {
+        return DigitalStorageRenderer.renderChestInWorld(this, ctx);
+    }
+
+    @Override
+    @SideOnly(Side.CLIENT)
+    public boolean renderInInventory(ISBRInventoryContext ctx) {
+        return DigitalStorageRenderer.renderChestInInventory(this, ctx);
+    }
+
+    @Override
+    public void renderTESR(double x, double y, double z, float timeSinceLastTick) {
+        DigitalStorageRenderer.renderChestStack(this, x, y, z, timeSinceLastTick);
+    }
+
+    public ForgeDirection getDisplayFacing() {
+        IGregTechTileEntity base = getBaseMetaTileEntity();
+        if (base == null) return ForgeDirection.WEST;
+        return base.getFrontFacing()
+            .getOpposite();
+    }
+
+    @Override
+    public void writeToStream(ByteBuf buffer) {
+        super.writeToStream(buffer);
+        encodeRenderData(buffer);
+    }
+
+    @Override
+    public void readFromStream(ByteBuf buffer) {
+        super.readFromStream(buffer);
+        int count = buffer.readInt();
+        ItemStack stack = ByteBufUtils.readItemStack(buffer);
+        updateClientDisplay(stack, stack == null ? 0 : count);
+    }
+
+    @Override
+    public void encodeRenderData(ByteBuf buffer) {
+        ItemStack stack = getRenderItem();
+        buffer.writeInt(getRenderItemCount(stack));
+        ByteBufUtils.writeItemStack(buffer, stack);
+    }
+
+    @Override
+    public void decodeRenderData(ByteArrayDataInput buffer) {
+        int count = buffer.readInt();
+        ItemStack stack = GTByteBuffer.readItemStackFromGreggyByteBuf(buffer);
+        updateClientDisplay(stack, stack == null ? 0 : count);
+    }
+
+    private ItemStack getRenderItem() {
+        ItemStack stack = getItemStack();
+        if (stack == null) stack = mInventory[0];
+        if (stack == null) stack = mInventory[1];
+        return stack;
+    }
+
+    private int getRenderItemCount(ItemStack stack) {
+        long count = getItemCount();
+        if (stack != null) {
+            if (GTUtility.areStacksEqual(mInventory[0], stack)) count += mInventory[0].stackSize;
+            if (GTUtility.areStacksEqual(mInventory[1], stack)) count += mInventory[1].stackSize;
+        }
+        return Math.clamp(count, 0, Integer.MAX_VALUE);
+    }
+
+    public ItemStack getClientDisplayItem() {
+        return displayItem;
+    }
+
+    public String getClientDisplayItemCountText() {
+        return displayItemCountText;
+    }
+
+    private void updateClientDisplay(ItemStack stack, int count) {
+        displayItem = stack;
+        displayItemCountText = formatNumberCompact(count, DISPLAY_COUNT_FORMAT);
+        if (stack == null) {
+            displayEntity = null;
+            displayEntityStack = null;
+        }
+    }
+
+    public EntityItem getClientDisplayEntity() {
+        if (displayItem == null) return null;
+        if (displayEntity == null || !GTUtility.areStacksEqual(displayEntityStack, displayItem)) {
+            IGregTechTileEntity base = getBaseMetaTileEntity();
+            if (base == null || base.getWorld() == null) return null;
+            displayEntityStack = displayItem.copy();
+            displayEntityStack.stackSize = 1;
+            displayEntity = new EntityItem(
+                base.getWorld(),
+                base.getXCoord() + 0.5,
+                base.getYCoord() + 0.25,
+                base.getZCoord() + 0.5,
+                displayEntityStack);
+            displayEntity.hoverStart = 0;
+        }
+        return displayEntity;
     }
 
     @Override
@@ -692,6 +824,7 @@ public abstract class MTEDigitalChestBase extends MTETieredMachineBlock
             }
             // A slot may already have been emptied since the last ME update
             if (lastStoredCount != 0 || lastExtraItem != null || lastInputItem != null) notifyInventoryChanges();
+            updateRenderData(aTimer);
             return;
         }
         if (getItemCount() <= 0) {
@@ -726,6 +859,7 @@ public abstract class MTEDigitalChestBase extends MTETieredMachineBlock
                 meInventoryHandler.flushPendingChanges();
             } else notifyInventoryChanges();
         }
+        updateRenderData(aTimer);
     }
 
     private void pushOutputItems(IGregTechTileEntity baseMetaTileEntity, long timer) {
@@ -762,6 +896,21 @@ public abstract class MTEDigitalChestBase extends MTETieredMachineBlock
         ItemStack target = getMatterClusterTargetItem();
         if (getMatterClusterEntry(pending, target) == null) return passThroughOtherItems && target != null;
         return mVoidOverflow || getTrueItemCount() < getItemCapacity();
+    }
+
+    private void updateRenderData(long aTimer) {
+        ItemStack stack = getRenderItem();
+        int count = getRenderItemCount(stack);
+        boolean itemChanged = !GTUtility.areStacksEqualOrNull(stack, lastRenderItem);
+        boolean countChanged = count != lastRenderCount;
+        if (!itemChanged && !countChanged) return;
+        if (!itemChanged && lastRenderPacketTick != Long.MIN_VALUE
+            && aTimer - lastRenderPacketTick < RENDER_UPDATE_INTERVAL) return;
+
+        lastRenderItem = stack == null ? null : stack.copy();
+        lastRenderCount = count;
+        lastRenderPacketTick = aTimer;
+        sendRenderDataToClient(this);
     }
 
     private void insertInputItems() {
@@ -1065,19 +1214,22 @@ public abstract class MTEDigitalChestBase extends MTETieredMachineBlock
     }
 
     @Override
-    public String[] getInfoData() {
+    public void getInfoData(List<IChatComponent> info) {
 
-        ItemStack stored = getStoredItemType();
-        return new String[] { EnumChatFormatting.BLUE + localizedChestName() + EnumChatFormatting.RESET,
-            "GT5U.infodata.digital_chest.stored_items",
-            stored == null ? "GT5U.infodata.digital_chest.stored_items.empty"
-                : EnumChatFormatting.GOLD + stored.getDisplayName() + EnumChatFormatting.RESET,
-            EnumChatFormatting.GREEN + formatNumber(getTrueItemCount())
-                + EnumChatFormatting.RESET
-                + " "
-                + EnumChatFormatting.YELLOW
-                + formatNumber(getMaxItemCount())
-                + EnumChatFormatting.RESET };
+        info.add(
+            new ChatComponentTranslation(chestNameKey())
+                .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.BLUE)));
+        info.add(new ChatComponentTranslation("GT5U.infodata.digital_chest.stored_items"));
+        final ItemStack stored = getStoredItemType();
+        info.add(
+            stored == null ? new ChatComponentTranslation("GT5U.infodata.digital_chest.stored_items.empty")
+                : new ChatComponentItemName(stored).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GOLD)));
+        info.add(
+            new ChatComponentNumber(getTrueItemCount()).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))
+                .appendText(" ")
+                .appendSibling(
+                    new ChatComponentNumber(getMaxItemCount())
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
     }
 
     @Override
@@ -1093,7 +1245,7 @@ public abstract class MTEDigitalChestBase extends MTETieredMachineBlock
         return contents;
     }
 
-    protected abstract String localizedChestName();
+    protected abstract String chestNameKey();
 
     @Override
     public void saveNBTData(NBTTagCompound aNBT) {

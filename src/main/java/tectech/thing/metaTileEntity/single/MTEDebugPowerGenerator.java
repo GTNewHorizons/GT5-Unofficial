@@ -38,6 +38,7 @@ import tectech.util.CommonValues;
 /**
  * Created by Tec on 23.03.2017.
  */
+@IMetaTileEntity.SkipGenerateDescription
 public class MTEDebugPowerGenerator extends MTETieredMachineBlock implements IConnectsToEnergyTunnel {
 
     public static ITexture GENNY;

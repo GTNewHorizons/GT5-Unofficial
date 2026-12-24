@@ -66,7 +66,9 @@ public class MTEDebugTank extends MTEQuantumTank {
     public ITexture[] getTexture(IGregTechTileEntity baseMetaTileEntity, ForgeDirection sideDirection,
         ForgeDirection facingDirection, int colorIndex, boolean active, boolean redstoneLevel) {
         if (sideDirection != ForgeDirection.UP) {
-            if (sideDirection == baseMetaTileEntity.getFrontFacing()) {
+            ForgeDirection outputSide = baseMetaTileEntity == null ? facingDirection
+                : baseMetaTileEntity.getFrontFacing();
+            if (sideDirection == outputSide) {
                 return new ITexture[] { MACHINE_CASINGS[14][colorIndex + 1], TextureFactory.of(OVERLAY_PIPE) };
             } else return new ITexture[] { MACHINE_CASINGS[14][colorIndex + 1] };
         }

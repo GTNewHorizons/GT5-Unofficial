@@ -36,7 +36,9 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.util.StatCollector;
@@ -55,6 +57,10 @@ import com.cleanroommc.modularui.screen.ModularPanel;
 import com.cleanroommc.modularui.screen.UISettings;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
 import com.glodblock.github.common.item.ItemFluidPacket;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentFluid;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentFluidName;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentItemName;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizons.modularui.api.drawable.IDrawable;
 import com.gtnewhorizons.modularui.api.math.Alignment;
 import com.gtnewhorizons.modularui.api.math.Size;
@@ -99,10 +105,8 @@ import appeng.me.GridAccessException;
 import appeng.me.cache.CraftingGridCache;
 import appeng.me.helpers.AENetworkProxy;
 import appeng.me.helpers.IGridProxyable;
-import appeng.util.IWideReadableNumberConverter;
 import appeng.util.PatternMultiplierHelper;
 import appeng.util.Platform;
-import appeng.util.ReadableNumberConverter;
 import appeng.util.ScheduledReason;
 import appeng.util.TunnelPatternExpander;
 import appeng.util.inv.MEInventoryCrafting;
@@ -115,7 +119,6 @@ import gregtech.api.gui.modularui.GTUITextures;
 import gregtech.api.interfaces.IMEConnectable;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.CommonBaseMetaTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
@@ -898,59 +901,61 @@ public class MTEHatchCraftingInputME extends MTEHatchInputBus implements IPowerC
         return true;
     }
 
-    private String describePattern(ICraftingPatternDetails patternDetails) {
-        return Arrays.stream(patternDetails.getCondensedOutputs())
-            .map(
-                aeItemStack -> aeItemStack.getItem()
-                    .getItemStackDisplayName(aeItemStack.getItemStack()))
-            .collect(Collectors.joining(", "));
+    private IChatComponent describePattern(ICraftingPatternDetails patternDetails) {
+        IChatComponent outputs = new ChatComponentText("");
+        IAEItemStack[] condensed = patternDetails.getCondensedOutputs();
+        for (int i = 0; i < condensed.length; i++) {
+            if (i > 0) outputs.appendText(", ");
+            outputs.appendSibling(new ChatComponentItemName(condensed[i].getItemStack()));
+        }
+        return outputs;
     }
 
     @Override
-    public String[] getInfoData() {
-        List<String> ret = new ArrayList<>();
+    public void getInfoData(List<IChatComponent> ret) {
         ret.add(
-            (getProxy() != null && getProxy().isActive()) ? "GT5U.infodata.hatch.crafting_input_me.bus.online"
-                : IGregTechDeviceInformation
-                    .encode("GT5U.infodata.hatch.crafting_input_me.bus.offline", getAEDiagnostics()));
-        ret.add("GT5U.infodata.hatch.crafting_input_me.show_pattern." + (showPattern ? "enable" : "disabled"));
-        ret.add("GT5U.infodata.hatch.internal_inventory");
+            (getProxy() != null && getProxy().isActive())
+                ? new ChatComponentTranslation("GT5U.infodata.hatch.crafting_input_me.bus.online")
+                : new ChatComponentTranslation(
+                    "GT5U.infodata.hatch.crafting_input_me.bus.offline",
+                    getAEDiagnostics().setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED))));
+        ret.add(
+            new ChatComponentTranslation(
+                "GT5U.infodata.hatch.crafting_input_me.show_pattern." + (showPattern ? "enable" : "disabled")));
+        ret.add(new ChatComponentTranslation("GT5U.infodata.hatch.internal_inventory"));
         int i = 0;
         for (PatternSlot<MTEHatchCraftingInputME> slot : internalInventory) {
             if (slot == null) continue;
             if (slot.getPatternDetails() == null) continue;
-            IWideReadableNumberConverter nc = ReadableNumberConverter.INSTANCE;
-
             i += 1;
             ret.add(
-                IGregTechDeviceInformation.encode(
+                new ChatComponentTranslation(
                     "GT5U.infodata.hatch.internal_inventory.slot",
                     i,
-                    EnumChatFormatting.BLUE + describePattern(slot.getPatternDetails()) + EnumChatFormatting.RESET));
+                    describePattern(slot.getPatternDetails())
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.BLUE))));
             Map<GTUtility.ItemId, Long> itemMap = GTUtility.convertItemListToMap(slot.itemInventory);
             for (Map.Entry<GTUtility.ItemId, Long> entry : itemMap.entrySet()) {
                 ItemStack item = entry.getKey()
                     .getItemStack();
                 long amount = entry.getValue();
                 ret.add(
-                    item.getItem()
-                        .getItemStackDisplayName(item) + ": "
-                        + EnumChatFormatting.GOLD
-                        + nc.toWideReadableForm(amount)
-                        + EnumChatFormatting.RESET);
+                    new ChatComponentItemName(item).appendText(": ")
+                        .appendSibling(
+                            new ChatComponentNumber(amount)
+                                .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GOLD))));
             }
             Map<Fluid, Long> fluidMap = GTUtility.convertFluidListToMap(slot.fluidInventory);
             for (Map.Entry<Fluid, Long> entry : fluidMap.entrySet()) {
                 FluidStack fluid = new FluidStack(entry.getKey(), 1);
                 long amount = entry.getValue();
                 ret.add(
-                    fluid.getLocalizedName() + ": "
-                        + EnumChatFormatting.AQUA
-                        + nc.toWideReadableForm(amount)
-                        + EnumChatFormatting.RESET);
+                    new ChatComponentFluidName(fluid).appendText(": ")
+                        .appendSibling(
+                            new ChatComponentFluid(amount)
+                                .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.AQUA))));
             }
         }
-        return ret.toArray(new String[0]);
     }
 
     @Override
