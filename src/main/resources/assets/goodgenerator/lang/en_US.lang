@@ -321,26 +321,29 @@ gg.scanner.info.fusion_reactor_mk=Fusion Reactor Mk
 
 #InfoData (Nuclear Control panel)
 gg.infodata.antimatter_forge.header=§9Antimatter Forge §7
-gg.infodata.antimatter_forge.antimatter=Contained Antimatter: §9%s§r L
+gg.infodata.antimatter_forge.antimatter=Contained Antimatter: §9%s§r
 gg.infodata.antimatter_forge.passive=Passive Consumption: §c%s§r EU/t
 gg.infodata.antimatter_forge.active=Active Consumption: §d%s§r EU/t
-gg.infodata.antimatter_forge.change=Antimatter Change: §b%s§r L
+gg.infodata.antimatter_forge.change=Antimatter Change: §b%s§r
 gg.infodata.antimatter_generator.header=§9Antimatter Generator §7
 gg.infodata.antimatter_generator.eu_produced=EU Produced: §a%s§r EU
 gg.infodata.antimatter_generator.efficiency=Efficiency: §b%s§r %%
 gg.infodata.antimatter_generator.efficiency.avg=Efficiency: ⟨ §b%s§r %% ⟩₁₀
 gg.infodata.xhe.steam_output=Steam Output is equal to %s EU/t
-gg.infodata.xhe.threshold=Overheated Threshold: §a%s§r L/s
+gg.infodata.xhe.threshold=Overheated Threshold: §a%s§r/s
 gg.infodata.les.stats=Parallel: §e%s§r Node Power: §c%s§r Purification Efficiency: §b%s§r%% Speed Up: §7%s§r%%
 gg.infodata.neutron_activator.nke=Current Neutron Kinetic Energy: §d%s§reV
 gg.infodata.fusion.header=§9Fusion Reactor Mk-§r%s
 gg.infodata.fusion.parallel=Running Parallel: §d%s§r
 gg.infodata.fusion.req=EU Required: §c%s§rEU/t
-gg.infodata.fusion.plasma=Plasma Output: §e%s§rL/t
+gg.infodata.fusion.plasma=Plasma Output: §e%s§r/t
 gg.infodata.yottank.fluid=Fluid Name: §e%s§r
-gg.infodata.yottank.cap=Current Capacity: §a%s§r L
-gg.infodata.yottank.stored=Current Used: §a%s§r L (§a%s§r%%)
+gg.infodata.yottank.cap=Current Capacity: §a%s§r
+gg.infodata.yottank.stored=Current Used: §a%s§r (§a%s§r%%)
 gg.infodata.yottank.locked=Locked to: §e%s§r
+gg.infodata.yottank.time_to_full=Time to Full: %s
+gg.infodata.yottank.time_to_empty=Time to Empty: %s
+gg.infodata.yottank.time_infinite=Time to Something: Infinity years
 
 #GUI Info
 GT5U.gui.text.recipe_result.node_too_small=§7Node too small

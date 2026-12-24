@@ -8,10 +8,16 @@ import java.util.List;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
+import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentItemName;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 
 import gregtech.api.util.GTUtility;
 import kubatech.tileentity.gregtech.multiblock.MTEExtremeIndustrialGreenhouse;
@@ -102,20 +108,17 @@ public abstract class EIGBucket {
         return this.seed.getDisplayName();
     }
 
-    public @NotNull String getInfoData() {
-        StringBuilder sb = new StringBuilder();
+    public @NotNull IChatComponent getInfoData() {
+        IChatComponent info = new ChatComponentText("x").appendSibling(new ChatComponentNumber(this.getSeedCount()))
+            .appendText(" ")
+            .appendSibling(new ChatComponentItemName(this.seed));
+        this.getAdditionalInfoData(info);
         // display invalid buckets, we don't want people to think they lost their seeds or something.
-        sb.append(this.isValid() ? EnumChatFormatting.GREEN : EnumChatFormatting.RED);
-        sb.append("x");
-        sb.append(this.getSeedCount());
-        sb.append(" ");
-        sb.append(this.getDisplayName());
-        this.getAdditionalInfoData(sb);
-        sb.append(EnumChatFormatting.RESET);
-        return sb.toString();
+        return info
+            .setChatStyle(new ChatStyle().setColor(this.isValid() ? EnumChatFormatting.GREEN : EnumChatFormatting.RED));
     }
 
-    protected void getAdditionalInfoData(StringBuilder sb) {}
+    protected void getAdditionalInfoData(IChatComponent info) {}
 
     /**
      * Attempts to add seeds to tbe bucket if the input is compatible

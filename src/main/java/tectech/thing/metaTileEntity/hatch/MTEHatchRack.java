@@ -16,13 +16,17 @@ import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import com.cleanroommc.modularui.factory.PosGuiData;
 import com.cleanroommc.modularui.screen.ModularPanel;
 import com.cleanroommc.modularui.screen.UISettings;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.gtnhlib.util.map.ItemStackMap;
 
 import cpw.mods.fml.relauncher.Side;
@@ -34,7 +38,6 @@ import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatch;
@@ -268,11 +271,17 @@ public class MTEHatchRack extends MTEHatch {
     }
 
     @Override
-    public String[] getInfoData() {
+    public void getInfoData(List<IChatComponent> info) {
         catchUpCooling();
-        return new String[] {
-            IGregTechDeviceInformation.encode("tt.infodata.rack.base_computation", getBaseComputation()),
-            IGregTechDeviceInformation.encode("tt.infodata.rack.heat_accumulated", heat) };
+        info.add(
+            new ChatComponentTranslation(
+                "tt.infodata.rack.base_computation",
+                new ChatComponentNumber(getBaseComputation())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.AQUA))));
+        info.add(
+            new ChatComponentTranslation(
+                "tt.infodata.rack.heat_accumulated",
+                new ChatComponentNumber(heat).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED))));
     }
 
     private int getBaseComputation() {

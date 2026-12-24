@@ -14,7 +14,6 @@
 package bartworks.common.tileentities.classic;
 
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatFluid;
-import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -48,19 +47,17 @@ import com.gtnewhorizons.modularui.common.widget.FakeSyncWidget;
 import com.gtnewhorizons.modularui.common.widget.ProgressBar;
 import com.gtnewhorizons.modularui.common.widget.SlotWidget;
 
-import bartworks.API.ITileAddsInformation;
 import bartworks.API.ITileDropsContent;
 import bartworks.API.ITileHasDifferentTextureSides;
 import bartworks.API.modularUI.BWUITextures;
 import bartworks.MainMod;
 import bartworks.common.configs.Configuration;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.util.GTUtility;
 import gregtech.common.pollution.Pollution;
 import gregtech.common.pollution.PollutionConfig;
 
-public class TileEntityHeatedWaterPump extends TileEntity implements ITileDropsContent, IFluidHandler, IFluidTank,
-    ITileWithModularUI, ITileAddsInformation, ITileHasDifferentTextureSides {
+public class TileEntityHeatedWaterPump extends TileEntity
+    implements ITileDropsContent, IFluidHandler, IFluidTank, ITileWithModularUI, ITileHasDifferentTextureSides {
 
     public static final int FUELSLOT = 0;
     public static final Fluid WATER = FluidRegistry.WATER;
@@ -352,14 +349,6 @@ public class TileEntityHeatedWaterPump extends TileEntity implements ITileDropsC
     @Override
     public FluidTankInfo[] getTankInfo(ForgeDirection from) {
         return new FluidTankInfo[] { this.getInfo() };
-    }
-
-    @Override
-    public String[] getInfoData() {
-        return new String[] { IGregTechDeviceInformation.encode(
-            "tooltip.tile.waterpump.fmt",
-            formatNumber(Configuration.singleBlocks.mbWaterperSec),
-            PollutionConfig.pollutionHeatedWaterPumpSecond), "tooltip.tile.waterpump.2.name" };
     }
 
     @Override
