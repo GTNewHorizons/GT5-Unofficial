@@ -299,7 +299,7 @@ public class MTEMassFabricator extends MTEExtendedPowerMultiBlockBase<MTEMassFab
         return true;
     }
 
-    /// Requests a structure check, as the scrap mode needs an output bus and the other modes an output hatch.
+    /// Also requests a structure check. Scrap mode requires an output bus, and the other modes an output hatch.
     @Override
     public void setMachineMode(int index) {
         super.setMachineMode(index);

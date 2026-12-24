@@ -956,7 +956,8 @@ public abstract class TTMultiblockBase extends MTEExtendedPowerMultiBlockBase<TT
         runStructureCheck_TT(aBaseMetaTileEntity);
     }
 
-    /// Ignores machine-block updates, as TecTech structures are checked on their own schedule.
+    /// Ignores machine-block updates. TecTech structures are checked on a timer, or on request when the structure
+    /// observer drives checks.
     @Override
     public void onMachineBlockUpdate() {}
 

@@ -704,7 +704,7 @@ public class TileEntitySpaceElevator extends TTMultiblockBase
     }
 
     /**
-     * Add the cable block the elevator. The cable must see the sky, and the column above it is recorded for the
+     * Add the cable block to the elevator. The cable must see the sky, and the column above it is recorded for the
      * structure observer.
      *
      * @param block            Cable block
