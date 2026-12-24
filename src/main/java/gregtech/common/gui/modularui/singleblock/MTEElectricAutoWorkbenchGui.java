@@ -2,7 +2,10 @@ package gregtech.common.gui.modularui.singleblock;
 
 import static gtPlusPlus.xmod.gregtech.common.tileentities.automation.MTEElectricAutoWorkbench.OUTPUT_SLOT_OFFSET;
 import static gtPlusPlus.xmod.gregtech.common.tileentities.automation.MTEElectricAutoWorkbench.PHANTOM_SLOT_OFFSET;
+import static gtPlusPlus.xmod.gregtech.common.tileentities.automation.MTEElectricAutoWorkbench.PREVIEW_SLOT;
+import static gtPlusPlus.xmod.gregtech.common.tileentities.automation.MTEElectricAutoWorkbench.RESULT_SLOT;
 
+import com.cleanroommc.modularui.api.drawable.IKey;
 import com.cleanroommc.modularui.factory.PosGuiData;
 import com.cleanroommc.modularui.screen.ModularPanel;
 import com.cleanroommc.modularui.screen.UISettings;
@@ -23,9 +26,6 @@ import gtPlusPlus.xmod.gregtech.common.tileentities.automation.MTEElectricAutoWo
 public class MTEElectricAutoWorkbenchGui {
 
     private final MTEElectricAutoWorkbench machine;
-
-    private static final String[] MODE_TEXT = new String[] { "Normal Crafting Table", "???", "1x1", "2x2", "3x3",
-        "Unifier", "Dust", "???", "Hammer?", "Circle" };
 
     public MTEElectricAutoWorkbenchGui(MTEElectricAutoWorkbench machine) {
         this.machine = machine;
@@ -69,12 +69,12 @@ public class MTEElectricAutoWorkbenchGui {
                 .build()
                 .marginRight(1));
 
-        ParentWidget<?> funny3x3 = new ParentWidget<>().coverChildren()
+        ParentWidget<?> phantomGrid = new ParentWidget<>().coverChildren()
             .marginRight(2);
-        funny3x3.child(
+        phantomGrid.child(
             GTGuiTextures.PICTURE_SLOTS_HOLO_3BY3.asWidget()
                 .size(54));
-        funny3x3.child(
+        phantomGrid.child(
             SlotGroupWidget.builder()
                 .matrix("SSS", "SSS", "SSS")
                 .key(
@@ -84,13 +84,13 @@ public class MTEElectricAutoWorkbenchGui {
                         .disableThemeBackground(true)
                         .disableHoverThemeBackground(true))
                 .build());
-        row.child(funny3x3);
+        row.child(phantomGrid);
 
-        row.child(createSquareGroup());
+        row.child(createControls());
         return row;
     }
 
-    private Flow createSquareGroup() {
+    private Flow createControls() {
         Flow column = Flow.column()
             .size(51, 54);
 
@@ -100,16 +100,19 @@ public class MTEElectricAutoWorkbenchGui {
 
         CycleButtonWidget throughputButton = new CycleButtonWidget().marginLeft(2)
             .marginRight(13)
-            .value(new IntSyncValue(() -> machine.mThroughPut, val -> machine.mThroughPut = val).allowC2S())
+            .value(new IntSyncValue(machine::getThroughput, machine::setThroughput).allowC2S())
             .stateCount(MTEElectricAutoWorkbench.MAX_THROUGHPUT);
 
         for (int i = 0; i < MTEElectricAutoWorkbench.MAX_THROUGHPUT; i++) {
             throughputButton.stateOverlay(i, GTGuiTextures.OVERLAY_BUTTON_THROUGHPUT[i]);
+            String key = "GT5U.gui.tooltip.electric_auto_workbench.throughput." + i;
+            throughputButton.tooltipBuilder(i, tooltip -> tooltip.addLine(IKey.lang(key)));
         }
         topRow.child(throughputButton);
 
         topRow.child(
-            new PhantomItemSlot().slot(new ModularSlot(machine.inventoryHandler, 28).accessibility(false, false))
+            new PhantomItemSlot()
+                .slot(new ModularSlot(machine.inventoryHandler, PREVIEW_SLOT).accessibility(false, false))
                 .backgroundOverlay(GTGuiTextures.OVERLAY_SLOT_ARROW_4));
 
         Flow middleRow = Flow.row()
@@ -139,20 +142,18 @@ public class MTEElectricAutoWorkbenchGui {
 
         CycleButtonWidget modeButton = new CycleButtonWidget().marginLeft(2)
             .marginRight(13)
-            .value(new IntSyncValue(() -> machine.mMode, val -> {
-                machine.mMode = val;
-                machine.switchMode();
-            }).allowC2S())
+            .value(new IntSyncValue(machine::getMode, machine::setMode).allowC2S())
             .stateCount(MTEElectricAutoWorkbench.MAX_MODES);
 
         for (int i = 0; i < MTEElectricAutoWorkbench.MAX_MODES; i++) {
             modeButton.stateOverlay(i, GTGuiTextures.OVERLAY_BUTTON_MODE[i]);
-            modeButton.addTooltip(i, "Mode: " + MODE_TEXT[i]);
+            String key = "GT5U.gui.tooltip.electric_auto_workbench.mode." + i;
+            modeButton.tooltipBuilder(i, tooltip -> tooltip.addLine(IKey.lang(key)));
         }
         bottomRow.child(modeButton);
 
         bottomRow.child(
-            new ItemSlot().slot(new ModularSlot(machine.inventoryHandler, 18).accessibility(false, true))
+            new ItemSlot().slot(new ModularSlot(machine.inventoryHandler, RESULT_SLOT).accessibility(false, true))
                 .backgroundOverlay(GTGuiTextures.OVERLAY_SLOT_OUT_STANDARD));
 
         column.child(topRow);
