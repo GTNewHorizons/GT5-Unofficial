@@ -63,6 +63,14 @@ public class CoverDataControllerWidget<T extends Cover>
         return false;
     }
 
+    private boolean updateCoverSettings(PacketBuffer buf) throws IOException {
+        if (!isCoverValid() || !(NetworkUtils.readNBTBase(buf) instanceof NBTTagCompound tag)) return false;
+        final Cover cover = coverUiContext.getTile()
+            .getCoverAtSide(coverUiContext.getCoverSide());
+        if (cover.getCoverID() == coverUiContext.getCoverID()) cover.readSettingsFromNbt(tag);
+        return true;
+    }
+
     private boolean isCoverValid() {
         ICoverable tile = coverUiContext.getTile();
         return !tile.isDead() && tile.getCoverAtSide(coverUiContext.getCoverSide())
@@ -141,7 +149,7 @@ public class CoverDataControllerWidget<T extends Cover>
     @Override
     public void readOnServer(int id, PacketBuffer buf) throws IOException {
         if (id == 0) {
-            boolean coverIsValid = updateCoverInWorld(buf);
+            boolean coverIsValid = updateCoverSettings(buf);
             lastData = getCover();
             if (coverIsValid) {
                 markForUpdate();

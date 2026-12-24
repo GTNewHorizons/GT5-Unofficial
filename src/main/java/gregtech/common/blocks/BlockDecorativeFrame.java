@@ -30,6 +30,7 @@ import gregtech.api.interfaces.IOreMaterial;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.render.TextureFactory;
+import gregtech.api.util.LightingHelper;
 import gregtech.common.render.GTRendererBlock;
 import it.unimi.dsi.fastutil.ints.Int2ObjectFunction;
 import it.unimi.dsi.fastutil.ints.Int2ObjectLinkedOpenHashMap;
@@ -114,6 +115,24 @@ public class BlockDecorativeFrame extends BlockStorage implements IBlockWithText
     @Override
     public int getRenderType() {
         return GTRendererBlock.RENDER_ID;
+    }
+
+    /**
+     * The material color, which our renderer takes from {@link #getTextures(int)}. Reported for renderers that draw the
+     * plain icon from {@link #getIcon(int, int)}, like slopes of other mods.
+     */
+    @Override
+    @SideOnly(Side.CLIENT)
+    public int getRenderColor(int meta) {
+        IOreMaterial material = materials.get(meta);
+        if (material == null) return super.getRenderColor(meta);
+        return LightingHelper.getColor(material.getRGBA());
+    }
+
+    @Override
+    @SideOnly(Side.CLIENT)
+    public int colorMultiplier(IBlockAccess world, int x, int y, int z) {
+        return getRenderColor(world.getBlockMetadata(x, y, z));
     }
 
     /**
