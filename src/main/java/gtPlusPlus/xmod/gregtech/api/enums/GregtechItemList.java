@@ -261,6 +261,7 @@ public enum GregtechItemList implements IItemContainer {
     Casing_SolarTower_Structural,
     Casing_SolarTower_SaltContainment,
     Casing_SolarTower_HeatContainment,
+    SolarTower_Reflector,
 
     // Larger Turbines
     Casing_Turbine_Shaft,
@@ -484,9 +485,6 @@ public enum GregtechItemList implements IItemContainer {
     SimpleDustWasher_LuV,
     SimpleDustWasher_ZPM,
     SimpleDustWasher_UV,
-
-    // Solar Tower Reflector
-    Solar_Tower_Reflector,
 
     // Wireless Chargers
     Charger_LV,

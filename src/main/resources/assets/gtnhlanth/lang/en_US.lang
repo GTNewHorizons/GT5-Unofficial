@@ -147,7 +147,7 @@ beamline.nei.energy_ratio=Energy Ratio: %s
 beamline.temperature=Temperature
 beamline.temperature.fmt=Temperature: §4%s§r K
 beamline.coolusage=Coolant Usage
-beamline.coolusage.fmt=Coolant Usage: §b%s§r kL/s
+beamline.coolusage.fmt=Coolant Usage: §b%s§r/s
 
 beamline.out_pre=Multiblock Beam Line Output
 beamline.out_pre.hdr=§lMultiblock Beam Line Output: §r

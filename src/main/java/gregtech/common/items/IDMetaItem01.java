@@ -190,6 +190,7 @@ public enum IDMetaItem01 {
     Black_Hole_Closer(419),
     Black_Hole_Stabilizer(420),
     Supermassive_Black_Hole_Opener(421),
+    Scrap(422),
     StableAdhesive(427),
     SuperconductorComposite(428),
     NaquadriaSupersolid(429),
@@ -426,7 +427,7 @@ public enum IDMetaItem01 {
     QuantumEye(724),
     QuantumStar(725),
     Gravistar(726),
-    // Muffler upgrade was 727
+    // UNUSED(727),
     Upgrade_Lock(728),
     Component_Filter(729),
     Cover_Controller(730),
