@@ -15,7 +15,7 @@ import io.netty.buffer.ByteBuf;
  * out of it I just made this instead. This supports complete localization along with all sorts of funky stuff since you
  * can recursively nest ChatMessage's as format arguments.
  */
-public class GTPacketChat extends GTPacket {
+public class GTPacketChat extends GTPacket implements IClientboundPacket {
 
     private Localized message;
 
