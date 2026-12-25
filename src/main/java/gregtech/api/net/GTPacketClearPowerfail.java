@@ -58,9 +58,7 @@ public class GTPacketClearPowerfail extends GTPacket {
 
     @Override
     public void setINetHandler(INetHandler handler) {
-        if (handler instanceof NetHandlerPlayServer server) {
-            sender = server.playerEntity;
-        }
+        sender = ((NetHandlerPlayServer) handler).playerEntity;
     }
 
     @Override
