@@ -124,7 +124,7 @@ public class MTEHatchOutputBusCompressed extends MTEHatchOutputBus implements IM
     }
 
     public void setStackLimitOverride(long stackLimitOverride) {
-        this.stackLimitOverride = stackLimitOverride;
+        this.stackLimitOverride = Math.clamp(stackLimitOverride, 1L, stackCapacity);
     }
 
     @Override
@@ -289,7 +289,9 @@ public class MTEHatchOutputBusCompressed extends MTEHatchOutputBus implements IM
     }
 
     protected void loadBusConfig(NBTTagCompound tag) {
-        stackLimitOverride = tag.getLong("stackLimitOverride");
+        // The dropped item doesn't keep the limit, so without one stay at the full capacity
+        final long limit = tag.getLong("stackLimitOverride");
+        if (limit > 0) setStackLimitOverride(limit);
     }
 
     protected void saveBusConfig(NBTTagCompound tag) {

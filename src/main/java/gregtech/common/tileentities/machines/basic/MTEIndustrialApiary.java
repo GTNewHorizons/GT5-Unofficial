@@ -206,6 +206,7 @@ public class MTEIndustrialApiary extends MTEBasicMachine
     }
 
     public void setSpeed(int speed) {
+        if (getBaseMetaTileEntity().isServerSide()) speed = Math.clamp(speed, 0, maxspeed);
         this.mSpeed = speed;
     }
 
@@ -1092,7 +1093,7 @@ public class MTEIndustrialApiary extends MTEBasicMachine
         maxspeed = mods.maxSpeed;
 
         if (mLockedSpeed) mSpeed = maxspeed;
-        else mSpeed = Math.min(mSpeed, maxspeed);
+        else mSpeed = Math.clamp(mSpeed, 0, maxspeed);
     }
 
     @Override
