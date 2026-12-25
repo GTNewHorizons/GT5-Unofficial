@@ -142,6 +142,10 @@ public class ToolWrench extends GTTool {
      * see {@link #wrenchableDrop}
      */
     private float wrenchableDropRate = 0.0f;
+    /**
+     * where {@link #wrenchableDrop} came from
+     */
+    private int wrenchableX, wrenchableY, wrenchableZ, wrenchableDim;
 
     /**
      * <p>
@@ -163,6 +167,8 @@ public class ToolWrench extends GTTool {
     @Override
     public void onBreakBlock(@Nonnull EntityPlayer player, int x, int y, int z, @Nonnull Block block, int metadata,
         TileEntity tile, @Nonnull BlockEvent.BreakEvent event) {
+        // The last break may have been cancelled after this ran
+        wrenchableDrop = null;
         if (tile instanceof IWrenchable wrenchable) {
             if (!wrenchable.wrenchCanRemove(player)) {
                 event.setCanceled(true);
@@ -170,6 +176,10 @@ public class ToolWrench extends GTTool {
             }
             wrenchableDrop = wrenchable.getWrenchDrop(player);
             wrenchableDropRate = wrenchable.getWrenchDropRate();
+            wrenchableX = x;
+            wrenchableY = y;
+            wrenchableZ = z;
+            wrenchableDim = event.world.provider.dimensionId;
         }
         if (block instanceof AEBaseTileBlock aeBaseTileBlock) {
             if (LastEventFromThis) {
@@ -216,7 +226,10 @@ public class ToolWrench extends GTTool {
         int z, int metaData, int fortune, boolean silkTouch, BlockEvent.HarvestDropsEvent event) {
         ItemStack drop = null;
         int modified = 0;
-        if (wrenchableDrop != null) {
+        if (wrenchableDrop != null && x == wrenchableX
+            && y == wrenchableY
+            && z == wrenchableZ
+            && event.world.provider.dimensionId == wrenchableDim) {
             drop = wrenchableDrop;
             wrenchableDrop = null;
             modified = wrenchableDropRate == 1.0f ? 3 : 10;
