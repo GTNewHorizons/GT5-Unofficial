@@ -130,6 +130,9 @@ public class MTEAdvFusionMk4 extends MTEFusionComputer {
 
     @Override
     public boolean turnCasingActive(final boolean status) {
+        for (var hatch : this.mMaintenanceHatches) {
+            hatch.updateTexture(status ? TAE.getIndexFromPage(2, 14) : 53);
+        }
         if (this.mEnergyHatches != null) {
             for (final MTEHatchEnergy hatch : this.mEnergyHatches) {
                 hatch.updateTexture((status ? TAE.getIndexFromPage(2, 14) : 53));

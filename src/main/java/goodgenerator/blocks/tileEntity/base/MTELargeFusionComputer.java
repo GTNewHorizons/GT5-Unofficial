@@ -467,6 +467,9 @@ public abstract class MTELargeFusionComputer extends TTMultiblockBase
     }
 
     public boolean turnCasingActive(boolean status) {
+        for (var hatch : this.mMaintenanceHatches) {
+            hatch.updateTexture(status ? 52 : 53);
+        }
         if (this.mEnergyHatches != null) {
             for (MTEHatchEnergy hatch : this.mEnergyHatches) {
                 hatch.updateTexture(status ? 52 : 53);
