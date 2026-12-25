@@ -380,7 +380,7 @@ public abstract class MTELargeFusionComputer extends TTMultiblockBase
             if (--mUpdate == 0 || --mStartUpCheck == 0
                 || cyclicUpdate_EM()
                 || aBaseMetaTileEntity.hasWorkJustBeenEnabled()) {
-                if (mUpdate <= -1000) {
+                if (cyclicUpdate()) {
                     mUpdate = 5000;
                 }
                 checkStructure(true, aBaseMetaTileEntity);
