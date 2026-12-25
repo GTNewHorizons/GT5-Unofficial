@@ -16,7 +16,7 @@ import gregtech.common.data.GTPowerfailTracker.Powerfail;
 import gregtech.crossmod.navigator.PowerfailLayerManager;
 import io.netty.buffer.ByteBuf;
 
-public class GTPacketUpdatePowerfails extends GTPacket {
+public class GTPacketUpdatePowerfails extends GTPacket implements IClientboundPacket {
 
     /** sanity world id to make sure nothing has gone wrong */
     private int worldId;

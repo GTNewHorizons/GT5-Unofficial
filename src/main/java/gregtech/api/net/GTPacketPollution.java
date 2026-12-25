@@ -8,7 +8,7 @@ import com.google.common.io.ByteArrayDataInput;
 import gregtech.GTMod;
 import io.netty.buffer.ByteBuf;
 
-public class GTPacketPollution extends GTPacket {
+public class GTPacketPollution extends GTPacket implements IClientboundPacket {
 
     private ChunkCoordIntPair chunk;
     private int pollution;
