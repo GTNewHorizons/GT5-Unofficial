@@ -273,6 +273,11 @@ public class MTEBeamStabilizer extends MTEBeamMultiBase<MTEBeamStabilizer> imple
 
         if (this.storedBeamEnergy == inputParticle.getEnergy()
             && this.storedParticleID == inputParticle.getParticleId()) {
+            // Average the focus by rate, so a worse beam lowers it
+            final float totalRate = (float) this.cumulativeBeamRate + inputParticle.getRate();
+            if (totalRate <= 0) return;
+            this.storedBeamFocus = (this.storedBeamFocus * this.cumulativeBeamRate
+                + inputParticle.getFocus() * inputParticle.getRate()) / totalRate;
             this.cumulativeBeamRate += inputParticle.getRate();
             this.cumulativeBeamRate = Math.min(this.cumulativeBeamRate, MAX_STORED_PARTICLES);
             return;
