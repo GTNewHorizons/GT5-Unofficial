@@ -48,6 +48,10 @@ public class DetravNetwork extends MessageToMessageCodec<FMLProxyPacket, DetravP
 
     @Override
     protected void decode(ChannelHandlerContext ctx, FMLProxyPacket msg, List<Object> out) throws Exception {
+        // Only the server sends these
+        if (ctx.channel()
+            .attr(NetworkRegistry.CHANNEL_SOURCE)
+            .get() == Side.SERVER) return;
         ByteBuf payload = msg.payload();
         payload.readByte(); // Sub Channel - Ignore
         out.add(ProspectingPacket.decode(new ByteBufInputStream(payload)));
