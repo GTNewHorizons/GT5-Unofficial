@@ -466,33 +466,38 @@ public abstract class MTELargeFusionComputer extends TTMultiblockBase
         return GTValues.V[tier()] * getMaxPara() * extraPara(100) / MAX_ENERGY_HATCHES;
     }
 
+    protected int getActiveCasingTextureIndex() {
+        return 52;
+    }
+
     public boolean turnCasingActive(boolean status) {
+        int textureIndex = status ? getActiveCasingTextureIndex() : 53;
         for (var hatch : this.mMaintenanceHatches) {
-            hatch.updateTexture(status ? 52 : 53);
+            hatch.updateTexture(textureIndex);
         }
         if (this.mEnergyHatches != null) {
             for (MTEHatchEnergy hatch : this.mEnergyHatches) {
-                hatch.updateTexture(status ? 52 : 53);
+                hatch.updateTexture(textureIndex);
             }
         }
         if (this.eEnergyMulti != null) {
             for (MTEHatchEnergyMulti hatch : this.eEnergyMulti) {
-                hatch.updateTexture(status ? 52 : 53);
+                hatch.updateTexture(textureIndex);
             }
         }
         if (this.mOutputHatches != null) {
             for (MTEHatchOutput hatch : this.mOutputHatches) {
-                hatch.updateTexture(status ? 52 : 53);
+                hatch.updateTexture(textureIndex);
             }
         }
         if (this.mInputHatches != null) {
             for (MTEHatchInput hatch : this.mInputHatches) {
-                hatch.updateTexture(status ? 52 : 53);
+                hatch.updateTexture(textureIndex);
             }
         }
         if (this.mDualInputHatches != null) {
             for (IDualInputHatch hatch : this.mDualInputHatches) {
-                hatch.updateTexture(status ? 52 : 53);
+                hatch.updateTexture(textureIndex);
             }
         }
         return true;

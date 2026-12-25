@@ -21,9 +21,6 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.metatileentity.MetaTileEntity;
-import gregtech.api.metatileentity.implementations.MTEHatchEnergy;
-import gregtech.api.metatileentity.implementations.MTEHatchInput;
-import gregtech.api.metatileentity.implementations.MTEHatchOutput;
 import gregtech.api.objects.overclockdescriber.OverclockDescriber;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.util.AdvancedFusionOverclockDescriber;
@@ -129,26 +126,8 @@ public class MTEAdvFusionMk5 extends MTEFusionComputer {
     }
 
     @Override
-    public boolean turnCasingActive(final boolean status) {
-        for (var hatch : this.mMaintenanceHatches) {
-            hatch.updateTexture(status ? TAE.getIndexFromPage(3, 6) : 53);
-        }
-        if (this.mEnergyHatches != null) {
-            for (final MTEHatchEnergy hatch : this.mEnergyHatches) {
-                hatch.updateTexture(status ? TAE.getIndexFromPage(3, 6) : 53);
-            }
-        }
-        if (this.mOutputHatches != null) {
-            for (final MTEHatchOutput hatch : this.mOutputHatches) {
-                hatch.updateTexture(status ? TAE.getIndexFromPage(3, 6) : 53);
-            }
-        }
-        if (this.mInputHatches != null) {
-            for (final MTEHatchInput hatch : this.mInputHatches) {
-                hatch.updateTexture(status ? TAE.getIndexFromPage(3, 6) : 53);
-            }
-        }
-        return true;
+    protected int getActiveCasingTextureIndex() {
+        return TAE.getIndexFromPage(3, 6);
     }
 
     @Override
