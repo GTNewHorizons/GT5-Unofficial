@@ -727,7 +727,7 @@ public class ItemGregtechPump extends Item implements ISpecialElectricItem, IEle
 
     @Override
     public FluidStack drain(ItemStack container, int maxDrain, boolean doDrain) {
-        if (!doDrain || maxDrain == 0) {
+        if (maxDrain <= 0) {
             return null;
         }
         if (!ItemStackNBT.hasKey(container, "mInit")) {
@@ -744,14 +744,18 @@ public class ItemGregtechPump extends Item implements ISpecialElectricItem, IEle
             int aStoredAmount = aStoredFluid.amount;
 
             if (maxDrain >= aStoredAmount) {
-                emptyStoredFluid(container);
+                if (doDrain) {
+                    emptyStoredFluid(container);
+                }
                 return aStoredFluid;
             } else {
                 // Handle Partial removal
                 int amountRemaining = (aStoredAmount - maxDrain);
                 FluidStack newAmount = new FluidStack(aStoredFluid, amountRemaining);
                 FluidStack drained = new FluidStack(aStoredFluid, maxDrain);
-                storeFluid(container, newAmount);
+                if (doDrain) {
+                    storeFluid(container, newAmount);
+                }
                 return drained;
             }
         }
