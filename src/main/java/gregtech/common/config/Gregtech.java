@@ -165,11 +165,6 @@ public class Gregtech {
         @Config.DefaultBoolean(true)
         public boolean explosiveFoodDamage;
 
-        @Config.Comment("If true, the Auto-Feeder augment also eats other food from a linked ME network "
-            + "when there are no Tin Cans. Off by default so food kept for crafting is not eaten.")
-        @Config.DefaultBoolean(false)
-        public boolean autoFeederNetworkFood;
-
         @Config.Comment("If true, entities can climb the uncovered horizontal sides of frame boxes like ladders.")
         @Config.DefaultBoolean(true)
         @Config.Name("ClimbableFrameBox")

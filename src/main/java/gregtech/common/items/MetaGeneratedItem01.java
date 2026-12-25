@@ -2310,7 +2310,6 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements IItemFi
                 TinCan_Empty.ID,
                 "gt.item.tin_can.empty.name",
                 "gt.item.tin_can.empty.tooltip",
-                new ItemData(Materials.Tin, OrePrefixes.itemCasing.getMaterialAmount()),
                 new TCAspects.TC_AspectStack(TCAspects.METALLUM, 1L),
                 new TCAspects.TC_AspectStack(TCAspects.VACUOS, 1L)));
         ItemList.TinCan_Filled.set(
