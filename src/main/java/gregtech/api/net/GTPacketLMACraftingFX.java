@@ -17,7 +17,7 @@ import gregtech.client.LMACraftingFX;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 
-public class GTPacketLMACraftingFX extends GTPacket {
+public class GTPacketLMACraftingFX extends GTPacket implements IClientboundPacket {
 
     private int x;
     private int y;

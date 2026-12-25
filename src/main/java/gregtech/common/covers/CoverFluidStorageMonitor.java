@@ -140,7 +140,7 @@ public class CoverFluidStorageMonitor extends Cover {
     }
 
     @Override
-    protected void readDataFromNbt(NBTBase nbt) {
+    protected void readSettingsDataFromNbt(NBTBase nbt) {
         NBTTagCompound tag = (NBTTagCompound) nbt;
         fluidLookupSide = ForgeDirection.getOrientation(tag.getByte("coverSide"));
         slot = tag.getInteger("slot");

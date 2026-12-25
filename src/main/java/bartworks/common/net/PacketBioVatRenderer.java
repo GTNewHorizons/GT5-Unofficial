@@ -23,9 +23,10 @@ import bartworks.common.tileentities.multis.MTEBioVat;
 import bartworks.util.BWColorUtil;
 import bartworks.util.Coords;
 import gregtech.api.net.GTPacket;
+import gregtech.api.net.IClientboundPacket;
 import io.netty.buffer.ByteBuf;
 
-public class PacketBioVatRenderer extends GTPacket {
+public class PacketBioVatRenderer extends GTPacket implements IClientboundPacket {
 
     private Coords coords;
     private int integer;

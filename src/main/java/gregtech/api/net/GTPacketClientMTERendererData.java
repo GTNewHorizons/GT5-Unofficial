@@ -12,7 +12,7 @@ import io.netty.buffer.ByteBuf;
 /**
  * To sync rendering data of MTERenderer with the client
  */
-public class GTPacketClientMTERendererData extends GTPacket {
+public class GTPacketClientMTERendererData extends GTPacket implements IClientboundPacket {
 
     private int x, y, z;
     private IMTERenderer mteRenderer;
