@@ -11,7 +11,7 @@ import gregtech.common.powergoggles.PowerGogglesMeasurement;
 import gregtech.common.powergoggles.handlers.PowerGogglesHudHandler;
 import io.netty.buffer.ByteBuf;
 
-public class GTPacketOverwritePowerGogglesMeasurements extends GTPacket {
+public class GTPacketOverwritePowerGogglesMeasurements extends GTPacket implements IClientboundPacket {
 
     LinkedList<PowerGogglesMeasurement> measurements;
 
