@@ -219,7 +219,7 @@ public class StructureWrapper<MTE extends MTEMultiBlockBase & IAlignment & IStru
             controllerOffset.get0() + (pieceOffset == null ? 0 : pieceOffset.get0()),
             controllerOffset.get1() + (pieceOffset == null ? 0 : pieceOffset.get1()),
             controllerOffset.get2() + (pieceOffset == null ? 0 : pieceOffset.get2()),
-            checker);
+            instance.trackStructurePiece(checker));
         return checker.success;
     }
 

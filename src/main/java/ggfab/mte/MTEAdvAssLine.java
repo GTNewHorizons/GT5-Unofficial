@@ -229,11 +229,13 @@ public class MTEAdvAssLine extends MTEExtendedPowerMultiBlockBase<MTEAdvAssLine>
     private boolean checkMachine(List<StructureError> errors) {
         mDataAccessHatches.clear();
         if (!checkPiece(STRUCTURE_PIECE_FIRST, 0, 1, 0, errors)) return false;
+        int firstSlice = markStructureBlocks();
         int recognizedLayers = checkMachine(true, errors);
         // If the l2r structure is already formed, we early exit
         if (errors.isEmpty()) return true;
 
         // Otherwise, we create a new list to hold the error for the r2l structure
+        discardStructureBlocksFrom(firstSlice);
         List<StructureError> errors2 = new ArrayList<>();
         int recognizedLayers2 = checkMachine(false, errors2);
         if (errors2.isEmpty()) {
