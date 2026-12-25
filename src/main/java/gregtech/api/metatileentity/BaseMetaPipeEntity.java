@@ -980,15 +980,14 @@ public class BaseMetaPipeEntity extends CommonBaseMetaTileEntity
             }
         }
         if (isClientSide()) {
-            final ItemStack tCurrentItemClient = aPlayer.inventory.getCurrentItem();
-            // The server handles these tools the same regardless of sneaking, so mirror that here too.
-            if (isAlwaysHandledGtTool(tCurrentItemClient)) {
+            // The server handles these items the same regardless of sneaking, so mirror that here too.
+            if (isAlwaysHandledItem(tCurrentItem)) {
                 return true;
             }
 
             // Place/configure Cover, sneak can also be: screwdriver, wrench, side cutter, soldering iron
             if (aPlayer.isSneaking()) {
-                return predictSneakRightclick(tCurrentItemClient, effectiveSideCover);
+                return effectiveSideCover.hasCoverGUI();
             }
         }
         if (isServerSide()) {
@@ -1095,28 +1094,20 @@ public class BaseMetaPipeEntity extends CommonBaseMetaTileEntity
     }
 
     /**
-     * Tools the {@code isServerSide()} branch above always handles the same way regardless of {@code isSneaking()}.
+     * Client-side prediction of the items the {@code isServerSide()} branch of {@code onRightclick} handles regardless
+     * of {@code isSneaking()}, so callers relying on the return value (e.g. Backhand) don't see a false failure.
      */
-    private static boolean isAlwaysHandledGtTool(ItemStack tCurrentItem) {
-        return tCurrentItem != null && (GTUtility.isStackInList(tCurrentItem, GregTechAPI.sWrenchList)
+    private boolean isAlwaysHandledItem(ItemStack tCurrentItem) {
+        if (tCurrentItem == null) return false;
+        if (getColorization() >= 0 && GTUtility.areStacksEqual(new ItemStack(Items.water_bucket, 1), tCurrentItem)) {
+            return true;
+        }
+        return GTUtility.isStackInList(tCurrentItem, GregTechAPI.sWrenchList)
             || GTUtility.isStackInList(tCurrentItem, GregTechAPI.sScrewdriverList)
             || GTUtility.isStackInList(tCurrentItem, GregTechAPI.sHardHammerList)
             || GTUtility.isStackInList(tCurrentItem, GregTechAPI.sSoftMalletList)
             || GTUtility.isStackInList(tCurrentItem, GregTechAPI.sSolderingToolList)
-            || GTUtility.isStackInList(tCurrentItem, GregTechAPI.sWireCutterList));
-    }
-
-    /**
-     * Client-side prediction of whether a sneak rightclick will be handled by {@code isServerSide()} above, so
-     * callers relying on the return value (e.g. Backhand) don't see a false failure. GT tools are already covered by
-     * {@link #isAlwaysHandledGtTool}, and cover placement/removal is predicted at the top of {@code onRightclick}.
-     */
-    private boolean predictSneakRightclick(ItemStack tCurrentItem, Cover effectiveSideCover) {
-        if (tCurrentItem != null && getColorization() >= 0
-            && GTUtility.areStacksEqual(new ItemStack(Items.water_bucket, 1), tCurrentItem)) {
-            return true;
-        }
-        return effectiveSideCover.hasCoverGUI();
+            || GTUtility.isStackInList(tCurrentItem, GregTechAPI.sWireCutterList);
     }
 
     @Override
