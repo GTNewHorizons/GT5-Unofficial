@@ -82,6 +82,7 @@ public class ForgeOfGodsData {
     private boolean isRenderActive;
     private boolean secretUpgrade;
     private boolean isRendererDisabled;
+    private boolean ringsPlaced;
 
     private final UpgradeStorage upgrades = new UpgradeStorage();
     private final ItemStack[] storedUpgradeWindowItems = new ItemStack[16];
@@ -327,6 +328,15 @@ public class ForgeOfGodsData {
         isRenderActive = renderActive;
     }
 
+    /** Whether the rings are known to be real blocks in the world, so only the ones still there count */
+    public boolean areRingsPlaced() {
+        return ringsPlaced;
+    }
+
+    public void setRingsPlaced(boolean ringsPlaced) {
+        this.ringsPlaced = ringsPlaced;
+    }
+
     public boolean isSecretUpgrade() {
         return secretUpgrade;
     }
@@ -472,6 +482,7 @@ public class ForgeOfGodsData {
         NBT.setInteger("ringAmount", ringAmount);
         NBT.setBoolean("isRenderActive", isRenderActive);
         NBT.setBoolean("isRendererDisabled", isRendererDisabled);
+        NBT.setBoolean("ringsPlaced", ringsPlaced);
     }
 
     public void deserializeNBT(NBTTagCompound NBT) {
@@ -526,6 +537,7 @@ public class ForgeOfGodsData {
         if (NBT.hasKey("ringAmount")) ringAmount = NBT.getInteger("ringAmount");
         isRenderActive = NBT.getBoolean("isRenderActive");
         isRendererDisabled = NBT.getBoolean("isRendererDisabled");
+        ringsPlaced = NBT.getBoolean("ringsPlaced");
 
         upgrades.rebuildFromNBT(NBT);
         starColors.rebuildFromNBT(NBT);
