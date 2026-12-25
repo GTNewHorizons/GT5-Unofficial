@@ -3,7 +3,6 @@ package gregtech.api.metatileentity;
 import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
-import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Supplier;
 
 import javax.annotation.Nullable;
@@ -18,7 +17,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ChunkCoordinates;
-import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.BiomeGenBase;
@@ -32,23 +30,18 @@ import com.gtnewhorizons.modularui.api.drawable.IDrawable;
 import com.gtnewhorizons.modularui.api.drawable.ItemDrawable;
 import com.gtnewhorizons.modularui.api.math.Alignment;
 import com.gtnewhorizons.modularui.api.screen.ITileWithModularUI;
-import com.gtnewhorizons.modularui.api.screen.ModularUIContext;
 import com.gtnewhorizons.modularui.api.screen.ModularWindow;
 import com.gtnewhorizons.modularui.api.screen.UIBuildContext;
 import com.gtnewhorizons.modularui.common.internal.network.NetworkUtils;
-import com.gtnewhorizons.modularui.common.internal.wrapper.BaseSlot;
 import com.gtnewhorizons.modularui.common.widget.DrawableWidget;
 import com.gtnewhorizons.modularui.common.widget.MultiChildWidget;
 import com.gtnewhorizons.modularui.common.widget.SlotGroup;
-import com.gtnewhorizons.modularui.common.widget.SlotWidget;
 import com.gtnewhorizons.modularui.common.widget.TextWidget;
 
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.relauncher.Side;
 import gregtech.GTMod;
 import gregtech.api.enums.Dyes;
-import gregtech.api.enums.GTValues;
-import gregtech.api.gui.modularui.GTUITextures;
 import gregtech.api.gui.modularui.GUITextureSet;
 import gregtech.api.interfaces.IConfigurationCircuitSupport;
 import gregtech.api.interfaces.modularui.IAddGregtechLogo;
@@ -58,11 +51,8 @@ import gregtech.api.interfaces.tileentity.IGTEnet;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.interfaces.tileentity.IHasWorldObjectAndCoords;
 import gregtech.api.interfaces.tileentity.IIC2Enet;
-import gregtech.api.net.GTPacketSetConfigurationCircuit;
-import gregtech.api.util.GTTooltipDataCache;
 import gregtech.api.util.GTUtility;
 import gregtech.common.data.GTBlockEventTracker;
-import gregtech.common.gui.modularui.base.ItemSelectBaseGui;
 import ic2.api.energy.event.EnergyTileLoadEvent;
 import ic2.api.energy.event.EnergyTileUnloadEvent;
 
@@ -630,8 +620,6 @@ public abstract class BaseTileEntity extends TileEntity implements IHasWorldObje
         return null;
     }
 
-    protected GTTooltipDataCache mTooltipCache = new GTTooltipDataCache();
-
     // Tooltip localization keys
     public static final String BATTERY_SLOT_TOOLTIP = "GT5U.machines.battery_slot.tooltip",
         BATTERY_SLOT_TOOLTIP_ALT = "GT5U.machines.battery_slot.tooltip.alternative",
@@ -825,119 +813,6 @@ public abstract class BaseTileEntity extends TileEntity implements IHasWorldObje
     public IConfigurationCircuitSupport getConfigurationCircuitSupport() {
         if (!(this instanceof IConfigurationCircuitSupport)) return null;
         return (IConfigurationCircuitSupport) this;
-    }
-
-    protected void addConfigurationCircuitSlot(ModularWindow.Builder builder) {
-        final IItemHandlerModifiable inventoryHandler = getInventoryHandler();
-        if (inventoryHandler == null) return;
-
-        if (!(this instanceof IInventory inv)) return;
-
-        final IConfigurationCircuitSupport ccs = getConfigurationCircuitSupport();
-        if (ccs == null) return;
-
-        final AtomicBoolean dialogOpened = new AtomicBoolean(false);
-        builder.widget(new SlotWidget(new BaseSlot(inventoryHandler, ccs.getCircuitSlot(), true)) {
-
-            @Override
-            protected void phantomClick(ClickData clickData, ItemStack cursorStack) {
-                final ItemStack newCircuit;
-                if (clickData.shift) {
-                    if (clickData.mouseButton == 0) {
-                        if (NetworkUtils.isClient() && !dialogOpened.get()) {
-                            openSelectCircuitDialog(getContext(), dialogOpened);
-                        }
-                        return;
-                    } else {
-                        newCircuit = null;
-                    }
-                } else {
-                    final List<ItemStack> tCircuits = GTUtility.getAllIntegratedCircuits();
-                    final int index = GTUtility.findMatchingStackInList(tCircuits, cursorStack);
-                    if (index < 0) {
-                        int curIndex = GTUtility
-                            .findMatchingStackInList(tCircuits, inv.getStackInSlot(ccs.getCircuitSlot())) + 1;
-                        if (clickData.mouseButton == 0) {
-                            curIndex += 1;
-                        } else {
-                            curIndex -= 1;
-                        }
-                        curIndex = Math.floorMod(curIndex, tCircuits.size() + 1) - 1;
-                        newCircuit = curIndex < 0 ? null : tCircuits.get(curIndex);
-                    } else {
-                        // set to whatever it is
-                        newCircuit = tCircuits.get(index);
-                    }
-                }
-                inv.setInventorySlotContents(ccs.getCircuitSlot(), newCircuit);
-            }
-
-            @Override
-            public boolean onMouseScroll(int direction) {
-                return super.onMouseScroll(GTMod.proxy.invertCircuitScrollDirection ? -direction : direction);
-            }
-
-            @Override
-            protected void phantomScroll(int direction) {
-                phantomClick(new ClickData(direction > 0 ? 0 : 1, false, false, false));
-            }
-
-            @Override
-            public List<String> getExtraTooltip() {
-                return Arrays.asList(
-                    EnumChatFormatting.DARK_GRAY + EnumChatFormatting.getTextWithoutFormattingCodes(
-                        StatCollector.translateToLocal("GT5U.machines.select_circuit.tooltip.1")),
-                    EnumChatFormatting.DARK_GRAY + EnumChatFormatting.getTextWithoutFormattingCodes(
-                        StatCollector.translateToLocal("GT5U.machines.select_circuit.tooltip.2")),
-                    EnumChatFormatting.DARK_GRAY + EnumChatFormatting.getTextWithoutFormattingCodes(
-                        StatCollector.translateToLocal("GT5U.machines.select_circuit.tooltip.3")));
-            }
-        }.setOverwriteItemStackTooltip(list -> {
-            list.removeIf(
-                line -> line.contains(StatCollector.translateToLocal("gt.integrated_circuit.tooltip.0"))
-                    || line.contains(StatCollector.translateToLocal("gt.integrated_circuit.tooltip.1")));
-            return list;
-        })
-            .disableShiftInsert()
-            .setHandlePhantomActionClient(true)
-            .setBackground(getGUITextureSet().getItemSlot(), GTUITextures.OVERLAY_SLOT_INT_CIRCUIT)
-            .setGTTooltip(() -> mTooltipCache.getData("GT5U.machines.select_circuit.tooltip"))
-            .setTooltipShowUpDelay(TOOLTIP_DELAY)
-            .setPos(ccs.getCircuitSlotX() - 1, ccs.getCircuitSlotY() - 1));
-    }
-
-    protected void openSelectCircuitDialog(ModularUIContext uiContext, AtomicBoolean dialogOpened) {
-        final IConfigurationCircuitSupport ccs = getConfigurationCircuitSupport();
-        if (ccs == null) return;
-
-        if (!(this instanceof IInventory inv)) return;
-
-        final List<ItemStack> circuits = GTUtility.getAllIntegratedCircuits();
-        uiContext.openClientWindow(
-            player -> new ItemSelectBaseGui(
-                StatCollector.translateToLocal("GT5U.machines.select_circuit"),
-                getStackForm(0),
-                (ItemStack selected) -> {
-                    this.onCircuitSelected(selected);
-                    GTValues.NW.sendToServer(new GTPacketSetConfigurationCircuit(this, selected));
-                },
-                circuits,
-                GTUtility.findMatchingStackInList(circuits, inv.getStackInSlot(ccs.getCircuitSlot())))
-                    .setAnotherWindow(true, dialogOpened)
-                    .setGuiTint(getGUIColorization())
-                    .setCurrentGetter(() -> inv.getStackInSlot(ccs.getCircuitSlot()))
-                    .createWindow(new UIBuildContext(player)));
-    }
-
-    protected void onCircuitSelected(ItemStack selected) {
-        final IConfigurationCircuitSupport ccs = getConfigurationCircuitSupport();
-        if (ccs == null) return;
-
-        if (!(this instanceof IInventory inv)) return;
-
-        // we will not do any validation on client side
-        // it doesn't get to actually decide what inventory contains anyway
-        inv.setInventorySlotContents(ccs.getCircuitSlot(), selected);
     }
 
     protected int getTextColorOrDefault(String textType, int defaultColor) {
