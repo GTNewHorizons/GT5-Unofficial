@@ -10,10 +10,10 @@ import net.minecraft.world.World;
 
 import gregtech.api.enums.GTValues;
 import gregtech.api.hazards.HazardProtection;
+import gregtech.api.hazards.Radiation;
 import gregtech.api.recipe.RecipeMaps;
 import ic2.api.reactor.IReactor;
 import ic2.api.reactor.IReactorComponent;
-import ic2.core.IC2Potion;
 import ic2.core.init.MainConfig;
 import ic2.core.util.ConfigUtil;
 
@@ -201,7 +201,7 @@ public class ItemRadioactiveCellIC extends ItemRadioactiveCell implements IReact
     public void onUpdate(ItemStack stack, World world, Entity entity, int slotIndex, boolean isCurrentItem) {
         if (this.sRadiation > 0 && (entity instanceof EntityLivingBase entityLiving)) {
             if (!HazardProtection.isWearingFullRadioHazmat(entityLiving)) {
-                IC2Potion.radiation.applyTo(entityLiving, sRadiation * 20, sRadiation * 10);
+                Radiation.INSTANCE.applyTo(entityLiving, sRadiation * 20, sRadiation * 10);
             }
         }
     }

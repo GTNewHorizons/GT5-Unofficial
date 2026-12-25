@@ -34,7 +34,7 @@ public class CoverRedstoneTransmitterExternal extends CoverRedstoneWirelessBase 
     }
 
     @Override
-    protected void readDataFromNbt(NBTBase nbt) {
+    protected void readSettingsDataFromNbt(NBTBase nbt) {
         NBTTagCompound tag = (NBTTagCompound) nbt;
         processCoverData(tag.getInteger("frequency"), tag.getBoolean("privateChannel"));
     }

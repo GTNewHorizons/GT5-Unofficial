@@ -6,7 +6,6 @@ import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.fo
 import static gregtech.api.enums.GTValues.V;
 import static gregtech.api.enums.GTValues.VN;
 import static gregtech.api.enums.HatchElement.Energy;
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.encode;
 import static gregtech.api.metatileentity.BaseTileEntity.TOOLTIP_DELAY;
 import static gregtech.api.util.GTUtility.filterValidMTEs;
 import static gregtech.api.util.GTUtility.formatShortenedLong;
@@ -44,8 +43,11 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.Constants;
@@ -67,6 +69,7 @@ import com.cleanroommc.modularui.value.sync.GenericListSyncHandler;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.structure.IStructureElement;
 import com.gtnewhorizons.modularui.api.NumberFormatMUI;
 import com.gtnewhorizons.modularui.api.drawable.FluidDrawable;
@@ -1222,6 +1225,36 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
             getPatternRecipeFilter());
     }
 
+    @Nullable
+    protected PatternTargetKey getSubnetPatternTargetKey(List<MTEHatch> inputs) {
+        if (inputs.isEmpty()) return null;
+
+        MTEHatch painted = null;
+        MTEHatchInputBus separatedBus = null;
+        for (MTEHatch input : inputs) {
+            if (input instanceof MTEHatchInputBus bus && !(bus instanceof MTEHatchInputBusME)
+                && !(bus instanceof IDualInputHatch)
+                && mInputBusses.contains(bus)) {
+                if (isInputSeparationEnabled()) {
+                    if (separatedBus != null && separatedBus != bus) return null;
+                    separatedBus = bus;
+                }
+            } else if (!(input instanceof MTEHatchInput hatch) || hatch instanceof MTEHatchInputME
+                || hatch instanceof MTEHatchSolidifier
+                || !mInputHatches.contains(hatch)) {
+                    return null;
+                }
+
+            if (input.getColor() != -1) {
+                if (painted != null && painted.getColor() != input.getColor()) return null;
+                painted = input;
+            }
+        }
+
+        if (separatedBus != null) return getPatternTargetKey(separatedBus);
+        return getPatternTargetKey(painted == null ? inputs.get(0) : painted);
+    }
+
     private Collection<? extends Collection<ItemStack>> getPatternItemSets(MTEHatch hatch,
         Collection<RecipeMap<?>> maps) {
         // checkRecipeForCustomHatches runs a solidifier hatch's fluid with only the hatch's own mold and circuit.
@@ -1992,9 +2025,14 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
      * @return The amount that is drained
      */
     public long depleteInputQuantity(FluidStack aLiquid, boolean simulate) {
+        return depleteInputQuantity(aLiquid, simulate, hatch -> true);
+    }
+
+    protected long depleteInputQuantity(FluidStack aLiquid, boolean simulate, Predicate<MTEHatchInput> hatchFilter) {
         if (aLiquid == null) return 0;
         final FluidStack remaining = aLiquid.copy();
         for (MTEHatchInput tHatch : validMTEList(mInputHatches)) {
+            if (!hatchFilter.test(tHatch)) continue;
             setHatchRecipeMap(tHatch);
             final FluidStack drained = tHatch.drain(ForgeDirection.UNKNOWN, remaining, !simulate);
             if (drained == null) continue;
@@ -2109,9 +2147,14 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
      * Note: this cannot retrieve the ME input amount correctly, use depleteInput for retrieving amount
      */
     public ArrayList<FluidStack> getStoredFluidsForColor(Optional<Byte> color) {
+        return getStoredFluidsForColor(color, hatch -> true);
+    }
+
+    protected ArrayList<FluidStack> getStoredFluidsForColor(Optional<Byte> color, Predicate<MTEHatchInput> hatchFilter) {
         ArrayList<FluidStack> rList = new ArrayList<>();
         Map<Fluid, FluidStack> inputsFromME = new HashMap<>();
         for (MTEHatchInput tHatch : validMTEList(mInputHatches)) {
+            if (!hatchFilter.test(tHatch)) continue;
             byte hatchColor = tHatch.getColor();
             if (color.isPresent() && hatchColor != -1 && hatchColor != color.get()) continue;
             setHatchRecipeMap(tHatch);
@@ -2660,8 +2703,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
     }
 
     @Override
-    public String[] getInfoData() {
-        List<String> info = new ArrayList<>();
+    public void getInfoData(List<IChatComponent> info) {
         long storedEnergy = 0;
         long maxEnergy = 0;
         int hatchCount = 0;
@@ -2670,11 +2712,11 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
         long hours = TimeUnit.SECONDS.toHours(seconds);
 
         // spotless:off
-        String timeValue =
-            hours > 0 ? String.valueOf(hours)
-                : minutes > 0 ? String.valueOf(minutes)
-                : seconds > 0 ? String.valueOf(seconds)
-                : String.valueOf(this.mTotalRunTime);
+        long timeValue =
+            hours > 0 ? hours
+                : minutes > 0 ? minutes
+                : seconds > 0 ? seconds
+                : this.mTotalRunTime;
         String timeKey =
             hours > 0 ? "GT5U.multiblock.scanner.totalRunHours"
                 : minutes > 0 ? "GT5U.multiblock.scanner.totalRunMinutes"
@@ -2693,14 +2735,14 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
         if (getBaseMetaTileEntity() != null) {
             IGregTechTileEntity te = getBaseMetaTileEntity();
 
-            info.add(StatCollector.translateToLocalFormatted("GT5U.multiblock.scanner.owned_by", te.getOwnerName()));
+            info.add(new ChatComponentTranslation("GT5U.multiblock.scanner.owned_by", new ChatComponentText(te.getOwnerName()).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GOLD))));
 
             if (te.getMetaTileEntity() != null) {
-                info.add(StatCollector.translateToLocalFormatted("GT5U.multiblock.scanner.meta_tile_entity", te.getMetaTileID())
-                    + " "
-                    + StatCollector.translateToLocal(te.canAccessData() ? "GT5U.multiblock.scanner.valid" : "GT5U.multiblock.scanner.invalid"));
+                info.add(new ChatComponentTranslation("GT5U.multiblock.scanner.meta_tile_entity", new ChatComponentText(String.valueOf(te.getMetaTileID())).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GOLD)))
+                    .appendText(" ")
+                    .appendSibling(new ChatComponentTranslation(te.canAccessData() ? "GT5U.multiblock.scanner.valid" : "GT5U.multiblock.scanner.invalid")));
             } else {
-                info.add(StatCollector.translateToLocal("GT5U.multiblock.scanner.is_meta_tile_entity"));
+                info.add(new ChatComponentTranslation("GT5U.multiblock.scanner.is_meta_tile_entity"));
             }
         }
 
@@ -2708,18 +2750,22 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
 
         if (mProgresstime > 0) {
             info.add(
-                StatCollector.translateToLocalFormatted(
+                new ChatComponentTranslation(
                     "GT5U.multiblock.scanner.Progress",
-                    formatNumber(mProgresstime / 20),
-                    formatNumber(mMaxProgresstime / 20)));
+                    new ChatComponentNumber(mProgresstime / 20)
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
+                    new ChatComponentNumber(mMaxProgresstime / 20)
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
         }
 
         if (hatchCount > 0) {
             info.add(
-                StatCollector.translateToLocalFormatted(
+                new ChatComponentTranslation(
                     "GT5U.multiblock.scanner.energy",
-                    formatNumber(storedEnergy),
-                    formatNumber(maxEnergy)));
+                    new ChatComponentNumber(storedEnergy)
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
+                    new ChatComponentNumber(maxEnergy)
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
 
             long totalInputPower = this.getMaxInputEu();
             byte voltageTier = this.getExoticEnergyHatches()
@@ -2729,16 +2775,21 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
 
             if (voltageTier != 0) {
                 info.add(
-                    StatCollector.translateToLocalFormatted(
+                    new ChatComponentTranslation(
                         "GT5U.multiblock.scanner.mei_amp",
-                        formatNumber(totalInputPower),
-                        GTUtility.getAmperageForTier(totalInputPower, voltageTier),
-                        VN[voltageTier],
-                        VN[powerTier]));
+                        new ChatComponentNumber(totalInputPower)
+                            .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)),
+                        new ChatComponentNumber(GTUtility.getAmperageForTier(totalInputPower, voltageTier)),
+                        new ChatComponentText(VN[voltageTier])
+                            .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)),
+                        new ChatComponentText(VN[powerTier])
+                            .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
             } else {
                 info.add(
-                    StatCollector
-                        .translateToLocalFormatted("GT5U.multiblock.scanner.mei", formatNumber(totalInputPower)));
+                    new ChatComponentTranslation(
+                        "GT5U.multiblock.scanner.mei",
+                        new ChatComponentNumber(totalInputPower)
+                            .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
             }
 
             if (processingLogic != null) {
@@ -2746,44 +2797,62 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
                 long maxRecipeEUt = processingLogic.getMaxAllowedRecipeEUt();
                 byte recipeTier = GTUtility.getTier(maxRecipeEUt);
                 if (recipeTier == 15) {
-                    info.add(StatCollector.translateToLocal("GT5U.multiblock.scanner.mrv_infinite"));
+                    info.add(new ChatComponentTranslation("GT5U.multiblock.scanner.mrv_infinite"));
                 } else {
                     info.add(
-                        StatCollector.translateToLocalFormatted(
+                        new ChatComponentTranslation(
                             "GT5U.multiblock.scanner.mrv",
-                            formatNumber(maxRecipeEUt),
-                            VN[recipeTier]));
+                            new ChatComponentNumber(maxRecipeEUt)
+                                .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)),
+                            new ChatComponentText(VN[recipeTier])
+                                .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
                 }
             }
         }
 
         if (getActualEnergyUsage() > 0) {
             info.add(
-                StatCollector
-                    .translateToLocalFormatted("GT5U.multiblock.scanner.usage", formatNumber(getActualEnergyUsage())));
+                new ChatComponentTranslation(
+                    "GT5U.multiblock.scanner.usage",
+                    new ChatComponentNumber(getActualEnergyUsage())
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED))));
         }
 
         info.add(
-            StatCollector.translateToLocalFormatted(
+            new ChatComponentTranslation(
                 "GT5U.multiblock.scanner.problems",
-                formatNumber(getIdealStatus() - getRepairStatus())));
+                new ChatComponentNumber(getIdealStatus() - getRepairStatus())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED))));
 
         if (mEfficiency > 0) {
-            info.add(encode("GT5U.multiblock.scanner.efficiency", formatNumber(mEfficiency / 100.0F)));
+            info.add(
+                new ChatComponentTranslation(
+                    "GT5U.multiblock.scanner.efficiency",
+                    new ChatComponentNumber(mEfficiency / 100.0F)
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
         }
 
         if (getPollutionPerSecond(getStackForm(1)) > 0) {
-            info.add(encode("GT5U.multiblock.scanner.pollution", formatNumber(getAveragePollutionPercentage())));
+            info.add(
+                new ChatComponentTranslation(
+                    "GT5U.multiblock.scanner.pollution",
+                    new ChatComponentNumber(getAveragePollutionPercentage())
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
         }
 
         if (recipesDone > 0) {
             info.add(
-                StatCollector.translateToLocalFormatted("GT5U.multiblock.recipesDone.fmt", formatNumber(recipesDone)));
+                new ChatComponentTranslation(
+                    "GT5U.multiblock.recipesDone.fmt",
+                    new ChatComponentNumber(recipesDone)
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
         }
 
-        info.add(StatCollector.translateToLocalFormatted(timeKey, timeValue));
+        info.add(
+            new ChatComponentTranslation(
+                timeKey,
+                new ChatComponentNumber(timeValue).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GOLD))));
 
-        return info.toArray(new String[0]);
     }
 
     @Override

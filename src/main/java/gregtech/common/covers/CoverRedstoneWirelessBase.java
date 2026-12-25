@@ -5,6 +5,8 @@ import static net.minecraft.util.StatCollector.translateToLocalFormatted;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTBase;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.IChatComponent;
 import net.minecraftforge.fluids.Fluid;
 
 import org.jetbrains.annotations.NotNull;
@@ -17,6 +19,7 @@ import gregtech.api.covers.CoverContext;
 import gregtech.api.gui.modularui.CoverUIBuildContext;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.tileentity.ICoverable;
+import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.util.GTUtility;
 import gregtech.common.gui.modularui.cover.CoverRedstoneWirelessBaseGui;
 import gregtech.common.gui.modularui.cover.base.CoverBaseGui;
@@ -103,6 +106,14 @@ public abstract class CoverRedstoneWirelessBase extends Cover {
     }
 
     @Override
+    public IChatComponent getDescriptionComponent() {
+        return new ChatComponentTranslation(
+            "gt.interact.desc.freq_format",
+            frequency,
+            IGregTechDeviceInformation.trueFalse(privateChannel));
+    }
+
+    @Override
     public int getMinimumTickRate() {
         return 1;
     }
@@ -124,7 +135,7 @@ public abstract class CoverRedstoneWirelessBase extends Cover {
     }
 
     @Override
-    protected void readDataFromNbt(NBTBase nbt) {
+    protected void readSettingsDataFromNbt(NBTBase nbt) {
         NBTTagCompound tag = (NBTTagCompound) nbt;
         processCoverData(tag.getInteger("frequency"), tag.getBoolean("privateChannel"));
     }

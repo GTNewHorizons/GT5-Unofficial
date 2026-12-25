@@ -31,6 +31,7 @@ import gregtech.api.render.TextureFactory;
 import tectech.thing.gui.MTEBuckConverterGui;
 
 @IMetaTileEntity.SkipGenerateName
+@IMetaTileEntity.SkipGenerateDescription
 public class MTEBuckConverter extends MTETieredMachineBlock {
 
     private static ITexture BUCK, BUCK_ACTIVE;

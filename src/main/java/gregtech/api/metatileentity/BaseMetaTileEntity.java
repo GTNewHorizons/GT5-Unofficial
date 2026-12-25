@@ -27,6 +27,7 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.world.EnumSkyBlock;
@@ -40,6 +41,7 @@ import net.minecraftforge.fluids.FluidTankInfo;
 
 import org.jetbrains.annotations.NotNull;
 
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.alignment.IAlignment;
 import com.gtnewhorizon.structurelib.alignment.IAlignmentProvider;
 import com.gtnewhorizon.structurelib.alignment.constructable.IConstructable;
@@ -388,7 +390,8 @@ public class BaseMetaTileEntity extends CommonBaseMetaTileEntity implements IAct
      * Updates the average EU I/O
      */
     private void updateAvgEUIO() {
-        ensureAverageEUArrays();
+        // Created by the first EU transfer; most tiles never have one
+        if (mAverageEUInput == null) return;
         if (++mAverageEUInputIndex >= mAverageEUInput.length) {
             mAverageEUInputIndex = 0;
         }
@@ -776,7 +779,8 @@ public class BaseMetaTileEntity extends CommonBaseMetaTileEntity implements IAct
             components.add(
                 new ChatComponentTranslation(
                     "GT5U.scanner.debug.meta_id.v2",
-                    GTUtility.styledComp(new ChatComponentText(String.valueOf(mID)), EnumChatFormatting.AQUA),
+                    new ChatComponentText(String.valueOf(mID))
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.AQUA)),
                     new ChatComponentTranslation(
                         canAccessData() ? "GT5U.multiblock.scanner.valid" : "GT5U.multiblock.scanner.invalid"),
                     mMetaTileEntity == null
@@ -792,8 +796,10 @@ public class BaseMetaTileEntity extends CommonBaseMetaTileEntity implements IAct
             components.add(
                 new ChatComponentTranslation(
                     "GT5U.scanner.debug.sound_requests",
-                    GTUtility.styledComp(mMetaTileEntity.mSoundRequests, EnumChatFormatting.GOLD),
-                    GTUtility.styledComp(mTickTimer - mLastCheckTick, EnumChatFormatting.GOLD)));
+                    new ChatComponentNumber(mMetaTileEntity.mSoundRequests)
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GOLD)),
+                    new ChatComponentNumber(mTickTimer - mLastCheckTick)
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GOLD))));
             mLastCheckTick = mTickTimer;
             mMetaTileEntity.mSoundRequests = 0;
         }
@@ -817,12 +823,14 @@ public class BaseMetaTileEntity extends CommonBaseMetaTileEntity implements IAct
     }
 
     @Override
-    public String[] getInfoData() {
-        return canAccessData() ? getMetaTileEntity().getInfoData() : GTValues.emptyStringArray;
+    public void getInfoData(List<IChatComponent> info) {
+        if (canAccessData()) {
+            getMetaTileEntity().getInfoData(info);
+        }
     }
 
     @Override
-    public void getExtraInfoData(List<String> info) {
+    public void getExtraInfoData(List<IChatComponent> info) {
         if (canAccessData()) {
             getMetaTileEntity().getExtraInfoData(info);
         }
@@ -1758,8 +1766,10 @@ public class BaseMetaTileEntity extends CommonBaseMetaTileEntity implements IAct
      */
     @Override
     public boolean canInsertItem(int slotIndex, ItemStack stack, int ordinalSide) {
+        final Cover cover = getCoverAtSide(ForgeDirection.getOrientation(ordinalSide));
         return canAccessData() && (mRunningThroughTick || !mInputDisabled)
-            && getCoverAtSide(ForgeDirection.getOrientation(ordinalSide)).letsItemsIn(slotIndex)
+            && cover.letsItemsIn(slotIndex)
+            && cover.allowsItemInsert(stack)
             && mMetaTileEntity.canInsertItem(slotIndex, stack, ordinalSide);
     }
 
@@ -1769,8 +1779,10 @@ public class BaseMetaTileEntity extends CommonBaseMetaTileEntity implements IAct
     @Override
     public boolean canExtractItem(int slotIndex, ItemStack stack, int ordinalSide) {
         final ForgeDirection side = ForgeDirection.getOrientation(ordinalSide);
+        final Cover cover = getCoverAtSide(side);
         return canAccessData() && (mRunningThroughTick || !mOutputDisabled)
-            && getCoverAtSide(side).letsItemsOut(slotIndex)
+            && cover.letsItemsOut(slotIndex)
+            && cover.allowsItemExtract(stack)
             && mMetaTileEntity.canExtractItem(slotIndex, stack, ordinalSide);
     }
 
@@ -2372,7 +2384,9 @@ public class BaseMetaTileEntity extends CommonBaseMetaTileEntity implements IAct
 
     @Override
     public double getMaxRenderDistanceSquared() {
-        return getMetaTileEntity() instanceof IMTERenderer mteRenderer ? mteRenderer.getMaxRenderDistanceSquared()
-            : super.getMaxRenderDistanceSquared();
+        final IMetaTileEntity metaTileEntity = getMetaTileEntity();
+        if (metaTileEntity instanceof IMTERenderer mteRenderer) return mteRenderer.getMaxRenderDistanceSquared();
+        if (metaTileEntity != null) return 0;
+        return super.getMaxRenderDistanceSquared();
     }
 }

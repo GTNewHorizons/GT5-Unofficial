@@ -510,7 +510,7 @@ public class MTEMegaOilCracker extends MTEExtendedPowerMultiBlockBase<MTEMegaOil
     @Override
     public void getExtraWailaNBT(EntityPlayerMP playerMP, TileEntity tileEntity, NBTTagCompound tag, World world, int x,
         int y, int z) {
-        tag.setInteger("coilTier", this.heatLevel.getTier());
+        tag.setInteger("coilTier", this.heatLevel == null ? 0 : this.heatLevel.getTier());
     }
 
     @Override
