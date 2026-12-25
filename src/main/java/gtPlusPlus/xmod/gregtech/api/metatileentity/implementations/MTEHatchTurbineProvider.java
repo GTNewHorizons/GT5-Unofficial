@@ -86,28 +86,24 @@ public class MTEHatchTurbineProvider extends MTEHatchInputBus {
     }
 
     private void tryRefillTurbine() {
+        // Look for the turbine again if it's gone or no longer lists this housing
+        if (mParent != null && (!mParent.isValid() || !mParent.mInputBusses.contains(this))) {
+            mParent = null;
+        }
         if (mParent == null) {
             tryFindParentTurbine();
         }
         if (mParent != null && mParent.mInventory[1] == null) {
-            for (ItemStack aStack : this.mInventory) {
-                if (isItemStackTurbine(aStack)) {
-                    setGUIItemStack(aStack);
+            for (int i = 0; i < mInventory.length; i++) {
+                if (isItemStackTurbine(mInventory[i])) {
+                    mParent.setInventorySlotContents(
+                        mParent.getControllerSlotIndex(),
+                        getBaseMetaTileEntity().decrStackSize(i, mInventory[i].stackSize));
+                    updateSlots();
+                    return;
                 }
             }
         }
-    }
-
-    protected boolean setGUIItemStack(ItemStack aNewGuiSlotContents) {
-        boolean result = false;
-        if (mParent.mInventory[1] == null) {
-            mParent.mInventory[1] = aNewGuiSlotContents != null ? aNewGuiSlotContents.copy() : null;
-            mParent.depleteInput(aNewGuiSlotContents);
-            mParent.updateSlots();
-            this.updateSlots();
-            result = true;
-        }
-        return result;
     }
 
     public boolean isItemStackTurbine(ItemStack aStack) {
