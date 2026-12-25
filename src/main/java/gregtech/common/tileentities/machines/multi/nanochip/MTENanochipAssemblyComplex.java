@@ -752,7 +752,7 @@ public class MTENanochipAssemblyComplex extends MTEExtendedPowerMultiBlockBase<M
         }
         setCurrentThreshold(CircuitCalibration.getCurrentCalibration(this));
         if (aNBT.hasKey("currentBlock")) currentBlock = new CircuitBatch(aNBT.getIntArray("currentBlock"));
-        if (aNBT.hasKey("matrixPortion")) matrixPowerPortion = aNBT.getInteger("matrixPortion");
+        if (aNBT.hasKey("matrixPortion")) matrixPowerPortion = Math.clamp(aNBT.getInteger("matrixPortion"), 1, 99);
         if (aNBT.hasKey("allModuleToggle")) allModuleToggle = aNBT.getBoolean("allModuleToggle");
         if (aNBT.hasKey("euBuffer")) euBuffer = aNBT.getLong("euBuffer");
         if (aNBT.hasKey("euBufferMax")) euBufferMax = aNBT.getLong("euBufferMax");
@@ -764,6 +764,7 @@ public class MTENanochipAssemblyComplex extends MTEExtendedPowerMultiBlockBase<M
 
     public void setMatrixPowerPortion(int portion) {
         if (getBaseMetaTileEntity().isServerSide()) {
+            portion = Math.clamp(portion, 1, 99);
             if (matrixPowerPortion != portion && updateModuleEU(portion, false)) {
                 matrixPowerPortion = portion;
             }

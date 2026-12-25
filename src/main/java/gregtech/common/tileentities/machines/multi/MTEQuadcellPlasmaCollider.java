@@ -217,6 +217,7 @@ public class MTEQuadcellPlasmaCollider extends MTEExtendedPowerMultiBlockBase<MT
     }
 
     private static final int CYCLE_TIME = 20;
+    public static final int SCALE_MAX = 30;
     public int scale = 1;
 
     @Override
@@ -470,16 +471,16 @@ public class MTEQuadcellPlasmaCollider extends MTEExtendedPowerMultiBlockBase<MT
     @Override
     public void loadNBTData(NBTTagCompound aNBT) {
         super.loadNBTData(aNBT);
-        this.FORCE_CURRENT_DR = aNBT.getInteger("ForceDR");
-        this.RUNITE_CURRENT_DR = aNBT.getInteger("RuniteDR");
-        this.CELESTIAL_TUNGSTEN_CURRENT_DR = aNBT.getInteger("CelestialDR");
-        this.ORIKALKUM_CURRENT_DR = aNBT.getInteger("OrikalkumDR");
+        this.FORCE_CURRENT_DR = Math.clamp(aNBT.getInteger("ForceDR"), 0, PlasmaType.FORCE.maxDR);
+        this.RUNITE_CURRENT_DR = Math.clamp(aNBT.getInteger("RuniteDR"), 0, PlasmaType.RUNITE.maxDR);
+        this.CELESTIAL_TUNGSTEN_CURRENT_DR = Math.clamp(aNBT.getInteger("CelestialDR"), 0, PlasmaType.CELESTIAL.maxDR);
+        this.ORIKALKUM_CURRENT_DR = Math.clamp(aNBT.getInteger("OrikalkumDR"), 0, PlasmaType.ORIKALKUM.maxDR);
         this.FORCE_CURRENT_BOOST = aNBT.getFloat("ForceBoost");
         this.RUNITE_CURRENT_BOOST = aNBT.getFloat("RuniteBoost");
         this.CELESTIAL_TUNGSTEN_CURRENT_BOOST = aNBT.getFloat("CelestialBoost");
         this.ORIKALKUM_CURRENT_BOOST = aNBT.getFloat("OrikalkumBoost");
         this.shouldRender = aNBT.getBoolean("shouldRender");
-        this.scale = aNBT.getInteger("scale");
+        this.scale = Math.clamp(aNBT.getInteger("scale"), 1, SCALE_MAX);
     }
 
     @Override
@@ -508,25 +509,25 @@ public class MTEQuadcellPlasmaCollider extends MTEExtendedPowerMultiBlockBase<MT
     }
 
     public void setForceDR(int val) {
-        this.FORCE_CURRENT_DR = val;
+        this.FORCE_CURRENT_DR = Math.clamp(val, 0, PlasmaType.FORCE.maxDR);
         resetBoosts();
         getBaseMetaTileEntity().issueTileUpdate();
     }
 
     public void setRuniteDR(int val) {
-        this.RUNITE_CURRENT_DR = val;
+        this.RUNITE_CURRENT_DR = Math.clamp(val, 0, PlasmaType.RUNITE.maxDR);
         resetBoosts();
         getBaseMetaTileEntity().issueTileUpdate();
     }
 
     public void setCelestialTungstenDR(int val) {
-        this.CELESTIAL_TUNGSTEN_CURRENT_DR = val;
+        this.CELESTIAL_TUNGSTEN_CURRENT_DR = Math.clamp(val, 0, PlasmaType.CELESTIAL.maxDR);
         resetBoosts();
         getBaseMetaTileEntity().issueTileUpdate();
     }
 
     public void setOrikalkumDR(int val) {
-        this.ORIKALKUM_CURRENT_DR = val;
+        this.ORIKALKUM_CURRENT_DR = Math.clamp(val, 0, PlasmaType.ORIKALKUM.maxDR);
         resetBoosts();
         getBaseMetaTileEntity().issueTileUpdate();
     }

@@ -4,7 +4,12 @@ import static net.minecraft.util.StatCollector.translateToLocal;
 
 import java.io.IOException;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.function.Predicate;
 
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.PacketBuffer;
 
@@ -41,6 +46,7 @@ import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 public class MTEVoidMinerBaseGui extends MTEMultiBlockBaseGui<MTEVoidMinerBase> {
 
     String search = "";
+    private Set<GTUtility.ItemId> selectedOres = Collections.emptySet();
 
     public MTEVoidMinerBaseGui(MTEVoidMinerBase base) {
         super(base);
@@ -60,14 +66,18 @@ public class MTEVoidMinerBaseGui extends MTEMultiBlockBaseGui<MTEVoidMinerBase> 
     }
 
     public ModularPanel createFilterPopup(PanelSyncManager syncManager, IPanelHandler panelHandler) {
+        GTUtility.ItemId[] ores = sortOres(multiblock.dropMap);
         GenericSyncValue<ItemStackHandler, ?> listSyncer = new GenericSyncValue<>(
             ItemStackHandler.class,
             () -> multiblock.selected,
-            handler -> multiblock.selected = handler,
-            new ItemStackListAdapter()).allowC2S();
+            handler -> {
+                multiblock.selected = handler;
+                selectedOres = getSelectedOres();
+            },
+            new ItemStackListAdapter());
         syncManager.syncValue("selected", listSyncer);
+        registerFilterActions(syncManager, ores);
 
-        GTUtility.ItemId[] ores = sortOres(multiblock.dropMap);
         return new ModularPanel("gt:vm:filter").child(ButtonWidget.panelCloseButton())
             .child(
                 Flow.column()
@@ -77,7 +87,7 @@ public class MTEVoidMinerBaseGui extends MTEMultiBlockBaseGui<MTEVoidMinerBase> 
                     .child(
                         Flow.row()
                             .child(createOreToggleButtonGrid(syncManager, ores))
-                            .child(createRightButtonColumn(listSyncer, ores))
+                            .child(createRightButtonColumn(syncManager))
                             .childPadding(3)
                             .crossAxisAlignment(Alignment.CrossAxis.START)
                             .coverChildren())
@@ -94,21 +104,20 @@ public class MTEVoidMinerBaseGui extends MTEMultiBlockBaseGui<MTEVoidMinerBase> 
     }
 
     private ListWidget<IWidget, ?> createOreToggleButtonGrid(PanelSyncManager syncManager, GTUtility.ItemId[] ores) {
-        GenericSyncValue<ItemStackHandler, ?> syncer = (GenericSyncValue<ItemStackHandler, ?>) syncManager
-            .findSyncHandler("selected");
         int buttonsPerRow = 10;
         int rowCount = (int) Math.ceil((double) ores.length / buttonsPerRow);
         return new ListWidget<>().child(
             Flow.row()
                 .children(ores.length, index -> {
-                    ItemStack stack = ores[index].getItemStack();
-                    return new ToggleButton()
-                        .value(new BoolValue.Dynamic(() -> multiblock.selected.getStackInSlot(index) != null, bool -> {
-                            if (bool) {
-                                multiblock.selected.insertItem(index, stack, false);
-                            } else multiblock.selected.extractItem(index, 1, false);
-                            syncer.setValue(multiblock.selected);
-                        }))
+                    GTUtility.ItemId ore = ores[index];
+                    ItemStack stack = ore.getItemStack();
+                    return new ToggleButton().value(
+                        new BoolValue.Dynamic(
+                            () -> selectedOres.contains(ore),
+                            _ -> syncManager.callSyncedAction("toggleOre", buf -> {
+                                buf.writeVarIntToBuffer(Item.getIdFromItem(ore.item()));
+                                buf.writeVarIntToBuffer(ore.metaData());
+                            })))
                         .overlay(
                             new ItemDrawable(stack).asIcon()
                                 .size(16))
@@ -127,7 +136,7 @@ public class MTEVoidMinerBaseGui extends MTEMultiBlockBaseGui<MTEVoidMinerBase> 
             .height(18 * Math.min(rowCount, 8));
     }
 
-    private Flow createRightButtonColumn(GenericSyncValue<ItemStackHandler, ?> syncer, GTUtility.ItemId[] ores) {
+    private Flow createRightButtonColumn(PanelSyncManager syncManager) {
         return Flow.column()
             .child(
                 new ToggleButton().value(
@@ -143,10 +152,7 @@ public class MTEVoidMinerBaseGui extends MTEMultiBlockBaseGui<MTEVoidMinerBase> 
                         GTGuiTextures.OVERLAY_BUTTON_BLACKLIST.asIcon()
                             .size(16)))
             .child(new ButtonWidget<>().onMousePressed(button -> {
-                for (int i = 0; i < ores.length; i++) {
-                    multiblock.selected.setStackInSlot(i, ores[i].getItemStack());
-                }
-                syncer.setValue(multiblock.selected);
+                syncManager.callSyncedAction("selectAllOres");
                 return true;
             })
                 .tooltip(t -> t.add(translateToLocal("GT5U.gui.button.vm.select")))
@@ -156,8 +162,7 @@ public class MTEVoidMinerBaseGui extends MTEMultiBlockBaseGui<MTEVoidMinerBase> 
             .child(
                 new ButtonWidget<>().tooltip(t -> t.add(translateToLocal("GT5U.gui.button.vm.deselect")))
                     .onMousePressed(button -> {
-                        multiblock.selected = new ItemStackHandler(ores.length);
-                        syncer.setValue(multiblock.selected);
+                        syncManager.callSyncedAction("deselectAllOres");
                         return true;
                     })
                     .overlay(
@@ -167,6 +172,39 @@ public class MTEVoidMinerBaseGui extends MTEMultiBlockBaseGui<MTEVoidMinerBase> 
             .childPadding(3)
             .coverChildrenWidth()
             .heightRel(1F);
+    }
+
+    private void registerFilterActions(PanelSyncManager syncManager, GTUtility.ItemId[] ores) {
+        syncManager.registerServerSyncedAction("toggleOre", buf -> {
+            Item item = Item.getItemById(buf.readVarIntFromBuffer());
+            int meta = buf.readVarIntFromBuffer();
+            // Not by index, ores with the same meta can be in a different order on the client
+            for (GTUtility.ItemId ore : ores) {
+                if (ore.item() != item || ore.metaData() != meta) continue;
+                Set<GTUtility.ItemId> selection = getSelectedOres();
+                if (!selection.remove(ore)) selection.add(ore);
+                setSelectedOres(ores, selection::contains);
+                return;
+            }
+        });
+        syncManager.registerServerSyncedAction("selectAllOres", _ -> setSelectedOres(ores, _ -> true));
+        syncManager.registerServerSyncedAction("deselectAllOres", _ -> setSelectedOres(ores, _ -> false));
+    }
+
+    private Set<GTUtility.ItemId> getSelectedOres() {
+        Set<GTUtility.ItemId> selection = new HashSet<>();
+        for (ItemStack stack : multiblock.selected.getStacks()) {
+            if (stack != null) selection.add(GTUtility.ItemId.createNoCopy(stack));
+        }
+        return selection;
+    }
+
+    private void setSelectedOres(GTUtility.ItemId[] ores, Predicate<GTUtility.ItemId> isSelected) {
+        ItemStackHandler handler = new ItemStackHandler(ores.length);
+        for (int i = 0; i < ores.length; i++) {
+            if (isSelected.test(ores[i])) handler.setStackInSlot(i, ores[i].getItemStack());
+        }
+        multiblock.selected = handler;
     }
 
     // On game launch the order in the multis drop map randomizes, so we sort it by meta so everything can stay the same

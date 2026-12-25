@@ -130,7 +130,7 @@ public class MTEHatchDynamoTunnel extends MTEHatchDynamoMulti implements IConnec
         super.loadNBTData(aNBT);
         int savedAmperes = aNBT.getInteger("amperes");
         if (savedAmperes != 0) {
-            Amperes = savedAmperes;
+            Amperes = Math.clamp(savedAmperes, 0, maxAmperes);
         }
     }
 
