@@ -3,20 +3,16 @@ package gregtech.common.gui.modularui.hatch;
 import java.util.Arrays;
 import java.util.stream.Collectors;
 
-import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 
-import org.jetbrains.annotations.NotNull;
-
 import com.cleanroommc.modularui.drawable.GuiTextures;
+import com.cleanroommc.modularui.drawable.Rectangle;
 import com.cleanroommc.modularui.screen.ModularPanel;
-import com.cleanroommc.modularui.utils.MouseData;
+import com.cleanroommc.modularui.utils.Color;
+import com.cleanroommc.modularui.value.sync.InteractionSyncHandler;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
-import com.cleanroommc.modularui.value.sync.PhantomItemSlotSH;
 import com.cleanroommc.modularui.widget.ParentWidget;
-import com.cleanroommc.modularui.widgets.slot.ItemSlot;
-import com.cleanroommc.modularui.widgets.slot.ModularSlot;
-import com.cleanroommc.modularui.widgets.slot.PhantomItemSlot;
+import com.cleanroommc.modularui.widgets.ButtonWidget;
 
 import gregtech.api.metatileentity.implementations.MTEHatchMaintenance;
 import gregtech.api.modularui2.GTGuiTextures;
@@ -61,41 +57,30 @@ public class MTEHatchMaintenanceGui extends MTEHatchBaseGui<MTEHatchMaintenance>
                 .size(20)
                 .center());
 
-        parent.childIf(!mAuto, () -> createSimpleMaintenanceSlot(syncManager));
+        parent.childIf(!mAuto, () -> createMaintenanceButton(syncManager));
 
         return parent;
     }
 
-    private ItemSlot createSimpleMaintenanceSlot(PanelSyncManager syncManager) {
-        return new PhantomItemSlot() {
+    private ButtonWidget<?> createMaintenanceButton(PanelSyncManager syncManager) {
+        InteractionSyncHandler toolClickHandler = new InteractionSyncHandler().setOnMousePressed(mouseData -> {
+            if (mouseData.isClient()) return;
+            ItemStack cursorStack = syncManager.getCursorItem();
+            if (cursorStack == null) return;
 
-            @Override
-            public boolean handleDragAndDrop(@NotNull ItemStack draggedStack, int button) {
-                return false;
-            }
-
-            @Override
-            public PhantomItemSlot slot(ModularSlot slot) {
-                return syncHandler(new PhantomItemSlotSH(slot) {
-
-                    @Override
-                    protected void phantomClick(MouseData mouseData, ItemStack cursorStack) {
-                        if (cursorStack == null) return;
-                        EntityPlayer player = syncManager.getPlayer();
-
-                        if (player == null) return;
-
-                        machine.onToolClick(cursorStack, player);
-                        // refresh held stack
-                        if (cursorStack.stackSize < 1) syncManager.setCursorItem(null);
-                        else syncManager.setCursorItem(cursorStack);
-                    }
-                });
-            }
-        }.slot(new ModularSlot(machine.inventoryHandler, 0))
-            .size(25)
+            machine.onToolClick(cursorStack, syncManager.getPlayer());
+            // refresh held stack
+            syncManager.setCursorItem(cursorStack.stackSize < 1 ? null : cursorStack);
+        });
+        return new ButtonWidget<>().syncHandler(toolClickHandler)
+            .playClickSound(false)
+            .size(26)
             .disableThemeBackground(true)
             .disableHoverThemeBackground(true)
+            .hoverOverlay(
+                new Rectangle().color(Color.withAlpha(Color.WHITE.main, 0x60))
+                    .asIcon()
+                    .size(16))
             .center();
     }
 
