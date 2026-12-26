@@ -258,11 +258,6 @@ public class MTEWirelessCharger extends MTETieredMachineBlock implements IWirele
     }
 
     @Override
-    public int getCapacity() {
-        return (int) (GTValues.V[this.mTier] * 32);
-    }
-
-    @Override
     public long maxEUInput() {
         return GTValues.V[this.mTier];
     }
