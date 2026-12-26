@@ -26,6 +26,7 @@ import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
+import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.oredict.OreDictionary;
@@ -125,12 +126,6 @@ public class MTEExoticModule extends MTEBaseModule {
             @Override
             protected CheckRecipeResult validateRecipe(@NotNull GTRecipe recipe) {
                 if (!recipeInProgress || recipeRegenerated) {
-                    powerForRecipe = predictDrainedEnergy(recipe).multiply(BigInteger.valueOf(actualParallel));
-                    if (getUserEU(userUUID).compareTo(powerForRecipe) < 0) {
-                        setPlasmaRecipe(null);
-                        return CheckRecipeResultRegistry.insufficientStartupPower(powerForRecipe);
-                    }
-
                     if (numberOfFluids != 0) {
                         addFluidOutputs(
                             Arrays.stream(randomizedFluidInput)
@@ -156,6 +151,12 @@ public class MTEExoticModule extends MTEBaseModule {
                         || inputFluids[ArrayUtils.indexOf(inputFluids, stack)].amount != stack.amount) {
                         return SimpleCheckRecipeResult.ofFailure("waiting_for_inputs");
                     }
+                }
+
+                // Can only be predicted once all inputs are present
+                powerForRecipe = predictDrainedEnergy(recipe).multiply(BigInteger.valueOf(actualParallel));
+                if (getUserEU(userUUID).compareTo(powerForRecipe) < 0) {
+                    return CheckRecipeResultRegistry.insufficientStartupPower(powerForRecipe);
                 }
                 return CheckRecipeResultRegistry.SUCCESSFUL;
             }
@@ -266,6 +267,16 @@ public class MTEExoticModule extends MTEBaseModule {
             10 * SECONDS,
             (int) TierEU.RECIPE_MAX,
             0);
+    }
+
+    /** Only magmatter recipes use molten time, everything else is made from plasmas. */
+    static boolean isMagmatterRecipe(FluidStack[] inputs) {
+        Fluid time = Materials.Time.getMolten(1)
+            .getFluid();
+        for (FluidStack input : inputs) {
+            if (input != null && input.getFluid() == time) return true;
+        }
+        return false;
     }
 
     private void setPlasmaRecipe(GTRecipe plasmaRecipe) {
@@ -453,8 +464,9 @@ public class MTEExoticModule extends MTEBaseModule {
                 stacks[i] = new FluidStack(stack, amount);
             }
 
+            // The output is not saved, it follows from the inputs
             FluidStack outputFluid;
-            if (magmatterMode) {
+            if (isMagmatterRecipe(stacks)) {
                 outputFluid = Materials.MagMatter.getMolten(actualParallel * 4 * INGOTS);
             } else {
                 outputFluid = Materials.QuarkGluonPlasma.getFluid(1000L * actualParallel);
