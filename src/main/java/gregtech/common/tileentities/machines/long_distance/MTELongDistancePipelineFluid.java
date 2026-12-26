@@ -62,8 +62,7 @@ public class MTELongDistancePipelineFluid extends MTELongDistancePipelineBase {
     }
 
     public IFluidHandler getTank() {
-        final IGregTechTileEntity tTile = mTarget.getBaseMetaTileEntity();
-        TileEntity tankTile = tTile.getTileEntityAtSide(tTile.getBackFacing());
+        TileEntity tankTile = getTargetTile();
         if (tankTile instanceof IFluidHandler) return (IFluidHandler) tankTile;
         else return null;
     }
