@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 import java.util.Set;
 
 import javax.annotation.Nullable;
@@ -203,6 +204,10 @@ public class VoidMinerUtility {
 
         public GTUtility.ItemId nextOre() {
             return ores[discreteDistribution.next()];
+        }
+
+        public GTUtility.ItemId nextOre(Random random) {
+            return ores[discreteDistribution.next(random)];
         }
     }
 

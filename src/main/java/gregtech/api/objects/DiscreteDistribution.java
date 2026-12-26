@@ -2,6 +2,7 @@ package gregtech.api.objects;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.Random;
 
 /**
  * Author: Keith Schwarz (htiek@cs.stanford.edu)
@@ -117,6 +118,15 @@ public final class DiscreteDistribution {
      * @return A random value sampled from the underlying distribution.
      */
     public int next() {
+        return next(random);
+    }
+
+    /**
+     * Samples a value from the underlying distribution using the given random number generator.
+     *
+     * @return A random value sampled from the underlying distribution.
+     */
+    public int next(Random random) {
         /* Generate a fair die roll to determine which column to inspect. */
         int column = random.nextInt(probability.length);
 
