@@ -17,7 +17,7 @@ import gregtech.common.data.GTPowerfailTracker;
 import gregtech.crossmod.navigator.PowerfailLayerManager;
 import io.netty.buffer.ByteBuf;
 
-public class GTPacketOnPowerfail extends GTPacket {
+public class GTPacketOnPowerfail extends GTPacket implements IClientboundPacket {
 
     private GTPowerfailTracker.Powerfail powerfail;
 
