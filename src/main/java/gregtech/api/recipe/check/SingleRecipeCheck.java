@@ -30,6 +30,7 @@ import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.GTUtility.ItemId;
 import gregtech.api.util.extensions.ArrayExt;
+import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 
 /**
  * Used by machines that are locked to a single recipe, for faster recipe checking.
@@ -86,14 +87,17 @@ public class SingleRecipeCheck {
         this.itemCost = itemCost;
         this.fluidCost = fluidCost;
 
-        this.totalItemCost = itemCost.values()
-            .stream()
-            .mapToInt(Integer::intValue)
-            .sum();
-        this.totalFluidCost = fluidCost.values()
-            .stream()
-            .mapToInt(Integer::intValue)
-            .sum();
+        int itemSum = 0;
+        for (int cost : itemCost.values()) {
+            itemSum += cost;
+        }
+        this.totalItemCost = itemSum;
+
+        int fluidSum = 0;
+        for (int cost : fluidCost.values()) {
+            fluidSum += cost;
+        }
+        this.totalFluidCost = fluidSum;
     }
 
     /**
@@ -133,41 +137,92 @@ public class SingleRecipeCheck {
         int currentParallel = maxParallel;
 
         if (!itemCost.isEmpty()) {
-            // Create a map for items to their stored amounts.
-            Map<ItemId, Integer> itemMap = new HashMap<>();
-            for (ItemStack itemStack : itemInputs) {
-                if (itemStack == null) continue;
-                itemMap.merge(ItemId.createNoCopy(itemStack), itemStack.stackSize, Integer::sum);
-            }
-
-            // For each item cost, update the maximum parallel executions possible.
-            for (Map.Entry<ItemId, Integer> costEntry : itemCost.entrySet()) {
-                if (costEntry.getValue() > 0) {
-                    currentParallel = Math
-                        .min(currentParallel, itemMap.getOrDefault(costEntry.getKey(), 0) / costEntry.getValue());
-                } else { // Non-consumable in itemCost. Check if machine has this non-consumable
-                    if (!itemMap.containsKey(costEntry.getKey())) currentParallel = 0;
+            if (itemCost.size() == 1) {
+                Map.Entry<ItemId, Integer> only = itemCost.entrySet()
+                    .iterator()
+                    .next();
+                ItemId requiredKey = only.getKey();
+                int requiredAmount = only.getValue();
+                int available = 0;
+                boolean present = false;
+                for (ItemStack itemStack : itemInputs) {
+                    if (itemStack == null) continue;
+                    if (requiredKey.equals(ItemId.createNoCopy(itemStack))) {
+                        present = true;
+                        available += itemStack.stackSize;
+                    }
+                }
+                if (requiredAmount > 0) {
+                    currentParallel = Math.min(currentParallel, available / requiredAmount);
+                } else if (!present) {
+                    return 0;
                 }
                 if (currentParallel <= 0) {
                     return 0;
+                }
+            } else {
+                // Only track items that are actually part of itemCost.
+                Object2IntOpenHashMap<ItemId> itemMap = new Object2IntOpenHashMap<>(itemCost.size());
+                for (ItemStack itemStack : itemInputs) {
+                    if (itemStack == null) continue;
+                    ItemId key = ItemId.createNoCopy(itemStack);
+                    if (itemCost.containsKey(key)) {
+                        itemMap.addTo(key, itemStack.stackSize);
+                    }
+                }
+
+                // For each item cost, update the maximum parallel executions possible.
+                for (Map.Entry<ItemId, Integer> costEntry : itemCost.entrySet()) {
+                    int cost = costEntry.getValue();
+                    if (cost > 0) {
+                        currentParallel = Math.min(currentParallel, itemMap.getInt(costEntry.getKey()) / cost);
+                    } else if (!itemMap.containsKey(costEntry.getKey())) {
+                        // Non-consumable in itemCost. Check if machine has this non-consumable
+                        return 0;
+                    }
+                    if (currentParallel <= 0) {
+                        return 0;
+                    }
                 }
             }
         }
 
         if (totalFluidCost > 0) {
-            // Create a map for fluids to their stored amounts.
-            Map<Fluid, Integer> fluidMap = new HashMap<>();
-            for (FluidStack fluidStack : fluidInputs) {
-                if (fluidStack == null) continue;
-                fluidMap.merge(fluidStack.getFluid(), fluidStack.amount, Integer::sum);
-            }
-
-            // For each fluid cost, update the maximum parallel executions possible.
-            for (Map.Entry<Fluid, Integer> costEntry : fluidCost.entrySet()) {
-                currentParallel = Math
-                    .min(currentParallel, fluidMap.getOrDefault(costEntry.getKey(), 0) / costEntry.getValue());
+            if (fluidCost.size() == 1) {
+                Map.Entry<Fluid, Integer> only = fluidCost.entrySet()
+                    .iterator()
+                    .next();
+                Fluid requiredKey = only.getKey();
+                int requiredAmount = only.getValue();
+                int available = 0;
+                for (FluidStack fluidStack : fluidInputs) {
+                    if (fluidStack == null) continue;
+                    if (requiredKey.equals(fluidStack.getFluid())) {
+                        available += fluidStack.amount;
+                    }
+                }
+                currentParallel = Math.min(currentParallel, available / requiredAmount);
                 if (currentParallel <= 0) {
                     return 0;
+                }
+            } else {
+                // Only track fluids that are actually part of fluidCost.
+                Object2IntOpenHashMap<Fluid> fluidMap = new Object2IntOpenHashMap<>(fluidCost.size());
+                for (FluidStack fluidStack : fluidInputs) {
+                    if (fluidStack == null) continue;
+                    Fluid key = fluidStack.getFluid();
+                    if (fluidCost.containsKey(key)) {
+                        fluidMap.addTo(key, fluidStack.amount);
+                    }
+                }
+
+                // For each fluid cost, update the maximum parallel executions possible.
+                for (Map.Entry<Fluid, Integer> costEntry : fluidCost.entrySet()) {
+                    currentParallel = Math
+                        .min(currentParallel, fluidMap.getInt(costEntry.getKey()) / costEntry.getValue());
+                    if (currentParallel <= 0) {
+                        return 0;
+                    }
                 }
             }
         }
@@ -175,45 +230,95 @@ public class SingleRecipeCheck {
         final int finalParallel = currentParallel;
         if (consumeInputs) {
             if (totalItemCost > 0) {
-                int remainingItemCost = totalItemCost * finalParallel;
-                Map<ItemId, Integer> runningItemCost = itemCost.entrySet()
-                    .stream()
-                    .collect(Collectors.toMap(Map.Entry::getKey, entry -> entry.getValue() * finalParallel));
+                if (itemCost.size() == 1) {
+                    ItemId requiredKey = itemCost.keySet()
+                        .iterator()
+                        .next();
+                    int remainingItemCost = totalItemCost * finalParallel;
+                    for (ItemStack itemStack : itemInputs) {
+                        if (itemStack == null) continue;
+                        if (requiredKey.equals(ItemId.createNoCopy(itemStack))) {
+                            int paid = Math.min(itemStack.stackSize, remainingItemCost);
+                            if (paid > 0) {
+                                itemStack.stackSize -= paid;
+                                remainingItemCost -= paid;
+                                if (remainingItemCost <= 0) {
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    int remainingItemCost = totalItemCost * finalParallel;
+                    Object2IntOpenHashMap<ItemId> runningItemCost = new Object2IntOpenHashMap<>(itemCost.size());
+                    for (Map.Entry<ItemId, Integer> entry : itemCost.entrySet()) {
+                        int cost = entry.getValue() * finalParallel;
+                        if (cost > 0) {
+                            runningItemCost.put(entry.getKey(), cost);
+                        }
+                    }
 
-                for (ItemStack itemStack : itemInputs) {
-                    if (itemStack == null) continue;
-                    ItemId key = ItemId.createNoCopy(itemStack);
-                    int runningCost = runningItemCost.getOrDefault(key, 0);
-                    int paid = Math.min(itemStack.stackSize, runningCost);
-                    itemStack.stackSize -= paid;
-                    runningItemCost.put(key, runningCost - paid);
-
-                    remainingItemCost -= paid;
-                    // If all item costs are paid, break out of the loop.
-                    if (remainingItemCost <= 0) {
-                        break;
+                    for (ItemStack itemStack : itemInputs) {
+                        if (itemStack == null) continue;
+                        ItemId key = ItemId.createNoCopy(itemStack);
+                        int runningCost = runningItemCost.getInt(key);
+                        if (runningCost <= 0) continue;
+                        int paid = Math.min(itemStack.stackSize, runningCost);
+                        if (paid > 0) {
+                            itemStack.stackSize -= paid;
+                            runningItemCost.put(key, runningCost - paid);
+                            remainingItemCost -= paid;
+                            if (remainingItemCost <= 0) {
+                                break;
+                            }
+                        }
                     }
                 }
             }
 
             if (totalFluidCost > 0) {
-                int remainingFluidCost = totalFluidCost * finalParallel;
-                Map<Fluid, Integer> runningFluidCost = fluidCost.entrySet()
-                    .stream()
-                    .collect(Collectors.toMap(Map.Entry::getKey, entry -> entry.getValue() * finalParallel));
+                if (fluidCost.size() == 1) {
+                    Fluid requiredKey = fluidCost.keySet()
+                        .iterator()
+                        .next();
+                    int remainingFluidCost = totalFluidCost * finalParallel;
+                    for (FluidStack fluidStack : fluidInputs) {
+                        if (fluidStack == null) continue;
+                        if (requiredKey.equals(fluidStack.getFluid())) {
+                            int paid = Math.min(fluidStack.amount, remainingFluidCost);
+                            if (paid > 0) {
+                                fluidStack.amount -= paid;
+                                remainingFluidCost -= paid;
+                                if (remainingFluidCost <= 0) {
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    int remainingFluidCost = totalFluidCost * finalParallel;
+                    Object2IntOpenHashMap<Fluid> runningFluidCost = new Object2IntOpenHashMap<>(fluidCost.size());
+                    for (Map.Entry<Fluid, Integer> entry : fluidCost.entrySet()) {
+                        int cost = entry.getValue() * finalParallel;
+                        if (cost > 0) {
+                            runningFluidCost.put(entry.getKey(), cost);
+                        }
+                    }
 
-                for (FluidStack fluidStack : fluidInputs) {
-                    if (fluidStack == null) continue;
-                    Fluid key = fluidStack.getFluid();
-                    int runningCost = runningFluidCost.getOrDefault(key, 0);
-                    int paid = Math.min(fluidStack.amount, runningCost);
-                    fluidStack.amount -= paid;
-                    runningFluidCost.put(key, runningCost - paid);
-
-                    remainingFluidCost -= paid;
-                    // If all fluid costs are paid, break out of the loop.
-                    if (remainingFluidCost <= 0) {
-                        break;
+                    for (FluidStack fluidStack : fluidInputs) {
+                        if (fluidStack == null) continue;
+                        Fluid key = fluidStack.getFluid();
+                        int runningCost = runningFluidCost.getInt(key);
+                        if (runningCost <= 0) continue;
+                        int paid = Math.min(fluidStack.amount, runningCost);
+                        if (paid > 0) {
+                            fluidStack.amount -= paid;
+                            runningFluidCost.put(key, runningCost - paid);
+                            remainingFluidCost -= paid;
+                            if (remainingFluidCost <= 0) {
+                                break;
+                            }
+                        }
                     }
                 }
             }
