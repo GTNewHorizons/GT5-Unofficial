@@ -687,10 +687,9 @@ public class RecipesGregTech {
         // Research on Cloaking Technologies
         GTValues.RA.stdBuilder()
             .itemInputs(
-                GregtechItemList.LFTRControlCircuit.get(4),
                 ItemList.Field_Generator_LuV.get(16),
                 GTOreDictUnificator.get(OrePrefixes.wireFine, Materials.Palladium, 32),
-                GTOreDictUnificator.get(OrePrefixes.circuit, Materials.LuV, 12))
+                GTOreDictUnificator.get(OrePrefixes.circuit, Materials.LuV, 16))
             .circuit(17)
             .itemOutputs(ItemDummyResearch.getResearchStack(ASSEMBLY_LINE_RESEARCH.RESEARCH_9_CLOAKING, 1))
             .fluidInputs(MaterialsAlloy.CINOBITE.getFluidStack(32 * INGOTS))
