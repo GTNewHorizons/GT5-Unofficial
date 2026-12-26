@@ -1,5 +1,6 @@
 package gregtech.common.tileentities.machines.multi;
 
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.onElementPass;
 import static gregtech.api.enums.HatchElement.Dynamo;
 import static gregtech.api.enums.HatchElement.InputHatch;
@@ -133,6 +134,7 @@ public class MTEExtremeCombustionEngine extends MTEExtendedPowerMultiBlockBase<M
                 new ResourceLocation("gregtech", "extreme-combustion-engine"),
                 ImmutableMap.<String, Object>builder()
                     .put("lubricant", LUBRICANT_PER_HOUR)
+                    .put("lubricant_boosted", formatNumber(LUBRICANT_PER_HOUR * 2))
                     .put("oxygen", OXYGEN_RATE)
                     .put("default_output", DEFAULT_OUTPUT_EU)
                     .put("default_eff", DEFAULT_EFFICIENCY_PERCENT)

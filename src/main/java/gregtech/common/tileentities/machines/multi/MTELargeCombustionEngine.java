@@ -132,6 +132,7 @@ public class MTELargeCombustionEngine extends MTEExtendedPowerMultiBlockBase<MTE
                 new ResourceLocation("gregtech", "large-combustion-engine"),
                 ImmutableMap.<String, Object>builder()
                     .put("lubricant", formatNumber(LUBRICANT_PER_HOUR))
+                    .put("lubricant_boosted", formatNumber(LUBRICANT_PER_HOUR * 2))
                     .put("oxygen", formatNumber(OXYGEN_RATE))
                     .put("default_output", formatNumber(DEFAULT_OUTPUT_EU))
                     .put("default_eff", formatNumber(DEFAULT_EFFICIENCY_PERCENT))
