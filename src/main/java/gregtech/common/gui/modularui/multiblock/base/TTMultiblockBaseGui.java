@@ -49,6 +49,7 @@ public class TTMultiblockBaseGui<T extends TTMultiblockBase> extends MTEMultiBlo
             .width(18)
             .leftRel(1, -2, 1)
             .mainAxisAlignment(Alignment.MainAxis.END)
+            .childIf(!shouldDisplayParametersButtonInPanelGap(), () -> createEditParametersButton(panel, syncManager))
             .child(createPowerPassButton())
             .child(createStructureUpdateButton(syncManager))
             .child(createPowerSwitchButton())
