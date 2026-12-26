@@ -40,6 +40,7 @@ import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 import gregtech.GTMod;
 import gregtech.api.casing.Casings;
 import gregtech.api.enums.Materials;
+import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
@@ -132,6 +133,7 @@ public class MTELargeCombustionEngine extends MTEExtendedPowerMultiBlockBase<MTE
                 new ResourceLocation("gregtech", "large-combustion-engine"),
                 ImmutableMap.<String, Object>builder()
                     .put("lubricant", formatNumber(LUBRICANT_PER_HOUR))
+                    .put("lubricant_boosted", formatNumber(LUBRICANT_PER_HOUR * 2))
                     .put("oxygen", formatNumber(OXYGEN_RATE))
                     .put("default_output", formatNumber(DEFAULT_OUTPUT_EU))
                     .put("default_eff", formatNumber(DEFAULT_EFFICIENCY_PERCENT))
@@ -141,17 +143,17 @@ public class MTELargeCombustionEngine extends MTEExtendedPowerMultiBlockBase<MTE
                     .build())
             .addPollutionAmount(getPollutionPerSecond(null))
             .beginStructureBlock(8, 3, 3, false)
-            .addController("Front left, 2nd layer")
-            .addCasing("21", "PTFE Frame Box", false)
-            .addCasing("19", "Chemically Inert Machine Casing", false)
-            .addCasing("10-15", StatCollector.translateToLocal("gt.blockcasings4.2.name"), false)
-            .addCasing("8", StatCollector.translateToLocal("gt.blockcasings4.13.name"), false)
-            .addCasing("4", StatCollector.translateToLocal("gt.blockcasings2.4.name"), false)
-            .addDynamoHatch("1", "Right center casing", 3)
-            .addMaintenanceHatch("1", "Any titanium machine casing NOT next to a gearbox", 2)
-            .addMufflerHatch("1", "Any titanium machine casing NOT next to a gearbox", 2)
-            .addInputHatch("1+", "Any titanium machine casing next to a gearbox", 1)
-            .addAir("4x2 area in front of the engine intake casings")
+            .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_left_2nd_layer"))
+            .addCasing("21", OrePrefixes.frameGt.getLocalizedNameForItem(Materials.Polytetrafluoroethylene), false)
+            .addCasing("19", Casings.ChemicallyInertMachineCasing.getLocalizedName(), false)
+            .addCasing("10-15", Casings.StableTitaniumMachineCasing.getLocalizedName(), false)
+            .addCasing("8", Casings.EngineIntakeCasing.getLocalizedName(), false)
+            .addCasing("4", Casings.TitaniumGearBoxCasing.getLocalizedName(), false)
+            .addDynamoHatch("1", StatCollector.translateToLocal("gt.mbtt.structure.right_center_casing"), 3)
+            .addMaintenanceHatch("1", StatCollector.translateToLocal("gt.mbtt.structure.any_titanium_casing_not_next_to_gearbox"), 2)
+            .addMufflerHatch("1", StatCollector.translateToLocal("gt.mbtt.structure.any_titanium_casing_not_next_to_gearbox"), 2)
+            .addInputHatch("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_titanium_casing_next_to_gearbox"), 1)
+            .addAir(StatCollector.translateToLocal("gt.mbtt.structure.area_in_front_of_engine_intakes"))
             .addStructureInfo("")
             .addStructureFooter(StatCollector.translateToLocal("GT5U.MBTT.Structure.DynamoLimit"))
             .toolTipFinisher();
