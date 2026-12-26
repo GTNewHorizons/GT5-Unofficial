@@ -17,18 +17,19 @@ import net.minecraftforge.common.util.ForgeDirection;
 
 import org.lwjgl.opengl.GL11;
 
+import com.cleanroommc.modularui.api.IThemeApi;
+import com.cleanroommc.modularui.drawable.Rectangle;
 import com.cleanroommc.modularui.factory.PosGuiData;
 import com.cleanroommc.modularui.screen.ModularPanel;
 import com.cleanroommc.modularui.screen.UISettings;
-import com.cleanroommc.modularui.utils.MouseData;
+import com.cleanroommc.modularui.utils.Color;
 import com.cleanroommc.modularui.value.sync.BooleanSyncValue;
 import com.cleanroommc.modularui.value.sync.DoubleSyncValue;
+import com.cleanroommc.modularui.value.sync.InteractionSyncHandler;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
-import com.cleanroommc.modularui.value.sync.PhantomItemSlotSH;
+import com.cleanroommc.modularui.widgets.ButtonWidget;
 import com.cleanroommc.modularui.widgets.ProgressWidget;
-import com.cleanroommc.modularui.widgets.slot.ItemSlot;
-import com.cleanroommc.modularui.widgets.slot.ModularSlot;
-import com.cleanroommc.modularui.widgets.slot.PhantomItemSlot;
+import com.cleanroommc.modularui.widgets.layout.Flow;
 import com.gtnewhorizon.gtnhlib.client.model.wavefront.WavefrontVBOBuilder;
 import com.gtnewhorizon.gtnhlib.client.renderer.vao.IVertexArrayObject;
 
@@ -350,30 +351,34 @@ public class MTEIceCreamMachine extends MTEBasicMachine implements IMTERenderer,
             }
 
             @Override
-            protected ItemSlot createSpecialSlot() {
-                // Click-to-apply slot (like the Cleanroom's maintenance slot)
-                return new PhantomItemSlot() {
+            protected boolean doesAddSpecialSlot() {
+                return false;
+            }
 
-                    @Override
-                    public boolean handleDragAndDrop(ItemStack draggedStack, int button) {
-                        return false;
-                    }
+            @Override
+            protected Flow createBottomRightCornerFlow(ModularPanel panel, PanelSyncManager syncManager) {
+                return super.createBottomRightCornerFlow(panel, syncManager).child(createRepairButton(syncManager));
+            }
 
-                    @Override
-                    public PhantomItemSlot slot(ModularSlot slot) {
-                        return syncHandler(new PhantomItemSlotSH(slot) {
+            // Click-to-apply (like the maintenance hatch)
+            private ButtonWidget<?> createRepairButton(PanelSyncManager syncManager) {
+                InteractionSyncHandler repairHandler = new InteractionSyncHandler().setOnMousePressed(mouseData -> {
+                    if (mouseData.isClient()) return;
+                    ItemStack cursorStack = syncManager.getCursorItem();
+                    if (cursorStack == null) return;
 
-                            @Override
-                            protected void phantomClick(MouseData mouseData, ItemStack cursorStack) {
-                                if (cursorStack == null) return;
-                                machine.tryRepairWithStack(cursorStack);
-                                syncManager.setCursorItem(cursorStack.stackSize < 1 ? null : cursorStack);
-                            }
-                        });
-                    }
-                }.slot(new ModularSlot(machine.inventoryHandler, machine.getSpecialSlotIndex()))
+                    machine.tryRepairWithStack(cursorStack);
+                    syncManager.setCursorItem(cursorStack.stackSize < 1 ? null : cursorStack);
+                });
+                return new ButtonWidget<>().syncHandler(repairHandler)
+                    .playClickSound(false)
+                    .widgetTheme(IThemeApi.ITEM_SLOT)
                     .marginRight(SLOT_SIZE / 2)
                     .backgroundOverlay(GTGuiTextures.SLOT_MAINTENANCE)
+                    .hoverOverlay(
+                        new Rectangle().color(Color.withAlpha(Color.WHITE.main, 0x60))
+                            .asIcon()
+                            .size(16))
                     .tooltip(
                         t -> t.addLine(StatCollector.translateToLocal("gt.icecreammachine.repairslot.tooltip"))
                             .addLine(StatCollector.translateToLocal("gt.icecreammachine.repairslot.tooltip.1")))
