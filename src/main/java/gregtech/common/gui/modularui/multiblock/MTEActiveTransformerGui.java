@@ -19,13 +19,25 @@ import com.cleanroommc.modularui.widgets.layout.Flow;
 
 import gregtech.api.modularui2.GTWidgetThemes;
 import gregtech.api.util.GTTextBuilder;
-import gregtech.common.gui.modularui.multiblock.base.TTMultiblockBaseGui;
+import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import tectech.thing.metaTileEntity.multi.MTEActiveTransformer;
 
-public class MTEActiveTransformerGui extends TTMultiblockBaseGui<MTEActiveTransformer> {
+public class MTEActiveTransformerGui extends MTEMultiBlockBaseGui<MTEActiveTransformer> {
 
     public MTEActiveTransformerGui(MTEActiveTransformer multiblock) {
         super(multiblock);
+    }
+
+    @Override
+    protected int getTextBoxToInventoryGap() {
+        return 4;
+    }
+
+    @Override
+    protected Flow createPanelGap(ModularPanel parent, PanelSyncManager syncManager) {
+        return Flow.row()
+            .fullWidth()
+            .height(getTextBoxToInventoryGap());
     }
 
     @Override
@@ -43,8 +55,6 @@ public class MTEActiveTransformerGui extends TTMultiblockBaseGui<MTEActiveTransf
         syncManager.syncValue("transferredLast30Secs", transferredLast30Secs);
         syncManager.syncValue("transferredLast1Min", transferredLast1Min);
 
-        IntSyncValue startupCheckSyncer = new IntSyncValue(multiblock::getmStartUpCheck);
-        syncManager.syncValue("startupCheck", startupCheckSyncer);
         IntSyncValue hatchTierSyncer = new IntSyncValue(multiblock::calculateHatchTier);
         syncManager.syncValue("hatchTier", hatchTierSyncer);
 
