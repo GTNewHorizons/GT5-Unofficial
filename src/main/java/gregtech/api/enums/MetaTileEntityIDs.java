@@ -854,7 +854,7 @@ public enum MetaTileEntityIDs {
     INDUSTRIAL_APIARY(9399),
     // UNUSED(9400),
     /**
-     * @see {@link MetaTileEntityIDs#DroneCentre}
+     * @see {@link MetaTileEntityIDs#DroneCenter}
      */
     DroneDownLink(9401),
     PURIFICATION_PLANT_CONTROLLER(9402),
@@ -1831,7 +1831,7 @@ public enum MetaTileEntityIDs {
     CryogenicFreezer(15565),
     IndustrialMixer(15566),
     InfiniteFluidDrillingRig(15567),
-    DroneCentre(15568),
+    DroneCenter(15568),
     MegaOilCracker(15569),
     QuadcellPlasmaCollider(15570),
     ENTROPIC_PROCESSOR(15750),

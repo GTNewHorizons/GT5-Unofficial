@@ -97,7 +97,7 @@ public class DetravOreMarkerRenderer {
         int dim = player.worldObj.provider.dimensionId;
         Vec3 eyeVec = viewEntity.getPosition(event.partialTicks);
         Vector3d eye = new Vector3d(eyeVec.xCoord, eyeVec.yCoord, eyeVec.zCoord);
-        Vector3d centre = new Vector3d();
+        Vector3d center = new Vector3d();
 
         long now = System.currentTimeMillis();
         long lifetimeMs = Client.render.detravOreMarkerTimeout * 1000L;
@@ -125,7 +125,7 @@ public class DetravOreMarkerRenderer {
             double dist = eye.distance(m.x + 0.5d, m.y + 0.5d, m.z + 0.5d);
             if (dist > MAX_RENDER_DIST) continue;
 
-            Plane plane = Plane.lookingAt(centre.set(m.x + 0.5d, m.y + 0.5d, m.z + 0.5d), eye);
+            Plane plane = Plane.lookingAt(center.set(m.x + 0.5d, m.y + 0.5d, m.z + 0.5d), eye);
             float half = (float) Math.max(0.25d, dist * 0.03d);
 
             IIconContainer ore = m.ore;
