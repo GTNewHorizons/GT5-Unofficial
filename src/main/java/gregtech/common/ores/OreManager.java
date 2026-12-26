@@ -86,12 +86,14 @@ public final class OreManager {
 
     public static boolean setOreForWorldGen(World world, int x, int y, int z, IStoneType defaultStone,
         IOreMaterial material, boolean small) {
+        return setOreForWorldGen(world, x, y, z, defaultStone, material, small, 3);
+    }
+
+    public static boolean setOreForWorldGen(World world, int x, int y, int z, IStoneType defaultStone,
+        IOreMaterial material, boolean small, int flags) {
         ImmutableBlockMeta oreBlock = getOreBlockForWorldGen(world, x, y, z, defaultStone, material, small);
-
         if (oreBlock == null) return false;
-
-        world.setBlock(x, y, z, oreBlock.getBlock(), oreBlock.getBlockMeta(), 3);
-
+        world.setBlock(x, y, z, oreBlock.getBlock(), oreBlock.getBlockMeta(), flags);
         return true;
     }
 

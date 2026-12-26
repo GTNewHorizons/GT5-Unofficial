@@ -13,8 +13,6 @@ import net.minecraft.world.World;
 import net.minecraft.world.chunk.IChunkProvider;
 
 import gregtech.api.GregTechAPI;
-import gregtech.api.enums.StoneType;
-import gregtech.api.interfaces.IStoneType;
 import gregtech.api.objects.XSTR;
 import gregtech.api.world.GTWorldgen;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
