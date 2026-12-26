@@ -172,7 +172,7 @@ public class GregtechDehydrator {
             GregtechItemList.GT_Dehydrator_MV.get(1),
             new Object[] { "ECE", "WMW", "GPG", 'M', HULL, 'P', ROBOT_ARM, 'E',
                 OrePrefixes.wireFine.get(Materials.RedAlloy), 'C', CIRCUIT, 'W',
-                OrePrefixes.cableGt04.get(Materials.Copper), 'G', OrePrefixes.gearGt.get(Materials.Steel) },
+                OrePrefixes.cableGt04.get(Materials.AnyCopper), 'G', OrePrefixes.gearGt.get(Materials.Steel) },
             2);
 
         GTModHandler.addMachineCraftingRecipe(

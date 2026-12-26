@@ -17,6 +17,7 @@ import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.TierEU;
+import gregtech.api.objects.OreDictItemStack;
 import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTOreDictUnificator;
 import gtPlusPlus.core.material.MaterialsAlloy;
@@ -217,7 +218,7 @@ public class RecipesMachinesTiered {
             .itemInputs(
                 GregtechItemList.Energy_Core_LV.get(1),
                 MaterialsAlloy.TANTALUM_CARBIDE.getPlate(4),
-                GTOreDictUnificator.get(OrePrefixes.cableGt04, Materials.AnnealedCopper, 2),
+                new OreDictItemStack("cableGt04AnyCopper", 2),
                 GTOreDictUnificator.get(OrePrefixes.circuit, Materials.HV, 2),
                 MaterialsAlloy.TANTALUM_CARBIDE.getScrew(6),
                 MaterialsElements.STANDALONE.BLACK_METAL.getBolt(12))
@@ -369,7 +370,7 @@ public class RecipesMachinesTiered {
             .itemInputs(
                 GregtechItemList.Energy_Core_MV.get(4),
                 MaterialsAlloy.TANTALUM_CARBIDE.getPlate(8),
-                GTOreDictUnificator.get(OrePrefixes.wireGt08, Materials.AnnealedCopper, 4),
+                new OreDictItemStack("wireGt08AnyCopper", 4),
                 GTOreDictUnificator.get(OrePrefixes.circuit, Materials.MV, 4),
                 MaterialsAlloy.TANTALUM_CARBIDE.getLongRod(4),
                 MaterialsAlloy.EGLIN_STEEL.getGear(5))
@@ -522,7 +523,7 @@ public class RecipesMachinesTiered {
                 ItemList.Casing_MV.get(1),
                 MaterialsAlloy.EGLIN_STEEL.getPlate(8),
                 MaterialsAlloy.EGLIN_STEEL.getGear(2),
-                GTOreDictUnificator.get(OrePrefixes.cableGt02, Materials.AnnealedCopper, 4),
+                new OreDictItemStack("cableGt02AnyCopper", 4),
                 GTOreDictUnificator.get(OrePrefixes.circuit, Materials.MV, 2))
             .circuit(20)
             .itemOutputs(GregtechItemList.GTPP_Casing_MV.get(1))
@@ -1086,14 +1087,14 @@ public class RecipesMachinesTiered {
             BITS | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
             new Object[] { "PCP", "EME", "GWG", 'M', ItemList.Hull_MV, 'P', ItemList.Electric_Piston_MV, 'E',
                 ItemList.Electric_Motor_MV, 'C', OrePrefixes.circuit.get(Materials.MV), 'W',
-                OrePrefixes.cableGt01.get(Materials.AnnealedCopper), 'G', MaterialsAlloy.EGLIN_STEEL.getGear(2) });
+                OrePrefixes.cableGt01.get(Materials.AnyCopper), 'G', MaterialsAlloy.EGLIN_STEEL.getGear(2) });
 
         GTValues.RA.stdBuilder()
             .itemInputs(
                 ItemList.Hull_MV.get(1),
                 ItemList.Electric_Motor_MV.get(2),
                 ItemList.Electric_Piston_MV.get(2),
-                GTOreDictUnificator.get(OrePrefixes.cableGt01, Materials.AnnealedCopper, 1L),
+                new OreDictItemStack("cableGt01AnyCopper", 1),
                 GTOreDictUnificator.get(OrePrefixes.circuit, Materials.MV, 1L),
                 MaterialsAlloy.EGLIN_STEEL.getGear(2))
             .circuit(14)
