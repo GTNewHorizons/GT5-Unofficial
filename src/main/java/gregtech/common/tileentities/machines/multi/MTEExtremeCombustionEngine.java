@@ -394,8 +394,8 @@ public class MTEExtremeCombustionEngine extends MTEExtendedPowerMultiBlockBase<M
                     return SimpleCheckRecipeResult.ofFailure("fuel_quality_too_high");
                 }
 
-                // Deplete Lubricant. 1000L should = 1 hour of runtime (if baseEU = 2048)
-                if ((mRuntime % 72 == 0 || mRuntime == 0)
+                // Deplete Lubricant. 8000L should = 1 hour of runtime (if baseEU = 2048)
+                if ((mRuntime % 9 == 0 || mRuntime == 0)
                     && !depleteInput(Materials.Lubricant.getFluid((boostEu ? 2L : 1L) * getAdditiveFactor())))
                     return SimpleCheckRecipeResult.ofFailure("no_lubricant");
 
