@@ -150,8 +150,10 @@ public class TileEntityVolumetricFlaskSetter extends TileEntity implements ISide
                     if (aTypeInCheckedSlot > 0 && (aTypeInSlot == aTypeInCheckedSlot) && f != null) {
                         if (g.getItem() == f.getItem()
                             && VolumetricFlaskHelper.getFlaskCapacity(f) == getCapacityForSlot(e)
-                            && ((aInputFluidStack == null && aFluidInCheckedSlot == null)
-                                || aInputFluidStack.isFluidEqual(aFluidInCheckedSlot))) {
+                            && (aInputFluidStack == null ? aFluidInCheckedSlot == null
+                                : aInputFluidStack.isFluidEqual(aFluidInCheckedSlot)
+                                    && Math.min(aInputFluidStack.amount, getCapacityForSlot(e))
+                                        == aFluidInCheckedSlot.amount)) {
                             aSize = f.stackSize + g.stackSize;
                             if (aSize > 16) {
                                 aInputStack = g.copy();

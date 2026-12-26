@@ -847,7 +847,6 @@ public enum GregtechItemList implements IItemContainer {
     PersonalHealingDevice,
     Hatch_Input_Debug_Steam,
     SupremePizzaGloves,
-    LFTRControlCircuit,
 
     ChargePack_LV,
     ChargePack_MV,
