@@ -50,9 +50,13 @@ public class TTMultiblockBaseGui<T extends TTMultiblockBase> extends MTEMultiBlo
             .leftRel(1, -2, 1)
             .mainAxisAlignment(Alignment.MainAxis.END)
             .child(createPowerPassButton())
-            .child(createEditParametersButton(panel, syncManager))
+            .childIf(showParametersButton(), () -> createEditParametersButton(panel, syncManager))
             .child(createPowerSwitchButton())
             .childIf(multiblock.doesBindPlayerInventory(), this::createControllerSlot);
+    }
+
+    protected boolean showParametersButton() {
+        return true;
     }
 
     protected ItemSlot createControllerSlot() {

@@ -334,6 +334,14 @@ gg.scanner.info.les.node_power=Сила узла ауры:
 gg.scanner.info.les.purification_efficiency=Эффективность очистки:
 gg.scanner.info.les.speed_up=Ускорение:
 
+gg.gui.naquadah.fuel=Топливо: %s
+gg.gui.naquadah.unknown=неизвестно
+gg.gui.naquadah.air=Жидкий воздух: §b%s§r/с
+gg.gui.naquadah.rate=Расход: §b%s§r/с
+gg.gui.naquadah.output=Генерация: §a%s§r EU/t
+gg.gui.naquadah.coolant=Охладитель: %s (§b%s%%§r)
+gg.gui.naquadah.exciter=Усилитель: %s (§e×%s§r)
+gg.gui.naquadah.none=отсутствует
 gg.scanner.info.generator.generates=Сейчас генерирует: %s EU/t
 gg.scanner.info.generator.problems=Проблемы:
 gg.scanner.info.generator.efficiency=Эффективность:
