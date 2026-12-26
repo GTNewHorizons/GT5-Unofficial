@@ -350,20 +350,28 @@ public abstract class MTEFusionComputer extends MTEEnhancedMultiBlockBase<MTEFus
         logic.setUnlimitedTierSkips();
     }
 
+    protected int getActiveCasingTextureIndex() {
+        return 52;
+    }
+
     public boolean turnCasingActive(boolean status) {
+        int textureIndex = status ? getActiveCasingTextureIndex() : 53;
+        for (var hatch : this.mMaintenanceHatches) {
+            hatch.updateTexture(textureIndex);
+        }
         if (this.mEnergyHatches != null) {
             for (MTEHatchEnergy hatch : this.mEnergyHatches) {
-                hatch.updateTexture(status ? 52 : 53);
+                hatch.updateTexture(textureIndex);
             }
         }
         if (this.mOutputHatches != null) {
             for (MTEHatchOutput hatch : this.mOutputHatches) {
-                hatch.updateTexture(status ? 52 : 53);
+                hatch.updateTexture(textureIndex);
             }
         }
         if (this.mInputHatches != null) {
             for (MTEHatchInput hatch : this.mInputHatches) {
-                hatch.updateTexture(status ? 52 : 53);
+                hatch.updateTexture(textureIndex);
             }
         }
         return true;
