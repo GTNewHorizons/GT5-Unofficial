@@ -33,6 +33,7 @@ public class ExoticEnergyInputHelper {
     public static boolean drainEnergy(long aEU, Iterable<? extends MTEHatch> hatches) {
         for (MTEHatch hatch : hatches) {
             aEU -= drainFromHatch(hatch, aEU);
+            if (aEU <= 0) return true;
         }
         return aEU <= 0;
     }

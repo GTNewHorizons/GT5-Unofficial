@@ -51,8 +51,8 @@ public class CoverWirelessFluidDetector extends CoverAdvancedRedstoneTransmitter
     }
 
     @Override
-    protected void readDataFromNbt(NBTBase nbt) {
-        super.readDataFromNbt(nbt);
+    protected void readSettingsDataFromNbt(NBTBase nbt) {
+        super.readSettingsDataFromNbt(nbt);
 
         NBTTagCompound tag = (NBTTagCompound) nbt;
         threshold = tag.getInteger("threshold");

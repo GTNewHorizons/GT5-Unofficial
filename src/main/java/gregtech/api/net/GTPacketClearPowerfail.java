@@ -1,5 +1,8 @@
 package gregtech.api.net;
 
+import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.network.INetHandler;
+import net.minecraft.network.NetHandlerPlayServer;
 import net.minecraft.world.IBlockAccess;
 
 import com.google.common.io.ByteArrayDataInput;
@@ -17,6 +20,7 @@ import io.netty.buffer.ByteBuf;
 public class GTPacketClearPowerfail extends GTPacket {
 
     private int dim, x, y, z;
+    private EntityPlayerMP sender;
 
     GTPacketClearPowerfail() {}
 
@@ -53,6 +57,11 @@ public class GTPacketClearPowerfail extends GTPacket {
     }
 
     @Override
+    public void setINetHandler(INetHandler handler) {
+        sender = ((NetHandlerPlayServer) handler).playerEntity;
+    }
+
+    @Override
     public void process(IBlockAccess blockAccess) {
         if (FMLCommonHandler.instance()
             .getEffectiveSide()
@@ -75,6 +84,6 @@ public class GTPacketClearPowerfail extends GTPacket {
     }
 
     private void clearServer() {
-        GTMod.proxy.powerfailTracker.removePowerfailEvents(dim, x, y, z);
+        GTMod.proxy.powerfailTracker.removePowerfailEvents(sender, dim, x, y, z);
     }
 }

@@ -8,7 +8,7 @@ import gregtech.api.util.GTMusicSystem;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 
-public class GTPacketMusicSystemData extends GTPacket {
+public class GTPacketMusicSystemData extends GTPacket implements IClientboundPacket {
 
     ByteBuf storedData;
 

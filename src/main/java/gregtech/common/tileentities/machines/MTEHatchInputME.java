@@ -228,52 +228,33 @@ public class MTEHatchInputME extends MTEHatchInput implements IPowerChannelState
             return;
         }
 
-        boolean changed = false;
         int index = 0;
+        boolean configChanged = false;
         while (iterator.hasNext() && index < SLOT_COUNT) {
             IAEFluidStack curr = iterator.next();
 
             if (curr.getStackSize() < minAutoPullAmount) continue;
 
-            Slot oldSlot = slots[index];
-            FluidStack oldStack = oldSlot == null ? null : oldSlot.extracted;
-            FluidStack stack = curr.getFluidStack();
-            if (stack == null) {
-                changed = true;
-                slots[index++] = null;
-                continue;
+            Slot slot = slots[index];
+            FluidStack newStack = GTUtility.createFluidStack(curr.getFluidStack(), curr.getStackSize());
+            // lower amount/disappearance is not considered 'new fluids'
+            if (slot == null || !GTUtility.areFluidsEqual(slot.config, newStack)) {
+                slots[index] = slot = new Slot(GTUtility.copyAmount(1, newStack));
+                configChanged = true;
+                justHadNewFluids = true; // different type
+            } else if (slot.extracted == null || curr.getStackSize() > GTUtility.getFluidAmount(slot.extracted)) {
+                justHadNewFluids = true; // same type, higher amount
             }
-
-            FluidStack newStack = GTUtility.createFluidStack(stack, curr.getStackSize());
-            Slot newSlot = new Slot(GTUtility.copyAmount(1, newStack));
-            newSlot.extracted = newStack;
-            newSlot.extractedAmount = GTUtility.getFluidAmount(newStack);
-            slots[index] = newSlot;
-
-            if (!GTUtility.areFluidsEqual(oldStack, newStack)) {
-                changed = true;
-                justHadNewFluids = true;
-            } else {
-                long oldAmount = GTUtility.getFluidAmount(oldStack);
-                changed |= newSlot.extractedAmount != oldAmount;
-                if (newSlot.extractedAmount > oldAmount) justHadNewFluids = true;
-            }
+            slot.extracted = newStack;
+            slot.extractedAmount = curr.getStackSize();
             index++;
         }
         for (int i = index; i < slots.length; i++) {
-            changed |= slots[i] != null;
+            if (slots[i] == null) continue;
             slots[i] = null;
+            configChanged = true;
         }
-
-        if (index > 0) {
-            if (changed || MachineStats.machines.useStackWatcher) {
-                configureWatchers();
-            } else if (watcher != null) {
-                scheduleRecipeCheck(RecipeCheckReason.UNCHANGED_AUTO_PULL);
-            }
-        } else if (watcher != null && !watcher.isEmpty()) {
-            watcher.clear();
-        }
+        if (configChanged) configureWatchers();
     }
 
     public FluidStack[] getStoredFluids() {

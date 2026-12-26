@@ -17,10 +17,7 @@ public enum RecipeCheckReason {
      * input restocking, or power trickling into a buffer. These are deferred while a post-failure cooldown is active
      * (see {@code recipeCheckFailCooldown}); with the default cooldown of 0 they still run instantly.
      */
-    THROTTLED(true),
-
-    /** ME stacks and amounts are unchanged after auto-pull with stack watching disabled. */
-    UNCHANGED_AUTO_PULL(true);
+    THROTTLED(true);
 
     public final boolean throttled;
 

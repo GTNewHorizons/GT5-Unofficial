@@ -81,9 +81,11 @@ public abstract class MTEExtendedPowerMultiBlockBase<T extends MTEEnhancedMultiB
     public boolean drainEnergyInput(long aEU) {
         for (int i = 0; i < mEnergyHatches.size(); i++) {
             aEU -= ExoticEnergyInputHelper.drainFromHatch(mEnergyHatches.get(i), aEU);
+            if (aEU <= 0) return true;
         }
         for (int i = 0; i < mExoticEnergyHatches.size(); i++) {
             aEU -= ExoticEnergyInputHelper.drainFromHatch(mExoticEnergyHatches.get(i), aEU);
+            if (aEU <= 0) return true;
         }
         return aEU <= 0;
     }

@@ -29,7 +29,7 @@ public class MTEPCBFactoryGui extends MTEMultiBlockBaseGui<MTEPCBFactory> {
         return super.createRightPanelGapRow(parent, syncManager).child(
             new TextFieldWidget().formatAsInteger(true)
                 .defaultNumber(100)
-                .numbersInt(50, 200)
+                .numbersInt(MTEPCBFactory.MIN_TRACE_SIZE, MTEPCBFactory.MAX_TRACE_SIZE)
                 .syncHandler("traceSize")
                 .width(40)
                 .tooltip(t -> t.addLine(translateToLocal("GT5U.MBTT.PCB.Tooltip.5"))));

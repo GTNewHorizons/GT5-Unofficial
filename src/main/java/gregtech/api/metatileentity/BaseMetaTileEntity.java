@@ -390,7 +390,8 @@ public class BaseMetaTileEntity extends CommonBaseMetaTileEntity implements IAct
      * Updates the average EU I/O
      */
     private void updateAvgEUIO() {
-        ensureAverageEUArrays();
+        // Created by the first EU transfer; most tiles never have one
+        if (mAverageEUInput == null) return;
         if (++mAverageEUInputIndex >= mAverageEUInput.length) {
             mAverageEUInputIndex = 0;
         }

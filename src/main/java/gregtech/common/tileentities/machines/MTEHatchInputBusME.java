@@ -723,50 +723,33 @@ public class MTEHatchInputBusME extends MTEHatchInputBus implements IRecipeProce
             return;
         }
 
-        boolean changed = false;
         int index = 0;
+        boolean configChanged = false;
         while (iterator.hasNext() && index < SLOT_COUNT) {
             IAEItemStack curr = iterator.next();
 
             if (curr.getStackSize() < minAutoPullStackSize) continue;
 
-            Slot oldSlot = slots[index];
-            ItemStack oldStack = oldSlot == null ? null : oldSlot.extracted;
+            Slot slot = slots[index];
             ItemStack newStack = curr.getItemStack();
-            ItemStack config = GTUtility.copyAmount(1, newStack);
-            if (config == null) {
-                changed = true;
-                slots[index++] = null;
-                continue;
+            // lower amount/disappearance is not considered 'new items'
+            if (slot == null || !slot.prototypeStack.isSameType(curr)) {
+                slots[index] = slot = new Slot(GTUtility.copyAmount(1, newStack));
+                configChanged = true;
+                justHadNewItems = true; // different type
+            } else if (slot.extracted == null || newStack.stackSize > slot.extracted.stackSize) {
+                justHadNewItems = true; // same type, higher amount
             }
-
-            Slot newSlot = new Slot(config);
-            newSlot.extracted = newStack;
-            newSlot.extractedAmount = newStack.stackSize;
-            slots[index] = newSlot;
-
-            if (!ItemStack.areItemStacksEqual(oldStack, newStack)) {
-                changed = true;
-                if (!GTUtility.areStacksEqual(oldStack, newStack) || newStack.stackSize > oldStack.stackSize) {
-                    justHadNewItems = true;
-                }
-            }
+            slot.extracted = newStack;
+            slot.extractedAmount = newStack.stackSize;
             index++;
         }
         for (int i = index; i < slots.length; i++) {
-            changed |= slots[i] != null;
+            if (slots[i] == null) continue;
             slots[i] = null;
+            configChanged = true;
         }
-
-        if (index > 0) {
-            if (changed || MachineStats.machines.useStackWatcher) {
-                configureWatchers();
-            } else if (watcher != null) {
-                scheduleRecipeCheck(RecipeCheckReason.UNCHANGED_AUTO_PULL);
-            }
-        } else if (watcher != null && !watcher.isEmpty()) {
-            watcher.clear();
-        }
+        if (configChanged) configureWatchers();
     }
 
     protected void updateAllInformationSlots() {
