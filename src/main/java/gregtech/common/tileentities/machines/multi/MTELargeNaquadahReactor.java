@@ -191,6 +191,11 @@ public class MTELargeNaquadahReactor extends TTMultiblockBase
     }
 
     @Override
+    public boolean supportsVoidProtection() {
+        return true;
+    }
+
+    @Override
     public @NotNull CheckRecipeResult checkProcessing_EM() {
         ArrayList<FluidStack> tFluids = getStoredFluids();
         for (int i = 0; i < tFluids.size() - 1; i++) {
@@ -212,11 +217,14 @@ public class MTELargeNaquadahReactor extends TTMultiblockBase
         if (tRecipe != null) {
             Pair<FluidStack, Integer> excitedInfo = getExcited(tFluids.toArray(new FluidStack[0]), false);
             int pall = excitedInfo == null ? 1 : excitedInfo.getValue();
+            FluidStack output = CrackRecipeAdder.copyFluidWithAmount(tRecipe.mFluidOutputs[0], pall);
+            if (!canOutputAll(new FluidStack[] { output })) {
+                return CheckRecipeResultRegistry.FLUID_OUTPUT_FULL;
+            }
             if (consumeFuel(
                 CrackRecipeAdder.copyFluidWithAmount(tRecipe.mFluidInputs[0], pall),
                 tFluids.toArray(new FluidStack[0]))) {
-                mOutputFluids = new FluidStack[] {
-                    CrackRecipeAdder.copyFluidWithAmount(tRecipe.mFluidOutputs[0], pall) };
+                mOutputFluids = new FluidStack[] { output };
                 basicOutput = tRecipe.mSpecialValue;
                 times = pall;
                 lockedFluid = excitedInfo == null ? null : excitedInfo.getKey();

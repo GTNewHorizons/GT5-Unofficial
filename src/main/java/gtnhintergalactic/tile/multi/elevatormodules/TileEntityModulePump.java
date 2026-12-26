@@ -4,6 +4,7 @@ import static gregtech.api.util.tooltip.TooltipHelper.anyCasingText;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 import net.minecraft.client.renderer.texture.IIconRegister;
@@ -28,15 +29,14 @@ import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.metatileentity.implementations.MTEHatchOutput;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.structure.error.StructureError;
+import gregtech.api.util.FluidEjectionHelper;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.ParallelHelper;
 import gregtech.common.gui.modularui.multiblock.TileEntityModulePumpGui;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
-import gregtech.common.tileentities.machines.outputme.MTEHatchOutputME;
 import gtnhintergalactic.recipe.SpacePumpingRecipes;
 import gtnhintergalactic.tile.multi.elevator.TileEntitySpaceElevator;
 import tectech.thing.metaTileEntity.multi.base.parameter.CompositeParameter;
@@ -64,9 +64,6 @@ public abstract class TileEntityModulePump extends TileEntityModuleBase implemen
 
     public static final int PUMP_BATCH_MIN = 1;
     public static final int PUMP_BATCH_MAX = 128;
-
-    /** Flag if this machine has an ME output hatch, will be updated in the structure check */
-    protected boolean hasMeOutputHatch = false;
 
     /**
      * Create new Space Pump module
@@ -172,34 +169,26 @@ public abstract class TileEntityModulePump extends TileEntityModuleBase implemen
         int usedEUt = 0;
         // We store the highest batch size as time multiplier
         int maxBatchSize = Math.clamp(batchParameter.getValue(), PUMP_BATCH_MIN, PUMP_BATCH_MAX);
+        // Never committed, only tracks the space taken by the earlier recipes
+        FluidEjectionHelper outputSpace = protectsExcessFluid()
+            ? new FluidEjectionHelper(getOutputHatches(), true, true)
+            : null;
+        boolean outputFull = false;
         for (int i = 0; i < getParallelRecipes(); i++) {
             FluidStack fluid = SpacePumpingRecipes.RECIPES
                 .get(Pair.of(planetTypeParameters[i].getValue(), gasTypeParameters[i].getValue()));
             if (fluid != null) {
                 int batchSize = Math.clamp(batchParameter.getValue(), PUMP_BATCH_MIN, PUMP_BATCH_MAX);
-                MTEHatchOutput targetOutput = null;
-                if (!hasMeOutputHatch && !eSafeVoid) {
-                    for (MTEHatchOutput output : mOutputHatches) {
-                        if (output.mFluid != null && output.mFluid.getFluid() != null
-                            && output.getLockedFluid() != null
-                            && output.getLockedFluid()
-                                .equals(fluid.getFluid())
-                            && output.mFluid.getFluid()
-                                .equals(fluid.getFluid())) {
-                            targetOutput = output;
-                            break;
-                        }
-                    }
-                }
                 int parallels = Math.min(parallelParameters[i].getValue(), getParallels());
-                if (targetOutput != null) {
-                    int outputSpace = targetOutput.getCapacity() - targetOutput.getFluidAmount();
-                    if (outputSpace < fluid.amount) {
+                if (outputSpace != null && parallels > 0) {
+                    long units = outputSpace
+                        .ejectFluids(Collections.singletonList(fluid), (long) parallels * batchSize);
+                    if (units == 0) {
+                        outputFull = true;
                         continue;
                     }
-                    parallels = Math.min(parallels, outputSpace / fluid.amount);
-                    batchSize = Math.min(batchSize, outputSpace / (fluid.amount * parallels));
-                    maxBatchSize = Math.max(maxBatchSize, batchSize);
+                    parallels = (int) Math.min(parallels, units);
+                    batchSize = (int) Math.min(batchSize, units / parallels);
                 }
                 if (parallels > 0 && batchSize > 0) {
                     fluid = fluid.copy();
@@ -210,13 +199,17 @@ public abstract class TileEntityModulePump extends TileEntityModuleBase implemen
             }
         }
 
+        if (outputs.isEmpty()) {
+            return outputFull ? CheckRecipeResultRegistry.FLUID_OUTPUT_FULL : CheckRecipeResultRegistry.NO_RECIPE;
+        }
+
         lEUt = -usedEUt;
         mOutputFluids = outputs.toArray(new FluidStack[0]);
         eAmpereFlow = 1;
         mEfficiencyIncrease = 10000;
         mMaxProgresstime = 20 * maxBatchSize;
 
-        return !outputs.isEmpty() ? CheckRecipeResultRegistry.SUCCESSFUL : CheckRecipeResultRegistry.NO_RECIPE;
+        return CheckRecipeResultRegistry.SUCCESSFUL;
     }
 
     /**
@@ -230,14 +223,6 @@ public abstract class TileEntityModulePump extends TileEntityModuleBase implemen
     public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
         super.checkMachine(aBaseMetaTileEntity, aStack, errors);
         checkHasOutputHatch(errors);
-        hasMeOutputHatch = false;
-        if (!errors.isEmpty()) return;
-        for (MTEHatchOutput output : mOutputHatches) {
-            if (output instanceof MTEHatchOutputME) {
-                hasMeOutputHatch = true;
-                break;
-            }
-        }
     }
 
     /**
@@ -288,6 +273,16 @@ public abstract class TileEntityModulePump extends TileEntityModuleBase implemen
     public void registerIcons(IIconRegister aBlockIconRegister) {
         engraving = Textures.BlockIcons.custom(Mods.GregTech.resourceDomain, "iconsets/OVERLAY_SIDE_PUMP_MODULE");
         super.registerIcons(aBlockIconRegister);
+    }
+
+    @Override
+    public boolean supportsVoidProtection() {
+        return true;
+    }
+
+    @Override
+    protected boolean migratesSafeVoid() {
+        return true;
     }
 
     @Override

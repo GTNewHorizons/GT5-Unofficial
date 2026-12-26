@@ -31,8 +31,6 @@ public class TecTechUITextures {
         .mapToObj(i -> UITexture.fullImage(MODID, "gui/overlay_button/uncertainty/" + i))
         .collect(Collectors.toList())
         .toArray(new UITexture[0]);
-    public static final UITexture OVERLAY_BUTTON_SAFE_VOID_DISABLED = UITexture
-        .fullImage(MODID, "gui/overlay_button/safe_void_disabled");
     public static final UITexture OVERLAY_BUTTON_SAFE_VOID_OFF = UITexture
         .fullImage(MODID, "gui/overlay_button/safe_void_off");
     public static final UITexture OVERLAY_BUTTON_SAFE_VOID_ON = UITexture

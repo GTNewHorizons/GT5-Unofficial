@@ -48,6 +48,7 @@ import com.gtnewhorizons.modularui.api.math.Color;
 import com.gtnewhorizons.modularui.api.math.Pos2d;
 import com.gtnewhorizons.modularui.api.screen.ModularWindow;
 import com.gtnewhorizons.modularui.api.screen.UIBuildContext;
+import com.gtnewhorizons.modularui.api.widget.IWidgetBuilder;
 import com.gtnewhorizons.modularui.api.widget.Widget;
 import com.gtnewhorizons.modularui.common.internal.wrapper.BaseSlot;
 import com.gtnewhorizons.modularui.common.widget.ButtonWidget;
@@ -67,6 +68,7 @@ import gregtech.api.enums.HarvestTool;
 import gregtech.api.enums.Mods;
 import gregtech.api.enums.SoundResource;
 import gregtech.api.enums.Textures;
+import gregtech.api.enums.VoidingMode;
 import gregtech.api.gui.modularui.GTUITextures;
 import gregtech.api.interfaces.IHatchElement;
 import gregtech.api.interfaces.IIconContainer;
@@ -182,7 +184,7 @@ public abstract class TTMultiblockBase extends MTEExtendedPowerMultiBlockBase<TT
     public boolean ePowerPassCover = false;
 
     // functionality toggles - changed by buttons in gui also
-    public boolean ePowerPass = false, eSafeVoid = false;
+    public boolean ePowerPass = false;
 
     // endregion
 
@@ -357,11 +359,6 @@ public abstract class TTMultiblockBase extends MTEExtendedPowerMultiBlockBase<TT
             new ChatComponentTranslation(
                 "tt.keyword.PowerPass",
                 trueFalse(ePowerPass).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.BLUE))));
-
-        info.add(
-            new ChatComponentTranslation(
-                "tt.keyword.SafeVoid",
-                trueFalse(eSafeVoid).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.BLUE))));
 
     }
 
@@ -603,7 +600,6 @@ public abstract class TTMultiblockBase extends MTEExtendedPowerMultiBlockBase<TT
         aNBT.setBoolean("eParam", eParameters);
         aNBT.setBoolean("ePass", ePowerPass);
         aNBT.setBoolean("ePowerPassCover", ePowerPassCover);
-        aNBT.setBoolean("eVoid", eSafeVoid);
         aNBT.setBoolean("eBoom", eDismantleBoom);
         aNBT.setBoolean("eOK", mMachine);
         // Ensures compatibility
@@ -684,7 +680,9 @@ public abstract class TTMultiblockBase extends MTEExtendedPowerMultiBlockBase<TT
         eParameters = !aNBT.hasKey("eParam") || aNBT.getBoolean("eParam");
         ePowerPass = aNBT.getBoolean("ePass");
         ePowerPassCover = aNBT.getBoolean("ePowerPassCover");
-        eSafeVoid = aNBT.getBoolean("eVoid");
+        if (migratesSafeVoid() && aNBT.hasKey("eVoid")) {
+            voidingMode = aNBT.getBoolean("eVoid") ? VoidingMode.VOID_ALL : VoidingMode.VOID_NONE;
+        }
         eDismantleBoom = aNBT.getBoolean("eBoom");
         mMachine = aNBT.getBoolean("eOK");
 
@@ -2134,8 +2132,9 @@ public abstract class TTMultiblockBase extends MTEExtendedPowerMultiBlockBase<TT
         return true;
     }
 
-    public boolean isSafeVoidButtonEnabled() {
-        return true;
+    /** Whether old saves of this machine used the safe void flag to protect its outputs */
+    protected boolean migratesSafeVoid() {
+        return false;
     }
 
     public boolean isAllowedToWorkButtonEnabled() {
@@ -2210,9 +2209,7 @@ public abstract class TTMultiblockBase extends MTEExtendedPowerMultiBlockBase<TT
         builder.widget(powerPassButton)
             .widget(new FakeSyncWidget.BooleanSyncer(() -> ePowerPass, val -> ePowerPass = val))
             .widget(new FakeSyncWidget.BooleanSyncer(() -> ePowerPassCover, val -> ePowerPassCover = val));
-        Widget safeVoidButton = createSafeVoidButton();
-        builder.widget(safeVoidButton)
-            .widget(new FakeSyncWidget.BooleanSyncer(() -> eSafeVoid, val -> eSafeVoid = val));
+        builder.widget(createVoidExcessButton(builder));
         Widget powerSwitchButton = createPowerSwitchButton();
         builder.widget(powerSwitchButton)
             .widget(new FakeSyncWidget.BooleanSyncer(() -> getBaseMetaTileEntity().isAllowedToWork(), val -> {
@@ -2326,35 +2323,22 @@ public abstract class TTMultiblockBase extends MTEExtendedPowerMultiBlockBase<TT
         return (ButtonWidget) button;
     }
 
-    protected ButtonWidget createSafeVoidButton() {
-        Widget button = new ButtonWidget().setOnClick((clickData, widget) -> {
-            if (isSafeVoidButtonEnabled()) {
-                TecTech.proxy.playSound(getBaseMetaTileEntity(), "fx_click");
-                eSafeVoid = !eSafeVoid;
-            }
-        })
-            .setPlayClickSound(false)
-            .setBackground(() -> {
-                List<UITexture> ret = new ArrayList<>();
-                ret.add(TecTechUITextures.BUTTON_STANDARD_16x16);
-                if (!isSafeVoidButtonEnabled()) {
-                    ret.add(TecTechUITextures.OVERLAY_BUTTON_SAFE_VOID_DISABLED);
-                } else {
-                    if (eSafeVoid) {
-                        ret.add(TecTechUITextures.OVERLAY_BUTTON_SAFE_VOID_ON);
-                    } else {
-                        ret.add(TecTechUITextures.OVERLAY_BUTTON_SAFE_VOID_OFF);
-                    }
-                }
-                return ret.toArray(new IDrawable[0]);
-            })
-            .setPos(174, doesBindPlayerInventory() ? 132 : 156)
-            .setSize(16, 16);
-        if (isSafeVoidButtonEnabled()) {
-            button.addTooltip(StatCollector.translateToLocal("tt.gui.tooltip.safe_void"))
-                .setTooltipShowUpDelay(TOOLTIP_DELAY);
-        }
-        return (ButtonWidget) button;
+    @Override
+    public Pos2d getVoidingModeButtonPos() {
+        return new Pos2d(174, doesBindPlayerInventory() ? 132 : 156);
+    }
+
+    @Override
+    public ButtonWidget createVoidExcessButton(IWidgetBuilder<?> builder) {
+        ButtonWidget button = super.createVoidExcessButton(builder);
+        button.setBackground(() -> {
+            List<UITexture> ret = new ArrayList<>();
+            ret.add(TecTechUITextures.BUTTON_STANDARD_16x16);
+            ret.add(getVoidingMode().buttonOverlayLegacy);
+            if (!supportsVoidProtection()) ret.add(GTUITextures.OVERLAY_BUTTON_FORBIDDEN);
+            return ret.toArray(new IDrawable[0]);
+        });
+        return button;
     }
 
     protected ButtonWidget createPowerSwitchButton() {

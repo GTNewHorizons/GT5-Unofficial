@@ -1243,7 +1243,6 @@ tt.keyword.Efficiency=Efficiency
 #Button that allows to pass power to other machines
 tt.keyword.PowerPass=PowerPass: §9%s
 #Button that vents EM
-tt.keyword.SafeVoid=SafeVoid: §9%s
 tt.keyword.Parametrizer=Parametrizer
 tt.keyword.Value=Value
 tt.keyword.Input=Input
@@ -1770,7 +1769,6 @@ tt.infodata.research.energy_hatches.header=Energy Hatches:
 tt.infodata.research.currently_uses=Currently uses: §c%s§r EU/t at §c%s§r A
 tt.infodata.research.tier_amp=Tier Rating: §e%s§r / §a%s§r Amp Rating: §a%s§r A
 tt.infodata.research.problems_efficiency=Problems: §c%s§r Efficiency: §e%s§r %%
-tt.infodata.research.power_pass_safe_void=PowerPass: §9%s§r SafeVoid: §9%s
 tt.infodata.research.computation_available=Computation Available: §a%s§r / §e%s§r
 tt.infodata.research.computation_remaining=Computation Remaining: §a%s§r / §e%s§r
 
@@ -1875,7 +1873,6 @@ tt.spacepump.utilitypanelButtonTooltip=Open Space Pump Quick Picker\n - &6Click&
 
 # Gui
 tt.gui.tooltip.power_pass=Power Pass
-tt.gui.tooltip.safe_void=Safe Void
 tt.gui.tooltip.power_switch=Power Switch
 tt.gui.tooltip.edit_parameters=Edit Parameters
 tt.gui.tooltip.open_editor=Open Editor

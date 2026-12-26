@@ -357,11 +357,6 @@ public class MTEEnergyInfuser extends TTMultiblockBase implements ISurvivalConst
     }
 
     @Override
-    public boolean isSafeVoidButtonEnabled() {
-        return false;
-    }
-
-    @Override
     public boolean supportsSingleRecipeLocking() {
         return false;
     }

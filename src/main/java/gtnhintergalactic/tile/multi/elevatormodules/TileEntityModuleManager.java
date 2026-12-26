@@ -28,6 +28,7 @@ import com.gtnewhorizons.modularui.api.math.Pos2d;
 import com.gtnewhorizons.modularui.api.math.Size;
 import com.gtnewhorizons.modularui.api.screen.ModularWindow;
 import com.gtnewhorizons.modularui.api.screen.UIBuildContext;
+import com.gtnewhorizons.modularui.api.widget.IWidgetBuilder;
 import com.gtnewhorizons.modularui.api.widget.Widget;
 import com.gtnewhorizons.modularui.common.widget.ButtonWidget;
 import com.gtnewhorizons.modularui.common.widget.DrawableWidget;
@@ -340,7 +341,7 @@ public class TileEntityModuleManager extends TileEntityModuleBase {
      * @return Button for project creation window
      */
     @Override
-    protected ButtonWidget createSafeVoidButton() {
+    public ButtonWidget createVoidExcessButton(IWidgetBuilder<?> builder) {
         Widget button = ButtonWidget.openSyncedWindowButton(PROJECT_WINDOW_ID)
             .setPlayClickSound(false)
             .setBackground(() -> {

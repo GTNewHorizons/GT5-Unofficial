@@ -42,6 +42,7 @@ import com.gtnewhorizons.modularui.api.drawable.UITexture;
 import com.gtnewhorizons.modularui.api.math.Color;
 import com.gtnewhorizons.modularui.api.screen.ModularWindow;
 import com.gtnewhorizons.modularui.api.screen.UIBuildContext;
+import com.gtnewhorizons.modularui.api.widget.IWidgetBuilder;
 import com.gtnewhorizons.modularui.common.widget.ButtonWidget;
 import com.gtnewhorizons.modularui.common.widget.CycleButtonWidget;
 import com.gtnewhorizons.modularui.common.widget.DrawableWidget;
@@ -1116,10 +1117,10 @@ public class TileEntitySpaceElevator extends TTMultiblockBase
     }
 
     /**
-     * @return Safe void button of this GUI
+     * @return No void excess button, the elevator has no outputs
      */
     @Override
-    protected ButtonWidget createSafeVoidButton() {
+    public ButtonWidget createVoidExcessButton(IWidgetBuilder<?> builder) {
         return null;
     }
 
