@@ -404,6 +404,20 @@ public class ProcessingLogic {
             inputFluids = GTValues.emptyFluidStackArray;
         }
         inputItems = prepareCatalyst(inputItems);
+        if (isRecipeLocked && recipeLockableMachine != null && recipeLockableMachine.getSingleRecipeCheck() != null) {
+            // Recipe checker is already built, we'll use it
+            SingleRecipeCheck singleRecipeCheck = recipeLockableMachine.getSingleRecipeCheck();
+            // Validate recipe here, otherwise machine will show "not enough output space"
+            // even if recipe cannot be found
+            if (singleRecipeCheck.checkRecipeInputs(false, 1, inputItems, inputFluids) == 0) {
+                return CheckRecipeResultRegistry.NO_RECIPE;
+            }
+
+            return validateAndCalculateRecipe(
+                recipeLockableMachine.getSingleRecipeCheck()
+                    .getRecipe()).checkRecipeResult;
+        }
+
         if (activeDualInv != null) {
             Set<GTRecipe> matchedRecipes = dualInvWithPatternToRecipeCache.get(activeDualInv);
             for (GTRecipe matchedRecipe : matchedRecipes) {
@@ -420,19 +434,6 @@ public class ProcessingLogic {
             activeDualInv = null;
         }
 
-        if (isRecipeLocked && recipeLockableMachine != null && recipeLockableMachine.getSingleRecipeCheck() != null) {
-            // Recipe checker is already built, we'll use it
-            SingleRecipeCheck singleRecipeCheck = recipeLockableMachine.getSingleRecipeCheck();
-            // Validate recipe here, otherwise machine will show "not enough output space"
-            // even if recipe cannot be found
-            if (singleRecipeCheck.checkRecipeInputs(false, 1, inputItems, inputFluids) == 0) {
-                return CheckRecipeResultRegistry.NO_RECIPE;
-            }
-
-            return validateAndCalculateRecipe(
-                recipeLockableMachine.getSingleRecipeCheck()
-                    .getRecipe()).checkRecipeResult;
-        }
         Stream<GTRecipe> matchedRecipes = findRecipeMatches(recipeMap);
         Iterable<GTRecipe> recipeIterable = matchedRecipes::iterator;
         CheckRecipeResult checkRecipeResult = CheckRecipeResultRegistry.NO_RECIPE;
