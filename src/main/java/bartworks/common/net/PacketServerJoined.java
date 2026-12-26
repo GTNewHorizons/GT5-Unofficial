@@ -19,9 +19,10 @@ import com.google.common.io.ByteArrayDataInput;
 
 import bartworks.MainMod;
 import gregtech.api.net.GTPacket;
+import gregtech.api.net.IClientboundPacket;
 import io.netty.buffer.ByteBuf;
 
-public class PacketServerJoined extends GTPacket {
+public class PacketServerJoined extends GTPacket implements IClientboundPacket {
 
     @Override
     public byte getPacketID() {
