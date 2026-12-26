@@ -59,6 +59,7 @@ import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.shutdown.ShutDownReasonRegistry;
+import gregtech.common.gui.modularui.multiblock.MTELargeNaquadahReactorGui;
 import gtPlusPlus.xmod.thermalfoundation.fluid.TFFluids;
 import tectech.thing.metaTileEntity.hatch.MTEHatchDynamoMulti;
 import tectech.thing.metaTileEntity.multi.base.TTMultiblockBase;
@@ -82,6 +83,10 @@ public class MTELargeNaquadahReactor extends TTMultiblockBase
     protected FluidStack lockedFluid = null;
     protected int times = 1;
     protected int basicOutput;
+    private FluidStack activeFuel;
+    private FluidStack activeCoolant;
+    private FluidStack activeExciter;
+    private int activeMultiplier = 1;
 
     private static List<Pair<FluidStack, Integer>> excitedLiquid;
 
@@ -159,6 +164,7 @@ public class MTELargeNaquadahReactor extends TTMultiblockBase
     public void loadNBTData(NBTTagCompound aNBT) {
         this.times = aNBT.getInteger("mTimes");
         this.basicOutput = aNBT.getInteger("mbasicOutput");
+        activeFuel = FluidStack.loadFluidStackFromNBT(aNBT.getCompoundTag("activeFuel"));
         if (FluidRegistry.getFluid(aNBT.getString("mLockedFluidName")) != null) this.lockedFluid = new FluidStack(
             FluidRegistry.getFluid(aNBT.getString("mLockedFluidName")),
             aNBT.getInteger("mLockedFluidAmount"));
@@ -170,6 +176,7 @@ public class MTELargeNaquadahReactor extends TTMultiblockBase
     public void saveNBTData(NBTTagCompound aNBT) {
         aNBT.setInteger("mTimes", this.times);
         aNBT.setInteger("mbasicOutput", this.basicOutput);
+        if (activeFuel != null) aNBT.setTag("activeFuel", activeFuel.writeToNBT(new NBTTagCompound()));
         if (lockedFluid != null) {
             aNBT.setString(
                 "mLockedFluidName",
@@ -218,6 +225,7 @@ public class MTELargeNaquadahReactor extends TTMultiblockBase
                 mOutputFluids = new FluidStack[] {
                     CrackRecipeAdder.copyFluidWithAmount(tRecipe.mFluidOutputs[0], pall) };
                 basicOutput = tRecipe.mSpecialValue;
+                activeFuel = tRecipe.mFluidInputs[0];
                 times = pall;
                 lockedFluid = excitedInfo == null ? null : excitedInfo.getKey();
                 mMaxProgresstime = tRecipe.mDuration;
@@ -235,7 +243,9 @@ public class MTELargeNaquadahReactor extends TTMultiblockBase
                 // If there's no startRecipeProcessing, ME input hatch wouldn't work
                 startRecipeProcessing();
                 FluidStack[] input = getStoredFluids().toArray(new FluidStack[0]);
-                int time = 1;
+                activeCoolant = null;
+                activeExciter = null;
+                activeMultiplier = 1;
                 if (LiquidAirConsumptionPerSecond != 0
                     && !consumeFuel(Materials.LiquidAir.getFluid(LiquidAirConsumptionPerSecond), input)) {
                     this.mEUt = 0;
@@ -245,10 +255,13 @@ public class MTELargeNaquadahReactor extends TTMultiblockBase
                     return true;
                 }
                 int eff = consumeCoolant(input);
-                if (consumeFuel(lockedFluid, input)) time = times;
-                this.mEUt = basicOutput * eff * time / 100;
+                if (consumeFuel(lockedFluid, input)) {
+                    activeExciter = lockedFluid;
+                    activeMultiplier = times;
+                }
+                this.mEUt = basicOutput * eff * activeMultiplier / 100;
                 this.trueEff = eff;
-                this.trueOutput = (long) basicOutput * (long) eff * (long) time / 100;
+                this.trueOutput = (long) basicOutput * eff * activeMultiplier / 100;
                 endRecipeProcessing();
             }
             addAutoEnergy(trueOutput);
@@ -315,6 +328,7 @@ public class MTELargeNaquadahReactor extends TTMultiblockBase
             for (FluidStack inFluid : input) {
                 if (inFluid != null && inFluid.isFluidEqual(tFluid) && inFluid.amount >= tFluid.amount) {
                     inFluid.amount -= tFluid.amount;
+                    activeCoolant = tFluid;
                     return fluidPair.getValue();
                 }
             }
@@ -443,6 +457,45 @@ public class MTELargeNaquadahReactor extends TTMultiblockBase
             env,
             false,
             true);
+    }
+
+    @Override
+    public boolean supportsPowerPanel() {
+        return false;
+    }
+
+    @Override
+    protected boolean useMui2() {
+        return true;
+    }
+
+    @Override
+    protected @NotNull MTELargeNaquadahReactorGui getGui() {
+        return new MTELargeNaquadahReactorGui(this);
+    }
+
+    public FluidStack getActiveFuel() {
+        return getBaseMetaTileEntity().isActive() ? activeFuel : null;
+    }
+
+    public long getCurrentOutput() {
+        return getBaseMetaTileEntity().isActive() ? trueOutput : 0L;
+    }
+
+    public int getCoolantEfficiency() {
+        return trueEff;
+    }
+
+    public int getActiveMultiplier() {
+        return activeMultiplier;
+    }
+
+    public FluidStack getActiveCoolant() {
+        return activeCoolant;
+    }
+
+    public FluidStack getActiveExciter() {
+        return activeExciter;
     }
 
     @Override
