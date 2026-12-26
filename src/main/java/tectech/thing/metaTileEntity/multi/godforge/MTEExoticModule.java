@@ -12,7 +12,6 @@ import static tectech.loader.recipe.Godforge.exoticModulePlasmaItemMap;
 
 import java.math.BigInteger;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -78,6 +77,9 @@ public class MTEExoticModule extends MTEBaseModule {
     private boolean magmatterMode = false;
     private FluidStack[] randomizedFluidInput = GTValues.emptyFluidStackArray;
     private ItemStack[] randomizedItemInput = GTValues.emptyItemStackArray;
+    // The items and fluids that tell the player what the current recipe needs
+    private final List<FluidStack> pendingFluidMarkers = new ArrayList<>();
+    private final List<ItemStack> pendingItemMarkers = new ArrayList<>();
     private GTRecipe plasmaRecipe = null;
     private final FluidStack[] fluidStacks = new FluidStack[NUMBER_OF_INPUTS];
     public final FluidStackTank[] fluidTanks = new FluidStackTank[NUMBER_OF_INPUTS];
@@ -126,25 +128,22 @@ public class MTEExoticModule extends MTEBaseModule {
             @Override
             protected CheckRecipeResult validateRecipe(@NotNull GTRecipe recipe) {
                 if (!recipeInProgress || recipeRegenerated) {
-                    if (numberOfFluids != 0) {
-                        addFluidOutputs(
-                            Arrays.stream(randomizedFluidInput)
-                                .map(fluid -> {
-                                    FluidStack copy = fluid.copy();
-                                    copy.amount = copy.amount / 1000;
-                                    return copy;
-                                })
-                                .toArray(FluidStack[]::new),
-                            mOutputHatches);
+                    pendingFluidMarkers.clear();
+                    for (FluidStack fluid : randomizedFluidInput) {
+                        pendingFluidMarkers.add(new FluidStack(fluid, fluid.amount / 1000));
                     }
-
-                    if (numberOfItems != 0) {
-                        addItemOutputs(randomizedItemInput);
+                    pendingItemMarkers.clear();
+                    for (ItemStack item : randomizedItemInput) {
+                        pendingItemMarkers.add(item.copy());
                     }
 
                     recipeInProgress = true;
                     recipeRegenerated = false;
                 }
+
+                // Markers that don't fit are kept until there is room for them
+                pendingFluidMarkers.removeIf(MTEExoticModule.this::addOutputAtomic);
+                pendingItemMarkers.removeIf(MTEExoticModule.this::addOutputAtomic);
 
                 for (FluidStack stack : recipe.mFluidInputs) {
                     if (!ArrayUtils.contains(inputFluids, stack)
@@ -177,6 +176,8 @@ public class MTEExoticModule extends MTEBaseModule {
                 addToRecipeTally(calculatedParallels);
                 overwriteCalculatedEut(0);
                 setPlasmaRecipe(null);
+                pendingFluidMarkers.clear();
+                pendingItemMarkers.clear();
                 recipeInProgress = false;
                 return CheckRecipeResultRegistry.SUCCESSFUL;
             }
@@ -327,7 +328,10 @@ public class MTEExoticModule extends MTEBaseModule {
             }
         }
 
-        return pickedFluids.toArray(new FluidStack[0]);
+        // The picked stacks are shared by all modules
+        return pickedFluids.stream()
+            .map(FluidStack::copy)
+            .toArray(FluidStack[]::new);
 
     }
 
@@ -360,7 +364,10 @@ public class MTEExoticModule extends MTEBaseModule {
                 }
             }
         }
-        return pickedItems.toArray(new ItemStack[0]);
+        // The picked stacks are shared by all modules
+        return pickedItems.stream()
+            .map(ItemStack::copy)
+            .toArray(ItemStack[]::new);
 
     }
 
