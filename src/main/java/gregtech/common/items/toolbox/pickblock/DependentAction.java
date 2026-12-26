@@ -16,9 +16,9 @@ import gregtech.api.enums.ToolboxSlot;
 abstract public class DependentAction implements IDeciderAction {
 
     private final Mods requiredMod;
-    private final Supplier<SimpleAction<?>> delegateSupplier;
+    private final Supplier<IDeciderAction> delegateSupplier;
 
-    protected DependentAction(final Mods requiredMod, final Supplier<SimpleAction<?>> delegateSupplier) {
+    protected DependentAction(final Mods requiredMod, final Supplier<IDeciderAction> delegateSupplier) {
 
         this.requiredMod = requiredMod;
         this.delegateSupplier = delegateSupplier;

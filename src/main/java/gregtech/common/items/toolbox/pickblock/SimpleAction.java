@@ -14,7 +14,6 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 
 /**
  * Contains a class to test for and an action to run if the object being passed is of that type.
- *
  */
 public class SimpleAction<V> implements IDeciderAction {
 
@@ -32,7 +31,7 @@ public class SimpleAction<V> implements IDeciderAction {
     }
 
     public SimpleAction(final Class<V> targetClass, ToolboxSlot... slots) {
-        this(targetClass, (x, y) -> ImmutableList.copyOf(slots));
+        this(targetClass, (_, _) -> ImmutableList.copyOf(slots));
     }
 
     @Override
