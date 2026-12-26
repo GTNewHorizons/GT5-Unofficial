@@ -1,7 +1,5 @@
 package bartworks.API.enums;
 
-import java.util.ArrayList;
-import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -21,58 +19,65 @@ public enum BioDataEnum {
 
     BetaLactamase("beta-Lactamase", 0, EnumRarity.uncommon, 100_00, VoltageIndex.HV, ItemList.DNABetaLactamase,
         ItemList.PlasmidBetaLactamase),
-    SaccharomycesCerevisiae("Saccharomyces cerevisiae", 1, EnumRarity.common, 75_00, VoltageIndex.HV,
-        ItemList.DNASaccharomycesCerevisiae, ItemList.PlasmidSaccharomycesCerevisiae),
+    SaccharomycesCerevisiae("Saccharomyces cerevisiae", 1, EnumRarity.common, 75_00, VoltageIndex.HV, null, null),
     NullBioData("Null", 2, EnumRarity.epic, 75_00, VoltageIndex.HV, ItemList.DNANull, ItemList.PlasmidNull),
     SaccharomycesCerevisiaeVarBayanus("Saccharomyces cerevisiae var bayanus", 3, EnumRarity.uncommon, 75_00,
-        VoltageIndex.HV, ItemList.DNASaccharomycesCerevisiaeVarBayanus,
-        ItemList.PlasmidSaccharomycesCerevisiaeVarBayanus),
+        VoltageIndex.HV, null, null),
     SaccharomycesCerevisiaeVarCerevisiae("Saccharomyces cerevisiae var cerevisiae", 4, EnumRarity.uncommon, 75_00,
-        VoltageIndex.HV, ItemList.DNASaccharomycesCerevisiaeVarCerevisiae,
-        ItemList.PlasmidSaccharomycesCerevisiaeVarCerevisiae),
+        VoltageIndex.HV, null, null),
     EscherichiaKoli("Escherichia koli", 5, EnumRarity.uncommon, 100_00, VoltageIndex.HV, ItemList.DNAEscherichiaKoli,
-        ItemList.PlasmidEscherichiaKoli),
-    PseudomonasVeronii("Pseudomonas Veronii", 6, EnumRarity.uncommon, 75_00, VoltageIndex.HV,
-        ItemList.DNAPseudomonasVeronii, ItemList.PlasmidPseudomonasVeronii),
-    PseudomonasVeronii2("Pseudomonas Veronii", 7, EnumRarity.uncommon, 50_00, VoltageIndex.EV,
-        ItemList.DNAPseudomonasVeronii2, ItemList.PlasmidPseudomonasVeronii2),
+        null),
+    PseudomonasVeronii("Pseudomonas Veronii", 6, EnumRarity.uncommon, 75_00, VoltageIndex.HV, null, null),
+    PseudomonasVeronii2("Pseudomonas Veronii", 7, EnumRarity.uncommon, 50_00, VoltageIndex.EV, null, null),
     BarnadafisArboriatoris("Barnadafis Arboriatoris", 8, EnumRarity.epic, 38_70, VoltageIndex.IV,
-        ItemList.DNABarnadafisArboriatoris, ItemList.PlasmidBarnadafisArboriatoris),
+        ItemList.DNABarnadafisArboriatoris, null),
     TcetieisFucusSerratus("TCetiEis Fucus Serratus", 9, EnumRarity.epic, 38_70, VoltageIndex.IV,
-        ItemList.DNATcetieisFucusSerratus, ItemList.PlasmidTcetieisFucusSerratus),
-    Ovumbac("OvumBac", 10, EnumRarity.rare, 15_00, VoltageIndex.IV, ItemList.DNAOvumbac, ItemList.PlasmidOvumbac),
-    Stemcellbac("StemCellBac", 11, EnumRarity.rare, 7_50, VoltageIndex.LuV, ItemList.DNAStemcellbac,
-        ItemList.PlasmidStemcellbac),
-    Biocellbac("BioCellBac", 12, EnumRarity.epic, 3_00, VoltageIndex.ZPM, ItemList.DNABiocellbac,
-        ItemList.PlasmidBiocellbac),
-    Binnigrowthmedium("BinniGrowthMedium", 13, EnumRarity.common, 90_00, VoltageIndex.HV, ItemList.DNABinnigrowthmedium,
-        ItemList.PlasmidBinnigrowthmedium),
-    Binnibacteria("BinniBacteria", 14, EnumRarity.common, 60_00, VoltageIndex.HV, ItemList.DNABinnibacteria,
-        ItemList.PlasmidBinnibacteria),
-    Bacterialsludgebac("BacterialSludgeBac", 15, EnumRarity.uncommon, 30_00, VoltageIndex.EV,
-        ItemList.DNABacterialsludgebac, ItemList.PlasmidBacterialsludgebac),
-    Mutagen("Mutagen", 16, EnumRarity.rare, 15_00, VoltageIndex.EV, ItemList.DNAMutagen, ItemList.PlasmidMutagen),
+        ItemList.DNATcetieisFucusSerratus, null),
+    Binnigrowthmedium("BinniGrowthMedium", 12, EnumRarity.common, 90_00, VoltageIndex.HV, null, null),
+    Binnibacteria("BinniBacteria", 13, EnumRarity.common, 60_00, VoltageIndex.HV, null, null),
+    Bacterialsludgebac("BacterialSludgeBac", 14, EnumRarity.uncommon, 30_00, VoltageIndex.EV, null, null),
+    Mutagen("Mutagen", 15, EnumRarity.rare, 15_00, VoltageIndex.EV, null, null),
+    PenicilliumChrysogenum("Penicillium chrysogenum", 16, EnumRarity.uncommon, 75_00, VoltageIndex.HV,
+        ItemList.DNAPenicilliumChrysogenum, null),
+    PenicillinSynthase("Penicillin synthase", 17, EnumRarity.uncommon, 75_00, VoltageIndex.HV,
+        ItemList.DNAPenicillinSynthase, ItemList.PlasmidPenicillinSynthase),
+    EscherichiaCadaver("Escherichia cadaver", 18, EnumRarity.uncommon, 75_00, VoltageIndex.HV,
+        ItemList.DNAEscherichiaCadaver, null),
+    MammalianGenome("Mammalian genome", 19, EnumRarity.uncommon, 75_00, VoltageIndex.IV, ItemList.DNAMammalianGenome,
+        null),
+    Oct4Sox2Klf4cMyc("Oct4/Sox2/Klf4/c-Myc", 20, EnumRarity.rare, 75_00, VoltageIndex.IV, ItemList.DNAOct4Sox2Klf4cMyc,
+        ItemList.PlasmidOct4Sox2Klf4cMyc),
+    XenoxeneSynthase("Xenoxene synthase", 21, EnumRarity.rare, 75_00, 15_00, VoltageIndex.UV,
+        ItemList.DNAXenoxeneSynthase, ItemList.PlasmidXenoxeneSynthase),
+    TcetiEPSIII("T Ceti E PSI/II", 22, EnumRarity.rare, 75_00, 15_00, VoltageIndex.UV, ItemList.DNATcetiEPSIII, null),
+    XenoxeneTransformation("Xenoxene transformation plasmid", 23, EnumRarity.epic, 5_00, 5_00, VoltageIndex.UV, null,
+        ItemList.PlasmidXenoxeneTransformation),
 
     ;
 
     public static final Map<String, BioDataEnum> LOOKUPS_BY_NAME = new HashMap<>();
     public static final Map<BioData, BioDataEnum> LOOKUPS_BY_BIODATA = new HashMap<>();
-    public static final ArrayList<ItemStack> DNA_SAMPLE_FLASKS = new ArrayList<>();
-    public static final ArrayList<ItemStack> PLASMID_CELLS = new ArrayList<>();
     public final String name;
     public final int id;
     public final EnumRarity rarity;
     public final int chance;
+    public final int plasmidChance;
     public final int tier;
     public final ItemList DNASampleFlask;
     public final ItemList plasmidCell;
 
     BioDataEnum(String name, int id, EnumRarity rarity, int chance, int tier, ItemList DNASampleFlask,
         ItemList plasmidCell) {
+        this(name, id, rarity, chance, chance, tier, DNASampleFlask, plasmidCell);
+    }
+
+    BioDataEnum(String name, int id, EnumRarity rarity, int chance, int plasmidChance, int tier,
+        ItemList DNASampleFlask, ItemList plasmidCell) {
         this.name = name;
         this.id = id;
         this.rarity = rarity;
         this.chance = chance;
+        this.plasmidChance = plasmidChance;
         this.tier = tier;
         this.DNASampleFlask = DNASampleFlask;
         this.plasmidCell = plasmidCell;
@@ -87,6 +92,7 @@ public enum BioDataEnum {
 
     public static void registerAllDNAItemStacks() {
         for (BioDataEnum data : BioDataEnum.values()) {
+            if (data.DNASampleFlask == null) continue;
             ItemStack stack = new ItemStack(BioItemList.vanillaBioLabParts, 1, ItemLabParts.DNA_FLASK);
             stack.setTagCompound(BioData.getNBTTagFromBioData(data.getBioData()));
             data.DNASampleFlask.set(stack);
@@ -95,34 +101,23 @@ public enum BioDataEnum {
 
     public static void registerAllPlasmidItemStacks() {
         for (BioDataEnum data : BioDataEnum.values()) {
+            if (data.plasmidCell == null) continue;
             ItemStack stack = new ItemStack(BioItemList.vanillaBioLabParts, 1, ItemLabParts.PLASMID_CELL);
             stack.setTagCompound(BioData.getNBTTagFromBioData(data.getBioData()));
             data.plasmidCell.set(stack);
         }
     }
 
-    public static Collection<ItemStack> getAllDNASampleFlasks() {
-        if (!DNA_SAMPLE_FLASKS.isEmpty()) return DNA_SAMPLE_FLASKS;
-        for (BioDataEnum data : BioDataEnum.values()) {
-            DNA_SAMPLE_FLASKS.add(data.DNASampleFlask.get(1));
-        }
-        return DNA_SAMPLE_FLASKS;
-    }
-
-    public static Collection<ItemStack> getAllPlasmidCells() {
-        if (!PLASMID_CELLS.isEmpty()) return PLASMID_CELLS;
-        for (BioDataEnum data : BioDataEnum.values()) {
-            PLASMID_CELLS.add(data.plasmidCell.get(1));
-        }
-        return PLASMID_CELLS;
-    }
-
     public static ItemStack getDNASampleFlask(@Nonnull BioData dna) {
-        return BioDataEnum.LOOKUPS_BY_BIODATA.getOrDefault(dna, BioDataEnum.NullBioData).DNASampleFlask.get(1);
+        BioDataEnum data = BioDataEnum.LOOKUPS_BY_BIODATA.getOrDefault(dna, BioDataEnum.NullBioData);
+        if (data.DNASampleFlask == null) data = BioDataEnum.NullBioData;
+        return data.DNASampleFlask.get(1);
     }
 
     public static ItemStack getPlasmidCell(@Nonnull BioData plasmid) {
-        return BioDataEnum.LOOKUPS_BY_BIODATA.getOrDefault(plasmid, BioDataEnum.NullBioData).plasmidCell.get(1);
+        BioDataEnum data = BioDataEnum.LOOKUPS_BY_BIODATA.getOrDefault(plasmid, BioDataEnum.NullBioData);
+        if (data.plasmidCell == null) data = BioDataEnum.NullBioData;
+        return data.plasmidCell.get(1);
     }
 
     public BioData getBioData() {

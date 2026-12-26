@@ -1,5 +1,6 @@
 package kubatech.loaders;
 
+import static gregtech.api.recipe.RecipeMaps.arcFurnaceRecipes;
 import static gregtech.api.recipe.RecipeMaps.assemblerRecipes;
 import static gregtech.api.recipe.RecipeMaps.compressorRecipes;
 import static gregtech.api.recipe.RecipeMaps.formingPressRecipes;
@@ -27,6 +28,15 @@ public class ArcFurnaceLoader {
     public static void load() {
         GameRegistry.registerItem(ARC_FURNACE_ELECTRODE, "arc_furnace_electrode");
         ArcFurnaceElectrode.registerElectrodes();
+
+        GTValues.RA.stdBuilder()
+            .itemInputs(ArcFurnaceElectrode.GraphiteElectrode.getElectrodeItem(1))
+            .fluidInputs(Materials.Oxygen.getGas(1000))
+            .itemOutputs(ItemList.Carbon_Nanotube.get(64))
+            .duration(10 * SECONDS)
+            .eut(TierEU.RECIPE_ZPM)
+            .nbtSensitive()
+            .addTo(arcFurnaceRecipes);
         if (ModUtils.isClientSided) GTMod.clientProxy().metaItemRenderer.registerItem(ARC_FURNACE_ELECTRODE);
 
         GTValues.RA.stdBuilder()

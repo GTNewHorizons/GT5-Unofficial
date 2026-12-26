@@ -36,9 +36,7 @@ public class ItemLabParts extends SimpleSubItemClass {
     public static final int PETRI_DISH = 0;
     public static final int DNA_FLASK = 1;
     public static final int PLASMID_CELL = 2;
-    public static final int DETERGENT = 3;
-    public static final int AGAROSE = 4;
-    public static final int PLASMA_MEMBRANE = 5;
+    public static final int PRIMER = 3;
 
     public ItemLabParts(String[] tex) {
         super(tex);
@@ -55,7 +53,7 @@ public class ItemLabParts extends SimpleSubItemClass {
                 itemStack.getTagCompound()
                     .getString("Name"),
                 BioCultureEnum.NullBioCulture).rarity;
-            case DNA_FLASK, PLASMID_CELL -> BioDataEnum.LOOKUPS_BY_NAME.getOrDefault(
+            case DNA_FLASK, PLASMID_CELL, PRIMER -> BioDataEnum.LOOKUPS_BY_NAME.getOrDefault(
                 itemStack.getTagCompound()
                     .getString("Name"),
                 BioDataEnum.NullBioData).rarity;
@@ -91,11 +89,8 @@ public class ItemLabParts extends SimpleSubItemClass {
                 case PLASMID_CELL:
                     list.add(StatCollector.translateToLocal("tooltip.labparts.2.name"));
                     break;
-                case DETERGENT:
-                    list.add(StatCollector.translateToLocal("tooltip.labparts.3.name"));
-                    break;
-                case AGAROSE:
-                    list.add(StatCollector.translateToLocal("tooltip.labparts.4.name"));
+                case PRIMER:
+                    list.add(StatCollector.translateToLocal("tooltip.labparts.9.name"));
                     break;
                 default:
                     break;
@@ -128,6 +123,12 @@ public class ItemLabParts extends SimpleSubItemClass {
                 list.add(
                     StatCollector.translateToLocalFormatted("tooltip.labparts.8.name", plasmidCell.getLocalisedName()));
                 break;
+            case PRIMER:
+                BioData primer = BioDataEnum.LOOKUPS_BY_NAME.getOrDefault(name, BioDataEnum.NullBioData)
+                    .getBioData();
+                list.add(
+                    StatCollector.translateToLocalFormatted("tooltip.labparts.10.name", primer.getLocalisedName()));
+                break;
             default:
                 break;
         }
@@ -137,8 +138,6 @@ public class ItemLabParts extends SimpleSubItemClass {
     @Override
     public void getSubItems(Item item, CreativeTabs creativeTabs, List<ItemStack> list) {
         list.addAll(BioCultureEnum.getAllPetriDishes());
-        list.addAll(BioDataEnum.getAllDNASampleFlasks());
-        list.addAll(BioDataEnum.getAllPlasmidCells());
         super.getSubItems(item, creativeTabs, list);
     }
 
@@ -153,11 +152,15 @@ public class ItemLabParts extends SimpleSubItemClass {
                 return StatCollector
                     .translateToLocalFormatted("filled.item.petriDish.name", culture.getLocalisedName());
             }
-            if (itemStack.getItemDamage() == DNA_FLASK || itemStack.getItemDamage() == PLASMID_CELL) {
+            if (itemStack.getItemDamage() == DNA_FLASK || itemStack.getItemDamage() == PLASMID_CELL
+                || itemStack.getItemDamage() == PRIMER) {
                 BioData data = BioDataEnum.LOOKUPS_BY_NAME.getOrDefault(name, BioDataEnum.NullBioData)
                     .getBioData();
-                String languageKey = itemStack.getItemDamage() == DNA_FLASK ? "filled.item.DNASampleFlask.name"
-                    : "filled.item.PlasmidCell.name";
+                String languageKey = switch (itemStack.getItemDamage()) {
+                    case DNA_FLASK -> "filled.item.DNASampleFlask.name";
+                    case PLASMID_CELL -> "filled.item.PlasmidCell.name";
+                    default -> "filled.item.Primer.name";
+                };
                 return StatCollector.translateToLocalFormatted(languageKey, data.getLocalisedName());
             }
         }

@@ -63,7 +63,7 @@ public class MetaGeneratedItem98 extends MetaGeneratedItem {
 
         // New Horizons Core Mod
         UNKNOWN_NUTRIENT_AGAR(7, "unknownnutrientagar", CellType.REGULAR),
-        SEAWEED_BROTH(8, "seaweedbroth", CellType.REGULAR),
+        // 8: seaweedbroth (removed)
         GELATIN_MIXTURE(32, "gelatinmixture", CellType.REGULAR),
         MEAT_EXTRACT(33, "meatextract", CellType.REGULAR),
         SUPER_HEAVY_RADOX(28, "superheavyradox", CellType.REGULAR),
@@ -81,10 +81,10 @@ public class MetaGeneratedItem98 extends MetaGeneratedItem {
         RAW_RADOX(36, "rawradox", CellType.REGULAR),
 
         // BartWorks
-        ENZYME_SOLUTION(10, "enzymessollution", CellType.REGULAR),
+        // Removed: ENZYME_SOLUTION (10)
         ESCHERICHIA_COLI_FLUID(11, "escherichiakolifluid", CellType.REGULAR),
         PENICILLIN(12, "penicillin", CellType.REGULAR),
-        FLUORESCENT_DNA(13, "fluorecentddna", CellType.REGULAR),
+        // Removed: FLUORESCENT_DNA (13)
         POLYMERASE(17, "polymerase", CellType.REGULAR),
         FULVIC_ACID(37, "fulvic acid", CellType.REGULAR),
         HEATED_FULVIC_ACID(38, "heated fulvic acid", CellType.REGULAR),
@@ -108,7 +108,16 @@ public class MetaGeneratedItem98 extends MetaGeneratedItem {
         LIQUID_ENDER(3, "ender", CellType.REGULAR),
 
         // Hardcore Ender Expansion
-        ENDER_GOO(4, "endergoo", CellType.REGULAR),;
+        ENDER_GOO(4, "endergoo", CellType.REGULAR),
+
+        // BioLab module reagents
+        PROTECTED_MONONUCLEOTIDES(40, "protectedmononucleotides", CellType.REGULAR),
+        MONONUCLEOTIDES(41, "mononucleotides", CellType.REGULAR),
+        DNA_LIGASE(42, "dnaligase", CellType.REGULAR),
+        RESTRICTION_ENDONUCLEASE(43, "restrictionendonuclease", CellType.REGULAR),
+        BENZENESULFONIC_ACID(44, "benzenesulfonicacid", CellType.REGULAR),
+        DNA_EXONUCLEASE(45, "dnaexonuclease", CellType.REGULAR),
+        HEXACHLOROACETONE(46, "hexachloroacetone", CellType.REGULAR);
 
         private final int mId;
         /** This is the Forge internal fluid name. */

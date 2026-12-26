@@ -76,6 +76,7 @@ import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBas
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
 import gregtech.api.metatileentity.implementations.MTEHatchNanite;
+import gregtech.api.objects.ArtificialOrganism;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.recipe.check.CheckRecipeResult;
@@ -95,6 +96,7 @@ import gregtech.api.util.IGTHatchAdder;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.ParallelHelper;
+import gregtech.api.util.recipe.AORecipeData;
 import gregtech.api.util.shutdown.ShutDownReason;
 import gregtech.api.util.shutdown.ShutDownReasonRegistry;
 import gregtech.common.blocks.BlockCasings8;
@@ -119,6 +121,7 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
     public static final int MIN_TRACE_SIZE = 50;
     public static final int MAX_TRACE_SIZE = 200;
     private float mRoughnessMultiplier = 1;
+    private boolean processingWetware;
     private byte mTier = 1;
     private int mMaxParallel = 0;
     private int casingAmount;
@@ -397,6 +400,7 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
             @NotNull
             @Override
             protected CheckRecipeResult validateRecipe(@Nonnull GTRecipe recipe) {
+                processingWetware = false;
                 // Here we check the dynamic parallels, which depend on the recipe
                 int numberOfNanites = 0;
                 Materials naniteMaterial = recipe.getMetadata(GTRecipeConstants.PCB_NANITE_MATERIAL);
@@ -436,6 +440,31 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
                 int requiredPCBTier = recipe.getMetadataOrDefault(PCBFactoryTierKey.INSTANCE, 1);
                 if (requiredPCBTier > mTier) return CheckRecipeResultRegistry.insufficientMachineTier(requiredPCBTier);
 
+                if (!compatMode.isSet) {
+                    AORecipeData aoData = recipe.getMetadata(GTRecipeConstants.AO_DATA);
+                    if (aoData != null) {
+                        ArtificialOrganism organism = getBioChamberAO();
+                        int aoCost = organism == null ? 0
+                            : (int) Math.round(aoData.requiredCount * organism.getAOConsumptionMultiplier());
+                        if (isWetwareRecipe(recipe)) {
+                            // Wetware boards run normally without AOs; AOs are only spent for the speed bonus.
+                            if (organism != null
+                                && (organism.immortal || (organism.getIntelligence() >= aoData.requiredIntelligence
+                                    && organism.getCount() > aoCost))) {
+                                organism.consumeAOs(aoCost);
+                                processingWetware = true;
+                            }
+                        } else {
+                            if (organism == null) return SimpleCheckRecipeResult.ofFailure("missing_ao");
+                            if (!organism.immortal && organism.getCount() <= aoCost)
+                                return SimpleCheckRecipeResult.ofFailure("insufficient_ao");
+                            if (organism.getIntelligence() < aoData.requiredIntelligence)
+                                return SimpleCheckRecipeResult.ofFailure("ao_too_stupid");
+                            organism.consumeAOs(aoCost);
+                        }
+                    }
+                }
+
                 return CheckRecipeResultRegistry.SUCCESSFUL;
             }
 
@@ -449,6 +478,11 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
                 if (mCoolingTower != null) {
                     structures++;
                 }
+                double durationModifier = getDurationMultiplierFromRoughness();
+                if (processingWetware) {
+                    ArtificialOrganism organism = getBioChamberAO();
+                    if (organism != null) durationModifier *= organism.calculateSpeedBonus();
+                }
                 if (compatMode.isSet) {
                     structures = 1;
                     if (compatMode.OCTier != 0 || mCoolingTower != null) {
@@ -457,18 +491,18 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
                     if (compatMode.bioUpgrade) structures++;
                     return super.createOverclockCalculator(recipe).setNoOverclock(!isOC())
                         .setEUtDiscount(Math.sqrt(structures))
-                        .setDurationModifier(getDurationMultiplierFromRoughness())
+                        .setDurationModifier(durationModifier)
                         .setDurationDecreasePerOC(compatMode.OCTier == 2 ? 4.0 : 2.0);
                 }
                 if (mCoolingTower != null) {
                     return super.createOverclockCalculator(recipe).setNoOverclock(!isOC())
                         .setEUtDiscount(Math.sqrt(structures))
-                        .setDurationModifier(getDurationMultiplierFromRoughness())
+                        .setDurationModifier(durationModifier)
                         .setDurationDecreasePerOC(!mCoolingTower.isTier1 ? 4.0 : 2.0);
                 }
                 return super.createOverclockCalculator(recipe).setNoOverclock(!isOC())
                     .setEUtDiscount(Math.sqrt(structures))
-                    .setDurationModifier(getDurationMultiplierFromRoughness());
+                    .setDurationModifier(durationModifier);
             }
 
             @Nonnull
@@ -498,6 +532,19 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
 
     private double getDurationMultiplierFromRoughness() {
         return mRoughnessMultiplier * mRoughnessMultiplier;
+    }
+
+    private ArtificialOrganism getBioChamberAO() {
+        if (mBioChamber == null || !mBioChamber.isAllowedToWork()) return null;
+        return mBioChamber.getAO();
+    }
+
+    private static boolean isWetwareRecipe(GTRecipe recipe) {
+        if (recipe.mOutputs == null) return false;
+        for (ItemStack output : recipe.mOutputs) {
+            if (ItemList.Circuit_Board_Wetware_Extreme.isStackEqual(output, false, true)) return true;
+        }
+        return false;
     }
 
     private int ticker = 0;
