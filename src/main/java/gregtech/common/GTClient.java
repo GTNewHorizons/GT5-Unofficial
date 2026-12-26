@@ -23,6 +23,7 @@ import net.minecraft.client.resources.IResourceManager;
 import net.minecraft.client.resources.IResourceManagerReloadListener;
 import net.minecraft.client.settings.KeyBinding;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.launchwrapper.Launch;
 import net.minecraft.util.EnumChatFormatting;
@@ -46,6 +47,7 @@ import net.minecraftforge.oredict.OreDictionary;
 
 import org.lwjgl.input.Keyboard;
 
+import com.gtnewhorizon.structurelib.preview.StructurePreviews;
 import com.gtnewhorizons.navigator.api.NavigatorApi;
 
 import cpw.mods.fml.client.event.ConfigChangedEvent;
@@ -107,6 +109,7 @@ import gregtech.client.BlockOverlayRenderer;
 import gregtech.client.GTMouseEventHandler;
 import gregtech.client.GTPowerfailRenderer;
 import gregtech.client.GTWorkAreaRenderer;
+import gregtech.client.MTEPreviewSource;
 import gregtech.client.SeekingOggCodec;
 import gregtech.client.handler.CondensateAnimationTickHandler;
 import gregtech.client.renderer.entity.RenderDrone;
@@ -301,6 +304,7 @@ public class GTClient extends GTProxy {
     @Override
     public void onPostInitialization(FMLPostInitializationEvent event) {
         super.onPostInitialization(event);
+        StructurePreviews.registerSource(Item.getItemFromBlock(GregTechAPI.sBlockMachines), MTEPreviewSource.INSTANCE);
 
         // reobf doesn't work with lambda, so this must be a class
         // noinspection Convert2Lambda
