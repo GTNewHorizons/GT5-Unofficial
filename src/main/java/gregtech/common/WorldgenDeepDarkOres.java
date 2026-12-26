@@ -1,5 +1,6 @@
 package gregtech.common;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Random;
@@ -24,7 +25,11 @@ public class WorldgenDeepDarkOres extends GTWorldgen {
     private static final int MAX_CLUSTER_SIZE = 64;
     // Clusters centered in the populated area must stay within the 8 block margin around it to not load more chunks
     private static final int CLUSTER_RADIUS = 4;
-    private static final int CLUSTER_WIDTH = 2 * CLUSTER_RADIUS + 1;
+    // The grid has a border of 1 block that is always marked as used, which keeps clusters within their radius
+    private static final int GRID_RADIUS = CLUSTER_RADIUS + 1;
+    private static final int GRID_WIDTH = 2 * GRID_RADIUS + 1;
+    private static final int[] NEIGHBOR_DELTAS = { 1, -1, GRID_WIDTH, -GRID_WIDTH, GRID_WIDTH * GRID_WIDTH,
+        -GRID_WIDTH * GRID_WIDTH };
     // Extra Utilities runs the world generators twice per Deep Dark chunk
     private static final int PASSES = 2;
     // Overlapping clusters placed at random leave a fraction of exp(-clusterBlocks / totalBlocks) uncovered
@@ -53,6 +58,9 @@ public class WorldgenDeepDarkOres extends GTWorldgen {
         final int height = world.getHeight();
         final int clusters = (int) Math.round(16 * 16 * height * CLUSTERS_PER_BLOCK);
 
+        final boolean[] used = createGrid();
+        final int[] cluster = new int[MAX_CLUSTER_SIZE];
+
         for (int i = 0; i < clusters; i++) {
             final int x = minX + random.nextInt(16);
             final int y = random.nextInt(height);
@@ -63,41 +71,54 @@ public class WorldgenDeepDarkOres extends GTWorldgen {
                 .computeIfAbsent(dropMap.nextOre(random), drop -> OreManager.getMaterial(drop.getItemStack()));
             if (material == null) continue;
 
-            for (final int[] offset : growCluster(random, size)) {
+            growCluster(random, size, used, cluster);
+
+            for (int j = 0; j < size; j++) {
+                final int index = cluster[j];
+                final int oreX = x + index / (GRID_WIDTH * GRID_WIDTH) - GRID_RADIUS;
+                final int oreY = y + index / GRID_WIDTH % GRID_WIDTH - GRID_RADIUS;
+                final int oreZ = z + index % GRID_WIDTH - GRID_RADIUS;
                 // Flag 2 skips neighbor updates, which are slow at this ore count and would make nearby lava flow
-                OreManager
-                    .setOreForWorldGen(world, x + offset[0], y + offset[1], z + offset[2], null, material, false, 2);
+                OreManager.setOreForWorldGen(world, oreX, oreY, oreZ, null, material, false, 2);
             }
         }
 
         return true;
     }
 
-    /** Grows a connected blob from the origin and returns the {x, y, z} offsets of its blocks. */
-    private static int[][] growCluster(Random random, int size) {
-        final int[][] offsets = new int[size][];
-        final boolean[] used = new boolean[CLUSTER_WIDTH * CLUSTER_WIDTH * CLUSTER_WIDTH];
-
-        offsets[0] = new int[3];
-        used[gridIndex(offsets[0])] = true;
+    /** Grows a connected blob from the grid's center and writes the grid indices of its blocks to {@code cluster}. */
+    private static void growCluster(Random random, int size, boolean[] used, int[] cluster) {
+        cluster[0] = gridIndex(GRID_RADIUS, GRID_RADIUS, GRID_RADIUS);
+        used[cluster[0]] = true;
 
         int count = 1;
         while (count < size) {
-            final int[] next = offsets[random.nextInt(count)].clone();
-            final int axis = random.nextInt(3);
-            next[axis] += random.nextBoolean() ? 1 : -1;
+            final int next = cluster[random.nextInt(count)] + NEIGHBOR_DELTAS[random.nextInt(6)];
+            if (used[next]) continue;
 
-            if (Math.abs(next[axis]) > CLUSTER_RADIUS || used[gridIndex(next)]) continue;
-
-            used[gridIndex(next)] = true;
-            offsets[count++] = next;
+            used[next] = true;
+            cluster[count++] = next;
         }
 
-        return offsets;
+        // Leaves the grid ready for the next cluster
+        for (int i = 0; i < size; i++) {
+            used[cluster[i]] = false;
+        }
     }
 
-    private static int gridIndex(int[] offset) {
-        return ((offset[0] + CLUSTER_RADIUS) * CLUSTER_WIDTH + offset[1] + CLUSTER_RADIUS) * CLUSTER_WIDTH + offset[2]
-            + CLUSTER_RADIUS;
+    private static boolean[] createGrid() {
+        final boolean[] used = new boolean[GRID_WIDTH * GRID_WIDTH * GRID_WIDTH];
+        Arrays.fill(used, true);
+        for (int x = 1; x < GRID_WIDTH - 1; x++) {
+            for (int y = 1; y < GRID_WIDTH - 1; y++) {
+                final int start = gridIndex(x, y, 1);
+                Arrays.fill(used, start, start + GRID_WIDTH - 2, false);
+            }
+        }
+        return used;
+    }
+
+    private static int gridIndex(int x, int y, int z) {
+        return (x * GRID_WIDTH + y) * GRID_WIDTH + z;
     }
 }
