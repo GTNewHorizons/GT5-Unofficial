@@ -50,9 +50,19 @@ public class TTMultiblockBaseGui<T extends TTMultiblockBase> extends MTEMultiBlo
             .leftRel(1, -2, 1)
             .mainAxisAlignment(Alignment.MainAxis.END)
             .child(createPowerPassButton())
-            .child(createEditParametersButton(panel, syncManager))
+            .child(createStructureUpdateButton(syncManager))
             .child(createPowerSwitchButton())
             .childIf(multiblock.doesBindPlayerInventory(), this::createControllerSlot);
+    }
+
+    @Override
+    protected Flow createRightPanelGapRow(ModularPanel parent, PanelSyncManager syncManager) {
+        return super.createRightPanelGapRow(parent, syncManager)
+            .childIf(shouldDisplayParametersButtonInPanelGap(), () -> createEditParametersButton(parent, syncManager));
+    }
+
+    protected boolean shouldDisplayParametersButtonInPanelGap() {
+        return true;
     }
 
     protected ItemSlot createControllerSlot() {

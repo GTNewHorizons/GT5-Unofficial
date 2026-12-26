@@ -755,7 +755,7 @@ public class MTEYottaFluidTank extends TTMultiblockBase implements ISurvivalCons
                         : TecTechUITextures.OVERLAY_BUTTON_SAFE_VOID_OFF);
                 return ret.toArray(new IDrawable[0]);
             })
-            .setPos(174, doesBindPlayerInventory() ? 132 : 156)
+            .setPos(getSafeVoidButtonPos())
             .setSize(16, 16)
             .addTooltip(StatCollector.translateToLocal("gui.YOTTank.button.void"))
             .setTooltipShowUpDelay(TOOLTIP_DELAY);
