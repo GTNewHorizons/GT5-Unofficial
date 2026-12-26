@@ -23,6 +23,7 @@ import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
+import net.minecraft.world.EnumSkyBlock;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.Fluid;
@@ -71,6 +72,7 @@ public class BaseMetaPipeEntity extends CommonBaseMetaTileEntity
     protected MetaPipeEntity mMetaTileEntity;
     private boolean mWorkUpdate = false, mWorks = true;
     private byte oldConnections = 0;
+    private int mLightValue = 0;
     protected Node node;
     protected NodePath nodePath;
     private int nodePathConnections;
@@ -1183,7 +1185,15 @@ public class BaseMetaPipeEntity extends CommonBaseMetaTileEntity
 
     @Override
     public void setLightValue(byte aLightValue) {
-        //
+        final int lightValue = aLightValue & 15;
+        if (lightValue == mLightValue) return;
+        mLightValue = lightValue;
+        // No world yet during NBT load, and the saved chunk light already matches
+        if (worldObj != null) worldObj.updateLightByType(EnumSkyBlock.Block, xCoord, yCoord, zCoord);
+    }
+
+    public int getLightValue() {
+        return mLightValue;
     }
 
     @Override
