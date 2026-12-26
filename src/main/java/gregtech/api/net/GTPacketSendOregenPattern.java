@@ -11,7 +11,7 @@ import gregtech.common.GTWorldgenerator.OregenPattern;
 import gregtech.common.GTWorldgenerator.PatternSource;
 import io.netty.buffer.ByteBuf;
 
-public class GTPacketSendOregenPattern extends GTPacket {
+public class GTPacketSendOregenPattern extends GTPacket implements IClientboundPacket {
 
     /** Null when decoding failed, so a broken packet leaves the client's pattern alone instead of guessing one. */
     protected final OregenPattern pattern;

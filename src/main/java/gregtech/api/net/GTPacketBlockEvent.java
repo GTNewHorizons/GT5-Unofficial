@@ -16,7 +16,7 @@ import it.unimi.dsi.fastutil.shorts.ShortList;
 /**
  * Used to transfer Block Events in a much better fashion
  */
-public class GTPacketBlockEvent extends GTPacket {
+public class GTPacketBlockEvent extends GTPacket implements IClientboundPacket {
 
     private int worldId;
     private int eventCount;
