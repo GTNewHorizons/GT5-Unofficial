@@ -30,6 +30,9 @@ import tectech.thing.metaTileEntity.multi.godforge.MTEBaseModule;
 
 public class VoltageConfigPanel {
 
+    /** Text fields use doubles, this is the largest long that a double can hold. */
+    private static final long MAX_VOLTAGE_INPUT = Long.MAX_VALUE - 1023;
+
     private static final int SIZE_W = 138;
     private static final int SIZE_H = 98;
 
@@ -173,7 +176,7 @@ public class VoltageConfigPanel {
         // Voltage per parallel text field
         column.child(
             new TextFieldWidget().formatAsInteger(true)
-                .numbersLong(() -> MTEBaseModule.MIN_PROCESSING_VOLTAGE, () -> Long.MAX_VALUE)
+                .numbersLong(() -> MTEBaseModule.MIN_PROCESSING_VOLTAGE, () -> MAX_VOLTAGE_INPUT)
                 .value(
                     new LongValue.Dynamic(processingVoltageSyncer::getLongValue, processingVoltageSyncer::setLongValue))
                 .scrollValues(1, 64, 4, 16)
