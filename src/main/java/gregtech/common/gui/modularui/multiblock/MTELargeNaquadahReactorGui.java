@@ -13,13 +13,13 @@ import com.cleanroommc.modularui.api.drawable.IKey;
 import com.cleanroommc.modularui.api.widget.IWidget;
 import com.cleanroommc.modularui.screen.ModularPanel;
 import com.cleanroommc.modularui.utils.Alignment;
-import com.cleanroommc.modularui.utils.Color;
 import com.cleanroommc.modularui.value.sync.IntSyncValue;
 import com.cleanroommc.modularui.value.sync.LongSyncValue;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
 import com.cleanroommc.modularui.widgets.ListWidget;
 import com.cleanroommc.modularui.widgets.TextWidget;
 
+import gregtech.api.modularui2.GTWidgetThemes;
 import gregtech.common.gui.modularui.multiblock.base.TTMultiblockBaseGui;
 import gregtech.common.tileentities.machines.multi.MTELargeNaquadahReactor;
 
@@ -102,8 +102,8 @@ public class MTELargeNaquadahReactorGui extends TTMultiblockBaseGui<MTELargeNaqu
     }
 
     private static TextWidget<?> line(IKey text) {
-        return text.color(Color.WHITE.main)
-            .asWidget()
+        return text.asWidget()
+            .widgetTheme(GTWidgetThemes.DISPLAY_TEXT_WHITE)
             .textAlign(Alignment.CenterLeft)
             .marginBottom(2)
             .fullWidth();
