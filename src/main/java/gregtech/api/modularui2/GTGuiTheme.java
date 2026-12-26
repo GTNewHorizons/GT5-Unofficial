@@ -3,6 +3,7 @@ package gregtech.api.modularui2;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 import net.minecraftforge.common.MinecraftForge;
 
@@ -15,10 +16,6 @@ import com.cleanroommc.modularui.utils.JsonBuilder;
 
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 
-/**
- * Theme object gets applied to the entire panel. If you want to customize the appearance of specific widget, see
- * {@link GTWidgetThemes}.
- */
 public class GTGuiTheme {
 
     private static final List<GTGuiTheme> THEMES = new ArrayList<>();
@@ -399,6 +396,17 @@ public class GTGuiTheme {
          */
         public Builder customTextColor(String textType, int color) {
             theme.elementBuilder.add(b -> b.add(textType, new JsonBuilder().add("textColor", color)));
+            return this;
+        }
+
+        /**
+         * Set the full options of a widget theme, for example a sub widget theme of a standard widget.
+         *
+         * @param widgetThemeId Widget theme id. See {@link GTWidgetThemes}.
+         * @param json          Creates the widget theme options, called each time the theme is built.
+         */
+        public Builder widgetTheme(String widgetThemeId, Supplier<JsonBuilder> json) {
+            theme.elementBuilder.add(b -> b.add(widgetThemeId, json.get()));
             return this;
         }
 

@@ -119,6 +119,7 @@ import gregtech.common.entity.EntityDrone;
 import gregtech.common.entity.EntityPowderBarrelPrimed;
 import gregtech.common.items.ItemFluidDisplay;
 import gregtech.common.items.ItemGTToolbox;
+import gregtech.common.items.armor.MechArmorTexture;
 import gregtech.common.items.toolbox.ToolboxUtil;
 import gregtech.common.misc.GTCapeCommand;
 import gregtech.common.misc.GTPowerfailCommandClient;
@@ -142,8 +143,10 @@ import gregtech.common.render.WormholeRenderer;
 import gregtech.common.render.items.CircuitComponentItemRenderer;
 import gregtech.common.render.items.DataStickRenderer;
 import gregtech.common.render.items.InfiniteSprayCanRenderer;
+import gregtech.common.render.items.MachineItemRenderer;
 import gregtech.common.render.items.MechanicalArmorRenderer;
 import gregtech.common.render.items.MetaGeneratedItemRenderer;
+import gregtech.common.render.items.ModificationTableItemRenderer;
 import gregtech.common.render.items.ToolboxRenderer;
 import gregtech.common.tileentities.debug.MTEDebugStructureWriter;
 import gregtech.common.tileentities.machines.multi.nanochip.VacuumConveyorPipeClientStateManager;
@@ -229,6 +232,7 @@ public class GTClient extends GTProxy {
     public void onInitialization(FMLInitializationEvent event) {
         // spotless:off
         super.onInitialization(event);
+        MechArmorTexture.register(Minecraft.getMinecraft().getTextureManager());
         RenderingRegistry.registerBlockHandler(new GTRendererBlock());
         RenderingRegistry.registerBlockHandler(new GTRendererCasing());
 
@@ -267,7 +271,11 @@ public class GTClient extends GTProxy {
         MinecraftForgeClient.registerItemRenderer(
             ItemList.Ice_Cream_Machine.getItem(),
             new DigitalStorageItemRenderer(
-                (IItemRenderer) GregTechAPI.METATILEENTITIES[MetaTileEntityIDs.ICE_CREAM_MACHINE.ID]));
+                new MachineItemRenderer()
+                    .register(
+                        MetaTileEntityIDs.ICE_CREAM_MACHINE.ID,
+                        (IItemRenderer) GregTechAPI.METATILEENTITIES[MetaTileEntityIDs.ICE_CREAM_MACHINE.ID])
+                    .register(MetaTileEntityIDs.MODIFICATION_TABLE.ID, new ModificationTableItemRenderer())));
 
         final MechanicalArmorRenderer mechanicalArmorRenderer = new MechanicalArmorRenderer();
         MinecraftForgeClient.registerItemRenderer(ItemList.Mechanical_Helmet.getItem(), mechanicalArmorRenderer);

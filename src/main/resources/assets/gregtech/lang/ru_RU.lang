@@ -4541,7 +4541,6 @@ GT5U.armor.message.speed_set=§6Новая скорость:§r %s
 GT5U.armor.tooltip.hold_shift=Удерживайте Shift для подробностей
 GT5U.armor.tooltip.armorframe=Каркас брони: %s
 GT5U.armor.tooltip.energycorelabel=Ядро энергии: %s
-GT5U.armor.tooltip.installed_augments=Установленные аугменты:
 GT5U.armor.tooltip.active_augments=Активные аугменты:
 GT5U.armor.tooltip.energycoreminimum=Минимальный уровень ядра энергии: %s
 GT5U.armor.tooltip.energycore=Уровень ядра энергии: %s

@@ -19,6 +19,7 @@ public final class GTTextureIds {
     public static final String BACKGROUND_TITLE_NANOCHIP = "gregtech:bg_title_nanochip";
 
     public static final String BACKGROUND_TERMINAL_TECTECH = "gregtech:bg_terminal_tectech";
+    public static final String BACKGROUND_MODIFICATION_TABLE_CIRCUIT = "gregtech:bg_modification_table_circuit";
     public static final String BACKGROUND_DRONE_CAMERA = "gregtech:bg_drone_camera";
 
     public static final String SLOT_ITEM_STANDARD = "gregtech:slot_item_standard";
@@ -71,6 +72,10 @@ public final class GTTextureIds {
     public static final String BUTTON_STANDARD = "gregtech:button_standard";
     public static final String BUTTON_STEAM = "gregtech:button_%s";
     public static final String BUTTON_FOUNDRY = "gregtech:button_foundry";
+    public static final String BUTTON_MODIFICATION_TABLE = "gregtech:button_modification_table";
+    public static final String BUTTON_MODIFICATION_TABLE_HOVER = "gregtech:button_modification_table_hover";
+    public static final String BUTTON_MODIFICATION_TABLE_SELECTED = "gregtech:button_modification_table_selected";
+    public static final String TEXT_FIELD_MODIFICATION_TABLE = "gregtech:text_field_modification_table";
     public static final String BUTTON_NANOCHIP = "gregtech:button_nanochip";
 
     public static final String BUTTON_STANDARD_PRESSED = "gregtech:button_standard_pressed";
