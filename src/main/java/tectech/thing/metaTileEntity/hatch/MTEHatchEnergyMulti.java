@@ -61,7 +61,7 @@ public class MTEHatchEnergyMulti extends MTEHatch implements IHideTooltipEnergyI
     }
 
     public void setAmperes(int amperes) {
-        Amperes = amperes;
+        Amperes = Math.clamp(amperes, 0, maxAmperes);
         // Raising the amperage raises available power, which can unblock a recipe that failed for insufficient power.
         notifyWatchers();
     }

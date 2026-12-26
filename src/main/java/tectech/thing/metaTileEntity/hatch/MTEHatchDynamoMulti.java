@@ -61,7 +61,7 @@ public class MTEHatchDynamoMulti extends MTEHatchDynamo implements IHideTooltipE
     }
 
     public void setAmperes(int amperes) {
-        Amperes = amperes;
+        Amperes = Math.clamp(amperes, 0, maxAmperes);
     }
 
     @Override

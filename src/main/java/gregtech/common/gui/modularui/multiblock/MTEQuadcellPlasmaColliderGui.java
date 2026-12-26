@@ -83,8 +83,11 @@ public class MTEQuadcellPlasmaColliderGui extends MTEMultiBlockBaseGui<MTEQuadce
         syncManager.syncValue(
             "ResidueOutput",
             new IntSyncValue(() -> multiblock.drainedSinceLastOutput / Math.max(1, multiblock.residueCycles)));
-        syncManager
-            .syncValue("scale", new IntSyncValue(() -> multiblock.scale, val -> multiblock.scale = val).allowC2S());
+        syncManager.syncValue(
+            "scale",
+            new IntSyncValue(
+                () -> multiblock.scale,
+                val -> multiblock.scale = Math.clamp(val, 1, MTEQuadcellPlasmaCollider.SCALE_MAX)).allowC2S());
     }
 
     @Override
@@ -337,7 +340,6 @@ public class MTEQuadcellPlasmaColliderGui extends MTEMultiBlockBaseGui<MTEQuadce
     private static final int WIDTH = 120;
     private static final int HEIGHT = 50;
     private static final int PADDING_SIDES = 4;
-    private static final int SCALE_MAX = 30;
 
     private ModularPanel openScalePanel(PanelSyncManager syncManager, ModularPanel parent) {
         ModularPanel returnPanel = new ModularPanel("scalePanel").size(WIDTH, HEIGHT)
@@ -357,7 +359,7 @@ public class MTEQuadcellPlasmaColliderGui extends MTEMultiBlockBaseGui<MTEQuadce
             new TextFieldWidget().formatAsInteger(true)
                 .addTooltipLine(translateToLocal("GT5U.gui.text.qpc.scale.text.1"))
                 .addTooltipLine(translateToLocal("GT5U.gui.text.qpc.scale.text.2"))
-                .numbersInt(1, SCALE_MAX)
+                .numbersInt(1, MTEQuadcellPlasmaCollider.SCALE_MAX)
                 .setTextAlignment(Alignment.CENTER)
                 .defaultNumber(1)
                 .value(scaleSync)

@@ -1293,10 +1293,11 @@ public class MTEMultiBlockBaseGui<T extends MTEMultiBlockBase> {
 
         IntSyncValue structureUpdateSyncer = new IntSyncValue(
             multiblock::getStructureUpdateTime,
-            multiblock::setStructureUpdateTime).allowC2S();
+            multiblock::setStructureUpdateTime);
         BooleanSyncValue structureUpdateButtonSyncer = new BooleanSyncValue(
             () -> structureUpdateSyncer.getValue() > -20,
-            val -> { if (val) structureUpdateSyncer.setValue(1); }).allowC2S();
+            val -> { if (val && multiblock.getStructureUpdateTime() <= -20) multiblock.setStructureUpdateTime(1); })
+                .allowC2S();
         syncManager.syncValue("structureUpdate", structureUpdateSyncer);
         syncManager.syncValue("structureUpdateButton", structureUpdateButtonSyncer);
 
@@ -1310,8 +1311,11 @@ public class MTEMultiBlockBaseGui<T extends MTEMultiBlockBase> {
             multiblock::setBatchMode).allowC2S();
         syncManager.syncValue("batchMode", batchModeSyncer);
 
-        IntSyncValue machineModeSyncer = new IntSyncValue(multiblock::getMachineMode, multiblock::setMachineMode)
-            .allowC2S();
+        IntSyncValue machineModeSyncer = new IntSyncValue(multiblock::getMachineMode, mode -> {
+            // The server only takes a mode the button can show
+            if (baseMetaTileEntity.isServerSide() && (mode < 0 || mode >= machineModeIcons.size())) return;
+            multiblock.setMachineMode(mode);
+        }).allowC2S();
         syncManager.syncValue("machineMode", machineModeSyncer);
 
         BooleanSyncValue inputSeparationSyncer = new BooleanSyncValue(

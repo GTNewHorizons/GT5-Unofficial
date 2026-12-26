@@ -411,7 +411,9 @@ public class MTEHatchInputBusCompressed extends MTEHatchInputBus
         super.loadNBTData(tag);
 
         inventory.readFromNBT(tag.getCompoundTag("inv"));
-        stackLimitOverride = tag.getLong("stackLimitOverride");
+        // The dropped item doesn't keep the limit, so without one stay at the full capacity
+        final long limit = tag.getLong("stackLimitOverride");
+        if (limit > 0) setStackLimitOverride(limit);
     }
 
     @Override
@@ -423,7 +425,7 @@ public class MTEHatchInputBusCompressed extends MTEHatchInputBus
     }
 
     protected void loadBusConfig(NBTTagCompound tag) {
-        stackLimitOverride = tag.getLong("stackLimitOverride");
+        setStackLimitOverride(tag.getLong("stackLimitOverride"));
         disableLimited = tag.getBoolean("disableLimited");
         disableFilter = tag.getBoolean("disableFilter");
         disableSort = tag.getBoolean("disableSort");
@@ -522,7 +524,7 @@ public class MTEHatchInputBusCompressed extends MTEHatchInputBus
     }
 
     public void setStackLimitOverride(long stackLimitOverride) {
-        this.stackLimitOverride = stackLimitOverride;
+        this.stackLimitOverride = Math.clamp(stackLimitOverride, 1L, stackCapacity);
     }
 
     class BusInventory extends AEInventory {
