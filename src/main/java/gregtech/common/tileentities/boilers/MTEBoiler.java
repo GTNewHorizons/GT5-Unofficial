@@ -70,7 +70,6 @@ public abstract class MTEBoiler extends MTEBasicTank implements IGetTitleColor {
         this::getSteamCapacity);
     public boolean mHadNoWater = false;
     private int mExcessWater = 0;
-    private FuelExhaust fuelExhaust = FuelExhaust.COAL;
     public boolean playBoiling = false;
     @SideOnly(Side.CLIENT)
     protected GTSoundLoop mHeatingSound;
@@ -205,7 +204,6 @@ public abstract class MTEBoiler extends MTEBasicTank implements IGetTitleColor {
         aNBT.setInteger("mProcessingEnergy", this.mProcessingEnergy);
         aNBT.setInteger("fuelMaxEnergy", this.fuelMaxEnergy);
         aNBT.setInteger("mExcessWater", this.mExcessWater);
-        aNBT.setString("fuelExhaust", this.fuelExhaust.name());
         if (mSteam != null) {
             aNBT.setTag("mSteam", this.mSteam.writeToNBT(new NBTTagCompound()));
         }
@@ -220,7 +218,6 @@ public abstract class MTEBoiler extends MTEBasicTank implements IGetTitleColor {
         this.fuelMaxEnergy = aNBT.getInteger("fuelMaxEnergy") > 0 ? aNBT.getInteger("fuelMaxEnergy")
             : this.mProcessingEnergy;
         this.mExcessWater = aNBT.getInteger("mExcessWater");
-        this.fuelExhaust = parseFuelExhaust(aNBT.getString("fuelExhaust"));
         this.mSteam = FluidStack.loadFluidStackFromNBT(aNBT.getCompoundTag("mSteam"));
     }
 
@@ -329,11 +326,7 @@ public abstract class MTEBoiler extends MTEBasicTank implements IGetTitleColor {
     }
 
     protected FuelExhaust getFuelExhaust() {
-        return fuelExhaust;
-    }
-
-    protected void setFuelExhaust(FuelExhaust fuelExhaust) {
-        this.fuelExhaust = fuelExhaust;
+        return FuelExhaust.COAL;
     }
 
     private void calculateHeatUp(IGregTechTileEntity aBaseMetaTileEntity, long aTick) {
@@ -464,14 +457,6 @@ public abstract class MTEBoiler extends MTEBasicTank implements IGetTitleColor {
     }
 
     protected abstract int getPollution();
-
-    private static FuelExhaust parseFuelExhaust(String name) {
-        for (FuelExhaust fuel : FuelExhaust.values()) {
-            if (fuel.name()
-                .equals(name)) return fuel;
-        }
-        return FuelExhaust.COAL;
-    }
 
     @Override
     public int getCapacity() {

@@ -28,7 +28,6 @@ import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.recipe.check.SingleRecipeCheck;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTRecipeConstants;
-import gregtech.api.util.GTUtility;
 import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.ParallelHelper;
 import gregtech.common.tileentities.machines.IDualInputInventoryWithPattern;
@@ -58,7 +57,6 @@ public class ProcessingLogic {
     protected Modifiers pollutionModifiers = Modifiers.NONE;
     protected long availableVoltage;
     protected long availableAmperage;
-    protected long maxConsumption;
     protected int maxTierSkips = 1;
     protected boolean protectItems;
     protected boolean protectFluids;
@@ -263,11 +261,6 @@ public class ProcessingLogic {
      */
     public ProcessingLogic setAvailableAmperage(long amperage) {
         this.availableAmperage = amperage;
-        return this;
-    }
-
-    public ProcessingLogic setMaxConsumption(long maxConsumption) {
-        this.maxConsumption = maxConsumption;
         return this;
     }
 
@@ -500,8 +493,6 @@ public class ProcessingLogic {
 
     private void applyPollutionModifiers(ParallelHelper helper, OverclockCalculator calculator) {
         if (pollutionModifiers.isNone()) return;
-        calculator.setConsumptionLimit(
-            maxConsumption > 0 ? maxConsumption : GTUtility.mulSafe(availableVoltage, availableAmperage));
         for (Reference2DoubleMap.Entry<Stat> entry : pollutionModifiers.asMap()
             .reference2DoubleEntrySet()) {
             if (entry.getKey() instanceof MachineStat stat) stat.apply(helper, calculator, entry.getDoubleValue());
@@ -665,9 +656,6 @@ public class ProcessingLogic {
         return calculatedParallels;
     }
 
-    /**
-     * Gas the found recipe vents over its whole run, all parallels included.
-     */
     public Exhaust getExhaust() {
         return exhaust;
     }

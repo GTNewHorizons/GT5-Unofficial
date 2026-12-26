@@ -1061,7 +1061,7 @@ public abstract class TTMultiblockBase extends MTEExtendedPowerMultiBlockBase<TT
                     | (eCertainStatus == 0 ? 0 : 128)
                     | (eParameters ? 0 : 256));
             aBaseMetaTileEntity.setActive(mMaxProgresstime > 0);
-            setMufflersIfChanged(aBaseMetaTileEntity.isActive());
+            setMufflersIfChanged(aBaseMetaTileEntity.isActive() && isEmittingExhaust());
         }
     }
 

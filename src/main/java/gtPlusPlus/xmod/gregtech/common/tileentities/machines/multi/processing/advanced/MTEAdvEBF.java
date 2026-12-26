@@ -52,6 +52,7 @@ import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatch;
+import gregtech.api.pollution.ExhaustMix;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.recipe.check.CheckRecipeResult;
@@ -256,6 +257,11 @@ public class MTEAdvEBF extends MTEExtendedPowerMultiBlockBase<MTEAdvEBF>
         }.setSpeedBonus(1.0D / 2.2D)
             .setEuModifier(0.9D)
             .setMaxParallelSupplier(this::getTrueParallel);
+    }
+
+    @Override
+    protected ExhaustMix getExhaustMix() {
+        return ExhaustMix.BLAST_FURNACE;
     }
 
     @Override

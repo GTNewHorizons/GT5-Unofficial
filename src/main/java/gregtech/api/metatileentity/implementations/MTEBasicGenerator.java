@@ -229,8 +229,8 @@ public abstract class MTEBasicGenerator extends MTEBasicTank implements RecipeMa
 
                 if (tFuelValue > 0) {
                     ItemStack tEmptyContainer = getEmptyContainer(mInventory[getInputSlot()]);
-                    FluidStack tFuel = GTUtility.getFluidForFilledItem(mInventory[getInputSlot()], true);
                     if (aBaseMetaTileEntity.addStackToSlot(getOutputSlot(), tEmptyContainer)) {
+                        FluidStack tFuel = GTUtility.getFluidForFilledItem(mInventory[getInputSlot()], true);
                         aBaseMetaTileEntity.increaseStoredEnergyUnits(tFuelValue, true);
                         aBaseMetaTileEntity.decrStackSize(getInputSlot(), 1);
                         ventFuel(tFuel);
@@ -271,17 +271,16 @@ public abstract class MTEBasicGenerator extends MTEBasicTank implements RecipeMa
 
     public abstract int getPollution();
 
-    /**
-     * What burning this fuel vents. Null when the fuel is a solid item.
-     */
+    /** {@code fuel} is null for a solid item. */
     protected FuelExhaust getFuelExhaust(@Nullable FluidStack fuel) {
         return FuelExhaust.GENERIC;
     }
 
     private void ventFuel(@Nullable FluidStack fuel) {
-        if (getPollution() <= 0) return;
+        int pollution = getPollution();
+        if (pollution <= 0) return;
         // halved because this runs every 10 ticks, not 20
-        Pollution.vent(getBaseMetaTileEntity(), getFuelExhaust(fuel).toExhaust(getPollution() / 2.0));
+        Pollution.vent(getBaseMetaTileEntity(), getFuelExhaust(fuel).toExhaust(pollution / 2.0));
     }
 
     public abstract int getEfficiency();

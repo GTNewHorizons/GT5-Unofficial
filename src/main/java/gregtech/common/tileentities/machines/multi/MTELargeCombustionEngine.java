@@ -31,7 +31,6 @@ import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructa
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
-import com.gtnewhorizons.pvnrt.Gases;
 
 import gregtech.GTMod;
 import gregtech.api.casing.Casings;
@@ -59,12 +58,6 @@ import gregtech.api.util.MultiblockTooltipBuilder;
 @IMetaTileEntity.SkipGenerateDescription
 public class MTELargeCombustionEngine extends MTEExtendedPowerMultiBlockBase<MTELargeCombustionEngine>
     implements ISurvivalConstructable, ICasingTextureProvider {
-
-    private static final ExhaustMix EXHAUST_MIX = ExhaustMix.builder()
-        .add(Gases.CARBON_DIOXIDE, 95)
-        .add(Gases.CARBON_MONOXIDE, 4)
-        .add(Gases.SULFUR_DIOXIDE, 1)
-        .build();
 
     private static final int LUBRICANT_PER_HOUR = 1000;
     private static final int OXYGEN_RATE = 40;
@@ -346,7 +339,7 @@ public class MTELargeCombustionEngine extends MTEExtendedPowerMultiBlockBase<MTE
 
     @Override
     protected ExhaustMix getExhaustMix() {
-        return EXHAUST_MIX;
+        return ExhaustMix.COMBUSTION;
     }
 
     @Override
@@ -375,7 +368,6 @@ public class MTELargeCombustionEngine extends MTEExtendedPowerMultiBlockBase<MTE
             IGregTechDeviceInformation.encode("GT5U.infodata.engine.value", formatNumber(fuelValue)),
             IGregTechDeviceInformation.encode("GT5U.infodata.engine.fuel_remaining", formatNumber(fuelRemaining)),
             IGregTechDeviceInformation.encode("GT5U.infodata.engine.efficiency", mEfficiency / 100F),
-            IGregTechDeviceInformation.encode("GT5U.multiblock.pollution.fmt", getAveragePollutionPercentage()),
             IGregTechDeviceInformation.encode("GT5U.multiblock.recipesDone.fmt", formatNumber(recipesDone)) };
     }
 

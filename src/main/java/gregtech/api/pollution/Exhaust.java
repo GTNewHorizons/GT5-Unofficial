@@ -53,12 +53,6 @@ public final class Exhaust {
         return micromoles.getLong(gas);
     }
 
-    public long getTotalMicromoles() {
-        long total = 0;
-        for (long amount : micromoles.values()) total += amount;
-        return total;
-    }
-
     public void forEach(ObjLongConsumer<Gas> action) {
         for (Reference2LongMap.Entry<Gas> entry : micromoles.reference2LongEntrySet()) {
             action.accept(entry.getKey(), entry.getLongValue());
@@ -68,6 +62,13 @@ public final class Exhaust {
     public Exhaust scaled(double factor) {
         Builder builder = new Builder();
         forEach((gas, amount) -> builder.add(gas, Math.round(amount * factor)));
+        return builder.build();
+    }
+
+    public Exhaust minus(Exhaust other) {
+        if (other.isEmpty()) return this;
+        Builder builder = new Builder();
+        forEach((gas, amount) -> builder.add(gas, Math.max(0, amount - other.getMicromoles(gas))));
         return builder.build();
     }
 

@@ -15,6 +15,7 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTETieredMachineBlock;
+import gregtech.api.pollution.PollutionTypes;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.tooltip.TooltipHelper;
@@ -243,7 +244,10 @@ public class MTEPollutionCreator extends MTETieredMachineBlock {
     }
 
     public int getCurrentChunkPollution(IGregTechTileEntity aBaseMetaTileEntity) {
-        return Pollution.getPollution(aBaseMetaTileEntity);
+        return PollutionTypes.AIR.getPpm(
+            aBaseMetaTileEntity.getWorld(),
+            aBaseMetaTileEntity.getXCoord() >> 4,
+            aBaseMetaTileEntity.getZCoord() >> 4);
     }
 
     @Override

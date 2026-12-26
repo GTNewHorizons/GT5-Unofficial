@@ -2,8 +2,6 @@ package gregtech.common.pollution;
 
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.World;
-import net.minecraft.world.chunk.Chunk;
-import net.minecraftforge.event.world.ChunkDataEvent;
 
 import com.gtnewhorizon.gtnhlib.capability.Capabilities;
 
@@ -26,7 +24,7 @@ public class Pollution {
     }
 
     public static void addPollution(TileEntity te, int aPollution, FuelExhaust fuel) {
-        if (aPollution <= 0 || te.getWorldObj().isRemote) return;
+        if (aPollution <= 0 || !isActive(te.getWorldObj())) return;
         dirtyCleanroom(te);
         addPollution(te.getWorldObj(), te.xCoord, te.yCoord, te.zCoord, aPollution, fuel);
     }
@@ -35,18 +33,36 @@ public class Pollution {
         addPollution(world, x, y, z, aPollution, FuelExhaust.GENERIC);
     }
 
-    public static void addPollution(World world, int x, int y, int z, int aPollution, FuelExhaust fuel) {
-        if (aPollution <= 0 || world.isRemote || !GTMod.proxy.mPollution) return;
-        ExhaustVenting.vent(world, x, y, z, fuel.toExhaust(aPollution));
+    public static void addPollution(World world, int x, int y, int z, double aPollution, FuelExhaust fuel) {
+        vent(world, x, y, z, fuel.toExhaust(aPollution));
+    }
+
+    public static void vent(World world, int x, int y, int z, Exhaust exhaust) {
+        if (exhaust.isEmpty() || !isActive(world)) return;
+        ExhaustVenting.vent(world, x, y, z, exhaust);
     }
 
     /**
-     * Vents a machine's exhaust next to it and dirties its cleanroom. Nothing is vented if the machine is enclosed.
+     * Vents next to the machine and dirties its cleanroom. Nothing is vented if the machine is enclosed.
      */
     public static void vent(IGregTechTileEntity te, Exhaust exhaust) {
-        if (exhaust.isEmpty() || te.getWorld().isRemote) return;
+        if (exhaust.isEmpty() || !isActive(te.getWorld())) return;
         dirtyCleanroom((TileEntity) te);
         ExhaustVenting.vent(te, exhaust);
+    }
+
+    public static void ventFront(IGregTechTileEntity te, Exhaust exhaust) {
+        if (exhaust.isEmpty() || !isActive(te.getWorld())) return;
+        dirtyCleanroom((TileEntity) te);
+        ExhaustVenting.ventFront(te, exhaust);
+    }
+
+    public static boolean canVentFront(IGregTechTileEntity te) {
+        return !isActive(te.getWorld()) || ExhaustVenting.canVentFront(te);
+    }
+
+    private static boolean isActive(World world) {
+        return !world.isRemote && GTMod.proxy.mPollution;
     }
 
     private static void dirtyCleanroom(TileEntity te) {
@@ -55,27 +71,4 @@ public class Pollution {
         ICleanroom cleanroom = receiver.getCleanroom();
         if (cleanroom != null && cleanroom.isValidCleanroom()) cleanroom.pollute();
     }
-
-    // TODO: legacy chunk pollution; removal is not supported under pVnRT yet
-    public static void addPollution(Chunk ch, int aPollution) {}
-
-    public static void addPollution(World w, int chunkX, int chunkZ, int aPollution) {}
-
-    public static int getPollution(IGregTechTileEntity te) {
-        return 0;
-    }
-
-    public static int getPollution(Chunk ch) {
-        return 0;
-    }
-
-    public static int getPollution(World w, int chunkX, int chunkZ) {
-        return 0;
-    }
-
-    public static boolean hasPollution(Chunk ch) {
-        return false;
-    }
-
-    public static void migrate(ChunkDataEvent.Load e) {}
 }

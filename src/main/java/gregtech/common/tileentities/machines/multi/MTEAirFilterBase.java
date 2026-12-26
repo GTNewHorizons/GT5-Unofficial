@@ -74,7 +74,6 @@ import gregtech.api.util.GTUtilityClient;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.TurbineStatCalculator;
 import gregtech.common.items.MetaGeneratedTool01;
-import gregtech.common.pollution.Pollution;
 
 @IMetaTileEntity.SkipGenerateDescription
 public abstract class MTEAirFilterBase extends MTEEnhancedMultiBlockBase<MTEAirFilterBase>
@@ -455,25 +454,12 @@ public abstract class MTEAirFilterBase extends MTEEnhancedMultiBlockBase<MTEAirF
         }
     }
 
+    // TODO: reading and cleaning the air is not supported under pVnRT yet
     protected final int getPollutionInChunk(World world, int chunkIndexIn) {
-        final int xCoordMulti = this.getBaseMetaTileEntity()
-            .getXCoord();
-        final int zCoordMulti = this.getBaseMetaTileEntity()
-            .getZCoord();
-        final int chunkX = xCoordMulti - 16 * (size / 2 - chunkIndexIn % size) >> 4;
-        final int chunkZ = zCoordMulti + 16 * (size / 2 - chunkIndexIn / size) >> 4;
-        return Pollution.getPollution(world, chunkX, chunkZ);
+        return 0;
     }
 
-    protected final void removePollutionFromChunk(int amount, World world, int chunkIndexIn) {
-        final int xCoordMulti = this.getBaseMetaTileEntity()
-            .getXCoord();
-        final int zCoordMulti = this.getBaseMetaTileEntity()
-            .getZCoord();
-        final int chunkX = xCoordMulti - 16 * (size / 2 - chunkIndexIn % size) >> 4;
-        final int chunkZ = zCoordMulti + 16 * (size / 2 - chunkIndexIn / size) >> 4;
-        Pollution.addPollution(world, chunkX, chunkZ, -amount);
-    }
+    protected final void removePollutionFromChunk(int amount, World world, int chunkIndexIn) {}
 
     public abstract int getPipeMeta();
 

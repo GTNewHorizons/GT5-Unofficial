@@ -8,7 +8,6 @@ import com.gtnewhorizons.pvnrt.Gas;
 import com.gtnewhorizons.pvnrt.Gases;
 
 import gregtech.common.pollution.PollutionConfig;
-import gregtech.common.pollution.pvnrt.PvnrtGasPollutionType;
 import it.unimi.dsi.fastutil.objects.Reference2DoubleMap;
 import it.unimi.dsi.fastutil.objects.Reference2DoubleOpenHashMap;
 
@@ -16,6 +15,21 @@ import it.unimi.dsi.fastutil.objects.Reference2DoubleOpenHashMap;
 public final class ExhaustMix {
 
     public static final ExhaustMix CARBON_DIOXIDE = builder().add(Gases.CARBON_DIOXIDE, 1)
+        .build();
+    public static final ExhaustMix BLAST_FURNACE = builder().add(Gases.CARBON_DIOXIDE, 85)
+        .add(Gases.CARBON_MONOXIDE, 12)
+        .add(Gases.SULFUR_DIOXIDE, 3)
+        .build();
+    public static final ExhaustMix COMBUSTION = builder().add(Gases.CARBON_DIOXIDE, 95)
+        .add(Gases.CARBON_MONOXIDE, 4)
+        .add(Gases.SULFUR_DIOXIDE, 1)
+        .build();
+    public static final ExhaustMix COKE_OVEN = builder().add(Gases.CARBON_DIOXIDE, 50)
+        .add(Gases.CARBON_MONOXIDE, 40)
+        .add(Gases.SULFUR_DIOXIDE, 10)
+        .build();
+    public static final ExhaustMix IMPLOSION = builder().add(Gases.CARBON_DIOXIDE, 50)
+        .add(Gases.CARBON_MONOXIDE, 50)
         .build();
 
     private final Reference2DoubleOpenHashMap<Gas> shares;
@@ -28,36 +42,18 @@ public final class ExhaustMix {
         return new Builder();
     }
 
-    public void forEach(ObjDoubleConsumer<Gas> action) {
+    private void forEach(ObjDoubleConsumer<Gas> action) {
         for (Reference2DoubleMap.Entry<Gas> entry : shares.reference2DoubleEntrySet()) {
             action.accept(entry.getKey(), entry.getDoubleValue());
         }
     }
 
-    private double getAirWeight() {
-        double weight = 0;
-        for (Reference2DoubleMap.Entry<Gas> entry : shares.reference2DoubleEntrySet()) {
-            weight += entry.getDoubleValue() * airWeight(entry.getKey());
-        }
-        return weight;
-    }
-
     public Exhaust toExhaust(double pollution) {
         if (pollution <= 0) return Exhaust.NONE;
-        double airWeight = getAirWeight();
-        double micromoles = pollution * PollutionConfig.pvnrtMicromolesPerPollution / (airWeight > 0 ? airWeight : 1);
+        double micromoles = pollution * PollutionConfig.pvnrtMicromolesPerPollution;
         Exhaust.Builder builder = Exhaust.builder();
         forEach((gas, share) -> builder.add(gas, Math.round(micromoles * share)));
         return builder.build();
-    }
-
-    private static double airWeight(Gas gas) {
-        for (ChunkPollutionType component : PollutionTypes.AIR.getComponents()) {
-            if (component instanceof PvnrtGasPollutionType type && type.getGas() == gas) {
-                return PollutionTypes.AIR.getWeight(component);
-            }
-        }
-        return 0;
     }
 
     public static final class Builder {

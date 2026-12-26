@@ -145,7 +145,7 @@ public abstract class MTELargeTurbineBase extends MTEExtendedPowerMultiBlockBase
 
     @SuppressWarnings("unchecked")
     protected IHatchElement<? super MTELargeTurbineBase>[] getHatchElements() {
-        if (getPollutionPerTick(null) == 0)
+        if (!requiresMuffler())
             return new IHatchElement[] { Maintenance, InputHatch, OutputHatch, OutputBus, InputBus };
         return new IHatchElement[] { Maintenance, InputHatch, OutputHatch, OutputBus, InputBus, Muffler };
     }
@@ -159,7 +159,7 @@ public abstract class MTELargeTurbineBase extends MTEExtendedPowerMultiBlockBase
         maxPower = 0;
         if (!checkPiece(STRUCTURE_PIECE_MAIN, 1, 1, 1, errors)) return;
         checkOneMaintenanceHatch(errors);
-        if (getPollutionPerTick(null) != 0) {
+        if (requiresMuffler()) {
             checkHasMufflerHatch(errors);
         }
         checkHasInputHatch(errors);
@@ -419,9 +419,6 @@ public abstract class MTELargeTurbineBase extends MTEExtendedPowerMultiBlockBase
                 EnumChatFormatting.GOLD + formatNumber(storedFluid) + EnumChatFormatting.RESET),
             IGregTechDeviceInformation
                 .encode("GT5U.infodata.turbine.dmg", EnumChatFormatting.RED + "" + tDura + EnumChatFormatting.RESET),
-            IGregTechDeviceInformation.encode(
-                "GT5U.infodata.turbine.pollution",
-                EnumChatFormatting.GREEN + "" + getAveragePollutionPercentage() + EnumChatFormatting.RESET),
             IGregTechDeviceInformation.encode(
                 "GT5U.multiblock.recipesDone.fmt",
                 EnumChatFormatting.GREEN + formatNumber(recipesDone) + EnumChatFormatting.RESET) };

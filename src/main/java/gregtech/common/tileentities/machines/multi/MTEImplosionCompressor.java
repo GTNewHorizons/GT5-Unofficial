@@ -24,7 +24,6 @@ import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructa
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
-import com.gtnewhorizons.pvnrt.Gases;
 
 import gregtech.GTMod;
 import gregtech.api.casing.Casings;
@@ -45,11 +44,6 @@ import gregtech.api.util.MultiblockTooltipBuilder;
 @IMetaTileEntity.SkipGenerateDescription
 public class MTEImplosionCompressor extends MTEExtendedPowerMultiBlockBase<MTEImplosionCompressor>
     implements ISurvivalConstructable, ICasingTextureProvider {
-
-    private static final ExhaustMix EXHAUST_MIX = ExhaustMix.builder()
-        .add(Gases.CARBON_DIOXIDE, 50)
-        .add(Gases.CARBON_MONOXIDE, 50)
-        .build();
 
     private static IStructureDefinition<MTEImplosionCompressor> STRUCTURE_DEFINITION = null;
     private int mCasing;
@@ -182,7 +176,7 @@ public class MTEImplosionCompressor extends MTEExtendedPowerMultiBlockBase<MTEIm
 
     @Override
     protected ExhaustMix getExhaustMix() {
-        return EXHAUST_MIX;
+        return ExhaustMix.IMPLOSION;
     }
 
     @Override

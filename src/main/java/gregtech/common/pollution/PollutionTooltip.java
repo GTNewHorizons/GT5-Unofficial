@@ -113,14 +113,6 @@ public class PollutionTooltip {
                         formatNumber(PollutionConfig.fireboxPollutionAmount)));
             }
 
-            // Tunnel Bore
-            if (GTUtility.areStacksEqual(event.itemStack, GTModHandler.getModItem(Railcraft.ID, "cart.bore", 1, 0))) {
-                event.toolTip.add(
-                    StatCollector.translateToLocalFormatted(
-                        PRODUCES_POLLUTION_FORMAT,
-                        formatNumber(PollutionConfig.tunnelBorePollutionAmount)));
-            }
-
             // Coke Oven Brick
             if (GTUtility
                 .areStacksEqual(event.itemStack, GTModHandler.getModItem(Railcraft.ID, "machine.alpha", 1, 7))) {
@@ -137,15 +129,6 @@ public class PollutionTooltip {
                     StatCollector.translateToLocalFormatted(
                         MULTI_POLLUTION_FORMAT,
                         formatNumber(PollutionConfig.advancedCokeOvenPollutionAmount)));
-            }
-
-            // Hobbyist's Steam Engine
-            if (GTUtility
-                .areStacksEqual(event.itemStack, GTModHandler.getModItem(Railcraft.ID, "machine.beta", 1, 7))) {
-                event.toolTip.add(
-                    StatCollector.translateToLocalFormatted(
-                        PRODUCES_POLLUTION_FORMAT,
-                        formatNumber(PollutionConfig.hobbyistEnginePollutionAmount)));
             }
         }
 

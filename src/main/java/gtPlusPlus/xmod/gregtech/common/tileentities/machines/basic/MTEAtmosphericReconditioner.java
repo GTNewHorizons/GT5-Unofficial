@@ -40,7 +40,6 @@ import gregtech.api.util.tooltip.TooltipHelper;
 import gregtech.common.gui.modularui.hatch.MTEAtmosphericReconditionerGui;
 import gregtech.common.items.IDMetaTool01;
 import gregtech.common.items.MetaGeneratedTool01;
-import gregtech.common.pollution.Pollution;
 import gtPlusPlus.GTplusplus;
 import gtPlusPlus.core.item.general.ItemAirFilter;
 import gtPlusPlus.core.item.general.ItemBasicScrubberTurbine;
@@ -310,7 +309,7 @@ public class MTEAtmosphericReconditioner extends MTEBasicMachine {
     public int getCurrentChunkPollution() {
         int mCurrentChunkPollution = 0;
         if (this.mTier < 7) {
-            mCurrentChunkPollution = Pollution.getPollution(getBaseMetaTileEntity());
+            mCurrentChunkPollution = getPollutionInChunk(getOwnChunk());
         } else {
             ArrayList<Chunk> aSurrounding = new ArrayList<>();
             World aWorld = this.getBaseMetaTileEntity()
@@ -345,10 +344,15 @@ public class MTEAtmosphericReconditioner extends MTEBasicMachine {
         return mCurrentChunkPollution;
     }
 
+    private Chunk getOwnChunk() {
+        IGregTechTileEntity base = getBaseMetaTileEntity();
+        return base.getWorld()
+            .getChunkFromBlockCoords(base.getXCoord(), base.getZCoord());
+    }
+
+    // TODO: reading and cleaning the air is not supported under pVnRT yet
     public int getPollutionInChunk(Chunk aChunk) {
-        int mCurrentChunkPollution = Pollution.getPollution(aChunk);
-        mHasPollution = mCurrentChunkPollution > 0;
-        return mCurrentChunkPollution;
+        return 0;
     }
 
     public boolean hasRotor(ItemStack rotorStack) {
@@ -488,10 +492,7 @@ public class MTEAtmosphericReconditioner extends MTEBasicMachine {
         }
 
         if (this.mTier < 7) {
-            int startPollution = getCurrentChunkPollution();
-            Pollution.addPollution(this.getBaseMetaTileEntity(), -toRemove);
-            int after = getCurrentChunkPollution();
-            return (after < startPollution);
+            return removePollution(getOwnChunk(), toRemove);
         } else {
             int chunksWithRemoval = 0;
             int totalRemoved = 0;
@@ -561,10 +562,7 @@ public class MTEAtmosphericReconditioner extends MTEBasicMachine {
     }
 
     public boolean removePollution(Chunk aChunk, int toRemove) {
-        int before = getCurrentChunkPollution();
-        Pollution.addPollution(aChunk, -toRemove);
-        int after = getCurrentChunkPollution();
-        return (after < before);
+        return false;
     }
 
     public boolean hasAirFilter(ItemStack filter) {

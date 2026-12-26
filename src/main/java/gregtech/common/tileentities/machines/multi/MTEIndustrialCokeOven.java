@@ -37,7 +37,6 @@ import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructa
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
-import com.gtnewhorizons.pvnrt.Gases;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -69,12 +68,6 @@ import mcp.mobius.waila.api.IWailaDataAccessor;
 @IMetaTileEntity.SkipGenerateDescription
 public class MTEIndustrialCokeOven extends MTEExtendedPowerMultiBlockBase<MTEIndustrialCokeOven>
     implements ISurvivalConstructable, ICasingTextureProvider {
-
-    private static final ExhaustMix EXHAUST_MIX = ExhaustMix.builder()
-        .add(Gases.CARBON_DIOXIDE, 50)
-        .add(Gases.CARBON_MONOXIDE, 40)
-        .add(Gases.SULFUR_DIOXIDE, 10)
-        .build();
 
     private int tier = 0;
     private int width = 0;
@@ -376,7 +369,7 @@ public class MTEIndustrialCokeOven extends MTEExtendedPowerMultiBlockBase<MTEInd
 
     @Override
     protected ExhaustMix getExhaustMix() {
-        return EXHAUST_MIX;
+        return ExhaustMix.COKE_OVEN;
     }
 
     public void setCoilLevel(HeatingCoilLevel coilLevel) {

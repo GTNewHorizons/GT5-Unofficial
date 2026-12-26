@@ -31,13 +31,13 @@ import detrav.DetravScannerMod;
 import detrav.items.DetravMetaGeneratedTool01;
 import gregtech.api.items.MetaBaseItem;
 import gregtech.api.objects.ItemData;
+import gregtech.api.pollution.PollutionTypes;
 import gregtech.api.util.GTOreDictUnificator;
 import gregtech.api.util.GTUtility;
 import gregtech.common.UndergroundOil;
 import gregtech.common.items.behaviors.BehaviourNone;
 import gregtech.common.ores.OreInfo;
 import gregtech.common.ores.OreManager;
-import gregtech.common.pollution.Pollution;
 
 /**
  * Created by wital_000 on 19.03.2016.
@@ -340,6 +340,6 @@ public class BehaviourDetravToolProspector extends BehaviourNone {
     }
 
     public static int getPollution(World aWorld, int aX, int aZ) {
-        return Pollution.getPollution(aWorld.getChunkFromBlockCoords(aX, aZ));
+        return PollutionTypes.AIR.getPpm(aWorld, aX >> 4, aZ >> 4);
     }
 }

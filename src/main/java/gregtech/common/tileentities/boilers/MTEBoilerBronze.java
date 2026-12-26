@@ -28,6 +28,7 @@ import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.FluidContainerRegistry;
 
+import org.apache.commons.lang3.EnumUtils;
 import org.jetbrains.annotations.NotNull;
 
 import cpw.mods.fml.relauncher.Side;
@@ -50,6 +51,8 @@ import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
 
 public class MTEBoilerBronze extends MTEBoiler {
+
+    private FuelExhaust fuelExhaust = FuelExhaust.COAL;
 
     public MTEBoilerBronze(int aID, String aName, String aNameRegional) {
         super(
@@ -179,11 +182,33 @@ public class MTEBoilerBronze extends MTEBoiler {
     }
 
     @Override
+    protected FuelExhaust getFuelExhaust() {
+        return fuelExhaust;
+    }
+
+    @Override
+    public void saveNBTData(NBTTagCompound aNBT) {
+        super.saveNBTData(aNBT);
+        aNBT.setString("fuelExhaust", this.fuelExhaust.name());
+    }
+
+    @Override
+    public void loadNBTData(NBTTagCompound aNBT) {
+        super.loadNBTData(aNBT);
+        this.fuelExhaust = parseFuelExhaust(aNBT.getString("fuelExhaust"));
+    }
+
+    private static FuelExhaust parseFuelExhaust(String name) {
+        FuelExhaust fuel = EnumUtils.getEnum(FuelExhaust.class, name);
+        return fuel == null ? FuelExhaust.COAL : fuel;
+    }
+
+    @Override
     protected void updateFuel(IGregTechTileEntity aBaseMetaTileEntity, long aTick) {
         ItemStack fuel = mInventory[2];
         int burnTime = TileEntityFurnace.getItemBurnTime(fuel);
         getCombustionPotential(fuel, burnTime).ifPresent(ashMaterial -> {
-            setFuelExhaust(classifyFuel(fuel));
+            this.fuelExhaust = classifyFuel(fuel);
             aBaseMetaTileEntity.decrStackSize(2, 1);
             addProcessingEnergy(burnTime / 10);
             boolean isABlock = !Block.getBlockFromItem(fuel.getItem())
@@ -213,8 +238,7 @@ public class MTEBoilerBronze extends MTEBoiler {
         String name = Block.getBlockFromItem(fuel.getItem())
             .getUnlocalizedName()
             .toLowerCase();
-        if (GTUtility.isPartOfMaterials(fuel, Materials.Coal) || GTUtility.isPartOfMaterials(fuel, Materials.Lignite)
-            || name.contains("compressedcoal")) return FuelExhaust.COAL;
+        if (couldProduceDarkAshes(fuel, name)) return FuelExhaust.COAL;
         if (name.contains("coke") || Stream.of("fuelCoke", "fuelCactusCoke", "fuelSugarCoke")
             .anyMatch(dict -> GTOreDictUnificator.isItemStackInstanceOf(fuel, dict))) return FuelExhaust.COKE;
         if (GTUtility.isPartOfMaterials(fuel, Materials.Charcoal) || name.contains("charcoal")

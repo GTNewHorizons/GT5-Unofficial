@@ -1,7 +1,5 @@
 package gtPlusPlus.xmod.gregtech.api.metatileentity.implementations;
 
-import static gregtech.api.objects.XSTR.XSTR_INSTANCE;
-
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.StatCollector;
@@ -19,17 +17,11 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
-import gregtech.api.metatileentity.implementations.MTEHatchInputBus;
 import gregtech.api.metatileentity.implementations.MTEHatchMuffler;
-import gregtech.api.metatileentity.implementations.MTEMultiBlockBase;
-import gregtech.api.pollution.Exhaust;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.util.GTSplit;
-import gregtech.api.util.GTUtility;
 import gregtech.api.util.tooltip.TooltipHelper;
 import gregtech.common.gui.modularui.hatch.MTEHatchMufflerAdvancedGui;
-import gregtech.common.pollution.PollutionConfig;
-import gregtech.common.pollution.pvnrt.ExhaustVenting;
 import gtPlusPlus.core.item.general.ItemAirFilter;
 import gtPlusPlus.core.lib.GTPPCore;
 import gtPlusPlus.xmod.gregtech.api.gui.GTPPUITextures;
@@ -38,8 +30,6 @@ import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
 @IMetaTileEntity.SkipGenerateDescription
 @IMetaTileEntity.SkipGenerateName
 public class MTEHatchMufflerAdvanced extends MTEHatchMuffler {
-
-    private static final int FILTER_WEAR_POLLUTION = 10_000;
 
     protected int SLOT_FILTER = 0;
 
@@ -59,13 +49,7 @@ public class MTEHatchMufflerAdvanced extends MTEHatchMuffler {
 
     @Override
     public String[] getDescription() {
-        final String filter = mTier < 5
-            ? StatCollector.translateToLocal("gt.blockmachines.muffler_advanced.filter.desc")
-            : StatCollector.translateToLocalFormatted("gt.blockmachines.muffler_advanced.filter_tier2.desc", "[T2]");
-        final String[] localized = GTSplit.splitLocalizedFormatted(
-            "gt.blockmachines.muffler_advanced.desc",
-            filter,
-            calculatePollutionReduction(100, true));
+        final String[] localized = GTSplit.splitLocalized("gt.blockmachines.muffler_advanced.exhaust.desc");
         final String[] description = new String[localized.length + 1];
         System.arraycopy(localized, 0, description, 0, localized.length);
         description[localized.length] = GTPPCore.GT_Tooltip.get();
@@ -105,121 +89,10 @@ public class MTEHatchMufflerAdvanced extends MTEHatchMuffler {
     }
 
     @Override
-    public boolean ventExhaust(MetaTileEntity parentTileEntity, Exhaust exhaust) {
-        if (!canVent()) return false;
-        boolean filtered = XSTR_INSTANCE.nextDouble()
-            < exhaust.getTotalMicromoles() / (FILTER_WEAR_POLLUTION * PollutionConfig.pvnrtMicromolesPerPollution)
-                ? damageAirFilter(parentTileEntity)
-                : findAirFilter(parentTileEntity);
-        int reduced = filtered ? calculatePollutionReduction(EXHAUST_FRACTION_PRECISION, true)
-            : super.calculatePollutionReduction(EXHAUST_FRACTION_PRECISION);
-        ExhaustVenting.vent(getBaseMetaTileEntity(), exhaust.scaled(reduced / (double) EXHAUST_FRACTION_PRECISION));
-        return true;
-    }
-
-    @Override
-    public int calculatePollutionReduction(int aPollution) {
-        // This is called by EBF to calculate exhaust gas amounts, we need to check the filter.
-        return calculatePollutionReduction(aPollution, false);
-    }
-
-    /**
-     * Calculates pollution reduction.
-     *
-     * @param aPollution   Amount of pollution to be reduced.
-     * @param ignoreFilter If this is true, assumes that a valid filter is present without checking (for example, to
-     *                     build tooltips).
-     * @return Amount of pollution after reduction.
-     */
-    protected int calculatePollutionReduction(int aPollution, boolean ignoreFilter) {
-        if (!ignoreFilter && !hasAirFilter()) {
-            // Without a filter, downgrade to basic muffler reduction.
-            return super.calculatePollutionReduction(aPollution);
-        }
-
-        // Special case to be always better than a basic muffler.
-        if (mTier < 2) return (int) (aPollution * 0.95);
-        if (mTier > 8) return 0;
-
-        return (int) (aPollution * GTUtility.powInt(0.64D, mTier - 1));
-    }
-
-    @Override
-    protected boolean canVent() {
+    public boolean canVent() {
         IGregTechTileEntity bmte = getBaseMetaTileEntity();
         ForgeDirection facing = bmte.getFrontFacing();
-        return bmte.getAirAtSide(facing) && bmte.getAirAtSideAndDistance(facing, 1)
-            && bmte.getAirAtSideAndDistance(facing, 2)
-            && ExhaustVenting.canVent(bmte);
-    }
-
-    /**
-     * Try to damage an air filter. Will first try to find a valid filter in the hatch's own inventory, then in the
-     * input buses of the parent multiblock. If the filter is destroyed, will try to replace it from the parent
-     * multiblock's input buses again.
-     *
-     * @param parentTileEntity Which multiblock this hatch is a part of. If this is null, only checks inventory of the
-     *                         muffler.
-     * @return True if the filter has been successfully damaged.
-     */
-    private boolean damageAirFilter(MetaTileEntity parentTileEntity) {
-        if (!findAirFilter(parentTileEntity)) return false; // No filter available.
-
-        ItemStack filter = mInventory[SLOT_FILTER];
-        if (filter == null) return false; // This should never happen if findAirFilter() above succeeded.
-
-        long currentDamage = ItemAirFilter.getFilterDamage(filter);
-        if (currentDamage < ItemAirFilter.getFilterMaxDamage(filter) - 1) {
-            // Damage filter by one step.
-            ItemAirFilter.setFilterDamage(filter, currentDamage + 1);
-            return true;
-        } else {
-            // Destroy the filter.
-            mInventory[SLOT_FILTER] = null;
-
-            // Try to find a new one.
-            findAirFilter(parentTileEntity);
-
-            // Regardless of whether we have a new filter or not, *this* operation succeeded.
-            return true;
-        }
-    }
-
-    /**
-     * Try to find a valid air filter in the input buses of the parent multiblock.
-     *
-     * @param parentTileEntity Which multiblock this hatch is a part of. If this is null, only checks inventory of the
-     *                         muffler.
-     * @return True if the inventory of the muffler already contains an air filter, or if one was retrieved from the
-     *         parent multiblock.
-     */
-    private boolean findAirFilter(MetaTileEntity parentTileEntity) {
-        if (hasAirFilter()) return true;
-        if (mInventory[SLOT_FILTER] != null) return false;
-        if (!(parentTileEntity instanceof MTEMultiBlockBase multiBase)) return false;
-        multiBase.startRecipeProcessing();
-        for (MTEHatchInputBus inputBus : multiBase.mInputBusses) {
-            for (ItemStack stack : inputBus.mInventory) {
-                if (isAirFilter(stack)) {
-                    ItemStack stackCopy = stack.copy();
-                    if (multiBase.depleteInput(stack)) {
-                        mInventory[SLOT_FILTER] = stackCopy;
-                        multiBase.endRecipeProcessing();
-                        return true;
-                    }
-                }
-            }
-        }
-        multiBase.endRecipeProcessing();
-        return false;
-    }
-
-    /**
-     *
-     * @return True if the item currently in the inventory is an air filter valid for this tier of muffler hatch.
-     */
-    private boolean hasAirFilter() {
-        return isAirFilter(mInventory[SLOT_FILTER]);
+        return super.canVent() && bmte.getAirAtSideAndDistance(facing, 1) && bmte.getAirAtSideAndDistance(facing, 2);
     }
 
     /**
@@ -265,9 +138,6 @@ public class MTEHatchMufflerAdvanced extends MTEHatchMuffler {
     @Override
     public void pollutionParticles(World aWorld, String name) {
         float ran1 = GTPPCore.RANDOM.nextFloat();
-        if (ran1 * 100.0F >= (float) this.calculatePollutionReduction(100)) {
-            return;
-        }
 
         IGregTechTileEntity aMuffler = this.getBaseMetaTileEntity();
         ForgeDirection aDir = aMuffler.getFrontFacing();

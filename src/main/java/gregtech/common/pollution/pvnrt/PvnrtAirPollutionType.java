@@ -5,17 +5,16 @@ import static gregtech.GTLoggers.GT_FML_LOGGER;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
-import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import javax.annotation.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
 
 import net.minecraft.world.World;
 
 import gregtech.api.pollution.ChunkPollutionType;
 import gregtech.api.pollution.CompositePollutionType;
-import gregtech.api.util.GTUtility;
 import gregtech.common.pollution.PollutionConfig;
 import it.unimi.dsi.fastutil.objects.Reference2DoubleOpenHashMap;
 
@@ -72,39 +71,38 @@ public final class PvnrtAirPollutionType implements CompositePollutionType {
     }
 
     @Override
-    public String formatValue(World world, int x, int y, int z) {
-        return String.format(Locale.ROOT, "%.1f ppm", getValue(world, x, y, z));
-    }
-
-    @Override
-    public int get(World world, int chunkX, int chunkZ) {
-        return GTUtility.safeInt(Math.round(getChunkValue(world, chunkX, chunkZ)), 0);
-    }
-
-    @Override
     public double getChunkValue(World world, int chunkX, int chunkZ) {
         return weightedChunkValue(world, chunkX, chunkZ, null);
     }
 
     @Override
-    public void add(World world, int chunkX, int chunkZ, int delta) {
-        primary.add(world, chunkX, chunkZ, delta);
+    public void addPpm(World world, int chunkX, int chunkZ, double ppm) {
+        setPpm(world, chunkX, chunkZ, getChunkValue(world, chunkX, chunkZ) + ppm);
     }
 
+    /**
+     * Makes up the difference with the primary gas, and thins out the others when they alone are too much.
+     */
     @Override
-    public void addAt(World world, int x, int y, int z, int delta) {
-        primary.addAt(world, x, y, z, delta);
-    }
-
-    @Override
-    public void set(World world, int chunkX, int chunkZ, int amount) {
+    public void setPpm(World world, int chunkX, int chunkZ, double ppm) {
+        double target = Math.max(0, ppm);
         double weight = getWeight(primary);
-        if (weight <= 0) return;
         double others = weightedChunkValue(world, chunkX, chunkZ, primary);
-        primary.set(world, chunkX, chunkZ, GTUtility.safeInt(Math.round((amount - others) / weight), 0));
+        if (weight > 0) primary.setPpm(world, chunkX, chunkZ, (target - others) / weight);
+        if (others <= target) return;
+        for (ChunkPollutionType component : components) {
+            if (component == primary || getWeight(component) == 0) continue;
+            double current = component.getChunkValue(world, chunkX, chunkZ);
+            component.setPpm(world, chunkX, chunkZ, current * target / others);
+        }
     }
 
-    private double weightedChunkValue(World world, int chunkX, int chunkZ, ChunkPollutionType skip) {
+    @Override
+    public void release(World world, int x, int y, int z, double pollution) {
+        primary.release(world, x, y, z, pollution);
+    }
+
+    private double weightedChunkValue(World world, int chunkX, int chunkZ, @Nullable ChunkPollutionType skip) {
         double value = 0;
         for (ChunkPollutionType component : components) {
             if (component == skip) continue;

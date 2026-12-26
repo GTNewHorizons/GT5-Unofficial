@@ -1,12 +1,14 @@
 package gregtech.common.pollution.pvnrt;
 
+import javax.annotation.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
 
 import net.minecraft.entity.EntityLivingBase;
 
+import com.gtnewhorizons.pvnrt.api.AirHazard;
 import com.gtnewhorizons.pvnrt.api.GasProtection;
-import com.gtnewhorizons.pvnrt.api.Hazard;
 
+import gregtech.api.hazards.Hazard;
 import gregtech.api.hazards.HazardProtection;
 
 @ParametersAreNonnullByDefault
@@ -16,22 +18,25 @@ public final class HazmatGasProtection implements GasProtection {
     private static final double MASK_ONLY = 0.5;
 
     @Override
-    public double getProtection(EntityLivingBase entity, Hazard hazard) {
-        gregtech.api.hazards.Hazard gtHazard = toGregTech(hazard);
+    public double getProtection(EntityLivingBase entity, AirHazard hazard) {
+        Hazard gtHazard = toGregTech(hazard);
+        if (gtHazard == null) return 0;
         if (HazardProtection.isWearingFullHazmatAgainst(entity, gtHazard)) return 1;
-        if (gtHazard == gregtech.api.hazards.Hazard.GAS
+        if (gtHazard == Hazard.GAS
             && HazardProtection.protectsAgainstHazard(entity, entity.getEquipmentInSlot(HELMET_SLOT), gtHazard)) {
             return MASK_ONLY;
         }
         return 0;
     }
 
-    private static gregtech.api.hazards.Hazard toGregTech(Hazard hazard) {
+    @Nullable
+    private static Hazard toGregTech(AirHazard hazard) {
         return switch (hazard) {
-            case SUFFOCATION, PRESSURE -> gregtech.api.hazards.Hazard.SPACE;
-            case HEAT -> gregtech.api.hazards.Hazard.HEAT;
-            case COLD -> gregtech.api.hazards.Hazard.FROST;
-            case TOXIC_GAS, ACID_RAIN -> gregtech.api.hazards.Hazard.GAS;
+            case SUFFOCATION, PRESSURE -> Hazard.SPACE;
+            case HEAT -> Hazard.HEAT;
+            case COLD -> Hazard.FROST;
+            case SULFUR_DIOXIDE, CARBON_MONOXIDE, ACID_RAIN -> Hazard.GAS;
+            default -> null;
         };
     }
 }

@@ -13,7 +13,6 @@ import static gregtech.api.enums.HatchElement.Maintenance;
 import static gregtech.api.enums.HatchElement.Muffler;
 import static gregtech.api.enums.Mods.ThaumicBases;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
-import static gregtech.api.util.GTUtility.validMTEList;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -65,7 +64,7 @@ import gregtech.api.util.shutdown.ShutDownReason;
 import gregtech.common.gui.modularui.multiblock.MTELargeEssentiaSmelteryGui;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import gregtech.common.misc.GTStructureChannels;
-import gregtech.common.pollution.pvnrt.ExhaustVenting;
+import gregtech.common.pollution.Pollution;
 import tectech.thing.metaTileEntity.multi.base.TTMultiblockBase;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
@@ -557,10 +556,8 @@ public class MTELargeEssentiaSmeltery extends TTMultiblockBase implements ISurvi
     @Override
     protected boolean ventExhaust(Exhaust exhaust) {
         if (mMufflerHatches.isEmpty()) return false;
-        Exhaust share = exhaust.scaled(1.0 / mMufflerHatches.size());
-        for (MTEHatchMuffler muffler : validMTEList(mMufflerHatches)) {
-            ExhaustVenting.vent(getBaseMetaTileEntity(), share.scaled(muffler.getExhaustFraction()));
-        }
+        // this machine's own flux gas blocks its mufflers
+        Pollution.vent(getBaseMetaTileEntity(), exhaust);
         return true;
     }
 

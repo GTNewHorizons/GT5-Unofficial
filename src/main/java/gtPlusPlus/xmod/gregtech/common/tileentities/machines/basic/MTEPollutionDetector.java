@@ -15,10 +15,10 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTETieredMachineBlock;
+import gregtech.api.pollution.PollutionTypes;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.tooltip.TooltipHelper;
-import gregtech.common.pollution.Pollution;
 import gtPlusPlus.core.lib.GTPPCore;
 import gtPlusPlus.core.util.math.MathUtils;
 import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
@@ -237,7 +237,10 @@ public class MTEPollutionDetector extends MTETieredMachineBlock {
     }
 
     public int getCurrentChunkPollution(IGregTechTileEntity aBaseMetaTileEntity) {
-        return Pollution.getPollution(aBaseMetaTileEntity);
+        return PollutionTypes.AIR.getPpm(
+            aBaseMetaTileEntity.getWorld(),
+            aBaseMetaTileEntity.getXCoord() >> 4,
+            aBaseMetaTileEntity.getZCoord() >> 4);
     }
 
     @Override
@@ -359,10 +362,10 @@ public class MTEPollutionDetector extends MTETieredMachineBlock {
             .getFrontFacing()) {
             final float[] tCoords = GTUtility.getClickedFacingCoords(side, aX, aY, aZ);
             switch ((byte) ((byte) (int) (tCoords[0] * 2.0F) + (2 * (byte) (int) (tCoords[1] * 2.0F)))) {
-                case 0 -> this.mRedstoneLevel -= 5000;
-                case 1 -> this.mRedstoneLevel += 5000;
-                case 2 -> this.mRedstoneLevel -= 50000;
-                case 3 -> this.mRedstoneLevel += 50000;
+                case 0 -> this.mRedstoneLevel -= 50;
+                case 1 -> this.mRedstoneLevel += 50;
+                case 2 -> this.mRedstoneLevel -= 500;
+                case 3 -> this.mRedstoneLevel += 500;
             }
             this.markDirty();
             GTUtility.sendChatTrans(aPlayer, "gtpp.infodata.pollution_detector.redstone_level", this.mRedstoneLevel);

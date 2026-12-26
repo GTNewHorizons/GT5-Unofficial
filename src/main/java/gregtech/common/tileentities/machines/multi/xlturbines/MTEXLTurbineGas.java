@@ -27,6 +27,7 @@ import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.pollution.ExhaustMix;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.recipe.check.CheckRecipeResult;
@@ -208,6 +209,11 @@ public class MTEXLTurbineGas extends MTEXLTurbineBase {
     @Override
     public int minCasingAmount() {
         return 340;
+    }
+
+    @Override
+    protected ExhaustMix getExhaustMix() {
+        return ExhaustMix.COMBUSTION;
     }
 
     @Override

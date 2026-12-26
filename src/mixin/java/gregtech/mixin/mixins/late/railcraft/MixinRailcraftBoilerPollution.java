@@ -13,7 +13,6 @@ import gregtech.common.pollution.Pollution;
 import gregtech.common.pollution.PollutionConfig;
 import mods.railcraft.common.blocks.RailcraftTileEntity;
 import mods.railcraft.common.blocks.machine.TileMultiBlock;
-import mods.railcraft.common.blocks.machine.beta.TileEngineSteamHobby;
 import mods.railcraft.common.util.steam.SteamBoiler;
 
 // Merged from ModMixins under the MIT License Copyright bartimaeusnek & GTNewHorizons
@@ -28,18 +27,12 @@ public class MixinRailcraftBoilerPollution {
 
     @Inject(method = "tick", at = @At(value = "HEAD"))
     private void gt5u$tick(int x, CallbackInfo ci) {
-        if (!this.isBurning || this.tile == null || this.tile.getWorld() == null) return;
+        if (!this.isBurning || !(this.tile instanceof TileMultiBlock multiBlock) || this.tile.getWorld() == null)
+            return;
         final World world = this.tile.getWorldObj();
         if ((world.getTotalWorldTime() % 20) == 0) {
-            int pollutionAmount;
-            if (this.tile instanceof TileMultiBlock) {
-                pollutionAmount = (((TileMultiBlock) this.tile).getComponents()
-                    .size() - x) * PollutionConfig.fireboxPollutionAmount;
-            } else if (this.tile instanceof TileEngineSteamHobby) {
-                pollutionAmount = PollutionConfig.hobbyistEnginePollutionAmount;
-            } else {
-                pollutionAmount = 40;
-            }
+            int pollutionAmount = (multiBlock.getComponents()
+                .size() - x) * PollutionConfig.fireboxPollutionAmount;
             Pollution.addPollution(
                 world,
                 this.tile.getX(),

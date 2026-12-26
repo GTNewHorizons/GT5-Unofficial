@@ -62,6 +62,7 @@ import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatch;
+import gregtech.api.pollution.ExhaustMix;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.recipe.check.CheckRecipeResult;
@@ -390,6 +391,11 @@ public class MTEExothermicHearth extends MTEExtendedPowerMultiBlockBase<MTEExoth
     }
 
     private static final int pollutionPerSecond = 400 * 256;
+
+    @Override
+    protected ExhaustMix getExhaustMix() {
+        return ExhaustMix.BLAST_FURNACE;
+    }
 
     @Override
     public int getPollutionPerSecond(ItemStack aStack) {

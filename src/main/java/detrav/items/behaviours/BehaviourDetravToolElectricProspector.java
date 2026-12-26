@@ -30,11 +30,11 @@ import detrav.items.DetravMetaGeneratedTool01;
 import detrav.net.DetravNetwork;
 import detrav.net.ProspectingPacket;
 import gregtech.api.items.MetaBaseItem;
+import gregtech.api.pollution.PollutionTypes;
 import gregtech.api.task.CooperativeScheduler;
 import gregtech.common.UndergroundOil;
 import gregtech.common.ores.OreInfo;
 import gregtech.common.ores.OreManager;
-import gregtech.common.pollution.Pollution;
 
 /**
  * Created by wital_000 on 19.03.2016.
@@ -142,7 +142,7 @@ public class BehaviourDetravToolElectricProspector extends BehaviourDetravToolPr
                             packet.addFluid(c.xPosition, c.zPosition, fluid);
                         }
                         case DetravMetaGeneratedTool01.MODE_POLLUTION -> {
-                            int pollution = Pollution.getPollution(c);
+                            int pollution = PollutionTypes.AIR.getPpm(aWorld, c.xPosition, c.zPosition);
 
                             packet.addPollution(c.xPosition, c.zPosition, pollution);
                         }

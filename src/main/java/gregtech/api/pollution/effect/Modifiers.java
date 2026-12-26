@@ -9,6 +9,9 @@ public final class Modifiers {
 
     public static final Modifiers NONE = new Modifiers(Reference2DoubleMaps.emptyMap());
 
+    /** Multipliers this close to 1 are dropped, so a trace of pollution can't shift a rounded recipe duration. */
+    private static final double NEUTRAL_MARGIN = 0.005;
+
     private final Reference2DoubleMap<Stat> multipliers;
 
     private Modifiers(Reference2DoubleMap<Stat> multipliers) {
@@ -49,8 +52,9 @@ public final class Modifiers {
             ObjectIterator<Reference2DoubleMap.Entry<Stat>> entries = multipliers.reference2DoubleEntrySet()
                 .iterator();
             while (entries.hasNext()) {
-                if (entries.next()
-                    .getDoubleValue() == 1) entries.remove();
+                double multiplier = entries.next()
+                    .getDoubleValue();
+                if (Math.abs(multiplier - 1) < NEUTRAL_MARGIN) entries.remove();
             }
             return multipliers.isEmpty() ? NONE : new Modifiers(Reference2DoubleMaps.unmodifiable(multipliers));
         }

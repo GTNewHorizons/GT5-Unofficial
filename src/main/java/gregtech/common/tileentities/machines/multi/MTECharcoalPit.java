@@ -44,7 +44,7 @@ import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.WorldSpawnedEventBuilder;
-import gregtech.common.pollution.pvnrt.ExhaustVenting;
+import gregtech.common.pollution.Pollution;
 
 @IMetaTileEntity.SkipGenerateDescription
 public class MTECharcoalPit extends MTETooltipMultiBlockBase implements ICasingTextureProvider {
@@ -276,7 +276,7 @@ public class MTECharcoalPit extends MTETooltipMultiBlockBase implements ICasingT
 
     @Override
     protected boolean ventExhaust(Exhaust exhaust) {
-        ExhaustVenting.vent(getBaseMetaTileEntity(), exhaust);
+        Pollution.vent(getBaseMetaTileEntity(), exhaust);
         return true;
     }
 

@@ -35,6 +35,7 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
+import gregtech.api.pollution.ExhaustMix;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.recipe.check.CheckRecipeResult;
@@ -277,6 +278,11 @@ public class MTELargeSemifluidGenerator extends MTEExtendedPowerMultiBlockBase<M
     @Override
     public int getMaxEfficiency(ItemStack aStack) {
         return boostEu ? 15000 : 10000;
+    }
+
+    @Override
+    protected ExhaustMix getExhaustMix() {
+        return ExhaustMix.COMBUSTION;
     }
 
     @Override

@@ -71,7 +71,7 @@ public final class GTMiscCommand extends GTBaseCommand {
         list.add(new ChatComponentTranslation("GT5U.chat.command.gt.help.cleanroom_bypass", "cleanroom_bypass <on|off|status> <all|cleanroom|lowgrav>"));
         list.add(new ChatComponentTranslation("GT5U.chat.command.gt.help.dump_music_durations", "dump_music_durations"));
         list.add(new ChatComponentTranslation("GT5U.chat.command.gt.help.oregenpattern", "oregenpattern [set <pattern> [confirm]]"));
-        list.add(new ChatComponentTranslation("GT5U.chat.command.gt.help.pollution", "pollution [here|air [gas] <amount>|air [gas] set <amount>|heat <strength> <radius>|heat 0]"));
+        list.add(new ChatComponentTranslation("GT5U.chat.command.gt.help.pollution_air", "pollution [here|air [gas] <amount>|air [gas] set <amount>|heat <strength>]"));
         list.add(new ChatComponentTranslation("GT5U.chat.command.gt.help.debug", "toggle D1"));
         list.add(new ChatComponentTranslation("GT5U.chat.command.gt.help.debug2", "toggle D2"));
         list.add(new ChatComponentTranslation("GT5U.chat.command.gt.help.debug_chunkloaders", "toggle debugChunkloaders"));
@@ -295,7 +295,7 @@ public final class GTMiscCommand extends GTBaseCommand {
         String action = args.length >= 2 ? args[1] : "here";
         switch (action) {
             case "here" -> showPollutionHere(sender);
-            case "heat" -> placeHeatSource(sender, args);
+            case "heat" -> addHeat(sender, args);
             default -> {
                 if (PollutionTypes.get(action) instanceof ChunkPollutionType type) {
                     changeChunkPollution(sender, type, args);
@@ -366,31 +366,26 @@ public final class GTMiscCommand extends GTBaseCommand {
 
         int amount = parseInt(sender, args[next]);
         if (isSet) {
-            target.set(world, chunkX, chunkZ, amount);
+            target.setPpm(world, chunkX, chunkZ, amount);
         } else {
-            target.add(world, chunkX, chunkZ, amount);
+            target.addPpm(world, chunkX, chunkZ, amount);
         }
 
+        sendChunkPollution(sender, target, world, chunkX, chunkZ);
+        if (target != type) sendChunkPollution(sender, type, world, chunkX, chunkZ);
+    }
+
+    private static void sendChunkPollution(ICommandSender sender, ChunkPollutionType type, World world, int chunkX,
+        int chunkZ) {
         sendChatToPlayer(
             sender,
             String.format(
                 Locale.ROOT,
                 "%s in chunk %d, %d: %d ppm",
-                target.getId(),
+                type.getId(),
                 chunkX,
                 chunkZ,
-                target.get(world, chunkX, chunkZ)));
-        if (target != type) {
-            sendChatToPlayer(
-                sender,
-                String.format(
-                    Locale.ROOT,
-                    "%s in chunk %d, %d: %d ppm",
-                    type.getId(),
-                    chunkX,
-                    chunkZ,
-                    type.get(world, chunkX, chunkZ)));
-        }
+                type.getPpm(world, chunkX, chunkZ)));
     }
 
     private static void sendChunkPollutionUsage(ICommandSender sender, ChunkPollutionType type) {
@@ -404,44 +399,21 @@ public final class GTMiscCommand extends GTBaseCommand {
         sendChatToPlayer(sender, "Usage: gt pollution " + id + gas + " <ppm> | " + id + gas + " set <ppm>");
     }
 
-    private void placeHeatSource(ICommandSender sender, String[] args) {
-        if (args.length < 3 || args.length > 4) {
-            sendHeatUsage(sender);
+    private void addHeat(ICommandSender sender, String[] args) {
+        if (args.length != 3) {
+            sendChatToPlayer(sender, "Usage: gt pollution heat <strength>, negative cools");
+            return;
+        }
+        if (!GTMod.proxy.mPollution) {
+            sendChatToPlayer(sender, "Pollution is disabled in the config, no heat added");
             return;
         }
         ChunkCoordinates pos = sender.getPlayerCoordinates();
-        World world = sender.getEntityWorld();
         double strength = parseDouble(sender, args[2]);
-
-        if (strength == 0) {
-            boolean removed = PollutionTypes.HEAT.remove(world, pos.posX, pos.posY, pos.posZ);
-            sendChatToPlayer(sender, removed ? "Heat source removed" : "No heat source here");
-            return;
-        }
-        if (args.length != 4) {
-            sendHeatUsage(sender);
-            return;
-        }
-        int radius = parseIntBounded(sender, args[3], 1, PollutionTypes.HEAT.getMaxRadius());
-        if (!GTMod.proxy.mPollution) {
-            sendChatToPlayer(sender, "Pollution is disabled in the config, no heat source added");
-            return;
-        }
-        PollutionTypes.HEAT.emit(world, pos.posX, pos.posY, pos.posZ, strength, radius);
+        PollutionTypes.HEAT.emit(sender.getEntityWorld(), pos.posX, pos.posY, pos.posZ, strength);
         sendChatToPlayer(
             sender,
-            String.format(
-                Locale.ROOT,
-                "Added %.1f heat to heat source with radius %d at %d %d %d",
-                strength,
-                radius,
-                pos.posX,
-                pos.posY,
-                pos.posZ));
-    }
-
-    private static void sendHeatUsage(ICommandSender sender) {
-        sendChatToPlayer(sender, "Usage: gt pollution heat <strength> <radius> | heat 0 to remove the source here");
+            String.format(Locale.ROOT, "Added %.1f heat at %d %d %d", strength, pos.posX, pos.posY, pos.posZ));
     }
 
     private static BigInteger parseEU(String eu) {

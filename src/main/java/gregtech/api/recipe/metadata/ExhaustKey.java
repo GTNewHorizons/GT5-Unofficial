@@ -12,9 +12,6 @@ import gregtech.api.recipe.RecipeMetadataKey;
 import gregtech.api.util.MethodsReturnNonnullByDefault;
 import gregtech.nei.RecipeDisplayInfo;
 
-/**
- * Gas one run of the recipe vents through the machine's mufflers instead of outputting it.
- */
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
 public class ExhaustKey extends RecipeMetadataKey<Exhaust> {

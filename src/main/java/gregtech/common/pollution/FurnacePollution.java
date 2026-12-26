@@ -2,23 +2,23 @@ package gregtech.common.pollution;
 
 public enum FurnacePollution {
 
-    FURNACE(1.0f),
-    BLAST_FURNACE(2.0f),
-    SMOKER(2.0f),
-    IRON_FURNACE(1.2f),
-    ALCHEMICAL_FURNACE(1.0f),
-    ADVANCED_ALCHEMICAL_FURNACE(1.0f),
-    NETHER_FURNACE(0.5f),
-    SLAB_FURNACE(1.0f);
+    FURNACE(1.0),
+    BLAST_FURNACE(2.0),
+    SMOKER(2.0),
+    IRON_FURNACE(1.2),
+    ALCHEMICAL_FURNACE(1.0),
+    ADVANCED_ALCHEMICAL_FURNACE(1.0),
+    NETHER_FURNACE(0.5),
+    SLAB_FURNACE(1.0);
 
-    private final float pollutionMultiplier;
+    private final double pollutionMultiplier;
 
-    FurnacePollution(float pollutionMultiplier) {
+    FurnacePollution(double pollutionMultiplier) {
         this.pollutionMultiplier = pollutionMultiplier;
     }
 
-    public int getPollution() {
-        return Math.round(PollutionConfig.furnacePollutionAmount * pollutionMultiplier);
+    public double getPollution() {
+        return PollutionConfig.furnacePollutionAmount * pollutionMultiplier;
     }
 
 }

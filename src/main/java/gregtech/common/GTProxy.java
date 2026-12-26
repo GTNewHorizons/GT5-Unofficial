@@ -157,7 +157,6 @@ import gregtech.common.misc.WirelessTeamData;
 import gregtech.common.misc.spaceprojects.SpaceProjectWorldSavedData;
 import gregtech.common.networkanalyzer.events.NetworkAnalyzerPlayerTracker;
 import gregtech.common.oredict.OreDictRegistrationHandler;
-import gregtech.common.pollution.Pollution;
 import gregtech.common.pollution.PollutionManager;
 import gregtech.common.powergoggles.PowerGogglesWorldSavedData;
 import gregtech.common.powergoggles.handlers.PowerGogglesEventHandler;
@@ -948,7 +947,6 @@ public class GTProxy implements IFuelHandler {
         PowerGogglesEventHandler.getInstance()
             .onServerStopped(event);
         GTChunkManager.instance.onServerStopped();
-        pollutionManager.onServerStopped();
 
         VacuumFactoryGrid.onServerClosed();
         BECFactoryGrid.onServerClosed();
@@ -1609,7 +1607,6 @@ public class GTProxy implements IFuelHandler {
     @SubscribeEvent
     public void handleChunkLoadEvent(ChunkDataEvent.Load event) {
         UndergroundOil.migrate(event);
-        Pollution.migrate(event);
     }
 
     @SubscribeEvent

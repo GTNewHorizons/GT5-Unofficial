@@ -16,36 +16,36 @@ public class PollutionConfig {
     @Config.RequiresMcRestart
     public static boolean pollution;
 
-    @Config.Comment("Pollution every point of a dimension starts from, as dimension:type=value, e.g. -31:air=500. Gases and air read in ppm above clean air.")
+    @Config.Comment("Base pollution of a dimension, as dimension:type=value, e.g. -31:air=500. Types: air (ppm), heat.")
     @Config.DefaultStringList({})
     public static String[] dimensionBaselines;
 
-    @Config.Comment("How much one ppm of each gas counts toward air pollution, as gas=weight. Gases left out do not count. Machines and effects only see the weighted sum.")
+    @Config.Comment("How much each gas counts toward the air pollution reading, as gas=weight. Gases not listed count as 0.")
     @Config.DefaultStringList({ "co2=1", "co=5", "so2=20" })
     public static String[] airGasWeights;
 
-    @Config.Comment("Joules one point of emitted heat puts into the air.")
+    @Config.Comment("Joules per point of heat.")
     @Config.DefaultDouble(10_000)
     @Config.RangeDouble(min = 0.001, max = 1_000_000)
     public static double pvnrtJoulesPerHeat;
 
-    @Config.Comment("Heat points that one kelvin above the dimension's air counts as.")
+    @Config.Comment("Heat points per kelvin above normal.")
     @Config.DefaultDouble(100)
     @Config.RangeDouble(min = 0.001, max = 1_000_000)
     public static double pvnrtHeatPerKelvin;
 
-    @Config.Comment("Micromoles of gas one point of machine pollution (the gibbl/s rates below) stands for, weighted by airGasWeights. Air pollution reads in ppm above clean air, so this sets how fast machines raise it.")
+    @Config.Comment("Micromoles of gas per gibbl of pollution. Higher means machines pollute more.")
     @Config.DefaultDouble(10_000)
     @Config.RangeDouble(min = 1, max = 1_000_000_000)
     public static double pvnrtMicromolesPerPollution;
 
-    @Config.Comment("Micromoles of gas one liter of a GregTech gas stands for, both when a recipe vents gas and when gas is captured back into fluid. 1000 makes 1000 L one mole, like GregTech's recipe balancing. About 42300 is a real liter at 1 atm and 15 C.")
+    @Config.Comment("Micromoles per liter of gas vented by recipes.")
     @Config.DefaultDouble(1_000)
     @Config.RangeDouble(min = 1, max = 1_000_000)
     @Config.RequiresMcRestart
     public static double pvnrtMicromolesPerLiter;
 
-    @Config.Comment("Highest air pressure in kPa a muffler can vent into. Above it, or with no air in front of the muffler, the multiblock shuts down.")
+    @Config.Comment("Mufflers stop venting above this air pressure in kPa, which shuts the multiblock down.")
     @Config.DefaultDouble(200)
     @Config.RangeDouble(min = 1, max = 1_000_000)
     public static double pvnrtMaxVentPressure;
@@ -151,7 +151,7 @@ public class PollutionConfig {
 
     // Minecraft
     @Config.Comment("Explosion pollution")
-    @Config.DefaultFloat(333.34f)
+    @Config.DefaultFloat(33.33f)
     public static float explosionPollutionAmount;
 
     @Config.Comment("Make furnaces Pollute")
@@ -160,13 +160,13 @@ public class PollutionConfig {
     public static boolean furnacesPollute;
 
     @Config.Comment("Furnace pollution per second, min 1!")
-    @Config.DefaultInt(20)
+    @Config.DefaultInt(2)
     public static int furnacePollutionAmount;
 
     // Galacticraft
 
     @Config.Comment("Pollution Amount for Rockets")
-    @Config.DefaultInt(10000)
+    @Config.DefaultInt(1000)
     public static int rocketPollutionAmount;
 
     @Config.Comment("Make rockets Pollute")
@@ -177,29 +177,21 @@ public class PollutionConfig {
     // Railcraft
 
     @Config.Comment("Pollution Amount for Advanced Coke Ovens")
-    @Config.DefaultInt(80)
+    @Config.DefaultInt(8)
     public static int advancedCokeOvenPollutionAmount;
 
     @Config.Comment("Pollution Amount for Coke Ovens")
-    @Config.DefaultInt(10)
+    @Config.DefaultInt(1)
     public static int cokeOvenPollutionAmount;
 
     @Config.Comment("Pollution Amount for RC Firebox")
-    @Config.DefaultInt(20)
+    @Config.DefaultInt(2)
     public static int fireboxPollutionAmount;
-
-    @Config.Comment("Pollution Amount for hobbyist steam engine")
-    @Config.DefaultInt(20)
-    public static int hobbyistEnginePollutionAmount;
 
     @Config.Comment("Make Railcraft Pollute")
     @Config.DefaultBoolean(true)
     @Config.RequiresMcRestart
     public static boolean railcraftPollutes;
-
-    @Config.Comment("Pollution Amount for tunnel bore")
-    @Config.DefaultInt(2)
-    public static int tunnelBorePollutionAmount;
 
     // bartworks
     @Config.Comment("How much should the Simple Stirling Water Pump produce pollution per second")

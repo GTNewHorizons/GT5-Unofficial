@@ -46,7 +46,7 @@ import gregtech.api.interfaces.tileentity.IBasicEnergyContainer;
 import gregtech.api.interfaces.tileentity.ICoverable;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.common.pollution.Pollution;
+import gregtech.api.pollution.PollutionTypes;
 import ic2.api.energy.tile.IEnergyConductor;
 import ic2.api.reactor.IReactor;
 import ic2.api.tile.IEnergyStorage;
@@ -497,9 +497,11 @@ public class ScannerHelper {
 
     private static void addChunkInfoComp(List<IChatComponent> list, Chunk currentChunk, EntityPlayer player) {
         list.add(addTitleComp("title_chunk_info"));
-        if (Pollution.hasPollution(currentChunk)) {
+        int pollution = PollutionTypes.AIR
+            .getPpm(currentChunk.worldObj, currentChunk.xPosition, currentChunk.zPosition);
+        if (pollution > 0) {
             list.add(
-                transComp("chunk_info_1", goldComp(formatNumber(Pollution.getPollution(currentChunk))))
+                transComp("chunk_info_1", goldComp(formatNumber(pollution)))
                     .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED)));
         } else {
             list.add(transComp("chunk_info_2").setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)));

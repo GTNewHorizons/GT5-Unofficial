@@ -27,6 +27,13 @@ final class VentPosition {
         return null;
     }
 
+    static boolean bordersUnloaded(World world, int x, int y, int z) {
+        for (ForgeDirection side : ForgeDirection.VALID_DIRECTIONS) {
+            if (!world.blockExists(x + side.offsetX, y + side.offsetY, z + side.offsetZ)) return true;
+        }
+        return false;
+    }
+
     private static ForgeDirection frontFacing(World world, int x, int y, int z) {
         if (!world.blockExists(x, y, z)) return ForgeDirection.UNKNOWN;
         return world.getTileEntity(x, y, z) instanceof IGregTechTileEntity machine ? machine.getFrontFacing()

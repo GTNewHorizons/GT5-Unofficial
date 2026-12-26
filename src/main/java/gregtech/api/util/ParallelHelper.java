@@ -397,11 +397,8 @@ public class ParallelHelper {
         double heatDiscountMultiplier = calculator.calculateHeatDiscountMultiplier();
 
         final long tRecipeEUt = (long) Math.ceil(recipe.mEUt * eutModifier * heatDiscountMultiplier);
-        final long consumedRecipeEUt = calculator.getConsumptionModifier() > 1
-            ? (long) Math.ceil(tRecipeEUt * calculator.getConsumptionModifier())
-            : tRecipeEUt;
-        if (availableEUt < tRecipeEUt || consumedRecipeEUt > calculator.getConsumptionLimit()) {
-            result = CheckRecipeResultRegistry.insufficientPower(consumedRecipeEUt);
+        if (availableEUt < tRecipeEUt) {
+            result = CheckRecipeResultRegistry.insufficientPower(tRecipeEUt);
             return;
         }
         if (recipe.mEUt > calculator.getMaxAllowedRecipeEUt()) {
@@ -479,10 +476,7 @@ public class ParallelHelper {
         maxParallelBeforeBatchMode = Math.min(maxParallel, maxParallelBeforeBatchMode);
 
         // determine normal parallel
-        int actualMaxParallel = tRecipeEUt > 0
-            ? (int) Math.min(
-                maxParallelBeforeBatchMode,
-                Math.min(availableEUt / tRecipeEUt, calculator.getConsumptionLimit() / consumedRecipeEUt))
+        int actualMaxParallel = tRecipeEUt > 0 ? (int) Math.min(maxParallelBeforeBatchMode, availableEUt / tRecipeEUt)
             : maxParallelBeforeBatchMode;
 
         if (recipeLock != null) {

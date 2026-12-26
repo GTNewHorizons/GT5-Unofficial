@@ -1,32 +1,27 @@
 package gregtech.common.pollution.pvnrt;
 
-import java.util.Locale;
-
 import javax.annotation.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
 
 import net.minecraft.util.ChunkCoordinates;
 import net.minecraft.world.World;
-import net.minecraftforge.common.util.ForgeDirection;
 
 import com.gtnewhorizons.pvnrt.Gas;
 import com.gtnewhorizons.pvnrt.api.GasStash;
 import com.gtnewhorizons.pvnrt.api.GasState;
 import com.gtnewhorizons.pvnrt.api.GasWorld;
-import com.gtnewhorizons.pvnrt.atmosphere.Atmosphere;
-import com.gtnewhorizons.pvnrt.volumes.VolumeTicker;
 
 import gregtech.GTMod;
 import gregtech.api.pollution.ChunkPollutionType;
-import gregtech.api.util.GTUtility;
+import gregtech.api.pollution.Exhaust;
+import gregtech.common.pollution.Pollution;
 import gregtech.common.pollution.PollutionConfig;
 
 @ParametersAreNonnullByDefault
 public final class PvnrtGasPollutionType implements ChunkPollutionType {
 
     private static final double PPM = 1_000_000;
-    private static final double MIN_MICROMOLES_PER_POLLUTION = 1;
-    private static final int REGION_SECTION_Y = 15;
+    private static final int SKY_Y = 240;
 
     private final String id;
     private final Gas gas;
@@ -45,30 +40,16 @@ public final class PvnrtGasPollutionType implements ChunkPollutionType {
         return id;
     }
 
-    public Gas getGas() {
-        return gas;
-    }
-
     @Override
     public double getValue(World world, int x, int y, int z) {
         if (world.isRemote || !GTMod.proxy.mPollution) return 0;
         GasWorld gasWorld = GasWorld.get(world);
         double region = regionValue(gasWorld, x, z);
 
-        double local = fractionAround(gasWorld, x, y, z);
+        double local = ventFraction(world, gasWorld, x, y, z);
         GasState air = gasWorld.getAir(x, y, z);
         if (Double.isNaN(local) || !hasGas(air)) return region;
         return Math.max(0, region + (local - fraction(air)) * PPM);
-    }
-
-    @Override
-    public String formatValue(World world, int x, int y, int z) {
-        return String.format(Locale.ROOT, "%.1f ppm", getValue(world, x, y, z));
-    }
-
-    @Override
-    public int get(World world, int chunkX, int chunkZ) {
-        return GTUtility.safeInt(Math.round(getChunkValue(world, chunkX, chunkZ)), 0);
     }
 
     @Override
@@ -78,72 +59,53 @@ public final class PvnrtGasPollutionType implements ChunkPollutionType {
     }
 
     @Override
-    public void add(World world, int chunkX, int chunkZ, int delta) {
-        addToRegion(world, chunkX, chunkZ, Math.round(delta * micromolesPerPpm(world, chunkX, chunkZ)));
+    public void addPpm(World world, int chunkX, int chunkZ, double ppm) {
+        changeRegion(world, chunkX, chunkZ, Math.round(ppm * micromolesPerPpm(world)));
     }
 
     @Override
-    public void addAt(World world, int x, int y, int z, int delta) {
-        long micromoles = toMicromoles(delta);
-        if (micromoles <= 0 || world.isRemote || !GTMod.proxy.mPollution) return;
+    public void setPpm(World world, int chunkX, int chunkZ, double ppm) {
+        long target = Math.round(Math.max(0, ppm) * micromolesPerPpm(world));
+        long current = GasWorld.get(world)
+            .getPollution(chunkX << 4, chunkZ << 4, gas);
+        changeRegion(world, chunkX, chunkZ, target - current);
+    }
+
+    @Override
+    public void release(World world, int x, int y, int z, double pollution) {
+        long micromoles = Math.round(pollution * PollutionConfig.pvnrtMicromolesPerPollution);
+        if (micromoles < 0) changeRegion(world, x >> 4, z >> 4, micromoles);
+        else Pollution.vent(world, x, y, z, Exhaust.of(gas, micromoles));
+    }
+
+    private void changeRegion(World world, int chunkX, int chunkZ, long micromoles) {
+        if (world.isRemote || !GTMod.proxy.mPollution) return;
         GasWorld gasWorld = GasWorld.get(world);
-        ChunkCoordinates vent = VentPosition.find(world, gasWorld, x, y, z);
-        if (vent == null) return;
-        double temperature = gasWorld.getAir(x, y, z)
-            .getTemperature();
-        gasWorld.vent(vent.posX, vent.posY, vent.posZ, GasStash.create(gas, micromoles, temperature));
-    }
-
-    @Override
-    public void set(World world, int chunkX, int chunkZ, int amount) {
-        double ppm = amount - getChunkValue(world, chunkX, chunkZ);
-        addToRegion(world, chunkX, chunkZ, Math.round(ppm * micromolesPerPpm(world, chunkX, chunkZ)));
-    }
-
-    private void addToRegion(World world, int chunkX, int chunkZ, long micromoles) {
-        if (micromoles <= 0 || world.isRemote || !GTMod.proxy.mPollution) return;
-        Atmosphere atmosphere = atmosphere(world);
-        double temperature = atmosphere.getAir(chunkX, REGION_SECTION_Y, chunkZ)
-            .getTemperature();
-        GasStash stash = GasStash.create(gas, micromoles, temperature);
-        atmosphere.release(chunkX, REGION_SECTION_Y, chunkZ, stash.getMixture());
+        int x = chunkX << 4;
+        int z = chunkZ << 4;
+        if (micromoles < 0) {
+            gasWorld.removePollution(x, z, gas, -micromoles);
+        } else if (micromoles > 0) {
+            double temperature = gasWorld.getAir(x, SKY_Y, z)
+                .getTemperature();
+            gasWorld.ventToSky(x, SKY_Y, z, GasStash.create(gas, micromoles, temperature));
+        }
     }
 
     private double regionValue(GasWorld gasWorld, int x, int z) {
-        return Math.max(0, gasWorld.getPollution(x, z, gas)) / gasWorld.getPollutionLayerMoles(x, z);
+        return Math.max(0, gasWorld.getPollution(x, z, gas)) / gasWorld.getPollutionLayerMoles();
     }
 
-    private static double micromolesPerPpm(World world, int chunkX, int chunkZ) {
+    private static double micromolesPerPpm(World world) {
         return GasWorld.get(world)
-            .getPollutionLayerMoles(chunkX << 4, chunkZ << 4);
+            .getPollutionLayerMoles();
     }
 
-    private static long toMicromoles(int pollution) {
-        return Math.round(pollution * micromolesPerPollution());
-    }
-
-    private static double micromolesPerPollution() {
-        return Math.max(MIN_MICROMOLES_PER_POLLUTION, PollutionConfig.pvnrtMicromolesPerPollution);
-    }
-
-    private static Atmosphere atmosphere(World world) {
-        return VolumeTicker.get(world)
-            .getState().atmosphere;
-    }
-
-    private double fractionAround(GasWorld gasWorld, int x, int y, int z) {
-        GasState here = gasWorld.getGasAt(x, y, z);
-        if (hasGas(here)) return fraction(here);
-
-        double sum = 0;
-        int count = 0;
-        for (ForgeDirection side : ForgeDirection.VALID_DIRECTIONS) {
-            GasState beside = gasWorld.getGasAt(x + side.offsetX, y + side.offsetY, z + side.offsetZ);
-            if (!hasGas(beside)) continue;
-            sum += fraction(beside);
-            count++;
-        }
-        return count == 0 ? Double.NaN : sum / count;
+    private double ventFraction(World world, GasWorld gasWorld, int x, int y, int z) {
+        ChunkCoordinates vent = VentPosition.find(world, gasWorld, x, y, z);
+        if (vent == null) return Double.NaN;
+        GasState state = gasWorld.getGasAt(vent.posX, vent.posY, vent.posZ);
+        return hasGas(state) ? fraction(state) : Double.NaN;
     }
 
     private double fraction(GasState state) {
@@ -151,6 +113,6 @@ public final class PvnrtGasPollutionType implements ChunkPollutionType {
     }
 
     private static boolean hasGas(@Nullable GasState state) {
-        return state != null && !state.isEmpty() && state.getTotalAmount() > 0;
+        return state != null && !state.isEmpty();
     }
 }

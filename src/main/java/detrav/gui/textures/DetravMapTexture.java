@@ -145,7 +145,7 @@ public class DetravMapTexture extends AbstractTexture {
 
                         if (amount == 0) continue;
 
-                        float mult = amount / 500000f;
+                        float mult = amount / 5000f;
 
                         if (!invert) mult = 1f - mult;
 

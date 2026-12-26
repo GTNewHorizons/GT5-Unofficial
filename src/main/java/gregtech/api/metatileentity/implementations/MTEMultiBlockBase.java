@@ -283,11 +283,10 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity implements IContr
     private static final int FIELD_POLLUTION_INTERVAL_TICKS = TickTime.SECOND;
     private static final int POLLUTION_MODIFIERS_REFRESH_TICKS = 5 * TickTime.SECOND;
     private static final int MAINTENANCE_ISSUE_ODDS = 6000;
-    private static final double SCANNER_NEUTRAL_MULTIPLIER_MARGIN = 0.005;
     private Modifiers pollutionModifiers = Modifiers.NONE;
     private long pollutionModifiersValidUntil;
     private int exhaustTicks;
-    private Exhaust recipeExhaust = Exhaust.NONE;
+    private Exhaust pendingExhaust = Exhaust.NONE;
     private final int randomTickOffset = (int) (Math.random() * CHECK_INTERVAL + 1);
 
     /**
@@ -413,8 +412,8 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity implements IContr
         if (processingLogic != null) {
             aNBT.setInteger("lastParallel", processingLogic.getCurrentParallels());
         }
-        if (!recipeExhaust.isEmpty()) {
-            aNBT.setTag("recipeExhaust", recipeExhaust.writeToNBT());
+        if (!pendingExhaust.isEmpty()) {
+            aNBT.setTag("pendingExhaust", pendingExhaust.writeToNBT());
         }
         aNBT.setBoolean("mWrench", mWrench);
         aNBT.setBoolean("mScrewdriver", mScrewdriver);
@@ -496,7 +495,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity implements IContr
         if (processingLogic != null) {
             lastParallel = aNBT.getInteger("lastParallel");
         }
-        recipeExhaust = Exhaust.readFromNBT(aNBT, "recipeExhaust");
+        pendingExhaust = Exhaust.readFromNBT(aNBT, "pendingExhaust");
         if (shouldCheckMaintenance()) {
             mWrench = aNBT.getBoolean("mWrench");
             mScrewdriver = aNBT.getBoolean("mScrewdriver");
@@ -696,7 +695,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity implements IContr
                     | (mMachine ? 0 : 64));
 
             aBaseMetaTileEntity.setActive(mMaxProgresstime > 0);
-            setMufflersIfChanged(aBaseMetaTileEntity.isActive());
+            setMufflersIfChanged(aBaseMetaTileEntity.isActive() && isEmittingExhaust());
 
             boolean isActive = mMaxProgresstime > 0;
 
@@ -794,8 +793,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity implements IContr
         endRecipeProcessing();
         // Don't use `result` here because `endRecipeProcessing()` might mutate `this.checkRecipeResult`
         boolean success = this.checkRecipeResult.wasSuccessful();
-        recipeExhaust = success && processingLogic != null && mMaxProgresstime > 0 ? processingLogic.getExhaust()
-            .scaled((double) TickTime.SECOND / mMaxProgresstime) : Exhaust.NONE;
+        if (success && processingLogic != null) pendingExhaust = pendingExhaust.plus(processingLogic.getExhaust());
         // Arm the fail cooldown (see recipeCheckFailCooldown) that defers THROTTLED rechecks (ME restock, power
         // trickle). IMMEDIATE pushes ignore it, so only machines with throttleable sources are affected, and the
         // default of 0 keeps everything instant.
@@ -945,12 +943,19 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity implements IContr
     protected boolean tickExhaust() {
         if (++exhaustTicks < TickTime.SECOND) return true;
         exhaustTicks = 0;
-        return ventExhaust(getExhaust());
+        int remaining = Math.max(1, mMaxProgresstime - mProgresstime);
+        Exhaust recipeShare = pendingExhaust.scaled(Math.min(1, (double) TickTime.SECOND / remaining));
+        if (!ventExhaust(
+            getExhaustMix().toExhaust(getPollutionPerSecond(mInventory[1]))
+                .plus(recipeShare))) {
+            return false;
+        }
+        pendingExhaust = pendingExhaust.minus(recipeShare);
+        return true;
     }
 
-    public Exhaust getExhaust() {
-        return getExhaustMix().toExhaust(getPollutionPerSecond(mInventory[1]))
-            .plus(recipeExhaust);
+    protected boolean isEmittingExhaust() {
+        return GTMod.proxy.mPollution && (getPollutionPerSecond(mInventory[1]) > 0 || !pendingExhaust.isEmpty());
     }
 
     protected ExhaustMix getExhaustMix() {
@@ -960,34 +965,16 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity implements IContr
     protected boolean ventExhaust(Exhaust exhaust) {
         if (!GTMod.proxy.mPollution || exhaust.isEmpty()) return true;
         int mufflerCount = 0;
-        for (MTEHatchMuffler ignored : validMTEList(mMufflerHatches)) mufflerCount++;
-        if (mufflerCount == 0) return false;
-        Exhaust share = exhaust.scaled(1.0 / mufflerCount);
         for (MTEHatchMuffler muffler : validMTEList(mMufflerHatches)) {
-            if (!muffler.ventExhaust(this, share)) return false;
-        }
-        return true;
-    }
-
-    /**
-     * How much pollution this outputs to the environment. 100 = outputs all, 0 = outputs none. Calculated as an average
-     * across all muffler hatches.
-     *
-     * @return Fraction of pollution output to the environment (out of 100).
-     */
-    public int getAveragePollutionPercentage() {
-        int pollutionPercent = 0;
-        int mufflerCount = 0;
-        for (MTEHatchMuffler muffler : validMTEList(mMufflerHatches)) {
-            pollutionPercent += muffler.calculatePollutionReduction(100);
+            if (!muffler.canVent()) return false;
             mufflerCount++;
         }
-        if (mufflerCount > 0) {
-            pollutionPercent /= mufflerCount;
-        } else {
-            pollutionPercent = 100;
+        if (mufflerCount == 0) return !requiresMuffler();
+        Exhaust share = exhaust.scaled(1.0 / mufflerCount);
+        for (MTEHatchMuffler muffler : validMTEList(mMufflerHatches)) {
+            muffler.ventExhaust(share);
         }
-        return pollutionPercent;
+        return true;
     }
 
     protected void sendStartMultiBlockSoundLoop() {
@@ -1213,7 +1200,6 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity implements IContr
         logic.setAvailableVoltage(getAverageInputVoltage());
         logic.setAvailableAmperage(getProcessingAmperage());
         logic.setAmperageOC(true);
-        logic.setMaxConsumption(getMaxInputEu());
     }
 
     private long getProcessingAmperage() {
@@ -1648,7 +1634,6 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity implements IContr
         mLastWorkingTick = mTotalRunTime;
         mOutputItems = null;
         mOutputFluids = null;
-        recipeExhaust = Exhaust.NONE;
         mEUt = 0;
         mEfficiency = 0;
         mProgresstime = 0;
@@ -2753,7 +2738,6 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity implements IContr
             .reference2DoubleEntrySet()) {
             Stat stat = entry.getKey();
             double multiplier = entry.getDoubleValue();
-            if (Math.abs(multiplier - 1) < SCANNER_NEUTRAL_MULTIPLIER_MARGIN) continue;
             EnumChatFormatting color = stat.isBeneficial(multiplier) ? EnumChatFormatting.GREEN
                 : EnumChatFormatting.RED;
             info.add(
@@ -2829,10 +2813,6 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity implements IContr
             info.add(encode("GT5U.multiblock.scanner.efficiency", formatNumber(mEfficiency / 100.0F)));
         }
 
-        if (getPollutionPerSecond(getStackForm(1)) > 0) {
-            info.add(encode("GT5U.multiblock.scanner.pollution", formatNumber(getAveragePollutionPercentage())));
-        }
-
         if (recipesDone > 0) {
             info.add(
                 StatCollector.translateToLocalFormatted("GT5U.multiblock.recipesDone.fmt", formatNumber(recipesDone)));
@@ -2867,7 +2847,6 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity implements IContr
         infoMap.put("minEnergyTier", Long.toString(minEnergyTier));
         infoMap.put("maintenanceIssues", Integer.toString(getIdealStatus() - getRepairStatus()));
         infoMap.put("energyEfficiency", Double.toString(mEfficiency / 10_000F));
-        infoMap.put("pollution", Double.toString(getAveragePollutionPercentage() / 100F));
 
         return infoMap;
     }

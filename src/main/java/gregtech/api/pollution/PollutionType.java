@@ -28,12 +28,4 @@ public interface PollutionType {
         String key = getUnlocalizedName() + ".short";
         return StatCollector.canTranslate(key) ? StatCollector.translateToLocal(key) : getLocalizedName();
     }
-
-    default void onWorldTick(World world) {}
-
-    default void onWorldLoad(World world) {}
-
-    default void onWorldUnload(World world) {}
-
-    default void onServerStopped() {}
 }

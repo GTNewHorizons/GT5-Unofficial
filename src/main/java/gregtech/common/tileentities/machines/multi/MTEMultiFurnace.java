@@ -326,7 +326,6 @@ public class MTEMultiFurnace extends MTEAbstractMultiFurnace<MTEMultiFurnace>
                 getIdealStatus() - getRepairStatus(),
                 mEfficiency / 100.0F + " %"),
             IGregTechDeviceInformation.encode("GT5U.infodata.ms.multismelting", mLevel),
-            IGregTechDeviceInformation.encode("GT5U.multiblock.pollution.fmt", getAveragePollutionPercentage()),
             IGregTechDeviceInformation.encode("GT5U.multiblock.recipesDone.fmt", formatNumber(recipesDone)) };
     }
 

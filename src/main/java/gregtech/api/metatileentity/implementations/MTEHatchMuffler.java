@@ -21,14 +21,12 @@ import gregtech.api.render.TextureFactory;
 import gregtech.api.util.GTSplit;
 import gregtech.api.util.WorldSpawnedEventBuilder;
 import gregtech.api.util.tooltip.TooltipHelper;
-import gregtech.common.pollution.pvnrt.ExhaustVenting;
+import gregtech.common.pollution.Pollution;
 
 @SuppressWarnings("unused") // Unused API is expected within scope
 @IMetaTileEntity.SkipGenerateDescription
 @IMetaTileEntity.SkipGenerateName
 public class MTEHatchMuffler extends MTEHatch {
-
-    protected static final int EXHAUST_FRACTION_PRECISION = 10_000;
 
     public MTEHatchMuffler(int aID, String aName, String aNameRegional, int aTier) {
         super(aID, aName, aNameRegional, aTier, 0, "");
@@ -56,9 +54,7 @@ public class MTEHatchMuffler extends MTEHatch {
 
     @Override
     public String[] getDescription() {
-        String[] description = GTSplit
-            .splitLocalizedFormatted("gt.blockmachines.muffler.desc", String.valueOf(calculatePollutionReduction(100)));
-        return mTier > 1 ? TooltipHelper.pollutionDisabledTooltip(description) : description;
+        return TooltipHelper.pollutionDisabledTooltip(GTSplit.splitLocalized("gt.blockmachines.muffler.exhaust.desc"));
     }
 
     @Override
@@ -121,7 +117,6 @@ public class MTEHatchMuffler extends MTEHatch {
     @SideOnly(Side.CLIENT)
     public void pollutionParticles(World aWorld, String name) {
         final float ran1 = XSTR_INSTANCE.nextFloat();
-        if (ran1 * 100 >= calculatePollutionReduction(100)) return;
 
         final IGregTechTileEntity aMuffler = this.getBaseMetaTileEntity();
         final ForgeDirection aDir = aMuffler.getFrontFacing();
@@ -155,25 +150,12 @@ public class MTEHatchMuffler extends MTEHatch {
             .run();
     }
 
-    public int calculatePollutionReduction(int aPollution) {
-        if (mTier < 2) {
-            return aPollution;
-        }
-        return (int) ((float) aPollution * ((100F - 12.5F * ((float) mTier - 1F)) / 100F));
-    }
-
-    public double getExhaustFraction() {
-        return calculatePollutionReduction(EXHAUST_FRACTION_PRECISION) / (double) EXHAUST_FRACTION_PRECISION;
-    }
-
-    protected boolean canVent() {
+    public boolean canVent() {
         return getBaseMetaTileEntity().getAirAtSide(getBaseMetaTileEntity().getFrontFacing())
-            && ExhaustVenting.canVent(getBaseMetaTileEntity());
+            && Pollution.canVentFront(getBaseMetaTileEntity());
     }
 
-    public boolean ventExhaust(MetaTileEntity mte, Exhaust exhaust) {
-        if (!canVent()) return false;
-        ExhaustVenting.vent(getBaseMetaTileEntity(), exhaust.scaled(getExhaustFraction()));
-        return true;
+    public void ventExhaust(Exhaust exhaust) {
+        Pollution.ventFront(getBaseMetaTileEntity(), exhaust);
     }
 }

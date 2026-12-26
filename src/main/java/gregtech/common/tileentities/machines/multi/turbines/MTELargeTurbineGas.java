@@ -20,6 +20,7 @@ import gregtech.api.enums.OrePrefixes;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.pollution.ExhaustMix;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.render.TextureFactory;
@@ -116,6 +117,11 @@ public class MTELargeTurbineGas extends MTELargeTurbineBase {
     @Override
     protected boolean filtersFluid() {
         return false;
+    }
+
+    @Override
+    protected ExhaustMix getExhaustMix() {
+        return ExhaustMix.COMBUSTION;
     }
 
     @Override

@@ -1092,7 +1092,7 @@ gt.blockmachines.machine.tt.tesla.desc.1=Lightning stoves for the rich
 #Debug blocks
 gt.blockmachines.debug.tt.pollutor.name=Debug Pollution Generator
 gt.blockmachines.debug.tt.pollutor.desc.0=Shit genny broke!
-gt.blockmachines.debug.tt.pollutor.desc.emission=Emits any pollution type per second, negative heat is a cold source
+gt.blockmachines.debug.tt.pollutor.desc.emission=Emits any pollution type per second, negative takes it away: less gas in the region, colder air
 gt.blockmachines.debug.tt.pollutor.desc.2=Since i wanted one?
 gt.blockmachines.debug.tt.data.name=Debug Data Hatch
 gt.blockmachines.debug.tt.data.desc.0=Debug Computation Input
@@ -1890,7 +1890,6 @@ tt.gui.text.debug_power.status.consume=Consuming
 tt.gui.text.debug_power.toggle_laser=Toggle Laser Mode
 
 tt.gui.text.debug_pollutor.rate=Rate/s
-tt.gui.text.debug_pollutor.radius=Radius
 
 tt.gui.text.hatch.uncertainty.status.ok=Status: OK
 tt.gui.text.hatch.uncertainty.status.ng=Status: NG

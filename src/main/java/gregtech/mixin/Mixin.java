@@ -116,10 +116,6 @@ public enum Mixin implements IMixins {
         .setPhase(Phase.EARLY)
         .addCommonMixins("minecraft.pollution.MixinTileEntityFurnacePollution")
         .setApplyIf(() -> PollutionConfig.pollution && PollutionConfig.furnacesPollute)),
-    POLLUTION_MINECRAFT_EXPLOSION(new MixinBuilder()
-        .setPhase(Phase.EARLY)
-        .addCommonMixins("minecraft.pollution.MixinExplosionPollution")
-        .setApplyIf(() -> PollutionConfig.pollution && PollutionConfig.explosionPollutionAmount != 0F)),
     POLLUTION_IC2_IRON_FURNACE(
         new MixinBuilder()
             .addCommonMixins("ic2.MixinIC2IronFurnacePollution")
@@ -147,10 +143,7 @@ public enum Mixin implements IMixins {
         .setApplyIf(() -> PollutionConfig.pollution && PollutionConfig.furnacesPollute)
         .addRequiredMod(TargetedMod.NATURA)),
     POLLUTION_RAILCRAFT(new MixinBuilder("Make Railcraft Pollute")
-        .addCommonMixins(
-            "railcraft.MixinRailcraftBoilerPollution",
-            "railcraft.MixinRailcraftCokeOvenPollution",
-            "railcraft.MixinRailcraftTunnelBorePollution")
+        .addCommonMixins("railcraft.MixinRailcraftBoilerPollution", "railcraft.MixinRailcraftCokeOvenPollution")
         .setPhase(Phase.LATE)
         .setApplyIf(() -> PollutionConfig.pollution && PollutionConfig.railcraftPollutes)
         .addRequiredMod(TargetedMod.RAILCRAFT)),
