@@ -95,12 +95,12 @@ public class ProcessingPlate implements PartRecipeGenerator {
                 .addTo(GTRecipeConstants.Fuel);
         }
 
-        if (MaterialUtils.hasMolten(material)
+        if (material.hasShape(FluidShapes.fluidMolten)
             && !(material == Materials.AnnealedCopper || material == Materials.CastIron)) {
             GTValues.RA.stdBuilder()
                 .itemInputs(ItemList.Shape_Mold_Plate.get(0L))
                 .itemOutputs(MaterialLibAPI.getStack(material, Shapes.plate, 1))
-                .fluidInputs(MaterialUtils.molten(material, 1 * INGOTS))
+                .fluidInputs(MaterialLibAPI.findFluidStack(material, FluidShapes.fluidMolten, (int) (1 * INGOTS)))
                 .duration(1 * SECONDS + 12 * TICKS)
                 .eut(calculateRecipeEU(material, 8))
                 .addTo(fluidSolidifierRecipes);
@@ -122,35 +122,32 @@ public class ProcessingPlate implements PartRecipeGenerator {
             }
         }
 
-        if (MaterialUtils.unifiable(material)) {
+        boolean belowTierIV = MaterialUtils.processingMaterialTierEU(material) < TierEU.IV;
 
-            boolean belowTierIV = MaterialUtils.processingMaterialTierEU(material) < TierEU.IV;
+        if (!noSmashing) {
 
-            if (!noSmashing) {
+            if (belowTierIV) {
+                GTModHandler.addCraftingRecipe(
+                    MaterialLibAPI.getStack(material, Shapes.plate, 1),
+                    BITS_STD,
+                    new Object[] { "h", // craftingToolHardHammer
+                        "X", "X", 'X', OrePrefixes.ingot.ingredient(material) });
 
-                if (belowTierIV) {
-                    GTModHandler.addCraftingRecipe(
-                        MaterialLibAPI.getStack(material, Shapes.plate, 1),
-                        BITS_STD,
-                        new Object[] { "h", // craftingToolHardHammer
-                            "X", "X", 'X', OrePrefixes.ingot.ingredient(material) });
-
-                    GTModHandler.addCraftingRecipe(
-                        MaterialLibAPI.getStack(material, Shapes.plate, 1),
-                        BITS_STD,
-                        new Object[] { "h", // craftingToolHardHammer
-                            "X", 'X', OrePrefixes.gem.ingredient(material) });
-                }
+                GTModHandler.addCraftingRecipe(
+                    MaterialLibAPI.getStack(material, Shapes.plate, 1),
+                    BITS_STD,
+                    new Object[] { "h", // craftingToolHardHammer
+                        "X", 'X', OrePrefixes.gem.ingredient(material) });
             }
+        }
 
-            if (MaterialUtils.hasFlag(material, GTMaterialFlag.MORTAR_GRINDABLE)) {
+        if (MaterialUtils.hasFlag(material, GTMaterialFlag.MORTAR_GRINDABLE)) {
 
-                if (belowTierIV) {
-                    GTModHandler.addShapelessCraftingRecipe(
-                        MaterialLibAPI.getStack(material, Shapes.dust, 1),
-                        BITS_STD,
-                        new Object[] { ToolDictNames.craftingToolMortar, OrePrefixes.plate.ingredient(material) });
-                }
+            if (belowTierIV) {
+                GTModHandler.addShapelessCraftingRecipe(
+                    MaterialLibAPI.getStack(material, Shapes.dust, 1),
+                    BITS_STD,
+                    new Object[] { ToolDictNames.craftingToolMortar, OrePrefixes.plate.ingredient(material) });
             }
         }
     }
@@ -186,7 +183,7 @@ public class ProcessingPlate implements PartRecipeGenerator {
                 .itemInputs(MaterialLibAPI.getStack(material, Shapes.plate, 2))
                 .circuit(2)
                 .itemOutputs(GTUtility.copyAmount(1, stack))
-                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Glue, FluidShapes.fluidLiquid, 10))
+                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Glue, FluidShapes.fluidGt, 10))
                 .duration(3 * SECONDS + 4 * TICKS)
                 .eut(TierEU.RECIPE_ULV)
                 .addTo(assemblerRecipes);
@@ -235,7 +232,7 @@ public class ProcessingPlate implements PartRecipeGenerator {
                 .itemInputs(MaterialLibAPI.getStack(material, Shapes.plate, 3))
                 .circuit(3)
                 .itemOutputs(GTUtility.copyAmount(1, stack))
-                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Glue, FluidShapes.fluidLiquid, 20))
+                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Glue, FluidShapes.fluidGt, 20))
                 .duration(4 * SECONDS + 16 * TICKS)
                 .eut(TierEU.RECIPE_ULV)
                 .addTo(assemblerRecipes);
@@ -274,7 +271,7 @@ public class ProcessingPlate implements PartRecipeGenerator {
                 .itemInputs(MaterialLibAPI.getStack(material, Shapes.plate, 4))
                 .circuit(4)
                 .itemOutputs(GTUtility.copyAmount(1, stack))
-                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Glue, FluidShapes.fluidLiquid, 30))
+                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Glue, FluidShapes.fluidGt, 30))
                 .duration(6 * SECONDS + 8 * TICKS)
                 .eut(TierEU.RECIPE_ULV)
                 .addTo(assemblerRecipes);
@@ -312,7 +309,7 @@ public class ProcessingPlate implements PartRecipeGenerator {
                 .itemInputs(MaterialLibAPI.getStack(material, Shapes.plate, 5))
                 .circuit(5)
                 .itemOutputs(GTUtility.copyAmount(1, stack))
-                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Glue, FluidShapes.fluidLiquid, 40))
+                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Glue, FluidShapes.fluidGt, 40))
                 .duration(8 * SECONDS)
                 .eut(TierEU.RECIPE_ULV)
                 .addTo(assemblerRecipes);
@@ -370,18 +367,18 @@ public class ProcessingPlate implements PartRecipeGenerator {
 
         GTModHandler.removeRecipeByOutputDelayed(stack);
 
-        if (MaterialUtils.hasMolten(material)
+        if (material.hasShape(FluidShapes.fluidMolten)
             && !(material == Materials.AnnealedCopper || material == Materials.CastIron)) {
             GTValues.RA.stdBuilder()
                 .itemInputs(ItemList.Shape_Mold_Casing.get(0L))
                 .itemOutputs(MaterialLibAPI.getStack(material, Shapes.itemCasing, 1))
-                .fluidInputs(MaterialUtils.molten(material, 1 * HALF_INGOTS))
+                .fluidInputs(MaterialLibAPI.findFluidStack(material, FluidShapes.fluidMolten, (int) (1 * HALF_INGOTS)))
                 .duration(16 * TICKS)
                 .eut(calculateRecipeEU(material, 8))
                 .addTo(fluidSolidifierRecipes);
         }
 
-        if (MaterialUtils.unifiable(material) && !noSmashing) {
+        if (!noSmashing) {
 
             if (MaterialUtils.processingMaterialTierEU(material) < TierEU.IV) {
                 GTModHandler.addCraftingRecipe(
@@ -403,7 +400,7 @@ public class ProcessingPlate implements PartRecipeGenerator {
             GTValues.RA.stdBuilder()
                 .itemInputs(MaterialLibAPI.getStack(material, Shapes.ingot, 1), ItemList.Shape_Extruder_Casing.get(0L))
                 .itemOutputs(MaterialLibAPI.getStack(material, Shapes.itemCasing, 2))
-                .duration(((int) Math.max(MaterialUtils.mass(material), 1L)) * TICKS)
+                .duration(Math.max(MaterialUtils.mass(material), 1L) * TICKS)
                 .eut(calculateRecipeEU(material, 45))
                 .addTo(extruderRecipes);
         }
@@ -419,9 +416,8 @@ public class ProcessingPlate implements PartRecipeGenerator {
                             4,
                             Math.min(
                                 1000,
-                                ((int) Math.max(MaterialUtils.mass(material), 1L)) * (calculateRecipeEU(material, 16))
-                                    / 320))))
-                .duration(2 * ((int) Math.max(MaterialUtils.mass(material), 1L)) * TICKS)
+                                Math.max(MaterialUtils.mass(material), 1L) * (calculateRecipeEU(material, 16)) / 320))))
+                .duration(2 * Math.max(MaterialUtils.mass(material), 1L) * TICKS)
                 .eut(calculateRecipeEU(material, 16))
                 .addTo(cutterRecipes);
 
@@ -434,9 +430,8 @@ public class ProcessingPlate implements PartRecipeGenerator {
                             3,
                             Math.min(
                                 750,
-                                ((int) Math.max(MaterialUtils.mass(material), 1L)) * (calculateRecipeEU(material, 16))
-                                    / 426))))
-                .duration(2 * ((int) Math.max(MaterialUtils.mass(material), 1L)) * TICKS)
+                                Math.max(MaterialUtils.mass(material), 1L) * (calculateRecipeEU(material, 16)) / 426))))
+                .duration(2 * Math.max(MaterialUtils.mass(material), 1L) * TICKS)
                 .eut(calculateRecipeEU(material, 16))
                 .addTo(cutterRecipes);
 
@@ -446,14 +441,14 @@ public class ProcessingPlate implements PartRecipeGenerator {
                 .fluidInputs(
                     MaterialLibAPI.getFluidStack(
                         Materials.Lubricant,
-                        FluidShapes.fluidLiquid,
+                        FluidShapes.fluidGt,
                         (int) Math.max(
                             1,
                             Math.min(
                                 250,
-                                ((int) Math.max(MaterialUtils.mass(material), 1)) * (calculateRecipeEU(material, 16))
+                                Math.max(MaterialUtils.mass(material), 1L) * (calculateRecipeEU(material, 16))
                                     / 1280))))
-                .duration(((int) Math.max(MaterialUtils.mass(material), 1L)) * TICKS)
+                .duration(Math.max(MaterialUtils.mass(material), 1L) * TICKS)
                 .eut(calculateRecipeEU(material, 16))
                 .addTo(cutterRecipes);
 
@@ -461,14 +456,15 @@ public class ProcessingPlate implements PartRecipeGenerator {
                 .itemInputs(plate)
                 .itemOutputs(MaterialLibAPI.getStack(material, Shapes.itemCasing, 2))
                 .fluidInputs(
-                    MaterialUtils.fluid(
+                    MaterialLibAPI.findFluidStack(
                         Materials.DimensionallyShiftedSuperfluid,
-                        Math.max(
+                        FluidShapes.fluidGt,
+                        (int) (Math.max(
                             1,
                             Math.min(
                                 10,
-                                ((int) Math.max(MaterialUtils.mass(material), 1L)) * (calculateRecipeEU(material, 16))
-                                    / 4000))))
+                                Math.max(MaterialUtils.mass(material), 1L) * (calculateRecipeEU(material, 16))
+                                    / 4000)))))
                 .duration(((int) Math.max(MaterialUtils.mass(material) / 2.5, 1L)) * TICKS)
                 .eut(calculateRecipeEU(material, 16))
                 .addTo(cutterRecipes);

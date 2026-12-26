@@ -19,9 +19,11 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.network.Packet;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
-import net.minecraft.util.StatCollector;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.Fluid;
@@ -507,32 +509,30 @@ public class BaseMetaPipeEntity extends CommonBaseMetaTileEntity
     }
 
     @Override
-    public ArrayList<String> getDebugInfo(EntityPlayer aPlayer, int aLogLevel) {
-        final ArrayList<String> tList = new ArrayList<>();
-        if (aLogLevel > 3) {
-            tList.add(
-                "Meta-ID: " + EnumChatFormatting.BLUE
-                    + mID
-                    + EnumChatFormatting.RESET
-                    + (hasValidMetaTileEntity() ? EnumChatFormatting.GREEN + " valid" + EnumChatFormatting.RESET
-                        : EnumChatFormatting.RED + " invalid" + EnumChatFormatting.RESET)
-                    + (mMetaTileEntity == null
-                        ? EnumChatFormatting.RED + " MetaTileEntity == null!" + EnumChatFormatting.RESET
-                        : " "));
+    public void addDebugInfoComp(EntityPlayer player, int logLevel, ArrayList<IChatComponent> components) {
+        if (logLevel > 3) {
+            components.add(
+                new ChatComponentTranslation(
+                    "GT5U.scanner.debug.meta_id.v2",
+                    new ChatComponentText(String.valueOf(mID))
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.BLUE)),
+                    new ChatComponentTranslation(
+                        hasValidMetaTileEntity() ? "GT5U.multiblock.scanner.valid" : "GT5U.multiblock.scanner.invalid"),
+                    (mMetaTileEntity == null
+                        ? new ChatComponentTranslation("GT5U.multiblock.scanner.is_meta_tile_entity")
+                        : new ChatComponentText(""))));
         }
-        if (aLogLevel > 1) {
-            addProfilingInformation(tList);
+        if (logLevel > 1) {
+            addProfilingInformation(components);
             if (mMetaTileEntity != null) {
-                tList.add(
-                    StatCollector.translateToLocal(
-                        mMetaTileEntity.isAccessAllowed(aPlayer) ? "GT5U.scanner.debug.accessible"
+                components.add(
+                    new ChatComponentTranslation(
+                        mMetaTileEntity.isAccessAllowed(player) ? "GT5U.scanner.debug.accessible"
                             : "GT5U.scanner.debug.not_accessible"));
             }
         }
-        if (joinedIc2Enet) tList.add(StatCollector.translateToLocal("GT5U.scanner.debug.ic2_enet"));
-
-        return mMetaTileEntity != null ? mMetaTileEntity.getSpecialDebugInfo(this, aPlayer, aLogLevel, tList)
-            : new ArrayList<>();
+        if (joinedIc2Enet) components.add(new ChatComponentTranslation("GT5U.scanner.debug.ic2_enet"));
+        if (mMetaTileEntity != null) mMetaTileEntity.addSpecialDebugInfoComp(this, player, logLevel, components);
     }
 
     @Override
@@ -541,8 +541,10 @@ public class BaseMetaPipeEntity extends CommonBaseMetaTileEntity
     }
 
     @Override
-    public String[] getInfoData() {
-        return canAccessData() ? getMetaTileEntity().getInfoData() : GTValues.emptyStringArray;
+    public void getInfoData(List<IChatComponent> info) {
+        if (canAccessData()) {
+            getMetaTileEntity().getInfoData(info);
+        }
     }
 
     @Override
@@ -892,23 +894,19 @@ public class BaseMetaPipeEntity extends CommonBaseMetaTileEntity
     @Override
     public ITexture[] getTextureUncovered(ForgeDirection sideDirection) {
         if (!hasValidMetaTileEntity()) return Textures.BlockIcons.ERROR_RENDERING;
-        final int tConnections, connexions = mConnections;
-        tConnections = switch (connexions) {
-            case IConnectable.CONNECTED_WEST, IConnectable.CONNECTED_EAST -> IConnectable.CONNECTED_WEST
-                | IConnectable.CONNECTED_EAST;
-            case IConnectable.CONNECTED_DOWN, IConnectable.CONNECTED_UP -> IConnectable.CONNECTED_DOWN
-                | IConnectable.CONNECTED_UP;
-            case IConnectable.CONNECTED_NORTH, IConnectable.CONNECTED_SOUTH -> IConnectable.CONNECTED_NORTH
-                | IConnectable.CONNECTED_SOUTH;
-            default -> connexions;
-        };
-        return mMetaTileEntity.getTexture(
-            this,
-            sideDirection,
-            tConnections,
-            getColorization(),
-            tConnections == 0 || (tConnections & sideDirection.flag) != 0,
-            getOutputRedstoneSignal(sideDirection) > 0);
+        return faceTexture(sideDirection, (mConnections & sideDirection.flag) != 0);
+    }
+
+    /// Returns the texture of a face toward `side` drawn as an unconnected face, whether or not the pipe connects
+    /// there. The sides of a junction's arms draw this texture.
+    public ITexture[] getTextureUnconnected(ForgeDirection side) {
+        if (!hasValidMetaTileEntity()) return Textures.BlockIcons.ERROR_RENDERING;
+        return faceTexture(side, false);
+    }
+
+    private ITexture[] faceTexture(ForgeDirection side, boolean connected) {
+        return mMetaTileEntity
+            .getTexture(this, side, mConnections, getColorization(), connected, getOutputRedstoneSignal(side) > 0);
     }
 
     @Override
@@ -1155,7 +1153,9 @@ public class BaseMetaPipeEntity extends CommonBaseMetaTileEntity
      */
     @Override
     public boolean canInsertItem(int aIndex, ItemStack aStack, int ordinalSide) {
-        return canAccessData() && getCoverAtSide(ForgeDirection.getOrientation(ordinalSide)).letsItemsIn(aIndex)
+        final Cover cover = getCoverAtSide(ForgeDirection.getOrientation(ordinalSide));
+        return canAccessData() && cover.letsItemsIn(aIndex)
+            && cover.allowsItemInsert(aStack)
             && mMetaTileEntity.canInsertItem(aIndex, aStack, ordinalSide);
     }
 
@@ -1165,7 +1165,9 @@ public class BaseMetaPipeEntity extends CommonBaseMetaTileEntity
     @Override
     public boolean canExtractItem(int aIndex, ItemStack aStack, int ordinalSide) {
         final ForgeDirection side = ForgeDirection.getOrientation(ordinalSide);
-        return canAccessData() && getCoverAtSide(side).letsItemsOut(aIndex)
+        final Cover cover = getCoverAtSide(side);
+        return canAccessData() && cover.letsItemsOut(aIndex)
+            && cover.allowsItemExtract(aStack)
             && mMetaTileEntity.canExtractItem(aIndex, aStack, ordinalSide);
     }
 

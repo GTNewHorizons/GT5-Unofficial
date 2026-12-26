@@ -63,7 +63,6 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
-import gregtech.api.material.MaterialUtils;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchBulkCatalystHousing;
 import gregtech.api.objects.ItemData;
@@ -81,6 +80,7 @@ import gregtech.api.util.IGTHatchAdder;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.ParallelHelper;
 import gregtech.common.misc.GTStructureChannels;
+import gregtech.crossmod.ae2.PatternTargetKey.MaxSpecialValue;
 import gtPlusPlus.core.block.ModBlocks;
 import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
 import io.netty.buffer.ByteBuf;
@@ -340,6 +340,11 @@ public class MTEQuantumForceTransformer extends MTEExtendedPowerMultiBlockBase<M
     }
 
     @Override
+    protected MaxSpecialValue getPatternRecipeFilter() {
+        return new MaxSpecialValue(getCraftingTier());
+    }
+
+    @Override
     protected ProcessingLogic createProcessingLogic() {
         return new ProcessingLogic() {
 
@@ -349,7 +354,7 @@ public class MTEQuantumForceTransformer extends MTEExtendedPowerMultiBlockBase<M
             @NotNull
             @Override
             protected CheckRecipeResult validateRecipe(@NotNull GTRecipe recipe) {
-                if (recipe.mSpecialValue > getCraftingTier()) {
+                if (!getPatternRecipeFilter().test(recipe)) {
                     return CheckRecipeResultRegistry.insufficientMachineTier(recipe.mSpecialValue);
                 }
 
@@ -410,10 +415,11 @@ public class MTEQuantumForceTransformer extends MTEExtendedPowerMultiBlockBase<M
                         ItemData data = getAssociation(item);
                         Material mat = data != null ? data.material.material : null;
                         if (mat != null) {
-                            if (MaterialUtils.moltenOf(mat) != null) {
-                                fluidModeItems[i] = MaterialUtils.molten(mat, 1 * INGOTS);
-                            } else if (MaterialUtils.fluidOf(mat) != null) {
-                                fluidModeItems[i] = MaterialUtils.fluid(mat, 1_000);
+                            if (MaterialLibAPI.findFluid(mat, FluidShapes.fluidMolten) != null) {
+                                fluidModeItems[i] = MaterialLibAPI
+                                    .findFluidStack(mat, FluidShapes.fluidMolten, (int) (1 * INGOTS));
+                            } else if (MaterialLibAPI.findFluid(mat, FluidShapes.fluidGt) != null) {
+                                fluidModeItems[i] = MaterialLibAPI.findFluidStack(mat, FluidShapes.fluidGt, 1_000);
                             }
                         }
                     }

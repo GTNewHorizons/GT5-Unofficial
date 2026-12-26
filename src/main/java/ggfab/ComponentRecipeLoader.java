@@ -35,7 +35,7 @@ class ComponentRecipeLoader implements Runnable {
                 ItemList.Automation_ChestBuffer_LuV.get(1L))
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 9 * INGOTS),
-                MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidLiquid, 2_000))
+                MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 2_000))
             .itemOutputs(GGItemList.AdvAssLine.get(1L))
             .eut(TierEU.RECIPE_LuV)
             .duration(3 * MINUTES)

@@ -123,8 +123,7 @@ public class ReplicatorBackend extends RecipeMapBackend {
             .map(Element::getMass)
             .map(ReplicatorBackend::getUUMAmountFromMass)
             .flatMap(
-                uum -> builder
-                    .fluidInputs(MaterialLibAPI.getFluidStack(Materials.UUMatter, FluidShapes.fluidLiquid, uum))
+                uum -> builder.fluidInputs(MaterialLibAPI.getFluidStack(Materials.UUMatter, FluidShapes.fluidGt, uum))
                     .duration(GTUtility.safeInt(uum * 512L, 1))
                     .eut(TierEU.RECIPE_LV)
                     .ignoreCollision()

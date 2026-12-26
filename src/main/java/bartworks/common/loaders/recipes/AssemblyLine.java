@@ -39,7 +39,7 @@ public class AssemblyLine implements Runnable {
                 MaterialLibAPI.getStack(Materials.Europium, Shapes.screw, 36))
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 10 * INGOTS),
-                MaterialLibAPI.getFluidStack(Materials.Neon, FluidShapes.fluidLiquid, 20_000))
+                MaterialLibAPI.getFluidStack(Materials.Neon, FluidShapes.fluidGt, 20_000))
             .itemOutputs(ItemRegistry.voidminer[0].copy())
             .eut(TierEU.RECIPE_LuV)
             .duration(2 * MINUTES)
@@ -77,7 +77,7 @@ public class AssemblyLine implements Runnable {
                 MaterialLibAPI.getStack(Materials.Infinity, Shapes.wireFine, 32))
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 32 * INGOTS),
-                MaterialLibAPI.getFluidStack(Materials.SuperCoolant, FluidShapes.fluidLiquid, 8000))
+                MaterialLibAPI.getFluidStack(Materials.SuperCoolant, FluidShapes.fluidGt, 8000))
             .itemOutputs(ItemList.PCBCoolingTower.get(1L))
             .eut(TierEU.RECIPE_UV)
             .duration(300 * SECONDS)
@@ -97,7 +97,7 @@ public class AssemblyLine implements Runnable {
                 MaterialLibAPI.getStack(Materials.Holmium, Shapes.wireFine, 32))
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 32 * INGOTS),
-                MaterialLibAPI.getFluidStack(Materials.GrowthMediumSterilized, FluidShapes.fluidLiquid, 27648))
+                MaterialLibAPI.getFluidStack(Materials.GrowthMediumSterilized, FluidShapes.fluidGt, 27648))
             .itemOutputs(ItemList.PCBBioChamber.get(1L))
             .eut(TierEU.RECIPE_UV)
             .duration(300 * SECONDS)

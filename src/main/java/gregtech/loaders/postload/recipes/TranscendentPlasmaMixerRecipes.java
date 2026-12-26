@@ -32,7 +32,7 @@ public class TranscendentPlasmaMixerRecipes implements Runnable {
                 MaterialLibAPI.getFluidStack(Materials.Iron, FluidShapes.fluidPlasma, 1_000),
                 MaterialLibAPI.getFluidStack(Materials.Calcium, FluidShapes.fluidPlasma, 1_000),
                 MaterialLibAPI.getFluidStack(Materials.Niobium, FluidShapes.fluidPlasma, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.ExcitedDTCC, FluidShapes.fluidLiquid, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.ExcitedDTCC, FluidShapes.fluidGt, 1_000))
             .duration(100)
             .eut(CRUDE_EU_PER_L)
             .addTo(transcendentPlasmaMixerRecipes);
@@ -48,7 +48,7 @@ public class TranscendentPlasmaMixerRecipes implements Runnable {
                 MaterialLibAPI.getFluidStack(Materials.Nickel, FluidShapes.fluidPlasma, 1_000),
                 MaterialLibAPI.getFluidStack(Materials.Boron, FluidShapes.fluidPlasma, 1_000),
                 MaterialLibAPI.getFluidStack(Materials.Sulfur, FluidShapes.fluidPlasma, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.ExcitedDTPC, FluidShapes.fluidLiquid, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.ExcitedDTPC, FluidShapes.fluidGt, 1_000))
             .duration(100)
             .eut(PROSAIC_EU_PER_L)
             .addTo(transcendentPlasmaMixerRecipes);
@@ -68,7 +68,7 @@ public class TranscendentPlasmaMixerRecipes implements Runnable {
                 MaterialLibAPI.getFluidStack(Materials.Zinc, FluidShapes.fluidPlasma, 1_000),
                 MaterialLibAPI.getFluidStack(Materials.Silver, FluidShapes.fluidPlasma, 1_000),
                 MaterialLibAPI.getFluidStack(Materials.Titanium, FluidShapes.fluidPlasma, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.ExcitedDTRC, FluidShapes.fluidLiquid, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.ExcitedDTRC, FluidShapes.fluidGt, 1_000))
             .duration(100)
             .eut(RESPLENDENT_EU_PER_L)
             .addTo(transcendentPlasmaMixerRecipes);
@@ -92,7 +92,7 @@ public class TranscendentPlasmaMixerRecipes implements Runnable {
                 MaterialLibAPI.getFluidStack(Materials.Bismuth, FluidShapes.fluidPlasma, 1_000),
                 MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidPlasma, 1_000),
                 MaterialLibAPI.getFluidStack(Materials.Tin, FluidShapes.fluidPlasma, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.ExcitedDTEC, FluidShapes.fluidLiquid, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.ExcitedDTEC, FluidShapes.fluidGt, 1_000))
             .duration(100)
             .eut(EXOTIC_EU_PER_L)
             .addTo(transcendentPlasmaMixerRecipes);
@@ -119,8 +119,8 @@ public class TranscendentPlasmaMixerRecipes implements Runnable {
                 MaterialLibAPI.getFluidStack(Materials.Lead, FluidShapes.fluidPlasma, 1_000),
                 MaterialLibAPI.getFluidStack(Materials.Thorium, FluidShapes.fluidPlasma, 1_000),
                 MaterialLibAPI.getFluidStack(Materials.Orikalkum, FluidShapes.fluidPlasma, 100),
-                MaterialLibAPI.getFluidStack(Materials.RawStarMatter, FluidShapes.fluidLiquid, 25))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.ExcitedDTSC, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.RawStarMatter, FluidShapes.fluidGt, 25))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.ExcitedDTSC, FluidShapes.fluidGt, 1_000))
             .duration(100)
             .eut(STELLAR_EU_PER_HALF_L)
             .metadata(GTRecipeConstants.EU_MULTIPLIER, 20)
@@ -129,11 +129,11 @@ public class TranscendentPlasmaMixerRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .circuit(24)
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.RawStarMatter, FluidShapes.fluidLiquid, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.RawStarMatter, FluidShapes.fluidGt, 1_000),
                 MaterialLibAPI.getFluidStack(Materials.SpaceTime, FluidShapes.fluidMolten, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.Space, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.DTR, FluidShapes.fluidLiquid, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.PrimordialMatter, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.Space, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.DTR, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.PrimordialMatter, FluidShapes.fluidGt, 1_000))
             .duration(100)
             .eut(PRIMORDIAL_MATTER)
             .addTo(transcendentPlasmaMixerRecipes);
@@ -145,7 +145,7 @@ public class TranscendentPlasmaMixerRecipes implements Runnable {
                 MaterialLibAPI.getFluidStack(Materials.Thorium, FluidShapes.fluidPlasma, 1_000),
                 MaterialLibAPI.getFluidStack(Materials.CelestialTungsten, FluidShapes.fluidPlasma, 1_000),
                 MaterialLibAPI.getFluidStack(Materials.Calcium, FluidShapes.fluidPlasma, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.DTR, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.DTR, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Creon, FluidShapes.fluidPlasma, 5_000))
             .duration(100)
             .eut(TierEU.RECIPE_UMV)
@@ -154,12 +154,12 @@ public class TranscendentPlasmaMixerRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .circuit(24)
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.DTR, FluidShapes.fluidLiquid, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.DTR, FluidShapes.fluidGt, 1_000),
                 MaterialLibAPI.getFluidStack(Materials.Tin, FluidShapes.fluidPlasma, 1_000),
                 MaterialLibAPI.getFluidStack(Materials.Antimony, FluidShapes.fluidPlasma, 1_000),
                 MaterialLibAPI.getFluidStack(Materials.Lead, FluidShapes.fluidPlasma, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.RawStarMatter, FluidShapes.fluidLiquid, 25))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.InactiveCosmicSolder, FluidShapes.fluidLiquid, 4_000))
+                MaterialLibAPI.getFluidStack(Materials.RawStarMatter, FluidShapes.fluidGt, 25))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.InactiveCosmicSolder, FluidShapes.fluidGt, 4_000))
             .duration(100)
             .eut(INACTIVE_COSMIC_SOLDER)
             .addTo(transcendentPlasmaMixerRecipes);
@@ -182,12 +182,12 @@ public class TranscendentPlasmaMixerRecipes implements Runnable {
                 MaterialLibAPI.getFluidStack(Materials.Tritanium, FluidShapes.fluidPlasma, 1_000),
                 MaterialLibAPI.getFluidStack(Materials.CosmicNeutronium, FluidShapes.fluidPlasma, 1_000),
                 MaterialLibAPI.getFluidStack(Materials.Bedrockium, FluidShapes.fluidPlasma, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.ExcitedDTCC, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.ExcitedDTPC, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.ExcitedDTRC, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.ExcitedDTEC, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.ExcitedDTSC, FluidShapes.fluidLiquid, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.StargateCrystalSlurry, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.ExcitedDTCC, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.ExcitedDTPC, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.ExcitedDTRC, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.ExcitedDTEC, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.ExcitedDTSC, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.StargateCrystalSlurry, FluidShapes.fluidGt, 1_000))
             .duration(100 * GTRecipeBuilder.TICKS)
             // 1 Trillion EU/t
             .metadata(GTRecipeConstants.EU_MULTIPLIER, 1000)

@@ -85,7 +85,7 @@ public class EnvironmentIntegrationTests {
         helper.assertTrue(
             amplifier.mFluidOutputs.length == 1
                 && amplifier.mFluidOutputs[0]
-                    .isFluidEqual(MaterialLibAPI.getFluidStack(Materials.UUAmplifier, FluidShapes.fluidLiquid, 41))
+                    .isFluidEqual(MaterialLibAPI.getFluidStack(Materials.UUAmplifier, FluidShapes.fluidGt, 41))
                 && amplifier.mFluidOutputs[0].amount == 41,
             "Amplifabricator script bridge changed its UU amplifier output");
         helper.succeed();

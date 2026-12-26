@@ -140,6 +140,12 @@ public class Gregtech {
     @Config.LangKey("GT5U.gui.config.gregtech.general")
     public static class General {
 
+        @Config.Comment("Potion ID for radiation. Keep this unchanged after creating a world, and match it on clients and servers.")
+        @Config.DefaultInt(27)
+        @Config.RangeInt(min = 1, max = 127)
+        @Config.RequiresMcRestart
+        public int radiationPotionId;
+
         @Config.Comment("if true, batch mode will initially be enabled when multiblocks are placed in the world.")
         @Config.DefaultBoolean(true)
         public boolean batchModeInitialValue;
@@ -472,11 +478,6 @@ public class Gregtech {
         @Config.RequiresMcRestart
         public boolean alwaysReloadChunkloaders;
 
-        @Config.Comment("If true, then digital chest with AE2 storage bus will be accessible only through AE2")
-        @Config.DefaultBoolean(false)
-        @Config.RequiresMcRestart
-        public boolean disableDigitalChestsExternalAccess;
-
         @Config.Comment("If true, machines can explode.")
         @Config.DefaultBoolean(true)
         @Config.RequiresMcRestart
@@ -534,13 +535,11 @@ public class Gregtech {
         @Config.Comment("Format template for the ghost circuit suffix in AE2 terminal display names. Use %s as placeholder for the circuit number. Applies to all GT machines and Crafting Input Bus/Buffer.")
         @Config.DefaultString(" [%s]")
         @Config.Name("Ghost Circuit Suffix Format")
-        @Config.RequiresMcRestart
         public String ghostCircuitSuffixFormat = " [%s]";
 
         @Config.Comment("Format template for the item slots suffix in AE2 terminal display names. Use %s as placeholder for comma-separated item names. Applies to Crafting Input Bus/Buffer manual slots and non-consumed recipe inputs (e.g. molds).")
         @Config.DefaultString(" {%s}")
         @Config.Name("Item Slots Suffix Format")
-        @Config.RequiresMcRestart
         public String itemSlotsSuffixFormat = " {%s}";
     }
 

@@ -241,8 +241,8 @@ public class GTStructureUtility {
         return charX >= 0 && charX < row.length() && row.charAt(charX) == c;
     }
 
-    /// The storage block structure element, matching the `block` [gregtech.common.blocks.GTStorageShapeBlock] at
-    /// the target material's index.
+    /// The storage block structure element, matching the `block` shape ([BlockShapes#block]) at the target material's
+    /// index.
     public static <T> IStructureElement<T> ofStorageBlock(Material material) {
         return ofMaterialBlock(material, BlockShapes.block, "block");
     }
@@ -253,8 +253,8 @@ public class GTStructureUtility {
         return ofMaterialBlock(material, BlockShapes.sheetmetal, "sheetmetal");
     }
 
-    /// The bolted casing structure element, matching the `blockCasing` [gregtech.common.blocks.GTCasingShapeBlock]
-    /// at the target material's index.
+    /// The bolted casing structure element, matching the `blockCasing` shape ([BlockShapes#blockCasing]) at the target
+    /// material's index.
     public static <T> IStructureElement<T> ofBlockCasing(Material material) {
         return ofMaterialBlock(material, BlockShapes.blockCasing, "blockCasing");
     }
@@ -293,7 +293,7 @@ public class GTStructureUtility {
                     IIconContainer icon = GTMaterialIcons.block(iconName, material);
                     icons = new IIcon[6];
                     Arrays.fill(icons, icon.getIcon());
-                    if (icon.hasOverrideIcon()) rgba = UNCOLORED_RGBA;
+                    if (icon.drawsUntinted()) rgba = UNCOLORED_RGBA;
                 }
                 StructureLibAPI.hintParticleTinted(world, x, y, z, icons, rgba);
                 return true;
@@ -391,7 +391,7 @@ public class GTStructureUtility {
                     IIconContainer frame = GTMaterialIcons.block("frameGt", material);
                     icons = new IIcon[6];
                     Arrays.fill(icons, frame.getIcon());
-                    if (frame.hasOverrideIcon()) rgba = UNCOLORED_RGBA;
+                    if (frame.drawsUntinted()) rgba = UNCOLORED_RGBA;
                 }
                 StructureLibAPI.hintParticleTinted(world, x, y, z, icons, rgba);
                 return true;
@@ -1125,6 +1125,44 @@ public class GTStructureUtility {
                         Pair.of(GregTechAPI.sBlockCasings11, 5),
                         Pair.of(GregTechAPI.sBlockCasings11, 6),
                         Pair.of(GregTechAPI.sBlockCasings11, 7)),
+                    notSet,
+                    setter,
+                    getter)));
+    }
+
+    private static Integer getFluidPipeCasingTier(Block block, int meta) {
+        if (block == GregTechAPI.sBlockCasings2) {
+            if (meta < 12 || meta > 15) return null;
+            return meta - 11;
+        }
+        if (block == GregTechAPI.sBlockCasings14) {
+            if (meta < 10 || meta > 15) return null;
+            return meta - 5;
+        }
+        return null;
+    }
+
+    public static <T> IStructureElement<T> chainFluidPipeCasings() {
+        return chainFluidPipeCasings(-1, (t, tier) -> {}, t -> -1);
+    }
+
+    public static <T> IStructureElement<T> chainFluidPipeCasings(int notSet, BiConsumer<T, Integer> setter,
+        Function<T, Integer> getter) {
+        return GTStructureChannels.PIPE_CASING.use(
+            lazy(
+                t -> ofBlocksTiered(
+                    GTStructureUtility::getFluidPipeCasingTier,
+                    ImmutableList.of(
+                        Pair.of(GregTechAPI.sBlockCasings2, 12),
+                        Pair.of(GregTechAPI.sBlockCasings2, 13),
+                        Pair.of(GregTechAPI.sBlockCasings2, 14),
+                        Pair.of(GregTechAPI.sBlockCasings2, 15),
+                        Pair.of(GregTechAPI.sBlockCasings14, 10),
+                        Pair.of(GregTechAPI.sBlockCasings14, 11),
+                        Pair.of(GregTechAPI.sBlockCasings14, 12),
+                        Pair.of(GregTechAPI.sBlockCasings14, 13),
+                        Pair.of(GregTechAPI.sBlockCasings14, 14),
+                        Pair.of(GregTechAPI.sBlockCasings14, 15)),
                     notSet,
                     setter,
                     getter)));

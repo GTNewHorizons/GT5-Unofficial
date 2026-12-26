@@ -952,27 +952,27 @@ public class ItemComb extends Item implements IGT_ItemWithMaterialRenderer, IIte
         // (Noble)gas Line
         addFluidExtractorProcess(
             CombType.HELIUM,
-            MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidGas, 250),
+            MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidGt, 250),
             Voltage.HV);
         addFluidExtractorProcess(
             CombType.ARGON,
-            MaterialLibAPI.getFluidStack(Materials.Argon, FluidShapes.fluidGas, 250),
+            MaterialLibAPI.getFluidStack(Materials.Argon, FluidShapes.fluidGt, 250),
             Voltage.MV);
         addFluidExtractorProcess(
             CombType.NITROGEN,
-            MaterialLibAPI.getFluidStack(Materials.Nitrogen, FluidShapes.fluidGas, 500),
+            MaterialLibAPI.getFluidStack(Materials.Nitrogen, FluidShapes.fluidGt, 500),
             Voltage.MV);
         addFluidExtractorProcess(
             CombType.HYDROGEN,
-            MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 500),
+            MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 500),
             Voltage.MV);
         addFluidExtractorProcess(
             CombType.FLUORINE,
-            MaterialLibAPI.getFluidStack(Materials.Fluorine, FluidShapes.fluidGas, 250),
+            MaterialLibAPI.getFluidStack(Materials.Fluorine, FluidShapes.fluidGt, 250),
             Voltage.MV);
         addFluidExtractorProcess(
             CombType.OXYGEN,
-            MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGas, 500),
+            MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGt, 500),
             Voltage.MV);
         // Organic part 2, unknown liquid
         // yes, unknowwater. It's not a typo, it's how it is spelled. Stupid game.
@@ -1042,7 +1042,7 @@ public class ItemComb extends Item implements IGT_ItemWithMaterialRenderer, IIte
                         combOutput = MaterialLibAPI.getStack(Materials.Osmium, Shapes.nugget, 1);
                         fluidInput = volt.getFluidAccordingToCombTier();
                         fluidOutput = MaterialLibAPI
-                            .getFluidStack(Materials.AcidicOsmiumSolution, FluidShapes.fluidLiquid, 1_000);
+                            .getFluidStack(Materials.AcidicOsmiumSolution, FluidShapes.fluidGt, 1_000);
                         durationTicks = volt.getComplexTime() * 17;
                         eut = volt.getChemicalEnergy();
                         requiresCleanroom = volt.compareTo(Voltage.IV) > 0;
@@ -1052,7 +1052,7 @@ public class ItemComb extends Item implements IGT_ItemWithMaterialRenderer, IIte
                         combOutput = MaterialLibAPI.getStack(Materials.Platinum, Shapes.nugget, 1);
                         fluidInput = volt.getFluidAccordingToCombTier();
                         fluidOutput = MaterialLibAPI
-                            .getFluidStack(Materials.PlatinumConcentrate, FluidShapes.fluidLiquid, 2_000);
+                            .getFluidStack(Materials.PlatinumConcentrate, FluidShapes.fluidGt, 2_000);
                         durationTicks = volt.getComplexTime() * 10;
                         eut = volt.getChemicalEnergy();
                         requiresCleanroom = volt.compareTo(Voltage.HV) > 0;
@@ -1062,7 +1062,7 @@ public class ItemComb extends Item implements IGT_ItemWithMaterialRenderer, IIte
                         combOutput = MaterialLibAPI.getStack(Materials.Iridium, Shapes.nugget, 1);
                         fluidInput = volt.getFluidAccordingToCombTier();
                         fluidOutput = MaterialLibAPI
-                            .getFluidStack(Materials.AcidicIridiumSolution, FluidShapes.fluidLiquid, 1_000);
+                            .getFluidStack(Materials.AcidicIridiumSolution, FluidShapes.fluidGt, 1_000);
                         durationTicks = volt.getComplexTime() * 14;
                         eut = volt.getChemicalEnergy();
                         requiresCleanroom = volt.compareTo(Voltage.EV) > 0;
@@ -1250,13 +1250,17 @@ public class ItemComb extends Item implements IGT_ItemWithMaterialRenderer, IIte
         /** @return FluidStack needed for chemical process related to the Tier **/
         public FluidStack getComplexChemical() {
             if (this.compareTo(Voltage.MV) < 0) {
-                return MaterialUtils.fluid(Materials.HydrofluoricAcid, (this.compareTo(Voltage.ULV) > 0) ? 1000 : 500);
+                return MaterialLibAPI.findFluidStack(
+                    Materials.HydrofluoricAcid,
+                    FluidShapes.fluidGt,
+                    (int) ((this.compareTo(Voltage.ULV) > 0) ? 1000 : 500));
             } else if (this.compareTo(Voltage.HV) < 0) {
                 return GTModHandler.getDistilledWater(1_000);
             } else if (this.compareTo(Voltage.LuV) < 0) {
-                return MaterialUtils.fluid(
+                return MaterialLibAPI.findFluidStack(
                     Materials.HydrofluoricAcid,
-                    (long) (GTUtility.powInt(2, this.compareTo(Voltage.HV)) * INGOTS));
+                    FluidShapes.fluidGt,
+                    (int) ((long) (GTUtility.powInt(2, this.compareTo(Voltage.HV)) * INGOTS)));
             } else if (this.compareTo(Voltage.UHV) < 0) {
                 return FluidRegistry
                     .getFluidStack("mutagen", (int) (GTUtility.powInt(2, this.compareTo(Voltage.LuV)) * INGOTS));
@@ -1277,18 +1281,18 @@ public class ItemComb extends Item implements IGT_ItemWithMaterialRenderer, IIte
                     GTUtility.getWater(fluidAmount);
                 case 1 ->
                     /* LV */
-                    MaterialLibAPI.getFluidStack(Materials.SulfuricAcid, FluidShapes.fluidLiquid, fluidAmount);
+                    MaterialLibAPI.getFluidStack(Materials.SulfuricAcid, FluidShapes.fluidGt, fluidAmount);
                 case 2 ->
                     /* MV */
-                    MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidLiquid, fluidAmount);
+                    MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidGt, fluidAmount);
                 case 3 ->
                     /* HV */
-                    MaterialLibAPI.getFluidStack(Materials.PhosphoricAcid, FluidShapes.fluidLiquid, fluidAmount);
+                    MaterialLibAPI.getFluidStack(Materials.PhosphoricAcid, FluidShapes.fluidGt, fluidAmount);
                 case 4 ->
                     /* EV */
                     MaterialLibAPI
-                        .getFluidStack(Materials.HydrofluoricAcid, FluidShapes.fluidLiquid, this.getFluidAmount());
-                default -> MaterialLibAPI.getFluidStack(Materials.PhthalicAcid, FluidShapes.fluidLiquid, fluidAmount);
+                        .getFluidStack(Materials.HydrofluoricAcid, FluidShapes.fluidGt, this.getFluidAmount());
+                default -> MaterialLibAPI.getFluidStack(Materials.PhthalicAcid, FluidShapes.fluidGt, fluidAmount);
             };
         }
 
@@ -1443,7 +1447,7 @@ public class ItemComb extends Item implements IGT_ItemWithMaterialRenderer, IIte
                 new ItemStack(ModItems.manaCookie, 1))
             .outputChances(35 * 100, 15 * 100, 15 * 100, 15 * 100, 15 * 100, 5 * 100, 2 * 100, 1 * 10)
             .duration(20 * SECONDS)
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrofluoricAcid, FluidShapes.fluidLiquid, 250))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrofluoricAcid, FluidShapes.fluidGt, 250))
             .eut(TierEU.RECIPE_EV)
             .addTo(sifterRecipes);
     }

@@ -1,5 +1,6 @@
 package tectech.recipe;
 
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatFluid;
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static tectech.thing.metaTileEntity.multi.godforge.MTEExoticModule.MAGMATTER_MAX_SPACE;
 import static tectech.thing.metaTileEntity.multi.godforge.MTEExoticModule.MAGMATTER_MAX_TIME;
@@ -109,7 +110,7 @@ public class GodforgeExoticFrontend extends RecipeMapFrontend {
 
     private static boolean isQuarkGluonRecipe(GTRecipe recipe) {
         return recipe.mFluidOutputs.length > 0 && recipe.mFluidOutputs[0]
-            .isFluidEqual(MaterialLibAPI.getFluidStack(Materials.QuarkGluonPlasma, FluidShapes.fluidLiquid, 1));
+            .isFluidEqual(MaterialLibAPI.getFluidStack(Materials.QuarkGluonPlasma, FluidShapes.fluidGt, 1));
     }
 
     @Override
@@ -121,15 +122,16 @@ public class GodforgeExoticFrontend extends RecipeMapFrontend {
         if (pStack.recipe.mRecipe.mSpecialItems instanceof ExoticPlasmaWeights weights
             && weights.getWeight(fluid) > 0) {
             currentTip.add(
-                EnumChatFormatting.GRAY + StatCollector
-                    .translateToLocalFormatted("tt.nei.fog_exotic.weight", formatNumber(weights.getWeight(fluid))));
+                EnumChatFormatting.GRAY + StatCollector.translateToLocalFormatted(
+                    "tt.nei.fog_exotic.weight.tooltip",
+                    formatNumber(weights.getWeight(fluid))));
             currentTip.add(
                 EnumChatFormatting.GRAY + StatCollector.translateToLocalFormatted(
-                    "tt.nei.fog_exotic.chance",
+                    "tt.nei.fog_exotic.chance.tooltip",
                     formatNumber(100 * weights.getChance(fluid))));
-        } else if (fluid.isFluidEqual(MaterialLibAPI.getFluidStack(Materials.Time, FluidShapes.fluidLiquid, 1))) {
+        } else if (fluid.isFluidEqual(MaterialLibAPI.getFluidStack(Materials.Time, FluidShapes.fluidGt, 1))) {
             addRangeTooltip(currentTip, MAGMATTER_MIN_TIME, MAGMATTER_MAX_TIME);
-        } else if (fluid.isFluidEqual(MaterialLibAPI.getFluidStack(Materials.Space, FluidShapes.fluidLiquid, 1))) {
+        } else if (fluid.isFluidEqual(MaterialLibAPI.getFluidStack(Materials.Space, FluidShapes.fluidGt, 1))) {
             addRangeTooltip(currentTip, MAGMATTER_MIN_SPACE, MAGMATTER_MAX_SPACE);
         }
         return currentTip;
@@ -137,8 +139,10 @@ public class GodforgeExoticFrontend extends RecipeMapFrontend {
 
     private static void addRangeTooltip(List<String> currentTip, int min, int max) {
         currentTip.add(
-            EnumChatFormatting.GRAY
-                + StatCollector.translateToLocalFormatted("tt.nei.fog_exotic.random_amount", min, max));
+            EnumChatFormatting.GRAY + StatCollector.translateToLocalFormatted(
+                "tt.nei.fog_exotic.random_amount.tooltip",
+                formatNumber(min),
+                formatFluid(max)));
     }
 
     @Override

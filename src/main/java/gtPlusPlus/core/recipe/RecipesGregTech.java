@@ -24,7 +24,6 @@ import static gregtech.api.recipe.RecipeMaps.maceratorRecipes;
 import static gregtech.api.recipe.RecipeMaps.mixerRecipes;
 import static gregtech.api.recipe.RecipeMaps.multiblockChemicalReactorRecipes;
 import static gregtech.api.recipe.RecipeMaps.thermalBoilerRecipes;
-import static gregtech.api.recipe.RecipeMaps.unpackagerRecipes;
 import static gregtech.api.util.GTModHandler.getModItem;
 import static gregtech.api.util.GTRecipeBuilder.EIGHTH_INGOTS;
 import static gregtech.api.util.GTRecipeBuilder.HALF_INGOTS;
@@ -79,7 +78,6 @@ import gregtech.api.util.recipe.Scanning;
 import gregtech.loaders.postload.chains.AcidRecipes;
 import gregtech.loaders.postload.chains.NetheriteRecipes;
 import gtPlusPlus.core.fluids.GTPPFluids;
-import gtPlusPlus.core.item.chemistry.Particle;
 import gtPlusPlus.core.item.crafting.ItemDummyResearch;
 import gtPlusPlus.core.item.crafting.ItemDummyResearch.ASSEMBLY_LINE_RESEARCH;
 import gtPlusPlus.core.util.minecraft.ItemUtils;
@@ -110,7 +108,6 @@ public class RecipesGregTech {
         extruderRecipes();
         breweryRecipes();
         laserEngraverRecipes();
-        unpackagerRecipes();
         assemblyLineRecipes();
         fluidHeaterRecipes();
         chemplantRecipes();
@@ -149,10 +146,10 @@ public class RecipesGregTech {
             .itemInputs(GregtechItemList.PinkMetalCatalyst.get(0))
             .circuit(17)
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.NitrogenDioxide, FluidShapes.fluidGas, 4_000),
-                MaterialLibAPI.getFluidStack(Materials.Air, FluidShapes.fluidGas, 4_000),
+                MaterialLibAPI.getFluidStack(Materials.NitrogenDioxide, FluidShapes.fluidGt, 4_000),
+                MaterialLibAPI.getFluidStack(Materials.Air, FluidShapes.fluidGt, 4_000),
                 GTUtility.getWater(2_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidLiquid, 4_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidGt, 4_000))
             .duration(10 * SECONDS)
             .eut(TierEU.RECIPE_HV)
             .metadata(CHEMPLANT_CASING_TIER, 3)
@@ -167,8 +164,8 @@ public class RecipesGregTech {
             .circuit(17)
             .itemOutputs(MaterialLibAPI.getStack(Materials.FluoriteF, Shapes.rawOre, 10))
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidLiquid, 5_000),
-                MaterialLibAPI.getFluidStack(Materials.Air, FluidShapes.fluidGas, 12_000))
+                MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidGt, 5_000),
+                MaterialLibAPI.getFluidStack(Materials.Air, FluidShapes.fluidGt, 12_000))
             .duration(10 * SECONDS)
             .eut(TierEU.RECIPE_EV / 2)
             .metadata(CHEMPLANT_CASING_TIER, 5)
@@ -183,8 +180,8 @@ public class RecipesGregTech {
             .circuit(17)
             .itemOutputs(MaterialLibAPI.getStack(Materials.FluoriteF, Shapes.rawOre, 20))
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidLiquid, 4_000),
-                MaterialLibAPI.getFluidStack(Materials.Air, FluidShapes.fluidGas, 8_000))
+                MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidGt, 4_000),
+                MaterialLibAPI.getFluidStack(Materials.Air, FluidShapes.fluidGt, 8_000))
             .duration(10 * SECONDS)
             .eut(TierEU.RECIPE_EV / 2)
             .metadata(CHEMPLANT_CASING_TIER, 5)
@@ -195,11 +192,11 @@ public class RecipesGregTech {
             .itemInputs(GregtechItemList.PinkMetalCatalyst.get(0))
             .circuit(16)
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.NitrogenDioxide, FluidShapes.fluidGas, 3_000),
+                MaterialLibAPI.getFluidStack(Materials.NitrogenDioxide, FluidShapes.fluidGt, 3_000),
                 GTModHandler.getDistilledWater(1_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidLiquid, 2_000),
-                MaterialLibAPI.getFluidStack(Materials.NitricOxide, FluidShapes.fluidGas, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidGt, 2_000),
+                MaterialLibAPI.getFluidStack(Materials.NitricOxide, FluidShapes.fluidGt, 1_000))
             .duration(10 * SECONDS)
             .eut(TierEU.RECIPE_HV)
             .metadata(CHEMPLANT_CASING_TIER, 2)
@@ -211,7 +208,7 @@ public class RecipesGregTech {
             .itemInputs(MaterialLibAPI.getStack(Materials.Borax, Shapes.dust, 23))
             .circuit(21)
             .itemOutputs(MaterialLibAPI.getStack(Materials.Salt, Shapes.dust, 4))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidLiquid, 2_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidGt, 2_000))
             .fluidOutputs(new FluidStack(GTPPFluids.BoricAcid, 4_000), GTUtility.getWater(5_000))
             .duration(30 * SECONDS)
             .eut(TierEU.RECIPE_HV)
@@ -286,12 +283,10 @@ public class RecipesGregTech {
         GTValues.RA.stdBuilder()
             .circuit(22)
             .fluidInputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.IndustrialStrengthHydrofluoricAcid, FluidShapes.fluidLiquid, 2_000),
-                MaterialLibAPI.getFluidStack(Materials.HydrofluoricAcid, FluidShapes.fluidLiquid, 5_000))
+                MaterialLibAPI.getFluidStack(Materials.IndustrialStrengthHydrofluoricAcid, FluidShapes.fluidGt, 2_000),
+                MaterialLibAPI.getFluidStack(Materials.HydrofluoricAcid, FluidShapes.fluidGt, 5_000))
             .fluidOutputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.IndustrialStrengthHydrofluoricAcid, FluidShapes.fluidLiquid, 4_500))
+                MaterialLibAPI.getFluidStack(Materials.IndustrialStrengthHydrofluoricAcid, FluidShapes.fluidGt, 4_500))
             .duration(30 * SECONDS)
             .eut(TierEU.RECIPE_HV)
             .metadata(CHEMPLANT_CASING_TIER, 3)
@@ -334,7 +329,7 @@ public class RecipesGregTech {
         // Rhugnor Mk5
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.QuarkGluonPlasma, FluidShapes.fluidLiquid, HALF_INGOTS),
+                MaterialLibAPI.getFluidStack(Materials.QuarkGluonPlasma, FluidShapes.fluidGt, HALF_INGOTS),
                 MaterialLibAPI.getFluidStack(Materials.Quantum, FluidShapes.fluidMolten, 4 * INGOTS))
             .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Rhugnor, FluidShapes.fluidMolten, 4 * INGOTS))
             .duration(2 * SECONDS + 10 * TICKS)
@@ -374,7 +369,7 @@ public class RecipesGregTech {
 
         // Containment Unit I
         GTValues.RA.stdBuilder()
-            .metadata(RESEARCH_ITEM, Particle.getBaseParticle(Particle.UNKNOWN))
+            .metadata(RESEARCH_ITEM, ItemList.UnknownParticle.get(1))
             .metadata(SCANNING, new Scanning(50 * SECONDS, TierEU.RECIPE_IV))
             .itemInputs(
                 MaterialLibAPI.getStack(Materials.Inconel625, Shapes.plate, 16),
@@ -744,82 +739,6 @@ public class RecipesGregTech {
             .addTo(AssemblyLine);
     }
 
-    private static void unpackagerRecipes() {
-        // Reclaim the parts from deprecated Transmission Components.
-
-        // LV
-        GTValues.RA.stdBuilder()
-            .itemInputs(GregtechItemList.TransmissionComponent_LV.get(1))
-            .itemOutputs(ItemList.Sensor_LV.get(2), ItemList.Emitter_LV.get(2))
-            .duration(5 * SECONDS)
-            .eut(TierEU.RECIPE_LV)
-            .addTo(unpackagerRecipes);
-
-        // MV
-        GTValues.RA.stdBuilder()
-            .itemInputs(GregtechItemList.TransmissionComponent_MV.get(1))
-            .itemOutputs(ItemList.Sensor_MV.get(2), ItemList.Emitter_MV.get(2))
-            .duration(5 * SECONDS)
-            .eut(TierEU.RECIPE_LV)
-            .addTo(unpackagerRecipes);
-
-        // HV
-        GTValues.RA.stdBuilder()
-            .itemInputs(GregtechItemList.TransmissionComponent_HV.get(1))
-            .itemOutputs(ItemList.Sensor_HV.get(2), ItemList.Emitter_HV.get(2))
-            .duration(5 * SECONDS)
-            .eut(TierEU.RECIPE_LV)
-            .addTo(unpackagerRecipes);
-
-        // EV
-        GTValues.RA.stdBuilder()
-            .itemInputs(GregtechItemList.TransmissionComponent_EV.get(1))
-            .itemOutputs(ItemList.Sensor_EV.get(2), ItemList.Emitter_EV.get(2))
-            .duration(5 * SECONDS)
-            .eut(TierEU.RECIPE_LV)
-            .addTo(unpackagerRecipes);
-
-        // IV
-        GTValues.RA.stdBuilder()
-            .itemInputs(GregtechItemList.TransmissionComponent_IV.get(1))
-            .itemOutputs(ItemList.Sensor_IV.get(2), ItemList.Emitter_IV.get(2))
-            .duration(5 * SECONDS)
-            .eut(TierEU.RECIPE_LV)
-            .addTo(unpackagerRecipes);
-
-        // LuV
-        GTValues.RA.stdBuilder()
-            .itemInputs(GregtechItemList.TransmissionComponent_LuV.get(1))
-            .itemOutputs(ItemList.Sensor_LuV.get(2), ItemList.Emitter_LuV.get(2))
-            .duration(5 * SECONDS)
-            .eut(TierEU.RECIPE_LV)
-            .addTo(unpackagerRecipes);
-
-        // ZPM
-        GTValues.RA.stdBuilder()
-            .itemInputs(GregtechItemList.TransmissionComponent_ZPM.get(1))
-            .itemOutputs(ItemList.Sensor_ZPM.get(2), ItemList.Emitter_ZPM.get(2))
-            .duration(5 * SECONDS)
-            .eut(TierEU.RECIPE_LV)
-            .addTo(unpackagerRecipes);
-
-        // UV
-        GTValues.RA.stdBuilder()
-            .itemInputs(GregtechItemList.TransmissionComponent_UV.get(1))
-            .itemOutputs(ItemList.Sensor_UV.get(2), ItemList.Emitter_UV.get(2))
-            .duration(5 * SECONDS)
-            .eut(TierEU.RECIPE_LV)
-            .addTo(unpackagerRecipes);
-
-        // UHV
-        GTValues.RA.stdBuilder()
-            .itemInputs(GregtechItemList.TransmissionComponent_UHV.get(1))
-            .itemOutputs(ItemList.Sensor_UHV.get(2), ItemList.Emitter_UHV.get(2))
-            .duration(5 * SECONDS)
-            .eut(TierEU.RECIPE_LV)
-            .addTo(unpackagerRecipes);
-    }
-
     private static void laserEngraverRecipes() {
         // Celestial Tungsten Dust
         GTValues.RA.stdBuilder()
@@ -962,15 +881,15 @@ public class RecipesGregTech {
         GTValues.RA.stdBuilder()
             .itemInputs(new ItemStack(BOPBlockRegistrator.sapling_Rainforest))
             .fluidInputs(GTUtility.getWater(100))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Biomass, FluidShapes.fluidLiquid, 100))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Biomass, FluidShapes.fluidGt, 100))
             .duration(1 * MINUTES)
             .eut(3)
             .addTo(brewingRecipes);
 
         GTValues.RA.stdBuilder()
             .itemInputs(new ItemStack(BOPBlockRegistrator.sapling_Rainforest))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Honey, FluidShapes.fluidLiquid, 100))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Biomass, FluidShapes.fluidLiquid, 100))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Honey, FluidShapes.fluidGt, 100))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Biomass, FluidShapes.fluidGt, 100))
             .duration(1 * MINUTES)
             .eut(3)
             .addTo(brewingRecipes);
@@ -978,7 +897,7 @@ public class RecipesGregTech {
         GTValues.RA.stdBuilder()
             .itemInputs(new ItemStack(BOPBlockRegistrator.sapling_Rainforest))
             .fluidInputs(FluidRegistry.getFluidStack("juice", 100))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Biomass, FluidShapes.fluidLiquid, 100))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Biomass, FluidShapes.fluidGt, 100))
             .duration(1 * MINUTES)
             .eut(3)
             .addTo(brewingRecipes);
@@ -988,7 +907,7 @@ public class RecipesGregTech {
         // Radium -> Radon electrolysis
         GTValues.RA.stdBuilder()
             .itemInputs(GregtechItemList.DecayedRadium226Dust.get(1))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Radon, FluidShapes.fluidGas, INGOTS))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Radon, FluidShapes.fluidGt, INGOTS))
             .duration(1 * MINUTES + 30 * SECONDS)
             .eut(TierEU.RECIPE_HV / 2)
             .addTo(electrolyzerRecipes);
@@ -1071,8 +990,8 @@ public class RecipesGregTech {
                 MaterialLibAPI.getStack(Materials.Copper, Shapes.dust, 3))
             .circuit(5)
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGas, 8_000),
-                MaterialLibAPI.getFluidStack(Materials.Mercury, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGt, 8_000),
+                MaterialLibAPI.getFluidStack(Materials.Mercury, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.HG1223, FluidShapes.fluidMolten, 16 * INGOTS))
             .eut(TierEU.RECIPE_LuV)
             .duration(2 * MINUTES)
@@ -1110,7 +1029,7 @@ public class RecipesGregTech {
                 MaterialLibAPI.getStack(Materials.Sphalerite, Shapes.crushedPurified, 1),
                 MaterialLibAPI.getStack(Materials.Carbon, Shapes.dust, 4))
             .circuit(15)
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SulfuricAcid, FluidShapes.fluidLiquid, 250))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SulfuricAcid, FluidShapes.fluidGt, 250))
             .fluidOutputs(
                 MaterialLibAPI.getFluidStack(Materials.Germanium, FluidShapes.fluidMolten, 1 * QUARTER_INGOTS))
             .eut(4_000)
@@ -1123,7 +1042,7 @@ public class RecipesGregTech {
                 MaterialLibAPI.getStack(Materials.Scheelite, Shapes.crushedPurified, 1),
                 MaterialLibAPI.getStack(Materials.Carbon, Shapes.dust, 4))
             .circuit(20)
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SulfuricAcid, FluidShapes.fluidLiquid, 1_250))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SulfuricAcid, FluidShapes.fluidGt, 1_250))
             .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Rhenium, FluidShapes.fluidMolten, 1 * EIGHTH_INGOTS))
             .eut(4_000)
             .duration(1 * MINUTES + 15 * SECONDS)
@@ -1134,7 +1053,7 @@ public class RecipesGregTech {
                 MaterialLibAPI.getStack(Materials.Molybdenite, Shapes.crushedPurified, 1),
                 MaterialLibAPI.getStack(Materials.Carbon, Shapes.dust, 8))
             .circuit(20)
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SulfuricAcid, FluidShapes.fluidLiquid, 1_875))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SulfuricAcid, FluidShapes.fluidGt, 1_875))
             .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Rhenium, FluidShapes.fluidMolten, 1 * QUARTER_INGOTS))
             .eut(4_000)
             .duration(37 * SECONDS + 10 * TICKS)
@@ -1145,7 +1064,7 @@ public class RecipesGregTech {
                 MaterialLibAPI.getStack(Materials.Molybdenum, Shapes.crushedPurified, 1),
                 MaterialLibAPI.getStack(Materials.Carbon, Shapes.dust, 4))
             .circuit(20)
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SulfuricAcid, FluidShapes.fluidLiquid, 625))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SulfuricAcid, FluidShapes.fluidGt, 625))
             .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Rhenium, FluidShapes.fluidMolten, 1 * QUARTER_INGOTS))
             .eut(4_000)
             .duration(37 * SECONDS + 10 * TICKS)
@@ -1158,7 +1077,7 @@ public class RecipesGregTech {
                 MaterialLibAPI.getStack(Materials.Pyrite, Shapes.crushedPurified, 4),
                 MaterialLibAPI.getStack(Materials.Carbon, Shapes.dust, 16))
             .circuit(21)
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SulfuricAcid, FluidShapes.fluidLiquid, 1_250))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SulfuricAcid, FluidShapes.fluidGt, 1_250))
             .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Thallium, FluidShapes.fluidMolten, 2 * INGOTS))
             .eut(TierEU.RECIPE_IV)
             .duration(1 * MINUTES + 15 * SECONDS)
@@ -1171,7 +1090,7 @@ public class RecipesGregTech {
                 MaterialLibAPI.getStack(Materials.Aluminium, Shapes.dust, 8))
             .circuit(21)
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGas, 8_000),
+                MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGt, 8_000),
                 MaterialLibAPI.getFluidStack(Materials.Aluminium, FluidShapes.fluidMolten, 8 * INGOTS),
                 MaterialLibAPI.getFluidStack(Materials.Strontium, FluidShapes.fluidMolten, 8 * INGOTS))
             .eut(TierEU.RECIPE_EV)
@@ -1199,8 +1118,8 @@ public class RecipesGregTech {
                 MaterialLibAPI.getStack(Materials.Praseodymium, Shapes.dust, 15),
                 MaterialLibAPI.getStack(Materials.SuperconductorUIVBase, Shapes.dust, 6))
             .circuit(5)
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.PhononCrystalSolution, FluidShapes.fluidLiquid, 4_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.PhononMedium, FluidShapes.fluidLiquid, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.PhononCrystalSolution, FluidShapes.fluidGt, 4_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.PhononMedium, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_UIV)
             .duration(2 * MINUTES)
             .addTo(alloyBlastSmelterRecipes);
@@ -1214,9 +1133,9 @@ public class RecipesGregTech {
                 MaterialLibAPI.getStack(Materials.Titansteel, Shapes.dust, 1),
                 MaterialLibAPI.getStack(Materials.Infinity, Shapes.dust, 1))
             .circuit(5)
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.DTR, FluidShapes.fluidLiquid, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.DTR, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.MoltenProtoHalkoniteBase, FluidShapes.fluidLiquid, 8 * INGOTS))
+                MaterialLibAPI.getFluidStack(Materials.MoltenProtoHalkoniteBase, FluidShapes.fluidGt, 8 * INGOTS))
             .eut(TierEU.RECIPE_UEV)
             .duration(60 * SECONDS)
             .addTo(alloyBlastSmelterRecipes);
@@ -1235,9 +1154,9 @@ public class RecipesGregTech {
                 MaterialLibAPI.getStack(Materials.SuperconductorUMVBase, Shapes.dust, 29))
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 1_000_000),
-                MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidLiquid, 100_000),
-                MaterialLibAPI.getFluidStack(Materials.BoundlessCosmicSolder, FluidShapes.fluidLiquid, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.ComputationBase, FluidShapes.fluidLiquid, 100_000))
+                MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidGt, 100_000),
+                MaterialLibAPI.getFluidStack(Materials.BoundlessCosmicSolder, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.ComputationBase, FluidShapes.fluidGt, 100_000))
             .eut(TierEU.RECIPE_UXV)
             .duration(600 * SECONDS)
             .addTo(alloyBlastSmelterRecipes);
@@ -1285,7 +1204,7 @@ public class RecipesGregTech {
                 MaterialLibAPI.getStack(Materials.Gold, Shapes.dust, 1))
             .outputChances(20_00, 5_00, 10, 7, 6, 5, 4, 3, 2)
             .fluidInputs(FluidRegistry.getFluidStack("sludge", 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGas, 100))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 100))
             .eut(TierEU.RECIPE_HV)
             .duration(2 * SECONDS)
             .addTo(chemicalDehydratorRecipes);
@@ -1296,7 +1215,7 @@ public class RecipesGregTech {
             .circuit(17)
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.Styrene, CellShapes.cell, 1),
-                MaterialLibAPI.getStack(Materials.Hydrogen, CellShapes.cellGas, 2))
+                MaterialLibAPI.getStack(Materials.Hydrogen, CellShapes.cell, 2))
             .fluidInputs(new FluidStack(GTPPFluids.Ethylbenzene, 1_000))
             .eut(TierEU.RECIPE_LV)
             .duration(3 * SECONDS)
@@ -1331,8 +1250,8 @@ public class RecipesGregTech {
         GTValues.RA.stdBuilder()
             .itemInputs(ItemList.Cell_Empty.get(1))
             .itemOutputs(MaterialLibAPI.getStack(Materials.Water, CellShapes.cell, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.AceticAcid, FluidShapes.fluidLiquid, 2_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.AceticAnhydride, FluidShapes.fluidLiquid, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.AceticAcid, FluidShapes.fluidGt, 2_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.AceticAnhydride, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_HV)
             .duration(30 * SECONDS)
             .addTo(chemicalDehydratorRecipes);
@@ -1345,8 +1264,8 @@ public class RecipesGregTech {
             .itemOutputs()
             .fluidInputs(new FluidStack(GTPPFluids.Ethylbenzene, 1_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.Styrene, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 2_000))
+                MaterialLibAPI.getFluidStack(Materials.Styrene, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 2_000))
             .duration(1 * SECONDS + 10 * TICKS)
             .eut(TierEU.RECIPE_LV)
             .addTo(multiblockChemicalReactorRecipes);
@@ -1359,7 +1278,7 @@ public class RecipesGregTech {
                 MaterialLibAPI.getStack(Materials.Vanadium, Shapes.plate, 32),
                 MaterialLibAPI.getStack(Materials.VanadiumSteel, TEBlockShapes.frameGt, 8))
             .itemOutputs(GregtechItemList.HalfCompleteCasing_I.get(4))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGas, 8_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGt, 8_000))
             .duration(16 * SECONDS)
             .eut(TierEU.RECIPE_MV / 2)
             .addTo(assemblerRecipes);
@@ -1550,36 +1469,34 @@ public class RecipesGregTech {
     private static void distilleryRecipes() {
         GTValues.RA.stdBuilder()
             .circuit(4)
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Air, FluidShapes.fluidGas, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidGas, 1))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Air, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidGt, 1))
             .duration(20 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(distilleryRecipes);
 
         GTValues.RA.stdBuilder()
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Air, FluidShapes.fluidGas, 20_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidGas, 25))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Air, FluidShapes.fluidGt, 20_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidGt, 25))
             .duration(10 * SECONDS)
             .eut(TierEU.RECIPE_MV / 2)
             .addTo(distillationTowerRecipes);
 
         // Apatite Distillation
         GTValues.RA.stdBuilder()
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SulfuricApatiteMix, FluidShapes.fluidLiquid, 5_200))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SulfuricApatiteMix, FluidShapes.fluidGt, 5_200))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.SulfurousAcid, FluidShapes.fluidLiquid, 3_800),
-                MaterialLibAPI
-                    .getFluidStack(Materials.IndustrialStrengthHydrogenChloride, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI
-                    .getFluidStack(Materials.IndustrialStrengthHydrofluoricAcid, FluidShapes.fluidLiquid, 400))
+                MaterialLibAPI.getFluidStack(Materials.SulfurousAcid, FluidShapes.fluidGt, 3_800),
+                MaterialLibAPI.getFluidStack(Materials.IndustrialStrengthHydrogenChloride, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.IndustrialStrengthHydrofluoricAcid, FluidShapes.fluidGt, 400))
             .duration(45 * SECONDS)
             .eut(TierEU.RECIPE_MV)
             .addTo(distillationTowerRecipes);
 
         GTValues.RA.stdBuilder()
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SulfurousAcid, FluidShapes.fluidLiquid, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SulfurousAcid, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.SulfurDioxide, FluidShapes.fluidGas, 500),
+                MaterialLibAPI.getFluidStack(Materials.SulfurDioxide, FluidShapes.fluidGt, 500),
                 GTUtility.getWater(500))
             .duration(10 * SECONDS)
             .eut(TierEU.RECIPE_MV / 2)
@@ -1599,7 +1516,7 @@ public class RecipesGregTech {
             .fluidInputs(GTUtility.getLava(1_000), GTUtility.getWater(16_000 / GTValues.STEAM_PER_WATER))
             .fluidOutputs(
                 GTModHandler.getPahoehoeLava(1_000),
-                MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGas, 16_000))
+                MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGt, 16_000))
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.Copper, Shapes.ingot, 1),
                 MaterialLibAPI.getStack(Materials.Tin, Shapes.ingot, 1),
@@ -1616,7 +1533,7 @@ public class RecipesGregTech {
         // Pahoehoe Lava
         GTValues.RA.stdBuilder()
             .fluidInputs(GTModHandler.getPahoehoeLava(1_000), GTUtility.getWater(16_000 / GTValues.STEAM_PER_WATER))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGas, 16_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGt, 16_000))
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.Bronze, Shapes.ingot, 1),
                 MaterialLibAPI.getStack(Materials.Electrum, Shapes.ingot, 1),
@@ -1639,10 +1556,10 @@ public class RecipesGregTech {
         // Solar Salt (Hot)
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.SolarSaltHot, FluidShapes.fluidLiquid, 100),
+                MaterialLibAPI.getFluidStack(Materials.SolarSaltHot, FluidShapes.fluidGt, 100),
                 GTUtility.getWater(100_000 / GTValues.STEAM_PER_WATER))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.SolarSaltCold, FluidShapes.fluidLiquid, 100),
+                MaterialLibAPI.getFluidStack(Materials.SolarSaltCold, FluidShapes.fluidGt, 100),
                 GTModHandler.getSuperHeatedSteam(100_000))
             .duration(1 * SECONDS)
             .eut(0)
@@ -1759,7 +1676,7 @@ public class RecipesGregTech {
                 MaterialLibAPI.getStack(Materials.Sulfur, Shapes.dust, 9))
             .circuit(2)
             .itemOutputs(MaterialLibAPI.getStack(Materials.Grisium, Shapes.dust, 50))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 5_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 5_000))
             .duration(1 * MINUTES)
             .eut(TierEU.RECIPE_EV)
             .addTo(mixerRecipes);
@@ -1783,8 +1700,8 @@ public class RecipesGregTech {
             .itemInputs(MaterialLibAPI.getStack(Materials.Apatite, Shapes.dust, 32))
             .circuit(2)
             .itemOutputs(MaterialLibAPI.getStack(Materials.Sulfur, Shapes.dust, 2))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SulfuricAcid, FluidShapes.fluidLiquid, 4_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SulfuricApatiteMix, FluidShapes.fluidLiquid, 8_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SulfuricAcid, FluidShapes.fluidGt, 4_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SulfuricApatiteMix, FluidShapes.fluidGt, 8_000))
             .duration(20 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(UniversalChemical);
@@ -1794,7 +1711,7 @@ public class RecipesGregTech {
             .itemInputs(GregtechItemList.PotassiumHydroxide.get(3))
             .circuit(1)
             .itemOutputs(MaterialLibAPI.getStack(Materials.PotassiumNitrade, Shapes.dust, 5))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidLiquid, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(GTUtility.getWater(1_000))
             .duration(5 * SECONDS)
             .eut(TierEU.RECIPE_LV)
@@ -1805,8 +1722,8 @@ public class RecipesGregTech {
             .itemInputs(MaterialLibAPI.getStack(Materials.SodiumCarbonate, Shapes.dust, 6))
             .circuit(1)
             .itemOutputs(MaterialLibAPI.getStack(Materials.SodiumNitrate, Shapes.dust, 10))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidLiquid, 2_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.CarbonDioxide, FluidShapes.fluidGas, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidGt, 2_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.CarbonDioxide, FluidShapes.fluidGt, 1_000))
             .duration(5 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(UniversalChemical);

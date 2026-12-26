@@ -37,16 +37,14 @@ public class ProcessingRound implements PartRecipeGenerator {
                     .addTo(latheRecipes);
             }
 
-            if (MaterialUtils.unifiable(material)) {
-                GTModHandler.addCraftingRecipe(
-                    MaterialLibAPI.getStack(material, Shapes.round, 1),
-                    GTModHandler.RecipeBits.BITS_STD,
-                    new Object[] { "fX", "Xh", 'X', OrePrefixes.nugget.ingredient(material) });
-                GTModHandler.addCraftingRecipe(
-                    MaterialLibAPI.getStack(material, Shapes.round, 4),
-                    GTModHandler.RecipeBits.BITS_STD,
-                    new Object[] { "fXh", 'X', OrePrefixes.ingot.ingredient(material) });
-            }
+            GTModHandler.addCraftingRecipe(
+                MaterialLibAPI.getStack(material, Shapes.round, 1),
+                GTModHandler.RecipeBits.BITS_STD,
+                new Object[] { "fX", "Xh", 'X', OrePrefixes.nugget.ingredient(material) });
+            GTModHandler.addCraftingRecipe(
+                MaterialLibAPI.getStack(material, Shapes.round, 4),
+                GTModHandler.RecipeBits.BITS_STD,
+                new Object[] { "fXh", 'X', OrePrefixes.ingot.ingredient(material) });
         }
         Api.INSTANCE.registries()
             .matterCannon()

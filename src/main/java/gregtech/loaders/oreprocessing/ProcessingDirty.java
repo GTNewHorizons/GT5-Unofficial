@@ -167,7 +167,7 @@ public class ProcessingDirty implements PartRecipeGenerator {
                         MaterialLibAPI.getStack(MaterialUtils.macerateInto(byproduct), Shapes.dust, 1),
                         MaterialLibAPI.getStack(Materials.Stone, Shapes.dust, 1)))
                 .outputChances(10000, 7000, 4000)
-                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Mercury, FluidShapes.fluidLiquid, 1_000))
+                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Mercury, FluidShapes.fluidGt, 1_000))
                 .duration(40 * SECONDS)
                 .eut(TierEU.RECIPE_ULV)
                 .addTo(chemicalBathRecipes);
@@ -183,7 +183,7 @@ public class ProcessingDirty implements PartRecipeGenerator {
                         MaterialLibAPI.getStack(MaterialUtils.macerateInto(byproduct), Shapes.dust, 1),
                         MaterialLibAPI.getStack(Materials.Stone, Shapes.dust, 1)))
                 .outputChances(10000, 9900, 4000)
-                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Mercury, FluidShapes.fluidLiquid, 1_000))
+                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Mercury, FluidShapes.fluidGt, 1_000))
                 .duration(40 * SECONDS)
                 .eut(TierEU.RECIPE_ULV)
                 .addTo(chemicalBathRecipes);
@@ -199,7 +199,7 @@ public class ProcessingDirty implements PartRecipeGenerator {
                         MaterialLibAPI.getStack(MaterialUtils.macerateInto(byproduct), Shapes.dust, 1),
                         MaterialLibAPI.getStack(Materials.Stone, Shapes.dust, 1)))
                 .outputChances(10000, 7000, 4000)
-                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SodiumPersulfate, FluidShapes.fluidLiquid, 100))
+                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SodiumPersulfate, FluidShapes.fluidGt, 100))
                 .duration(40 * SECONDS)
                 .eut(TierEU.RECIPE_ULV)
                 .addTo(chemicalBathRecipes);

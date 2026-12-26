@@ -10,6 +10,7 @@ import com.ruling_0.materiallib.api.MaterialLibAPI;
 import com.ruling_0.materiallib.api.StackMaterialInfo;
 
 import gregtech.api.enchants.EnchantmentRadioactivity;
+import gregtech.api.material.GTMaterialFlag;
 import gregtech.api.material.GTMaterialProperties;
 import gregtech.api.material.GTShapeProperties;
 import gregtech.api.material.MaterialData;
@@ -33,10 +34,10 @@ public final class ItemHazards {
             .max(level, EnchantmentHelper.getEnchantmentLevel(EnchantmentRadioactivity.INSTANCE.effectId, stack));
     }
 
-    /// Whether `stack`'s material is [GTMaterialProperties#TOXIC].
+    /// Whether `stack`'s material is [GTMaterialFlag#TOXIC].
     public static boolean isToxic(ItemStack stack) {
         Material material = materialOf(stack);
-        return material != null && Boolean.TRUE.equals(material.getProperty(GTMaterialProperties.TOXIC));
+        return MaterialUtils.hasFlag(material, GTMaterialFlag.TOXIC);
     }
 
     /// The heat damage `stack` deals: its shape's [GTShapeProperties#HEAT_DAMAGE] plus its material's

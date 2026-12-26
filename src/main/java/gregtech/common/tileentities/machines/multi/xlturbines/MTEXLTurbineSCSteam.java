@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
+import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 
@@ -27,8 +28,6 @@ import gtPlusPlus.core.util.math.MathUtils;
 
 @IMetaTileEntity.SkipGenerateDescription
 public class MTEXLTurbineSCSteam extends MTEXLTurbineBase {
-
-    private boolean isUsingDenseSteam;
 
     public MTEXLTurbineSCSteam(int aID, String aName, String aNameRegional) {
         super(aID, aName, aNameRegional);
@@ -67,7 +66,7 @@ public class MTEXLTurbineSCSteam extends MTEXLTurbineBase {
             .beginStructureBlock(9, 9, 29, true)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_5th_layer"))
             .addCasing(minCasingAmount() + "-440", getCasing().getLocalizedName(), false)
-            .addCasing("100", getRotorCasing().getLocalizedName(), false)
+            .addCasing("99", getRotorCasing().getLocalizedName(), false)
             .addCasing("36", StatCollector.translateToLocal("gt.mbtt.structure.any_tiered_glass"), false)
             .addCasing(
                 "34",
@@ -101,10 +100,10 @@ public class MTEXLTurbineSCSteam extends MTEXLTurbineBase {
 
         storedFluid = 0;
         FluidStack tSCSteam = FluidRegistry.getFluidStack("supercriticalsteam", 1);
+        Fluid denseSCSteam = MaterialLibAPI.getFluid(Materials.DenseSupercriticalSteam, FluidShapes.fluidGt);
         for (int i = 0; i < aFluids.size() && remainingFlow > 0; i++) {
-            String fluidName = aFluids.get(i)
-                .getFluid()
-                .getUnlocalizedName(aFluids.get(i));
+            Fluid fluid = aFluids.get(i)
+                .getFluid();
             if (GTUtility.areFluidsEqual(aFluids.get(i), tSCSteam, true)) {
                 if (!hasConsumedSteam) {
                     hasConsumedSteam = true;
@@ -117,19 +116,20 @@ public class MTEXLTurbineSCSteam extends MTEXLTurbineBase {
                 storedFluid += flow;
                 remainingFlow -= flow;
                 totalFlow += flow;
-            } else if (fluidName.equals("fluid.densesupercriticalsteam")) {
+            } else if (fluid == denseSCSteam) {
                 if (!hasConsumedSteam) {
                     hasConsumedSteam = true;
                     isUsingDenseSteam = true;
                 } else if (!isUsingDenseSteam) {
                     continue;
                 }
-                denseFlow = Math
-                    .min(aFluids.get(i).amount, MathUtils.safeInt((long) Math.ceil(remainingFlow / 1000.0d)));
+                denseFlow = Math.min(
+                    aFluids.get(i).amount,
+                    MathUtils.safeInt((long) Math.ceil(remainingFlow / (double) DENSE_STEAM_RATIO)));
                 if (denseFlow <= 0) {
                     continue;
                 }
-                int effectiveFlow = Math.min(remainingFlow, denseFlow * 1000);
+                int effectiveFlow = Math.min(remainingFlow, denseFlow * DENSE_STEAM_RATIO);
                 depleteInput(new FluidStack(aFluids.get(i), denseFlow));
                 storedFluid += denseFlow;
                 remainingFlow -= effectiveFlow;
@@ -142,7 +142,7 @@ public class MTEXLTurbineSCSteam extends MTEXLTurbineBase {
         if (isUsingDenseSteam) {
             addOutputPartial(
                 MaterialLibAPI
-                    .getFluidStack(Materials.DenseSuperheatedSteam, FluidShapes.fluidGas, steamFlowForNextSteam));
+                    .getFluidStack(Materials.DenseSuperheatedSteam, FluidShapes.fluidGt, steamFlowForNextSteam));
         } else {
             addOutputPartial(FluidRegistry.getFluidStack("ic2superheatedsteam", totalFlow));
         }

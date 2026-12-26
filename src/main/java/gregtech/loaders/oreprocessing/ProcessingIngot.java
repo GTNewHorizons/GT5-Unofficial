@@ -22,6 +22,7 @@ import gregtech.api.enums.ItemList;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.TierEU;
 import gregtech.api.enums.ToolDictNames;
+import gregtech.api.enums.materials.FluidShapes;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.enums.materials.Shapes;
 import gregtech.api.material.GTMaterialFlag;
@@ -44,8 +45,7 @@ public class ProcessingIngot implements PartRecipeGenerator {
         boolean stretchy = MaterialUtils.hasFlag(material, GTMaterialFlag.STRETCHY);
         boolean noSmelting = MaterialUtils.hasFlag(material, GTMaterialFlag.NO_SMELTING);
         long materialMass = MaterialUtils.mass(material);
-        boolean specialRecipeReq = MaterialUtils.unifiable(material)
-            && !MaterialUtils.hasFlag(material, GTMaterialFlag.NO_SMASHING);
+        boolean specialRecipeReq = !MaterialUtils.hasFlag(material, GTMaterialFlag.NO_SMASHING);
 
         switch (prefix.getName()) {
             case "ingot" -> {
@@ -57,14 +57,15 @@ public class ProcessingIngot implements PartRecipeGenerator {
                         .metadata(FUEL_TYPE, MaterialUtils.fuelType(material))
                         .addTo(GTRecipeConstants.Fuel);
                 }
-                if (MaterialUtils.hasMolten(material)
+                if (material.hasShape(FluidShapes.fluidMolten)
                     && !(material == Materials.AnnealedCopper || material == Materials.CastIron)) {
                     // Fluid solidifier recipes
 
                     GTValues.RA.stdBuilder()
                         .itemInputs(ItemList.Shape_Mold_Ingot.get(0L))
                         .itemOutputs(MaterialLibAPI.getStack(material, Shapes.ingot, 1))
-                        .fluidInputs(MaterialUtils.molten(material, 1 * INGOTS))
+                        .fluidInputs(
+                            MaterialLibAPI.findFluidStack(material, FluidShapes.fluidMolten, (int) (1 * INGOTS)))
                         .duration(1 * SECONDS + 12 * TICKS)
                         .eut(calculateRecipeEU(material, 8))
                         .addTo(fluidSolidifierRecipes);
@@ -96,7 +97,7 @@ public class ProcessingIngot implements PartRecipeGenerator {
                 if ((tStack != null) && ((MaterialUtils.blastFurnaceRequired(material)) || noSmelting)) {
                     GTModHandler.removeFurnaceSmelting(tStack);
                 }
-                if (MaterialUtils.unifiable(material) && !MaterialUtils.hasFlag(material, GTMaterialFlag.NO_WORKING)
+                if (!MaterialUtils.hasFlag(material, GTMaterialFlag.NO_WORKING)
                     && !MaterialUtils.hasFlag(material, GTMaterialFlag.SMELTING_TO_GEM)
                     && MaterialUtils.hasFlag(material, GTMaterialFlag.MORTAR_GRINDABLE)) {
                     GTModHandler.addShapelessCraftingRecipe(

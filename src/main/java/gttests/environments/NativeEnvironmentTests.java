@@ -273,7 +273,7 @@ public class NativeEnvironmentTests {
         machine.assertFormed();
         FluidStack input = new FluidStack(FluidRegistry.WATER, 1000);
         FluidStack secondInput = new FluidStack(FluidRegistry.LAVA, 1000);
-        FluidStack output = MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidGas, 1000);
+        FluidStack output = MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidGt, 1000);
         helper.gtnh()
             .withTestRecipe(
                 machine,
@@ -413,7 +413,7 @@ public class NativeEnvironmentTests {
         fusion.setRecipeLocking(false);
         FluidStack input = new FluidStack(FluidRegistry.WATER, 1000);
         FluidStack secondInput = new FluidStack(FluidRegistry.LAVA, 1000);
-        FluidStack output = MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidGas, 1000);
+        FluidStack output = MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidGt, 1000);
         Collection<GTRecipe> originalRecipes = GTValues.RA.stdBuilder()
             .fluidInputs(input.copy(), secondInput.copy())
             .fluidOutputs(output.copy())

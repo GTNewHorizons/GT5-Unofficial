@@ -26,7 +26,7 @@ import net.minecraftforge.common.MinecraftForge;
 
 import com.falsepattern.chunk.api.DataRegistry;
 import com.google.common.base.Stopwatch;
-import com.gtnewhorizon.gtnhlib.config.ConfigException;
+import com.gtnewhorizon.gtnhlib.chat.ChatComponentCustomRegistry;
 import com.gtnewhorizon.gtnhlib.config.ConfigurationManager;
 import com.ruling_0.materiallib.api.MaterialLibAPI;
 import com.ruling_0.materiallib.api.MaterialRegistrationEvent;
@@ -63,11 +63,15 @@ import gregtech.api.enums.MaterialSystem;
 import gregtech.api.enums.Mods;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.StoneType;
+import gregtech.api.enums.materials.BlockShapes;
+import gregtech.api.enums.materials.FluidShapes;
 import gregtech.api.enums.materials.LegacyMaterialIDIndex;
 import gregtech.api.enums.materials.LegacyWerkstoffIndex;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.enums.materials.Shapes;
+import gregtech.api.enums.materials.TEBlockShapes;
 import gregtech.api.gui.modularui.GTUIInfos;
+import gregtech.api.hazards.Radiation;
 import gregtech.api.material.MaterialData;
 import gregtech.api.material.MaterialDeclarationValidator;
 import gregtech.api.metatileentity.BaseMetaPipeEntity;
@@ -78,7 +82,6 @@ import gregtech.api.objects.ItemData;
 import gregtech.api.recipe.RecipeLookupValidator;
 import gregtech.api.recipe.RecipeMapBackend;
 import gregtech.api.registries.LHECoolantRegistry;
-import gregtech.api.registries.RemovedMetaRegistry;
 import gregtech.api.util.AssemblyLineServer;
 import gregtech.api.util.GTForestryCompat;
 import gregtech.api.util.GTLanguageManager;
@@ -88,6 +91,9 @@ import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTRecipeRegistrator;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.OreDictUtils;
+import gregtech.api.util.scanner.ChatComponentCheckRecipeResult;
+import gregtech.api.util.scanner.ChatComponentFluidUnit;
+import gregtech.api.util.scanner.ChatComponentNumberForm;
 import gregtech.common.GTCapesLoader;
 import gregtech.common.GTClient;
 import gregtech.common.GTDummyWorld;
@@ -135,10 +141,10 @@ import gregtech.loaders.postload.ItemMaxStacksizeLoader;
 import gregtech.loaders.postload.MachineRecipeLoader;
 import gregtech.loaders.postload.MachineTooltipsLoader;
 import gregtech.loaders.postload.MissingMappingsHandler;
-import gregtech.loaders.postload.PosteaTransformers;
 import gregtech.loaders.postload.RecyclerBlacklistLoader;
 import gregtech.loaders.postload.ScannerHandlerLoader;
 import gregtech.loaders.postload.ScrapboxDropLoader;
+import gregtech.loaders.postload.postea.PosteaTransformers;
 import gregtech.loaders.postload.recipes.BECRecipes;
 import gregtech.loaders.preload.GTPreLoad;
 import gregtech.loaders.preload.LoaderCircuitBehaviors;
@@ -159,7 +165,7 @@ import ic2.api.recipe.RecipeOutput;
     dependencies = "required-after:IC2;" + "required-after:structurelib;"
         + "required-after:gtnhlib@[0.12.4,);"
         + "required-after:endlessids@[1.7.3,);"
-        + "required-after:postea@[1.2.7,);"
+        + "required-after:postea@[1.4.0,);"
         + "required-after:modularui@[1.1.12,);"
         + "required-after:appliedenergistics2;"
         + "required-after:materiallib;"
@@ -203,53 +209,6 @@ import ic2.api.recipe.RecipeOutput;
         + "before:computronics;")
 public class GTMod {
 
-    static {
-        try {
-            // Client
-            ConfigurationManager.registerConfig(Client.class);
-
-            // GregTech.cfg
-            ConfigurationManager.registerConfig(Gregtech.class);
-
-            // MachineStats.cfg
-            ConfigurationManager.registerConfig(MachineStats.class);
-
-            // OverPoweredStuff
-            ConfigurationManager.registerConfig(OPStuff.class);
-
-            // Other
-            ConfigurationManager.registerConfig(Other.class);
-
-            // WorldGeneration
-            ConfigurationManager.registerConfig(Worldgen.class);
-
-        } catch (ConfigException e) {
-            throw new RuntimeException(e);
-        }
-
-        File minecraftHome = Launch.minecraftHome == null ? new File(".") : Launch.minecraftHome;
-        try {
-            GTLog.configureExplosionLogger(minecraftHome);
-        } catch (RuntimeException e) {
-            GT_FML_LOGGER.error("Failed to configure explosion logger", e);
-        }
-        try {
-            GTLog.configureOreDictLogger(minecraftHome);
-        } catch (RuntimeException e) {
-            GT_FML_LOGGER.error("Failed to configure ore dictionary logger", e);
-        }
-        try {
-            GTLog.configureIconLogger(minecraftHome);
-        } catch (RuntimeException e) {
-            GT_FML_LOGGER.error("Failed to configure icon logger", e);
-        }
-        try {
-            GTLog.configureRecipeRemovalLogger(minecraftHome);
-        } catch (RuntimeException e) {
-            GT_FML_LOGGER.error("Failed to configure recipe removal logger", e);
-        }
-    }
-
     public static final int NBT_VERSION = calculateTotalGTVersion(VERSION_MAJOR, VERSION_MINOR, VERSION_PATCH);
 
     @Mod.Instance(Mods.ModIDs.GREG_TECH)
@@ -273,6 +232,34 @@ public class GTMod {
     public static GTAchievements achievements;
 
     public GTMod() {
+        ConfigurationManager.registerConfig(Client.class);
+        ConfigurationManager.registerConfig(Gregtech.class);
+        ConfigurationManager.registerConfig(MachineStats.class);
+        ConfigurationManager.registerConfig(OPStuff.class);
+        ConfigurationManager.registerConfig(Other.class);
+        ConfigurationManager.registerConfig(Worldgen.class);
+        final File minecraftHome = Launch.minecraftHome == null ? new File(".") : Launch.minecraftHome;
+        try {
+            GTLog.configureExplosionLogger(minecraftHome);
+        } catch (RuntimeException e) {
+            GT_FML_LOGGER.error("Failed to configure explosion logger", e);
+        }
+        try {
+            GTLog.configureOreDictLogger(minecraftHome);
+        } catch (RuntimeException e) {
+            GT_FML_LOGGER.error("Failed to configure ore dictionary logger", e);
+        }
+        try {
+            GTLog.configureIconLogger(minecraftHome);
+        } catch (RuntimeException e) {
+            GT_FML_LOGGER.error("Failed to configure icon logger", e);
+        }
+        try {
+            GTLog.configureRecipeRemovalLogger(minecraftHome);
+        } catch (RuntimeException e) {
+            GT_FML_LOGGER.error("Failed to configure recipe removal logger", e);
+        }
+
         GTValues.DW = new GTDummyWorld();
         GTValues.NW = new GTNetwork();
         GTValues.RA = new RecipeAdder();
@@ -345,6 +332,14 @@ public class GTMod {
             return;
         }
 
+        FluidShapes.registerLegacyFluidRenames();
+
+        BlockShapes.registerWithGame();
+        TEBlockShapes.registerWithGame();
+        GregTechAPI.registerMachineBlock(MaterialLibAPI.getBlock(BlockShapes.block), -1);
+        GregTechAPI.registerMachineBlock(MaterialLibAPI.getBlock(BlockShapes.blockCasing), -1);
+        GregTechAPI.registerMachineBlock(MaterialLibAPI.getBlock(BlockShapes.blockCasingAdvanced), -1);
+
         for (Runnable tRunnable : GregTechAPI.sBeforeGTPreload) {
             tRunnable.run();
         }
@@ -375,6 +370,8 @@ public class GTMod {
         new EnchantmentEnderDamage();
         new EnchantmentRadioactivity();
 
+        new Radiation();
+
         OrePrefixes.lateStaticInit();
         sMaterialsReady = true;
         proxy.catchUpPreExistingOreDictEntries();
@@ -383,9 +380,11 @@ public class GTMod {
         GTPreLoad.initLocalization(
             event.getModConfigurationDirectory()
                 .getParentFile());
-        GTPreLoad.adjustScrap();
 
         AE2Compat.onPreInit();
+        ChatComponentCustomRegistry.register(ChatComponentNumberForm::new);
+        ChatComponentCustomRegistry.register(ChatComponentCheckRecipeResult::new);
+        ChatComponentCustomRegistry.register(ChatComponentFluidUnit::new);
 
         new LoaderGTOreDictionary().run();
         new LoaderGTItemData().run();
@@ -604,7 +603,7 @@ public class GTMod {
         GTPostLoad.changeWoodenVanillaTools();
 
         // Register postea transformers
-        new PosteaTransformers().run();
+        PosteaTransformers.register();
 
         /*
          * Until this point most crafting recipe additions, and removals, have been buffered. Go through, execute the
@@ -762,7 +761,6 @@ public class GTMod {
         if (event.remappedIds.isEmpty()) return;
 
         GTRecipe.reInit();
-        RemovedMetaRegistry.init();
     }
 
     @Mod.EventHandler

@@ -3,10 +3,9 @@ package gregtech.api.enums.materials;
 import java.util.EnumSet;
 
 import com.ruling_0.materiallib.api.Material;
-import com.ruling_0.materiallib.api.MaterialEdit;
+import com.ruling_0.materiallib.api.MaterialBuilder;
 import com.ruling_0.materiallib.api.MaterialLibAPI;
 import com.ruling_0.materiallib.api.Shape;
-import com.ruling_0.materiallib.api.StandardProperties;
 import com.ruling_0.materiallib.api.TextureSet;
 
 import gregtech.api.enums.Mods;
@@ -30,30 +29,29 @@ public class XModMaterials {
     private XModMaterials() {}
 
     public static void init() {
-        Fluix = MaterialLibAPI.newMaterial("gregtech", "Fluix", TextureSet.of("gregtech", "NONE"))
+        MaterialBuilder fluix = MaterialLibAPI.newMaterial("gregtech", "Fluix", TextureSet.of("gregtech", "NONE"))
             .setTint(0xFFFFFFFF)
             .setProperty(GTMaterialProperties.LOCAL_NAME, "Fluix")
-            .setProperty(StandardProperties.DISPLAY_NAME_KEY, "Material.fluix")
+            .setLocalizationKey("Material.fluix")
             .setProperty(
                 GTMaterialProperties.FLAGS,
                 EnumSet.of(
                     GTMaterialFlag.CRYSTAL,
                     GTMaterialFlag.CRYSTALLISABLE,
                     GTMaterialFlag.NO_SMASHING,
-                    GTMaterialFlag.NO_SMELTING))
-            .build();
+                    GTMaterialFlag.NO_SMELTING));
         applyForeignShapes(
-            Fluix,
+            fluix,
             new ForeignShape(Shapes.gem, Mods.AppliedEnergistics2, "item.ItemMultiMaterial", 7),
             new ForeignShape(Shapes.dust, Mods.AppliedEnergistics2, "item.ItemMultiMaterial", 8));
+        Fluix = fluix.build();
     }
 
-    private static void applyForeignShapes(Material material, ForeignShape... rows) {
-        MaterialEdit edit = MaterialLibAPI.editMaterial(Mods.GregTech.ID, material.getName());
+    private static void applyForeignShapes(MaterialBuilder builder, ForeignShape... rows) {
         for (ForeignShape row : rows) {
             if (!row.mod()
                 .isModLoaded()) continue;
-            edit.generateShape(row.shape())
+            builder.generateShape(row.shape())
                 .addShapeOverride(row.shape(), row.mod().ID, row.registryName(), row.meta());
         }
     }

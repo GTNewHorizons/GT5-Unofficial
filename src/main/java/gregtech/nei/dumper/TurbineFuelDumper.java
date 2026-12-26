@@ -146,7 +146,7 @@ public class TurbineFuelDumper extends DataDumper {
     }
 
     private static boolean isBenzene(FluidStack fluid) {
-        return fluid.getFluid() == MaterialLibAPI.getFluidStack(Materials.Benzene, FluidShapes.fluidLiquid, 0)
+        return fluid.getFluid() == MaterialLibAPI.getFluidStack(Materials.Benzene, FluidShapes.fluidGt, 0)
             .getFluid();
     }
 }

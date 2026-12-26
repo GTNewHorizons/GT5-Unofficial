@@ -17,6 +17,7 @@ import gregtech.api.enums.GTValues;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.TierEU;
+import gregtech.api.enums.materials.FluidShapes;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.enums.materials.Shapes;
 import gregtech.api.material.GTMaterialFlag;
@@ -55,12 +56,12 @@ public class ProcessingNugget implements PartRecipeGenerator {
                 .addTo(alloySmelterRecipes);
         }
 
-        if (MaterialUtils.hasMolten(material)) {
+        if (material.hasShape(FluidShapes.fluidMolten)) {
             if (!(material == Materials.AnnealedCopper || material == Materials.CastIron)) {
                 GTValues.RA.stdBuilder()
                     .itemInputs(ItemList.Shape_Mold_Nugget.get(0L))
                     .itemOutputs(GTUtility.copyAmount(1, stack))
-                    .fluidInputs(MaterialUtils.molten(material, 1 * NUGGETS))
+                    .fluidInputs(MaterialLibAPI.findFluidStack(material, FluidShapes.fluidMolten, (int) (1 * NUGGETS)))
                     .duration(16 * TICKS)
                     .eut(calculateRecipeEU(material, 4))
                     .addTo(fluidSolidifierRecipes);

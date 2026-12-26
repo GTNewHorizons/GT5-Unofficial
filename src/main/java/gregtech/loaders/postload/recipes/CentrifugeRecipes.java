@@ -46,7 +46,7 @@ public class CentrifugeRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(new OreDictItemStack("logWood", 1))
             .circuit(1)
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGas, 60))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 60))
             .duration(10 * SECONDS)
             .eut(20)
             .addTo(centrifugeRecipes);
@@ -60,7 +60,7 @@ public class CentrifugeRecipes implements Runnable {
                 MaterialLibAPI.getStack(Materials.Carbon, Shapes.dust, 1),
                 MaterialLibAPI.getStack(Materials.Wood, Shapes.dust, 1))
             .outputChances(5000, 3750, 2500, 2500)
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGas, 60))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 60))
             .duration(10 * SECONDS)
             .eut(20)
             .addTo(centrifugeRecipes);
@@ -72,16 +72,16 @@ public class CentrifugeRecipes implements Runnable {
                 MaterialLibAPI.getStack(Materials.Gold, Shapes.dust, 1),
                 getModItem(Thaumcraft.ID, "ItemResource", 2L, 14))
             .outputChances(10000, 10000, 9000)
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Mercury, FluidShapes.fluidLiquid, 200))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Mercury, FluidShapes.fluidGt, 200))
             .duration(20 * SECONDS)
             .eut((int) TierEU.RECIPE_MV)
             .addTo(centrifugeRecipes);
 
         GTValues.RA.stdBuilder()
             .itemInputs(ItemList.Cell_Empty.get(1))
-            .itemOutputs(MaterialLibAPI.getStack(Materials.Oxygen, CellShapes.cellGas, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Air, FluidShapes.fluidGas, 10_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Nitrogen, FluidShapes.fluidGas, 3_900))
+            .itemOutputs(MaterialLibAPI.getStack(Materials.Oxygen, CellShapes.cell, 1))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Air, FluidShapes.fluidGt, 10_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Nitrogen, FluidShapes.fluidGt, 3_900))
             .duration(1 * MINUTES + 20 * SECONDS)
             .eut(TierEU.RECIPE_ULV)
             .addTo(centrifugeRecipes);
@@ -109,7 +109,7 @@ public class CentrifugeRecipes implements Runnable {
                 MaterialLibAPI.getStack(Materials.Nickel, Shapes.dust, 1),
                 MaterialLibAPI.getStack(Materials.Antimony, Shapes.dust, 1))
             .outputChances(10000, 4000, 2000, 2000, 2000, 2000)
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SluiceJuice, FluidShapes.fluidLiquid, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SluiceJuice, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(GTUtility.getWater(500))
             .duration(2 * SECONDS)
             .eut((int) TierEU.RECIPE_MV)
@@ -121,7 +121,7 @@ public class CentrifugeRecipes implements Runnable {
             .itemInputs(new ItemStack(Items.golden_apple, 1, 1))
             .circuit(1)
             .itemOutputs(new ItemStack(Items.gold_ingot, 64))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGas, 4608))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 4608))
             .duration(7 * MINUTES + 40 * SECONDS + 16 * TICKS)
             .eut(5)
             .addTo(centrifugeRecipes);
@@ -130,7 +130,7 @@ public class CentrifugeRecipes implements Runnable {
             .itemInputs(new ItemStack(Items.golden_apple, 1, 0))
             .circuit(1)
             .itemOutputs(new ItemStack(Items.gold_ingot, 7))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGas, 576))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 576))
             .duration(7 * MINUTES + 40 * SECONDS + 16 * TICKS)
             .eut(5)
             .addTo(centrifugeRecipes);
@@ -139,7 +139,7 @@ public class CentrifugeRecipes implements Runnable {
             .itemInputs(new ItemStack(Items.golden_carrot, 1, 0))
             .circuit(1)
             .itemOutputs(new ItemStack(Items.gold_nugget, 6))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGas, 576))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 576))
             .duration(7 * MINUTES + 40 * SECONDS + 16 * TICKS)
             .eut(5)
             .addTo(centrifugeRecipes);
@@ -148,7 +148,7 @@ public class CentrifugeRecipes implements Runnable {
             .itemInputs(new ItemStack(Items.speckled_melon, 1, 0))
             .circuit(1)
             .itemOutputs(new ItemStack(Items.gold_nugget, 6))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGas, 576))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 576))
             .duration(7 * MINUTES + 40 * SECONDS + 16 * TICKS)
             .eut(5)
             .addTo(centrifugeRecipes);
@@ -157,7 +157,7 @@ public class CentrifugeRecipes implements Runnable {
             .itemInputs(new ItemStack(Items.mushroom_stew, 1, 0))
             .circuit(1)
             .itemOutputs(new ItemStack(Items.bowl, 1, 0))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGas, 36))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 36))
             .duration(14 * SECONDS + 8 * TICKS)
             .eut(5)
             .addTo(centrifugeRecipes);
@@ -165,7 +165,7 @@ public class CentrifugeRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(new ItemStack(Items.apple, 1, 0))
             .circuit(1)
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGas, 18))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 18))
             .duration(7 * SECONDS + 4 * TICKS)
             .eut(5)
             .addTo(centrifugeRecipes);
@@ -173,7 +173,7 @@ public class CentrifugeRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(new ItemStack(Items.bread, 1, 0))
             .circuit(1)
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGas, 9))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 9))
             .duration(3 * SECONDS + 12 * TICKS)
             .eut(5)
             .addTo(centrifugeRecipes);
@@ -181,7 +181,7 @@ public class CentrifugeRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(new ItemStack(Items.porkchop, 1, 0))
             .circuit(1)
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGas, 48))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 48))
             .duration(19 * SECONDS + 4 * TICKS)
             .eut(5)
             .addTo(centrifugeRecipes);
@@ -189,7 +189,7 @@ public class CentrifugeRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(new ItemStack(Items.cooked_porkchop, 1, 0))
             .circuit(1)
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGas, 36))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 36))
             .duration(14 * SECONDS + 8 * TICKS)
             .eut(5)
             .addTo(centrifugeRecipes);
@@ -197,7 +197,7 @@ public class CentrifugeRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(new ItemStack(Items.beef, 1, 0))
             .circuit(1)
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGas, 48))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 48))
             .duration(19 * SECONDS + 4 * TICKS)
             .eut(5)
             .addTo(centrifugeRecipes);
@@ -205,7 +205,7 @@ public class CentrifugeRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(new ItemStack(Items.cooked_beef, 1, 0))
             .circuit(1)
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGas, 36))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 36))
             .duration(14 * SECONDS + 8 * TICKS)
             .eut(5)
             .addTo(centrifugeRecipes);
@@ -213,7 +213,7 @@ public class CentrifugeRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(new ItemStack(Items.fish, 1, 32767))
             .circuit(1)
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGas, 48))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 48))
             .duration(19 * SECONDS + 4 * TICKS)
             .eut(5)
             .addTo(centrifugeRecipes);
@@ -221,7 +221,7 @@ public class CentrifugeRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(new ItemStack(Items.cooked_fished, 1, 32767))
             .circuit(1)
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGas, 36))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 36))
             .duration(14 * SECONDS + 8 * TICKS)
             .eut(5)
             .addTo(centrifugeRecipes);
@@ -229,7 +229,7 @@ public class CentrifugeRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(new ItemStack(Items.chicken, 1, 0))
             .circuit(1)
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGas, 48))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 48))
             .duration(19 * SECONDS + 4 * TICKS)
             .eut(5)
             .addTo(centrifugeRecipes);
@@ -237,7 +237,7 @@ public class CentrifugeRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(new ItemStack(Items.cooked_chicken, 1, 0))
             .circuit(1)
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGas, 36))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 36))
             .duration(14 * SECONDS + 8 * TICKS)
             .eut(5)
             .addTo(centrifugeRecipes);
@@ -245,7 +245,7 @@ public class CentrifugeRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(new ItemStack(Items.melon, 1, 0))
             .circuit(1)
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGas, 9))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 9))
             .duration(3 * SECONDS + 12 * TICKS)
             .eut(5)
             .addTo(centrifugeRecipes);
@@ -253,7 +253,7 @@ public class CentrifugeRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(new ItemStack(Blocks.pumpkin, 1, 0))
             .circuit(1)
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGas, 36))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 36))
             .duration(14 * SECONDS + 8 * TICKS)
             .eut(5)
             .addTo(centrifugeRecipes);
@@ -261,7 +261,7 @@ public class CentrifugeRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(new ItemStack(Items.rotten_flesh, 1, 0))
             .circuit(1)
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGas, 36))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 36))
             .duration(14 * SECONDS + 8 * TICKS)
             .eut(5)
             .addTo(centrifugeRecipes);
@@ -269,7 +269,7 @@ public class CentrifugeRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(new ItemStack(Items.spider_eye, 1, 0))
             .circuit(1)
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGas, 18))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 18))
             .duration(7 * SECONDS + 4 * TICKS)
             .eut(5)
             .addTo(centrifugeRecipes);
@@ -277,7 +277,7 @@ public class CentrifugeRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(new ItemStack(Items.carrot, 1, 0))
             .circuit(1)
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGas, 36))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 36))
             .duration(14 * SECONDS + 8 * TICKS)
             .eut(5)
             .addTo(centrifugeRecipes);
@@ -285,7 +285,7 @@ public class CentrifugeRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(ItemList.Food_Raw_Potato.get(1))
             .circuit(1)
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGas, 36))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 36))
             .duration(14 * SECONDS + 8 * TICKS)
             .eut(5)
             .addTo(centrifugeRecipes);
@@ -293,7 +293,7 @@ public class CentrifugeRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(ItemList.Food_Poisonous_Potato.get(1))
             .circuit(1)
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGas, 48))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 48))
             .duration(19 * SECONDS + 4 * TICKS)
             .eut(5)
             .addTo(centrifugeRecipes);
@@ -301,7 +301,7 @@ public class CentrifugeRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(ItemList.Food_Baked_Potato.get(24))
             .circuit(1)
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGas, 576))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 576))
             .duration(3 * MINUTES + 50 * SECONDS + 8 * TICKS)
             .eut(5)
             .addTo(centrifugeRecipes);
@@ -309,7 +309,7 @@ public class CentrifugeRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(new ItemStack(Items.cookie, 1, 0))
             .circuit(1)
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGas, 9))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 9))
             .duration(3 * SECONDS + 12 * TICKS)
             .eut(5)
             .addTo(centrifugeRecipes);
@@ -317,7 +317,7 @@ public class CentrifugeRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(new ItemStack(Items.cake, 1, 0))
             .circuit(1)
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGas, 72))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 72))
             .duration(28 * SECONDS + 16 * TICKS)
             .eut(5)
             .addTo(centrifugeRecipes);
@@ -325,7 +325,7 @@ public class CentrifugeRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(new ItemStack(Blocks.brown_mushroom_block, 1, 32767))
             .circuit(1)
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGas, 48))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 48))
             .duration(19 * SECONDS + 4 * TICKS)
             .eut(5)
             .addTo(centrifugeRecipes);
@@ -333,7 +333,7 @@ public class CentrifugeRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(new ItemStack(Blocks.red_mushroom_block, 1, 32767))
             .circuit(1)
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGas, 48))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 48))
             .duration(19 * SECONDS + 4 * TICKS)
             .eut(5)
             .addTo(centrifugeRecipes);
@@ -341,7 +341,7 @@ public class CentrifugeRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(new ItemStack(Blocks.brown_mushroom, 1, 32767))
             .circuit(1)
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGas, 18))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 18))
             .duration(7 * SECONDS + 4 * TICKS)
             .eut(5)
             .addTo(centrifugeRecipes);
@@ -349,7 +349,7 @@ public class CentrifugeRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(new ItemStack(Blocks.red_mushroom, 1, 32767))
             .circuit(1)
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGas, 18))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 18))
             .duration(7 * SECONDS + 4 * TICKS)
             .eut(5)
             .addTo(centrifugeRecipes);
@@ -357,7 +357,7 @@ public class CentrifugeRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(new ItemStack(Items.nether_wart, 1, 32767))
             .circuit(1)
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGas, 18))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 18))
             .duration(7 * SECONDS + 4 * TICKS)
             .eut(5)
             .addTo(centrifugeRecipes);
@@ -365,7 +365,7 @@ public class CentrifugeRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(getModItem(TwilightForest.ID, "item.meefRaw", 1L, 32767))
             .circuit(1)
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGas, 48))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 48))
             .duration(19 * SECONDS + 4 * TICKS)
             .eut(5)
             .addTo(centrifugeRecipes);
@@ -373,7 +373,7 @@ public class CentrifugeRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(getModItem(TwilightForest.ID, "item.meefSteak", 1L, 32767))
             .circuit(1)
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGas, 36))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 36))
             .duration(14 * SECONDS + 8 * TICKS)
             .eut(5)
             .addTo(centrifugeRecipes);
@@ -381,7 +381,7 @@ public class CentrifugeRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(getModItem(TwilightForest.ID, "item.venisonRaw", 1L, 32767))
             .circuit(1)
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGas, 48))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 48))
             .duration(19 * SECONDS + 4 * TICKS)
             .eut(5)
             .addTo(centrifugeRecipes);
@@ -389,7 +389,7 @@ public class CentrifugeRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(getModItem(TwilightForest.ID, "item.venisonCooked", 1L, 32767))
             .circuit(1)
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGas, 36))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 36))
             .duration(14 * SECONDS + 8 * TICKS)
             .eut(5)
             .addTo(centrifugeRecipes);
@@ -443,7 +443,7 @@ public class CentrifugeRecipes implements Runnable {
             .itemInputs(ItemList.IC2_Resin.get(1))
             .itemOutputs(MaterialLibAPI.getStack(Materials.RubberRaw, Shapes.dust, 3), ItemList.IC2_Plantball.get(1))
             .outputChances(10000, 1000)
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Glue, FluidShapes.fluidLiquid, 100))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Glue, FluidShapes.fluidGt, 100))
             .duration(15 * SECONDS)
             .eut(5)
             .addTo(centrifugeRecipes);
@@ -466,7 +466,7 @@ public class CentrifugeRecipes implements Runnable {
                 .itemInputs(MaterialLibAPI.getStack(Materials.Uranium, Shapes.dust, 1))
                 .itemOutputs(MaterialLibAPI.getStack(Materials.Uranium235, Shapes.dust, 1))
                 .outputChances(10000)
-                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Fluorine, FluidShapes.fluidGas, 4_000))
+                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Fluorine, FluidShapes.fluidGt, 4_000))
                 .duration(3 * MINUTES + 20 * SECONDS)
                 .eut((int) TierEU.RECIPE_EV)
                 .addTo(centrifugeRecipes);
@@ -503,22 +503,22 @@ public class CentrifugeRecipes implements Runnable {
             .addTo(centrifugeRecipes);
 
         GTValues.RA.stdBuilder()
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 160))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Deuterium, FluidShapes.fluidGas, 40))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 160))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Deuterium, FluidShapes.fluidGt, 40))
             .duration(8 * SECONDS)
             .eut(20)
             .addTo(centrifugeRecipes);
 
         GTValues.RA.stdBuilder()
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Deuterium, FluidShapes.fluidGas, 160))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Tritium, FluidShapes.fluidGas, 40))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Deuterium, FluidShapes.fluidGt, 160))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Tritium, FluidShapes.fluidGt, 40))
             .duration(8 * SECONDS)
             .eut(80)
             .addTo(centrifugeRecipes);
 
         GTValues.RA.stdBuilder()
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidGas, 80))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Helium3, FluidShapes.fluidGas, 5))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidGt, 80))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Helium3, FluidShapes.fluidGt, 5))
             .duration(8 * SECONDS)
             .eut(80)
             .addTo(centrifugeRecipes);
@@ -539,7 +539,7 @@ public class CentrifugeRecipes implements Runnable {
                 MaterialLibAPI.getStack(Materials.PlatinumMetallicPowder, Shapes.dust, 2),
                 new ItemStack(Blocks.sand, 36))
             .outputChances(3750, 2500, 9000)
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidGas, 4_320))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidGt, 4_320))
             .duration(9 * MINUTES + 36 * SECONDS)
             .eut(20)
             .addTo(centrifugeRecipes);
@@ -593,7 +593,7 @@ public class CentrifugeRecipes implements Runnable {
                 MaterialLibAPI.getStack(Materials.Coal, Shapes.dust, 1),
                 new ItemStack(Blocks.sand, 1))
             .outputChances(1000, 700, 9000)
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Oil, FluidShapes.fluidLiquid, 200))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Oil, FluidShapes.fluidGt, 200))
             .duration(10 * SECONDS)
             .eut(12)
             .addTo(centrifugeRecipes);
@@ -705,15 +705,15 @@ public class CentrifugeRecipes implements Runnable {
             .addTo(centrifugeRecipes);
 
         GTValues.RA.stdBuilder()
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Propane, FluidShapes.fluidGas, 320))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.LPG, FluidShapes.fluidLiquid, 290))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Propane, FluidShapes.fluidGt, 320))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.LPG, FluidShapes.fluidGt, 290))
             .duration(20 * TICKS)
             .eut(5)
             .addTo(centrifugeRecipes);
 
         GTValues.RA.stdBuilder()
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Butane, FluidShapes.fluidGas, 320))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.LPG, FluidShapes.fluidLiquid, 370))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Butane, FluidShapes.fluidGt, 320))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.LPG, FluidShapes.fluidGt, 370))
             .duration(20 * TICKS)
             .eut(5)
             .addTo(centrifugeRecipes);
@@ -926,8 +926,8 @@ public class CentrifugeRecipes implements Runnable {
             .itemInputs(ItemList.Tesseract.get(1L), GregtechItemList.Laser_Lens_Special.get(1))
             .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SpaceTime, FluidShapes.fluidMolten, 20 * INGOTS))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.Space, FluidShapes.fluidLiquid, 10 * INGOTS),
-                MaterialLibAPI.getFluidStack(Materials.Time, FluidShapes.fluidLiquid, 10 * INGOTS))
+                MaterialLibAPI.getFluidStack(Materials.Space, FluidShapes.fluidGt, 10 * INGOTS),
+                MaterialLibAPI.getFluidStack(Materials.Time, FluidShapes.fluidGt, 10 * INGOTS))
             .metadata(CentrifugeRecipeKey.INSTANCE, true)
             .duration(10 * SECONDS)
             .eut(TierEU.RECIPE_UXV)
@@ -939,11 +939,10 @@ public class CentrifugeRecipes implements Runnable {
                     MaterialLibAPI.getStack(Materials.InfinityCatalyst, Shapes.dust, 1) },
                 new int[] { 10000, 8000 })
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.CollisionResidue, FluidShapes.fluidLiquid, 20),
+                MaterialLibAPI.getFluidStack(Materials.CollisionResidue, FluidShapes.fluidGt, 20),
                 MaterialLibAPI.getFluidStack(Materials.Orikalkum, FluidShapes.fluidMolten, 4 * INGOTS))
             .fluidOutputs(
-                new FluidStack[] {
-                    MaterialLibAPI.getFluidStack(Materials.OrikalkicReagent, FluidShapes.fluidLiquid, 500),
+                new FluidStack[] { MaterialLibAPI.getFluidStack(Materials.OrikalkicReagent, FluidShapes.fluidGt, 500),
                     MaterialLibAPI.getFluidStack(Materials.Force, FluidShapes.fluidMolten, 50),
                     MaterialLibAPI.getFluidStack(Materials.Runite, FluidShapes.fluidMolten, 50),
                     MaterialLibAPI.getFluidStack(Materials.CelestialTungsten, FluidShapes.fluidMolten, 50) },

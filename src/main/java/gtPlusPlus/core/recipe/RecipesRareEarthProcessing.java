@@ -32,13 +32,13 @@ public class RecipesRareEarthProcessing {
         // Brine Check and assignment
         FluidStack mBrine = FluidRegistry.getFluidStack("brine", 1_000);
         if (mBrine == null) {
-            mBrine = MaterialLibAPI.getFluidStack(Materials.Brine, FluidShapes.fluidLiquid, 1_000);
+            mBrine = MaterialLibAPI.getFluidStack(Materials.Brine, FluidShapes.fluidGt, 1_000);
         }
 
         // Add Process for creating Brine
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.Salt, Shapes.dust, 16))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SaltWater, FluidShapes.fluidLiquid, 2_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SaltWater, FluidShapes.fluidGt, 2_000))
             .fluidOutputs(new FluidStack(mBrine, 4_000))
             .duration(20 * SECONDS)
             .eut(TierEU.RECIPE_MV)
@@ -49,8 +49,8 @@ public class RecipesRareEarthProcessing {
             .itemInputs(ItemList.Cell_Empty.get(2L))
             .circuit(1)
             .itemOutputs(
-                MaterialLibAPI.getStack(Materials.Chlorine, CellShapes.cellGas, 1),
-                MaterialLibAPI.getStack(Materials.Hydrogen, CellShapes.cellGas, 1),
+                MaterialLibAPI.getStack(Materials.Chlorine, CellShapes.cell, 1),
+                MaterialLibAPI.getStack(Materials.Hydrogen, CellShapes.cell, 1),
                 MaterialLibAPI.getStack(Materials.SodiumHydroxide, Shapes.dust, 1))
             .fluidInputs(new FluidStack(mBrine, 2_000))
             .duration(30 * SECONDS)
@@ -60,8 +60,8 @@ public class RecipesRareEarthProcessing {
         // Generate Special Laser Recipe
         GTValues.RA.stdBuilder()
             .itemInputs(
-                MaterialLibAPI.getStack(Materials.Chlorine, CellShapes.cellGas, 1),
-                MaterialLibAPI.getStack(Materials.Hydrogen, CellShapes.cellGas, 1))
+                MaterialLibAPI.getStack(Materials.Chlorine, CellShapes.cell, 1),
+                MaterialLibAPI.getStack(Materials.Hydrogen, CellShapes.cell, 1))
             .circuit(2)
             .itemOutputs(MaterialLibAPI.getStack(Materials.HydrogenChlorideMix, CellShapes.cell, 2))
             .duration(10 * SECONDS)
@@ -70,10 +70,9 @@ public class RecipesRareEarthProcessing {
 
         GTValues.RA.stdBuilder()
             .itemInputs(GregtechItemList.Laser_Lens_WoodsGlass.get(0))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrogenChlorideMix, FluidShapes.fluidLiquid, 4_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrogenChlorideMix, FluidShapes.fluidGt, 4_000))
             .fluidOutputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.IndustrialStrengthHydrogenChloride, FluidShapes.fluidLiquid, 4_000))
+                MaterialLibAPI.getFluidStack(Materials.IndustrialStrengthHydrogenChloride, FluidShapes.fluidGt, 4_000))
             .duration(30 * SECONDS)
             .eut(TierEU.RECIPE_HV)
             .addTo(laserEngraverRecipes);
@@ -85,7 +84,7 @@ public class RecipesRareEarthProcessing {
                 MaterialLibAPI.getStack(Materials.RareEarthI, Shapes.crushed, 2),
                 MaterialLibAPI.getStack(Materials.RareEarthI, Shapes.crushed, 2),
                 MaterialLibAPI.getStack(Materials.RareEarthI, Shapes.crushed, 2))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SulfuricAcid, FluidShapes.fluidLiquid, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SulfuricAcid, FluidShapes.fluidGt, 1_000))
             .duration(30 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(chemicalBathRecipes);
@@ -99,8 +98,7 @@ public class RecipesRareEarthProcessing {
                 MaterialLibAPI.getStack(Materials.RareEarthII, Shapes.crushed, 2))
             .outputChances(10000, 9000, 8000)
             .fluidInputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.IndustrialStrengthHydrogenChloride, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.IndustrialStrengthHydrogenChloride, FluidShapes.fluidGt, 1_000))
             .duration(15 * SECONDS)
             .eut(TierEU.RECIPE_HV)
             .addTo(chemicalBathRecipes);
@@ -112,7 +110,7 @@ public class RecipesRareEarthProcessing {
                 MaterialLibAPI.getStack(Materials.RareEarthII, Shapes.crushed, 2),
                 MaterialLibAPI.getStack(Materials.RareEarthII, Shapes.crushed, 2))
             .outputChances(9000, 8000, 7000)
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidLiquid, 2_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidGt, 2_000))
             .duration(15 * SECONDS)
             .eut(TierEU.RECIPE_HV)
             .addTo(chemicalBathRecipes);
@@ -126,8 +124,7 @@ public class RecipesRareEarthProcessing {
                 MaterialLibAPI.getStack(Materials.RareEarthIII, Shapes.crushed, 2))
             .outputChances(10000, 9000, 8000)
             .fluidInputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.IndustrialStrengthHydrofluoricAcid, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.IndustrialStrengthHydrofluoricAcid, FluidShapes.fluidGt, 1_000))
             .duration(10 * SECONDS)
             .eut(TierEU.RECIPE_IV)
             .addTo(chemicalBathRecipes);
@@ -139,7 +136,7 @@ public class RecipesRareEarthProcessing {
                 MaterialLibAPI.getStack(Materials.RareEarthIII, Shapes.crushed, 2),
                 MaterialLibAPI.getStack(Materials.RareEarthIII, Shapes.crushed, 2))
             .outputChances(9000, 8000, 7000)
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrofluoricAcid, FluidShapes.fluidLiquid, 2_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrofluoricAcid, FluidShapes.fluidGt, 2_000))
             .duration(10 * SECONDS)
             .eut(TierEU.RECIPE_IV)
             .addTo(chemicalBathRecipes);

@@ -31,7 +31,7 @@ import gregtech.api.util.GTUtility;
 /// The gems in `YIELDS` take their listed Dark Ash and explosive amounts. Diamond yields IC2 Industrial Diamonds.
 /// Every other material with a gem MaterialLib mints itself takes 8 Dark Ash and 24 explosives. A gem another mod's
 /// item stands in for qualifies only when listed in `FOREIGN_GEMS`. Outside `YIELDS`, Amalgatite, Fluix and
-/// [GTMaterialFlag#NO_BLAST] materials never implode.
+/// [GTMaterialFlag#NO_IMPLODE] materials never implode.
 public final class ProcessingGemImplosion implements PartRecipeGenerator {
 
     public static final ProcessingGemImplosion INSTANCE = new ProcessingGemImplosion();
@@ -94,7 +94,7 @@ public final class ProcessingGemImplosion implements PartRecipeGenerator {
             ItemStack gems = material == Materials.Diamond ? ItemList.IC2_Industrial_Diamond.get(3L)
                 : MaterialLibAPI.getStack(material, Shapes.gem, 3);
             implode(dust, gems, named);
-        } else if (!NEVER.contains(material) && !MaterialUtils.hasFlag(material, GTMaterialFlag.NO_BLAST)
+        } else if (!NEVER.contains(material) && !MaterialUtils.hasFlag(material, GTMaterialFlag.NO_IMPLODE)
             && (MaterialParts.isMinted(material, Shapes.gem) || FOREIGN_GEMS.contains(material))) {
                 implode(dust, MaterialLibAPI.getStack(material, Shapes.gem, 3), new Yield(8, 24));
             }

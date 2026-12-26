@@ -105,7 +105,7 @@ public class MetaGeneratedToolRenderer implements IItemRenderer {
         for (int layer = 0; layer < passes; layer++) {
             IIcon icon = iconContainer.getLayerIcon(layer);
             if (icon == null || icon == INVISIBLE_ICON) continue;
-            short[] color = iconContainer.hasOverrideIcon() ? UNCOLORED_RGBA
+            short[] color = iconContainer.drawsUntinted() ? UNCOLORED_RGBA
                 : layer == 0 ? toolStats.getRGBa(isToolHead, stack) : iconContainer.getIconColor(layer);
             Minecraft.getMinecraft().renderEngine.bindTexture(iconContainer.getTextureFile());
             GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);

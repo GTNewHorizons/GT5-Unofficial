@@ -108,6 +108,7 @@ import gregtech.api.recipe.maps.QuantumComputerFrontend;
 import gregtech.api.recipe.maps.QuantumForceTransformerFrontend;
 import gregtech.api.recipe.maps.RecyclerBackend;
 import gregtech.api.recipe.maps.ReplicatorBackend;
+import gregtech.api.recipe.maps.ScrapboxFrontend;
 import gregtech.api.recipe.maps.SpaceProjectFrontend;
 import gregtech.api.recipe.maps.SpargeTowerFrontend;
 import gregtech.api.recipe.maps.TGSFrontend;
@@ -1455,12 +1456,12 @@ public final class RecipeMaps {
             int aDuration = b.getDuration(), aEUt = b.getEUt();
             Collection<GTRecipe> ret = new ArrayList<>();
             b.copy()
-                .fluidInputs(GTUtility.getWater(clamp(aDuration * aEUt / 320, 4, 1000)))
+                .fluidInputs(GTUtility.getWater(clamp((long) aDuration * aEUt / 320, 4, 1000)))
                 .duration(aDuration * 2)
                 .build()
                 .ifPresent(ret::add);
             b.copy()
-                .fluidInputs(GTModHandler.getDistilledWater(clamp(aDuration * aEUt / 426, 3, 750)))
+                .fluidInputs(GTModHandler.getDistilledWater(clamp((long) aDuration * aEUt / 426, 3, 750)))
                 .duration(aDuration * 2)
                 .build()
                 .ifPresent(ret::add);
@@ -1468,16 +1469,16 @@ public final class RecipeMaps {
                 .fluidInputs(
                     MaterialLibAPI.getFluidStack(
                         Materials.Lubricant,
-                        FluidShapes.fluidLiquid,
-                        (int) (clamp(aDuration * aEUt / 1280, 1, 250))))
+                        FluidShapes.fluidGt,
+                        (int) clamp((long) aDuration * aEUt / 1280, 1, 250)))
                 .duration(aDuration)
                 .build()
                 .ifPresent(ret::add);
             b.fluidInputs(
                 MaterialLibAPI.getFluidStack(
                     Materials.DimensionallyShiftedSuperfluid,
-                    FluidShapes.fluidLiquid,
-                    clamp(aDuration * aEUt / 4000, 1, 10)))
+                    FluidShapes.fluidGt,
+                    (int) clamp((long) aDuration * aEUt / 4000, 1, 10)))
                 .duration((int) (aDuration / 2.5))
                 .build()
                 .ifPresent(ret::add);
@@ -1844,8 +1845,8 @@ public final class RecipeMaps {
             float amount_B = metadata.amount_B;
 
             return Arrays.asList(
-                StatCollector.translateToLocal("beamcrafting.amount_A") + ": " + formatNumber(amount_A),
-                StatCollector.translateToLocal("beamcrafting.amount_B") + ": " + formatNumber(amount_B));
+                StatCollector.translateToLocalFormatted("beamcrafting.nei.amount_A", formatNumber(amount_A)),
+                StatCollector.translateToLocalFormatted("beamcrafting.nei.amount_B", formatNumber(amount_B)));
         }))
         .neiItemInputsGetter(recipe -> {
             BeamCrafterMetadata metadata = recipe.getMetadata(BEAMCRAFTER_METADATA);
@@ -2175,8 +2176,8 @@ public final class RecipeMaps {
         .neiSpecialInfoFormatter(recipeInfo -> {
             int tier = recipeInfo.recipe.mSpecialValue + 1;
             String materialName = StatCollector.translateToLocal("gt.nei.chemplant.tier." + tier);
-            return Collections
-                .singletonList(StatCollector.translateToLocalFormatted("GT5U.nei.tier", tier + " - " + materialName));
+            return Collections.singletonList(
+                StatCollector.translateToLocalFormatted("gt.nei.chemplant.casing_tier", tier, materialName));
         })
         .frontend(ChemicalPlantFrontend::new)
         .build();
@@ -2271,10 +2272,10 @@ public final class RecipeMaps {
         .maxIO(1, VoidMinerFrontend.MAX_ITEM_OUTPUTS, 0, 0)
         .minInputs(1, 0)
         .progressBar(GTUITextures.PROGRESSBAR_HAMMER, ProgressBar.Direction.DOWN)
-        .progressBarPos(75, 26)
+        .progressBarPos(78, 26)
         .logoPos(10, 10)
         .neiHandlerInfo(
-            builder -> builder.setHeight(240)
+            builder -> builder.setHeight(243)
                 .setMultipleWidgetsAllowed(false))
         .frontend(VoidMinerFrontend::new)
         .build();
@@ -2283,6 +2284,16 @@ public final class RecipeMaps {
         .maxIO(3, 3, 2, 0)
         .progressBar(GTUITextures.PROGRESSBAR_MACERATE)
         .neiFluidInputsGetter(gtRecipe -> new FluidStack[] { GTUtility.getWater(0), GTUtility.getLava(0) })
+        .build();
+    public static final RecipeMap<RecipeMapBackend> scrapboxFakeRecipes = RecipeMapBuilder.of("gt.recipe.scrapbox")
+        .maxIO(1, 1, 0, 0)
+        .minInputs(1, 0)
+        .frontend(ScrapboxFrontend::new)
+        .neiRecipeBackgroundSize(170, 50)
+        .neiHandlerInfo(
+            builder -> builder.setDisplayStack(ItemList.Scrapbox.get(1))
+                .setMultipleWidgetsAllowed(true)
+                .setHeight(50))
         .build();
 
     private static void addElectricImplosionRecipe(GTRecipeBuilder sourceBuilder) {

@@ -53,6 +53,7 @@ import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.recipe.check.SimpleCheckRecipeResult;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.GTRecipe;
+import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.shutdown.ShutDownReasonRegistry;
 import gregtech.common.misc.GTStructureChannels;
@@ -164,13 +165,11 @@ public class MTEDissolutionTank extends MTEEnhancedMultiBlockBase<MTEDissolution
 
         for (int i = 0; i < tFluidInputs.size(); i++) {
             FluidStack f = tFluidInputs.get(i);
-            if (f.getUnlocalizedName()
-                .equals(majorGenericFluid.getUnlocalizedName())) {
+            if (GTUtility.areFluidsEqual(f, majorGenericFluid, true)) {
                 majorAmount += f.amount;
-            } else if (f.getUnlocalizedName()
-                .equals(minorGenericFluid.getUnlocalizedName())) {
-                    minorAmount += f.amount;
-                }
+            } else if (GTUtility.areFluidsEqual(f, minorGenericFluid, true)) {
+                minorAmount += f.amount;
+            }
         }
 
         return majorAmount == minorAmount * tRecipe.mSpecialValue;

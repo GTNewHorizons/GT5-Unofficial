@@ -16,8 +16,8 @@ import gregtech.api.enums.materials.XModMaterials;
 /// Declares GregTech's shapes, families and materials with MaterialLib, in dependency order.
 public class MaterialSystem {
 
-    // Shapes and families come first since the material tables reference them. XModMaterials and PipeMaterials
-    // edit materials, so they run after Materials.
+    // Shapes and families come first since the material tables reference them. PipeMaterials checks its rows once
+    // Materials has declared every material.
     public static void init() {
         FluidShapes.init();
         CellShapes.init();
@@ -29,7 +29,7 @@ public class MaterialSystem {
         Materials.init();
         XModMaterials.init();
         Wildcard.registerFamilies();
-        PipeMaterials.init();
+        PipeMaterials.checkDeclared();
         ShapeData.init();
     }
 }

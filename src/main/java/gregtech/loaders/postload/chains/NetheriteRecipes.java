@@ -77,10 +77,10 @@ public class NetheriteRecipes {
                 .itemInputs(getModItem(Botania.ID, "manaResource", 24, 10, missing))
                 .fluidInputs(
                     MaterialLibAPI
-                        .getFluidStack(Materials.IndustrialStrengthHydrofluoricAcid, FluidShapes.fluidLiquid, 4000),
+                        .getFluidStack(Materials.IndustrialStrengthHydrofluoricAcid, FluidShapes.fluidGt, 4000),
                     new FluidStack(GTPPFluids.HydrogenPeroxide, 4000))
                 .itemOutputs(MaterialLibAPI.getStack(Materials.CertusQuartz, Shapes.dust, 4))
-                .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.PrismarineSolution, FluidShapes.fluidLiquid, 8000))
+                .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.PrismarineSolution, FluidShapes.fluidGt, 8000))
                 .duration(20 * SECONDS)
                 .eut(TierEU.RECIPE_IV)
                 .metadata(DISSOLUTION_TANK_RATIO, 1)
@@ -90,10 +90,10 @@ public class NetheriteRecipes {
                 .itemInputs(getModItem(Botania.ID, "manaResource", 6, 10, missing))
                 .fluidInputs(
                     MaterialLibAPI
-                        .getFluidStack(Materials.PrismarineContaminatedHydrogenPeroxide, FluidShapes.fluidLiquid, 6000),
+                        .getFluidStack(Materials.PrismarineContaminatedHydrogenPeroxide, FluidShapes.fluidGt, 6000),
                     new FluidStack(GTPPFluids.HydrogenPeroxide, 2000))
                 .itemOutputs(MaterialLibAPI.getStack(Materials.NetherQuartz, Shapes.dust, 1))
-                .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.PrismarineSolution, FluidShapes.fluidLiquid, 8000))
+                .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.PrismarineSolution, FluidShapes.fluidGt, 8000))
                 .duration(20 * SECONDS)
                 .eut(TierEU.RECIPE_IV)
                 .metadata(DISSOLUTION_TANK_RATIO, 3)
@@ -102,13 +102,13 @@ public class NetheriteRecipes {
             GTValues.RA.stdBuilder() // Extraction
                 .circuit(1)
                 .fluidInputs(
-                    MaterialLibAPI.getFluidStack(Materials.PrismarineSolution, FluidShapes.fluidLiquid, 1000),
+                    MaterialLibAPI.getFluidStack(Materials.PrismarineSolution, FluidShapes.fluidGt, 1000),
                     new FluidStack(GTPPFluids.Nitrobenzene, 2000))
                 .fluidOutputs(
                     MaterialLibAPI
-                        .getFluidStack(Materials.PrismarineContaminatedHydrogenPeroxide, FluidShapes.fluidLiquid, 1000),
+                        .getFluidStack(Materials.PrismarineContaminatedHydrogenPeroxide, FluidShapes.fluidGt, 1000),
                     MaterialLibAPI
-                        .getFluidStack(Materials.PrismarineRichNitrobenzeneSolution, FluidShapes.fluidLiquid, 2000))
+                        .getFluidStack(Materials.PrismarineRichNitrobenzeneSolution, FluidShapes.fluidGt, 2000))
                 .duration(15 * SECONDS)
                 .eut(TierEU.RECIPE_EV)
                 .addTo(chemicalBathRecipes);
@@ -116,16 +116,14 @@ public class NetheriteRecipes {
             GTValues.RA.stdBuilder() // Looped Extraction
                 .circuit(1)
                 .fluidInputs(
-                    MaterialLibAPI.getFluidStack(Materials.PrismarineSolution, FluidShapes.fluidLiquid, 1000),
-                    MaterialLibAPI.getFluidStack(
-                        Materials.PrismarineContaminatedNitrobenzeSolution,
-                        FluidShapes.fluidLiquid,
-                        3000))
+                    MaterialLibAPI.getFluidStack(Materials.PrismarineSolution, FluidShapes.fluidGt, 1000),
+                    MaterialLibAPI
+                        .getFluidStack(Materials.PrismarineContaminatedNitrobenzeneSolution, FluidShapes.fluidGt, 3000))
                 .fluidOutputs(
                     MaterialLibAPI
-                        .getFluidStack(Materials.PrismarineContaminatedHydrogenPeroxide, FluidShapes.fluidLiquid, 1000),
+                        .getFluidStack(Materials.PrismarineContaminatedHydrogenPeroxide, FluidShapes.fluidGt, 1000),
                     MaterialLibAPI
-                        .getFluidStack(Materials.PrismarineRichNitrobenzeneSolution, FluidShapes.fluidLiquid, 2000))
+                        .getFluidStack(Materials.PrismarineRichNitrobenzeneSolution, FluidShapes.fluidGt, 2000))
                 .duration(30 * SECONDS)
                 .eut(TierEU.RECIPE_IV)
                 .addTo(chemicalBathRecipes);
@@ -134,8 +132,8 @@ public class NetheriteRecipes {
                 .itemInputs(MaterialLibAPI.getStack(Materials.Strontium, Shapes.dust, 1))
                 .itemOutputs(MaterialLibAPI.getStack(Materials.StrontiumHydroxide, Shapes.dust, 3))
                 .fluidInputs(
-                    MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGas, 1000),
-                    MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 1000))
+                    MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGt, 1000),
+                    MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 1000))
                 .duration(10 * SECONDS)
                 .eut(TierEU.RECIPE_MV)
                 .addTo(multiblockChemicalReactorRecipes);
@@ -145,11 +143,11 @@ public class NetheriteRecipes {
                 .itemOutputs(ItemList.Prismarine_Precipitate.get(8))
                 .fluidInputs(
                     MaterialLibAPI
-                        .getFluidStack(Materials.PrismarineRichNitrobenzeneSolution, FluidShapes.fluidLiquid, 16000))
+                        .getFluidStack(Materials.PrismarineRichNitrobenzeneSolution, FluidShapes.fluidGt, 16000))
                 .fluidOutputs(
                     MaterialLibAPI.getFluidStack(
-                        Materials.PrismarineContaminatedNitrobenzeSolution,
-                        FluidShapes.fluidLiquid,
+                        Materials.PrismarineContaminatedNitrobenzeneSolution,
+                        FluidShapes.fluidGt,
                         12000),
                     new FluidStack(GTPPFluids.Nitrobenzene, 4000))
                 .duration(40 * SECONDS)
@@ -170,7 +168,7 @@ public class NetheriteRecipes {
             GTValues.RA.stdBuilder() // Gasification
                 .itemInputs(ItemList.Prismatic_Crystal.get(1))
                 .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Boron, FluidShapes.fluidPlasma, 100))
-                .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.PrismaticGas, FluidShapes.fluidLiquid, 1000))
+                .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.PrismaticGas, FluidShapes.fluidGt, 1000))
                 .duration(80 * SECONDS)
                 .eut(TierEU.RECIPE_LuV)
                 .metadata(COIL_HEAT, 7200)
@@ -178,9 +176,9 @@ public class NetheriteRecipes {
 
             GTValues.RA.stdBuilder() // Reaction
                 .fluidInputs(
-                    MaterialLibAPI.getFluidStack(Materials.PrismaticGas, FluidShapes.fluidLiquid, 4000),
-                    MaterialLibAPI.getFluidStack(Materials.LiquidNitrogen, FluidShapes.fluidLiquid, 12000))
-                .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.PrismaticAcid, FluidShapes.fluidLiquid, 16000))
+                    MaterialLibAPI.getFluidStack(Materials.PrismaticGas, FluidShapes.fluidGt, 4000),
+                    MaterialLibAPI.getFluidStack(Materials.LiquidNitrogen, FluidShapes.fluidGt, 12000))
+                .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.PrismaticAcid, FluidShapes.fluidGt, 16000))
                 .duration(25 * SECONDS)
                 .eut(TierEU.RECIPE_ZPM)
                 .addTo(vacuumFreezerRecipes);
@@ -192,7 +190,7 @@ public class NetheriteRecipes {
                 .itemInputs(
                     GregtechItemList.RedAlgaeBiomass.get(32),
                     MaterialLibAPI.getStack(Materials.CertusQuartz, Shapes.dust, 32))
-                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Grade1PurifiedWater, FluidShapes.fluidLiquid, 8000))
+                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Grade1PurifiedWater, FluidShapes.fluidGt, 8000))
                 .itemOutputs(ItemList.Dim_Prismarine.get(16))
                 .duration(15 * SECONDS)
                 .eut(TierEU.RECIPE_IV)
@@ -202,8 +200,7 @@ public class NetheriteRecipes {
             if (prismarineCrystals != null) {
                 GTValues.RA.stdBuilder() // Dim Prismarine + Prismarine Crystal
                     .itemInputs(GregtechItemList.RedAlgaeBiomass.get(32), prismarineCrystals)
-                    .fluidInputs(
-                        MaterialLibAPI.getFluidStack(Materials.Grade1PurifiedWater, FluidShapes.fluidLiquid, 8000))
+                    .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Grade1PurifiedWater, FluidShapes.fluidGt, 8000))
                     .itemOutputs(ItemList.Dim_Prismarine.get(32))
                     .duration(15 * SECONDS)
                     .eut(TierEU.RECIPE_IV)
@@ -211,7 +208,7 @@ public class NetheriteRecipes {
 
                 GTValues.RA.stdBuilder() // Compression
                     .itemInputs(prismarineCrystals)
-                    .fluidInputs(MaterialLibAPI.getFluidStack(Materials.PrismaticAcid, FluidShapes.fluidLiquid, 4000))
+                    .fluidInputs(MaterialLibAPI.getFluidStack(Materials.PrismaticAcid, FluidShapes.fluidGt, 4000))
                     .itemOutputs(ItemList.Dim_Prismarine.get(64))
                     .duration(1 * TICKS)
                     .eut(TierEU.RECIPE_UIV)
@@ -246,7 +243,7 @@ public class NetheriteRecipes {
             GTValues.RA.stdBuilder()
                 .itemInputs(MaterialLibAPI.getStack(Materials.NaquadahEnriched, Shapes.dust, 32))
                 .circuit(2)
-                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.PrismaticAcid, FluidShapes.fluidLiquid, 8000))
+                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.PrismaticAcid, FluidShapes.fluidGt, 8000))
                 .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.PrismaticNaquadah, FluidShapes.fluidMolten, 2304))
                 .duration(20 * SECONDS)
                 .eut(TierEU.RECIPE_LuV)
@@ -259,8 +256,7 @@ public class NetheriteRecipes {
                     MaterialLibAPI.getStack(Materials.Mica, Shapes.dust, 32))
                 .fluidInputs(MaterialLibAPI.getFluidStack(Materials.PrismaticNaquadah, FluidShapes.fluidMolten, 576))
                 .fluidOutputs(
-                    MaterialLibAPI
-                        .getFluidStack(Materials.PrismaticNaquadahCompositeSlurry, FluidShapes.fluidLiquid, 2000))
+                    MaterialLibAPI.getFluidStack(Materials.PrismaticNaquadahCompositeSlurry, FluidShapes.fluidGt, 2000))
                 .duration(5 * SECONDS)
                 .eut(TierEU.RECIPE_IV)
                 .addTo(mixerNonCellRecipes);
@@ -272,8 +268,7 @@ public class NetheriteRecipes {
                     MaterialLibAPI.getStack(Materials.RawFluorophlogopite, Shapes.dust, 24))
                 .fluidInputs(MaterialLibAPI.getFluidStack(Materials.PrismaticNaquadah, FluidShapes.fluidMolten, 576))
                 .fluidOutputs(
-                    MaterialLibAPI
-                        .getFluidStack(Materials.PrismaticNaquadahCompositeSlurry, FluidShapes.fluidLiquid, 2000))
+                    MaterialLibAPI.getFluidStack(Materials.PrismaticNaquadahCompositeSlurry, FluidShapes.fluidGt, 2000))
                 .duration(5 * SECONDS)
                 .eut(TierEU.RECIPE_IV)
                 .addTo(mixerNonCellRecipes);
@@ -283,8 +278,7 @@ public class NetheriteRecipes {
                     MaterialLibAPI.getStack(Materials.TungstenCarbide, Shapes.foil, 16),
                     MaterialLibAPI.getStack(Materials.Lead, Shapes.foil, 16))
                 .fluidInputs(
-                    MaterialLibAPI
-                        .getFluidStack(Materials.PrismaticNaquadahCompositeSlurry, FluidShapes.fluidLiquid, 8000))
+                    MaterialLibAPI.getFluidStack(Materials.PrismaticNaquadahCompositeSlurry, FluidShapes.fluidGt, 8000))
                 .itemOutputs(ItemList.Radiation_Proof_Prismatic_Naquadah_Composite_Sheet.get(16))
                 .duration(16 * SECONDS)
                 .eut(TierEU.RECIPE_ZPM)
@@ -302,33 +296,33 @@ public class NetheriteRecipes {
         }
 
         GTValues.RA.stdBuilder()
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NetherAir, FluidShapes.fluidLiquid, 10_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NetherAir, FluidShapes.fluidGt, 10_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.NitrogenDioxide, FluidShapes.fluidGas, 1_400),
-                MaterialLibAPI.getFluidStack(Materials.SulfurDioxide, FluidShapes.fluidGas, 3_800),
-                MaterialLibAPI.getFluidStack(Materials.SulfurTrioxide, FluidShapes.fluidGas, 2_100))
+                MaterialLibAPI.getFluidStack(Materials.NitrogenDioxide, FluidShapes.fluidGt, 1_400),
+                MaterialLibAPI.getFluidStack(Materials.SulfurDioxide, FluidShapes.fluidGt, 3_800),
+                MaterialLibAPI.getFluidStack(Materials.SulfurTrioxide, FluidShapes.fluidGt, 2_100))
             .duration(60 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(centrifugeNonCellRecipes);
 
         GTValues.RA.stdBuilder()
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NetherAir, FluidShapes.fluidLiquid, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.NetherSemiFluid, FluidShapes.fluidLiquid, 100))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NetherAir, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.NetherSemiFluid, FluidShapes.fluidGt, 100))
             .duration(10 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(vacuumFreezerRecipes);
 
         GTValues.RA.stdBuilder()
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NetherSemiFluid, FluidShapes.fluidLiquid, 100_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NetherSemiFluid, FluidShapes.fluidGt, 100_000))
             .itemOutputs(ItemList.Heavy_Hellish_Mud.get(8))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.NefariousGas, FluidShapes.fluidLiquid, 8_000),
+                MaterialLibAPI.getFluidStack(Materials.NefariousGas, FluidShapes.fluidGt, 8_000),
                 new FluidStack(GTPPFluids.CoalGas, 16_000),
                 new FluidStack(GTPPFluids.Anthracene, 66_000),
-                MaterialLibAPI.getFluidStack(Materials.SulfurTrioxide, FluidShapes.fluidGas, 210_000),
-                MaterialLibAPI.getFluidStack(Materials.SulfurDioxide, FluidShapes.fluidGas, 380_000),
-                MaterialLibAPI.getFluidStack(Materials.NitrogenDioxide, FluidShapes.fluidGas, 140_000),
-                MaterialLibAPI.getFluidStack(Materials.Neon, FluidShapes.fluidLiquid, 36_000))
+                MaterialLibAPI.getFluidStack(Materials.SulfurTrioxide, FluidShapes.fluidGt, 210_000),
+                MaterialLibAPI.getFluidStack(Materials.SulfurDioxide, FluidShapes.fluidGt, 380_000),
+                MaterialLibAPI.getFluidStack(Materials.NitrogenDioxide, FluidShapes.fluidGt, 140_000),
+                MaterialLibAPI.getFluidStack(Materials.Neon, FluidShapes.fluidGt, 36_000))
             .duration(24 * SECONDS)
             .eut(TierEU.RECIPE_IV)
             .addTo(distillationTowerRecipes);
@@ -336,9 +330,9 @@ public class NetheriteRecipes {
         GTValues.RA.stdBuilder()
             .circuit(1)
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.Grade1PurifiedWater, FluidShapes.fluidLiquid, 4_000),
-                MaterialLibAPI.getFluidStack(Materials.NefariousGas, FluidShapes.fluidLiquid, 16_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.NefariousOil, FluidShapes.fluidLiquid, 12_000))
+                MaterialLibAPI.getFluidStack(Materials.Grade1PurifiedWater, FluidShapes.fluidGt, 4_000),
+                MaterialLibAPI.getFluidStack(Materials.NefariousGas, FluidShapes.fluidGt, 16_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.NefariousOil, FluidShapes.fluidGt, 12_000))
             .duration(26 * SECONDS)
             .eut(TierEU.RECIPE_IV)
             .addTo(crackingRecipes);
@@ -346,17 +340,17 @@ public class NetheriteRecipes {
         GTValues.RA.stdBuilder()
             .circuit(1)
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.Grade2PurifiedWater, FluidShapes.fluidLiquid, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.NefariousGas, FluidShapes.fluidLiquid, 16_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.NefariousOil, FluidShapes.fluidLiquid, 18_000))
+                MaterialLibAPI.getFluidStack(Materials.Grade2PurifiedWater, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.NefariousGas, FluidShapes.fluidGt, 16_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.NefariousOil, FluidShapes.fluidGt, 18_000))
             .duration(6 * SECONDS)
             .eut(TierEU.RECIPE_IV)
             .addTo(crackingRecipes);
 
         GTValues.RA.stdBuilder()
             .itemInputs(ItemList.Heavy_Hellish_Mud.get(32))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.PoorNetherWaste, FluidShapes.fluidLiquid, 16_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.RichNetherWaste, FluidShapes.fluidLiquid, 16_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.PoorNetherWaste, FluidShapes.fluidGt, 16_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.RichNetherWaste, FluidShapes.fluidGt, 16_000))
             .duration(15 * SECONDS)
             .eut(TierEU.RECIPE_ZPM)
             .addTo(mixerRecipes);
@@ -375,7 +369,7 @@ public class NetheriteRecipes {
 
             GTValues.RA.stdBuilder()
                 .itemInputs(getModItem(EtFuturumRequiem.ID, "netherite_scrap", 3, missing))
-                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NefariousOil, FluidShapes.fluidLiquid, 16_000))
+                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NefariousOil, FluidShapes.fluidGt, 16_000))
                 .itemOutputs(getModItem(EtFuturumRequiem.ID, "ancient_debris", 1))
                 .duration(1 * TICKS)
                 .eut(TierEU.RECIPE_UEV)
@@ -401,7 +395,7 @@ public class NetheriteRecipes {
 
             GTValues.RA.stdBuilder()
                 .itemInputs(ItemList.Hot_Netherite_Scrap.get(2))
-                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.RichNetherWaste, FluidShapes.fluidLiquid, 2_000))
+                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.RichNetherWaste, FluidShapes.fluidGt, 2_000))
                 .itemOutputs(
                     ItemList.Netherite_Scrap_Seed.get(1),
                     getModItem(EtFuturumRequiem.ID, "netherite_scrap", 2, missing))
@@ -412,7 +406,7 @@ public class NetheriteRecipes {
 
             GTValues.RA.stdBuilder()
                 .itemInputs(ItemList.Hot_Netherite_Scrap.get(16), ItemList.Heavy_Hellish_Mud.get(16))
-                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.PoorNetherWaste, FluidShapes.fluidLiquid, 8_000))
+                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.PoorNetherWaste, FluidShapes.fluidGt, 8_000))
                 .itemOutputs(
                     ItemList.Brittle_Netherite_Scrap.get(3),
                     getModItem(EtFuturumRequiem.ID, "netherite_scrap", 16, missing))
@@ -423,7 +417,7 @@ public class NetheriteRecipes {
 
         GTValues.RA.stdBuilder()
             .itemInputs(ItemList.Netherite_Scrap_Seed.get(1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.PoorNetherWaste, FluidShapes.fluidLiquid, 16_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.PoorNetherWaste, FluidShapes.fluidGt, 16_000))
             .itemOutputs(ItemList.Brittle_Netherite_Scrap.get(3), ItemList.Netherite_Scrap_Seed.get(1))
             .outputChances(5000, 5000)
             .duration(60 * SECONDS)

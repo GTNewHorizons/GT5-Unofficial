@@ -184,7 +184,13 @@ public abstract class CommonMetaTileEntity implements IMetaTileEntity {
     public void onDisableWorking() {}
 
     @Override
-    public void inValidate() {}
+    public void inValidate() {
+        IGregTechTileEntity base = getBaseMetaTileEntity();
+        if (base != null && base.isClientSide()) {
+            base.setActive(false);
+            this.onClientSoundStateChanged();
+        }
+    }
 
     @Override
     public void onRemoval() {}
@@ -266,12 +272,6 @@ public abstract class CommonMetaTileEntity implements IMetaTileEntity {
     @Override
     public boolean setStackToZeroInsteadOfNull(int index) {
         return false;
-    }
-
-    @Override
-    public ArrayList<String> getSpecialDebugInfo(IGregTechTileEntity baseMetaTileEntity, EntityPlayer player,
-        int logLevel, ArrayList<String> list) {
-        return list;
     }
 
     @Override

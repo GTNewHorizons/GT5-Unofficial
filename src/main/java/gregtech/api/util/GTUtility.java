@@ -1,5 +1,6 @@
 package gregtech.api.util;
 
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatFluid;
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static gregtech.GTLoggers.GT_FML_LOGGER;
 import static gregtech.api.enums.GTValues.COMPASS_DIRECTIONS;
@@ -24,6 +25,7 @@ import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.math.BigInteger;
+import java.math.RoundingMode;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.util.AbstractCollection;
@@ -130,6 +132,7 @@ import com.google.auto.value.AutoValue;
 import com.google.common.base.Splitter;
 import com.google.common.collect.ImmutableMap;
 import com.gtnewhorizon.gtnhlib.item.ItemStackNBT;
+import com.gtnewhorizon.gtnhlib.util.numberformatting.options.CompactOptions;
 import com.gtnewhorizon.structurelib.alignment.enumerable.ExtendedFacing;
 import com.gtnewhorizon.structurelib.alignment.enumerable.Flip;
 import com.gtnewhorizon.structurelib.alignment.enumerable.Rotation;
@@ -157,6 +160,7 @@ import gregtech.api.enums.SoundResource;
 import gregtech.api.enums.SubTag;
 import gregtech.api.enums.Textures;
 import gregtech.api.hazards.HazardProtection;
+import gregtech.api.hazards.Radiation;
 import gregtech.api.interfaces.IBlockContainer;
 import gregtech.api.interfaces.IHasIndexedTexture;
 import gregtech.api.interfaces.IProjectileItem;
@@ -187,7 +191,6 @@ import ic2.api.recipe.IRecipeInput;
 import ic2.api.recipe.RecipeInputItemStack;
 import ic2.api.recipe.RecipeInputOreDict;
 import ic2.api.recipe.RecipeOutput;
-import ic2.core.IC2Potion;
 import ic2.core.init.BlocksItems;
 import ic2.core.init.InternalName;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
@@ -1321,7 +1324,7 @@ public class GTUtility {
             ItemList.Display_Fluid.getItem()
                 .getDamage(aDisplayStack));
 
-        return new FluidStack(tFluid, tNBT != null ? (int) tNBT.getLong("mFluidDisplayAmount") : 0);
+        return createFluidStack(tFluid, tNBT != null ? tNBT.getLong("mFluidDisplayAmount") : 0);
     }
 
     public static FluidStack getFluidForFilledItem(ItemStack stack, boolean checkIFluidContainerItems) {
@@ -2040,6 +2043,7 @@ public class GTUtility {
     private static boolean applyHeatDamage(EntityLivingBase aEntity, float aDamage, DamageSource source) {
         if (aDamage > 0 && aEntity != null
             && !aEntity.isImmuneToFire()
+            && !aEntity.isPotionActive(Potion.fireResistance)
             && !HazardProtection.isWearingFullHeatHazmat(aEntity)) {
             try {
                 return aEntity.attackEntityFrom(source, aDamage);
@@ -2112,10 +2116,10 @@ public class GTUtility {
                     Math.max(0, (5 * aLevel) / 7)));
             aEntity.addPotionEffect(
                 new PotionEffect(
-                    IC2Potion.radiation.id,
+                    Radiation.INSTANCE.id,
                     aLevel * 180 * aAmountOfItems + Math.max(
                         0,
-                        ((tEffect = aEntity.getActivePotionEffect(IC2Potion.radiation)) == null ? 0
+                        ((tEffect = aEntity.getActivePotionEffect(Radiation.INSTANCE)) == null ? 0
                             : tEffect.getDuration())),
                     Math.max(0, (5 * aLevel) / 7)));
             return true;
@@ -2449,8 +2453,7 @@ public class GTUtility {
         }
     }
 
-    public static boolean moveEntityToDimensionAtCoords(Entity entity, int aDimension, double aX, double aY,
-        double aZ) {
+    public static boolean moveEntityToDimensionAtCoords(Entity entity, int dim, double x, double y, double z) {
         // Credit goes to BrandonCore Author :!:
 
         if (entity == null || entity.worldObj.isRemote) return false;
@@ -2458,21 +2461,29 @@ public class GTUtility {
         if (entity.riddenByEntity != null) entity.riddenByEntity.mountEntity(null);
 
         World startWorld = entity.worldObj;
+        if (startWorld.provider.dimensionId == dim) {
+            // Perform a simple in-world teleport
+            if (entity instanceof EntityLivingBase livingBase) {
+                livingBase.setPositionAndUpdate(x, y, z);
+            } else {
+                entity.setPosition(x, y, z);
+            }
+            return true;
+        }
+
         WorldServer destinationWorld = FMLCommonHandler.instance()
             .getMinecraftServerInstance()
-            .worldServerForDimension(aDimension);
+            .worldServerForDimension(dim);
 
         if (destinationWorld == null) {
             return false;
         }
 
-        boolean interDimensional = startWorld.provider.dimensionId != destinationWorld.provider.dimensionId;
-        if (!interDimensional) return false;
         startWorld.updateEntityWithOptionalForce(entity, false); // added
 
         if (entity instanceof EntityPlayerMP player) {
             player.closeScreen(); // added
-            player.dimension = aDimension;
+            player.dimension = dim;
             player.playerNetServerHandler.sendPacket(
                 new S07PacketRespawn(
                     player.dimension,
@@ -2497,9 +2508,9 @@ public class GTUtility {
             startWorld.onEntityRemoved(entity);
         }
 
-        entity.setLocationAndAngles(aX, aY, aZ, entity.rotationYaw, entity.rotationPitch);
+        entity.setLocationAndAngles(x, y, z, entity.rotationYaw, entity.rotationPitch);
 
-        destinationWorld.theChunkProviderServer.loadChunk((int) aX >> 4, (int) aZ >> 4);
+        destinationWorld.theChunkProviderServer.loadChunk((int) x >> 4, (int) z >> 4);
 
         destinationWorld.theProfiler.startSection("placing");
         if (!(entity instanceof EntityPlayer)) {
@@ -2516,15 +2527,15 @@ public class GTUtility {
         }
         destinationWorld.spawnEntityInWorld(entity);
         entity.setWorld(destinationWorld);
-        entity.setLocationAndAngles(aX, aY, aZ, entity.rotationYaw, entity.rotationPitch);
+        entity.setLocationAndAngles(x, y, z, entity.rotationYaw, entity.rotationPitch);
 
         destinationWorld.updateEntityWithOptionalForce(entity, false);
-        entity.setLocationAndAngles(aX, aY, aZ, entity.rotationYaw, entity.rotationPitch);
+        entity.setLocationAndAngles(x, y, z, entity.rotationYaw, entity.rotationPitch);
 
         if ((entity instanceof EntityPlayerMP player)) {
             player.mcServer.getConfigurationManager()
                 .func_72375_a(player, destinationWorld);
-            player.playerNetServerHandler.setPlayerLocation(aX, aY, aZ, player.rotationYaw, player.rotationPitch);
+            player.playerNetServerHandler.setPlayerLocation(x, y, z, player.rotationYaw, player.rotationPitch);
         }
 
         destinationWorld.updateEntityWithOptionalForce(entity, false);
@@ -2548,15 +2559,11 @@ public class GTUtility {
                     startWorld.provider.dimensionId,
                     destinationWorld.provider.dimensionId);
         }
-        entity.setLocationAndAngles(aX, aY, aZ, entity.rotationYaw, entity.rotationPitch);
+        entity.setLocationAndAngles(x, y, z, entity.rotationYaw, entity.rotationPitch);
 
         destinationWorld.theProfiler.endSection();
         entity.fallDistance = 0;
         return true;
-    }
-
-    public static int getScaleCoordinates(double aValue, int aScale) {
-        return (int) Math.floor(aValue / aScale);
     }
 
     /**
@@ -2974,10 +2981,13 @@ public class GTUtility {
             ArrayList<String> tOilsTransformed = new ArrayList<>(aOils.size());
             for (String aStr : aOils) {
                 String[] aStats = aStr.split(",");
-                tOilsTransformed.add(aStats[0] + ": " + aStats[1] + "L " + aStats[2]);
+                tOilsTransformed.add(aStats[0] + ": " + aStats[1] + " " + aStats[2]);
             }
 
             tNBT.setString("prospection_oils", joinListToString(tOilsTransformed));
+            // The book text is built here on the server, so it can not follow the reader's fluid unit setting. The
+            // header just says per operation. Data written before has no flag and keeps the old unit in the lines.
+            tNBT.setBoolean("prospection_oils_per_op", true);
 
             String tOilsPosStr = getProspectionOilPosStr(aX, aZ);
 
@@ -3077,7 +3087,8 @@ public class GTUtility {
 
                 if (tOres != null) fillBookWithList(tNBTList, "Ores Found %s\n\n", "\n", 7, tOres);
 
-                if (tOils != null) fillBookWithList(tNBTList, "Oils%s\n\n", "\n", 9, tOils);
+                String tOilsHeader = tNBT.getBoolean("prospection_oils_per_op") ? "Oils (per Op)%s\n\n" : "Oils%s\n\n";
+                if (tOils != null) fillBookWithList(tNBTList, tOilsHeader, "\n", 9, tOils);
 
                 tNBTList.appendTag(new NBTTagString(getProspectionGridPage()));
                 tNBTList.appendTag(new NBTTagString(getProspectionOilLocationPage(tOilsPosStr)));
@@ -3807,6 +3818,22 @@ public class GTUtility {
         /**
          * This method copies NBT, as it is mutable.
          */
+        public static ItemId createWithStackSize(ItemStack itemStack) {
+            NBTTagCompound nbt = itemStack.getTagCompound();
+            if (nbt != null) {
+                nbt = (NBTTagCompound) nbt.copy();
+            }
+
+            return new AutoValue_GTUtility_ItemId(
+                itemStack.getItem(),
+                Items.feather.getDamage(itemStack),
+                nbt,
+                itemStack.stackSize);
+        }
+
+        /**
+         * This method copies NBT, as it is mutable.
+         */
         public static ItemId create(Item item, int metaData, @Nullable NBTTagCompound nbt) {
             if (nbt != null) {
                 nbt = (NBTTagCompound) nbt.copy();
@@ -4044,6 +4071,17 @@ public class GTUtility {
     }
 
     /**
+     * Options for a compact amount with {@code NumberFormatUtil.formatNumberCompact}: exact up to 9,999, then one
+     * decimal
+     * (12.3K, 1.2M, 4.5Q). Rounds down so it never shows more than there is, and never goes exponential. Six characters
+     * at most, which still fits a slot at half scale. Format on the client only, like any number.
+     */
+    public static final CompactOptions COMPACT_AMOUNT = new CompactOptions().setCompactThreshold(10_000)
+        .setDecimalPlaces(1)
+        .setRoundingMode(RoundingMode.DOWN)
+        .disableExponentialFormatting();
+
+    /**
      * Formats a tick value into a localized string with using seconds or ticks, works with plurals too
      *
      * @param ticks The number of ticks
@@ -4092,6 +4130,8 @@ public class GTUtility {
         final String perHourText = translateToLocal("GT5U.gui.text.per_hour") + " ";
         final String perDayText = translateToLocal("GT5U.gui.text.per_day") + " ";
 
+        final Function<Number, String> formatAmount = value -> isLiquid ? formatFluid(value) : formatNumber(value);
+
         final Function<Double, Double> roundNumber = (number) -> {
             if (Math.abs(number) < 10) {
                 return Math.round(number * 100) / 100.0;
@@ -4111,16 +4151,11 @@ public class GTUtility {
             }
         } else {
             ret.append(EnumChatFormatting.RESET);
-            ret.append(
-                amountText + EnumChatFormatting.GOLD
-                    + formatNumber(amount)
-                    + (isLiquid ? "L" : "")
-                    + EnumChatFormatting.RESET);
+            ret.append(amountText + EnumChatFormatting.GOLD + formatAmount.apply(amount) + EnumChatFormatting.RESET);
             ret.append("\n");
             ret.append(
                 perTickText + EnumChatFormatting.GOLD
-                    + formatNumber(roundNumber.apply(perTick))
-                    + (isLiquid ? "L" : "")
+                    + formatAmount.apply(roundNumber.apply(perTick))
                     + (perSecond > 1_000_000 ? " " + translateToLocalFormatted(
                         "GT5U.gui.text.rate_large_suffix",
                         formatShortenedLong((long) perTick)) : "")
@@ -4128,8 +4163,7 @@ public class GTUtility {
             ret.append("\n");
             ret.append(
                 perSecondText + EnumChatFormatting.GOLD
-                    + formatNumber(roundNumber.apply(perSecond))
-                    + (isLiquid ? "L" : "")
+                    + formatAmount.apply(roundNumber.apply(perSecond))
                     + (perSecond > 1_000_000 ? " " + translateToLocalFormatted(
                         "GT5U.gui.text.rate_large_suffix",
                         formatShortenedLong((long) perSecond)) : "")
@@ -4137,8 +4171,7 @@ public class GTUtility {
             ret.append("\n");
             ret.append(
                 perMinuteText + EnumChatFormatting.GOLD
-                    + formatNumber(roundNumber.apply(perMinute))
-                    + (isLiquid ? "L" : "")
+                    + formatAmount.apply(roundNumber.apply(perMinute))
                     + (perMinute > 1_000_000 ? " " + translateToLocalFormatted(
                         "GT5U.gui.text.rate_large_suffix",
                         formatShortenedLong((long) perMinute)) : "")
@@ -4146,8 +4179,7 @@ public class GTUtility {
             ret.append("\n");
             ret.append(
                 perHourText + EnumChatFormatting.GOLD
-                    + formatNumber(roundNumber.apply(perHour))
-                    + (isLiquid ? "L" : "")
+                    + formatAmount.apply(roundNumber.apply(perHour))
                     + (perHour > 1_000_000 ? " " + translateToLocalFormatted(
                         "GT5U.gui.text.rate_large_suffix",
                         formatShortenedLong((long) perHour)) : "")
@@ -4155,8 +4187,7 @@ public class GTUtility {
             ret.append("\n");
             ret.append(
                 perDayText + EnumChatFormatting.GOLD
-                    + formatNumber(roundNumber.apply(perDay))
-                    + (isLiquid ? "L" : "")
+                    + formatAmount.apply(roundNumber.apply(perDay))
                     + (perDay > 1_000_000 ? " " + translateToLocalFormatted(
                         "GT5U.gui.text.rate_large_suffix",
                         formatShortenedLong((long) perDay)) : "")

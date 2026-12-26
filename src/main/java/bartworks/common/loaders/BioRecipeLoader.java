@@ -157,7 +157,7 @@ public class BioRecipeLoader {
 
         GTValues.RA.stdBuilder()
             .special(BioCultureEnum.getPetriDish(BioCultureLoader.anaerobicOil))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.FermentedBiomass, FluidShapes.fluidLiquid, 10_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.FermentedBiomass, FluidShapes.fluidGt, 10_000))
             .fluidOutputs(new FluidStack(FluidLoader.fulvicAcid, 1_000))
             .metadata(GLASS, 3)
             .duration(2 * MINUTES + 17 * SECONDS + 8 * TICKS)

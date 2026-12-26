@@ -48,8 +48,7 @@ public class ProcessingGem implements PartRecipeGenerator {
         boolean noSmelting = MaterialUtils.hasFlag(material, GTMaterialFlag.NO_SMELTING);
         boolean specialRecipeReq = MaterialUtils.hasFlag(material, GTMaterialFlag.MORTAR_GRINDABLE);
         boolean fuelPower = MaterialUtils.fuelPower(material) > 0;
-        boolean unifiable = MaterialUtils.unifiable(material);
-        boolean implodable = !MaterialUtils.hasFlag(material, GTMaterialFlag.NO_BLAST);
+        boolean implodable = !MaterialUtils.hasFlag(material, GTMaterialFlag.NO_IMPLODE);
 
         // Nether quartz is skipped due to its 4:1 ratio.
         if (material == Materials.NetherQuartz) return;
@@ -196,28 +195,26 @@ public class ProcessingGem implements PartRecipeGenerator {
                         }
                     }
                 } else {
-                    if (unifiable) {
-                        if (implodable) addTierImplosion(material, stack, Shapes.gemFlawless);
-                        // Crafting recipes
-                        {
+                    if (implodable) addTierImplosion(material, stack, Shapes.gemFlawless);
+                    // Crafting recipes
+                    {
+                        GTModHandler.addCraftingRecipe(
+                            MaterialLibAPI.getStack(material, Shapes.gem, 2),
+                            GTModHandler.RecipeBits.BITS_STD,
+                            new Object[] { "h", "X", 'X', OrePrefixes.gemFlawless.ingredient(material) });
+
+                        if (MaterialUtils.hasFlag(material, GTMaterialFlag.SMELTING_TO_GEM)) {
                             GTModHandler.addCraftingRecipe(
-                                MaterialLibAPI.getStack(material, Shapes.gem, 2),
+                                GTUtility.copyAmount(1, stack),
                                 GTModHandler.RecipeBits.BITS_STD,
-                                new Object[] { "h", "X", 'X', OrePrefixes.gemFlawless.ingredient(material) });
+                                new Object[] { "XXX", "XXX", "XXX", 'X', OrePrefixes.nugget.ingredient(material) });
+                        }
 
-                            if (MaterialUtils.hasFlag(material, GTMaterialFlag.SMELTING_TO_GEM)) {
-                                GTModHandler.addCraftingRecipe(
-                                    GTUtility.copyAmount(1, stack),
-                                    GTModHandler.RecipeBits.BITS_STD,
-                                    new Object[] { "XXX", "XXX", "XXX", 'X', OrePrefixes.nugget.ingredient(material) });
-                            }
-
-                            if (specialRecipeReq) {
-                                GTModHandler.addCraftingRecipe(
-                                    MaterialLibAPI.getStack(material, Shapes.dust, 1),
-                                    GTModHandler.RecipeBits.BITS_STD,
-                                    new Object[] { "X", "m", 'X', OrePrefixes.gem.ingredient(material) });
-                            }
+                        if (specialRecipeReq) {
+                            GTModHandler.addCraftingRecipe(
+                                MaterialLibAPI.getStack(material, Shapes.dust, 1),
+                                GTModHandler.RecipeBits.BITS_STD,
+                                new Object[] { "X", "m", 'X', OrePrefixes.gem.ingredient(material) });
                         }
                     }
                 }
@@ -264,21 +261,19 @@ public class ProcessingGem implements PartRecipeGenerator {
                             .addTo(latheRecipes);
                     }
 
-                    if (unifiable) {
-                        if (implodable) addTierImplosion(material, stack, Shapes.gemFlawed);
+                    if (implodable) addTierImplosion(material, stack, Shapes.gemFlawed);
 
-                        // Crafting recipes
-                        {
+                    // Crafting recipes
+                    {
+                        GTModHandler.addCraftingRecipe(
+                            MaterialLibAPI.getStack(material, Shapes.gemChipped, 2),
+                            GTModHandler.RecipeBits.BITS_STD,
+                            new Object[] { "h", "X", 'X', OrePrefixes.gemFlawed.ingredient(material) });
+                        if (specialRecipeReq) {
                             GTModHandler.addCraftingRecipe(
-                                MaterialLibAPI.getStack(material, Shapes.gemChipped, 2),
+                                MaterialLibAPI.getStack(material, Shapes.dustSmall, 1),
                                 GTModHandler.RecipeBits.BITS_STD,
-                                new Object[] { "h", "X", 'X', OrePrefixes.gemFlawed.ingredient(material) });
-                            if (specialRecipeReq) {
-                                GTModHandler.addCraftingRecipe(
-                                    MaterialLibAPI.getStack(material, Shapes.dustSmall, 1),
-                                    GTModHandler.RecipeBits.BITS_STD,
-                                    new Object[] { "X", "m", 'X', OrePrefixes.gemChipped.ingredient(material) });
-                            }
+                                new Object[] { "X", "m", 'X', OrePrefixes.gemChipped.ingredient(material) });
                         }
                     }
                 }
@@ -306,15 +301,13 @@ public class ProcessingGem implements PartRecipeGenerator {
                 }
 
                 if (!noWorking) {
-                    if (unifiable) {
-                        // Crafting recipes
-                        {
-                            if (specialRecipeReq) {
-                                GTModHandler.addCraftingRecipe(
-                                    MaterialLibAPI.getStack(material, Shapes.dust, 4),
-                                    GTModHandler.RecipeBits.BITS_STD,
-                                    new Object[] { "X", "m", 'X', OrePrefixes.gemExquisite.ingredient(material) });
-                            }
+                    // Crafting recipes
+                    {
+                        if (specialRecipeReq) {
+                            GTModHandler.addCraftingRecipe(
+                                MaterialLibAPI.getStack(material, Shapes.dust, 4),
+                                GTModHandler.RecipeBits.BITS_STD,
+                                new Object[] { "X", "m", 'X', OrePrefixes.gemExquisite.ingredient(material) });
                         }
                     }
                 }
@@ -352,21 +345,19 @@ public class ProcessingGem implements PartRecipeGenerator {
                             .addTo(latheRecipes);
                     }
 
-                    if (unifiable) {
-                        if (implodable) addTierImplosion(material, stack, Shapes.gem);
+                    if (implodable) addTierImplosion(material, stack, Shapes.gem);
 
-                        // Crafting recipes
-                        {
+                    // Crafting recipes
+                    {
+                        GTModHandler.addCraftingRecipe(
+                            MaterialLibAPI.getStack(material, Shapes.gemFlawed, 2),
+                            GTModHandler.RecipeBits.BITS_STD,
+                            new Object[] { "h", "X", 'X', OrePrefixes.gem.ingredient(material) });
+                        if (specialRecipeReq) {
                             GTModHandler.addCraftingRecipe(
-                                MaterialLibAPI.getStack(material, Shapes.gemFlawed, 2),
+                                MaterialLibAPI.getStack(material, Shapes.dustSmall, 2),
                                 GTModHandler.RecipeBits.BITS_STD,
-                                new Object[] { "h", "X", 'X', OrePrefixes.gem.ingredient(material) });
-                            if (specialRecipeReq) {
-                                GTModHandler.addCraftingRecipe(
-                                    MaterialLibAPI.getStack(material, Shapes.dustSmall, 2),
-                                    GTModHandler.RecipeBits.BITS_STD,
-                                    new Object[] { "X", "m", 'X', OrePrefixes.gemFlawed.ingredient(material) });
-                            }
+                                new Object[] { "X", "m", 'X', OrePrefixes.gemFlawed.ingredient(material) });
                         }
                     }
                 }
@@ -418,21 +409,19 @@ public class ProcessingGem implements PartRecipeGenerator {
                             .addTo(latheRecipes);
                     }
 
-                    if (unifiable) {
-                        if (implodable) addTierImplosion(material, stack, Shapes.gemExquisite);
+                    if (implodable) addTierImplosion(material, stack, Shapes.gemExquisite);
 
-                        // Crafting recipes
-                        {
+                    // Crafting recipes
+                    {
+                        GTModHandler.addCraftingRecipe(
+                            MaterialLibAPI.getStack(material, Shapes.gemFlawless, 2),
+                            GTModHandler.RecipeBits.BITS_STD,
+                            new Object[] { "h", "X", 'X', OrePrefixes.gemExquisite.ingredient(material) });
+                        if (specialRecipeReq) {
                             GTModHandler.addCraftingRecipe(
-                                MaterialLibAPI.getStack(material, Shapes.gemFlawless, 2),
+                                MaterialLibAPI.getStack(material, Shapes.dust, 2),
                                 GTModHandler.RecipeBits.BITS_STD,
-                                new Object[] { "h", "X", 'X', OrePrefixes.gemExquisite.ingredient(material) });
-                            if (specialRecipeReq) {
-                                GTModHandler.addCraftingRecipe(
-                                    MaterialLibAPI.getStack(material, Shapes.dust, 2),
-                                    GTModHandler.RecipeBits.BITS_STD,
-                                    new Object[] { "X", "m", 'X', OrePrefixes.gemFlawless.ingredient(material) });
-                            }
+                                new Object[] { "X", "m", 'X', OrePrefixes.gemFlawless.ingredient(material) });
                         }
                     }
                 }

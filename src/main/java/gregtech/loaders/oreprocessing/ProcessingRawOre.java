@@ -5,11 +5,13 @@ import static gregtech.api.util.GTRecipeBuilder.SECONDS;
 import net.minecraft.item.ItemStack;
 
 import com.ruling_0.materiallib.api.Material;
+import com.ruling_0.materiallib.api.MaterialLibAPI;
 import com.ruling_0.materiallib.api.Shape;
 
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.TierEU;
+import gregtech.api.enums.materials.FluidShapes;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.material.GTMaterialFlag;
 import gregtech.api.material.MaterialUtils;
@@ -33,7 +35,11 @@ public class ProcessingRawOre implements PartRecipeGenerator {
         if (MaterialUtils.hasFlag(material, GTMaterialFlag.ICE_ORE)) {
             GTValues.RA.stdBuilder()
                 .itemInputs(GTUtility.copyAmount(1, stack))
-                .fluidOutputs(MaterialUtils.gas(material, 1000L * MaterialUtils.oreMultiplier(material)))
+                .fluidOutputs(
+                    MaterialLibAPI.findFluidStack(
+                        material,
+                        FluidShapes.fluidGt,
+                        (int) (1000L * MaterialUtils.oreMultiplier(material))))
                 .duration(2 * SECONDS)
                 .eut(TierEU.RECIPE_MV)
                 .addTo(RecipeMaps.fluidExtractionRecipes);

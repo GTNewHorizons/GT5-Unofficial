@@ -35,7 +35,7 @@ public class RecipeLoaderGTNH {
         GTValues.RA.stdBuilder()
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(Materials.Plutonium241, FluidShapes.fluidMolten, INGOTS),
-                MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidGas, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Curium, FluidShapes.fluidMolten, 1 * INGOTS))
             .duration(3 * SECONDS + 4 * TICKS)
             .eut(98304)
@@ -66,7 +66,7 @@ public class RecipeLoaderGTNH {
         GTValues.RA.stdBuilder()
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(Materials.Manganese, FluidShapes.fluidMolten, INGOTS),
-                MaterialLibAPI.getFluidStack(Materials.Neon, FluidShapes.fluidLiquid, 500))
+                MaterialLibAPI.getFluidStack(Materials.Neon, FluidShapes.fluidGt, 500))
             .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Bromine, FluidShapes.fluidPlasma, 1 * INGOTS))
             .duration(1 * SECONDS + 12 * TICKS)
             .eut(196608)
@@ -75,7 +75,7 @@ public class RecipeLoaderGTNH {
 
         GTValues.RA.stdBuilder()
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.Fluorine, FluidShapes.fluidGas, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.Fluorine, FluidShapes.fluidGt, 1_000),
                 MaterialLibAPI.getFluidStack(Materials.Selenium, FluidShapes.fluidMolten, 1 * INGOTS))
             .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Technetium, FluidShapes.fluidPlasma, 2 * INGOTS))
             .duration(3 * SECONDS + 4 * TICKS)

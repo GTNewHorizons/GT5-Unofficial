@@ -35,10 +35,10 @@ import net.minecraft.inventory.Slot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
-import net.minecraft.nbt.NBTTagString;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.util.StatCollector;
@@ -57,6 +57,10 @@ import com.cleanroommc.modularui.screen.ModularPanel;
 import com.cleanroommc.modularui.screen.UISettings;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
 import com.glodblock.github.common.item.ItemFluidPacket;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentFluid;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentFluidName;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentItemName;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizons.modularui.api.drawable.IDrawable;
 import com.gtnewhorizons.modularui.api.math.Alignment;
 import com.gtnewhorizons.modularui.api.math.Size;
@@ -69,6 +73,7 @@ import com.gtnewhorizons.modularui.common.widget.SlotGroup;
 import com.gtnewhorizons.modularui.common.widget.SlotWidget;
 
 import appeng.api.AEApi;
+import appeng.api.crafting.IPatternTargetKey;
 import appeng.api.implementations.ICraftingPatternItem;
 import appeng.api.implementations.IPowerChannelState;
 import appeng.api.interfaces.IInterfaceNameProvider;
@@ -100,10 +105,8 @@ import appeng.me.GridAccessException;
 import appeng.me.cache.CraftingGridCache;
 import appeng.me.helpers.AENetworkProxy;
 import appeng.me.helpers.IGridProxyable;
-import appeng.util.IWideReadableNumberConverter;
 import appeng.util.PatternMultiplierHelper;
 import appeng.util.Platform;
-import appeng.util.ReadableNumberConverter;
 import appeng.util.ScheduledReason;
 import appeng.util.TunnelPatternExpander;
 import appeng.util.inv.MEInventoryCrafting;
@@ -116,7 +119,6 @@ import gregtech.api.gui.modularui.GTUITextures;
 import gregtech.api.interfaces.IMEConnectable;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.CommonBaseMetaTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
@@ -124,6 +126,7 @@ import gregtech.api.metatileentity.implementations.MTEHatchInputBus;
 import gregtech.api.modularui2.ProxiedMteGui.ProxiedMteGuiData;
 import gregtech.api.objects.GTDualInputPattern;
 import gregtech.api.render.TextureFactory;
+import gregtech.api.util.DataStickDisplay;
 import gregtech.api.util.GTSplit;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.GTWaila;
@@ -725,14 +728,17 @@ public class MTEHatchCraftingInputME extends MTEHatchInputBus implements IPowerC
         if (getCrafterIcon() != null) {
             return getCrafterIcon().getUnlocalizedName();
         } else {
-            return getLocalName();
+            return getLocalNameKey();
         }
     }
 
     @Override
     public IChatComponent getNameSuffix() {
-        if (hasCustomName()) return null;
+        return hasCustomName() ? null : getPatternTargetSuffix();
+    }
 
+    @Override
+    public IChatComponent getPatternTargetSuffix() {
         IChatComponent suffix = null;
 
         IGregTechTileEntity base = getBaseMetaTileEntity();
@@ -740,18 +746,33 @@ public class MTEHatchCraftingInputME extends MTEHatchInputBus implements IPowerC
             suffix = nameProvider.getInterfaceNameSuffix();
         }
 
-        List<ItemStack> manualSlots = new ArrayList<>();
-        for (int i = SLOT_MANUAL_START; i < SLOT_MANUAL_START + SLOT_MANUAL_SIZE; i++) {
-            if (mInventory[i] != null) {
-                manualSlots.add(mInventory[i]);
-            }
-        }
+        final List<ItemStack> manualSlots = getManualConfigItems();
         if (!manualSlots.isEmpty()) {
             IChatComponent manualSuffix = new ChatComponentNonConsumedItemsSuffix(manualSlots);
             suffix = suffix == null ? manualSuffix : suffix.appendSibling(manualSuffix);
         }
 
         return suffix;
+    }
+
+    @Override
+    public List<ItemStack> getMachineConfigIcons() {
+        final List<ItemStack> icons = new ArrayList<>();
+        if (getBaseMetaTileEntity() instanceof IInterfaceNameProvider provider) {
+            icons.addAll(provider.getMachineConfigIcons());
+        }
+        icons.addAll(getManualConfigItems());
+        return icons;
+    }
+
+    private List<ItemStack> getManualConfigItems() {
+        List<ItemStack> manualSlots = new ArrayList<>();
+        for (int i = SLOT_MANUAL_START; i < SLOT_MANUAL_START + SLOT_MANUAL_SIZE; i++) {
+            if (mInventory[i] != null && !GTUtility.isAnyIntegratedCircuit(mInventory[i])) {
+                manualSlots.add(mInventory[i]);
+            }
+        }
+        return manualSlots;
     }
 
     @Override
@@ -880,59 +901,61 @@ public class MTEHatchCraftingInputME extends MTEHatchInputBus implements IPowerC
         return true;
     }
 
-    private String describePattern(ICraftingPatternDetails patternDetails) {
-        return Arrays.stream(patternDetails.getCondensedOutputs())
-            .map(
-                aeItemStack -> aeItemStack.getItem()
-                    .getItemStackDisplayName(aeItemStack.getItemStack()))
-            .collect(Collectors.joining(", "));
+    private IChatComponent describePattern(ICraftingPatternDetails patternDetails) {
+        IChatComponent outputs = new ChatComponentText("");
+        IAEItemStack[] condensed = patternDetails.getCondensedOutputs();
+        for (int i = 0; i < condensed.length; i++) {
+            if (i > 0) outputs.appendText(", ");
+            outputs.appendSibling(new ChatComponentItemName(condensed[i].getItemStack()));
+        }
+        return outputs;
     }
 
     @Override
-    public String[] getInfoData() {
-        List<String> ret = new ArrayList<>();
+    public void getInfoData(List<IChatComponent> ret) {
         ret.add(
-            (getProxy() != null && getProxy().isActive()) ? "GT5U.infodata.hatch.crafting_input_me.bus.online"
-                : IGregTechDeviceInformation
-                    .encode("GT5U.infodata.hatch.crafting_input_me.bus.offline", getAEDiagnostics()));
-        ret.add("GT5U.infodata.hatch.crafting_input_me.show_pattern." + (showPattern ? "enable" : "disabled"));
-        ret.add("GT5U.infodata.hatch.internal_inventory");
+            (getProxy() != null && getProxy().isActive())
+                ? new ChatComponentTranslation("GT5U.infodata.hatch.crafting_input_me.bus.online")
+                : new ChatComponentTranslation(
+                    "GT5U.infodata.hatch.crafting_input_me.bus.offline",
+                    getAEDiagnostics().setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED))));
+        ret.add(
+            new ChatComponentTranslation(
+                "GT5U.infodata.hatch.crafting_input_me.show_pattern." + (showPattern ? "enable" : "disabled")));
+        ret.add(new ChatComponentTranslation("GT5U.infodata.hatch.internal_inventory"));
         int i = 0;
         for (PatternSlot<MTEHatchCraftingInputME> slot : internalInventory) {
             if (slot == null) continue;
             if (slot.getPatternDetails() == null) continue;
-            IWideReadableNumberConverter nc = ReadableNumberConverter.INSTANCE;
-
             i += 1;
             ret.add(
-                IGregTechDeviceInformation.encode(
+                new ChatComponentTranslation(
                     "GT5U.infodata.hatch.internal_inventory.slot",
                     i,
-                    EnumChatFormatting.BLUE + describePattern(slot.getPatternDetails()) + EnumChatFormatting.RESET));
+                    describePattern(slot.getPatternDetails())
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.BLUE))));
             Map<GTUtility.ItemId, Long> itemMap = GTUtility.convertItemListToMap(slot.itemInventory);
             for (Map.Entry<GTUtility.ItemId, Long> entry : itemMap.entrySet()) {
                 ItemStack item = entry.getKey()
                     .getItemStack();
                 long amount = entry.getValue();
                 ret.add(
-                    item.getItem()
-                        .getItemStackDisplayName(item) + ": "
-                        + EnumChatFormatting.GOLD
-                        + nc.toWideReadableForm(amount)
-                        + EnumChatFormatting.RESET);
+                    new ChatComponentItemName(item).appendText(": ")
+                        .appendSibling(
+                            new ChatComponentNumber(amount)
+                                .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GOLD))));
             }
             Map<Fluid, Long> fluidMap = GTUtility.convertFluidListToMap(slot.fluidInventory);
             for (Map.Entry<Fluid, Long> entry : fluidMap.entrySet()) {
                 FluidStack fluid = new FluidStack(entry.getKey(), 1);
                 long amount = entry.getValue();
                 ret.add(
-                    fluid.getLocalizedName() + ": "
-                        + EnumChatFormatting.AQUA
-                        + nc.toWideReadableForm(amount)
-                        + EnumChatFormatting.RESET);
+                    new ChatComponentFluidName(fluid).appendText(": ")
+                        .appendSibling(
+                            new ChatComponentFluid(amount)
+                                .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.AQUA))));
             }
         }
-        return ret.toArray(new String[0]);
     }
 
     @Override
@@ -1131,108 +1154,145 @@ public class MTEHatchCraftingInputME extends MTEHatchInputBus implements IPowerC
     }
 
     @Override
+    public List<IPatternTargetKey> getPatternTargetKeys() {
+        final IPatternTargetKey key = getTargetKey();
+        return key == null ? Collections.emptyList() : Collections.singletonList(key);
+    }
+
+    @Override
     public void getWailaBody(ItemStack itemStack, List<String> currenttip, IWailaDataAccessor accessor,
         IWailaConfigHandler config) {
         NBTTagCompound tag = accessor.getNBTData();
-        if (tag.hasKey("nameLines")) {
-            NBTTagList nameLines = tag.getTagList("nameLines", Constants.NBT.TAG_STRING);
-            if (nameLines.tagCount() > 0) {
-                currenttip.add(EnumChatFormatting.AQUA + nameLines.getStringTagAt(0) + EnumChatFormatting.RESET);
-                // Indent everything below the machine name, so the listed items read as one block
-                for (int i = 1; i < nameLines.tagCount(); i++) {
-                    currenttip
-                        .add(EnumChatFormatting.AQUA + "  " + nameLines.getStringTagAt(i) + EnumChatFormatting.RESET);
-                }
+        if (tag.hasKey("craftingName")) {
+            NBTTagCompound nameData = tag.getCompoundTag("craftingName");
+            NBTTagList nameItems = tag.getTagList("craftingNameItems", Constants.NBT.TAG_COMPOUND);
+            int[] circuitNumbers = tag.getIntArray("craftingCircuits");
+            String head = getWailaDisplayName(nameData);
+            if (circuitNumbers.length > 0) {
+                try {
+                    head += String.format(
+                        Gregtech.machines.ghostCircuitSuffixFormat,
+                        Arrays.stream(circuitNumbers)
+                            .mapToObj(String::valueOf)
+                            .collect(Collectors.joining(", ")));
+                } catch (IllegalFormatException ignored) {}
+            }
+            if (nameData.hasKey("customName") || !head.equals(getLocalName()) || nameItems.tagCount() > 0) {
+                currenttip.add(EnumChatFormatting.AQUA + head + EnumChatFormatting.RESET);
+            }
+            for (int i = 0; i < nameItems.tagCount(); i++) {
+                ItemStack stack = ItemStack.loadItemStackFromNBT(nameItems.getCompoundTagAt(i));
+                if (stack == null) continue;
+                currenttip.add(
+                    EnumChatFormatting.AQUA + "  "
+                        + CommonBaseMetaTileEntity.getShortItemDisplayName(stack)
+                        + EnumChatFormatting.RESET);
             }
         }
         currenttip.add(
             StatCollector.translateToLocal(
-                "GT5U.infodata.hatch.crafting_input_me.show_pattern." + (showPattern ? "enable" : "disabled")));
-        if (tag.hasKey("inventory")) {
-            NBTTagList inventory = tag.getTagList("inventory", Constants.NBT.TAG_COMPOUND);
-            for (int i = 0; i < inventory.tagCount(); ++i) {
-                NBTTagCompound item = inventory.getCompoundTagAt(i);
-                String name = item.getString("name");
-                long amount = item.getLong("amount");
-                currenttip.add(GTWaila.getStackListLine(name, amount));
+                "GT5U.infodata.hatch.crafting_input_me.show_pattern."
+                    + (tag.getBoolean("showPattern") ? "enable" : "disabled")));
+        NBTTagList inventory = tag.getTagList("craftingInventory", Constants.NBT.TAG_COMPOUND);
+        for (int i = 0; i < inventory.tagCount(); i++) {
+            NBTTagCompound stackTag = inventory.getCompoundTagAt(i);
+            if (stackTag.hasKey("FluidName", Constants.NBT.TAG_STRING)) {
+                FluidStack fluid = FluidStack.loadFluidStackFromNBT(stackTag);
+                if (fluid != null) {
+                    currenttip.add(GTWaila.getStackListLine(fluid.getLocalizedName(), stackTag.getLong("amount")));
+                }
+            } else {
+                ItemStack stack = ItemStack.loadItemStackFromNBT(stackTag);
+                if (stack != null) {
+                    currenttip.add(GTWaila.getStackListLine(stack.getDisplayName(), stackTag.getLong("amount")));
+                }
             }
         }
         super.getWailaBody(itemStack, currenttip, accessor, config);
     }
 
-    /**
-     * Same content as {@link #getName()}, but with the circuit numbers and every displayed item on separate lines.
-     */
-    private NBTTagList getWailaNameLines() {
-        NBTTagList lines = new NBTTagList();
+    NBTTagCompound getWailaNameData() {
+        NBTTagCompound nameData = new NBTTagCompound();
         if (hasCustomName()) {
-            lines.appendTag(new NBTTagString(getCustomName()));
-            return lines;
+            nameData.setString("customName", getCustomName());
+        } else {
+            nameData.setString("nameKey", getLocalNameKey());
+            ItemStack icon = getCrafterIcon();
+            if (icon != null) nameData.setTag("icon", icon.writeToNBT(new NBTTagCompound()));
         }
+        return nameData;
+    }
 
-        String head = getCrafterIcon() != null ? getCrafterIcon().getDisplayName() : getLocalName();
+    static String getWailaDisplayName(NBTTagCompound nameData) {
+        if (nameData.hasKey("customName")) return nameData.getString("customName");
+        ItemStack icon = nameData.hasKey("icon") ? ItemStack.loadItemStackFromNBT(nameData.getCompoundTag("icon"))
+            : null;
+        return icon != null ? icon.getDisplayName() : StatCollector.translateToLocal(nameData.getString("nameKey"));
+    }
 
+    private void writeWailaNameDetails(NBTTagCompound tag) {
         List<Integer> circuitNumbers = new ArrayList<>();
         ItemStack ghostCircuit = getStackInSlot(getCircuitSlot());
         if (allowSelectCircuit() && ghostCircuit != null && ghostCircuit.getItemDamage() > 0) {
             circuitNumbers.add(ghostCircuit.getItemDamage());
         }
         circuitNumbers.addAll(getPhysicalCircuitNumbers());
-        if (!circuitNumbers.isEmpty()) {
-            try {
-                head += String.format(
-                    Gregtech.machines.ghostCircuitSuffixFormat,
-                    circuitNumbers.stream()
-                        .map(String::valueOf)
-                        .collect(Collectors.joining(", ")));
-            } catch (IllegalFormatException ignored) {}
-        }
-        lines.appendTag(new NBTTagString(head));
+        tag.setIntArray(
+            "craftingCircuits",
+            circuitNumbers.stream()
+                .mapToInt(Integer::intValue)
+                .toArray());
 
+        NBTTagList items = new NBTTagList();
         for (ItemStack item : getNonConsumedInputDisplayItems()) {
-            lines.appendTag(new NBTTagString(CommonBaseMetaTileEntity.getShortItemDisplayName(item)));
+            items.appendTag(item.writeToNBT(new NBTTagCompound()));
         }
-        for (int i = SLOT_MANUAL_START; i < SLOT_MANUAL_START + SLOT_MANUAL_SIZE; i++) {
-            if (mInventory[i] != null) {
-                lines.appendTag(new NBTTagString(CommonBaseMetaTileEntity.getShortItemDisplayName(mInventory[i])));
-            }
+        for (ItemStack item : getManualConfigItems()) {
+            items.appendTag(item.writeToNBT(new NBTTagCompound()));
         }
-        return lines;
+        tag.setTag("craftingNameItems", items);
     }
 
     @Override
     public void getWailaNBTData(EntityPlayerMP player, TileEntity tile, NBTTagCompound tag, World world, int x, int y,
         int z) {
         tag.setBoolean("showPattern", showPattern);
-        NBTTagList inventory = new NBTTagList();
-        HashMap<String, Long> nameToAmount = new HashMap<>();
+        Map<GTUtility.ItemId, Long> itemAmounts = new HashMap<>();
+        Map<GTUtility.FluidId, Long> fluidAmounts = new HashMap<>();
         for (Iterator<PatternSlot<MTEHatchCraftingInputME>> it = inventories(); it.hasNext();) {
             PatternSlot<MTEHatchCraftingInputME> i = it.next();
             for (ItemStack item : i.itemInventory) {
                 if (item != null && item.stackSize > 0) {
-                    String name = item.getDisplayName();
-                    nameToAmount.merge(name, (long) item.stackSize, Long::sum);
+                    itemAmounts.merge(GTUtility.ItemId.createNoCopy(item), (long) item.stackSize, Long::sum);
                 }
             }
             for (FluidStack fluid : i.fluidInventory) {
-                if (fluid != null && GTUtility.getFluidAmount(fluid) > 0) {
-                    String name = fluid.getLocalizedName();
-                    nameToAmount.merge(name, GTUtility.getFluidAmount(fluid), GTUtility::addSafe);
+                if (fluid == null) continue;
+                long amount = GTUtility.getFluidAmount(fluid);
+                if (amount > 0) {
+                    fluidAmounts.merge(
+                        GTUtility.FluidId.createNoCopy(fluid.getFluid(), null, fluid.tag),
+                        amount,
+                        GTUtility::addSafe);
                 }
             }
         }
-        for (Map.Entry<String, Long> entry : nameToAmount.entrySet()) {
-            NBTTagCompound item = new NBTTagCompound();
-            item.setString("name", entry.getKey());
-            item.setLong("amount", entry.getValue());
-            inventory.appendTag(item);
-        }
-
-        tag.setTag("inventory", inventory);
-        if (!Objects.equals(getName(), getLocalName())) {
-            // Send the name split into parts, so WAILA can put each one on its own line
-            tag.setTag("nameLines", getWailaNameLines());
-        }
+        NBTTagList inventory = new NBTTagList();
+        itemAmounts.forEach((item, amount) -> {
+            NBTTagCompound stackTag = item.getItemStack()
+                .writeToNBT(new NBTTagCompound());
+            stackTag.setLong("amount", amount);
+            inventory.appendTag(stackTag);
+        });
+        fluidAmounts.forEach((fluid, amount) -> {
+            NBTTagCompound stackTag = fluid.getFluidStack()
+                .writeToNBT(new NBTTagCompound());
+            stackTag.setLong("amount", amount);
+            inventory.appendTag(stackTag);
+        });
+        tag.setTag("craftingInventory", inventory);
+        tag.setTag("craftingName", getWailaNameData());
+        if (!hasCustomName()) writeWailaNameDetails(tag);
         super.getWailaNBTData(player, tile, tag, world, x, y, z);
     }
 
@@ -1355,11 +1415,9 @@ public class MTEHatchCraftingInputME extends MTEHatchInputBus implements IPowerC
         tag.setInteger("y", aBaseMetaTileEntity.getYCoord());
         tag.setInteger("z", aBaseMetaTileEntity.getZCoord());
 
-        dataStick.stackTagCompound = tag;
-        dataStick.setStackDisplayName(
-            "Crafting Input Buffer Link Data Stick (" + aBaseMetaTileEntity
-                .getXCoord() + ", " + aBaseMetaTileEntity.getYCoord() + ", " + aBaseMetaTileEntity.getZCoord() + ")");
-        aPlayer.addChatMessage(new ChatComponentText("Saved Link Data to Data Stick"));
+        DataStickDisplay
+            .write(dataStick, tag, "crafting_link", tag.getInteger("x"), tag.getInteger("y"), tag.getInteger("z"));
+        aPlayer.addChatMessage(new ChatComponentTranslation("GT5U.chat.link.saved"));
     }
 
     @Override

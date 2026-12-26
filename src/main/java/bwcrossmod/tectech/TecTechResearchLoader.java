@@ -45,7 +45,7 @@ public class TecTechResearchLoader {
                 MaterialLibAPI.getStack(Materials.BlackPlutonium, Shapes.screw, 36) },
             new FluidStack[] {
                 MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 10 * INGOTS),
-                MaterialLibAPI.getFluidStack(Materials.Krypton, FluidShapes.fluidLiquid, 20_000) },
+                MaterialLibAPI.getFluidStack(Materials.Krypton, FluidShapes.fluidGt, 20_000) },
             ItemRegistry.voidminer[1].copy(),
             2 * MINUTES,
             (int) TierEU.RECIPE_ZPM);
@@ -64,7 +64,7 @@ public class TecTechResearchLoader {
                 MaterialLibAPI.getStack(Materials.Neutronium, Shapes.screw, 36) },
             new FluidStack[] {
                 MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 10 * INGOTS),
-                MaterialLibAPI.getFluidStack(Materials.Oganesson, FluidShapes.fluidLiquid, 20_000) },
+                MaterialLibAPI.getFluidStack(Materials.Oganesson, FluidShapes.fluidGt, 20_000) },
             ItemRegistry.voidminer[2].copy(),
             2 * MINUTES,
             (int) TierEU.RECIPE_UV);

@@ -24,7 +24,6 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-import net.minecraft.block.Block;
 import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
@@ -58,7 +57,6 @@ import gregtech.api.enums.SoundResource;
 import gregtech.api.enums.Textures;
 import gregtech.api.enums.materials.FluidShapes;
 import gregtech.api.enums.materials.Materials;
-import gregtech.api.enums.materials.TEBlockShapes;
 import gregtech.api.interfaces.IDataCopyable;
 import gregtech.api.interfaces.IHatchElement;
 import gregtech.api.interfaces.IIconContainer;
@@ -248,14 +246,7 @@ public class MTESpinmatron extends MTEExtendedPowerMultiBlockBase<MTESpinmatron>
         .addElement('G', ofBlock(supercriticalFluidTurbineCasing, 0)) // Turbine External Casing
         .addElement('H', CentrifugeHatchElement.ROTOR_ASSEMBLY.newAny(1538, 2)) // turbine hatches
         .addElement('a', ofStorageBlock(Materials.NaquadahAlloy)) // t1 block, Naq Alloy
-        .addElement(
-            'b',
-            lazy(
-                t -> ofBlock(
-                    Block.getBlockFromItem(
-                        MaterialLibAPI.getStack(Materials.Pikyonium64B, TEBlockShapes.frameGt, 1)
-                            .getItem()),
-                    0))) // t1 frame, Pikyonium
+        .addElement('b', ofFrame(Materials.Pikyonium64B)) // t1 frame, Pikyonium
         .addElement(
             'c',
             lazy(
@@ -672,7 +663,7 @@ public class MTESpinmatron extends MTEExtendedPowerMultiBlockBase<MTESpinmatron>
     private boolean checkFluid(int amount) {
         // checks for fluid in hatch, does not drain it.
         final FluidStack tFluid = tier2Fluid
-            ? MaterialLibAPI.getFluidStack(Materials.BiocatalyzedPropulsionFluid, FluidShapes.fluidLiquid, amount)
+            ? MaterialLibAPI.getFluidStack(Materials.BiocatalyzedPropulsionFluid, FluidShapes.fluidGt, amount)
             : new FluidStack(GTPPFluids.Kerosene, amount);
 
         return this.depleteInput(tFluid, true);
@@ -728,7 +719,7 @@ public class MTESpinmatron extends MTEExtendedPowerMultiBlockBase<MTESpinmatron>
 
             FluidStack tFluid = tier2Fluid
                 ? MaterialLibAPI
-                    .getFluidStack(Materials.BiocatalyzedPropulsionFluid, FluidShapes.fluidLiquid, amountToDrain)
+                    .getFluidStack(Materials.BiocatalyzedPropulsionFluid, FluidShapes.fluidGt, amountToDrain)
                 : new FluidStack(GTPPFluids.Kerosene, amountToDrain); // gets fluid to drain
             for (MTEHatchInput mInputHatch : mInputHatches) {
                 if (drain(mInputHatch, tFluid, true)) {

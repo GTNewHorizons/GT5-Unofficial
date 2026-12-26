@@ -25,7 +25,6 @@ import javax.annotation.Nullable;
 
 import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
-import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.oredict.OreDictionary;
 
@@ -76,7 +75,8 @@ public class Godforge implements Runnable {
                 GT_FML_LOGGER.error("Godforge.convertToFluid: no unification data for {}", items[i]);
                 continue;
             }
-            molten[i] = MaterialUtils.molten(association.material.material, 1 * INGOTS);
+            molten[i] = MaterialLibAPI
+                .findFluidStack(association.material.material, FluidShapes.fluidMolten, (int) (1 * INGOTS));
         }
 
         return molten;
@@ -104,7 +104,7 @@ public class Godforge implements Runnable {
         exoticModulePlasmaFluidMap
             .forEach((fluid, weight) -> addPlasma(quarkGluon, plasmaOfFluid(fluid, 1000), weight, false));
         addExoticModuleRecipe(
-            MaterialLibAPI.getFluidStack(Materials.QuarkGluonPlasma, FluidShapes.fluidLiquid, 1_000),
+            MaterialLibAPI.getFluidStack(Materials.QuarkGluonPlasma, FluidShapes.fluidGt, 1_000),
             quarkGluon,
             true);
 
@@ -115,9 +115,8 @@ public class Godforge implements Runnable {
             MaterialLibAPI.getFluidStack(Materials.MagMatter, FluidShapes.fluidMolten, 4 * INGOTS),
             magmatter,
             false,
-            MaterialLibAPI.getFluidStack(Materials.Time, FluidShapes.fluidLiquid, MTEExoticModule.MAGMATTER_MIN_TIME),
-            MaterialLibAPI
-                .getFluidStack(Materials.Space, FluidShapes.fluidLiquid, MTEExoticModule.MAGMATTER_MIN_SPACE));
+            MaterialLibAPI.getFluidStack(Materials.Time, FluidShapes.fluidGt, MTEExoticModule.MAGMATTER_MIN_TIME),
+            MaterialLibAPI.getFluidStack(Materials.Space, FluidShapes.fluidGt, MTEExoticModule.MAGMATTER_MIN_SPACE));
     }
 
     private static void addPlasma(List<Plasma> plasmas, @Nullable FluidStack fluid, int weight, boolean fromItem) {
@@ -157,14 +156,14 @@ public class Godforge implements Runnable {
     @Nullable
     private static FluidStack plasmaOfDust(ItemStack dust, int amount) {
         ItemData association = MaterialData.getAssociation(dust);
-        return association == null ? null : MaterialUtils.plasma(association.material.material, amount);
+        return association == null ? null
+            : MaterialLibAPI.findFluidStack(association.material.material, FluidShapes.fluidPlasma, (int) amount);
     }
 
     @Nullable
     private static FluidStack plasmaOfFluid(FluidStack fluid, int amount) {
-        String[] fluidName = fluid.getUnlocalizedName()
-            .split("\\.");
-        return FluidRegistry.getFluidStack("plasma." + fluidName[fluidName.length - 1], amount);
+        return MaterialLibAPI
+            .findFluidStack(MaterialUtils.materialOfFluid(fluid.getFluid()), FluidShapes.fluidPlasma, (int) amount);
     }
 
     @Override
@@ -570,16 +569,16 @@ public class Godforge implements Runnable {
             {
                 // Single step
                 FluidStack[] fluids_t0_1step = {
-                    MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidGas, 500),
-                    MaterialLibAPI.getFluidStack(Materials.Nitrogen, FluidShapes.fluidGas, 500),
-                    MaterialLibAPI.getFluidStack(Materials.Argon, FluidShapes.fluidGas, 500),
-                    MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 500),
-                    MaterialLibAPI.getFluidStack(Materials.Deuterium, FluidShapes.fluidGas, 500),
-                    MaterialLibAPI.getFluidStack(Materials.Fluorine, FluidShapes.fluidGas, 500),
-                    MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 500),
-                    MaterialLibAPI.getFluidStack(Materials.Radon, FluidShapes.fluidGas, 500),
-                    MaterialLibAPI.getFluidStack(Materials.Tritium, FluidShapes.fluidGas, 500),
-                    MaterialLibAPI.getFluidStack(Materials.Mercury, FluidShapes.fluidLiquid, 500) };
+                    MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidGt, 500),
+                    MaterialLibAPI.getFluidStack(Materials.Nitrogen, FluidShapes.fluidGt, 500),
+                    MaterialLibAPI.getFluidStack(Materials.Argon, FluidShapes.fluidGt, 500),
+                    MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 500),
+                    MaterialLibAPI.getFluidStack(Materials.Deuterium, FluidShapes.fluidGt, 500),
+                    MaterialLibAPI.getFluidStack(Materials.Fluorine, FluidShapes.fluidGt, 500),
+                    MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 500),
+                    MaterialLibAPI.getFluidStack(Materials.Radon, FluidShapes.fluidGt, 500),
+                    MaterialLibAPI.getFluidStack(Materials.Tritium, FluidShapes.fluidGt, 500),
+                    MaterialLibAPI.getFluidStack(Materials.Mercury, FluidShapes.fluidGt, 500) };
                 FluidStack[] fluid_plasmas_t0_1step = {
                     MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidPlasma, 500),
                     MaterialLibAPI.getFluidStack(Materials.Nitrogen, FluidShapes.fluidPlasma, 500),
@@ -604,11 +603,10 @@ public class Godforge implements Runnable {
                 }
 
                 // Multi-step
-                FluidStack[] fluids_t0_xstep = {
-                    MaterialLibAPI.getFluidStack(Materials.Neon, FluidShapes.fluidLiquid, 500),
-                    MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGas, 500),
-                    MaterialLibAPI.getFluidStack(Materials.Krypton, FluidShapes.fluidLiquid, 500),
-                    MaterialLibAPI.getFluidStack(Materials.Xenon, FluidShapes.fluidLiquid, 500) };
+                FluidStack[] fluids_t0_xstep = { MaterialLibAPI.getFluidStack(Materials.Neon, FluidShapes.fluidGt, 500),
+                    MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGt, 500),
+                    MaterialLibAPI.getFluidStack(Materials.Krypton, FluidShapes.fluidGt, 500),
+                    MaterialLibAPI.getFluidStack(Materials.Xenon, FluidShapes.fluidGt, 500) };
                 FluidStack[] fluid_plasmas_t0_xstep = {
                     MaterialLibAPI.getFluidStack(Materials.Neon, FluidShapes.fluidPlasma, 500),
                     MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidPlasma, 500),
@@ -630,7 +628,7 @@ public class Godforge implements Runnable {
             {
                 // Single step
                 GTValues.RA.stdBuilder()
-                    .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Bromine, FluidShapes.fluidLiquid, 500))
+                    .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Bromine, FluidShapes.fluidGt, 500))
                     .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Bromine, FluidShapes.fluidPlasma, 500))
                     .duration(10 * SECONDS)
                     .eut(TierEU.RECIPE_UXV)
@@ -808,8 +806,7 @@ public class Godforge implements Runnable {
         exoticModulePlasmaItemMap.put(MaterialLibAPI.getStack(Materials.Iodine, Shapes.dust, 1), 6000);
 
         // Mercury is weird, it has neither dust nor gas, so it needs to be added separately
-        exoticModulePlasmaFluidMap
-            .put(MaterialLibAPI.getFluidStack(Materials.Mercury, FluidShapes.fluidLiquid, 1), 6000);
+        exoticModulePlasmaFluidMap.put(MaterialLibAPI.getFluidStack(Materials.Mercury, FluidShapes.fluidGt, 1), 6000);
 
         // Loop for adding all GT plasma materials
         for (int i = 0; i < plasmaGTMaterialList.size(); i++) {
@@ -818,7 +815,9 @@ public class Godforge implements Runnable {
                 exoticModulePlasmaItemMap
                     .put(MaterialLibAPI.getStack(plasmaMaterial, Shapes.dust, 1), plasmaGTWeightList.get(i));
             } else {
-                exoticModulePlasmaFluidMap.put(MaterialUtils.gas(plasmaMaterial, 1), plasmaGTWeightList.get(i));
+                exoticModulePlasmaFluidMap.put(
+                    MaterialLibAPI.findFluidStack(plasmaMaterial, FluidShapes.fluidGt, 1),
+                    plasmaGTWeightList.get(i));
             }
         }
 
@@ -969,7 +968,7 @@ public class Godforge implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(ForgeOfGodsUpgrade.QGPIU.getExtraCostNoNulls())
             .itemOutputs(CustomItemList.Machine_Multi_QuarkGluonPlasmaModule.get(1))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.QuarkGluonPlasma, FluidShapes.fluidLiquid, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.QuarkGluonPlasma, FluidShapes.fluidGt, 1_000))
             .duration(1)
             .eut(1)
             .metadata(FOG_UPGRADE_NAME_SHORT, translateToLocal(ForgeOfGodsUpgrade.QGPIU.getShortNameKey()))
@@ -1055,7 +1054,7 @@ public class Godforge implements Runnable {
                 ItemList.Intensely_Bonded_Netherite_Nanoparticles.get(1L))
             .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Boron, FluidShapes.fluidPlasma, 2))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.ActivatedNetherite, FluidShapes.fluidLiquid, 144),
+                MaterialLibAPI.getFluidStack(Materials.ActivatedNetherite, FluidShapes.fluidGt, 144),
                 MaterialLibAPI.getFluidStack(Materials.Boron, FluidShapes.fluidMolten, 2))
             .duration(8 * SECONDS)
             .eut(TierEU.RECIPE_UXV)
@@ -1069,12 +1068,15 @@ public class Godforge implements Runnable {
         ItemData data = MaterialData.getAssociation(stack);
         Material mat = data != null ? data.material.material : null;
         if (mat != null) {
-            if (MaterialUtils.hasMolten(mat)) {
-                return MaterialUtils.molten(mat, INGOTS * data.material.amount / GTValues.M);
-            } else if (MaterialUtils.fluidOf(mat) != null) {
-                return MaterialUtils.fluid(
+            if (mat.hasShape(FluidShapes.fluidMolten)) {
+                return MaterialLibAPI
+                    .findFluidStack(mat, FluidShapes.fluidMolten, (int) (INGOTS * data.material.amount / GTValues.M));
+            } else if (MaterialLibAPI.findFluid(mat, FluidShapes.fluidGt) != null) {
+                return MaterialLibAPI.findFluidStack(
                     mat,
-                    mat.getProperty(GTMaterialProperties.DUST_FLUID_AMOUNT) * data.material.amount / GTValues.M);
+                    FluidShapes.fluidGt,
+                    (int) (mat.getProperty(GTMaterialProperties.DUST_FLUID_AMOUNT) * data.material.amount
+                        / GTValues.M));
             }
         }
         int[] oreIDs = OreDictionary.getOreIDs(stack);
@@ -1091,7 +1093,8 @@ public class Godforge implements Runnable {
             strippedOreDict = dict.substring(11);
         }
         if (strippedOreDict != null) {
-            return FluidRegistry.getFluidStack("molten." + strippedOreDict.toLowerCase(), 1 * INGOTS);
+            return MaterialLibAPI
+                .findFluidStack(MaterialUtils.byLegacyName(strippedOreDict), FluidShapes.fluidMolten, 1 * INGOTS);
         }
         return null;
     }

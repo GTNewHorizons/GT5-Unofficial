@@ -1,6 +1,5 @@
 package tectech.thing.metaTileEntity.multi.base;
 
-import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static gregtech.api.enums.GTValues.V;
 import static gregtech.api.enums.HatchElement.InputBus;
 import static gregtech.api.enums.HatchElement.InputHatch;
@@ -8,6 +7,7 @@ import static gregtech.api.enums.HatchElement.Maintenance;
 import static gregtech.api.enums.HatchElement.Muffler;
 import static gregtech.api.enums.HatchElement.OutputBus;
 import static gregtech.api.enums.HatchElement.OutputHatch;
+import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.trueFalse;
 import static gregtech.api.metatileentity.BaseTileEntity.TOOLTIP_DELAY;
 import static gregtech.api.util.GTUtility.filterValidMTEs;
 import static gregtech.api.util.GTUtility.validMTEList;
@@ -25,7 +25,10 @@ import net.minecraft.block.Block;
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.FluidStack;
@@ -33,6 +36,7 @@ import net.minecraftforge.fluids.FluidStack;
 import org.jetbrains.annotations.NotNull;
 import org.lwjgl.opengl.GL11;
 
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.IStructureElement;
 import com.gtnewhorizon.structurelib.util.Vec3Impl;
@@ -68,7 +72,6 @@ import gregtech.api.interfaces.IHatchElement;
 import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.BaseTileEntity;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
@@ -84,6 +87,7 @@ import gregtech.api.metatileentity.implementations.MTEHatchOutput;
 import gregtech.api.metatileentity.implementations.MTEHatchOutputBus;
 import gregtech.api.modularui2.GTGuiTheme;
 import gregtech.api.modularui2.GTGuiThemes;
+import gregtech.api.objects.XSTR;
 import gregtech.api.recipe.RecipeEnvironmentRequirements;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
@@ -199,6 +203,10 @@ public abstract class TTMultiblockBase extends MTEExtendedPowerMultiBlockBase<TT
 
     /** Index of the energy hatch {@link #powerInput()} drains first on the next tick */
     private int powerInputRotation = 0;
+
+    static final int CYCLIC_UPDATE_PERIOD = 1000;
+    // Ticks until the next cyclic structure check. The first one is random, but never before the start-up check.
+    private int cyclicUpdateDelay = mStartUpCheck + randomCyclicUpdatePhase(XSTR.XSTR_INSTANCE);
 
     private Vec3Impl pos;
 
@@ -329,20 +337,33 @@ public abstract class TTMultiblockBase extends MTEExtendedPowerMultiBlockBase<TT
      * scanner gives it
      */
     @Override
-    public String[] getInfoData() {
-        ArrayList<String> info = new ArrayList<>(Arrays.asList(super.getInfoData()));
+    public void getInfoData(List<IChatComponent> info) {
+        super.getInfoData(info);
 
         info.add(
-            IGregTechDeviceInformation
-                .encode("tt.infodata.multi.computation", formatNumber(eAvailableData), formatNumber(eRequiredData)));
+            new ChatComponentTranslation(
+                "tt.infodata.multi.computation",
+                new ChatComponentNumber(eAvailableData)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
+                new ChatComponentNumber(eRequiredData)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
 
-        info.add(IGregTechDeviceInformation.encode("tt.keyphrase.Amp_Rating", formatNumber(eMaxAmpereFlow)));
+        info.add(
+            new ChatComponentTranslation(
+                "tt.keyphrase.Amp_Rating",
+                new ChatComponentNumber(eMaxAmpereFlow)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
 
-        info.add(IGregTechDeviceInformation.encode("tt.keyword.PowerPass", ePowerPass));
+        info.add(
+            new ChatComponentTranslation(
+                "tt.keyword.PowerPass",
+                trueFalse(ePowerPass).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.BLUE))));
 
-        info.add(IGregTechDeviceInformation.encode("tt.keyword.SafeVoid", eSafeVoid));
+        info.add(
+            new ChatComponentTranslation(
+                "tt.keyword.SafeVoid",
+                trueFalse(eSafeVoid).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.BLUE))));
 
-        return info.toArray(new String[0]);
     }
 
     /**
@@ -530,8 +551,16 @@ public abstract class TTMultiblockBase extends MTEExtendedPowerMultiBlockBase<TT
      * blocks are not touching each other or they don't implement IMachineBlockUpdateable (ex. air,stone,weird TE's)
      */
     protected boolean cyclicUpdate_EM() {
-        return mUpdate <= -1000; // set to false to disable cyclic update
+        return mUpdate <= -cyclicUpdateDelay; // set to false to disable cyclic update
         // default is once per 50s; mUpdate is decremented every tick
+    }
+
+    /**
+     * Picks where in the cycle the first cyclic check lands. Multiblocks loaded in the same tick (forced chunks at
+     * server start) would otherwise all recheck their structure in the same tick, every cycle.
+     */
+    static int randomCyclicUpdatePhase(XSTR random) {
+        return 1 + random.nextInt(CYCLIC_UPDATE_PERIOD);
     }
 
     /**
@@ -762,9 +791,10 @@ public abstract class TTMultiblockBase extends MTEExtendedPowerMultiBlockBase<TT
     /**
      * cyclic check even when not working, called LESS frequently
      */
-    private boolean cyclicUpdate() {
+    protected boolean cyclicUpdate() {
         if (cyclicUpdate_EM()) {
             mUpdate = 0;
+            cyclicUpdateDelay = CYCLIC_UPDATE_PERIOD;
             return true;
         }
         return false;

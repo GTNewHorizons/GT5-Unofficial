@@ -30,18 +30,15 @@ import net.minecraftforge.common.util.ForgeDirection;
 
 import org.apache.commons.lang3.tuple.Pair;
 
-import com.ruling_0.materiallib.api.MaterialLibAPI;
-
 import bartworks.common.configs.Configuration;
+import gregtech.GTMod;
 import gregtech.api.GregTechAPI;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.BaseMetaPipeEntity;
 import gregtech.api.metatileentity.BaseMetaTileEntity;
 import gregtech.api.metatileentity.MetaPipeEntity;
 import gregtech.api.objects.XSTR;
-import gregtech.api.threads.RunnableMachineUpdate;
 import gregtech.common.blocks.PipeShapeBlock;
-import gregtech.loaders.postload.LegacyPipeCutoverTable;
 
 public abstract class MapGenRuins extends WorldGenerator {
 
@@ -108,9 +105,10 @@ public abstract class MapGenRuins extends WorldGenerator {
     }
 
     private TileEntity setGTMachineBlock(World worldObj, int x, int y, int z, int meta) {
-        boolean isEnabled = true;
+        boolean isEnabled;
         try {
-            isEnabled = RunnableMachineUpdate.isEnabled();
+            isEnabled = GTMod.proxy.getRunnableUpdateManager()
+                .isEnabled();
         } catch (Exception ignored) {
             isEnabled = false;
         }
@@ -141,7 +139,7 @@ public abstract class MapGenRuins extends WorldGenerator {
     }
 
     protected void setGTCablekWChance(World worldObj, int x, int y, int z, Random rand, int airchance,
-        LegacyPipeCutoverTable.Entry cable) {
+        BWWorldGenUtil.Cable cable) {
         if (rand.nextInt(100) > airchance) {
             this.setGTCable(worldObj, x, y, z, cable);
         } else this.setBlock(worldObj, x, y, z, Blocks.air, 0);
@@ -150,7 +148,8 @@ public abstract class MapGenRuins extends WorldGenerator {
     protected void setGTMachine(World worldObj, int x, int y, int z, int meta, String ownerName,
         ForgeDirection facing) {
         try {
-            RunnableMachineUpdate.setDisabled();
+            GTMod.proxy.getRunnableUpdateManager()
+                .setDisabled();
         } catch (Exception ignored) {}
         this.setGTMachineBlock(worldObj, x, y, z, meta);
         BaseMetaTileEntity BTE = (BaseMetaTileEntity) worldObj.getTileEntity(x, y, z);
@@ -159,7 +158,8 @@ public abstract class MapGenRuins extends WorldGenerator {
         BTE = (BaseMetaTileEntity) worldObj.getTileEntity(x, y, z);
         this.checkTile(BTE, worldObj, x, y, z, meta, ownerName, facing, 0);
         try {
-            RunnableMachineUpdate.setEnabled();
+            GTMod.proxy.getRunnableUpdateManager()
+                .setEnabled();
         } catch (Exception ignored) {}
     }
 
@@ -186,11 +186,12 @@ public abstract class MapGenRuins extends WorldGenerator {
 
     /// Places one [PipeShapeBlock] of the ruin's power line, wired west and east along the line, and north when a
     /// tile entity sits there.
-    protected void setGTCable(World worldObj, int x, int y, int z, LegacyPipeCutoverTable.Entry cable) {
+    protected void setGTCable(World worldObj, int x, int y, int z, BWWorldGenUtil.Cable cable) {
         try {
-            RunnableMachineUpdate.setDisabled();
+            GTMod.proxy.getRunnableUpdateManager()
+                .setDisabled();
         } catch (Exception ignored) {}
-        PipeShapeBlock block = (PipeShapeBlock) MaterialLibAPI.getBlock(cable.shape());
+        PipeShapeBlock block = cable.block();
         this.setBlockAndNotifyAdequately(
             worldObj,
             x,
@@ -211,7 +212,8 @@ public abstract class MapGenRuins extends WorldGenerator {
         }
         ((MetaPipeEntity) BTE.getMetaTileEntity()).mConnections = BTE.mConnections;
         try {
-            RunnableMachineUpdate.setEnabled();
+            GTMod.proxy.getRunnableUpdateManager()
+                .setEnabled();
         } catch (Exception ignored) {}
     }
 
@@ -245,7 +247,7 @@ public abstract class MapGenRuins extends WorldGenerator {
             boolean useColor = rand.nextBoolean();
             byte set = 0;
             byte toSet = (byte) (rand.nextInt(Configuration.RossRuinMetas.maxTierRoss - tier) + 1);
-            LegacyPipeCutoverTable.Entry cable = BWWorldGenUtil.getCable(secureRandom, tier);
+            BWWorldGenUtil.Cable cable = BWWorldGenUtil.getCable(secureRandom, tier);
             byte treeinaRow = 0;
             boolean lastset = rand.nextBoolean();
             for (int dx = -6; dx <= 6; dx++) {

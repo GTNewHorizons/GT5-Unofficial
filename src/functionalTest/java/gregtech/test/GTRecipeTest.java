@@ -3,7 +3,6 @@ package gregtech.test;
 import static gregtech.api.enums.GTValues.RA;
 import static gregtech.api.enums.ItemList.Circuit_Parts_Crystal_Chip_Master;
 import static gregtech.api.enums.ItemList.IC2_LapotronCrystal;
-import static gregtech.api.util.GTUtility.copyAmount;
 import static net.minecraft.init.Blocks.chest;
 import static net.minecraft.init.Blocks.iron_ore;
 import static net.minecraft.init.Blocks.lapis_block;
@@ -72,8 +71,8 @@ class GTRecipeTest {
             .eut(0)
             .addTo(recipeMap);
 
-        // GTRecipeBuilder silently drops a null item input, leaving a two-input recipe with one input.
-        assertNotNull(Circuits.HV.get(1), "the HV circuit ore-dictionary entry must resolve");
+        // Circuits.HV is a NewHorizonsCoreMod item, and GTRecipeBuilder silently drops a null item input.
+        assertNotNull(Circuits.HV.get(1), "the HV circuit needs NewHorizonsCoreMod");
 
         RA.stdBuilder()
             .itemInputs(new ItemStack(lapis_block, 1), Circuits.HV.get(1))
@@ -85,7 +84,7 @@ class GTRecipeTest {
         lapotronChipRecipe = RA.stdBuilder()
             .itemInputs(
                 IC2_LapotronCrystal.getWildcard(1),
-                copyAmount(0, MaterialLibAPI.getStack(Materials.BlueTopaz, Shapes.lens, 1)))
+                MaterialLibAPI.getStack(Materials.BlueTopaz, Shapes.lens, 0))
             .itemOutputs(Circuit_Parts_Crystal_Chip_Master.get(3))
             .duration(0)
             .eut(0)
@@ -172,9 +171,7 @@ class GTRecipeTest {
         assertNotNull(chestRecipe);
 
         GTRecipe lapotronChipRecipe = recipeMap.findRecipeQuery()
-            .items(
-                IC2_LapotronCrystal.getWildcard(1),
-                copyAmount(0, MaterialLibAPI.getStack(Materials.BlueTopaz, Shapes.lens, 1)))
+            .items(IC2_LapotronCrystal.getWildcard(1), MaterialLibAPI.getStack(Materials.BlueTopaz, Shapes.lens, 0))
             .find();
         assertNotNull(lapotronChipRecipe);
     }

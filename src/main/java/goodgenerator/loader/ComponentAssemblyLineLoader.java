@@ -15,6 +15,7 @@ import static gregtech.api.enums.TierEU.RECIPE_ULV;
 import static gregtech.api.enums.TierEU.RECIPE_UMV;
 import static gregtech.api.enums.TierEU.RECIPE_UV;
 import static gregtech.api.enums.TierEU.RECIPE_ZPM;
+import static gregtech.api.enums.Variants.AlteredPricing;
 import static gregtech.api.util.GTRecipeBuilder.INGOTS;
 import static gregtech.api.util.GTRecipeBuilder.MINUTES;
 import static gregtech.api.util.GTRecipeBuilder.NUGGETS;
@@ -36,7 +37,6 @@ import gregtech.api.enums.materials.Materials;
 import gregtech.api.enums.materials.Shapes;
 import gregtech.api.enums.materials.Wildcard;
 import gregtech.api.material.MaterialParts;
-import gregtech.api.material.MaterialUtils;
 import gregtech.api.util.GTUtility;
 
 // spotless:off
@@ -126,6 +126,8 @@ public class ComponentAssemblyLineLoader {
         // Motor
         for (var copper : Wildcard.AnyCopper.members()) {
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
+                .recipeID("coal/lv_motor_iron_" + copper.getName())
                 .itemOutputs(Electric_Motor_LV.get(64))
                 .itemInputsUnsafe(
                     MaterialLibAPI.getStack(Materials.IronMagnetic, Shapes.stickLong, 24),
@@ -138,6 +140,8 @@ public class ComponentAssemblyLineLoader {
                 .addTo(componentAssemblyLineRecipes);
 
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
+                .recipeID("coal/lv_motor_steel_" + copper.getName())
                 .itemOutputs(Electric_Motor_LV.get(64))
                 .itemInputsUnsafe(
                     MaterialLibAPI.getStack(Materials.SteelMagnetic, Shapes.stickLong, 24),
@@ -152,6 +156,8 @@ public class ComponentAssemblyLineLoader {
 
         // Piston
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/lv_piston")
             .itemOutputs(Electric_Piston_LV.get(64))
             .itemInputsUnsafe(
                 get(Electric_Motor_LV, 48),
@@ -166,6 +172,8 @@ public class ComponentAssemblyLineLoader {
 
         // Robot Arm
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/lv_robot_arm")
             .itemOutputs(Robot_Arm_LV.get(64))
             .itemInputsUnsafe(
                 get(Electric_Motor_LV, 96),
@@ -181,6 +189,8 @@ public class ComponentAssemblyLineLoader {
         for (var rubber : Wildcard.AnyRubber.members()) {
             // Pump
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
+                .recipeID("coal/lv_pump_" + rubber.getName())
                 .itemOutputs(Electric_Pump_LV.get(64))
                 .itemInputsUnsafe(
                     get(Electric_Motor_LV, 48),
@@ -189,7 +199,7 @@ public class ComponentAssemblyLineLoader {
                     get(OrePrefixes.cableGt16, Materials.Tin, 3),
                     get(OrePrefixes.pipeMedium, Materials.Bronze, 48))
                 .fluidInputs(
-                    MaterialUtils.molten(rubber, 24 * INGOTS))
+                    MaterialLibAPI.findFluidStack(rubber, FluidShapes.fluidMolten, (int) (24 * INGOTS)))
                 .duration(48 * SECONDS)
                 .eut(RECIPE_ULV)
                 .metadata(COAL_CASING_TIER, COAL_LV)
@@ -197,6 +207,8 @@ public class ComponentAssemblyLineLoader {
 
             // Conveyor
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
+                .recipeID("coal/lv_conveyor_" + rubber.getName())
                 .itemOutputs(Conveyor_Module_LV.get(64))
                 .itemInputsUnsafe(
                     get(Electric_Motor_LV, 96),
@@ -210,6 +222,8 @@ public class ComponentAssemblyLineLoader {
 
         // Sensor
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/lv_sensor")
             .itemOutputs(Sensor_LV.get(64))
             .itemInputsUnsafe(
                 MaterialLibAPI.getStack(Materials.CertusQuartz, Shapes.gem, 48),
@@ -223,6 +237,8 @@ public class ComponentAssemblyLineLoader {
 
         // Emitter
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/lv_emitter")
             .itemOutputs(Emitter_LV.get(64))
             .itemInputsUnsafe(
                 MaterialLibAPI.getStack(Materials.CertusQuartz, Shapes.gem, 48),
@@ -237,6 +253,8 @@ public class ComponentAssemblyLineLoader {
 
         // Field Generator
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/lv_field_gen")
             .itemOutputs(Field_Generator_LV.get(64))
             .itemInputsUnsafe(
                 MaterialLibAPI.getStack(Materials.EnderPearl, Shapes.plate, 48),
@@ -253,6 +271,8 @@ public class ComponentAssemblyLineLoader {
         // Motor
         for (var copper : Wildcard.AnyCopper.members()) {
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
+                .recipeID("coal/mv_motor" + copper.getName())
                 .itemOutputs(Electric_Motor_MV.get(64))
                 .itemInputsUnsafe(
                     MaterialLibAPI.getStack(Materials.SteelMagnetic, Shapes.stickLong, 24),
@@ -267,6 +287,8 @@ public class ComponentAssemblyLineLoader {
 
         // Piston
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/mv_piston")
             .itemOutputs(Electric_Piston_MV.get(64))
             .itemInputsUnsafe(
                 get(Electric_Motor_MV, 48),
@@ -281,6 +303,8 @@ public class ComponentAssemblyLineLoader {
 
         // Robot Arm
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/mv_robot_arm")
             .itemOutputs(Robot_Arm_MV.get(64))
             .itemInputsUnsafe(
                 get(Electric_Motor_MV, 96),
@@ -296,6 +320,8 @@ public class ComponentAssemblyLineLoader {
         for (var rubber : Wildcard.AnyRubber.members()) {
             // Pump
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
+                .recipeID("coal/mv_pump_" + rubber.getName())
                 .itemOutputs(Electric_Pump_MV.get(64))
                 .itemInputsUnsafe(
                     get(Electric_Motor_MV, 48),
@@ -304,7 +330,7 @@ public class ComponentAssemblyLineLoader {
                     get(OrePrefixes.cableGt16, Materials.Copper, 3),
                     get(OrePrefixes.pipeMedium, Materials.Steel, 48))
                 .fluidInputs(
-                    MaterialUtils.molten(rubber, 24 * INGOTS))
+                    MaterialLibAPI.findFluidStack(rubber, FluidShapes.fluidMolten, (int) (24 * INGOTS)))
                 .duration(48 * SECONDS)
                 .eut(RECIPE_LV)
                 .metadata(COAL_CASING_TIER, COAL_MV)
@@ -312,6 +338,8 @@ public class ComponentAssemblyLineLoader {
 
             // Conveyor
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
+                .recipeID("coal/mv_conveyor_" + rubber.getName())
                 .itemOutputs(Conveyor_Module_MV.get(64))
                 .itemInputsUnsafe(
                     get(Electric_Motor_MV, 96),
@@ -325,6 +353,8 @@ public class ComponentAssemblyLineLoader {
 
         // Sensor
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/mv_sensor")
             .itemOutputs(Sensor_MV.get(64))
             .itemInputsUnsafe(
                 MaterialLibAPI.getStack(Materials.Emerald, Shapes.gemFlawless, 48),
@@ -338,6 +368,8 @@ public class ComponentAssemblyLineLoader {
 
         // Emitter
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/mv_emitter")
             .itemOutputs(Emitter_MV.get(64))
             .itemInputsUnsafe(
                 get(OrePrefixes.gem, Materials.EnderPearl, 48),
@@ -352,6 +384,8 @@ public class ComponentAssemblyLineLoader {
 
         // Field Generator
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/mv_field_gen")
             .itemOutputs(Field_Generator_MV.get(64))
             .itemInputsUnsafe(
                 MaterialLibAPI.getStack(Materials.EnderEye, Shapes.plate, 48),
@@ -367,6 +401,8 @@ public class ComponentAssemblyLineLoader {
     private static void hvRecipes() {
         // Motor
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/hv_motor")
             .itemOutputs(Electric_Motor_HV.get(64))
             .itemInputsUnsafe(
                 MaterialLibAPI.getStack(Materials.SteelMagnetic, Shapes.stickLong, 24),
@@ -380,6 +416,8 @@ public class ComponentAssemblyLineLoader {
 
         // Piston
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/hv_piston")
             .itemOutputs(Electric_Piston_HV.get(64))
             .itemInputsUnsafe(
                 get(Electric_Motor_HV, 48),
@@ -394,6 +432,8 @@ public class ComponentAssemblyLineLoader {
 
         // Robot Arm
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/hv_robot_arm")
             .itemOutputs(Robot_Arm_HV.get(64))
             .itemInputsUnsafe(
                 get(Electric_Motor_HV, 96),
@@ -409,6 +449,8 @@ public class ComponentAssemblyLineLoader {
         for (var rubber : Wildcard.AnyRubber.members()) {
             // Pump
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
+                .recipeID("coal/hv_pump_" + rubber.getName())
                 .itemOutputs(Electric_Pump_HV.get(64))
                 .itemInputsUnsafe(
                     get(Electric_Motor_HV, 48),
@@ -417,7 +459,7 @@ public class ComponentAssemblyLineLoader {
                     get(OrePrefixes.cableGt16, Materials.Gold, 3),
                     get(OrePrefixes.pipeMedium, Materials.StainlessSteel, 48))
                 .fluidInputs(
-                    MaterialUtils.molten(rubber, 24 * INGOTS))
+                    MaterialLibAPI.findFluidStack(rubber, FluidShapes.fluidMolten, (int) (24 * INGOTS)))
                 .duration(48 * SECONDS)
                 .eut(RECIPE_MV)
                 .metadata(COAL_CASING_TIER, COAL_HV)
@@ -425,6 +467,8 @@ public class ComponentAssemblyLineLoader {
 
             // Conveyor
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
+                .recipeID("coal/hv_conveyor_" + rubber.getName())
                 .itemOutputs(Conveyor_Module_HV.get(64))
                 .itemInputsUnsafe(
                     get(Electric_Motor_HV, 96),
@@ -438,6 +482,8 @@ public class ComponentAssemblyLineLoader {
 
         // Sensor
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/hv_sensor")
             .itemOutputs(Sensor_HV.get(64))
             .itemInputsUnsafe(
                 get(OrePrefixes.gem, Materials.EnderEye, 48),
@@ -451,6 +497,8 @@ public class ComponentAssemblyLineLoader {
 
         // Emitter
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/hv_emitter")
             .itemOutputs(Emitter_HV.get(64))
             .itemInputsUnsafe(
                 get(OrePrefixes.gem, Materials.EnderEye, 48),
@@ -465,6 +513,8 @@ public class ComponentAssemblyLineLoader {
 
         // Field Generator
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/hv_field_gen")
             .itemOutputs(Field_Generator_HV.get(64))
             .itemInputsUnsafe(
                 get(QuantumEye, 48),
@@ -480,6 +530,8 @@ public class ComponentAssemblyLineLoader {
     private static void evRecipes() {
         // Motor
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/ev_motor")
             .itemOutputs(Electric_Motor_EV.get(64))
             .itemInputsUnsafe(
                 MaterialLibAPI.getStack(Materials.NeodymiumMagnetic, Shapes.stickLong, 24),
@@ -493,6 +545,8 @@ public class ComponentAssemblyLineLoader {
 
         // Piston
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/ev_piston")
             .itemOutputs(Electric_Piston_EV.get(64))
             .itemInputsUnsafe(
                 get(Electric_Motor_EV, 48),
@@ -507,6 +561,8 @@ public class ComponentAssemblyLineLoader {
 
         // Robot Arm
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/ev_robot_arm")
             .itemOutputs(Robot_Arm_EV.get(64))
             .itemInputsUnsafe(
                 get(Electric_Motor_EV, 96),
@@ -522,6 +578,8 @@ public class ComponentAssemblyLineLoader {
         for (var rubber : Wildcard.AnyRubber.members()) {
             // Pump
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
+                .recipeID("coal/ev_pump_" + rubber.getName())
                 .itemOutputs(Electric_Pump_EV.get(64))
                 .itemInputsUnsafe(
                     get(Electric_Motor_EV, 48),
@@ -530,7 +588,7 @@ public class ComponentAssemblyLineLoader {
                     get(OrePrefixes.cableGt16, Materials.Aluminium, 3),
                     get(OrePrefixes.pipeMedium, Materials.Titanium, 48))
                 .fluidInputs(
-                    MaterialUtils.molten(rubber, 24 * INGOTS))
+                    MaterialLibAPI.findFluidStack(rubber, FluidShapes.fluidMolten, (int) (24 * INGOTS)))
                 .duration(48 * SECONDS)
                 .eut(RECIPE_HV)
                 .metadata(COAL_CASING_TIER, COAL_EV)
@@ -538,6 +596,8 @@ public class ComponentAssemblyLineLoader {
 
             // Conveyor
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
+                .recipeID("coal/ev_conveyor_" + rubber.getName())
                 .itemOutputs(Conveyor_Module_EV.get(64))
                 .itemInputsUnsafe(
                     get(Electric_Motor_EV, 96),
@@ -551,6 +611,8 @@ public class ComponentAssemblyLineLoader {
 
         // Sensor
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/ev_sensor")
             .itemOutputs(Sensor_EV.get(64))
             .itemInputsUnsafe(
                 get(QuantumEye, 48),
@@ -564,6 +626,8 @@ public class ComponentAssemblyLineLoader {
 
         // Emitter
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/ev_emitter")
             .itemOutputs(Emitter_EV.get(64))
             .itemInputsUnsafe(
                 get(QuantumEye, 48),
@@ -578,6 +642,8 @@ public class ComponentAssemblyLineLoader {
 
         // Field Generator
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/ev_field_gen")
             .itemOutputs(Field_Generator_EV.get(64))
             .itemInputsUnsafe(
                 get(OrePrefixes.gem, Materials.NetherStar, 48),
@@ -593,6 +659,8 @@ public class ComponentAssemblyLineLoader {
     private static void ivRecipes() {
         // Motor
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/iv_motor")
             .itemOutputs(Electric_Motor_IV.get(64))
             .itemInputsUnsafe(
                 MaterialLibAPI.getStack(Materials.NeodymiumMagnetic, Shapes.stickLong, 24),
@@ -607,6 +675,8 @@ public class ComponentAssemblyLineLoader {
 
         // Piston
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/iv_piston")
             .itemOutputs(Electric_Piston_IV.get(64))
             .itemInputsUnsafe(
                 get(Electric_Motor_IV, 48),
@@ -622,6 +692,8 @@ public class ComponentAssemblyLineLoader {
 
         // Robot Arm
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/iv_robot_arm")
             .itemOutputs(Robot_Arm_IV.get(64))
             .itemInputsUnsafe(
                 get(Electric_Motor_IV, 96),
@@ -638,6 +710,8 @@ public class ComponentAssemblyLineLoader {
         for (var rubber : Wildcard.AnySyntheticRubber.members()) {
             // Pump
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
+                .recipeID("coal/iv_pump_" + rubber.getName())
                 .itemOutputs(Electric_Pump_IV.get(64))
                 .itemInputsUnsafe(
                     get(Electric_Motor_IV, 48),
@@ -647,7 +721,7 @@ public class ComponentAssemblyLineLoader {
                     get(OrePrefixes.pipeMedium, Materials.TungstenSteel, 48))
                 .circuit(PUMP_CIRCUIT)
                 .fluidInputs(
-                    MaterialUtils.molten(rubber, 24 * INGOTS))
+                    MaterialLibAPI.findFluidStack(rubber, FluidShapes.fluidMolten, (int) (24 * INGOTS)))
                 .duration(48 * SECONDS)
                 .eut(RECIPE_EV)
                 .metadata(COAL_CASING_TIER, COAL_IV)
@@ -655,6 +729,8 @@ public class ComponentAssemblyLineLoader {
 
             // Conveyor
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
+                .recipeID("coal/iv_conveyor_" + rubber.getName())
                 .itemOutputs(Conveyor_Module_IV.get(64))
                 .itemInputsUnsafe(
                     get(Electric_Motor_IV, 96),
@@ -669,6 +745,8 @@ public class ComponentAssemblyLineLoader {
 
         // Sensor
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/iv_sensor")
             .itemOutputs(Sensor_IV.get(64))
             .itemInputsUnsafe(
                 get(QuantumStar, 48),
@@ -683,6 +761,8 @@ public class ComponentAssemblyLineLoader {
 
         // Emitter
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/iv_emitter")
             .itemOutputs(Emitter_IV.get(64))
             .itemInputsUnsafe(
                 get(QuantumStar, 48),
@@ -698,6 +778,8 @@ public class ComponentAssemblyLineLoader {
 
         // Field Generator
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/iv_field_gen")
             .itemOutputs(Field_Generator_IV.get(64))
             .itemInputsUnsafe(
                 get(QuantumStar, 48),
@@ -714,6 +796,8 @@ public class ComponentAssemblyLineLoader {
     private static void luvRecipes() {
         // Motor
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/luv_motor")
             .itemOutputs(Electric_Motor_LuV.get(64))
             .itemInputsUnsafe(
                 MaterialLibAPI.getStack(Materials.SamariumMagnetic, Shapes.stickLong, 24),
@@ -721,7 +805,7 @@ public class ComponentAssemblyLineLoader {
             .circuit(MOTOR_CIRCUIT)
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 48 * INGOTS),
-                MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidLiquid, 12_000),
+                MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 12_000),
                 MaterialLibAPI.getFluidStack(Materials.Ruridit, FluidShapes.fluidMolten, 12 * STACKS),
                 MaterialLibAPI.getFluidStack(Materials.HSSS, FluidShapes.fluidMolten, 1 * STACKS + 32 * INGOTS))
             .duration(24 * MINUTES)
@@ -731,6 +815,8 @@ public class ComponentAssemblyLineLoader {
 
         // Piston
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/luv_piston")
             .itemOutputs(Electric_Piston_LuV.get(64))
             .itemInputsUnsafe(
                 get(Electric_Motor_LuV, 48),
@@ -739,7 +825,7 @@ public class ComponentAssemblyLineLoader {
             .circuit(PISTON_CIRCUIT)
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 48 * INGOTS),
-                MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidLiquid, 12_000),
+                MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 12_000),
                 MaterialLibAPI.getFluidStack(Materials.HSSS, FluidShapes.fluidMolten, 9 * STACKS + 26 * INGOTS + 6 * NUGGETS))
             .duration(24 * MINUTES)
             .eut(RECIPE_IV)
@@ -749,6 +835,8 @@ public class ComponentAssemblyLineLoader {
         for (var rubber : Wildcard.AnySyntheticRubber.members()) {
             // Pump
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
+                .recipeID("coal/luv_pump_" + rubber.getName())
                 .itemOutputs(Electric_Pump_LuV.get(64))
                 .itemInputsUnsafe(
                     get(Electric_Motor_LuV, 48),
@@ -757,10 +845,10 @@ public class ComponentAssemblyLineLoader {
                 .circuit(PUMP_CIRCUIT)
                 .fluidInputs(
                     MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 48 * INGOTS),
-                    MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidLiquid, 12_000),
+                    MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 12_000),
                     MaterialLibAPI.getFluidStack(Materials.HSSS, FluidShapes.fluidMolten, 7 * STACKS + 2 * INGOTS + 6 * NUGGETS),
                     MaterialLibAPI.getFluidStack(Materials.NiobiumTitanium, FluidShapes.fluidMolten, 1 * STACKS + 32 * INGOTS),
-                    MaterialUtils.molten(rubber, 48 * INGOTS))
+                    MaterialLibAPI.findFluidStack(rubber, FluidShapes.fluidMolten, (int) (48 * INGOTS)))
                 .duration(24 * MINUTES)
                 .eut(RECIPE_IV)
                 .metadata(COAL_CASING_TIER, COAL_LuV)
@@ -768,6 +856,8 @@ public class ComponentAssemblyLineLoader {
 
             // Conveyor
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
+                .recipeID("coal/luv_conveyor_" + rubber.getName())
                 .itemOutputs(Conveyor_Module_LuV.get(64))
                 .itemInputsUnsafe(
                     get(Electric_Motor_LuV, 96),
@@ -777,7 +867,7 @@ public class ComponentAssemblyLineLoader {
                 .circuit(CONVEYOR_CIRCUIT)
                 .fluidInputs(
                     MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 48 * INGOTS),
-                    MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidLiquid, 12_000),
+                    MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 12_000),
                     MaterialLibAPI.getFluidStack(Materials.HSSS, FluidShapes.fluidMolten, 3 * STACKS + 26 * INGOTS + 6 * NUGGETS))
                 .duration(24 * MINUTES)
                 .eut(RECIPE_IV)
@@ -787,6 +877,8 @@ public class ComponentAssemblyLineLoader {
 
         // Robot Arm
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/luv_robot_arm")
             .itemOutputs(Robot_Arm_LuV.get(64))
             .itemInputsUnsafe(
                 get(Electric_Motor_LuV, 96),
@@ -798,7 +890,7 @@ public class ComponentAssemblyLineLoader {
             .circuit(ROBOT_ARM_CIRCUIT)
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 3 * STACKS),
-                MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidLiquid, 12_000),
+                MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 12_000),
                 MaterialLibAPI.getFluidStack(Materials.HSSS, FluidShapes.fluidMolten, 8 * STACKS + 16 * INGOTS))
             .duration(24 * MINUTES)
             .eut(RECIPE_IV)
@@ -807,6 +899,8 @@ public class ComponentAssemblyLineLoader {
 
         // Sensor
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/luv_sensor")
             .itemOutputs(Sensor_LuV.get(64))
             .itemInputsUnsafe(
                 get(OrePrefixes.frameGt, Materials.HSSS, 48),
@@ -826,6 +920,8 @@ public class ComponentAssemblyLineLoader {
 
         // Emitter
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/luv_emitter")
             .itemOutputs(Emitter_LuV.get(64))
             .itemInputsUnsafe(
                 get(OrePrefixes.frameGt, Materials.HSSS, 48),
@@ -845,6 +941,8 @@ public class ComponentAssemblyLineLoader {
 
         // Field Generator
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/luv_field_gen")
             .itemOutputs(Field_Generator_LuV.get(64))
             .itemInputsUnsafe(
                 get(OrePrefixes.frameGt, Materials.HSSS, 48),
@@ -866,6 +964,8 @@ public class ComponentAssemblyLineLoader {
     private static void zpmRecipes() {
         // Motor
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/zpm_motor")
             .itemOutputs(Electric_Motor_ZPM.get(64))
             .itemInputsUnsafe(
                 MaterialLibAPI.getStack(Materials.SamariumMagnetic, Shapes.stickLong, 48),
@@ -873,7 +973,7 @@ public class ComponentAssemblyLineLoader {
             .circuit(MOTOR_CIRCUIT)
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 1 * STACKS + 32 * INGOTS),
-                MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidLiquid, 36_000),
+                MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 36_000),
                 MaterialLibAPI.getFluidStack(Materials.Europium, FluidShapes.fluidMolten, 18 * STACKS),
                 MaterialLibAPI.getFluidStack(Materials.NaquadahAlloy, FluidShapes.fluidMolten, 5 * STACKS + 5 * INGOTS + 3 * NUGGETS))
             .duration(24 * MINUTES)
@@ -883,6 +983,8 @@ public class ComponentAssemblyLineLoader {
 
         // Piston
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/zpm_piston")
             .itemOutputs(Electric_Piston_ZPM.get(64))
             .itemInputsUnsafe(
                 get(Electric_Motor_ZPM, 48),
@@ -891,7 +993,7 @@ public class ComponentAssemblyLineLoader {
             .circuit(PISTON_CIRCUIT)
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 1 * STACKS + 32 * INGOTS),
-                MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidLiquid, 36_000),
+                MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 36_000),
                 MaterialLibAPI.getFluidStack(Materials.NaquadahAlloy, FluidShapes.fluidMolten, 9 * STACKS + 26 * INGOTS + 6 * NUGGETS))
             .duration(24 * MINUTES)
             .eut(RECIPE_LuV)
@@ -900,6 +1002,8 @@ public class ComponentAssemblyLineLoader {
 
         // Robot Arm
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/zpm_robot_arm")
             .itemOutputs(Robot_Arm_ZPM.get(64))
             .itemInputsUnsafe(
                 get(Electric_Motor_ZPM, 96),
@@ -910,7 +1014,7 @@ public class ComponentAssemblyLineLoader {
             .circuit(ROBOT_ARM_CIRCUIT)
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 6 * STACKS),
-                MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidLiquid, 36_000),
+                MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 36_000),
                 MaterialLibAPI.getFluidStack(Materials.VanadiumGallium, FluidShapes.fluidMolten, 9 * STACKS),
                 MaterialLibAPI.getFluidStack(Materials.NaquadahAlloy, FluidShapes.fluidMolten, 8 * STACKS + 16 * INGOTS))
             .duration(24 * MINUTES)
@@ -921,6 +1025,8 @@ public class ComponentAssemblyLineLoader {
         for (var rubber : Wildcard.AnySyntheticRubber.members()) {
             // Pump
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
+                .recipeID("coal/zpm_pump_" + rubber.getName())
                 .itemOutputs(Electric_Pump_ZPM.get(64))
                 .itemInputsUnsafe(
                     get(Electric_Motor_ZPM, 48),
@@ -929,10 +1035,10 @@ public class ComponentAssemblyLineLoader {
                 .circuit(PUMP_CIRCUIT)
                 .fluidInputs(
                     MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 1 * STACKS + 32 * INGOTS),
-                    MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidLiquid, 36_000),
+                    MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 36_000),
                     MaterialLibAPI.getFluidStack(Materials.NaquadahAlloy, FluidShapes.fluidMolten, 7 * STACKS + 2 * INGOTS + 6 * NUGGETS),
                     MaterialLibAPI.getFluidStack(Materials.Enderium, FluidShapes.fluidMolten, 4 * STACKS + 32 * INGOTS),
-                    MaterialUtils.molten(rubber, 1 * STACKS + 32 * INGOTS))
+                    MaterialLibAPI.findFluidStack(rubber, FluidShapes.fluidMolten, (int) (1 * STACKS + 32 * INGOTS)))
                 .duration(24 * MINUTES)
                 .eut(RECIPE_LuV)
                 .metadata(COAL_CASING_TIER, COAL_ZPM)
@@ -940,6 +1046,8 @@ public class ComponentAssemblyLineLoader {
 
             // Conveyor
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
+                .recipeID("coal/zpm_conveyor_" + rubber.getName())
                 .itemOutputs(Conveyor_Module_ZPM.get(64))
                 .itemInputsUnsafe(
                     get(Electric_Motor_ZPM, 96),
@@ -948,8 +1056,8 @@ public class ComponentAssemblyLineLoader {
                 .circuit(CONVEYOR_CIRCUIT)
                 .fluidInputs(
                     MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 1 * STACKS + 32 * INGOTS),
-                    MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidLiquid, 36_000),
-                    MaterialUtils.molten(rubber, 14 * STACKS + 58 * INGOTS),
+                    MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 36_000),
+                    MaterialLibAPI.findFluidStack(rubber, FluidShapes.fluidMolten, (int) (14 * STACKS + 58 * INGOTS)),
                     MaterialLibAPI.getFluidStack(Materials.NaquadahAlloy, FluidShapes.fluidMolten, 3 * STACKS + 26 * INGOTS + 6 * NUGGETS))
                 .duration(24 * MINUTES)
                 .eut(RECIPE_LuV)
@@ -959,6 +1067,8 @@ public class ComponentAssemblyLineLoader {
 
         // Sensor
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/zpm_sensor")
             .itemOutputs(Sensor_ZPM.get(64))
             .itemInputsUnsafe(
                 get(OrePrefixes.frameGt, Materials.NaquadahAlloy, 48),
@@ -978,6 +1088,8 @@ public class ComponentAssemblyLineLoader {
 
         // Emitter
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/zpm_emitter")
             .itemOutputs(Emitter_ZPM.get(64))
             .itemInputsUnsafe(
                 get(OrePrefixes.frameGt, Materials.NaquadahAlloy, 48),
@@ -997,6 +1109,8 @@ public class ComponentAssemblyLineLoader {
 
         // Field Generator
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/zpm_field_gen")
             .itemOutputs(Field_Generator_ZPM.get(64))
             .itemInputsUnsafe(
                 get(OrePrefixes.frameGt, Materials.NaquadahAlloy, 48),
@@ -1018,13 +1132,15 @@ public class ComponentAssemblyLineLoader {
     private static void uvRecipes() {
         // Motor
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/uv_motor")
             .itemOutputs(Electric_Motor_UV.get(64))
             .itemInputsUnsafe(
                 get(OrePrefixes.cableGt16, Materials.NaquadahAlloy, 24))
             .circuit(MOTOR_CIRCUIT)
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 6 * STACKS + 48 * INGOTS),
-                MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidLiquid, 96_000),
+                MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 96_000),
                 MaterialLibAPI.getFluidStack(Materials.Americium, FluidShapes.fluidMolten, 36 * STACKS),
                 MaterialLibAPI.getFluidStack(Materials.Naquadria, FluidShapes.fluidMolten, 6 * STACKS + 48 * INGOTS),
                 MaterialLibAPI.getFluidStack(Materials.Neutronium, FluidShapes.fluidMolten, 5 * STACKS + 5 * INGOTS + 3 * NUGGETS),
@@ -1036,6 +1152,8 @@ public class ComponentAssemblyLineLoader {
 
         // Piston
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/uv_piston")
             .itemOutputs(Electric_Piston_UV.get(64))
             .itemInputsUnsafe(
                 get(Electric_Motor_UV, 48),
@@ -1044,7 +1162,7 @@ public class ComponentAssemblyLineLoader {
             .circuit(PISTON_CIRCUIT)
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 6 * STACKS + 48 * INGOTS),
-                MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidLiquid, 96_000),
+                MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 96_000),
                 MaterialLibAPI.getFluidStack(Materials.Neutronium, FluidShapes.fluidMolten, 9 * STACKS + 26 * INGOTS + 6 * NUGGETS),
                 MaterialLibAPI.getFluidStack(Materials.Naquadria, FluidShapes.fluidMolten, 6 * STACKS + 48 * INGOTS))
             .duration(24 * MINUTES)
@@ -1054,6 +1172,8 @@ public class ComponentAssemblyLineLoader {
 
         // Robot Arm
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/uv_robot_arm")
             .itemOutputs(Robot_Arm_UV.get(64))
             .itemInputsUnsafe(
                 get(Electric_Motor_UV, 96),
@@ -1064,7 +1184,7 @@ public class ComponentAssemblyLineLoader {
             .circuit(ROBOT_ARM_CIRCUIT)
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 12 * STACKS),
-                MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidLiquid, 96_000),
+                MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 96_000),
                 MaterialLibAPI.getFluidStack(Materials.NaquadahAlloy, FluidShapes.fluidMolten, 9 * STACKS),
                 MaterialLibAPI.getFluidStack(Materials.Neutronium, FluidShapes.fluidMolten, 8 * STACKS + 16 * INGOTS),
                 MaterialLibAPI.getFluidStack(Materials.Naquadria, FluidShapes.fluidMolten, 6 * STACKS + 48 * INGOTS))
@@ -1076,6 +1196,8 @@ public class ComponentAssemblyLineLoader {
         for (var rubber : Wildcard.AnySyntheticRubber.members()) {
             // Pump
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
+                .recipeID("coal/uv_pump_" + rubber.getName())
                 .itemOutputs(Electric_Pump_UV.get(64))
                 .itemInputsUnsafe(
                     get(Electric_Motor_UV, 48),
@@ -1084,11 +1206,11 @@ public class ComponentAssemblyLineLoader {
                 .circuit(PUMP_CIRCUIT)
                 .fluidInputs(
                     MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 6 * STACKS + 48 * INGOTS),
-                    MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidLiquid, 96_000),
+                    MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 96_000),
                     MaterialLibAPI.getFluidStack(Materials.Naquadah, FluidShapes.fluidMolten, 9 * STACKS),
                     MaterialLibAPI.getFluidStack(Materials.Neutronium, FluidShapes.fluidMolten, 7 * STACKS + 2 * INGOTS + 6 * NUGGETS),
                     MaterialLibAPI.getFluidStack(Materials.Naquadria, FluidShapes.fluidMolten, 6 * STACKS + 48 * INGOTS),
-                    MaterialUtils.molten(rubber, 3 * STACKS))
+                    MaterialLibAPI.findFluidStack(rubber, FluidShapes.fluidMolten, (int) (3 * STACKS)))
                 .duration(24 * MINUTES)
                 .eut(RECIPE_ZPM)
                 .metadata(COAL_CASING_TIER, COAL_UV)
@@ -1096,6 +1218,8 @@ public class ComponentAssemblyLineLoader {
 
             // Conveyor
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
+                .recipeID("coal/uv_conveyor_" + rubber.getName())
                 .itemOutputs(Conveyor_Module_UV.get(64))
                 .itemInputsUnsafe(
                     get(Electric_Motor_UV, 96),
@@ -1104,8 +1228,8 @@ public class ComponentAssemblyLineLoader {
                 .circuit(CONVEYOR_CIRCUIT)
                 .fluidInputs(
                     MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 6 * STACKS + 48 * INGOTS),
-                    MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidLiquid, 96_000),
-                    MaterialUtils.molten(rubber, 29 * STACKS + 61 * INGOTS),
+                    MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 96_000),
+                    MaterialLibAPI.findFluidStack(rubber, FluidShapes.fluidMolten, (int) (29 * STACKS + 61 * INGOTS)),
                     MaterialLibAPI.getFluidStack(Materials.Naquadria, FluidShapes.fluidMolten, 6 * STACKS + 48 * INGOTS),
                     MaterialLibAPI.getFluidStack(Materials.Neutronium, FluidShapes.fluidMolten, 3 * STACKS + 26 * INGOTS + 6 * NUGGETS))
                 .duration(24 * MINUTES)
@@ -1116,6 +1240,8 @@ public class ComponentAssemblyLineLoader {
 
         // Sensor
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/uv_sensor")
             .itemOutputs(Sensor_UV.get(64))
             .itemInputsUnsafe(
                 get(OrePrefixes.frameGt, Materials.Neutronium, 48),
@@ -1135,6 +1261,8 @@ public class ComponentAssemblyLineLoader {
 
         // Emitter
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/uv_emitter")
             .itemOutputs(Emitter_UV.get(64))
             .itemInputsUnsafe(
                 get(OrePrefixes.frameGt, Materials.Neutronium, 48),
@@ -1154,6 +1282,8 @@ public class ComponentAssemblyLineLoader {
 
         // Field Generator
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/uv_field_gen")
             .itemOutputs(Field_Generator_UV.get(64))
             .itemInputsUnsafe(
                 get(OrePrefixes.frameGt, Materials.Neutronium, 48),
@@ -1176,13 +1306,15 @@ public class ComponentAssemblyLineLoader {
     private static void uhvRecipes() {
         // Motor
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/uhv_motor")
             .itemOutputs(Electric_Motor_UHV.get(64))
             .itemInputsUnsafe(
                 get(OrePrefixes.cableGt16, Materials.Bedrockium, 24))
             .circuit(MOTOR_CIRCUIT)
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 13 * STACKS + 32 * INGOTS),
-                MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidLiquid, 192_000),
+                MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 192_000),
                 MaterialLibAPI.getFluidStack(Materials.Neutronium, FluidShapes.fluidMolten, 48 * STACKS),
                 MaterialLibAPI.getFluidStack(Materials.Naquadria, FluidShapes.fluidMolten, 13 * STACKS + 32 * INGOTS),
                 MaterialLibAPI.getFluidStack(Materials.CosmicNeutronium, FluidShapes.fluidMolten, 10 * STACKS + 10 * INGOTS + 6 * NUGGETS),
@@ -1194,6 +1326,8 @@ public class ComponentAssemblyLineLoader {
 
         // Piston
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/uhv_piston")
             .itemOutputs(Electric_Piston_UHV.get(64))
             .itemInputsUnsafe(
                 get(Electric_Motor_UHV, 48),
@@ -1202,7 +1336,7 @@ public class ComponentAssemblyLineLoader {
             .circuit(PISTON_CIRCUIT)
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 13 * STACKS + 32 * INGOTS),
-                MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidLiquid, 192_000),
+                MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 192_000),
                 MaterialLibAPI.getFluidStack(Materials.CosmicNeutronium, FluidShapes.fluidMolten, 18 * STACKS + 53 * INGOTS + 3 * NUGGETS),
                 MaterialLibAPI.getFluidStack(Materials.Naquadria, FluidShapes.fluidMolten, 13 * STACKS + 32 * INGOTS))
             .duration(40 * MINUTES)
@@ -1212,6 +1346,8 @@ public class ComponentAssemblyLineLoader {
 
         // Robot Arm
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/uhv_robot_arm")
             .itemOutputs(Robot_Arm_UHV.get(64))
             .itemInputsUnsafe(
                 get(Electric_Motor_UHV, 96),
@@ -1222,7 +1358,7 @@ public class ComponentAssemblyLineLoader {
             .circuit(ROBOT_ARM_CIRCUIT)
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 13 * STACKS + 32 * INGOTS),
-                MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidLiquid, 192_000),
+                MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 192_000),
                 MaterialLibAPI.getFluidStack(Materials.CosmicNeutronium, FluidShapes.fluidMolten, 16 * STACKS + 32 * INGOTS),
                 MaterialLibAPI.getFluidStack(Materials.Naquadria, FluidShapes.fluidMolten, 13 * STACKS + 32 * INGOTS),
                 MaterialLibAPI.getFluidStack(Materials.Bedrockium, FluidShapes.fluidMolten, 9 * STACKS))
@@ -1234,6 +1370,8 @@ public class ComponentAssemblyLineLoader {
         for (var rubber : Wildcard.AnySyntheticRubber.members()) {
             // Pump
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
+                .recipeID("coal/uhv_pump_" + rubber.getName())
                 .itemOutputs(Electric_Pump_UHV.get(64))
                 .itemInputsUnsafe(
                     get(Electric_Motor_UHV, 48),
@@ -1242,11 +1380,11 @@ public class ComponentAssemblyLineLoader {
                 .circuit(PUMP_CIRCUIT)
                 .fluidInputs(
                     MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 13 * STACKS + 32 * INGOTS),
-                    MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidLiquid, 192_000),
+                    MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 192_000),
                     MaterialLibAPI.getFluidStack(Materials.CosmicNeutronium, FluidShapes.fluidMolten, 14 * STACKS + 5 * INGOTS + 3 * NUGGETS),
                     MaterialLibAPI.getFluidStack(Materials.Naquadria, FluidShapes.fluidMolten, 13 * STACKS + 32 * INGOTS),
                     MaterialLibAPI.getFluidStack(Materials.Neutronium, FluidShapes.fluidMolten, 9 * STACKS),
-                    MaterialUtils.molten(rubber, 6 * STACKS))
+                    MaterialLibAPI.findFluidStack(rubber, FluidShapes.fluidMolten, (int) (6 * STACKS)))
                 .duration(40 * MINUTES)
                 .eut(RECIPE_UV)
                 .metadata(COAL_CASING_TIER, COAL_UHV)
@@ -1254,6 +1392,8 @@ public class ComponentAssemblyLineLoader {
 
             // Conveyor
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
+                .recipeID("coal/uhv_conveyor_" + rubber.getName())
                 .itemOutputs(Conveyor_Module_UHV.get(64))
                 .itemInputsUnsafe(
                     get(Electric_Motor_UHV, 96),
@@ -1262,8 +1402,8 @@ public class ComponentAssemblyLineLoader {
                 .circuit(CONVEYOR_CIRCUIT)
                 .fluidInputs(
                     MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 13 * STACKS + 32 * INGOTS),
-                    MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidLiquid, 192_000),
-                    MaterialUtils.molten(rubber, 29 * STACKS + 61 * INGOTS),
+                    MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 192_000),
+                    MaterialLibAPI.findFluidStack(rubber, FluidShapes.fluidMolten, (int) (29 * STACKS + 61 * INGOTS)),
                     MaterialLibAPI.getFluidStack(Materials.Naquadria, FluidShapes.fluidMolten, 13 * STACKS + 32 * INGOTS),
                     MaterialLibAPI.getFluidStack(Materials.CosmicNeutronium, FluidShapes.fluidMolten, 6 * STACKS + 53 * INGOTS + 3 * NUGGETS))
                 .duration(40 * MINUTES)
@@ -1274,6 +1414,8 @@ public class ComponentAssemblyLineLoader {
 
         // Sensor
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/uhv_sensor")
             .itemOutputs(Sensor_UHV.get(64))
             .itemInputsUnsafe(
                 get(OrePrefixes.frameGt, Materials.CosmicNeutronium, 48),
@@ -1294,6 +1436,8 @@ public class ComponentAssemblyLineLoader {
 
         // Emitter
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/uhv_emitter")
             .itemOutputs(Emitter_UHV.get(64))
             .itemInputsUnsafe(
                 get(OrePrefixes.frameGt, Materials.CosmicNeutronium, 48),
@@ -1314,6 +1458,8 @@ public class ComponentAssemblyLineLoader {
 
         // Field Generator
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/uhv_field_gen")
             .itemOutputs(Field_Generator_UHV.get(64))
             .itemInputsUnsafe(
                 get(OrePrefixes.frameGt, Materials.CosmicNeutronium, 48),
@@ -1336,13 +1482,15 @@ public class ComponentAssemblyLineLoader {
     private static void uevRecipes() {
         // Motor
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/uev_motor")
             .itemOutputs(Electric_Motor_UEV.get(64))
             .itemInputsUnsafe(
                 get(OrePrefixes.cableGt16, Materials.Draconium, 24))
             .circuit(MOTOR_CIRCUIT)
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidLiquid, 13 * STACKS + 32 * INGOTS),
-                MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidLiquid, 192_000),
+                MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidGt, 13 * STACKS + 32 * INGOTS),
+                MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 192_000),
                 MaterialLibAPI.getFluidStack(Materials.CosmicNeutronium, FluidShapes.fluidMolten, 48 * STACKS),
                 MaterialLibAPI.getFluidStack(Materials.Infinity, FluidShapes.fluidMolten, 16 * STACKS + 10 * INGOTS + 6 * NUGGETS),
                 MaterialLibAPI.getFluidStack(Materials.Quantium, FluidShapes.fluidMolten, 13 * STACKS + 32 * INGOTS),
@@ -1354,6 +1502,8 @@ public class ComponentAssemblyLineLoader {
 
         // Piston
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/uev_piston")
             .itemOutputs(Electric_Piston_UEV.get(64))
             .itemInputsUnsafe(
                 get(Electric_Motor_UEV, 48),
@@ -1361,8 +1511,8 @@ public class ComponentAssemblyLineLoader {
                 get(OrePrefixes.cableGt16, Materials.Draconium, 48))
             .circuit(PISTON_CIRCUIT)
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidLiquid, 13 * STACKS + 32 * INGOTS),
-                MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidLiquid, 192_000),
+                MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidGt, 13 * STACKS + 32 * INGOTS),
+                MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 192_000),
                 MaterialLibAPI.getFluidStack(Materials.Infinity, FluidShapes.fluidMolten, 18 * STACKS + 53 * INGOTS + 3 * NUGGETS),
                 MaterialLibAPI.getFluidStack(Materials.Quantium, FluidShapes.fluidMolten, 13 * STACKS + 32 * INGOTS))
             .duration(40 * MINUTES)
@@ -1372,6 +1522,8 @@ public class ComponentAssemblyLineLoader {
 
         // Robot Arm
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/uev_robot_arm")
             .itemOutputs(Robot_Arm_UEV.get(64))
             .itemInputsUnsafe(
                 get(Electric_Motor_UEV, 96),
@@ -1381,8 +1533,8 @@ public class ComponentAssemblyLineLoader {
                 get(Circuits.UV.getWrap(1), 24))
             .circuit(ROBOT_ARM_CIRCUIT)
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidLiquid, 13 * STACKS + 32 * INGOTS),
-                MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidLiquid, 192_000),
+                MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidGt, 13 * STACKS + 32 * INGOTS),
+                MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 192_000),
                 MaterialLibAPI.getFluidStack(Materials.Infinity, FluidShapes.fluidMolten, 16 * STACKS + 32 * INGOTS),
                 MaterialLibAPI.getFluidStack(Materials.Quantium, FluidShapes.fluidMolten, 13 * STACKS + 32 * INGOTS),
                 MaterialLibAPI.getFluidStack(Materials.Draconium, FluidShapes.fluidMolten, 9 * STACKS))
@@ -1394,6 +1546,8 @@ public class ComponentAssemblyLineLoader {
         for (var rubber : Wildcard.AnySyntheticRubber.members()) {
             // Pump
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
+                .recipeID("coal/uev_pump_" + rubber.getName())
                 .itemOutputs(Electric_Pump_UEV.get(64))
                 .itemInputsUnsafe(
                     get(Electric_Motor_UEV, 48),
@@ -1402,11 +1556,11 @@ public class ComponentAssemblyLineLoader {
                     get(OrePrefixes.cableGt16, Materials.Draconium, 24))
                 .circuit(PUMP_CIRCUIT)
                 .fluidInputs(
-                    MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidLiquid, 13 * STACKS + 32 * INGOTS),
-                    MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidLiquid, 192_000),
+                    MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidGt, 13 * STACKS + 32 * INGOTS),
+                    MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 192_000),
                     MaterialLibAPI.getFluidStack(Materials.Infinity, FluidShapes.fluidMolten, 14 * STACKS + 5 * INGOTS + 3 * NUGGETS),
                     MaterialLibAPI.getFluidStack(Materials.Quantium, FluidShapes.fluidMolten, 13 * STACKS + 32 * INGOTS),
-                    MaterialUtils.molten(rubber, 12 * STACKS))
+                    MaterialLibAPI.findFluidStack(rubber, FluidShapes.fluidMolten, (int) (12 * STACKS)))
                 .duration(40 * MINUTES)
                 .eut(RECIPE_UHV)
                 .metadata(COAL_CASING_TIER, COAL_UEV)
@@ -1414,6 +1568,8 @@ public class ComponentAssemblyLineLoader {
 
             // Conveyor
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
+                .recipeID("coal/uev_conveyor_" + rubber.getName())
                 .itemOutputs(Conveyor_Module_UEV.get(64))
                 .itemInputsUnsafe(
                     get(Electric_Motor_UEV, 96),
@@ -1421,9 +1577,9 @@ public class ComponentAssemblyLineLoader {
                     get(OrePrefixes.cableGt16, Materials.Draconium, 24))
                 .circuit(CONVEYOR_CIRCUIT)
                 .fluidInputs(
-                    MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidLiquid, 13 * STACKS + 32 * INGOTS),
-                    MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidLiquid, 192_000),
-                    MaterialUtils.molten(rubber, 59 * STACKS + 58 * INGOTS),
+                    MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidGt, 13 * STACKS + 32 * INGOTS),
+                    MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 192_000),
+                    MaterialLibAPI.findFluidStack(rubber, FluidShapes.fluidMolten, (int) (59 * STACKS + 58 * INGOTS)),
                     MaterialLibAPI.getFluidStack(Materials.Quantium, FluidShapes.fluidMolten, 13 * STACKS + 32 * INGOTS),
                     MaterialLibAPI.getFluidStack(Materials.Infinity, FluidShapes.fluidMolten, 6 * STACKS + 53 * INGOTS + 3 * NUGGETS))
                 .duration(40 * MINUTES)
@@ -1434,6 +1590,8 @@ public class ComponentAssemblyLineLoader {
 
         // Sensor
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/uev_sensor")
             .itemOutputs(Sensor_UEV.get(64))
             .itemInputsUnsafe(
                 get(OrePrefixes.frameGt, Materials.Infinity, 48),
@@ -1443,7 +1601,7 @@ public class ComponentAssemblyLineLoader {
                 get(Circuits.UEV.getWrap(1), 12))
             .circuit(SENSOR_CIRCUIT)
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidLiquid, 13 * STACKS + 32 * INGOTS),
+                MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidGt, 13 * STACKS + 32 * INGOTS),
                 MaterialLibAPI.getFluidStack(Materials.InfinityCatalyst, FluidShapes.fluidMolten, 48 * STACKS),
                 MaterialLibAPI.getFluidStack(Materials.Quantium, FluidShapes.fluidMolten, 13 * STACKS + 32 * INGOTS),
                 MaterialLibAPI.getFluidStack(Materials.Draconium, FluidShapes.fluidMolten, 10 * STACKS + 32 * INGOTS))
@@ -1454,6 +1612,8 @@ public class ComponentAssemblyLineLoader {
 
         // Emitter
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/uev_emitter")
             .itemOutputs(Emitter_UEV.get(64))
             .itemInputsUnsafe(
                 get(OrePrefixes.frameGt, Materials.Infinity, 48),
@@ -1462,7 +1622,7 @@ public class ComponentAssemblyLineLoader {
                 get(Circuits.UEV.getWrap(1), 12))
             .circuit(EMITTER_CIRCUIT)
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidLiquid, 13 * STACKS + 32 * INGOTS),
+                MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidGt, 13 * STACKS + 32 * INGOTS),
                 MaterialLibAPI.getFluidStack(Materials.InfinityCatalyst, FluidShapes.fluidMolten, 48 * STACKS),
                 MaterialLibAPI.getFluidStack(Materials.Quantium, FluidShapes.fluidMolten, 13 * STACKS + 32 * INGOTS),
                 MaterialLibAPI.getFluidStack(Materials.Draconium, FluidShapes.fluidMolten, 10 * STACKS + 32 * INGOTS),
@@ -1474,6 +1634,8 @@ public class ComponentAssemblyLineLoader {
 
         // Field Generator
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/uev_field_gen")
             .itemOutputs(Field_Generator_UEV.get(64))
             .itemInputsUnsafe(
                 get(OrePrefixes.frameGt, Materials.Infinity, 48),
@@ -1483,7 +1645,7 @@ public class ComponentAssemblyLineLoader {
                 get(Circuits.UIV.getWrap(1), 12))
             .circuit(FIELD_GENERATOR_CIRCUIT)
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidLiquid, 13 * STACKS + 32 * INGOTS),
+                MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidGt, 13 * STACKS + 32 * INGOTS),
                 MaterialLibAPI.getFluidStack(Materials.Tritanium, FluidShapes.fluidMolten, 48 * STACKS),
                 MaterialLibAPI.getFluidStack(Materials.Quantium, FluidShapes.fluidMolten, 13 * STACKS + 32 * INGOTS),
                 MaterialLibAPI.getFluidStack(Materials.Draconium, FluidShapes.fluidMolten, 12 * STACKS))
@@ -1503,14 +1665,16 @@ public class ComponentAssemblyLineLoader {
     private static void uivRecipes() {
         // Motor
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/uiv_motor_infinity")
             .itemOutputs(Electric_Motor_UIV.get(64))
             .itemInputsUnsafe(
                 get(OrePrefixes.cableGt16, Materials.NetherStar, 24))
             .circuit(MOTOR_CIRCUIT)
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidLiquid, 13 * STACKS + 32 * INGOTS),
-                MaterialLibAPI.getFluidStack(Materials.DimensionallyShiftedSuperfluid, FluidShapes.fluidLiquid, 32 * STACKS + 53 * INGOTS + 3 * NUGGETS),
-                MaterialLibAPI.getFluidStack(Materials.MoltenProtoHalkoniteBase, FluidShapes.fluidLiquid, 48 * STACKS),
+                MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidGt, 13 * STACKS + 32 * INGOTS),
+                MaterialLibAPI.getFluidStack(Materials.DimensionallyShiftedSuperfluid, FluidShapes.fluidGt, 32 * STACKS + 53 * INGOTS + 3 * NUGGETS),
+                MaterialLibAPI.getFluidStack(Materials.MoltenProtoHalkoniteBase, FluidShapes.fluidGt, 48 * STACKS),
                 MaterialLibAPI.getFluidStack(Materials.Infinity, FluidShapes.fluidMolten, 48 * STACKS),
                 MaterialLibAPI.getFluidStack(Materials.TranscendentMetal, FluidShapes.fluidMolten, 16 * STACKS + 10 * INGOTS + 6 * NUGGETS),
                 MaterialLibAPI.getFluidStack(Materials.TengamPurified, FluidShapes.fluidMolten, 12 * STACKS),
@@ -1521,14 +1685,16 @@ public class ComponentAssemblyLineLoader {
             .addTo(componentAssemblyLineRecipes);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/uiv_motor_creon_mellion")
             .itemOutputs(Electric_Motor_UIV.get(64))
             .itemInputsUnsafe(
                 get(OrePrefixes.cableGt16, Materials.NetherStar, 24))
             .circuit(MOTOR_CIRCUIT)
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidLiquid, 13 * STACKS + 32 * INGOTS),
-                MaterialLibAPI.getFluidStack(Materials.DimensionallyShiftedSuperfluid, FluidShapes.fluidLiquid, 32 * STACKS + 53 * INGOTS + 3 * NUGGETS),
-                MaterialLibAPI.getFluidStack(Materials.MoltenProtoHalkoniteBase, FluidShapes.fluidLiquid, 24 * STACKS),
+                MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidGt, 13 * STACKS + 32 * INGOTS),
+                MaterialLibAPI.getFluidStack(Materials.DimensionallyShiftedSuperfluid, FluidShapes.fluidGt, 32 * STACKS + 53 * INGOTS + 3 * NUGGETS),
+                MaterialLibAPI.getFluidStack(Materials.MoltenProtoHalkoniteBase, FluidShapes.fluidGt, 24 * STACKS),
                 MaterialLibAPI.getFluidStack(Materials.Creon, FluidShapes.fluidMolten, 24 * STACKS),
                 MaterialLibAPI.getFluidStack(Materials.Mellion, FluidShapes.fluidMolten, 24 * STACKS),
                 MaterialLibAPI.getFluidStack(Materials.TranscendentMetal, FluidShapes.fluidMolten, 16 * STACKS + 10 * INGOTS + 6 * NUGGETS),
@@ -1541,6 +1707,8 @@ public class ComponentAssemblyLineLoader {
 
         // Piston
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/uiv_piston")
             .itemOutputs(Electric_Piston_UIV.get(64))
             .itemInputsUnsafe(
                 get(Electric_Motor_UIV, 48),
@@ -1548,8 +1716,8 @@ public class ComponentAssemblyLineLoader {
                 get(OrePrefixes.cableGt16, Materials.NetherStar, 48))
             .circuit(PISTON_CIRCUIT)
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidLiquid, 13 * STACKS + 32 * INGOTS),
-                MaterialLibAPI.getFluidStack(Materials.DimensionallyShiftedSuperfluid, FluidShapes.fluidLiquid, 192_000),
+                MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidGt, 13 * STACKS + 32 * INGOTS),
+                MaterialLibAPI.getFluidStack(Materials.DimensionallyShiftedSuperfluid, FluidShapes.fluidGt, 192_000),
                 MaterialLibAPI.getFluidStack(Materials.TranscendentMetal, FluidShapes.fluidMolten, 18 * STACKS + 53 * INGOTS + 3 * NUGGETS),
                 MaterialLibAPI.getFluidStack(Materials.CelestialTungsten, FluidShapes.fluidMolten, 3 * STACKS))
             .duration(40 * MINUTES)
@@ -1559,6 +1727,8 @@ public class ComponentAssemblyLineLoader {
 
         // Robot Arm
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/uiv_robot_arm")
             .itemOutputs(Robot_Arm_UIV.get(64))
             .itemInputsUnsafe(
                 get(Electric_Motor_UIV, 96),
@@ -1569,8 +1739,8 @@ public class ComponentAssemblyLineLoader {
                 get(OrePrefixes.cableGt16, Materials.NetherStar, 72))
             .circuit(ROBOT_ARM_CIRCUIT)
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidLiquid, 13 * STACKS + 32 * INGOTS),
-                MaterialLibAPI.getFluidStack(Materials.DimensionallyShiftedSuperfluid, FluidShapes.fluidLiquid, 192_000),
+                MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidGt, 13 * STACKS + 32 * INGOTS),
+                MaterialLibAPI.getFluidStack(Materials.DimensionallyShiftedSuperfluid, FluidShapes.fluidGt, 192_000),
                 MaterialLibAPI.getFluidStack(Materials.TranscendentMetal, FluidShapes.fluidMolten, 16 * STACKS + 32 * INGOTS),
                 MaterialLibAPI.getFluidStack(Materials.CelestialTungsten, FluidShapes.fluidMolten, 3 * STACKS))
             .duration(40 * MINUTES)
@@ -1581,6 +1751,8 @@ public class ComponentAssemblyLineLoader {
         for (var rubber : Wildcard.AnySyntheticRubber.members()) {
             // Pump
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
+                .recipeID("coal/uiv_pump_" + rubber.getName())
                 .itemOutputs(Electric_Pump_UIV.get(64))
                 .itemInputsUnsafe(
                     get(Electric_Motor_UIV, 48),
@@ -1588,10 +1760,10 @@ public class ComponentAssemblyLineLoader {
                     get(OrePrefixes.cableGt16, Materials.NetherStar, 24))
                 .circuit(PUMP_CIRCUIT)
                 .fluidInputs(
-                    MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidLiquid, 13 * STACKS + 32 * INGOTS),
-                    MaterialLibAPI.getFluidStack(Materials.DimensionallyShiftedSuperfluid, FluidShapes.fluidLiquid, 192_000),
+                    MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidGt, 13 * STACKS + 32 * INGOTS),
+                    MaterialLibAPI.getFluidStack(Materials.DimensionallyShiftedSuperfluid, FluidShapes.fluidGt, 192_000),
                     MaterialLibAPI.getFluidStack(Materials.TranscendentMetal, FluidShapes.fluidMolten, 14 * STACKS + 5 * INGOTS + 3 * NUGGETS),
-                    MaterialUtils.molten(rubber, 12 * STACKS),
+                    MaterialLibAPI.findFluidStack(rubber, FluidShapes.fluidMolten, (int) (12 * STACKS)),
                     MaterialLibAPI.getFluidStack(Materials.DraconiumAwakened, FluidShapes.fluidMolten, 9 * STACKS),
                     MaterialLibAPI.getFluidStack(Materials.CelestialTungsten, FluidShapes.fluidMolten, 3 * STACKS))
                 .duration(40 * MINUTES)
@@ -1601,6 +1773,8 @@ public class ComponentAssemblyLineLoader {
 
             // Conveyor
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
+                .recipeID("coal/uiv_conveyor_" + rubber.getName())
                 .itemOutputs(Conveyor_Module_UIV.get(64))
                 .itemInputsUnsafe(
                     get(Electric_Motor_UIV, 96),
@@ -1608,9 +1782,9 @@ public class ComponentAssemblyLineLoader {
                     get(OrePrefixes.cableGt16, Materials.NetherStar, 24))
                 .circuit(CONVEYOR_CIRCUIT)
                 .fluidInputs(
-                    MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidLiquid, 13 * STACKS + 32 * INGOTS),
-                    MaterialLibAPI.getFluidStack(Materials.DimensionallyShiftedSuperfluid, FluidShapes.fluidLiquid, 192_000),
-                    MaterialUtils.molten(rubber, 59 * STACKS + 58 * INGOTS),
+                    MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidGt, 13 * STACKS + 32 * INGOTS),
+                    MaterialLibAPI.getFluidStack(Materials.DimensionallyShiftedSuperfluid, FluidShapes.fluidGt, 192_000),
+                    MaterialLibAPI.findFluidStack(rubber, FluidShapes.fluidMolten, (int) (59 * STACKS + 58 * INGOTS)),
                     MaterialLibAPI.getFluidStack(Materials.TranscendentMetal, FluidShapes.fluidMolten, 6 * STACKS + 53 * INGOTS + 3 * NUGGETS),
                     MaterialLibAPI.getFluidStack(Materials.CelestialTungsten, FluidShapes.fluidMolten, 3 * STACKS))
                 .duration(40 * MINUTES)
@@ -1621,6 +1795,8 @@ public class ComponentAssemblyLineLoader {
 
         // Sensor
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/uiv_sensor")
             .itemOutputs(Sensor_UIV.get(64))
             .itemInputsUnsafe(
                 get(OrePrefixes.frameGt, Materials.TranscendentMetal, 48),
@@ -1631,7 +1807,7 @@ public class ComponentAssemblyLineLoader {
                 get(OrePrefixes.cableGt16, Materials.NetherStar, 84))
             .circuit(SENSOR_CIRCUIT)
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidLiquid, 13 * STACKS + 32 * INGOTS),
+                MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidGt, 13 * STACKS + 32 * INGOTS),
                 MaterialLibAPI.getFluidStack(Materials.ArceusAlloy2B, FluidShapes.fluidMolten, 12 * STACKS),
                 MaterialLibAPI.getFluidStack(Materials.LafiumCompound, FluidShapes.fluidMolten, 12 * STACKS),
                 MaterialLibAPI.getFluidStack(Materials.CinobiteA243, FluidShapes.fluidMolten, 12 * STACKS),
@@ -1644,6 +1820,8 @@ public class ComponentAssemblyLineLoader {
 
         // Emitter
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/uiv_emitter")
             .itemOutputs(Emitter_UIV.get(64))
             .itemInputsUnsafe(
                 get(OrePrefixes.frameGt, Materials.TranscendentMetal, 48),
@@ -1653,7 +1831,7 @@ public class ComponentAssemblyLineLoader {
                 get(OrePrefixes.cableGt16, Materials.NetherStar, 84))
             .circuit(EMITTER_CIRCUIT)
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidLiquid, 13 * STACKS + 32 * INGOTS),
+                MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidGt, 13 * STACKS + 32 * INGOTS),
                 MaterialLibAPI.getFluidStack(Materials.ArceusAlloy2B, FluidShapes.fluidMolten, 12 * STACKS),
                 MaterialLibAPI.getFluidStack(Materials.LafiumCompound, FluidShapes.fluidMolten, 12 * STACKS),
                 MaterialLibAPI.getFluidStack(Materials.CinobiteA243, FluidShapes.fluidMolten, 12 * STACKS),
@@ -1667,6 +1845,8 @@ public class ComponentAssemblyLineLoader {
 
         // Field Generator
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/uiv_field_gen_infinity")
             .itemOutputs(Field_Generator_UIV.get(64))
             .itemInputsUnsafe(
                 get(OrePrefixes.frameGt, Materials.TranscendentMetal, 48),
@@ -1677,9 +1857,9 @@ public class ComponentAssemblyLineLoader {
                 get(OrePrefixes.cableGt16, Materials.NetherStar, 96))
             .circuit(FIELD_GENERATOR_CIRCUIT)
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidLiquid, 13 * STACKS + 32 * INGOTS),
-                MaterialLibAPI.getFluidStack(Materials.DimensionallyShiftedSuperfluid, FluidShapes.fluidLiquid, 12 * STACKS),
-                MaterialLibAPI.getFluidStack(Materials.MoltenProtoHalkoniteBase, FluidShapes.fluidLiquid, 48 * STACKS),
+                MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidGt, 13 * STACKS + 32 * INGOTS),
+                MaterialLibAPI.getFluidStack(Materials.DimensionallyShiftedSuperfluid, FluidShapes.fluidGt, 12 * STACKS),
+                MaterialLibAPI.getFluidStack(Materials.MoltenProtoHalkoniteBase, FluidShapes.fluidGt, 48 * STACKS),
                 MaterialLibAPI.getFluidStack(Materials.Infinity, FluidShapes.fluidMolten, 48 * STACKS),
                 MaterialLibAPI.getFluidStack(Materials.CelestialTungsten, FluidShapes.fluidMolten, 3 * STACKS))
             .duration(40 * MINUTES)
@@ -1688,6 +1868,8 @@ public class ComponentAssemblyLineLoader {
             .addTo(componentAssemblyLineRecipes);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/uiv_field_gen_creon_mellion")
             .itemOutputs(Field_Generator_UIV.get(64))
             .itemInputsUnsafe(
                 get(OrePrefixes.frameGt, Materials.TranscendentMetal, 48),
@@ -1698,9 +1880,9 @@ public class ComponentAssemblyLineLoader {
                 get(OrePrefixes.cableGt16, Materials.NetherStar, 96))
             .circuit(FIELD_GENERATOR_CIRCUIT)
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidLiquid, 13 * STACKS + 32 * INGOTS),
-                MaterialLibAPI.getFluidStack(Materials.DimensionallyShiftedSuperfluid, FluidShapes.fluidLiquid, 12 * STACKS),
-                MaterialLibAPI.getFluidStack(Materials.MoltenProtoHalkoniteBase, FluidShapes.fluidLiquid, 24 * STACKS),
+                MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidGt, 13 * STACKS + 32 * INGOTS),
+                MaterialLibAPI.getFluidStack(Materials.DimensionallyShiftedSuperfluid, FluidShapes.fluidGt, 12 * STACKS),
+                MaterialLibAPI.getFluidStack(Materials.MoltenProtoHalkoniteBase, FluidShapes.fluidGt, 24 * STACKS),
                 MaterialLibAPI.getFluidStack(Materials.Creon, FluidShapes.fluidMolten, 24 * STACKS),
                 MaterialLibAPI.getFluidStack(Materials.Mellion, FluidShapes.fluidMolten, 24 * STACKS),
                 MaterialLibAPI.getFluidStack(Materials.CelestialTungsten, FluidShapes.fluidMolten, 3 * STACKS))
@@ -1713,13 +1895,15 @@ public class ComponentAssemblyLineLoader {
     private static void umvRecipes() {
         // Motor
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/umv_motor")
             .itemOutputs(Electric_Motor_UMV.get(64))
             .itemInputsUnsafe(
                 get(OrePrefixes.cableGt16, Materials.Quantium, 24))
             .circuit(MOTOR_CIRCUIT)
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidLiquid, 13 * STACKS + 32 * INGOTS),
-                MaterialLibAPI.getFluidStack(Materials.DimensionallyShiftedSuperfluid, FluidShapes.fluidLiquid, 192_000),
+                MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidGt, 13 * STACKS + 32 * INGOTS),
+                MaterialLibAPI.getFluidStack(Materials.DimensionallyShiftedSuperfluid, FluidShapes.fluidGt, 192_000),
                 MaterialLibAPI.getFluidStack(Materials.Hypogen, FluidShapes.fluidMolten, 51 * STACKS),
                 MaterialLibAPI.getFluidStack(Materials.TengamPurified, FluidShapes.fluidMolten, 24 * STACKS),
                 MaterialLibAPI.getFluidStack(Materials.SpaceTime, FluidShapes.fluidMolten, 16 * STACKS + 10 * INGOTS + 6 * NUGGETS),
@@ -1731,6 +1915,8 @@ public class ComponentAssemblyLineLoader {
 
         // Piston
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/umv_piston")
             .itemOutputs(Electric_Piston_UMV.get(64))
             .itemInputsUnsafe(
                 get(Electric_Motor_UMV, 48),
@@ -1738,8 +1924,8 @@ public class ComponentAssemblyLineLoader {
                 get(OrePrefixes.cableGt16, Materials.Quantium, 48))
             .circuit(PISTON_CIRCUIT)
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidLiquid, 13 * STACKS + 32 * INGOTS),
-                MaterialLibAPI.getFluidStack(Materials.DimensionallyShiftedSuperfluid, FluidShapes.fluidLiquid, 192_000),
+                MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidGt, 13 * STACKS + 32 * INGOTS),
+                MaterialLibAPI.getFluidStack(Materials.DimensionallyShiftedSuperfluid, FluidShapes.fluidGt, 192_000),
                 MaterialLibAPI.getFluidStack(Materials.SpaceTime, FluidShapes.fluidMolten, 18 * STACKS + 53 * INGOTS + 3 * NUGGETS),
                 MaterialLibAPI.getFluidStack(Materials.Hypogen, FluidShapes.fluidMolten, 3 * STACKS),
                 MaterialLibAPI.getFluidStack(Materials.CelestialTungsten, FluidShapes.fluidMolten, 3 * STACKS))
@@ -1750,6 +1936,8 @@ public class ComponentAssemblyLineLoader {
 
         // Robot Arm
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/umv_robot_arm")
             .itemOutputs(Robot_Arm_UMV.get(64))
             .itemInputsUnsafe(
                 get(Electric_Motor_UMV, 96),
@@ -1759,8 +1947,8 @@ public class ComponentAssemblyLineLoader {
                 get(Circuits.UEV.getWrap(1), 24))
             .circuit(ROBOT_ARM_CIRCUIT)
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidLiquid, 13 * STACKS + 32 * INGOTS),
-                MaterialLibAPI.getFluidStack(Materials.DimensionallyShiftedSuperfluid, FluidShapes.fluidLiquid, 192_000),
+                MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidGt, 13 * STACKS + 32 * INGOTS),
+                MaterialLibAPI.getFluidStack(Materials.DimensionallyShiftedSuperfluid, FluidShapes.fluidGt, 192_000),
                 MaterialLibAPI.getFluidStack(Materials.SpaceTime, FluidShapes.fluidMolten, 16 * STACKS + 32 * INGOTS),
                 MaterialLibAPI.getFluidStack(Materials.Quantium, FluidShapes.fluidMolten, 9 * STACKS),
                 MaterialLibAPI.getFluidStack(Materials.Hypogen, FluidShapes.fluidMolten, 3 * STACKS),
@@ -1773,6 +1961,8 @@ public class ComponentAssemblyLineLoader {
         for (var rubber : Wildcard.AnySyntheticRubber.members()) {
             // Pump
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
+                .recipeID("coal/umv_pump_" + rubber.getName())
                 .itemOutputs(Electric_Pump_UMV.get(64))
                 .itemInputsUnsafe(
                     get(Electric_Motor_UMV, 48),
@@ -1780,10 +1970,10 @@ public class ComponentAssemblyLineLoader {
                     get(OrePrefixes.cableGt16, Materials.Quantium, 24))
                 .circuit(PUMP_CIRCUIT)
                 .fluidInputs(
-                    MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidLiquid, 13 * STACKS + 32 * INGOTS),
-                    MaterialLibAPI.getFluidStack(Materials.DimensionallyShiftedSuperfluid, FluidShapes.fluidLiquid, 192_000),
+                    MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidGt, 13 * STACKS + 32 * INGOTS),
+                    MaterialLibAPI.getFluidStack(Materials.DimensionallyShiftedSuperfluid, FluidShapes.fluidGt, 192_000),
                     MaterialLibAPI.getFluidStack(Materials.SpaceTime, FluidShapes.fluidMolten, 14 * STACKS + 5 * INGOTS + 3 * NUGGETS),
-                    MaterialUtils.molten(rubber, 12 * STACKS),
+                    MaterialLibAPI.findFluidStack(rubber, FluidShapes.fluidMolten, (int) (12 * STACKS)),
                     MaterialLibAPI.getFluidStack(Materials.Infinity, FluidShapes.fluidMolten, 9 * STACKS),
                     MaterialLibAPI.getFluidStack(Materials.Hypogen, FluidShapes.fluidMolten, 3 * STACKS),
                     MaterialLibAPI.getFluidStack(Materials.CelestialTungsten, FluidShapes.fluidMolten, 3 * STACKS))
@@ -1794,6 +1984,8 @@ public class ComponentAssemblyLineLoader {
 
             // Conveyor
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing)
+                .recipeID("coal/umv_conveyor_" + rubber.getName())
                 .itemOutputs(Conveyor_Module_UMV.get(64))
                 .itemInputsUnsafe(
                     get(Electric_Motor_UMV, 96),
@@ -1801,9 +1993,9 @@ public class ComponentAssemblyLineLoader {
                     get(OrePrefixes.cableGt16, Materials.Quantium, 24))
                 .circuit(CONVEYOR_CIRCUIT)
                 .fluidInputs(
-                    MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidLiquid, 13 * STACKS + 32 * INGOTS),
-                    MaterialLibAPI.getFluidStack(Materials.DimensionallyShiftedSuperfluid, FluidShapes.fluidLiquid, 192_000),
-                    MaterialUtils.molten(rubber, 59 * STACKS + 58 * INGOTS),
+                    MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidGt, 13 * STACKS + 32 * INGOTS),
+                    MaterialLibAPI.getFluidStack(Materials.DimensionallyShiftedSuperfluid, FluidShapes.fluidGt, 192_000),
+                    MaterialLibAPI.findFluidStack(rubber, FluidShapes.fluidMolten, (int) (59 * STACKS + 58 * INGOTS)),
                     MaterialLibAPI.getFluidStack(Materials.SpaceTime, FluidShapes.fluidMolten, 6 * STACKS + 53 * INGOTS + 3 * NUGGETS),
                     MaterialLibAPI.getFluidStack(Materials.Hypogen, FluidShapes.fluidMolten, 3 * STACKS),
                     MaterialLibAPI.getFluidStack(Materials.CelestialTungsten, FluidShapes.fluidMolten, 3 * STACKS))
@@ -1815,6 +2007,8 @@ public class ComponentAssemblyLineLoader {
 
         // Sensor
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/umv_sensor")
             .itemOutputs(Sensor_UMV.get(64))
             .itemInputsUnsafe(
                 get(OrePrefixes.frameGt, Materials.SpaceTime, 48),
@@ -1824,7 +2018,7 @@ public class ComponentAssemblyLineLoader {
                 get(Circuits.UMV.getWrap(1), 12))
             .circuit(SENSOR_CIRCUIT)
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidLiquid, 13 * STACKS + 32 * INGOTS),
+                MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidGt, 13 * STACKS + 32 * INGOTS),
                 MaterialLibAPI.getFluidStack(Materials.CelestialTungsten, FluidShapes.fluidMolten, 15 * STACKS),
                 MaterialLibAPI.getFluidStack(Materials.Quantum, FluidShapes.fluidMolten, 12 * STACKS),
                 MaterialLibAPI.getFluidStack(Materials.AstralTitanium, FluidShapes.fluidMolten, 12 * STACKS),
@@ -1838,6 +2032,8 @@ public class ComponentAssemblyLineLoader {
 
         // Emitter
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/umv_emitter")
             .itemOutputs(Emitter_UMV.get(64))
             .itemInputsUnsafe(
                 get(OrePrefixes.frameGt, Materials.SpaceTime, 48),
@@ -1846,7 +2042,7 @@ public class ComponentAssemblyLineLoader {
                 get(Circuits.UMV.getWrap(1), 12))
             .circuit(EMITTER_CIRCUIT)
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidLiquid, 13 * STACKS + 32 * INGOTS),
+                MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidGt, 13 * STACKS + 32 * INGOTS),
                 MaterialLibAPI.getFluidStack(Materials.CelestialTungsten, FluidShapes.fluidMolten, 15 * STACKS),
                 MaterialLibAPI.getFluidStack(Materials.Quantum, FluidShapes.fluidMolten, 12 * STACKS),
                 MaterialLibAPI.getFluidStack(Materials.AstralTitanium, FluidShapes.fluidMolten, 12 * STACKS),
@@ -1861,6 +2057,8 @@ public class ComponentAssemblyLineLoader {
 
         // Field Generator
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/umv_field_gen")
             .itemOutputs(Field_Generator_UMV.get(64))
             .itemInputsUnsafe(
                 get(OrePrefixes.frameGt, Materials.SpaceTime, 48),
@@ -1870,7 +2068,7 @@ public class ComponentAssemblyLineLoader {
                 get(Circuits.UXV.getWrap(1), 12))
             .circuit(FIELD_GENERATOR_CIRCUIT)
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidLiquid, 13 * STACKS + 32 * INGOTS),
+                MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidGt, 13 * STACKS + 32 * INGOTS),
                 MaterialLibAPI.getFluidStack(Materials.Hypogen, FluidShapes.fluidMolten, 51 * STACKS),
                 MaterialLibAPI.getFluidStack(Materials.Quantium, FluidShapes.fluidMolten, 12 * STACKS),
                 MaterialLibAPI.getFluidStack(Materials.CelestialTungsten, FluidShapes.fluidMolten, 3 * STACKS))
@@ -1891,6 +2089,8 @@ public class ComponentAssemblyLineLoader {
     private static void uxvRecipes() {
         // Motor
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/uxv_motor")
             .itemOutputs(Electric_Motor_UXV.get(64))
             .itemInputsUnsafe(
                 get(EnergisedTesseract, 48),
@@ -1899,7 +2099,7 @@ public class ComponentAssemblyLineLoader {
                 get(OrePrefixes.nanite, Materials.Gold, 12))
             .circuit(MOTOR_CIRCUIT)
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.DimensionallyShiftedSuperfluid, FluidShapes.fluidLiquid, 384_000),
+                MaterialLibAPI.getFluidStack(Materials.DimensionallyShiftedSuperfluid, FluidShapes.fluidGt, 384_000),
                 MaterialLibAPI.getFluidStack(Materials.MHDCSM, FluidShapes.fluidMolten, 31 * STACKS + 10 * INGOTS + 6 * NUGGETS),
                 MaterialLibAPI.getFluidStack(Materials.Eternity, FluidShapes.fluidMolten, 28 * STACKS + 10 * INGOTS + 6 * NUGGETS),
                 MaterialLibAPI.getFluidStack(Materials.Universium, FluidShapes.fluidMolten, 15 * STACKS),
@@ -1913,6 +2113,8 @@ public class ComponentAssemblyLineLoader {
 
         // Piston
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/uxv_piston")
             .itemOutputs(Electric_Piston_UXV.get(64))
             .itemInputsUnsafe(
                 get(Electric_Motor_UXV, 48),
@@ -1920,7 +2122,7 @@ public class ComponentAssemblyLineLoader {
                 get(OrePrefixes.nanite, Materials.Gold, 12))
             .circuit(PISTON_CIRCUIT)
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.DimensionallyShiftedSuperfluid, FluidShapes.fluidLiquid, 384_000),
+                MaterialLibAPI.getFluidStack(Materials.DimensionallyShiftedSuperfluid, FluidShapes.fluidGt, 384_000),
                 MaterialLibAPI.getFluidStack(Materials.MHDCSM, FluidShapes.fluidMolten, 26 * STACKS + 21 * INGOTS + 3 * NUGGETS),
                 MaterialLibAPI.getFluidStack(Materials.Eternity, FluidShapes.fluidMolten, 23 * STACKS + 21 * INGOTS + 3 * NUGGETS),
                 MaterialLibAPI.getFluidStack(Materials.SpaceTime, FluidShapes.fluidMolten, 15 * STACKS),
@@ -1933,6 +2135,8 @@ public class ComponentAssemblyLineLoader {
 
         // Robot Arm
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/uxv_robot_arm")
             .itemOutputs(Robot_Arm_UXV.get(64))
             .itemInputsUnsafe(
                 get(Electric_Motor_UXV, 96),
@@ -1944,7 +2148,7 @@ public class ComponentAssemblyLineLoader {
                 get(OrePrefixes.nanite, Materials.Gold, 24))
             .circuit(ROBOT_ARM_CIRCUIT)
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.DimensionallyShiftedSuperfluid, FluidShapes.fluidLiquid, 384_000),
+                MaterialLibAPI.getFluidStack(Materials.DimensionallyShiftedSuperfluid, FluidShapes.fluidGt, 384_000),
                 MaterialLibAPI.getFluidStack(Materials.SpaceTime, FluidShapes.fluidMolten, 21 * STACKS),
                 MaterialLibAPI.getFluidStack(Materials.MHDCSM, FluidShapes.fluidMolten, 19 * STACKS + 32 * INGOTS),
                 MaterialLibAPI.getFluidStack(Materials.Eternity, FluidShapes.fluidMolten, 16 * STACKS + 32 * INGOTS),
@@ -1957,6 +2161,8 @@ public class ComponentAssemblyLineLoader {
 
         // Pump
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/uxv_pump")
             .itemOutputs(Electric_Pump_UXV.get(64))
             .itemInputsUnsafe(
                 get(Electric_Motor_UXV, 48),
@@ -1965,7 +2171,7 @@ public class ComponentAssemblyLineLoader {
                 get(OrePrefixes.nanite, Materials.Gold, 12))
             .circuit(PUMP_CIRCUIT)
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.DimensionallyShiftedSuperfluid, FluidShapes.fluidLiquid, 384_000),
+                MaterialLibAPI.getFluidStack(Materials.DimensionallyShiftedSuperfluid, FluidShapes.fluidGt, 384_000),
                 MaterialLibAPI.getFluidStack(Materials.MHDCSM, FluidShapes.fluidMolten, 20 * STACKS + 5 * INGOTS + 3 * NUGGETS),
                 MaterialLibAPI.getFluidStack(Materials.Eternity, FluidShapes.fluidMolten, 17 * STACKS + 5 * INGOTS + 3 * NUGGETS),
                 MaterialLibAPI.getFluidStack(Materials.MagMatter, FluidShapes.fluidMolten, 12 * STACKS + 48 * INGOTS),
@@ -1980,6 +2186,8 @@ public class ComponentAssemblyLineLoader {
 
         // Conveyor
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/uxv_conveyor")
             .itemOutputs(Conveyor_Module_UXV.get(64))
             .itemInputsUnsafe(
                 get(Electric_Motor_UXV, 96),
@@ -1988,7 +2196,7 @@ public class ComponentAssemblyLineLoader {
                 get(OrePrefixes.nanite, Materials.Gold, 12))
             .circuit(CONVEYOR_CIRCUIT)
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.DimensionallyShiftedSuperfluid, FluidShapes.fluidLiquid, 384_000),
+                MaterialLibAPI.getFluidStack(Materials.DimensionallyShiftedSuperfluid, FluidShapes.fluidGt, 384_000),
                 MaterialLibAPI.getFluidStack(Materials.RadoxPolymer, FluidShapes.fluidMolten, 59 * STACKS + 58 * INGOTS),
                 MaterialLibAPI.getFluidStack(Materials.Kevlar, FluidShapes.fluidMolten, 59 * STACKS + 58 * INGOTS),
                 MaterialLibAPI.getFluidStack(Materials.MHDCSM, FluidShapes.fluidMolten, 11 * STACKS + 21 * INGOTS + 3 * NUGGETS),
@@ -2002,6 +2210,8 @@ public class ComponentAssemblyLineLoader {
 
         // Sensor
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/uxv_sensor")
             .itemOutputs(Sensor_UXV.get(64))
             .itemInputsUnsafe(
                 get(OrePrefixes.frameGt, Materials.MHDCSM, 48),
@@ -2012,7 +2222,7 @@ public class ComponentAssemblyLineLoader {
                 get(OrePrefixes.nanite, Materials.Gold, 24))
             .circuit(SENSOR_CIRCUIT)
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidLiquid, 75 * STACKS),
+                MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidGt, 75 * STACKS),
                 MaterialLibAPI.getFluidStack(Materials.SpaceTime, FluidShapes.fluidMolten, 36 * STACKS),
                 MaterialLibAPI.getFluidStack(Materials.MHDCSM, FluidShapes.fluidMolten, 21 * STACKS),
                 MaterialLibAPI.getFluidStack(Materials.Eternity, FluidShapes.fluidMolten, 18 * STACKS),
@@ -2025,6 +2235,8 @@ public class ComponentAssemblyLineLoader {
 
         // Emitter
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/uxv_emitter")
             .itemOutputs(Emitter_UXV.get(64))
             .itemInputsUnsafe(
                 get(OrePrefixes.frameGt, Materials.MHDCSM, 48),
@@ -2035,7 +2247,7 @@ public class ComponentAssemblyLineLoader {
                 get(OrePrefixes.nanite, Materials.Gold, 24))
             .circuit(EMITTER_CIRCUIT)
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidLiquid, 75 * STACKS),
+                MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidGt, 75 * STACKS),
                 MaterialLibAPI.getFluidStack(Materials.SpaceTime, FluidShapes.fluidMolten, 36 * STACKS),
                 MaterialLibAPI.getFluidStack(Materials.MHDCSM, FluidShapes.fluidMolten, 21 * STACKS),
                 MaterialLibAPI.getFluidStack(Materials.Eternity, FluidShapes.fluidMolten, 18 * STACKS),
@@ -2048,6 +2260,8 @@ public class ComponentAssemblyLineLoader {
 
         // Field Generator
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("coal/uxv_field_gen")
             .itemOutputs(Field_Generator_UXV.get(64))
             .itemInputsUnsafe(
                 get(OrePrefixes.frameGt, Materials.MHDCSM, 48),
@@ -2058,7 +2272,7 @@ public class ComponentAssemblyLineLoader {
                 get(OrePrefixes.nanite, Materials.Gold, 36))
             .circuit(FIELD_GENERATOR_CIRCUIT)
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidLiquid, 75 * STACKS),
+                MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidGt, 75 * STACKS),
                 MaterialLibAPI.getFluidStack(Materials.SpaceTime, FluidShapes.fluidMolten, 27 * STACKS),
                 MaterialLibAPI.getFluidStack(Materials.MHDCSM, FluidShapes.fluidMolten, 19 * STACKS + 32 * INGOTS),
                 MaterialLibAPI.getFluidStack(Materials.Eternity, FluidShapes.fluidMolten, 16 * STACKS + 32 * INGOTS),

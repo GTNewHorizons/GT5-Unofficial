@@ -1,7 +1,6 @@
 package gregtech.api.material;
 
-import com.github.bsideup.jabel.Desugar;
+import gregtech.api.enums.TCAspects;
 
-/// An amount of a Thaumcraft aspect, identified by its `TCAspects.TC_Aspects` enum constant name.
-@Desugar
-public record AspectRefStack(String name, int amount) {}
+/// An amount of a Thaumcraft aspect.
+public record AspectRefStack(TCAspects aspect, int amount) {}

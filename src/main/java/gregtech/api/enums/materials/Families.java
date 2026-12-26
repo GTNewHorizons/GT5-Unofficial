@@ -1,10 +1,7 @@
 package gregtech.api.enums.materials;
 
-import java.util.List;
-
 import com.ruling_0.materiallib.api.Family;
 import com.ruling_0.materiallib.api.MaterialLibAPI;
-import com.ruling_0.materiallib.api.StandardProperties;
 import com.ruling_0.materiallib.api.TextureSet;
 
 import gregtech.api.material.GTMaterialProperties;
@@ -36,7 +33,7 @@ public class Families {
 
     public static void init() {
         all = MaterialLibAPI.newFamily("gregtech", "All")
-            .setProperty(StandardProperties.FALLBACK_TEXTURE_SETS, List.of(TextureSet.of("gregtech", "NONE")))
+            .setFallbackTextureSets(TextureSet.of("gregtech", "NONE"))
             .build();
 
         dusts = MaterialLibAPI.newFamily("gregtech", "Dusts")
@@ -115,10 +112,11 @@ public class Families {
             .generateShapes(Shapes.gearGt, Shapes.gearGtSmall, Shapes.rotor)
             .build();
         liquids = MaterialLibAPI.newFamily("gregtech", "Liquids")
-            .generateShapes(FluidShapes.fluidLiquid, CellShapes.cell)
+            .generateShapes(FluidShapes.fluidGt, CellShapes.cell)
             .build();
         gases = MaterialLibAPI.newFamily("gregtech", "Gases")
-            .generateShapes(FluidShapes.fluidGas, CellShapes.cellGas)
+            .generateShapes(FluidShapes.fluidGt, CellShapes.cell)
+            .setProperty(GTMaterialProperties.GASEOUS, true)
             .build();
         moltens = MaterialLibAPI.newFamily("gregtech", "Moltens")
             .generateShapes(FluidShapes.fluidMolten, CellShapes.cellMolten)

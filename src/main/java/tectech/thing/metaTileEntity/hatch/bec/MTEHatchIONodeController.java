@@ -26,6 +26,7 @@ import gregtech.api.enums.Textures;
 import gregtech.api.enums.VoltageIndex;
 import gregtech.api.interfaces.IConfigurationCircuitSupport;
 import gregtech.api.interfaces.ITexture;
+import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.modularui2.GTGuiTheme;
@@ -35,6 +36,7 @@ import gregtech.api.util.tooltip.MarkdownTooltipLoader;
 import gregtech.common.gui.modularui.hatch.MTEHatchIONodeControllerGui;
 import tectech.thing.metaTileEntity.hatch.MTEHatchConfigurableBase;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class MTEHatchIONodeController extends MTEHatchConfigurableBase implements IConfigurationCircuitSupport {
 
     private Lazy<List<String>> tooltip = null;
@@ -171,7 +173,7 @@ public class MTEHatchIONodeController extends MTEHatchConfigurableBase implement
         if (tooltip == null) {
             tooltip = new Lazy<>(
                 () -> MarkdownTooltipLoader.STANDARD.loadStandardPath(
-                    new ResourceLocation(Mods.ModIDs.GREG_TECH, "io-node-controller-hatch"),
+                    new ResourceLocation(Mods.ModIDs.GREG_TECH, "bec/ionode-controller-hatch"),
                     new HashMap<>()));
         }
         return ArrayUtils.addAll(

@@ -20,25 +20,12 @@ import gregtech.api.enums.materials.FluidShapes;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.enums.materials.Shapes;
 import gregtech.api.enums.materials.TEBlockShapes;
-import gregtech.api.util.GTModHandler;
 
 @SuppressWarnings({ "PointlessArithmeticExpression" })
 public class Assembler implements Runnable {
 
     @Override
     public void run() {
-        GTValues.RA.stdBuilder()
-            .itemInputs(
-                new ItemStack(ItemRegistry.BW_BLOCKS[0], 1, 0),
-                MaterialLibAPI.getStack(Materials.Lapis, Shapes.plate, 9),
-                Circuits.HV.get(2))
-            .circuit(17)
-            .itemOutputs(new ItemStack(ItemRegistry.BW_BLOCKS[0], 1, 1))
-            .fluidInputs(GTModHandler.getIC2Coolant(1_000))
-            .duration(5 * SECONDS)
-            .eut(TierEU.RECIPE_HV)
-            .addTo(assemblerRecipes);
-
         GTValues.RA.stdBuilder() // DEHP
             .itemInputs(
                 ItemList.OilDrill4.get(1),

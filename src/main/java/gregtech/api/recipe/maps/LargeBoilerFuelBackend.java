@@ -5,7 +5,9 @@ import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.fo
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import javax.annotation.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
@@ -13,9 +15,15 @@ import javax.annotation.ParametersAreNonnullByDefault;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.StatCollector;
+import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidStack;
 
+import com.ruling_0.materiallib.api.Material;
+import com.ruling_0.materiallib.api.MaterialLibAPI;
+
 import gregtech.api.enums.GTValues;
+import gregtech.api.enums.materials.FluidShapes;
+import gregtech.api.enums.materials.Materials;
 import gregtech.api.recipe.RecipeMapBackend;
 import gregtech.api.recipe.RecipeMapBackendPropertiesBuilder;
 import gregtech.api.recipe.RecipeMaps;
@@ -36,16 +44,10 @@ public class LargeBoilerFuelBackend extends RecipeMapBackend {
     // 500k EU per 1000L
     private static final int HIGH_TIER_FLUID_THRESHOLD = 500;
 
-    private static final List<String> ALLOWED_FUELS = Arrays.asList(
-        "gregtech:gt.blockreinforced:6",
-        "gregtech:gt.blockreinforced:7",
-        "ether",
-        "gasoline",
-        "nitrofuel",
-        "ethanol gasoline",
-        "jet fuel no.3",
-        "jet fuel a",
-        "highoctanegasoline");
+    private static final List<String> ALLOWED_FUELS = Arrays
+        .asList("gregtech:gt.blockreinforced:6", "gregtech:gt.blockreinforced:7");
+
+    private static Set<Fluid> allowedFluids;
 
     public LargeBoilerFuelBackend(RecipeMapBackendPropertiesBuilder propertiesBuilder) {
         super(propertiesBuilder);
@@ -60,9 +62,14 @@ public class LargeBoilerFuelBackend extends RecipeMapBackend {
     }
 
     public static boolean isAllowedFuel(FluidStack stack) {
-        return ALLOWED_FUELS.contains(
-            stack.getFluid()
-                .getName());
+        if (allowedFluids == null) {
+            allowedFluids = new HashSet<>();
+            for (Material fuel : new Material[] { Materials.Ether, Materials.GasolineRegular, Materials.NitroFuel,
+                Materials.EthanolGasoline, Materials.JetFuelNo3, Materials.JetFuelA, Materials.GasolinePremium }) {
+                allowedFluids.add(MaterialLibAPI.getFluid(fuel, FluidShapes.fluidGt));
+            }
+        }
+        return allowedFluids.contains(stack.getFluid());
     }
 
     public GTRecipe addDenseLiquidRecipe(GTRecipe recipe) {

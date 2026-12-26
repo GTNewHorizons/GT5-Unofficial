@@ -9,7 +9,7 @@ import com.ruling_0.materiallib.api.Material;
 import gregtech.api.util.GTUtility;
 
 /// Resolves a [Material]'s chemical formula display string from [GTMaterialProperties#FORMULA], translating it
-/// through the material's `.ChemicalFormula` lang key when [GTMaterialProperties#FORMULA_LOCALIZED] is set.
+/// through the material's `.ChemicalFormula` lang key when it is [Formula#localized].
 ///
 /// [#forSearch] keeps the `"?"` and `"??"` placeholders. [#forTooltip] hides the `"?"` placeholder.
 public final class MaterialFormulas {
@@ -20,11 +20,9 @@ public final class MaterialFormulas {
     public static @Nullable String forSearch(@Nullable Material material) {
         if (material == null) return null;
 
-        String formula = material.getProperty(GTMaterialProperties.FORMULA);
+        Formula formula = material.getProperty(GTMaterialProperties.FORMULA);
         if (formula == null) return null;
-        return Boolean.TRUE.equals(material.getProperty(GTMaterialProperties.FORMULA_LOCALIZED))
-            ? StatCollector.translateToLocal(formulaKey(material))
-            : formula;
+        return formula.localized() ? StatCollector.translateToLocal(formulaKey(material)) : formula.text();
     }
 
     /// Returns the formula tooltip line, or null when there is none or it is the `"?"` placeholder.

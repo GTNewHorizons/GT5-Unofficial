@@ -32,7 +32,7 @@ public class BauxiteRefineChain {
                 MaterialLibAPI.getStack(Materials.Quicklime, Shapes.dust, 4))
             .circuit(8)
             .fluidInputs(GTUtility.getWater(5_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.BauxiteSlurry, FluidShapes.fluidLiquid, 8_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.BauxiteSlurry, FluidShapes.fluidGt, 8_000))
             .duration(10 * SECONDS)
             .eut(TierEU.RECIPE_MV)
             .addTo(mixerRecipes);
@@ -44,14 +44,14 @@ public class BauxiteRefineChain {
                 MaterialLibAPI.getStack(Materials.Quicklime, Shapes.dust, 4))
             .circuit(8)
             .fluidInputs(GTUtility.getWater(5_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.BauxiteSlurry, FluidShapes.fluidLiquid, 8_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.BauxiteSlurry, FluidShapes.fluidGt, 8_000))
             .duration(10 * SECONDS)
             .eut(TierEU.RECIPE_MV)
             .addTo(mixerRecipes);
 
         GTValues.RA.stdBuilder()
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.BauxiteSlurry, FluidShapes.fluidLiquid, 2_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.HeatedBauxiteSlurry, FluidShapes.fluidLiquid, 2_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.BauxiteSlurry, FluidShapes.fluidGt, 2_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.HeatedBauxiteSlurry, FluidShapes.fluidGt, 2_000))
             .duration(2 * SECONDS)
             .eut(TierEU.RECIPE_HV)
             .addTo(fluidHeaterRecipes);
@@ -65,9 +65,9 @@ public class BauxiteRefineChain {
                 MaterialLibAPI.getStack(Materials.Calcite, Shapes.dust, 10),
                 MaterialLibAPI.getStack(Materials.BauxiteSlag, Shapes.dust, 16))
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.CarbonDioxide, FluidShapes.fluidGas, 5_000),
-                MaterialLibAPI.getFluidStack(Materials.HeatedBauxiteSlurry, FluidShapes.fluidLiquid, 8_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SluiceJuice, FluidShapes.fluidLiquid, 5_000))
+                MaterialLibAPI.getFluidStack(Materials.CarbonDioxide, FluidShapes.fluidGt, 5_000),
+                MaterialLibAPI.getFluidStack(Materials.HeatedBauxiteSlurry, FluidShapes.fluidGt, 8_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SluiceJuice, FluidShapes.fluidGt, 5_000))
             .duration(15 * SECONDS)
             .eut(TierEU.RECIPE_HV)
             .addTo(multiblockChemicalReactorRecipes);
@@ -91,7 +91,7 @@ public class BauxiteRefineChain {
                 MaterialLibAPI.getStack(Materials.Rutile, Shapes.dust, 2),
                 MaterialLibAPI.getStack(Materials.IlmeniteSlag, Shapes.dust, 1))
             .outputChances(10000, 3000)
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SulfuricAcid, FluidShapes.fluidLiquid, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SulfuricAcid, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(new FluidStack(ItemList.sGreenVitriol, 2_000))
             .duration(21 * SECONDS)
             .eut(1000)
@@ -103,7 +103,7 @@ public class BauxiteRefineChain {
                 MaterialLibAPI.getStack(Materials.Rutile, Shapes.dust, 2),
                 MaterialLibAPI.getStack(Materials.IlmeniteSlag, Shapes.dust, 1))
             .outputChances(10000, 6000)
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SulfuricAcid, FluidShapes.fluidLiquid, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SulfuricAcid, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(new FluidStack(ItemList.sGreenVitriol, 2_000))
             .duration(21 * SECONDS)
             .eut(1000)
@@ -130,8 +130,8 @@ public class BauxiteRefineChain {
                     MaterialLibAPI.getStack(Materials.Sapphire, ore, 1),
                     MaterialLibAPI.getStack(Materials.SodiumHydroxide, Shapes.dustTiny, 1))
                 .circuit(1)
-                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidLiquid, 1_000))
-                .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SapphireJuice, FluidShapes.fluidLiquid, 1_000))
+                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidGt, 1_000))
+                .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SapphireJuice, FluidShapes.fluidGt, 1_000))
                 .duration(2 * SECONDS)
                 .eut(TierEU.RECIPE_MV)
                 .addTo(mixerRecipes);
@@ -141,9 +141,8 @@ public class BauxiteRefineChain {
                     MaterialLibAPI.getStack(Materials.GreenSapphire, ore, 1),
                     MaterialLibAPI.getStack(Materials.SodiumHydroxide, Shapes.dustTiny, 1))
                 .circuit(1)
-                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidLiquid, 1_000))
-                .fluidOutputs(
-                    MaterialLibAPI.getFluidStack(Materials.GreenSapphireJuice, FluidShapes.fluidLiquid, 1_000))
+                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidGt, 1_000))
+                .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.GreenSapphireJuice, FluidShapes.fluidGt, 1_000))
                 .duration(2 * SECONDS)
                 .eut(TierEU.RECIPE_MV)
                 .addTo(mixerRecipes);
@@ -153,8 +152,8 @@ public class BauxiteRefineChain {
                     MaterialLibAPI.getStack(Materials.Ruby, ore, 1),
                     MaterialLibAPI.getStack(Materials.SodiumHydroxide, Shapes.dustTiny, 1))
                 .circuit(1)
-                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidLiquid, 1_000))
-                .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.RubyJuice, FluidShapes.fluidLiquid, 1_000))
+                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidGt, 1_000))
+                .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.RubyJuice, FluidShapes.fluidGt, 1_000))
                 .duration(2 * SECONDS)
                 .eut(TierEU.RECIPE_MV)
                 .addTo(mixerRecipes);
@@ -164,8 +163,8 @@ public class BauxiteRefineChain {
                     MaterialLibAPI.getStack(Materials.Sapphire, ore, 9),
                     MaterialLibAPI.getStack(Materials.SodiumHydroxide, Shapes.dust, 1))
                 .circuit(9)
-                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidLiquid, 9_000))
-                .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SapphireJuice, FluidShapes.fluidLiquid, 9_000))
+                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidGt, 9_000))
+                .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SapphireJuice, FluidShapes.fluidGt, 9_000))
                 .duration(3 * SECONDS)
                 .eut(TierEU.RECIPE_HV)
                 .addTo(mixerRecipes);
@@ -175,9 +174,8 @@ public class BauxiteRefineChain {
                     MaterialLibAPI.getStack(Materials.GreenSapphire, ore, 9),
                     MaterialLibAPI.getStack(Materials.SodiumHydroxide, Shapes.dust, 1))
                 .circuit(9)
-                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidLiquid, 9_000))
-                .fluidOutputs(
-                    MaterialLibAPI.getFluidStack(Materials.GreenSapphireJuice, FluidShapes.fluidLiquid, 9_000))
+                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidGt, 9_000))
+                .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.GreenSapphireJuice, FluidShapes.fluidGt, 9_000))
                 .duration(3 * SECONDS)
                 .eut(TierEU.RECIPE_HV)
                 .addTo(mixerRecipes);
@@ -187,8 +185,8 @@ public class BauxiteRefineChain {
                     MaterialLibAPI.getStack(Materials.Ruby, ore, 9),
                     MaterialLibAPI.getStack(Materials.SodiumHydroxide, Shapes.dust, 1))
                 .circuit(9)
-                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidLiquid, 9_000))
-                .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.RubyJuice, FluidShapes.fluidLiquid, 9_000))
+                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidGt, 9_000))
+                .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.RubyJuice, FluidShapes.fluidGt, 9_000))
                 .duration(3 * SECONDS)
                 .eut(TierEU.RECIPE_HV)
                 .addTo(mixerRecipes);
@@ -202,8 +200,8 @@ public class BauxiteRefineChain {
                 MaterialLibAPI.getStack(Materials.Vanadium, Shapes.dust, 1),
                 MaterialLibAPI.getStack(Materials.Magnesium, Shapes.dust, 1))
             .outputChances(10000, 300, 200, 200)
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SapphireJuice, FluidShapes.fluidLiquid, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidLiquid, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SapphireJuice, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidGt, 1_000))
             .duration(2 * SECONDS + 5 * TICKS)
             .eut(100)
             .addTo(centrifugeRecipes);
@@ -217,8 +215,8 @@ public class BauxiteRefineChain {
                 MaterialLibAPI.getStack(Materials.Manganese, Shapes.dust, 1),
                 MaterialLibAPI.getStack(Materials.Beryllium, Shapes.dust, 1))
             .outputChances(10000, 300, 200, 200, 200)
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.GreenSapphireJuice, FluidShapes.fluidLiquid, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidLiquid, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.GreenSapphireJuice, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidGt, 1_000))
             .duration(2 * SECONDS + 5 * TICKS)
             .eut(100)
             .addTo(centrifugeRecipes);
@@ -232,8 +230,8 @@ public class BauxiteRefineChain {
                 MaterialLibAPI.getStack(Materials.Vanadium, Shapes.dust, 1),
                 MaterialLibAPI.getStack(Materials.Magnesium, Shapes.dust, 1))
             .outputChances(10000, 5000, 300, 200, 200)
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.RubyJuice, FluidShapes.fluidLiquid, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidLiquid, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.RubyJuice, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidGt, 1_000))
             .duration(2 * SECONDS + 5 * TICKS)
             .eut(100)
             .addTo(centrifugeRecipes);
@@ -248,8 +246,8 @@ public class BauxiteRefineChain {
                 MaterialLibAPI.getStack(Materials.Calcite, Shapes.dust, 1),
                 MaterialLibAPI.getStack(Materials.Vanadium, Shapes.dust, 1))
             .outputChances(5000, 4000, 300, 300, 300, 200)
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidLiquid, 10))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SluiceJuice, FluidShapes.fluidLiquid, 10))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidGt, 10))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SluiceJuice, FluidShapes.fluidGt, 10))
             .duration(2 * SECONDS + 5 * TICKS)
             .eut(TierEU.RECIPE_MV)
             .addTo(centrifugeRecipes);
@@ -264,8 +262,8 @@ public class BauxiteRefineChain {
                 MaterialLibAPI.getStack(Materials.Chrome, Shapes.dust, 1),
                 MaterialLibAPI.getStack(Materials.Vanadium, Shapes.dust, 1))
             .outputChances(5000, 4000, 300, 300, 200, 200)
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidLiquid, 10))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SluiceJuice, FluidShapes.fluidLiquid, 10))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidGt, 10))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SluiceJuice, FluidShapes.fluidGt, 10))
             .duration(2 * SECONDS + 5 * TICKS)
             .eut(TierEU.RECIPE_MV)
             .addTo(centrifugeRecipes);
@@ -280,8 +278,8 @@ public class BauxiteRefineChain {
                 MaterialLibAPI.getStack(Materials.Magnesium, Shapes.dust, 1),
                 MaterialLibAPI.getStack(Materials.Tantalum, Shapes.dust, 1))
             .outputChances(5000, 4000, 300, 300, 300, 200)
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidLiquid, 10))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SluiceJuice, FluidShapes.fluidLiquid, 10))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidGt, 10))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SluiceJuice, FluidShapes.fluidGt, 10))
             .duration(2 * SECONDS + 5 * TICKS)
             .eut(TierEU.RECIPE_MV)
             .addTo(centrifugeRecipes);
@@ -296,8 +294,8 @@ public class BauxiteRefineChain {
                 MaterialLibAPI.getStack(Materials.Vanadium, Shapes.dust, 1),
                 MaterialLibAPI.getStack(Materials.Rutile, Shapes.dust, 1))
             .outputChances(5000, 4000, 300, 300, 200, 600)
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidLiquid, 10))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SluiceJuice, FluidShapes.fluidLiquid, 10))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidGt, 10))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SluiceJuice, FluidShapes.fluidGt, 10))
             .duration(2 * SECONDS + 5 * TICKS)
             .eut(TierEU.RECIPE_MV)
             .addTo(centrifugeRecipes);
@@ -312,8 +310,8 @@ public class BauxiteRefineChain {
                 MaterialLibAPI.getStack(Materials.Aluminiumoxide, Shapes.dust, 1),
                 MaterialLibAPI.getStack(Materials.Manganese, Shapes.dust, 1))
             .outputChances(5000, 1000, 300, 300, 200, 200)
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidLiquid, 10))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SluiceJuice, FluidShapes.fluidLiquid, 10))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidGt, 10))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SluiceJuice, FluidShapes.fluidGt, 10))
             .duration(2 * SECONDS + 5 * TICKS)
             .eut(TierEU.RECIPE_MV)
             .addTo(centrifugeRecipes);
@@ -328,8 +326,8 @@ public class BauxiteRefineChain {
                 MaterialLibAPI.getStack(Materials.Calcite, Shapes.dust, 1),
                 MaterialLibAPI.getStack(Materials.Vanadium, Shapes.dust, 1))
             .outputChances(5000, 4000, 300, 300, 300, 200)
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidLiquid, 10))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SluiceJuice, FluidShapes.fluidLiquid, 10))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.NitricAcid, FluidShapes.fluidGt, 10))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SluiceJuice, FluidShapes.fluidGt, 10))
             .duration(2 * SECONDS + 5 * TICKS)
             .eut(TierEU.RECIPE_MV)
             .addTo(centrifugeRecipes);

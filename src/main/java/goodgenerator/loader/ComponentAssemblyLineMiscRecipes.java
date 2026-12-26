@@ -78,7 +78,7 @@ public class ComponentAssemblyLineMiscRecipes {
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, 12 * INGOTS),
                 MaterialLibAPI.getFluidStack(Materials.Naquadria, FluidShapes.fluidMolten, 16 * INGOTS),
-                MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidLiquid, 5_000))
+                MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 5_000))
             .itemOutputs(Component_Assembly_Line.get(1))
             .eut(TierEU.RECIPE_UHV / 2)
             .duration(30 * SECONDS)
@@ -220,7 +220,7 @@ public class ComponentAssemblyLineMiscRecipes {
                 MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, t * 4 * INGOTS),
                 MaterialLibAPI.getFluidStack(Materials.Zeron100, FluidShapes.fluidMolten, t * 2 * INGOTS),
                 StackUtils.getTieredFluid(t, t * INGOTS),
-                MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidLiquid, 1000 * (t - 2)))
+                MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 1000 * (t - 2)))
             .itemOutputs(Compassline_Casing_LuV.get(1))
             .eut(TierEU.RECIPE_IV)
             .duration(30 * SECONDS)
@@ -248,7 +248,7 @@ public class ComponentAssemblyLineMiscRecipes {
                 MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, t * 4 * INGOTS),
                 MaterialLibAPI.getFluidStack(Materials.Pikyonium64B, FluidShapes.fluidMolten, t * 2 * INGOTS),
                 StackUtils.getTieredFluid(t, t * INGOTS),
-                MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidLiquid, 1000 * (t - 2)))
+                MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 1000 * (t - 2)))
             .itemOutputs(Compassline_Casing_ZPM.get(1))
             .eut(TierEU.RECIPE_LuV)
             .duration(30 * SECONDS)
@@ -277,7 +277,7 @@ public class ComponentAssemblyLineMiscRecipes {
                 MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, t * 4 * INGOTS),
                 MaterialLibAPI.getFluidStack(Materials.AdvancedNitinol, FluidShapes.fluidMolten, t * 2 * INGOTS),
                 StackUtils.getTieredFluid(t, t * INGOTS),
-                MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidLiquid, 1000 * (t - 2)))
+                MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 1000 * (t - 2)))
             .itemOutputs(Compassline_Casing_UV.get(1))
             .eut(TierEU.RECIPE_ZPM)
             .duration(30 * SECONDS)
@@ -306,7 +306,7 @@ public class ComponentAssemblyLineMiscRecipes {
                 MaterialLibAPI.getFluidStack(Materials.Indalloy140, FluidShapes.fluidMolten, t * 4 * INGOTS),
                 MaterialLibAPI.getFluidStack(Materials.AbyssalAlloy, FluidShapes.fluidMolten, t * 2 * INGOTS),
                 StackUtils.getTieredFluid(t, t * INGOTS),
-                MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidLiquid, 1000 * (t - 2)) },
+                MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 1000 * (t - 2)) },
             Compassline_Casing_UHV.get(1),
             50 * SECONDS,
             (int) TierEU.RECIPE_UV);
@@ -331,10 +331,10 @@ public class ComponentAssemblyLineMiscRecipes {
                 MaterialLibAPI.getStack(Materials.Draconium, TEBlockShapes.cableGt04, 8), getALCircuit(t, 8),
                 getALCircuit(t - 1, 16) },
             new FluidStack[] {
-                MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidLiquid, t * 4 * INGOTS),
+                MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidGt, t * 4 * INGOTS),
                 MaterialLibAPI.getFluidStack(Materials.Quantum, FluidShapes.fluidMolten, t * 2 * INGOTS),
                 StackUtils.getTieredFluid(t, t * INGOTS),
-                MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidLiquid, 1000 * (t - 2)) },
+                MaterialLibAPI.getFluidStack(Materials.Lubricant, FluidShapes.fluidGt, 1000 * (t - 2)) },
             Compassline_Casing_UEV.get(1),
             50 * SECONDS,
             (int) TierEU.RECIPE_UHV);
@@ -359,11 +359,11 @@ public class ComponentAssemblyLineMiscRecipes {
                 MaterialLibAPI.getStack(Materials.NetherStar, TEBlockShapes.cableGt04, 8), getALCircuit(t, 8),
                 getALCircuit(t - 1, 16) },
             new FluidStack[] {
-                MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidLiquid, t * 4 * INGOTS),
+                MaterialLibAPI.getFluidStack(Materials.MutatedLivingSolder, FluidShapes.fluidGt, t * 4 * INGOTS),
                 MaterialLibAPI.getFluidStack(Materials.Hypogen, FluidShapes.fluidMolten, t * 2 * INGOTS),
                 StackUtils.getTieredFluid(t, t * INGOTS),
                 MaterialLibAPI
-                    .getFluidStack(Materials.DimensionallyShiftedSuperfluid, FluidShapes.fluidLiquid, 1000 * (t - 2)) },
+                    .getFluidStack(Materials.DimensionallyShiftedSuperfluid, FluidShapes.fluidGt, 1000 * (t - 2)) },
             Compassline_Casing_UIV.get(1),
             50 * SECONDS,
             (int) TierEU.RECIPE_UEV);

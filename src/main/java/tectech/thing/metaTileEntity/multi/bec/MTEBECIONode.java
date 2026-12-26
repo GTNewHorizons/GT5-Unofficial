@@ -210,7 +210,7 @@ public class MTEBECIONode extends MTEBECMultiblockBase<MTEBECIONode> implements 
         StructureWrapperTooltipBuilder<MTEBECIONode> tt = new StructureWrapperTooltipBuilder<>(structure);
 
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.bec_io_node"))
-            .addMarkdown(new ResourceLocation(Mods.ModIDs.GREG_TECH, "bec-ionode"));
+            .addMarkdown(new ResourceLocation(Mods.ModIDs.GREG_TECH, "bec/ionode"));
 
         // spotless:off
         tt.beginStructureBlock(7, 23, 13, true)
@@ -876,9 +876,15 @@ public class MTEBECIONode extends MTEBECMultiblockBase<MTEBECIONode> implements 
             }
             return null;
         }
-        // An int tag holds the tier material's legacy sub-id.
-        return tag.hasKey(key, NBT.TAG_INT) ? NaniteTier.fromMaterial(LegacyMaterialIDIndex.get(tag.getInteger(key)))
-            : null;
+        return tag.hasKey(key, NBT.TAG_INT) ? legacyNanite(tag.getInteger(key)) : null;
+    }
+
+    /// The nanite tier saved as its material's legacy sub-id.
+    ///
+    /// @deprecated Migration support -- remove for 2.11
+    @Deprecated
+    private static @Nullable NaniteTier legacyNanite(int legacyId) {
+        return NaniteTier.fromMaterial(LegacyMaterialIDIndex.get(legacyId));
     }
 
     @Override

@@ -6,17 +6,15 @@ import static gregtech.api.util.GTRecipeBuilder.INGOTS;
 import com.ruling_0.materiallib.api.EmptyContainerHandle;
 import com.ruling_0.materiallib.api.MaterialLibAPI;
 import com.ruling_0.materiallib.api.Shape;
-import com.ruling_0.materiallib.api.StandardProperties;
-
-import gregtech.common.items.GTSolidCellShapeItem;
 
 /// Cell [Shape] declarations. Every cell drains to [#emptyCell].
 ///
 /// Two oredict prefixes span several shapes, since a MaterialLib container has one volume and binds one fluid
 /// shape:
-/// - `cellPlasma` holds 144 mB for most metal plasmas. Materials whose plasma cell holds 1000 mB declare
-/// [#cellPlasmaLight] instead.
-/// - `cell` covers [#cell] for liquids, [#cellGas] for gases and [#cellSolid] for materials with no fluid.
+/// - `cellPlasma` covers [#cellPlasma] (144 mB) for materials with a molten fluid and [#cellPlasmaLight] (1000 mB) for
+/// the others.
+/// - `cell` covers [#cell] for materials with a [FluidShapes#fluidGt] fluid and [#cellSolid] for materials with no
+/// fluid.
 ///
 /// [gregtech.api.material.MaterialParts] resolves each prefix to its group of shapes.
 public class CellShapes {
@@ -24,7 +22,7 @@ public class CellShapes {
     /// The empty cell every cell shape drains to, bound to `ItemList.Cell_Empty`.
     public static EmptyContainerHandle emptyCell;
 
-    /// Untinted container base for [#emptyCell], [#cell], [#cellGas], [#cellSolid] and the six cracked-cell shapes.
+    /// Untinted container base for [#emptyCell], [#cell], [#cellSolid], and the six cracked-cell shapes.
     private static final String CELL_BASE = "gregtech:materials/cell_base";
 
     /// Untinted container base for [#cellPlasma], [#cellPlasmaLight] and [#cellMolten]. There is no separate
@@ -33,7 +31,6 @@ public class CellShapes {
 
     // spotless:off
     public static Shape cell;
-    public static Shape cellGas;
     public static Shape cellSolid;
     public static Shape cellPlasma;
     public static Shape cellPlasmaLight;
@@ -51,28 +48,23 @@ public class CellShapes {
 
         cell = reg(
             MaterialLibAPI.newFluidInContainerShape("gregtech", "cell")
-                .displayNameKey("gt.oreprefix.material_cell")
-                .fluid(FluidShapes.fluidLiquid)
+                .localizationFormatKey("gt.oreprefix.material_cell")
+                .fluid(FluidShapes.fluidGt)
                 .emptyContainer(emptyCell)
                 .volume(1000)
-                .emptyIcon(CELL_BASE)
-                .build());
-        cellGas = reg(
-            MaterialLibAPI.newFluidInContainerShape("gregtech", "cellGas")
-                .displayNameKey("gt.oreprefix.material_cell")
-                .fluid(FluidShapes.fluidGas)
-                .emptyContainer(emptyCell)
-                .volume(1000)
-                .oreDict("cell")
                 .emptyIcon(CELL_BASE)
                 .build());
         cellSolid = reg(
-            MaterialLibAPI.registerItemShape(new GTSolidCellShapeItem("gregtech", "cellSolid", CELL_BASE, "cell"))
-                .setProperty(StandardProperties.DISPLAY_NAME_FORMAT_KEY, "gt.oreprefix.material_cell"));
+            MaterialLibAPI.newItemShape("gregtech", "cellSolid")
+                .localizationFormatKey("gt.oreprefix.material_cell")
+                .oreDict("cell")
+                .iconName("cell")
+                .containerItem(emptyCell, CELL_BASE)
+                .build());
 
         cellPlasma = reg(
             MaterialLibAPI.newFluidInContainerShape("gregtech", "cellPlasma")
-                .displayNameKey("gt.oreprefix.material_plasma_cell")
+                .localizationFormatKey("gt.oreprefix.material_plasma_cell")
                 .fluid(FluidShapes.fluidPlasma)
                 .emptyContainer(emptyCell)
                 .volume(INGOTS)
@@ -80,7 +72,7 @@ public class CellShapes {
                 .build());
         cellPlasmaLight = reg(
             MaterialLibAPI.newFluidInContainerShape("gregtech", "cellPlasmaLight")
-                .displayNameKey("gt.oreprefix.material_plasma_cell")
+                .localizationFormatKey("gt.oreprefix.material_plasma_cell")
                 .fluid(FluidShapes.fluidPlasma)
                 .emptyContainer(emptyCell)
                 .volume(1000)
@@ -90,7 +82,7 @@ public class CellShapes {
 
         cellMolten = reg(
             MaterialLibAPI.newFluidInContainerShape("gregtech", "cellMolten")
-                .displayNameKey("gt.oreprefix.molten_material_cell")
+                .localizationFormatKey("gt.oreprefix.molten_material_cell")
                 .fluid(FluidShapes.fluidMolten)
                 .emptyContainer(emptyCell)
                 .volume(INGOTS)
@@ -126,7 +118,7 @@ public class CellShapes {
     private static Shape crackedCellShape(String name, String displayFormatKey, Shape fluidShape) {
         return reg(
             MaterialLibAPI.newFluidInContainerShape("gregtech", name)
-                .displayNameKey(displayFormatKey)
+                .localizationFormatKey(displayFormatKey)
                 .fluid(fluidShape)
                 .emptyContainer(emptyCell)
                 .volume(1000)

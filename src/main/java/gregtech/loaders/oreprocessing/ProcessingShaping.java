@@ -27,6 +27,7 @@ import gregtech.api.enums.ItemList;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.TierEU;
 import gregtech.api.enums.materials.BlockShapes;
+import gregtech.api.enums.materials.FluidShapes;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.enums.materials.Shapes;
 import gregtech.api.enums.materials.TEBlockShapes;
@@ -179,12 +180,14 @@ public class ProcessingShaping implements PartRecipeGenerator {
                 if (!(material == Materials.AnnealedCopper || material == Materials.CastIron)
                     && !(MaterialUtils.hasFlag(material, GTMaterialFlag.NO_SMELTING))
                     && prefix == OrePrefixes.ingot) {
-                    if (MaterialUtils.hasMolten(material)) {
+                    if (material.hasShape(FluidShapes.fluidMolten)) {
                         if (material.hasShape(Shapes.ring)) {
                             GTValues.RA.stdBuilder()
                                 .itemInputs(ItemList.Shape_Mold_Ring.get(0L))
                                 .itemOutputs(MaterialLibAPI.getStack(material, Shapes.ring, 1))
-                                .fluidInputs(MaterialUtils.molten(material, 1 * QUARTER_INGOTS))
+                                .fluidInputs(
+                                    MaterialLibAPI
+                                        .findFluidStack(material, FluidShapes.fluidMolten, (int) (1 * QUARTER_INGOTS)))
                                 .duration(5 * SECONDS)
                                 .eut(calculateRecipeEU(material, 4 * tVoltageMultiplier))
                                 .addTo(fluidSolidifierRecipes);
@@ -193,7 +196,9 @@ public class ProcessingShaping implements PartRecipeGenerator {
                             GTValues.RA.stdBuilder()
                                 .itemInputs(ItemList.Shape_Mold_Screw.get(0L))
                                 .itemOutputs(MaterialLibAPI.getStack(material, Shapes.screw, 1))
-                                .fluidInputs(MaterialUtils.molten(material, 1 * EIGHTH_INGOTS))
+                                .fluidInputs(
+                                    MaterialLibAPI
+                                        .findFluidStack(material, FluidShapes.fluidMolten, (int) (1 * EIGHTH_INGOTS)))
                                 .duration(2 * SECONDS + 10 * TICKS)
                                 .eut(calculateRecipeEU(material, 2 * tVoltageMultiplier))
                                 .addTo(fluidSolidifierRecipes);
@@ -202,7 +207,9 @@ public class ProcessingShaping implements PartRecipeGenerator {
                             GTValues.RA.stdBuilder()
                                 .itemInputs(ItemList.Shape_Mold_Rod.get(0L))
                                 .itemOutputs(MaterialLibAPI.getStack(material, Shapes.stick, 1))
-                                .fluidInputs(MaterialUtils.molten(material, 1 * HALF_INGOTS))
+                                .fluidInputs(
+                                    MaterialLibAPI
+                                        .findFluidStack(material, FluidShapes.fluidMolten, (int) (1 * HALF_INGOTS)))
                                 .duration(7 * SECONDS + 10 * TICKS)
                                 .eut(calculateRecipeEU(material, 8 * tVoltageMultiplier))
                                 .addTo(fluidSolidifierRecipes);
@@ -211,7 +218,9 @@ public class ProcessingShaping implements PartRecipeGenerator {
                             GTValues.RA.stdBuilder()
                                 .itemInputs(ItemList.Shape_Mold_Bolt.get(0L))
                                 .itemOutputs(MaterialLibAPI.getStack(material, Shapes.bolt, 1))
-                                .fluidInputs(MaterialUtils.molten(material, 1 * EIGHTH_INGOTS))
+                                .fluidInputs(
+                                    MaterialLibAPI
+                                        .findFluidStack(material, FluidShapes.fluidMolten, (int) (1 * EIGHTH_INGOTS)))
                                 .duration(2 * SECONDS + 10 * TICKS)
                                 .eut(calculateRecipeEU(material, 2 * tVoltageMultiplier))
                                 .addTo(fluidSolidifierRecipes);
@@ -220,7 +229,9 @@ public class ProcessingShaping implements PartRecipeGenerator {
                             GTValues.RA.stdBuilder()
                                 .itemInputs(ItemList.Shape_Mold_Round.get(0L))
                                 .itemOutputs(MaterialLibAPI.getStack(material, Shapes.round, 1))
-                                .fluidInputs(MaterialUtils.molten(material, 1 * NUGGETS))
+                                .fluidInputs(
+                                    MaterialLibAPI
+                                        .findFluidStack(material, FluidShapes.fluidMolten, (int) (1 * NUGGETS)))
                                 .duration(2 * SECONDS + 10 * TICKS)
                                 .eut(calculateRecipeEU(material, 2 * tVoltageMultiplier))
                                 .addTo(fluidSolidifierRecipes);
@@ -229,7 +240,9 @@ public class ProcessingShaping implements PartRecipeGenerator {
                             GTValues.RA.stdBuilder()
                                 .itemInputs(ItemList.Shape_Mold_Rod_Long.get(0L))
                                 .itemOutputs(MaterialLibAPI.getStack(material, Shapes.stickLong, 1))
-                                .fluidInputs(MaterialUtils.molten(material, 1 * INGOTS))
+                                .fluidInputs(
+                                    MaterialLibAPI
+                                        .findFluidStack(material, FluidShapes.fluidMolten, (int) (1 * INGOTS)))
                                 .duration(15 * SECONDS)
                                 .eut(calculateRecipeEU(material, 8 * tVoltageMultiplier))
                                 .addTo(fluidSolidifierRecipes);
@@ -238,7 +251,9 @@ public class ProcessingShaping implements PartRecipeGenerator {
                             GTValues.RA.stdBuilder()
                                 .itemInputs(ItemList.Shape_Mold_Turbine_Blade.get(0L))
                                 .itemOutputs(MaterialLibAPI.getStack(material, Shapes.turbineBlade, 1))
-                                .fluidInputs(MaterialUtils.molten(material, 6 * INGOTS))
+                                .fluidInputs(
+                                    MaterialLibAPI
+                                        .findFluidStack(material, FluidShapes.fluidMolten, (int) (6 * INGOTS)))
                                 .duration(20 * SECONDS)
                                 .eut(calculateRecipeEU(material, 8 * tVoltageMultiplier))
                                 .addTo(fluidSolidifierRecipes);
@@ -247,7 +262,9 @@ public class ProcessingShaping implements PartRecipeGenerator {
                             GTValues.RA.stdBuilder()
                                 .itemInputs(ItemList.Shape_Mold_Pipe_Tiny.get(0L))
                                 .itemOutputs(pipe(material, TEBlockShapes.pipeTiny, TEBlockShapes.itemPipeTiny))
-                                .fluidInputs(MaterialUtils.molten(material, 1 * HALF_INGOTS))
+                                .fluidInputs(
+                                    MaterialLibAPI
+                                        .findFluidStack(material, FluidShapes.fluidMolten, (int) (1 * HALF_INGOTS)))
                                 .duration(1 * SECONDS)
                                 .eut(calculateRecipeEU(material, 8 * tVoltageMultiplier))
                                 .addTo(fluidSolidifierRecipes);
@@ -256,7 +273,9 @@ public class ProcessingShaping implements PartRecipeGenerator {
                             GTValues.RA.stdBuilder()
                                 .itemInputs(ItemList.Shape_Mold_Pipe_Small.get(0L))
                                 .itemOutputs(pipe(material, TEBlockShapes.pipeSmall, TEBlockShapes.itemPipeSmall))
-                                .fluidInputs(MaterialUtils.molten(material, 1 * INGOTS))
+                                .fluidInputs(
+                                    MaterialLibAPI
+                                        .findFluidStack(material, FluidShapes.fluidMolten, (int) (1 * INGOTS)))
                                 .duration(2 * SECONDS)
                                 .eut(calculateRecipeEU(material, 8 * tVoltageMultiplier))
                                 .addTo(fluidSolidifierRecipes);
@@ -265,7 +284,9 @@ public class ProcessingShaping implements PartRecipeGenerator {
                             GTValues.RA.stdBuilder()
                                 .itemInputs(ItemList.Shape_Mold_Pipe_Medium.get(0L))
                                 .itemOutputs(pipe(material, TEBlockShapes.pipeMedium, TEBlockShapes.itemPipeMedium))
-                                .fluidInputs(MaterialUtils.molten(material, 3 * INGOTS))
+                                .fluidInputs(
+                                    MaterialLibAPI
+                                        .findFluidStack(material, FluidShapes.fluidMolten, (int) (3 * INGOTS)))
                                 .duration(4 * SECONDS)
                                 .eut(calculateRecipeEU(material, 8 * tVoltageMultiplier))
                                 .addTo(fluidSolidifierRecipes);
@@ -274,7 +295,9 @@ public class ProcessingShaping implements PartRecipeGenerator {
                             GTValues.RA.stdBuilder()
                                 .itemInputs(ItemList.Shape_Mold_Pipe_Large.get(0L))
                                 .itemOutputs(pipe(material, TEBlockShapes.pipeLarge, TEBlockShapes.itemPipeLarge))
-                                .fluidInputs(MaterialUtils.molten(material, 6 * INGOTS))
+                                .fluidInputs(
+                                    MaterialLibAPI
+                                        .findFluidStack(material, FluidShapes.fluidMolten, (int) (6 * INGOTS)))
                                 .duration(8 * SECONDS)
                                 .eut(calculateRecipeEU(material, 8 * tVoltageMultiplier))
                                 .addTo(fluidSolidifierRecipes);
@@ -283,7 +306,8 @@ public class ProcessingShaping implements PartRecipeGenerator {
                             GTValues.RA.stdBuilder()
                                 .itemInputs(ItemList.Shape_Mold_Pipe_Huge.get(0L))
                                 .itemOutputs(pipe(material, TEBlockShapes.pipeHuge, TEBlockShapes.itemPipeHuge))
-                                .fluidInputs(MaterialUtils.molten(material, 1728L))
+                                .fluidInputs(
+                                    MaterialLibAPI.findFluidStack(material, FluidShapes.fluidMolten, (int) 1728L))
                                 .duration(16 * SECONDS)
                                 .eut(calculateRecipeEU(material, 8 * tVoltageMultiplier))
                                 .addTo(fluidSolidifierRecipes);
@@ -335,8 +359,7 @@ public class ProcessingShaping implements PartRecipeGenerator {
                             .eut(calculateRecipeEU(material, 6 * tVoltageMultiplier))
                             .addTo(extruderRecipes);
                     }
-                    if (MaterialUtils.unifiable(material)
-                        && !MaterialUtils.hasFlag(material, GTMaterialFlag.NO_SMASHING)) {
+                    if (!MaterialUtils.hasFlag(material, GTMaterialFlag.NO_SMASHING)) {
                         // If material tier < IV then add manual recipe.
                         if (MaterialUtils.processingMaterialTierEU(material) < TierEU.IV
                             && material.hasShape(Shapes.ring)) {

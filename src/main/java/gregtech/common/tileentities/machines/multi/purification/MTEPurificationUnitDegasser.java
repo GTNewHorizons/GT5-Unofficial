@@ -25,7 +25,10 @@ import java.util.function.Supplier;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -33,6 +36,8 @@ import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidStack;
 
 import com.google.common.collect.ImmutableMap;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentFluidName;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -51,7 +56,6 @@ import gregtech.api.interfaces.IHatchElement;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.material.MaterialUtils;
 import gregtech.api.metatileentity.implementations.MTEHatch;
@@ -64,6 +68,7 @@ import gregtech.api.structure.error.StructureErrors;
 import gregtech.api.util.GTStructureUtility;
 import gregtech.api.util.IGTHatchAdder;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.api.util.scanner.ChatComponentFluidUnit;
 
 @IMetaTileEntity.SkipGenerateDescription
 public class MTEPurificationUnitDegasser extends MTEPurificationUnitBase<MTEPurificationUnitDegasser>
@@ -121,10 +126,10 @@ public class MTEPurificationUnitDegasser extends MTEPurificationUnitBase<MTEPuri
 
     // Supplier because materials load later than multiblock controllers
     private static final Supplier<FluidStack[]> INERT_GASES = () -> new FluidStack[] {
-        MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidGas, 10_000),
-        MaterialLibAPI.getFluidStack(Materials.Neon, FluidShapes.fluidLiquid, 7_500),
-        MaterialLibAPI.getFluidStack(Materials.Krypton, FluidShapes.fluidLiquid, 5_000),
-        MaterialLibAPI.getFluidStack(Materials.Xenon, FluidShapes.fluidLiquid, 2_500) };
+        MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidGt, 10_000),
+        MaterialLibAPI.getFluidStack(Materials.Neon, FluidShapes.fluidGt, 7_500),
+        MaterialLibAPI.getFluidStack(Materials.Krypton, FluidShapes.fluidGt, 5_000),
+        MaterialLibAPI.getFluidStack(Materials.Xenon, FluidShapes.fluidGt, 2_500) };
 
     private static final class SuperconductorMaterial {
 
@@ -164,7 +169,7 @@ public class MTEPurificationUnitDegasser extends MTEPurificationUnitBase<MTEPuri
     private static final FluidStack CATALYST_FLUID = MaterialLibAPI
         .getFluidStack(Materials.Neutronium, FluidShapes.fluidMolten, 32 * INGOTS);
     private static final FluidStack COOLANT_FLUID = MaterialLibAPI
-        .getFluidStack(Materials.SuperCoolant, FluidShapes.fluidLiquid, 10_000);
+        .getFluidStack(Materials.SuperCoolant, FluidShapes.fluidGt, 10_000);
 
     private static final long CONSUME_INTERVAL = 20;
 
@@ -327,7 +332,7 @@ public class MTEPurificationUnitDegasser extends MTEPurificationUnitBase<MTEPuri
                 .put("mult" + i, superconductors[i].multiplier);
         }
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.purification_unit_degasser"))
-            .addMarkdown(new ResourceLocation("gregtech", "purification-unit-degasser"), vars.build())
+            .addMarkdown(new ResourceLocation("gregtech", "purification/unit-degasser"), vars.build())
             .beginStructureBlock(17, 25, 17, true)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_2nd_layer"))
             .addCasing(MIN_CASING + "-800", Casings.HeatResistantTriniumPlatedCasing.getLocalizedName(), false)
@@ -485,7 +490,7 @@ public class MTEPurificationUnitDegasser extends MTEPurificationUnitBase<MTEPuri
         this.insertedStuffThisCycle.clear();
         this.outputMultiplier = 1.0f;
         // Make sure to output the hatch control signal.
-        this.controlHatch.updateOutputSignal(this.controlSignal.getSignal());
+        this.controlHatch.setRedstoneSignal(this.controlSignal.getSignal());
     }
 
     private static ArrayList<FluidStack> getDrainableFluidsFromHatch(MTEHatchInput hatch) {
@@ -618,34 +623,34 @@ public class MTEPurificationUnitDegasser extends MTEPurificationUnitBase<MTEPuri
         aNBT.setTag("insertedFluidMap", fluidMap);
     }
 
-    private static String generateInfoStringForBit(int i, ControlBitStatus status) {
-        String statusText = status.satisfied
-            ? EnumChatFormatting.GREEN
-                + StatCollector.translateToLocal("GT5U.infodata.purification_unit_degasser.bit.ok")
-            : EnumChatFormatting.RED
-                + StatCollector.translateToLocal("GT5U.infodata.purification_unit_degasser.bit.not_ok");
+    private static IChatComponent generateInfoStringForBit(int i, ControlBitStatus status) {
+        IChatComponent statusText = status.satisfied
+            ? new ChatComponentTranslation("GT5U.infodata.purification_unit_degasser.bit.ok")
+                .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))
+            : new ChatComponentTranslation("GT5U.infodata.purification_unit_degasser.bit.not_ok")
+                .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED));
 
-        return StatCollector
-            .translateToLocalFormatted("GT5U.infodata.purification_unit_degasser.bit", (i + 1), statusText);
+        return new ChatComponentTranslation("GT5U.infodata.purification_unit_degasser.bit", (i + 1), statusText);
     }
 
     @Override
-    public String[] getInfoData() {
-        ArrayList<String> info = new ArrayList<>(Arrays.asList(super.getInfoData()));
+    public void getInfoData(List<IChatComponent> info) {
+        super.getInfoData(info);
         info.add(
-            IGregTechDeviceInformation.encode(
+            new ChatComponentTranslation(
                 "GT5U.infodata.purification_unit_degasser.control_signal",
                 EnumChatFormatting.YELLOW + controlSignal.toString()));
         info.add(
-            IGregTechDeviceInformation.encode(
+            new ChatComponentTranslation(
                 "GT5U.infodata.purification_unit_degasser.output_multiplier",
-                "" + EnumChatFormatting.YELLOW + outputMultiplier));
+                new ChatComponentNumber(outputMultiplier)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
         for (FluidStack stack : insertedStuffThisCycle.values()) {
             info.add(
-                IGregTechDeviceInformation.encode(
+                new ChatComponentTranslation(
                     "GT5U.infodata.purification_unit_degasser.fluid_inserted",
-                    "" + EnumChatFormatting.YELLOW + stack.amount,
-                    stack.getLocalizedName()));
+                    ChatComponentFluidUnit.amount(stack.amount, EnumChatFormatting.YELLOW),
+                    new ChatComponentFluidName(stack)));
         }
         info.add(
             generateInfoStringForBit(
@@ -663,7 +668,6 @@ public class MTEPurificationUnitDegasser extends MTEPurificationUnitBase<MTEPuri
                 controlSignal.getBit(3) && isBit3Satisfied().satisfied ? new ControlBitStatus(null, true)
                     : isBit2Satisfied()));
         info.add(generateInfoStringForBit(3, isBit3Satisfied()));
-        return info.toArray(new String[] {});
     }
 
     private enum SpecialHatchElement implements IHatchElement<MTEPurificationUnitDegasser> {

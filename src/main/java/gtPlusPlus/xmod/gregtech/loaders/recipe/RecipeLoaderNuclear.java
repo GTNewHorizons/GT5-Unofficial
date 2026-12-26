@@ -63,7 +63,7 @@ public class RecipeLoaderNuclear {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.Zirconium, Shapes.dust, 1))
             .itemOutputs(GregtechItemList.ZirconiumPellet.get(1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGas, 4_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Chlorine, FluidShapes.fluidGt, 4_000))
             .duration(15 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(autoclaveRecipes);
@@ -95,8 +95,7 @@ public class RecipeLoaderNuclear {
             .itemInputs(GregtechItemList.LithiumCarbonateDust.get(3))
             .itemOutputs(MaterialLibAPI.getStack(Materials.LithiumFluoride, Shapes.dust, 2))
             .fluidInputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.IndustrialStrengthHydrofluoricAcid, FluidShapes.fluidLiquid, 500))
+                MaterialLibAPI.getFluidStack(Materials.IndustrialStrengthHydrofluoricAcid, FluidShapes.fluidGt, 500))
             .duration(9 * SECONDS)
             .eut(TierEU.RECIPE_HV)
             .addTo(chemicalBathRecipes);
@@ -114,8 +113,7 @@ public class RecipeLoaderNuclear {
             .itemInputs(GregtechItemList.LithiumHydroxideDust.get(3))
             .itemOutputs(MaterialLibAPI.getStack(Materials.LithiumFluoride, Shapes.dust, 2))
             .fluidInputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.IndustrialStrengthHydrofluoricAcid, FluidShapes.fluidLiquid, 500))
+                MaterialLibAPI.getFluidStack(Materials.IndustrialStrengthHydrofluoricAcid, FluidShapes.fluidGt, 500))
             .fluidOutputs(GTUtility.getWater(1_000))
             .duration(2 * MINUTES)
             .eut(TierEU.RECIPE_LV)
@@ -123,12 +121,11 @@ public class RecipeLoaderNuclear {
 
         GTValues.RA.stdBuilder()
             .itemInputs(
-                MaterialLibAPI.getStack(Materials.Oxygen, CellShapes.cellGas, 8),
+                MaterialLibAPI.getStack(Materials.Oxygen, CellShapes.cell, 8),
                 MaterialLibAPI.getStack(Materials.Lithium7, Shapes.dust, 16))
             .itemOutputs(ItemList.Cell_Empty.get(8))
             .fluidInputs(GTUtility.getWater(8_000))
-            .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.LithiumHydroxide, FluidShapes.fluidLiquid, 48 * INGOTS))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.LithiumHydroxide, FluidShapes.fluidGt, 48 * INGOTS))
             .duration(5 * MINUTES)
             .eut(TierEU.RECIPE_LV)
             .addTo(UniversalChemical);
@@ -139,10 +136,9 @@ public class RecipeLoaderNuclear {
             .itemInputs(MaterialLibAPI.getStack(Materials.Beryllium, Shapes.dust, 1))
             .circuit(3)
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGas, 1_000),
-                MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 1_000))
-            .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.BerylliumHydroxide, FluidShapes.fluidLiquid, 3 * INGOTS))
+                MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGt, 1_000),
+                MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.BerylliumHydroxide, FluidShapes.fluidGt, 3 * INGOTS))
             .duration(8 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(multiblockChemicalReactorRecipes);
@@ -152,9 +148,8 @@ public class RecipeLoaderNuclear {
             .itemInputs(MaterialLibAPI.getStack(Materials.IndustrialStrengthHydrofluoricAcid, CellShapes.cell, 1))
             .circuit(3)
             .itemOutputs(ItemList.Cell_Empty.get(1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Ammonia, FluidShapes.fluidGas, 1_000))
-            .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.AmmoniumBifluoride, FluidShapes.fluidLiquid, 4 * INGOTS))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Ammonia, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.AmmoniumBifluoride, FluidShapes.fluidGt, 4 * INGOTS))
             .duration(20 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(UniversalChemical);
@@ -164,9 +159,8 @@ public class RecipeLoaderNuclear {
             .itemInputs(MaterialLibAPI.getStack(Materials.HydrofluoricAcid, CellShapes.cell, 2))
             .circuit(3)
             .itemOutputs(ItemList.Cell_Empty.get(2))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Ammonia, FluidShapes.fluidGas, 1_000))
-            .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.AmmoniumBifluoride, FluidShapes.fluidLiquid, 4 * INGOTS))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Ammonia, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.AmmoniumBifluoride, FluidShapes.fluidGt, 4 * INGOTS))
             .duration(40 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(UniversalChemical);
@@ -174,11 +168,11 @@ public class RecipeLoaderNuclear {
         // Ammonium
         // To be deprecated now that it is no longer needed for ammonium bifluoride
         GTValues.RA.stdBuilder()
-            .itemInputs(MaterialLibAPI.getStack(Materials.Hydrogen, CellShapes.cellGas, 1))
+            .itemInputs(MaterialLibAPI.getStack(Materials.Hydrogen, CellShapes.cell, 1))
             .circuit(3)
             .itemOutputs(ItemList.Cell_Empty.get(1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Ammonia, FluidShapes.fluidGas, 1_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Ammonium, FluidShapes.fluidLiquid, 2_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Ammonia, FluidShapes.fluidGt, 1_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Ammonium, FluidShapes.fluidGt, 2_000))
             .duration(20 * SECONDS)
             .eut(TierEU.RECIPE_LV)
             .addTo(UniversalChemical);
@@ -192,8 +186,7 @@ public class RecipeLoaderNuclear {
             .circuit(15)
             .itemOutputs(MaterialLibAPI.getStack(Materials.SodiumFluoride, Shapes.dust, 2))
             .fluidInputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.IndustrialStrengthHydrofluoricAcid, FluidShapes.fluidLiquid, 500))
+                MaterialLibAPI.getFluidStack(Materials.IndustrialStrengthHydrofluoricAcid, FluidShapes.fluidGt, 500))
             .fluidOutputs(GTUtility.getWater(1_000))
             .duration(1 * MINUTES)
             .eut(TierEU.RECIPE_LV)
@@ -203,7 +196,7 @@ public class RecipeLoaderNuclear {
             .itemInputs(MaterialLibAPI.getStack(Materials.SodiumHydroxide, Shapes.dust, 3))
             .circuit(15)
             .itemOutputs(MaterialLibAPI.getStack(Materials.SodiumFluoride, Shapes.dust, 2))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrofluoricAcid, FluidShapes.fluidLiquid, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrofluoricAcid, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(GTUtility.getWater(1_000))
             .duration(1 * MINUTES)
             .eut(TierEU.RECIPE_LV)
@@ -214,8 +207,7 @@ public class RecipeLoaderNuclear {
             .circuit(15)
             .itemOutputs(MaterialLibAPI.getStack(Materials.SodiumFluoride, Shapes.dust, 2))
             .fluidInputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.IndustrialStrengthHydrofluoricAcid, FluidShapes.fluidLiquid, 500))
+                MaterialLibAPI.getFluidStack(Materials.IndustrialStrengthHydrofluoricAcid, FluidShapes.fluidGt, 500))
             .fluidOutputs(GTUtility.getWater(1_000))
             .duration(1 * MINUTES)
             .eut(TierEU.RECIPE_LV)
@@ -225,7 +217,7 @@ public class RecipeLoaderNuclear {
             .itemInputs(MaterialLibAPI.getStack(Materials.SodiumHydroxide, Shapes.dust, 3))
             .circuit(15)
             .itemOutputs(MaterialLibAPI.getStack(Materials.SodiumFluoride, Shapes.dust, 2))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrofluoricAcid, FluidShapes.fluidLiquid, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrofluoricAcid, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(GTUtility.getWater(1_000))
             .duration(1 * MINUTES)
             .eut(TierEU.RECIPE_LV)
@@ -235,8 +227,7 @@ public class RecipeLoaderNuclear {
     private static void dehydratorRecipes() {
         // Makes 7-Lithium
         GTValues.RA.stdBuilder()
-            .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.SulfuricLithiumMix, FluidShapes.fluidLiquid, 10 * INGOTS))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SulfuricLithiumMix, FluidShapes.fluidGt, 10 * INGOTS))
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.Sulfur, Shapes.dust, 3),
                 MaterialLibAPI.getStack(Materials.Copper, Shapes.dust, 1),
@@ -253,11 +244,11 @@ public class RecipeLoaderNuclear {
             .itemOutputs(
                 MaterialLibAPI.getStack(Materials.Potassium, Shapes.dust, 1),
                 MaterialLibAPI.getStack(Materials.Aluminium, Shapes.dust, 4),
-                MaterialLibAPI.getStack(Materials.Oxygen, CellShapes.cellGas, 10),
-                MaterialLibAPI.getStack(Materials.Fluorine, CellShapes.cellGas, 2),
+                MaterialLibAPI.getStack(Materials.Oxygen, CellShapes.cell, 10),
+                MaterialLibAPI.getStack(Materials.Fluorine, CellShapes.cell, 2),
                 GregtechItemList.LithiumCarbonateDust.get(3))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SulfuricAcid, FluidShapes.fluidLiquid, 10_000))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SulfuricLithiumMix, FluidShapes.fluidLiquid, 10_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.SulfuricAcid, FluidShapes.fluidGt, 10_000))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SulfuricLithiumMix, FluidShapes.fluidGt, 10_000))
             .eut(1_000)
             .duration(1 * MINUTES + 15 * SECONDS)
             .addTo(chemicalDehydratorRecipes);
@@ -283,21 +274,20 @@ public class RecipeLoaderNuclear {
         // LiOH Liquid to Dust
         GTValues.RA.stdBuilder()
             .itemOutputs(GregtechItemList.LithiumHydroxideDust.get(1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.LithiumHydroxide, FluidShapes.fluidLiquid, 1 * INGOTS))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.LithiumHydroxide, FluidShapes.fluidGt, 1 * INGOTS))
             .eut(TierEU.RECIPE_MV / 2)
             .duration(1 * SECONDS)
             .addTo(chemicalDehydratorRecipes);
 
         // Zirconium Chloride -> TetraFluoride
         FluidStack aHydrogenChloride = MaterialLibAPI
-            .getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidLiquid, 800);
+            .getFluidStack(Materials.HydrochloricAcid, FluidShapes.fluidGt, 800);
         GTValues.RA.stdBuilder()
             .itemInputs(GregtechItemList.CookedZrCl4Dust.get(1))
             .circuit(11)
             .itemOutputs(MaterialLibAPI.getStack(Materials.ZirconiumTetrafluoride, Shapes.dust, 1))
             .fluidInputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.IndustrialStrengthHydrofluoricAcid, FluidShapes.fluidLiquid, 400))
+                MaterialLibAPI.getFluidStack(Materials.IndustrialStrengthHydrofluoricAcid, FluidShapes.fluidGt, 400))
             .fluidOutputs(aHydrogenChloride)
             .eut(TierEU.RECIPE_HV)
             .duration(15 * SECONDS)
@@ -308,7 +298,7 @@ public class RecipeLoaderNuclear {
             .itemInputs(GregtechItemList.CookedZrCl4Dust.get(1))
             .circuit(10)
             .itemOutputs(MaterialLibAPI.getStack(Materials.ZirconiumTetrafluoride, Shapes.dust, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrofluoricAcid, FluidShapes.fluidLiquid, 800))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.HydrofluoricAcid, FluidShapes.fluidGt, 800))
             .fluidOutputs(aHydrogenChloride)
             .eut(TierEU.RECIPE_HV)
             .duration(30 * SECONDS)
@@ -322,21 +312,19 @@ public class RecipeLoaderNuclear {
                 MaterialLibAPI.getStack(Materials.BerylliumHydroxide, Shapes.dust, 3),
                 ItemList.Cell_Empty.get(2))
             .itemOutputs(MaterialLibAPI.getStack(Materials.Water, CellShapes.cell, 2))
-            .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.AmmoniumBifluoride, FluidShapes.fluidLiquid, 8 * INGOTS))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.AmmoniumBifluoride, FluidShapes.fluidGt, 8 * INGOTS))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.AmmoniumTetrafluoroberyllate, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.AmmoniumTetrafluoroberyllate, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_MV / 2)
             .duration(6 * SECONDS)
             .addTo(chemicalDehydratorRecipes);
 
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.BerylliumHydroxide, Shapes.dust, 3))
-            .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.AmmoniumBifluoride, FluidShapes.fluidLiquid, 8 * INGOTS))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.AmmoniumBifluoride, FluidShapes.fluidGt, 8 * INGOTS))
             .fluidOutputs(
                 GTUtility.getWater(2_000),
-                MaterialLibAPI.getFluidStack(Materials.AmmoniumTetrafluoroberyllate, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.AmmoniumTetrafluoroberyllate, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_MV)
             .duration(5 * MINUTES)
             .addTo(multiblockChemicalReactorRecipes);
@@ -350,11 +338,11 @@ public class RecipeLoaderNuclear {
             .itemInputs(ItemList.Cell_Empty.get(3))
             .circuit(17)
             .itemOutputs(
-                MaterialLibAPI.getStack(Materials.Ammonia, CellShapes.cellGas, 2),
+                MaterialLibAPI.getStack(Materials.Ammonia, CellShapes.cell, 2),
                 MaterialLibAPI.getStack(Materials.IndustrialStrengthHydrofluoricAcid, CellShapes.cell, 1),
                 MaterialLibAPI.getStack(Materials.BerylliumFluoride, Shapes.dust, 3))
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.AmmoniumTetrafluoroberyllate, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.AmmoniumTetrafluoroberyllate, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_MV)
             .duration(5 * MINUTES)
             .addTo(chemicalDehydratorRecipes);
@@ -363,11 +351,10 @@ public class RecipeLoaderNuclear {
             .circuit(17)
             .itemOutputs(MaterialLibAPI.getStack(Materials.BerylliumFluoride, Shapes.dust, 3))
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.AmmoniumTetrafluoroberyllate, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.AmmoniumTetrafluoroberyllate, FluidShapes.fluidGt, 1_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.Ammonia, FluidShapes.fluidGas, 2_000),
-                MaterialLibAPI
-                    .getFluidStack(Materials.IndustrialStrengthHydrofluoricAcid, FluidShapes.fluidLiquid, 1_000))
+                MaterialLibAPI.getFluidStack(Materials.Ammonia, FluidShapes.fluidGt, 2_000),
+                MaterialLibAPI.getFluidStack(Materials.IndustrialStrengthHydrofluoricAcid, FluidShapes.fluidGt, 1_000))
             .eut(TierEU.RECIPE_MV)
             .duration(5 * MINUTES)
             .addTo(multiblockChemicalReactorRecipes);
@@ -416,7 +403,7 @@ public class RecipeLoaderNuclear {
             .itemInputs(MaterialLibAPI.getStack(Materials.LithiumTetrafluoroberyllateLFTB, Shapes.dust, 1))
             .fluidOutputs(
                 MaterialLibAPI
-                    .getFluidStack(Materials.LithiumTetrafluoroberyllateLFTB, FluidShapes.fluidLiquid, 1 * INGOTS))
+                    .getFluidStack(Materials.LithiumTetrafluoroberyllateLFTB, FluidShapes.fluidGt, 1 * INGOTS))
             .duration(5 * SECONDS)
             .eut(TierEU.RECIPE_HV)
             .addTo(fluidExtractionRecipes);
@@ -424,7 +411,7 @@ public class RecipeLoaderNuclear {
         // Lithium Fluoride
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.LithiumFluoride, Shapes.dust, 1))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.LithiumFluoride, FluidShapes.fluidLiquid, 1 * INGOTS))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.LithiumFluoride, FluidShapes.fluidGt, 1 * INGOTS))
             .duration(5 * SECONDS)
             .eut(TierEU.RECIPE_HV)
             .addTo(fluidExtractionRecipes);
@@ -432,8 +419,7 @@ public class RecipeLoaderNuclear {
         // Lithium Fluoride
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.BerylliumFluoride, Shapes.dust, 1))
-            .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.BerylliumFluoride, FluidShapes.fluidLiquid, 1 * INGOTS))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.BerylliumFluoride, FluidShapes.fluidGt, 1 * INGOTS))
             .duration(5 * SECONDS)
             .eut(TierEU.RECIPE_HV)
             .addTo(fluidExtractionRecipes);
@@ -441,21 +427,21 @@ public class RecipeLoaderNuclear {
         // LFTR Fuel 1
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.LFTRFuel1, Shapes.dust, 1))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.LFTRFuel1, FluidShapes.fluidLiquid, 1 * INGOTS))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.LFTRFuel1, FluidShapes.fluidGt, 1 * INGOTS))
             .duration(12 * SECONDS + 10 * TICKS)
             .eut(1000)
             .addTo(fluidExtractionRecipes);
 
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.LFTRFuel2, Shapes.dust, 1))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.LFTRFuel2, FluidShapes.fluidLiquid, 1 * INGOTS))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.LFTRFuel2, FluidShapes.fluidGt, 1 * INGOTS))
             .duration(7 * SECONDS + 10 * TICKS)
             .eut(1500)
             .addTo(fluidExtractionRecipes);
 
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.LFTRFuel3, Shapes.dust, 1))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.LFTRFuel3, FluidShapes.fluidLiquid, 1 * INGOTS))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.LFTRFuel3, FluidShapes.fluidGt, 1 * INGOTS))
             .duration(7 * SECONDS + 10 * TICKS)
             .eut(TierEU.RECIPE_EV)
             .addTo(fluidExtractionRecipes);
@@ -464,7 +450,7 @@ public class RecipeLoaderNuclear {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.ZirconiumTetrafluoride, Shapes.dust, 1))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.ZirconiumTetrafluoride, FluidShapes.fluidLiquid, 1 * INGOTS))
+                MaterialLibAPI.getFluidStack(Materials.ZirconiumTetrafluoride, FluidShapes.fluidGt, 1 * INGOTS))
             .duration(10 * SECONDS)
             .eut(512 + 256)
             .addTo(fluidExtractionRecipes);
@@ -574,10 +560,9 @@ public class RecipeLoaderNuclear {
                 MaterialLibAPI.getStack(Materials.Uranium233, Shapes.dust, 4),
                 MaterialLibAPI.getStack(Materials.Uranium235, Shapes.dust, 1))
             .fluidInputs(
-                MaterialLibAPI
-                    .getFluidStack(Materials.IndustrialStrengthHydrofluoricAcid, FluidShapes.fluidLiquid, 10_000))
+                MaterialLibAPI.getFluidStack(Materials.IndustrialStrengthHydrofluoricAcid, FluidShapes.fluidGt, 10_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.UraniumTetrafluoride, FluidShapes.fluidLiquid, 25 * INGOTS))
+                MaterialLibAPI.getFluidStack(Materials.UraniumTetrafluoride, FluidShapes.fluidGt, 25 * INGOTS))
             .duration(2 * MINUTES + 30 * SECONDS)
             .eut(TierEU.RECIPE_HV)
             .addTo(mixerRecipes);
@@ -689,7 +674,7 @@ public class RecipeLoaderNuclear {
     private static void fluidHeater() {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.SodiumFluoride, Shapes.dust, 1))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SodiumFluoride, FluidShapes.fluidLiquid, 1 * INGOTS))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.SodiumFluoride, FluidShapes.fluidGt, 1 * INGOTS))
             .duration(30 * SECONDS)
             .eut(TierEU.RECIPE_HV)
             .addTo(fluidHeaterRecipes);

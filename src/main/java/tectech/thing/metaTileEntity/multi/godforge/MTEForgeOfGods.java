@@ -49,8 +49,10 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.ChunkCoordinates;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -58,6 +60,7 @@ import net.minecraftforge.fluids.FluidStack;
 
 import org.jetbrains.annotations.NotNull;
 
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -65,6 +68,7 @@ import com.ruling_0.materiallib.api.MaterialLibAPI;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
+import gregtech.GTMod;
 import gregtech.api.enums.Mods;
 import gregtech.api.enums.SoundResource;
 import gregtech.api.enums.Textures;
@@ -76,7 +80,6 @@ import gregtech.api.interfaces.IHatchElement;
 import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
 import gregtech.api.metatileentity.implementations.MTEHatchInputBus;
@@ -84,7 +87,6 @@ import gregtech.api.recipe.RecipeMap;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrorRegistry;
-import gregtech.api.threads.RunnableMachineUpdate;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.HatchElementBuilder;
 import gregtech.api.util.IGTHatchAdder;
@@ -272,8 +274,8 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
     private final ArrayList<FluidStack> validFuelList = new ArrayList<>() {
 
         {
-            add(MaterialLibAPI.getFluidStack(Materials.DTR, FluidShapes.fluidLiquid, 1));
-            add(MaterialLibAPI.getFluidStack(Materials.RawStarMatter, FluidShapes.fluidLiquid, 1));
+            add(MaterialLibAPI.getFluidStack(Materials.DTR, FluidShapes.fluidGt, 1));
+            add(MaterialLibAPI.getFluidStack(Materials.RawStarMatter, FluidShapes.fluidGt, 1));
             add(MaterialLibAPI.getFluidStack(Materials.MHDCSM, FluidShapes.fluidMolten, 1));
         }
     };
@@ -622,8 +624,10 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
             .getWorld()
             .getTileEntity(renderPos.posX, renderPos.posY, renderPos.posZ);
 
-        boolean wasStructureCheckEnabled = RunnableMachineUpdate.isEnabled();
-        RunnableMachineUpdate.setEnabled(false);
+        boolean wasStructureCheckEnabled = GTMod.proxy.getRunnableUpdateManager()
+            .isEnabled();
+        GTMod.proxy.getRunnableUpdateManager()
+            .setEnabled(false);
 
         switch (data.getRingAmount()) {
             case 2 -> {
@@ -638,7 +642,8 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
             default -> destroyFirstRing();
         }
 
-        RunnableMachineUpdate.setEnabled(wasStructureCheckEnabled);
+        GTMod.proxy.getRunnableUpdateManager()
+            .setEnabled(wasStructureCheckEnabled);
 
         rendererTileEntity.setRenderRotation(getRotation(), getDirection());
         updateRenderer();
@@ -653,8 +658,10 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
             .getWorld()
             .setBlock(renderPos.posX, renderPos.posY, renderPos.posZ, Blocks.air);
 
-        boolean wasStructureCheckEnabled = RunnableMachineUpdate.isEnabled();
-        RunnableMachineUpdate.setEnabled(false);
+        boolean wasStructureCheckEnabled = GTMod.proxy.getRunnableUpdateManager()
+            .isEnabled();
+        GTMod.proxy.getRunnableUpdateManager()
+            .setEnabled(false);
 
         switch (data.getRingAmount()) {
             case 2 -> {
@@ -669,7 +676,8 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
             default -> buildFirstRing();
         }
 
-        RunnableMachineUpdate.setEnabled(wasStructureCheckEnabled);
+        GTMod.proxy.getRunnableUpdateManager()
+            .setEnabled(wasStructureCheckEnabled);
 
         data.setRenderActive(false);
         disableWorking();
@@ -721,7 +729,8 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
             if (data.isRenderActive()) destroyRenderer();
         }
         aPlayer.addChatMessage(
-            new ChatComponentText("Animations are now " + (data.isRendererDisabled() ? "disabled" : "enabled") + "."));
+            new ChatComponentTranslation(
+                data.isRendererDisabled() ? "GT5U.machines.animations.disabled" : "GT5U.machines.animations.enabled"));
     }
 
     @Override
@@ -747,18 +756,19 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
     }
 
     @Override
-    public String[] getInfoData() {
-        ArrayList<String> str = new ArrayList<>(Arrays.asList(super.getInfoData()));
-        str.add(SCANNER_INFO_BAR);
-        str.add(IGregTechDeviceInformation.encode("tt.infodata.fog.rings", data.getRingAmount()));
+    public void getInfoData(List<IChatComponent> str) {
+        super.getInfoData(str);
+        str.add(new ChatComponentText(SCANNER_INFO_BAR));
+        str.add(new ChatComponentTranslation("tt.infodata.fog.rings", new ChatComponentNumber(data.getRingAmount())));
         str.add(
-            IGregTechDeviceInformation.encode(
+            new ChatComponentTranslation(
                 "tt.infodata.fog.upgrades.unlocked",
-                data.getUpgrades()
-                    .getTotalActiveUpgrades()));
-        str.add(IGregTechDeviceInformation.encode("tt.infodata.fog.connected", moduleHatches.size()));
-        str.add(SCANNER_INFO_BAR);
-        return str.toArray(new String[0]);
+                new ChatComponentNumber(
+                    data.getUpgrades()
+                        .getTotalActiveUpgrades())));
+        str.add(
+            new ChatComponentTranslation("tt.infodata.fog.connected", new ChatComponentNumber(moduleHatches.size())));
+        str.add(new ChatComponentText(SCANNER_INFO_BAR));
     }
 
     @Override

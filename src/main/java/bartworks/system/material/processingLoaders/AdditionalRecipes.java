@@ -368,7 +368,7 @@ public class AdditionalRecipes {
             .itemInputs(MaterialLibAPI.getStack(Materials.Yttrium, Shapes.dust, 2))
             .circuit(5)
             .itemOutputs(MaterialLibAPI.getStack(Materials.YttriumOxide, Shapes.dust, 5))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGas, 3_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGt, 3_000))
             .duration(3 * MINUTES + 24 * SECONDS + 16 * TICKS)
             .eut(TierEU.RECIPE_LV)
             .addTo(UniversalChemical);
@@ -379,7 +379,7 @@ public class AdditionalRecipes {
                 MaterialLibAPI.getStack(Materials.Zirconium, Shapes.dust, 10),
                 MaterialLibAPI.getStack(Materials.YttriumOxide, Shapes.dust, 0))
             .itemOutputs(MaterialLibAPI.getStack(Materials.CubicZirconia, Shapes.gemFlawed, 40))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGas, 20_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGt, 20_000))
             .duration(48 * MINUTES)
             .eut(TierEU.RECIPE_HV)
             .metadata(COIL_HEAT, 2953)
@@ -411,25 +411,25 @@ public class AdditionalRecipes {
             .fluidInputs(
                 MaterialLibAPI.getFluidStack(Materials.Californium, FluidShapes.fluidMolten, 2 * NUGGETS),
                 MaterialLibAPI.getFluidStack(Materials.Calcium, FluidShapes.fluidMolten, 5 * INGOTS))
-            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Oganesson, FluidShapes.fluidLiquid, 720))
+            .fluidOutputs(MaterialLibAPI.getFluidStack(Materials.Oganesson, FluidShapes.fluidGt, 720))
             .duration(24 * SECONDS)
             .eut(49152)
             .metadata(FUSION_THRESHOLD, 600_000_000L)
             .addTo(fusionRecipes);
 
         GTValues.RA.stdBuilder()
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.LiquidAir, FluidShapes.fluidLiquid, 100_000_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.LiquidAir, FluidShapes.fluidGt, 100_000_000))
             .fluidOutputs(
-                MaterialLibAPI.getFluidStack(Materials.Nitrogen, FluidShapes.fluidGas, 78_084_000),
-                MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGas, 20_946_000),
-                MaterialLibAPI.getFluidStack(Materials.Argon, FluidShapes.fluidGas, 934_000),
-                MaterialLibAPI.getFluidStack(Materials.CarbonDioxide, FluidShapes.fluidGas, 43_234),
-                MaterialLibAPI.getFluidStack(Materials.Neon, FluidShapes.fluidLiquid, 1_818),
-                MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidGas, 524),
-                MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGas, 180),
-                MaterialLibAPI.getFluidStack(Materials.Krypton, FluidShapes.fluidLiquid, 114),
-                MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, 55),
-                MaterialLibAPI.getFluidStack(Materials.Xenon, FluidShapes.fluidLiquid, 9))
+                MaterialLibAPI.getFluidStack(Materials.Nitrogen, FluidShapes.fluidGt, 78_084_000),
+                MaterialLibAPI.getFluidStack(Materials.Oxygen, FluidShapes.fluidGt, 20_946_000),
+                MaterialLibAPI.getFluidStack(Materials.Argon, FluidShapes.fluidGt, 934_000),
+                MaterialLibAPI.getFluidStack(Materials.CarbonDioxide, FluidShapes.fluidGt, 43_234),
+                MaterialLibAPI.getFluidStack(Materials.Neon, FluidShapes.fluidGt, 1_818),
+                MaterialLibAPI.getFluidStack(Materials.Helium, FluidShapes.fluidGt, 524),
+                MaterialLibAPI.getFluidStack(Materials.Methane, FluidShapes.fluidGt, 180),
+                MaterialLibAPI.getFluidStack(Materials.Krypton, FluidShapes.fluidGt, 114),
+                MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, 55),
+                MaterialLibAPI.getFluidStack(Materials.Xenon, FluidShapes.fluidGt, 9))
             .duration(6 * MINUTES + 15 * SECONDS)
             .eut(TierEU.RECIPE_EV)
             .addTo(distillationTowerRecipes);
@@ -438,7 +438,7 @@ public class AdditionalRecipes {
             .itemInputs(MaterialLibAPI.getStack(Materials.MagnetoResonatic, Shapes.dust, 1))
             .itemOutputs(MaterialLibAPI.getStack(Materials.MagnetoResonatic, Shapes.gemChipped, 9))
             .outputChances(90_00)
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Neon, FluidShapes.fluidLiquid, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Neon, FluidShapes.fluidGt, 1_000))
             .duration(25 * SECONDS)
             .eut(TierEU.RECIPE_IV)
             .addTo(autoclaveRecipes);
@@ -446,7 +446,7 @@ public class AdditionalRecipes {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.MagnetoResonatic, Shapes.dust, 1))
             .itemOutputs(MaterialLibAPI.getStack(Materials.MagnetoResonatic, Shapes.gem, 1))
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Krypton, FluidShapes.fluidLiquid, 1_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Krypton, FluidShapes.fluidGt, 1_000))
             .duration(25 * SECONDS)
             .eut(TierEU.RECIPE_IV)
             .addTo(autoclaveRecipes);
@@ -463,7 +463,7 @@ public class AdditionalRecipes {
                 MaterialLibAPI.getStack(Materials.Sodium, Shapes.dustTiny, 4),
                 MaterialLibAPI.getStack(Materials.Phosphorus, Shapes.dustTiny, 1))
             .outputChances(100_00, 100_00, 10_00, 100_00, 10_00, 10_00)
-            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Milk, FluidShapes.fluidLiquid, 10_000))
+            .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Milk, FluidShapes.fluidGt, 10_000))
             .fluidOutputs(GTUtility.getWater(8_832))
             .duration(2 * SECONDS + 10 * TICKS)
             .eut(TierEU.RECIPE_MV)

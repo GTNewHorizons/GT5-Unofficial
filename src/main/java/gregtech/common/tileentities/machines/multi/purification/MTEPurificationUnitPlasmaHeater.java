@@ -15,15 +15,16 @@ import static gregtech.api.recipe.RecipeMaps.purificationPlasmaHeatingRecipes;
 import static gregtech.api.util.GTRecipeBuilder.SECONDS;
 import static gregtech.api.util.GTStructureUtility.ofFrame;
 
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -31,6 +32,7 @@ import net.minecraftforge.fluids.FluidStack;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -52,7 +54,6 @@ import gregtech.api.interfaces.IHatchElement;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.material.MaterialUtils;
 import gregtech.api.metatileentity.implementations.MTEHatch;
@@ -263,7 +264,7 @@ public class MTEPurificationUnitPlasmaHeater extends MTEPurificationUnitBase<MTE
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.purification_unit_plasma_heater"))
             .addMarkdown(
-                new ResourceLocation("gregtech", "purification-unit-plasma-heater"),
+                new ResourceLocation("gregtech", "purification/unit-plasma-heater"),
                 ImmutableMap.<String, Object>builder()
                     .put("tier", getWaterTier())
                     .put("heating_point", HEATING_POINT)
@@ -273,11 +274,11 @@ public class MTEPurificationUnitPlasmaHeater extends MTEPurificationUnitBase<MTE
                     .put("max_coolant", MAX_COOLANT_PER_SEC)
                     .put(
                         "plasma",
-                        MaterialUtils.plasma(plasmaMaterial, 1)
+                        MaterialLibAPI.findFluidStack(plasmaMaterial, FluidShapes.fluidPlasma, 1)
                             .getLocalizedName())
                     .put(
                         "coolant",
-                        MaterialUtils.fluid(coolantMaterial, 1)
+                        MaterialLibAPI.findFluidStack(coolantMaterial, FluidShapes.fluidGt, 1)
                             .getLocalizedName())
                     .put("plasma_temp", PLASMA_TEMP_PER_LITER)
                     .put("coolant_temp", -COOLANT_TEMP_PER_LITER)
@@ -344,7 +345,7 @@ public class MTEPurificationUnitPlasmaHeater extends MTEPurificationUnitBase<MTE
             FluidStack insertedWater = currentRecipe.mFluidInputs[0];
             // Multiply by 60 since that's the water:steam ratio in GTNH
             int steamAmount = insertedWater.amount * 60;
-            addOutputPartial(MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGas, steamAmount));
+            addOutputPartial(MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGt, steamAmount));
         }
     }
 
@@ -355,11 +356,11 @@ public class MTEPurificationUnitPlasmaHeater extends MTEPurificationUnitBase<MTE
             // Drain plasma and coolant up to limited amount per second
             long plasmaDrained = drainFluidLimited(
                 plasmaInputHatch,
-                MaterialUtils.plasma(plasmaMaterial, 1L),
+                MaterialLibAPI.findFluidStack(plasmaMaterial, FluidShapes.fluidPlasma, (int) 1L),
                 MAX_PLASMA_PER_SEC);
             long coolantDrained = drainFluidLimited(
                 coolantInputHatch,
-                MaterialUtils.fluid(coolantMaterial, 1L),
+                MaterialLibAPI.findFluidStack(coolantMaterial, FluidShapes.fluidGt, (int) 1L),
                 MAX_COOLANT_PER_SEC);
             // Calculate temperature change
             long tempChance = plasmaDrained * PLASMA_TEMP_PER_LITER + coolantDrained * COOLANT_TEMP_PER_LITER;
@@ -420,17 +421,18 @@ public class MTEPurificationUnitPlasmaHeater extends MTEPurificationUnitBase<MTE
     }
 
     @Override
-    public String[] getInfoData() {
-        ArrayList<String> infoData = new ArrayList<>(Arrays.asList(super.getInfoData()));
+    public void getInfoData(List<IChatComponent> infoData) {
+        super.getInfoData(infoData);
         infoData.add(
-            IGregTechDeviceInformation.encode(
+            new ChatComponentTranslation(
                 "GT5U.infodata.purification_unit_plasma_heater.temperature",
-                "" + EnumChatFormatting.YELLOW + currentTemperature));
+                new ChatComponentNumber(currentTemperature)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
         infoData.add(
-            IGregTechDeviceInformation.encode(
+            new ChatComponentTranslation(
                 "GT5U.infodata.purification_unit_plasma_heater.heating_cycles",
-                "" + EnumChatFormatting.YELLOW + cyclesCompleted));
-        return infoData.toArray(new String[] {});
+                new ChatComponentNumber(cyclesCompleted)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
     }
 
     @Override

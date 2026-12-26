@@ -19,6 +19,7 @@ import gregtech.api.enums.GTValues;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.TierEU;
+import gregtech.api.enums.materials.FluidShapes;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.enums.materials.Shapes;
 import gregtech.api.material.GTMaterialFlag;
@@ -36,9 +37,8 @@ public class ProcessingToolHead implements PartRecipeGenerator { // TODO COMPARE
 
     @Override
     public void generate(OrePrefixes prefix, Material material, Shape shape, ItemStack stack) {
-        boolean unifiable = MaterialUtils.unifiable(material);
-        boolean specialRecipeReq1 = unifiable && !MaterialUtils.hasFlag(material, GTMaterialFlag.NO_SMASHING);
-        boolean specialRecipeReq2 = unifiable && !MaterialUtils.hasFlag(material, GTMaterialFlag.NO_WORKING);
+        boolean specialRecipeReq1 = !MaterialUtils.hasFlag(material, GTMaterialFlag.NO_SMASHING);
+        boolean specialRecipeReq2 = !MaterialUtils.hasFlag(material, GTMaterialFlag.NO_WORKING);
         boolean noWorking = MaterialUtils.hasFlag(material, GTMaterialFlag.NO_WORKING);
         boolean producesSoftMallet = MaterialUtils.hasFlag(material, GTMaterialFlag.BOUNCY)
             || MaterialUtils.hasFlag(material, GTMaterialFlag.WOOD)
@@ -537,11 +537,12 @@ public class ProcessingToolHead implements PartRecipeGenerator { // TODO COMPARE
                         GTModHandler.RecipeBits.BITS_STD,
                         new Object[] { "XSX", "XSX", "ShS", 'X', OrePrefixes.plate.ingredient(material), 'S',
                             OrePrefixes.plate.ingredient(Materials.Steel) });
-                    if (MaterialUtils.hasMolten(material)) {
+                    if (material.hasShape(FluidShapes.fluidMolten)) {
                         GTValues.RA.stdBuilder()
                             .itemInputs(ItemList.Shape_Mold_ToolHeadDrill.get(0))
                             .itemOutputs(MaterialLibAPI.getStack(material, Shapes.toolHeadDrill, 1))
-                            .fluidInputs(MaterialUtils.molten(material, 4 * INGOTS))
+                            .fluidInputs(
+                                MaterialLibAPI.findFluidStack(material, FluidShapes.fluidMolten, (int) (4 * INGOTS)))
                             .duration(5 * SECONDS)
                             .eut(calculateRecipeEU(material, (int) TierEU.RECIPE_MV))
                             .addTo(fluidSolidifierRecipes);

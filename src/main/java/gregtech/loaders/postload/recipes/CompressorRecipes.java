@@ -238,7 +238,7 @@ public class CompressorRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.Infinity, Shapes.plateSuperdense, 1))
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.MoltenProtoHalkoniteBase, FluidShapes.fluidLiquid, 1 * STACKS))
+                MaterialLibAPI.getFluidStack(Materials.MoltenProtoHalkoniteBase, FluidShapes.fluidGt, 1 * STACKS))
             .itemOutputs(MaterialLibAPI.getStack(Materials.HotProtoHalkonite, Shapes.plateSuperdense, 1))
             // Require stabilized black hole
             .metadata(COMPRESSION_TIER, 2)
@@ -249,7 +249,7 @@ public class CompressorRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.Creon, Shapes.plateSuperdense, 1))
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.MoltenProtoHalkoniteBase, FluidShapes.fluidLiquid, 32 * INGOTS))
+                MaterialLibAPI.getFluidStack(Materials.MoltenProtoHalkoniteBase, FluidShapes.fluidGt, 32 * INGOTS))
             .itemOutputs(MaterialLibAPI.getStack(Materials.HotProtoHalkonite, Shapes.plateSuperdense, 1))
             // Require stabilized black hole
             .metadata(COMPRESSION_TIER, 2)
@@ -260,7 +260,7 @@ public class CompressorRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(MaterialLibAPI.getStack(Materials.Mellion, Shapes.plateSuperdense, 1))
             .fluidInputs(
-                MaterialLibAPI.getFluidStack(Materials.MoltenProtoHalkoniteBase, FluidShapes.fluidLiquid, 32 * INGOTS))
+                MaterialLibAPI.getFluidStack(Materials.MoltenProtoHalkoniteBase, FluidShapes.fluidGt, 32 * INGOTS))
             .itemOutputs(MaterialLibAPI.getStack(Materials.HotProtoHalkonite, Shapes.plateSuperdense, 1))
             // Require stabilized black hole
             .metadata(COMPRESSION_TIER, 2)

@@ -95,7 +95,7 @@ public class ProcessingWire implements PartRecipeGenerator {
                 }
 
                 // crafting recipe
-                if (!material.getProperty(GTMaterialProperties.IS_SUPERCONDUCTOR) && MaterialUtils.unifiable(material)
+                if (!material.getProperty(GTMaterialProperties.IS_SUPERCONDUCTOR)
                     && !MaterialUtils.hasFlag(material, GTMaterialFlag.NO_WORKING)
                     && (MaterialUtils.processingMaterialTierEU(material) < TierEU.IV)) {
                     GTModHandler.addCraftingRecipe(
@@ -346,7 +346,11 @@ public class ProcessingWire implements PartRecipeGenerator {
                                         GTUtility.copyAmount(4, stack),
                                         GTUtility.copyAmount(costMultiplier, dielectricDust))
                                     .itemOutputs(MaterialLibAPI.getStack(material, correspondingCable, 4))
-                                    .fluidInputs(MaterialUtils.molten(syntheticRubber, (long) costMultiplier * INGOTS))
+                                    .fluidInputs(
+                                        MaterialLibAPI.findFluidStack(
+                                            syntheticRubber,
+                                            FluidShapes.fluidMolten,
+                                            (int) ((long) costMultiplier * INGOTS)))
                                     .duration(20 * SECONDS)
                                     .eut(TierEU.RECIPE_ULV)
                                     .addTo(cableRecipes);
@@ -355,7 +359,10 @@ public class ProcessingWire implements PartRecipeGenerator {
                                     .itemInputs(stack, GTUtility.copyAmount(costMultiplier, dielectricDustSmall))
                                     .itemOutputs(MaterialLibAPI.getStack(material, correspondingCable, 1))
                                     .fluidInputs(
-                                        MaterialUtils.molten(syntheticRubber, (long) costMultiplier * QUARTER_INGOTS))
+                                        MaterialLibAPI.findFluidStack(
+                                            syntheticRubber,
+                                            FluidShapes.fluidMolten,
+                                            (int) ((long) costMultiplier * QUARTER_INGOTS)))
                                     .duration(5 * SECONDS)
                                     .eut(TierEU.RECIPE_ULV)
                                     .addTo(cableRecipes);
@@ -365,7 +372,11 @@ public class ProcessingWire implements PartRecipeGenerator {
                                         GTUtility.copyAmount(4, stack),
                                         GTUtility.copyAmount(costMultiplier, dielectricDust))
                                     .itemOutputs(MaterialLibAPI.getStack(material, correspondingCable, 4))
-                                    .fluidInputs(MaterialUtils.molten(syntheticRubber, (long) costMultiplier * INGOTS))
+                                    .fluidInputs(
+                                        MaterialLibAPI.findFluidStack(
+                                            syntheticRubber,
+                                            FluidShapes.fluidMolten,
+                                            (int) ((long) costMultiplier * INGOTS)))
                                     .duration(20 * SECONDS)
                                     .eut(TierEU.RECIPE_ULV)
                                     .addTo(assemblerRecipes);
@@ -374,7 +385,10 @@ public class ProcessingWire implements PartRecipeGenerator {
                                     .itemInputs(stack, GTUtility.copyAmount(costMultiplier, dielectricDustSmall))
                                     .itemOutputs(MaterialLibAPI.getStack(material, correspondingCable, 1))
                                     .fluidInputs(
-                                        MaterialUtils.molten(syntheticRubber, (long) costMultiplier * QUARTER_INGOTS))
+                                        MaterialLibAPI.findFluidStack(
+                                            syntheticRubber,
+                                            FluidShapes.fluidMolten,
+                                            (int) ((long) costMultiplier * QUARTER_INGOTS)))
                                     .duration(5 * SECONDS)
                                     .eut(TierEU.RECIPE_ULV)
                                     .addTo(assemblerRecipes);
@@ -502,7 +516,11 @@ public class ProcessingWire implements PartRecipeGenerator {
                                 GTUtility.copyAmount(4, stack),
                                 GTUtility.copyAmount(costMultiplier, dielectricDust))
                             .itemOutputs(MaterialLibAPI.getStack(material, correspondingCable, 4))
-                            .fluidInputs(MaterialUtils.molten(syntheticRubber, (long) costMultiplier * INGOTS))
+                            .fluidInputs(
+                                MaterialLibAPI.findFluidStack(
+                                    syntheticRubber,
+                                    FluidShapes.fluidMolten,
+                                    (int) ((long) costMultiplier * INGOTS)))
                             .duration(20 * SECONDS)
                             .eut(TierEU.RECIPE_ULV)
                             .addTo(cableRecipes);
@@ -510,7 +528,11 @@ public class ProcessingWire implements PartRecipeGenerator {
                         GTValues.RA.stdBuilder()
                             .itemInputs(stack, GTUtility.copyAmount(costMultiplier, dielectricDustSmall))
                             .itemOutputs(MaterialLibAPI.getStack(material, correspondingCable, 1))
-                            .fluidInputs(MaterialUtils.molten(syntheticRubber, (long) costMultiplier * QUARTER_INGOTS))
+                            .fluidInputs(
+                                MaterialLibAPI.findFluidStack(
+                                    syntheticRubber,
+                                    FluidShapes.fluidMolten,
+                                    (int) ((long) costMultiplier * QUARTER_INGOTS)))
                             .duration(5 * SECONDS)
                             .eut(TierEU.RECIPE_ULV)
                             .addTo(cableRecipes);
@@ -520,7 +542,11 @@ public class ProcessingWire implements PartRecipeGenerator {
                                 GTUtility.copyAmount(4, stack),
                                 GTUtility.copyAmount(costMultiplier, dielectricDust))
                             .itemOutputs(MaterialLibAPI.getStack(material, correspondingCable, 4))
-                            .fluidInputs(MaterialUtils.molten(syntheticRubber, (long) costMultiplier * INGOTS))
+                            .fluidInputs(
+                                MaterialLibAPI.findFluidStack(
+                                    syntheticRubber,
+                                    FluidShapes.fluidMolten,
+                                    (int) ((long) costMultiplier * INGOTS)))
                             .duration(20 * SECONDS)
                             .eut(TierEU.RECIPE_ULV)
                             .addTo(assemblerRecipes);
@@ -528,7 +554,11 @@ public class ProcessingWire implements PartRecipeGenerator {
                         GTValues.RA.stdBuilder()
                             .itemInputs(stack, GTUtility.copyAmount(costMultiplier, dielectricDustSmall))
                             .itemOutputs(MaterialLibAPI.getStack(material, correspondingCable, 1))
-                            .fluidInputs(MaterialUtils.molten(syntheticRubber, (long) costMultiplier * QUARTER_INGOTS))
+                            .fluidInputs(
+                                MaterialLibAPI.findFluidStack(
+                                    syntheticRubber,
+                                    FluidShapes.fluidMolten,
+                                    (int) ((long) costMultiplier * QUARTER_INGOTS)))
                             .duration(5 * SECONDS)
                             .eut(TierEU.RECIPE_ULV)
                             .addTo(assemblerRecipes);
@@ -614,7 +644,11 @@ public class ProcessingWire implements PartRecipeGenerator {
                                 MaterialLibAPI
                                     .getStack(Materials.PolyphenyleneSulfide, Shapes.foil, costMultiplier * 4))
                             .itemOutputs(MaterialLibAPI.getStack(material, correspondingCable, 4))
-                            .fluidInputs(MaterialUtils.molten(syntheticRubber, (long) costMultiplier * INGOTS))
+                            .fluidInputs(
+                                MaterialLibAPI.findFluidStack(
+                                    syntheticRubber,
+                                    FluidShapes.fluidMolten,
+                                    (int) ((long) costMultiplier * INGOTS)))
                             .duration(20 * SECONDS)
                             .eut(calculateRecipeEU(material, 8))
                             .addTo(cableRecipes);
@@ -624,7 +658,11 @@ public class ProcessingWire implements PartRecipeGenerator {
                                 GTUtility.copyAmount(costMultiplier, dielectricDustSmall),
                                 MaterialLibAPI.getStack(Materials.PolyphenyleneSulfide, Shapes.foil, costMultiplier))
                             .itemOutputs(MaterialLibAPI.getStack(material, correspondingCable, 1))
-                            .fluidInputs(MaterialUtils.molten(syntheticRubber, costMultiplier * 36L))
+                            .fluidInputs(
+                                MaterialLibAPI.findFluidStack(
+                                    syntheticRubber,
+                                    FluidShapes.fluidMolten,
+                                    (int) (costMultiplier * 36L)))
                             .duration(5 * SECONDS)
                             .eut(calculateRecipeEU(material, 8))
                             .addTo(cableRecipes);
@@ -636,7 +674,11 @@ public class ProcessingWire implements PartRecipeGenerator {
                                 MaterialLibAPI
                                     .getStack(Materials.PolyphenyleneSulfide, Shapes.foil, costMultiplier * 4))
                             .itemOutputs(MaterialLibAPI.getStack(material, correspondingCable, 4))
-                            .fluidInputs(MaterialUtils.molten(syntheticRubber, (long) costMultiplier * INGOTS))
+                            .fluidInputs(
+                                MaterialLibAPI.findFluidStack(
+                                    syntheticRubber,
+                                    FluidShapes.fluidMolten,
+                                    (int) ((long) costMultiplier * INGOTS)))
                             .duration(20 * SECONDS)
                             .eut(calculateRecipeEU(material, 8))
                             .addTo(assemblerRecipes);
@@ -646,7 +688,11 @@ public class ProcessingWire implements PartRecipeGenerator {
                                 GTUtility.copyAmount(costMultiplier, dielectricDustSmall),
                                 MaterialLibAPI.getStack(Materials.PolyphenyleneSulfide, Shapes.foil, costMultiplier))
                             .itemOutputs(MaterialLibAPI.getStack(material, correspondingCable, 1))
-                            .fluidInputs(MaterialUtils.molten(syntheticRubber, costMultiplier * 36L))
+                            .fluidInputs(
+                                MaterialLibAPI.findFluidStack(
+                                    syntheticRubber,
+                                    FluidShapes.fluidMolten,
+                                    (int) (costMultiplier * 36L)))
                             .duration(5 * SECONDS)
                             .eut(calculateRecipeEU(material, 8))
                             .addTo(assemblerRecipes);

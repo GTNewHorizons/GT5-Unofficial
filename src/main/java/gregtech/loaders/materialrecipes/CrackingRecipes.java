@@ -39,14 +39,10 @@ public final class CrackingRecipes {
             (shape, material) -> addSteamCrackingRecipes(material));
     }
 
-    /// Adds the hydrocracking recipes turning a material's liquid, or else its gas, into its three cracked fluids.
+    /// Adds the hydrocracking recipes turning a material's fluid into its three cracked fluids.
     private static void addHydroCrackingRecipes(Material material) {
-        final Fluid uncrackedFluid;
-        if (MaterialUtils.fluidOf(material) != null) {
-            uncrackedFluid = MaterialUtils.fluidOf(material);
-        } else if (MaterialUtils.gasOf(material) != null) {
-            uncrackedFluid = MaterialUtils.gasOf(material);
-        } else return;
+        Fluid uncrackedFluid = MaterialLibAPI.findFluid(material, FluidShapes.fluidGt);
+        if (uncrackedFluid == null) return;
         for (int i = 0; i < 3; i++) {
             Fluid crackedFluid = MaterialUtils.crackedFluid(material, MaterialUtils.CrackType.HYDRO, i);
             int hydrogenAmount = 2 * i + 2;
@@ -54,15 +50,14 @@ public final class CrackingRecipes {
                 .circuit(i + 1)
                 .fluidInputs(
                     new FluidStack(uncrackedFluid, 1000),
-                    MaterialLibAPI
-                        .getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, (int) (hydrogenAmount * 800)))
+                    MaterialLibAPI.getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, (int) (hydrogenAmount * 800)))
                 .fluidOutputs(new FluidStack(crackedFluid, 1000))
                 .duration((1 + i) * SECONDS)
                 .eut(TierEU.RECIPE_HV / 2)
                 .addTo(crackingRecipes);
 
             GTValues.RA.stdBuilder()
-                .itemInputs(MaterialLibAPI.getStack(Materials.Hydrogen, CellShapes.cellGas, (int) (hydrogenAmount)))
+                .itemInputs(MaterialLibAPI.getStack(Materials.Hydrogen, CellShapes.cell, (int) (hydrogenAmount)))
                 .circuit(i + 1)
                 .itemOutputs(GTUtility.getEmptyCell(hydrogenAmount))
                 .fluidInputs(new FluidStack(uncrackedFluid, 1000))
@@ -77,7 +72,7 @@ public final class CrackingRecipes {
                 .itemOutputs(GTUtility.getEmptyCell(1L))
                 .fluidInputs(
                     MaterialLibAPI
-                        .getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, (int) (hydrogenAmount * 1000)))
+                        .getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, (int) (hydrogenAmount * 1000)))
                 .fluidOutputs(new FluidStack(crackedFluid, 800))
                 .duration((8 + 4 * i) * SECONDS)
                 .eut(TierEU.RECIPE_LV)
@@ -88,7 +83,7 @@ public final class CrackingRecipes {
                 .fluidInputs(
                     new FluidStack(uncrackedFluid, 1000),
                     MaterialLibAPI
-                        .getFluidStack(Materials.Hydrogen, FluidShapes.fluidGas, (int) (hydrogenAmount * 1000)))
+                        .getFluidStack(Materials.Hydrogen, FluidShapes.fluidGt, (int) (hydrogenAmount * 1000)))
                 .fluidOutputs(new FluidStack(crackedFluid, 800))
                 .duration((4 + 2 * i) * SECONDS)
                 .eut(TierEU.RECIPE_HV)
@@ -96,21 +91,17 @@ public final class CrackingRecipes {
         }
     }
 
-    /// Adds the steamcracking recipes turning a material's liquid, or else its gas, into its three cracked fluids.
+    /// Adds the steamcracking recipes turning a material's fluid into its three cracked fluids.
     private static void addSteamCrackingRecipes(Material material) {
-        final Fluid uncrackedFluid;
-        if (MaterialUtils.fluidOf(material) != null) {
-            uncrackedFluid = MaterialUtils.fluidOf(material);
-        } else if (MaterialUtils.gasOf(material) != null) {
-            uncrackedFluid = MaterialUtils.gasOf(material);
-        } else return;
+        Fluid uncrackedFluid = MaterialLibAPI.findFluid(material, FluidShapes.fluidGt);
+        if (uncrackedFluid == null) return;
         for (int i = 0; i < 3; i++) {
             Fluid crackedFluid = MaterialUtils.crackedFluid(material, MaterialUtils.CrackType.STEAM, i);
             GTValues.RA.stdBuilder()
                 .circuit(i + 1)
                 .fluidInputs(
                     new FluidStack(uncrackedFluid, 1_000),
-                    MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGas, 1_000))
+                    MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGt, 1_000))
                 .fluidOutputs(new FluidStack(crackedFluid, 1_200))
                 .duration((1 + i) * SECONDS)
                 .eut(TierEU.RECIPE_HV / 2)
@@ -130,7 +121,7 @@ public final class CrackingRecipes {
                 .itemInputs(MaterialParts.requireCell(material, 1))
                 .circuit(i + 1)
                 .itemOutputs(GTUtility.getEmptyCell(1L))
-                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGas, 1_000))
+                .fluidInputs(MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGt, 1_000))
                 .fluidOutputs(new FluidStack(crackedFluid, 800))
                 .duration((8 + 4 * i) * SECONDS)
                 .eut(TierEU.RECIPE_LV)
@@ -150,7 +141,7 @@ public final class CrackingRecipes {
                 .circuit(i + 1)
                 .fluidInputs(
                     new FluidStack(uncrackedFluid, 1_000),
-                    MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGas, 1_000))
+                    MaterialLibAPI.getFluidStack(Materials.Steam, FluidShapes.fluidGt, 1_000))
                 .fluidOutputs(new FluidStack(crackedFluid, 800))
                 .duration((4 + 2 * i) * SECONDS)
                 .eut(TierEU.RECIPE_HV)

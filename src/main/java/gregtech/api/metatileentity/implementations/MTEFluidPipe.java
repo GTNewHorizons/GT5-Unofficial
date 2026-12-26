@@ -1,5 +1,6 @@
 package gregtech.api.metatileentity.implementations;
 
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatFluid;
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static gregtech.api.enums.GTValues.ALL_VALID_SIDES;
 import static gregtech.api.enums.GTValues.UNCOLORED_RGBA;
@@ -18,6 +19,7 @@ import static net.minecraftforge.common.util.ForgeDirection.UP;
 import static net.minecraftforge.common.util.ForgeDirection.WEST;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
@@ -165,7 +167,7 @@ public class MTEFluidPipe extends MetaPipeEntity implements ILocalizedMetaPipeEn
         boolean connected, boolean redstoneLevel) {
         List<ITexture> textures = new ArrayList<>();
 
-        textures.add(getBaseTexture(connected, colorIndex));
+        textures.add(getBaseTexture(side, connections, connected, colorIndex));
 
         if (mDisableInput != 0) {
             int borderMask = 0;
@@ -180,14 +182,15 @@ public class MTEFluidPipe extends MetaPipeEntity implements ILocalizedMetaPipeEn
         return textures.toArray(new ITexture[0]);
     }
 
-    /// The pipe body, or the smaller end-face art when this side connects to nothing.
-    protected ITexture getBaseTexture(boolean connected, int colorIndex) {
+    /// The pipe's end art on a connected face, or its side art in the face's [gregtech.api.render.PipeFaceState]
+    /// otherwise.
+    protected ITexture getBaseTexture(ForgeDirection side, int connections, boolean connected, int colorIndex) {
         Material material = getMaterial();
         short[] materialRgba = MaterialUtils.rgba(material);
         if (material == null || materialRgba == null) return Textures.BlockIcons.ERROR_RENDERING[0];
-        String iconName = connected ? getShapeHost().getName() : "pipeSide";
-        IIconContainer body = GTMaterialIcons.block(iconName, material);
-        short[] rgba = body.hasOverrideIcon() ? UNCOLORED_RGBA : materialRgba;
+        IIconContainer body = connected ? GTMaterialIcons.block(getShapeHost().getName(), material)
+            : GTMaterialIcons.faceState("pipeSide", side, connections, material);
+        short[] rgba = body.drawsUntinted() ? UNCOLORED_RGBA : materialRgba;
         return TextureFactory.of(body, Dyes.getModulation(colorIndex, rgba));
     }
 
@@ -773,20 +776,32 @@ public class MTEFluidPipe extends MetaPipeEntity implements ILocalizedMetaPipeEn
     @Override
     public String[] getDescription() {
         List<String> descriptions = new ArrayList<>();
+
+        // Basic pipe stats
         descriptions.add(
             StatCollector.translateToLocalFormatted(
-                "gt.blockmachines.fluidpipe.capacity.desc",
-                formatNumber(getBaseCapacity() * 20L)));
+                "gt.blockmachines.fluidpipe.throughput.desc",
+                formatFluid(getBaseCapacity() * 20L)));
+
         descriptions.add(
             StatCollector
                 .translateToLocalFormatted("gt.blockmachines.fluidpipe.heat.desc", formatNumber(getHeatResistance())));
-        if (!isGasProof()) {
-            descriptions.add(StatCollector.translateToLocal("gt.blockmachines.fluidpipe.no_gas_proof.desc"));
-        }
-        if (mPipeAmount != 1) {
+
+        // Gas handling info
+        descriptions.add(
+            StatCollector.translateToLocalFormatted(
+                isGasProof() ? "GT5U.item.pipe.handles_gas.yes" : "GT5U.item.pipe.handles_gas.no",
+                isGasProof() ? EnumChatFormatting.GREEN : EnumChatFormatting.RED,
+                EnumChatFormatting.RESET));
+
+        // Multi-pipe info
+        if (mPipeAmount > 1) {
             descriptions.add(
-                StatCollector.translateToLocalFormatted("gt.blockmachines.fluidpipe.pipe_amount.desc", mPipeAmount));
+                StatCollector.translateToLocalFormatted(
+                    "gt.blockmachines.fluidpipe.pipe_amount.desc",
+                    formatNumber(mPipeAmount)));
         }
+
         return descriptions.toArray(new String[0]);
     }
 
@@ -823,38 +838,7 @@ public class MTEFluidPipe extends MetaPipeEntity implements ILocalizedMetaPipeEn
     @Override
     public void getWailaBody(ItemStack itemStack, List<String> currenttip, IWailaDataAccessor accessor,
         IWailaConfigHandler config) {
-
-        // Basic pipe stats
-        currenttip.add(
-            StatCollector.translateToLocal("GT5U.item.pipe.capacity") + ": "
-                + EnumChatFormatting.BLUE
-                + formatNumber(getBaseCapacity() * 20L)
-                + " L/s");
-
-        currenttip.add(
-            StatCollector.translateToLocal("GT5U.item.pipe.heat_resistance") + ": "
-                + EnumChatFormatting.RED
-                + formatNumber(getHeatResistance())
-                + "K");
-
-        // Gas handling info
-        if (isGasProof()) {
-            currenttip.add(
-                StatCollector.translateToLocal("GT5U.item.pipe.gas_proof") + ": "
-                    + EnumChatFormatting.GREEN
-                    + StatCollector.translateToLocal("GT5U.item.pipe.gas_proof.yes"));
-        } else {
-            currenttip.add(
-                StatCollector.translateToLocal("GT5U.item.pipe.gas_proof") + ": "
-                    + EnumChatFormatting.RED
-                    + StatCollector.translateToLocal("GT5U.item.pipe.gas_proof.no"));
-        }
-
-        // Multi-pipe info
-        if (mPipeAmount > 1) {
-            currenttip.add(
-                StatCollector.translateToLocal("GT5U.item.pipe.amount") + ": " + EnumChatFormatting.AQUA + mPipeAmount);
-        }
+        Collections.addAll(currenttip, getDescription());
     }
 
     private static EnumMap<Border, ForgeDirection> borderMap(ForgeDirection topSide, ForgeDirection bottomSide,

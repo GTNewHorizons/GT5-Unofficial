@@ -20,10 +20,14 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.ruling_0.materiallib.api.Material;
 
 import cofh.api.energy.IEnergyReceiver;
@@ -47,15 +51,16 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntityCable;
 import gregtech.api.interfaces.tileentity.IEnergyConnected;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.interfaces.tileentity.ILocalizedMetaPipeEntity;
+import gregtech.api.material.GTMaterialIconSets;
 import gregtech.api.material.GTMaterialIcons;
 import gregtech.api.material.MaterialUtils;
 import gregtech.api.material.PipeStats;
 import gregtech.api.metatileentity.BaseMetaPipeEntity;
 import gregtech.api.metatileentity.MetaPipeEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
+import gregtech.api.render.PipeFaceState;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.util.GTGCCompat;
 import gregtech.api.util.GTModHandler;
@@ -117,56 +122,30 @@ public class MTECable extends MetaPipeEntity implements IMetaTileEntityCable, IL
     }
 
     @Override
-    public ITexture[] getTexture(IGregTechTileEntity baseMetaTileEntity, ForgeDirection sideDirection,
-        int facingDirection, int colorIndex, boolean active, boolean redstoneLevel) {
+    public ITexture[] getTexture(IGregTechTileEntity baseMetaTileEntity, ForgeDirection sideDirection, int connections,
+        int colorIndex, boolean connected, boolean redstoneLevel) {
+        if (mInsulated && !connected) return new ITexture[] { insulationSide(sideDirection, connections, colorIndex) };
         final Material material = getMaterial();
         final short[] materialRgba = MaterialUtils.rgba(material);
         if (material == null || materialRgba == null) {
-            if (mInsulated) return new ITexture[] { TextureFactory.of(
-                Textures.BlockIcons.INSULATION_FULL,
-                Dyes.getModulation(colorIndex, Dyes.CABLE_INSULATION.getRGBA())) };
-            return Textures.BlockIcons.ERROR_RENDERING;
+            return mInsulated ? new ITexture[] { insulationSide(sideDirection, connections, colorIndex) }
+                : Textures.BlockIcons.ERROR_RENDERING;
         }
-        final IIconContainer wire = GTMaterialIcons.block(getShapeHost().getName(), material);
-        final short[] rgba = wire.hasOverrideIcon() ? UNCOLORED_RGBA : materialRgba;
+        final IIconContainer wire = connected
+            ? GTMaterialIcons.block(GTMaterialIconSets.WIRE_END_NAMES.get(getShapeSizeIndex()), material)
+            : GTMaterialIcons.faceState("wireSide", sideDirection, connections, material);
+        final short[] rgba = wire.drawsUntinted() ? UNCOLORED_RGBA : materialRgba;
         if (!mInsulated) return new ITexture[] { TextureFactory.of(wire, Dyes.getModulation(colorIndex, rgba)) };
-        if (active) {
-            float tThickNess = getThickness();
-            if (tThickNess < 0.124F) return new ITexture[] { TextureFactory.of(
-                Textures.BlockIcons.INSULATION_FULL,
-                Dyes.getModulation(colorIndex, Dyes.CABLE_INSULATION.getRGBA())) };
-            if (tThickNess < 0.374F) // 0.375 x1
-                return new ITexture[] { TextureFactory.of(wire, rgba),
-                    TextureFactory.of(
-                        Textures.BlockIcons.INSULATION_TINY,
-                        Dyes.getModulation(colorIndex, Dyes.CABLE_INSULATION.getRGBA())) };
-            if (tThickNess < 0.499F) // 0.500 x2
-                return new ITexture[] { TextureFactory.of(wire, rgba),
-                    TextureFactory.of(
-                        Textures.BlockIcons.INSULATION_SMALL,
-                        Dyes.getModulation(colorIndex, Dyes.CABLE_INSULATION.getRGBA())) };
-            if (tThickNess < 0.624F) // 0.625 x4
-                return new ITexture[] { TextureFactory.of(wire, rgba),
-                    TextureFactory.of(
-                        Textures.BlockIcons.INSULATION_MEDIUM,
-                        Dyes.getModulation(colorIndex, Dyes.CABLE_INSULATION.getRGBA())) };
-            if (tThickNess < 0.749F) // 0.750 x8
-                return new ITexture[] { TextureFactory.of(wire, rgba),
-                    TextureFactory.of(
-                        Textures.BlockIcons.INSULATION_MEDIUM_PLUS,
-                        Dyes.getModulation(colorIndex, Dyes.CABLE_INSULATION.getRGBA())) };
-            if (tThickNess < 0.874F) // 0.825 x12
-                return new ITexture[] { TextureFactory.of(wire, rgba),
-                    TextureFactory.of(
-                        Textures.BlockIcons.INSULATION_LARGE,
-                        Dyes.getModulation(colorIndex, Dyes.CABLE_INSULATION.getRGBA())) };
-            return new ITexture[] { TextureFactory.of(wire, rgba),
-                TextureFactory.of(
-                    Textures.BlockIcons.INSULATION_HUGE,
-                    Dyes.getModulation(colorIndex, Dyes.CABLE_INSULATION.getRGBA())) };
-        }
-        return new ITexture[] { TextureFactory
-            .of(Textures.BlockIcons.INSULATION_FULL, Dyes.getModulation(colorIndex, Dyes.CABLE_INSULATION.getRGBA())) };
+        return new ITexture[] { TextureFactory.of(wire, rgba),
+            insulation(Textures.BlockIcons.INSULATION_ENDS[getShapeSizeIndex()], colorIndex) };
+    }
+
+    private static ITexture insulationSide(ForgeDirection side, int connections, int colorIndex) {
+        return insulation(Textures.BlockIcons.INSULATION_SIDES[PipeFaceState.of(side, connections)], colorIndex);
+    }
+
+    private static ITexture insulation(IIconContainer icon, int colorIndex) {
+        return TextureFactory.of(icon, Dyes.getModulation(colorIndex, Dyes.CABLE_INSULATION.getRGBA()));
     }
 
     @Override
@@ -672,31 +651,43 @@ public class MTECable extends MetaPipeEntity implements IMetaTileEntityCable, IL
     }
 
     @Override
-    public String[] getInfoData() {
+    public void getInfoData(List<IChatComponent> info) {
         final BaseMetaPipeEntity base = (BaseMetaPipeEntity) getBaseMetaTileEntity();
         final PowerNodePath path = (PowerNodePath) base.getNodePath();
 
-        if (path == null) return new String[] { "GT5U.infodata.cable.failed" };
+        if (path == null) {
+            info.add(new ChatComponentTranslation("GT5U.infodata.cable.failed"));
+            return;
+        }
 
         path.reloadLocks();
 
         final CableReadout readout = path.getReadout();
 
-        return new String[] {
-            IGregTechDeviceInformation.encode(
+        info.add(
+            new ChatComponentTranslation(
                 "GT5U.infodata.cable.voltage",
-                EnumChatFormatting.GREEN + formatNumber(readout.voltage()) + EnumChatFormatting.RESET,
-                EnumChatFormatting.YELLOW + formatNumber(readout.maxVoltage()) + EnumChatFormatting.RESET),
-            IGregTechDeviceInformation.encode(
+                new ChatComponentNumber(readout.voltage())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
+                new ChatComponentNumber(readout.maxVoltage())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        info.add(
+            new ChatComponentTranslation(
                 "GT5U.infodata.cable.throughput",
-                EnumChatFormatting.GREEN + formatNumber(readout.eut()) + EnumChatFormatting.RESET,
-                EnumChatFormatting.YELLOW + formatNumber(readout.maxEut()) + EnumChatFormatting.RESET,
-                EnumChatFormatting.GREEN + formatNumber(readout.amps()) + EnumChatFormatting.RESET,
-                EnumChatFormatting.YELLOW + formatNumber(readout.maxAmps()) + EnumChatFormatting.RESET),
-            IGregTechDeviceInformation.encode(
+                new ChatComponentNumber(readout.eut()).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
+                new ChatComponentNumber(readout.maxEut())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)),
+                new ChatComponentNumber(readout.amps())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
+                new ChatComponentNumber(readout.maxAmps())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        info.add(
+            new ChatComponentTranslation(
                 "GT5U.infodata.cable.avg",
-                EnumChatFormatting.YELLOW + formatNumber(readout.avgEut()) + EnumChatFormatting.RESET,
-                EnumChatFormatting.YELLOW + formatNumber(readout.avgAmps()) + EnumChatFormatting.RESET) };
+                new ChatComponentNumber(readout.avgEut())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)),
+                new ChatComponentNumber(readout.avgAmps())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
     }
 
     @Override

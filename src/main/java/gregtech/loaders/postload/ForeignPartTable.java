@@ -2,10 +2,14 @@ package gregtech.loaders.postload;
 
 import gregtech.api.enums.OrePrefixes;
 
-/// Save migration table for other mods' items that GregTech unifies onto a MaterialLib pair. Each row maps one item
-/// to the prefix and material its saved stacks convert to. See [PosteaTransformers] for the migration.
+/// Save migration table for other mods' items that GregTech unifies onto a MaterialLib pair. Each row maps one item to
+/// the prefix and material its saved stacks convert to. See [gregtech.loaders.postload.postea.ForeignPartTransformers]
+/// for the migration.
 ///
 /// Rows are never removed. A missing row leaves that item unconverted in existing worlds.
+///
+/// @deprecated Migration support -- remove for 2.11
+@Deprecated
 public final class ForeignPartTable {
 
     public record Entry(String registryName, int meta, OrePrefixes prefix, String materialName) {}
@@ -26,24 +30,6 @@ public final class ForeignPartTable {
         new Entry("DraconicEvolution:nugget", 0, OrePrefixes.nugget, "Draconium"),
         new Entry("DraconicEvolution:nugget", 1, OrePrefixes.nugget, "DraconiumAwakened"),
         new Entry("EMT:EMTItems", 5, OrePrefixes.plate, "Thaumium"),
-        new Entry("EnderIO:itemAlloy", 0, OrePrefixes.ingot, "ElectricalSteel"),
-        new Entry("EnderIO:itemAlloy", 1, OrePrefixes.ingot, "EnergeticAlloy"),
-        new Entry("EnderIO:itemAlloy", 2, OrePrefixes.ingot, "VibrantAlloy"),
-        new Entry("EnderIO:itemAlloy", 3, OrePrefixes.ingot, "RedstoneAlloy"),
-        new Entry("EnderIO:itemAlloy", 4, OrePrefixes.ingot, "ConductiveIron"),
-        new Entry("EnderIO:itemAlloy", 5, OrePrefixes.ingot, "PulsatingIron"),
-        new Entry("EnderIO:itemAlloy", 7, OrePrefixes.ingot, "Soularium"),
-        new Entry("EnderIO:itemAlloy", 8, OrePrefixes.ingot, "EndSteel"),
-        new Entry("EnderIO:itemAlloyEndergy", 0, OrePrefixes.ingot, "CrudeSteel"),
-        new Entry("EnderIO:itemAlloyEndergy", 1, OrePrefixes.ingot, "CrystallineAlloy"),
-        new Entry("EnderIO:itemAlloyEndergy", 2, OrePrefixes.ingot, "MelodicAlloy"),
-        new Entry("EnderIO:itemAlloyEndergy", 3, OrePrefixes.ingot, "StellarAlloy"),
-        new Entry("EnderIO:itemAlloyEndergy", 4, OrePrefixes.ingot, "CrystallinePinkSlime"),
-        new Entry("EnderIO:itemAlloyEndergy", 5, OrePrefixes.ingot, "EnergeticSilver"),
-        new Entry("EnderIO:itemAlloyEndergy", 6, OrePrefixes.ingot, "VividAlloy"),
-        new Entry("EnderIO:itemMaterial", 3, OrePrefixes.nugget, "PulsatingIron"),
-        new Entry("EnderIO:itemMaterial", 4, OrePrefixes.nugget, "VibrantAlloy"),
-        new Entry("EnderIO:itemMaterial", 11, OrePrefixes.nugget, "EndSteel"),
         new Entry("ForbiddenMagic:FMResource", 2, OrePrefixes.nugget, "Manasteel"),
         new Entry("ForbiddenMagic:FMResource", 4, OrePrefixes.nugget, "ElvenElementium"),
         new Entry("Forestry:ash", 0, OrePrefixes.dust, "Ash"),

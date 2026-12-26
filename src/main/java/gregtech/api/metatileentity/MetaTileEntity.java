@@ -12,6 +12,8 @@ import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.Constants;
@@ -26,6 +28,8 @@ import com.cleanroommc.modularui.utils.item.IItemHandlerModifiable;
 import com.cleanroommc.modularui.utils.item.ItemStackHandler;
 
 import appeng.api.crafting.ICraftingIconProvider;
+import appeng.api.crafting.IPatternTargetKey;
+import appeng.api.crafting.IPatternTargetKeyProvider;
 import appeng.api.implementations.IPowerChannelState;
 import appeng.api.networking.energy.IEnergyGrid;
 import appeng.api.networking.pathing.IPathingGrid;
@@ -74,7 +78,8 @@ import tectech.thing.metaTileEntity.pipe.MTEPipeLaser;
  * "GT_E_Furnace", "Automatic E-Furnace");"
  */
 @SuppressWarnings("unused")
-public abstract class MetaTileEntity extends CommonMetaTileEntity implements ICraftingIconProvider {
+public abstract class MetaTileEntity extends CommonMetaTileEntity
+    implements ICraftingIconProvider, IPatternTargetKeyProvider {
 
     /**
      * Inventory wrapper for ModularUI
@@ -244,7 +249,7 @@ public abstract class MetaTileEntity extends CommonMetaTileEntity implements ICr
         if (capability == ICleanroomReceiver.class) {
             return capability.cast(cleanroomReference);
         }
-        if (capability == ICraftingIconProvider.class) {
+        if (capability == ICraftingIconProvider.class || capability == IPatternTargetKeyProvider.class) {
             return capability.cast(this);
         }
         return super.getCapability(capability, side);
@@ -784,6 +789,12 @@ public abstract class MetaTileEntity extends CommonMetaTileEntity implements ICr
         return getStackForm(1);
     }
 
+    @Nullable
+    @Override
+    public IPatternTargetKey getTargetKey() {
+        return null;
+    }
+
     // === Waila compat ===
 
     @Override
@@ -827,26 +838,27 @@ public abstract class MetaTileEntity extends CommonMetaTileEntity implements ICr
         }
     }
 
-    protected String getAEDiagnostics() {
+    /** Why the hatch isn't online, as a lang key the reader's client translates. Empty when nothing is wrong. */
+    protected IChatComponent getAEDiagnostics() {
+        return new ChatComponentTranslation(getAEDiagnosticsKey());
+    }
+
+    private String getAEDiagnosticsKey() {
         try {
-            if (getProxy() == null) return StatCollector.translateToLocal("GT5U.infodata.hatch.me.diagnostics.proxy");
-            if (getProxy().getNode() == null)
-                return StatCollector.translateToLocal("GT5U.infodata.hatch.me.diagnostics.node");
+            if (getProxy() == null) return "GT5U.infodata.hatch.me.diagnostics.proxy";
+            if (getProxy().getNode() == null) return "GT5U.infodata.hatch.me.diagnostics.node";
             if (getProxy().getNode()
-                .getGrid() == null) return StatCollector.translateToLocal("GT5U.infodata.hatch.me.diagnostics.grid");
+                .getGrid() == null) return "GT5U.infodata.hatch.me.diagnostics.grid";
             if (!getProxy().getNode()
-                .meetsChannelRequirements())
-                return StatCollector.translateToLocal("GT5U.infodata.hatch.me.diagnostics.channels");
+                .meetsChannelRequirements()) return "GT5U.infodata.hatch.me.diagnostics.channels";
             IPathingGrid pg = getProxy().getNode()
                 .getGrid()
                 .getCache(IPathingGrid.class);
-            if (!pg.isNetworkBooting())
-                return StatCollector.translateToLocal("GT5U.infodata.hatch.me.diagnostics.booting");
+            if (!pg.isNetworkBooting()) return "GT5U.infodata.hatch.me.diagnostics.booting";
             IEnergyGrid eg = getProxy().getNode()
                 .getGrid()
                 .getCache(IEnergyGrid.class);
-            if (!eg.isNetworkPowered())
-                return StatCollector.translateToLocal("GT5U.infodata.hatch.me.diagnostics.power");
+            if (!eg.isNetworkPowered()) return "GT5U.infodata.hatch.me.diagnostics.power";
         } catch (Exception ex) {
             GT_FML_LOGGER.error(ex);
         }

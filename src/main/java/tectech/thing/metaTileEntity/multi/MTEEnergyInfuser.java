@@ -213,7 +213,7 @@ public class MTEEnergyInfuser extends TTMultiblockBase implements ISurvivalConst
                     if (item.isRepairable()) {
                         FluidStack uum = getStoredFluids().stream()
                             .filter(
-                                fluid -> MaterialLibAPI.getFluidStack(Materials.UUMatter, FluidShapes.fluidLiquid, 1)
+                                fluid -> MaterialLibAPI.getFluidStack(Materials.UUMatter, FluidShapes.fluidGt, 1)
                                     .isFluidEqual(fluid))
                             .findAny()
                             .orElse(null);
@@ -223,7 +223,7 @@ public class MTEEnergyInfuser extends TTMultiblockBase implements ISurvivalConst
                             long euCost = repairedDamage * usedEuPerDurability;
                             if (getEUVar() >= euCost && depleteInput(
                                 new FluidStack(
-                                    MaterialLibAPI.getFluid(Materials.UUMatter, FluidShapes.fluidLiquid),
+                                    MaterialLibAPI.getFluid(Materials.UUMatter, FluidShapes.fluidGt),
                                     repairedDamage * usedUumPerDurability))) {
                                 item.setDamage(
                                     itemStackInBus,

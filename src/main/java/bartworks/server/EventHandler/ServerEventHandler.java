@@ -28,7 +28,7 @@ import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.OrePrefixes;
-import gregtech.api.material.GTMaterialProperties;
+import gregtech.api.material.GTMaterialFlag;
 import gregtech.api.material.MaterialParts;
 import gregtech.api.material.MaterialUtils;
 
@@ -58,7 +58,7 @@ public class ServerEventHandler {
                 loop: for (int oreID : oreIDs) {
                     String oreDictName = OreDictionary.getOreName(oreID);
                     for (Material e : MaterialLibAPI.getMaterials()) {
-                        replace = Boolean.TRUE.equals(e.getProperty(GTMaterialProperties.ENFORCE_ORE_DICT_UNIFICATION));
+                        replace = MaterialUtils.hasFlag(e, GTMaterialFlag.ENFORCE_ORE_DICT_UNIFICATION);
                         if (replace) {
                             String internalName = MaterialUtils.internalName(e);
                             if (oreDictName.contains(internalName)) {

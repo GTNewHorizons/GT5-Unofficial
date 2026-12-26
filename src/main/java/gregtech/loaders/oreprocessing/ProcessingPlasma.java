@@ -72,7 +72,7 @@ public final class ProcessingPlasma {
 
         ItemStack outputCell = ItemList.Cell_Empty.get(1);
         int remainder = plasma.amount;
-        for (Shape cellShape : new Shape[] { CellShapes.cell, CellShapes.cellGas, CellShapes.cellMolten }) {
+        for (Shape cellShape : new Shape[] { CellShapes.cell, CellShapes.cellMolten }) {
             ItemStack cell = MaterialLibAPI.findStack(material, cellShape, 1);
             FluidStack contents = GTUtility.getFluidForFilledItem(cell, true);
             if (contents != null && contents.isFluidEqual(cooled) && contents.amount <= plasma.amount) {

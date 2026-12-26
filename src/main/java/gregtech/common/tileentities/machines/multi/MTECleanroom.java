@@ -32,7 +32,12 @@ import org.jetbrains.annotations.NotNull;
 import com.google.common.collect.ImmutableMap;
 import com.gtnewhorizon.gtnhlib.capability.Capabilities;
 import com.gtnewhorizon.structurelib.StructureLibAPI;
-import com.gtnewhorizon.structurelib.alignment.constructable.IConstructable;
+import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
+import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
+import com.gtnewhorizon.structurelib.structure.IStructureElement.PlaceResult;
+import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
+import com.gtnewhorizon.structurelib.structure.StructureDefinition;
+import com.gtnewhorizon.structurelib.structure.StructureUtility;
 
 import gregtech.api.GregTechAPI;
 import gregtech.api.casing.Casings;
@@ -65,10 +70,12 @@ import gregtech.api.util.shutdown.ShutDownReason;
 import gregtech.common.config.MachineStats;
 import gregtech.common.gui.modularui.multiblock.MTECleanRoomGui;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
+import gregtech.common.misc.GTStructureChannels;
+import ic2.core.block.BlockIC2Door;
 
 @IMetaTileEntity.SkipGenerateDescription
 public class MTECleanroom extends MTETooltipMultiBlockBase
-    implements IConstructable, ICleanroom, ICasingTextureProvider {
+    implements ISurvivalConstructable, ICleanroom, ICasingTextureProvider {
 
     public static final int STARTUP_EU = 40;
     public static final int IDLE_EU = 4;
@@ -86,6 +93,15 @@ public class MTECleanroom extends MTETooltipMultiBlockBase
      * Maximum height of the cleanroom. Includes floor and ceiling.
      */
     public static final int MAX_HEIGHT = 15;
+
+    private static final int MIN_WIDTH = 3;
+    private static final int MIN_HEIGHT = 4;
+    private static final IStructureDefinition<MTECleanroom> STRUCTURE_DEFINITION = StructureDefinition
+        .<MTECleanroom>builder()
+        .addChannel(GTStructureChannels.STRUCTURE_WIDTH.get(), MIN_WIDTH, MAX_WIDTH)
+        .addChannel(GTStructureChannels.STRUCTURE_HEIGHT.get(), MIN_HEIGHT, MAX_HEIGHT)
+        .addChannel(GTStructureChannels.STRUCTURE_LENGTH.get(), MIN_WIDTH, MAX_WIDTH)
+        .build();
 
     /**
      * List of other blocks allowed in the cleanroom. Format of entries is either just the block's unlocalized name, or
@@ -180,7 +196,7 @@ public class MTECleanroom extends MTETooltipMultiBlockBase
                     .put("min_tier", MIN_TIER)
                     .put("min_tier_for_oc", MIN_TIER_FOR_OC)
                     .build())
-            .beginVariableStructureBlock(3, MAX_WIDTH, 4, MAX_HEIGHT, 3, MAX_WIDTH, true)
+            .beginVariableStructureBlock(MIN_WIDTH, MAX_WIDTH, MIN_HEIGHT, MAX_HEIGHT, MIN_WIDTH, MAX_WIDTH, true)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.top_center"))
             .addCasing(MachineStats.cleanroom.minCasingCount + "-1007", ItemList.Block_Plascrete.get(1).getDisplayName(), false)
             .addCasing("0-168", Casings.FilterMachineCasing.getLocalizedName(), false)
@@ -197,6 +213,9 @@ public class MTECleanroom extends MTETooltipMultiBlockBase
             .addStructureFooter(StatCollector.translateToLocal("gt.mbtt.structure.cleanroom_wireless"))
             .addStructureInfo("")
             .addMasterChannel(StatCollector.translateToLocal("channels.gregtech.master.size"))
+            .addSubChannel(GTStructureChannels.STRUCTURE_WIDTH)
+            .addSubChannel(GTStructureChannels.STRUCTURE_HEIGHT)
+            .addSubChannel(GTStructureChannels.STRUCTURE_LENGTH)
             .toolTipFinisher();
         // spotless:on
         return tt;
@@ -313,7 +332,7 @@ public class MTECleanroom extends MTETooltipMultiBlockBase
         if ((allowedMask & MASK_DOOR) != 0
             // This allows doors on the edges, although their open/closed status will not be calculated correctly.
             // The intent is that the wall check calling this method will not allow doors on edges.
-            && block instanceof ic2.core.block.BlockIC2Door) {
+            && block instanceof BlockIC2Door) {
 
             if (!isDoorOpen) { // No need to check again if there is already an open door somewhere else.
                 int doorOrientation = getDoorOrientation(aBaseMetaTileEntity, dx, dy, dz);
@@ -330,11 +349,11 @@ public class MTECleanroom extends MTETooltipMultiBlockBase
                         isDoorOpen = true;
                     // Otherwise check adjacent blocks for other doors.
                     else if (dz > dzMin
-                        && aBaseMetaTileEntity.getBlockOffset(dx, dy, dz - 1) instanceof ic2.core.block.BlockIC2Door
+                        && aBaseMetaTileEntity.getBlockOffset(dx, dy, dz - 1) instanceof BlockIC2Door
                         && doorOrientation != getDoorOrientation(aBaseMetaTileEntity, dx, dy, dz - 1))
                         isDoorOpen = true;
                     else if (dz < dzMax
-                        && aBaseMetaTileEntity.getBlockOffset(dx, dy, dz + 1) instanceof ic2.core.block.BlockIC2Door
+                        && aBaseMetaTileEntity.getBlockOffset(dx, dy, dz + 1) instanceof BlockIC2Door
                         && doorOrientation != getDoorOrientation(aBaseMetaTileEntity, dx, dy, dz + 1))
                         isDoorOpen = true;
                 } else {
@@ -344,11 +363,11 @@ public class MTECleanroom extends MTETooltipMultiBlockBase
                         isDoorOpen = true;
                     // Check adjacent blocks for other doors.
                     else if (dx > dxMin
-                        && aBaseMetaTileEntity.getBlockOffset(dx - 1, dy, dz) instanceof ic2.core.block.BlockIC2Door
+                        && aBaseMetaTileEntity.getBlockOffset(dx - 1, dy, dz) instanceof BlockIC2Door
                         && doorOrientation != getDoorOrientation(aBaseMetaTileEntity, dx - 1, dy, dz))
                         isDoorOpen = true;
                     else if (dx < dxMax
-                        && aBaseMetaTileEntity.getBlockOffset(dx + 1, dy, dz) instanceof ic2.core.block.BlockIC2Door
+                        && aBaseMetaTileEntity.getBlockOffset(dx + 1, dy, dz) instanceof BlockIC2Door
                         && doorOrientation != getDoorOrientation(aBaseMetaTileEntity, dx + 1, dy, dz))
                         isDoorOpen = true;
                 }
@@ -632,7 +651,7 @@ public class MTECleanroom extends MTETooltipMultiBlockBase
         // We check specifically internal blocks for a valid floor. This means that in most cases this check
         // immediately falls through, as the first block we check is already invalid (e.g., air or machine).
         for (dyMin = -1; dyMin >= -(MAX_HEIGHT - 1); --dyMin) {
-            if (dyMin < -2 && checkFloor(aBaseMetaTileEntity, dyMin)) {
+            if (dyMin <= 1 - MIN_HEIGHT && checkFloor(aBaseMetaTileEntity, dyMin)) {
                 // Found a valid floor. Add its edges and finish.
                 for (int dx = dxMin; dx <= dxMax; ++dx) {
                     if (!addStructureBlock(aBaseMetaTileEntity, dx, dyMin, dzMin, MASK_FLOOR_EDGE, errors)) return;
@@ -763,24 +782,110 @@ public class MTECleanroom extends MTETooltipMultiBlockBase
     }
 
     @Override
-    public void construct(ItemStack stackSize, boolean hintsOnly) {
-        int i = Math.min(stackSize.stackSize, 7);
-        IGregTechTileEntity baseEntity = this.getBaseMetaTileEntity();
-        World world = baseEntity.getWorld();
-        int x = baseEntity.getXCoord();
-        int y = baseEntity.getYCoord();
-        int z = baseEntity.getZCoord();
-        int yoff = Math.max(i * 2, 3);
-        for (int X = x - i; X <= x + i; X++) for (int Y = y; Y >= y - yoff; Y--) for (int Z = z - i; Z <= z + i; Z++) {
-            if (X == x && Y == y && Z == z) continue;
-            if (X == x - i || X == x + i || Z == z - i || Z == z + i || Y == y - yoff) {
-                if (hintsOnly) StructureLibAPI.hintParticle(world, X, Y, Z, CASING_BLOCK, CASING_META);
-                else world.setBlock(X, Y, Z, CASING_BLOCK, CASING_META, 2);
-            } else if (Y == y) {
-                if (hintsOnly) StructureLibAPI.hintParticle(world, X, Y, Z, FILTER_BLOCK, FILTER_META);
-                else world.setBlock(X, Y, Z, FILTER_BLOCK, FILTER_META, 2);
+    public IStructureDefinition<MTECleanroom> getStructureDefinition() {
+        return STRUCTURE_DEFINITION;
+    }
+
+    @Override
+    public void construct(ItemStack trigger, boolean hintsOnly) {
+        IGregTechTileEntity base = getBaseMetaTileEntity();
+        World world = base.getWorld();
+        int x = base.getXCoord();
+        int y = base.getYCoord();
+        int z = base.getZCoord();
+        buildShell(trigger, Integer.MAX_VALUE, (dx, dy, dz, mask, block, meta) -> {
+            if (hintsOnly) StructureLibAPI.hintParticle(world, x + dx, y + dy, z + dz, block, meta);
+            else world.setBlock(x + dx, y + dy, z + dz, block, meta, 2);
+            return PlaceResult.ACCEPT;
+        });
+    }
+
+    @Override
+    public int survivalConstruct(ItemStack trigger, int elementBudget, ISurvivalBuildEnvironment env) {
+        if (mMachine) return -1;
+        IGregTechTileEntity base = getBaseMetaTileEntity();
+        World world = base.getWorld();
+        if (elementBudget <= 0 || world.isRemote) return 0;
+
+        return buildShell(trigger, elementBudget, (dx, dy, dz, mask, block, meta) -> {
+            int x = base.getXCoord() + dx;
+            int y = base.getYCoord() + dy;
+            int z = base.getZCoord() + dz;
+            if (!world.blockExists(x, y, z)) return PlaceResult.STOP;
+            // Door validation during machine checks updates the running room's open-door state.
+            if (getBlockType(base, dx, dy, dz, mask & ~MASK_DOOR) != CleanroomBlockType.INVALID)
+                return PlaceResult.SKIP;
+            if ((mask & MASK_DOOR) != 0 && base.getBlockOffset(dx, dy, dz) instanceof BlockIC2Door
+                && getDoorOrientation(base, dx, dy, dz) >= 0) return PlaceResult.SKIP;
+
+            PlaceResult result = StructureUtility.survivalPlaceBlock(
+                block,
+                meta,
+                world,
+                x,
+                y,
+                z,
+                env.getSource(),
+                env.getActor(),
+                env.getActor()::addChatComponentMessage);
+            if (result == PlaceResult.REJECT) StructureLibAPI.markHintParticleError(env.getActor(), world, x, y, z);
+            return result;
+        });
+    }
+
+    @FunctionalInterface
+    private interface ShellPlacement {
+
+        PlaceResult place(int dx, int dy, int dz, int mask, Block block, int meta);
+    }
+
+    private static int buildShell(ItemStack trigger, int budget, ShellPlacement placement) {
+        int defaultSize = 2 * Math.max(1, Math.min(trigger.stackSize, MAX_WIDTH / 2)) + 1;
+        int width = GTStructureChannels.STRUCTURE_WIDTH.hasValue(trigger)
+            ? GTStructureChannels.STRUCTURE_WIDTH.getValueLimited(trigger, MIN_WIDTH, MAX_WIDTH)
+            : defaultSize;
+        int length = GTStructureChannels.STRUCTURE_LENGTH.hasValue(trigger)
+            ? GTStructureChannels.STRUCTURE_LENGTH.getValueLimited(trigger, MIN_WIDTH, MAX_WIDTH)
+            : defaultSize;
+        int height = GTStructureChannels.STRUCTURE_HEIGHT.hasValue(trigger)
+            ? GTStructureChannels.STRUCTURE_HEIGHT.getValueLimited(trigger, MIN_HEIGHT, MAX_HEIGHT)
+            : Math.max(MIN_HEIGHT, defaultSize);
+
+        int minX = -width / 2;
+        int maxX = minX + width - 1;
+        int minZ = -length / 2;
+        int maxZ = minZ + length - 1;
+        int floorY = 1 - height;
+        int built = 0;
+        for (int dx = minX; dx <= maxX; dx++) {
+            boolean xEdge = dx == minX || dx == maxX;
+            for (int dy = 0; dy >= floorY; dy--) {
+                for (int dz = minZ; dz <= maxZ; dz++) {
+                    if (dx == 0 && dy == 0 && dz == 0) continue;
+                    int mask = getConstructionMask(xEdge, dz == minZ || dz == maxZ, dy, floorY);
+                    if (mask == 0) continue;
+                    boolean filter = mask == MASK_CEILING_INTERNAL;
+                    PlaceResult result = placement.place(
+                        dx,
+                        dy,
+                        dz,
+                        mask,
+                        filter ? FILTER_BLOCK : CASING_BLOCK,
+                        filter ? FILTER_META : CASING_META);
+                    if (result == PlaceResult.SKIP) continue;
+                    if (result != PlaceResult.ACCEPT) return built;
+                    if (++built >= budget) return built;
+                }
             }
         }
+        return built == 0 ? -1 : built;
+    }
+
+    private static int getConstructionMask(boolean xEdge, boolean zEdge, int dy, int floorY) {
+        if (dy == 0) return xEdge || zEdge ? MASK_CEILING_EDGE : MASK_CEILING_INTERNAL;
+        if (dy == floorY) return xEdge || zEdge ? MASK_FLOOR_EDGE : MASK_FLOOR_INTERNAL;
+        if (xEdge && zEdge) return MASK_WALL_EDGE;
+        return xEdge || zEdge ? MASK_WALL_INTERNAL : 0;
     }
 
     @Override
@@ -815,7 +920,7 @@ public class MTECleanroom extends MTETooltipMultiBlockBase
             return meta;
         } else if (meta < 8) {
             // Bottom part of an open door.
-            if (aBaseMetaTileEntity.getBlockOffset(dx, dy + 1, dz) instanceof ic2.core.block.BlockIC2Door) {
+            if (aBaseMetaTileEntity.getBlockOffset(dx, dy + 1, dz) instanceof BlockIC2Door) {
                 return getDoorOrientation(meta, aBaseMetaTileEntity.getMetaIDOffset(dx, dy + 1, dz));
             } else {
                 // Bottom part of a door without the top part? Cheater!
@@ -823,7 +928,7 @@ public class MTECleanroom extends MTETooltipMultiBlockBase
             }
         } else if (meta < 10) {
             // Top part of a door.
-            if (aBaseMetaTileEntity.getBlockOffset(dx, dy - 1, dz) instanceof ic2.core.block.BlockIC2Door) {
+            if (aBaseMetaTileEntity.getBlockOffset(dx, dy - 1, dz) instanceof BlockIC2Door) {
                 return getDoorOrientation(aBaseMetaTileEntity.getMetaIDOffset(dx, dy - 1, dz), meta);
             } else {
                 // Top part of a door without the bottom part? Cheater!

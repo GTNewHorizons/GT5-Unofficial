@@ -170,7 +170,7 @@ public class MTEMassfabricator extends MTEBasicMachine {
     public int checkRecipe() {
         FluidStack tFluid = getDrainableStack();
         if ((tFluid == null) || (tFluid.amount < getCapacity())) {
-            this.mOutputFluid = MaterialLibAPI.getFluidStack(Materials.UUMatter, FluidShapes.fluidLiquid, 1);
+            this.mOutputFluid = MaterialLibAPI.getFluidStack(Materials.UUMatter, FluidShapes.fluidGt, 1);
             calculateCustomOverclock(containsUUA(getFillableStack()) ? uuaRecipe : nonUUARecipe);
             // In case recipe is too OP for that machine
             if (mMaxProgresstime == Integer.MAX_VALUE - 1 && mEUt == Integer.MAX_VALUE - 1)
@@ -194,7 +194,7 @@ public class MTEMassfabricator extends MTEBasicMachine {
 
     @Override
     public boolean isFluidInputAllowed(FluidStack aFluid) {
-        return aFluid.isFluidEqual(MaterialLibAPI.getFluidStack(Materials.UUAmplifier, FluidShapes.fluidLiquid, 1));
+        return aFluid.isFluidEqual(MaterialLibAPI.getFluidStack(Materials.UUAmplifier, FluidShapes.fluidGt, 1));
     }
 
     @Override
@@ -204,7 +204,7 @@ public class MTEMassfabricator extends MTEBasicMachine {
 
     private boolean containsUUA(FluidStack aFluid) {
         return aFluid != null && aFluid.amount >= sUUAperUUM
-            && aFluid.isFluidEqual(MaterialLibAPI.getFluidStack(Materials.UUAmplifier, FluidShapes.fluidLiquid, 1));
+            && aFluid.isFluidEqual(MaterialLibAPI.getFluidStack(Materials.UUAmplifier, FluidShapes.fluidGt, 1));
     }
 
     @ParametersAreNonnullByDefault

@@ -12,6 +12,8 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.AxisAlignedBB;
+import net.minecraft.util.MovingObjectPosition;
+import net.minecraft.util.Vec3;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -19,7 +21,6 @@ import net.minecraftforge.common.util.ForgeDirection;
 import com.ruling_0.materiallib.api.Material;
 import com.ruling_0.materiallib.api.MaterialLibAPI;
 import com.ruling_0.materiallib.api.ShapeBlock;
-import com.ruling_0.materiallib.api.StandardProperties;
 
 import cpw.mods.fml.common.registry.GameRegistry;
 import cpw.mods.fml.relauncher.Side;
@@ -35,6 +36,7 @@ import gregtech.api.material.MaterialUtils;
 import gregtech.api.metatileentity.BaseMetaPipeEntity;
 import gregtech.api.metatileentity.BaseMetaTileEntity;
 import gregtech.api.metatileentity.BaseTileEntity;
+import gregtech.api.metatileentity.MetaPipeEntity;
 import gregtech.api.objects.XSTR;
 import gregtech.api.util.GTUtility;
 import gregtech.common.render.GTRendererBlock;
@@ -68,12 +70,12 @@ public class PipeShapeBlock extends ShapeBlock {
 
     /// `prefixKey` is the `gt.oreprefix.*` lang key of this shape's display-name format. `iconName` is the
     /// texture-set file of this shape's art, which several shapes can share (e.g. every wire and cable draws
-    /// `wire.png`).
+    /// `wireSide_15.png`).
     public PipeShapeBlock(String name, String prefixKey, int mteId, PipeFamily family, int sizeIndex, int pipeAmount,
         float thickness, String iconName, String... oreDicts) {
         super(new MaterialMachines(), "gregtech", name, oreDicts);
         this.prefixKey = prefixKey;
-        setProperty(StandardProperties.DISPLAY_NAME_FORMAT_KEY, prefixKey);
+        setLocalizationFormatKey(prefixKey);
         this.iconName = iconName;
         this.mteId = mteId;
         this.family = family;
@@ -334,6 +336,31 @@ public class PipeShapeBlock extends ShapeBlock {
                 .getCollisionBoundingBoxFromPool(world, x, y, z);
         }
         return super.getSelectedBoundingBoxFromPool(world, x, y, z);
+    }
+
+    @Override
+    public MovingObjectPosition collisionRayTrace(World world, int x, int y, int z, Vec3 startVec, Vec3 endVec) {
+        if (world.getTileEntity(x, y, z) instanceof IGregTechTileEntity gtTE && gtTE.canAccessData()
+            && gtTE.getMetaTileEntity() instanceof MetaPipeEntity pipe) {
+            final List<AxisAlignedBB> boxes = pipe.getRayTraceBoxes(x, y, z);
+            if (boxes != null) {
+                // Raytrace each part of the pipe on its own, so clicks can pass between them. This can't go through
+                // super.collisionRayTrace, since that resets the block bounds via setBlockBoundsBasedOnState.
+                MovingObjectPosition closestHit = null;
+                double closestDistance = Double.MAX_VALUE;
+                for (AxisAlignedBB box : boxes) {
+                    final MovingObjectPosition hit = box.calculateIntercept(startVec, endVec);
+                    if (hit == null) continue;
+                    final double distance = hit.hitVec.squareDistanceTo(startVec);
+                    if (distance < closestDistance) {
+                        closestDistance = distance;
+                        closestHit = new MovingObjectPosition(x, y, z, hit.sideHit, hit.hitVec);
+                    }
+                }
+                return closestHit;
+            }
+        }
+        return super.collisionRayTrace(world, x, y, z, startVec, endVec);
     }
 
     @Override

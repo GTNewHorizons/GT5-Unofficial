@@ -9,7 +9,9 @@ import java.util.List;
 import net.minecraftforge.fluids.FluidStack;
 
 import com.ruling_0.materiallib.api.Material;
+import com.ruling_0.materiallib.api.MaterialLibAPI;
 
+import gregtech.api.enums.materials.FluidShapes;
 import gregtech.api.enums.materials.Materials;
 import gregtech.api.material.GTMaterialFlag;
 import gregtech.api.material.MaterialUtils;
@@ -66,7 +68,8 @@ public class SubstituteFluidStack {
             int multiplier = MaterialUtils.hasFlag(material, GTMaterialFlag.SOLDERING_MATERIAL_GOOD) ? 1
                 : MaterialUtils.hasFlag(material, GTMaterialFlag.SOLDERING_MATERIAL_BAD) ? 4 : 2;
 
-            fluids.add(MaterialUtils.molten(material, baseAmount * multiplier));
+            fluids
+                .add(MaterialLibAPI.findFluidStack(material, FluidShapes.fluidMolten, (int) (baseAmount * multiplier)));
         }
 
         return new SubstituteFluidStack(fluids.toArray(new FluidStack[0]));
