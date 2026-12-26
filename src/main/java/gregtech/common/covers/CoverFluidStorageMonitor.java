@@ -294,11 +294,12 @@ public class CoverFluidStorageMonitor extends Cover {
         }
 
         if (container.getItem() instanceof IFluidContainerItem containerItem) {
-            final int filled = tank.fill(coverSide, fluidToFill, true);
-            if (filled == 0) {
+            // Cells only empty all at once, so the container decides how much can move
+            final FluidStack drained = containerItem.drain(container, tank.fill(coverSide, fluidToFill, false), false);
+            if (drained == null || drained.amount <= 0 || tank.fill(coverSide, drained, false) != drained.amount) {
                 return null;
             }
-            containerItem.drain(container, filled, true);
+            tank.fill(coverSide, containerItem.drain(container, drained.amount, true), true);
             return container;
         } else {
             final int filled = tank.fill(coverSide, fluidToFill, false);
