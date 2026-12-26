@@ -436,31 +436,26 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
                 }
 
                 // Do module calculations and checks
-                if (!moduleHatches.isEmpty() && data.getInternalBattery() > 0
-                    && moduleHatches.size() <= maxModuleCount) {
-                    for (MTEBaseModule module : moduleHatches) {
-                        if (allowModuleConnection(module, data)) {
-                            module.connect();
-                            calculateMaxHeatForModules(module, data);
-                            // parallel depend on heat
-                            calculateMaxParallelForModules(module, data);
-                            // speed bonus depend on max parallel and heat
-                            calculateSpeedBonusForModules(module, data);
-                            calculateEnergyDiscountForModules(module, data);
-                            setMiscModuleParameters(module, data);
-                            queryMilestoneStats(module, data);
-                            if (!data.isUpgradeActive(TBF)) {
-                                calculateProcessingVoltageForModules(module, data);
-                            }
-                            if (factorChangeDuringRecipeAntiCheese(module)) {
-                                module.disconnect();
-                            }
-                        } else {
+                boolean canSupplyModules = mMachine && data.getInternalBattery() > 0
+                    && moduleHatches.size() <= maxModuleCount;
+                for (MTEBaseModule module : moduleHatches) {
+                    if (canSupplyModules && allowModuleConnection(module, data)) {
+                        module.connect();
+                        calculateMaxHeatForModules(module, data);
+                        // parallel depend on heat
+                        calculateMaxParallelForModules(module, data);
+                        // speed bonus depend on max parallel and heat
+                        calculateSpeedBonusForModules(module, data);
+                        calculateEnergyDiscountForModules(module, data);
+                        setMiscModuleParameters(module, data);
+                        queryMilestoneStats(module, data);
+                        if (!data.isUpgradeActive(TBF)) {
+                            calculateProcessingVoltageForModules(module, data);
+                        }
+                        if (factorChangeDuringRecipeAntiCheese(module)) {
                             module.disconnect();
                         }
-                    }
-                } else if (moduleHatches.size() > maxModuleCount) {
-                    for (MTEBaseModule module : moduleHatches) {
+                    } else {
                         module.disconnect();
                     }
                 }
