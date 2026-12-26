@@ -6,7 +6,7 @@ import static gregtech.api.enums.GTValues.VN;
 import static tectech.thing.metaTileEntity.multi.MTEActiveTransformer.formatUIAmperage;
 import static tectech.thing.metaTileEntity.multi.MTEActiveTransformer.formatUIEUt;
 
-import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.StatCollector;
 
 import com.cleanroommc.modularui.api.drawable.IKey;
 import com.cleanroommc.modularui.api.widget.IWidget;
@@ -17,8 +17,6 @@ import com.cleanroommc.modularui.value.sync.PanelSyncManager;
 import com.cleanroommc.modularui.widgets.ListWidget;
 import com.cleanroommc.modularui.widgets.layout.Flow;
 
-import gregtech.api.modularui2.GTWidgetThemes;
-import gregtech.api.util.GTTextBuilder;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import tectech.thing.metaTileEntity.multi.MTEActiveTransformer;
 
@@ -77,6 +75,7 @@ public class MTEActiveTransformerGui extends MTEMultiBlockBaseGui<MTEActiveTrans
         return super.createTerminalTextWidget(syncManager, parent).child(
             IKey.lang("GT5U.gui.text.at_eu_transferred")
                 .asWidget()
+                .color(0xFF555555)
                 .marginBottom(2))
             .child(throughputColumn);
     }
@@ -90,16 +89,19 @@ public class MTEActiveTransformerGui extends MTEMultiBlockBaseGui<MTEActiveTrans
             .child(
                 IKey.lang(headerLangKey)
                     .asWidget()
+                    .color(0xFFAAAAAA)
                     .anchorLeft(0))
-            .child(
-                IKey.dynamic(
-                    () -> new GTTextBuilder("GT5U.gui.text.at_history.values").setBase(EnumChatFormatting.GRAY)
-                        .addNumber(formatUIEUt(transferSyncer.getDoubleValue()))
-                        .addNumber(formatUIAmperage(transferSyncer.getDoubleValue() / V[hatchTierSyncer.getValue()]))
-                        .add(TIER_COLORS[hatchTierSyncer.getValue()], VN[hatchTierSyncer.getValue()])
-                        .toString())
-                    .asWidget()
-                    .widgetTheme(GTWidgetThemes.DISPLAY_TEXT_WHITE)
-                    .anchorLeft(0));
+            .child(IKey.dynamic(() -> {
+                int tier = hatchTierSyncer.getIntValue();
+                double transfer = transferSyncer.getDoubleValue();
+                return StatCollector.translateToLocalFormatted(
+                    "GT5U.gui.text.at_history.values",
+                    formatUIEUt(transfer),
+                    formatUIAmperage(transfer / V[tier]),
+                    TIER_COLORS[tier] + VN[tier]);
+            })
+                .asWidget()
+                .color(0xFFAAAAAA)
+                .anchorLeft(0));
     }
 }
