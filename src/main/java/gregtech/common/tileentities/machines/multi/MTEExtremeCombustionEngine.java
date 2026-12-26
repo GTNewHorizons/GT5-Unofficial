@@ -66,7 +66,7 @@ import gregtech.api.util.scanner.ChatComponentFluidUnit;
 public class MTEExtremeCombustionEngine extends MTEExtendedPowerMultiBlockBase<MTEExtremeCombustionEngine>
     implements ISurvivalConstructable, ICasingTextureProvider {
 
-    private static final int LUBRICANT_PER_HOUR = 8000;
+    private static final int LUBRICANT_PER_HOUR = 1000;
     private static final int OXYGEN_RATE = 40;
     private static final int DEFAULT_OUTPUT_EU = 10900;
     private static final int DEFAULT_EFFICIENCY_PERCENT = 100;
@@ -395,7 +395,7 @@ public class MTEExtremeCombustionEngine extends MTEExtendedPowerMultiBlockBase<M
                 }
 
                 // Deplete Lubricant. 8000L should = 1 hour of runtime (if baseEU = 2048)
-                if ((mRuntime % 9 == 0 || mRuntime == 0)
+                if ((mRuntime % 72 == 0 || mRuntime == 0)
                     && !depleteInput(Materials.Lubricant.getFluid((boostEu ? 2L : 1L) * getAdditiveFactor())))
                     return SimpleCheckRecipeResult.ofFailure("no_lubricant");
 
