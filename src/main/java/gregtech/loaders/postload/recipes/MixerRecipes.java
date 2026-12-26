@@ -1132,70 +1132,74 @@ public class MixerRecipes implements Runnable {
             .eut(2)
             .addTo(mixerRecipes);
 
-        GTValues.RA.stdBuilder()
-            .itemInputs(new ItemStack(Blocks.dirt, 1, 32767), new ItemStack(Items.wheat, 4, 32767))
-            .circuit(2)
-            .itemOutputs(getModItem(Forestry.ID, "fertilizerBio", 1L, 0))
-            .fluidInputs(Materials.Water.getFluid(100))
-            .duration(10 * SECONDS)
-            .eut(TierEU.RECIPE_LV / 2)
-            .addTo(mixerRecipes);
+        if (Forestry.isModLoaded()) {
+            GTValues.RA.stdBuilder()
+                .itemInputs(new ItemStack(Blocks.dirt, 1, 32767), new ItemStack(Items.wheat, 4, 32767))
+                .circuit(2)
+                .itemOutputs(getModItem(Forestry.ID, "fertilizerBio", 1L, 0))
+                .fluidInputs(Materials.Water.getFluid(100))
+                .duration(10 * SECONDS)
+                .eut(TierEU.RECIPE_LV / 2)
+                .addTo(mixerRecipes);
 
-        GTValues.RA.stdBuilder()
-            .itemInputs(new ItemStack(Blocks.dirt, 1, 32767), getModItem(BiomesOPlenty.ID, "plants", 4, 6))
-            .circuit(2)
-            .itemOutputs(getModItem(Forestry.ID, "fertilizerBio", 1L, 0))
-            .fluidInputs(Materials.Water.getFluid(100))
-            .duration(10 * SECONDS)
-            .eut(TierEU.RECIPE_LV / 2)
-            .addTo(mixerRecipes);
+            GTValues.RA.stdBuilder()
+                .itemInputs(new ItemStack(Blocks.dirt, 1, 32767), getModItem(BiomesOPlenty.ID, "plants", 4, 6))
+                .circuit(2)
+                .itemOutputs(getModItem(Forestry.ID, "fertilizerBio", 1L, 0))
+                .fluidInputs(Materials.Water.getFluid(100))
+                .duration(10 * SECONDS)
+                .eut(TierEU.RECIPE_LV / 2)
+                .addTo(mixerRecipes);
 
-        GTValues.RA.stdBuilder()
-            .itemInputs(new ItemStack(Blocks.dirt, 1, 32767), getModItem(PamsHarvestCraft.ID, "oatsItem", 4))
-            .circuit(2)
-            .itemOutputs(getModItem(Forestry.ID, "fertilizerBio", 1L, 0))
-            .fluidInputs(Materials.Water.getFluid(100))
-            .duration(10 * SECONDS)
-            .eut(TierEU.RECIPE_LV / 2)
-            .addTo(mixerRecipes);
+            if (PamsHarvestCraft.isModLoaded()) {
+                GTValues.RA.stdBuilder()
+                    .itemInputs(new ItemStack(Blocks.dirt, 1, 32767), getModItem(PamsHarvestCraft.ID, "oatsItem", 4))
+                    .circuit(2)
+                    .itemOutputs(getModItem(Forestry.ID, "fertilizerBio", 1L, 0))
+                    .fluidInputs(Materials.Water.getFluid(100))
+                    .duration(10 * SECONDS)
+                    .eut(TierEU.RECIPE_LV / 2)
+                    .addTo(mixerRecipes);
 
-        GTValues.RA.stdBuilder()
-            .itemInputs(new ItemStack(Blocks.dirt, 1, 32767), getModItem(PamsHarvestCraft.ID, "ryeItem", 4))
-            .circuit(2)
-            .itemOutputs(getModItem(Forestry.ID, "fertilizerBio", 1L, 0))
-            .fluidInputs(Materials.Water.getFluid(100))
-            .duration(10 * SECONDS)
-            .eut(TierEU.RECIPE_LV / 2)
-            .addTo(mixerRecipes);
+                GTValues.RA.stdBuilder()
+                    .itemInputs(new ItemStack(Blocks.dirt, 1, 32767), getModItem(PamsHarvestCraft.ID, "ryeItem", 4))
+                    .circuit(2)
+                    .itemOutputs(getModItem(Forestry.ID, "fertilizerBio", 1L, 0))
+                    .fluidInputs(Materials.Water.getFluid(100))
+                    .duration(10 * SECONDS)
+                    .eut(TierEU.RECIPE_LV / 2)
+                    .addTo(mixerRecipes);
 
-        GTValues.RA.stdBuilder()
-            .itemInputs(new ItemStack(Blocks.dirt, 1, 32767), getModItem(PamsHarvestCraft.ID, "barleyItem", 4))
-            .circuit(2)
-            .itemOutputs(getModItem(Forestry.ID, "fertilizerBio", 1L, 0))
-            .fluidInputs(Materials.Water.getFluid(100))
-            .duration(10 * SECONDS)
-            .eut(TierEU.RECIPE_LV / 2)
-            .addTo(mixerRecipes);
+                GTValues.RA.stdBuilder()
+                    .itemInputs(new ItemStack(Blocks.dirt, 1, 32767), getModItem(PamsHarvestCraft.ID, "barleyItem", 4))
+                    .circuit(2)
+                    .itemOutputs(getModItem(Forestry.ID, "fertilizerBio", 1L, 0))
+                    .fluidInputs(Materials.Water.getFluid(100))
+                    .duration(10 * SECONDS)
+                    .eut(TierEU.RECIPE_LV / 2)
+                    .addTo(mixerRecipes);
+            }
 
-        GTValues.RA.stdBuilder()
-            .itemInputs(new ItemStack(Blocks.dirt, 1, 32767), getModItem(Natura.ID, "barleyFood", 4))
-            .circuit(2)
-            .itemOutputs(getModItem(Forestry.ID, "fertilizerBio", 1L, 0))
-            .fluidInputs(Materials.Water.getFluid(100))
-            .duration(10 * SECONDS)
-            .eut(TierEU.RECIPE_LV / 2)
-            .addTo(mixerRecipes);
+            if (Natura.isModLoaded()) GTValues.RA.stdBuilder()
+                .itemInputs(new ItemStack(Blocks.dirt, 1, 32767), getModItem(Natura.ID, "barleyFood", 4))
+                .circuit(2)
+                .itemOutputs(getModItem(Forestry.ID, "fertilizerBio", 1L, 0))
+                .fluidInputs(Materials.Water.getFluid(100))
+                .duration(10 * SECONDS)
+                .eut(TierEU.RECIPE_LV / 2)
+                .addTo(mixerRecipes);
 
-        GTValues.RA.stdBuilder()
-            .itemInputs(
-                new ItemStack(Blocks.dirt, 1, 32767),
-                GTOreDictUnificator.get(OrePrefixes.dust, Materials.Ash, 4))
-            .circuit(3)
-            .itemOutputs(getModItem(Forestry.ID, "fertilizerBio", 1L, 0))
-            .fluidInputs(Materials.Water.getFluid(100))
-            .duration(10 * SECONDS)
-            .eut(TierEU.RECIPE_LV / 2)
-            .addTo(mixerRecipes);
+            GTValues.RA.stdBuilder()
+                .itemInputs(
+                    new ItemStack(Blocks.dirt, 1, 32767),
+                    GTOreDictUnificator.get(OrePrefixes.dust, Materials.Ash, 4))
+                .circuit(3)
+                .itemOutputs(getModItem(Forestry.ID, "fertilizerBio", 1L, 0))
+                .fluidInputs(Materials.Water.getFluid(100))
+                .duration(10 * SECONDS)
+                .eut(TierEU.RECIPE_LV / 2)
+                .addTo(mixerRecipes);
+        }
 
         // radiation manufacturing
 

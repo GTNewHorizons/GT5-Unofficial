@@ -48,7 +48,7 @@ public class SifterRecipes implements Runnable {
             .duration(30 * SECONDS)
             .eut(TierEU.RECIPE_LV / 2)
             .addTo(sifterRecipes);
-        GTValues.RA.stdBuilder()
+        if (Forestry.isModLoaded()) GTValues.RA.stdBuilder()
             .itemInputs(ItemList.ElectronicsLump.get(1))
             .itemOutputs(
                 ItemList.Electric_Motor_LV.get(1),

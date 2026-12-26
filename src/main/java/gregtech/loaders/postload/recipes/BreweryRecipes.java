@@ -438,7 +438,7 @@ public class BreweryRecipes implements Runnable {
         }
 
         // biomass recipes
-        {
+        if (Forestry.isModLoaded()) {
             GTValues.RA.stdBuilder()
                 .itemInputs(getModItem(Forestry.ID, "fertilizerBio", 4L, 0))
                 .fluidInputs(Materials.Water.getFluid(750))

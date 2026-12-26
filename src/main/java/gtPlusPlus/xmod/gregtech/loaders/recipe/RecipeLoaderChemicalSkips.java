@@ -311,7 +311,7 @@ public class RecipeLoaderChemicalSkips {
             .metadata(QFT_FOCUS_TIER, 2)
             .addTo(quantumForceTransformerRecipes);
         // Stem Cells
-        GTValues.RA.stdBuilder()
+        if (NewHorizonsCoreMod.isModLoaded()) GTValues.RA.stdBuilder()
             .itemInputs(
                 Materials.Calcium.getDust(32),
                 Materials.MeatRaw.getDust(32),
@@ -626,7 +626,7 @@ public class RecipeLoaderChemicalSkips {
             .eut(TierEU.RECIPE_UXV)
             .addTo(assemblerRecipes);
 
-        GTValues.RA.stdBuilder()
+        if (NewHorizonsCoreMod.isModLoaded()) GTValues.RA.stdBuilder()
             .itemInputs(
                 GregtechItemList.EmptyCatalystCarrier.get(1),
                 getModItem(NewHorizonsCoreMod.ID, "TCetiESeaweedExtract", 64),

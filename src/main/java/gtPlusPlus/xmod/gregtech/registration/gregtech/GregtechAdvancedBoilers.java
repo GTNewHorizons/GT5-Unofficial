@@ -35,36 +35,38 @@ public class GregtechAdvancedBoilers {
     public static void addRecipes() {
 
         // Chassis Recipes
-        GTModHandler.addCraftingRecipe(
-            GregtechItemList.BoilerChassis_Tier0.get(1),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE
-                | GTModHandler.RecipeBits.BUFFERED
-                | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "DSD", "BTB", "DSD", 'D',
-                GTOreDictUnificator.get(OrePrefixes.plateDouble, Materials.Lead, 1L), 'S',
-                GTOreDictUnificator.get(OrePrefixes.pipeMedium, Materials.Steel, 1L), 'B',
-                GTOreDictUnificator.get(OrePrefixes.pipeMedium, Materials.Bronze, 1L), 'T',
-                getModItem(IronTanks.ID, "silverTank", 1, 0) });
-        GTModHandler.addCraftingRecipe(
-            GregtechItemList.BoilerChassis_Tier1.get(1),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE
-                | GTModHandler.RecipeBits.BUFFERED
-                | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "DSD", "BTB", "DSD", 'D',
-                GTOreDictUnificator.get(OrePrefixes.plateDouble, Materials.StainlessSteel, 1L), 'S',
-                GTOreDictUnificator.get(OrePrefixes.pipeMedium, Materials.StainlessSteel, 1L), 'B',
-                GTOreDictUnificator.get(OrePrefixes.pipeMedium, Materials.Steel, 1L), 'T',
-                getModItem(IronTanks.ID, "stainlesssteelTank", 1, 0) });
-        GTModHandler.addCraftingRecipe(
-            GregtechItemList.BoilerChassis_Tier2.get(1),
-            GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE
-                | GTModHandler.RecipeBits.BUFFERED
-                | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "DSD", "BTB", "DSD", 'D',
-                GTOreDictUnificator.get(OrePrefixes.plateDouble, Materials.Titanium, 1L), 'S',
-                GTOreDictUnificator.get(OrePrefixes.pipeMedium, Materials.Titanium, 1L), 'B',
-                GTOreDictUnificator.get(OrePrefixes.pipeMedium, Materials.StainlessSteel, 1L), 'T',
-                getModItem(IronTanks.ID, "titaniumTank", 1, 0) });
+        if (IronTanks.isModLoaded()) {
+            GTModHandler.addCraftingRecipe(
+                GregtechItemList.BoilerChassis_Tier0.get(1),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE
+                    | GTModHandler.RecipeBits.BUFFERED
+                    | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
+                new Object[] { "DSD", "BTB", "DSD", 'D',
+                    GTOreDictUnificator.get(OrePrefixes.plateDouble, Materials.Lead, 1L), 'S',
+                    GTOreDictUnificator.get(OrePrefixes.pipeMedium, Materials.Steel, 1L), 'B',
+                    GTOreDictUnificator.get(OrePrefixes.pipeMedium, Materials.Bronze, 1L), 'T',
+                    getModItem(IronTanks.ID, "silverTank", 1, 0) });
+            GTModHandler.addCraftingRecipe(
+                GregtechItemList.BoilerChassis_Tier1.get(1),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE
+                    | GTModHandler.RecipeBits.BUFFERED
+                    | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
+                new Object[] { "DSD", "BTB", "DSD", 'D',
+                    GTOreDictUnificator.get(OrePrefixes.plateDouble, Materials.StainlessSteel, 1L), 'S',
+                    GTOreDictUnificator.get(OrePrefixes.pipeMedium, Materials.StainlessSteel, 1L), 'B',
+                    GTOreDictUnificator.get(OrePrefixes.pipeMedium, Materials.Steel, 1L), 'T',
+                    getModItem(IronTanks.ID, "stainlesssteelTank", 1, 0) });
+            GTModHandler.addCraftingRecipe(
+                GregtechItemList.BoilerChassis_Tier2.get(1),
+                GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE
+                    | GTModHandler.RecipeBits.BUFFERED
+                    | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
+                new Object[] { "DSD", "BTB", "DSD", 'D',
+                    GTOreDictUnificator.get(OrePrefixes.plateDouble, Materials.Titanium, 1L), 'S',
+                    GTOreDictUnificator.get(OrePrefixes.pipeMedium, Materials.Titanium, 1L), 'B',
+                    GTOreDictUnificator.get(OrePrefixes.pipeMedium, Materials.StainlessSteel, 1L), 'T',
+                    getModItem(IronTanks.ID, "titaniumTank", 1, 0) });
+        }
 
         // Boiler Recipes
         GTModHandler.addCraftingRecipe(
