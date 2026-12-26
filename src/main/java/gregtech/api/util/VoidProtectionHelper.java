@@ -186,7 +186,7 @@ public class VoidProtectionHelper {
                     int stackSize = (int) (stack.stackSize
                         * Math.ceil(outputChanceMultiplier * outputChanceGetter.apply(i) / 10000d));
 
-                    maxItemOutputs.add(GTUtility.copyAmount(stackSize, stack));
+                    maxItemOutputs.add(GTUtility.copyAmountUnsafe(stackSize, stack));
                 }
 
                 // Pass the VP helper's protectExcessItem flag to the ejection helper instead of using the machine's
