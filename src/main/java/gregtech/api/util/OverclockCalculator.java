@@ -490,7 +490,7 @@ public class OverclockCalculator {
 
         // Compute required regular overclocks to reach sub-tick duration after heat overclocks.
         final int neededRegularOverclocks = (int) Math
-            .ceil((Math.log(durationAfterHeatOC) / Math.log(durationDecreasePerOC)));
+            .max(0, Math.ceil(Math.log(durationAfterHeatOC) / Math.log(durationDecreasePerOC)));
 
         // Compute the speedup of all the overclocks after sub-tick has been reached.
         final int extraHeatOverclocks = Math.max(heatOverclocks - neededHeatOverclocks, 0);

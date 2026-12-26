@@ -458,6 +458,18 @@ class GT_OverclockCalculator_UnitTest {
     }
 
     @Test
+    void multiplierUnderOneTickMatchesSpeedupWithHeatAndRegularOverclocks() {
+        // 3 heat and 2 regular overclocks, 4^3 * 2^2 / 9 ~= 28.44
+        OverclockCalculator calculator = new OverclockCalculator().setRecipeEUt(30)
+            .setEUt(V[6])
+            .setDuration(9)
+            .setHeatOC(true)
+            .setRecipeHeat(0)
+            .setMachineHeat(5400);
+        assertEquals(29, calculator.calculateMultiplierUnderOneTick());
+    }
+
+    @Test
     void ulvRecipeDoesntOverclockExtraWithAmperageWithoutAmperageOC() {
         OverclockCalculator calculator = new OverclockCalculator().setRecipeEUt(2)
             .setEUt(V[3])
