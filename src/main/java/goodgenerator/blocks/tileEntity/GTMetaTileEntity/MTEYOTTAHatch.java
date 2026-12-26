@@ -94,6 +94,13 @@ public class MTEYOTTAHatch extends MTEHatch
         }
     }
 
+    private boolean isHostActive() {
+        // An unloaded host still says it's active
+        return host != null && host.isValid()
+            && host.getBaseMetaTileEntity()
+                .isActive();
+    }
+
     @Override
     public void saveNBTData(NBTTagCompound aNBT) {
         super.saveNBTData(aNBT);
@@ -231,10 +238,7 @@ public class MTEYOTTAHatch extends MTEHatch
 
     @Override
     public IItemList<IAEFluidStack> getAvailableItems(IItemList<IAEFluidStack> out, int iteration) {
-        if (host == null || host.getBaseMetaTileEntity() == null
-            || !host.getBaseMetaTileEntity()
-                .isActive())
-            return out;
+        if (!isHostActive()) return out;
         if (host.mFluid == null || host.mStorageCurrent.signum() <= 0) return out;
         long ready;
         if (host.mStorageCurrent.compareTo(MAX_LONG_BIGINT) >= 0) {
@@ -340,10 +344,7 @@ public class MTEYOTTAHatch extends MTEHatch
 
     @Override
     public int getCapacity() {
-        if (host == null || host.getBaseMetaTileEntity() == null
-            || !host.getBaseMetaTileEntity()
-                .isActive())
-            return 0;
+        if (!isHostActive()) return 0;
         if (host.mStorage.compareTo(MTEYottaFluidTank.MAX_INT_BIGINT) >= 0) {
             return Integer.MAX_VALUE;
         } else return host.mStorage.intValue();
@@ -351,10 +352,7 @@ public class MTEYOTTAHatch extends MTEHatch
 
     @Override
     public int fill(ForgeDirection from, FluidStack resource, boolean doFill) {
-        if (host == null || host.getBaseMetaTileEntity() == null
-            || !host.getBaseMetaTileEntity()
-                .isActive())
-            return 0;
+        if (!isHostActive()) return 0;
         if (host.mLockedFluid != null && !host.mLockedFluid.isFluidEqual(resource)) return 0;
         if (host.mFluid == null || host.mFluid.isFluidEqual(resource)) {
             if (host.mFluid == null) {
@@ -380,10 +378,7 @@ public class MTEYOTTAHatch extends MTEHatch
     }
 
     public long fill(@SuppressWarnings("unused") ForgeDirection from, IAEFluidStack resource, boolean doFill) {
-        if (host == null || host.getBaseMetaTileEntity() == null
-            || !host.getBaseMetaTileEntity()
-                .isActive())
-            return 0;
+        if (!isHostActive()) return 0;
         if (host.mLockedFluid != null && host.mLockedFluid.getFluid() != resource.getFluid()) return 0;
         if (host.mFluid == null || host.mFluid.getFluid() == resource.getFluid()) {
             if (host.mFluid == null) {
@@ -410,10 +405,7 @@ public class MTEYOTTAHatch extends MTEHatch
 
     @Override
     public FluidStack drain(ForgeDirection from, FluidStack resource, boolean doDrain) {
-        if (host == null || host.getBaseMetaTileEntity() == null
-            || !host.getBaseMetaTileEntity()
-                .isActive())
-            return null;
+        if (!isHostActive()) return null;
         if (host.mFluid == null || host.mFluid.getFluid() != resource.getFluid()) return null;
         int ready;
         if (host.mStorageCurrent.compareTo(MTEYottaFluidTank.MAX_INT_BIGINT) >= 0) {
@@ -428,10 +420,7 @@ public class MTEYOTTAHatch extends MTEHatch
 
     public IAEFluidStack drain(@SuppressWarnings("unused") ForgeDirection from, IAEFluidStack resource,
         boolean doDrain) {
-        if (host == null || host.getBaseMetaTileEntity() == null
-            || !host.getBaseMetaTileEntity()
-                .isActive())
-            return null;
+        if (!isHostActive()) return null;
         if (host.mFluid == null || host.mFluid.getFluid() != resource.getFluid()) return null;
         long ready;
         if (host.mStorageCurrent.compareTo(MAX_LONG_BIGINT) > 0) {
@@ -448,10 +437,7 @@ public class MTEYOTTAHatch extends MTEHatch
 
     @Override
     public FluidStack drain(ForgeDirection from, int maxDrain, boolean doDrain) {
-        if (host == null || host.getBaseMetaTileEntity() == null
-            || !host.getBaseMetaTileEntity()
-                .isActive())
-            return null;
+        if (!isHostActive()) return null;
         if (host.mFluid == null) return null;
         final FluidStack drainStack = host.mFluid.copy();
         drainStack.amount = maxDrain;
@@ -462,10 +448,7 @@ public class MTEYOTTAHatch extends MTEHatch
 
     @Override
     public FluidTankInfo[] getTankInfo(ForgeDirection from) {
-        if (host == null || host.getBaseMetaTileEntity() == null
-            || !host.getBaseMetaTileEntity()
-                .isActive())
-            return EMPTY_TANK_INFO;
+        if (!isHostActive()) return EMPTY_TANK_INFO;
 
         return host.getTankInfo(from);
     }
