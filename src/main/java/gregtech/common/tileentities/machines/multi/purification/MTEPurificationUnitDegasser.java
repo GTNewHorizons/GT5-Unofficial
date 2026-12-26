@@ -19,6 +19,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Supplier;
@@ -370,7 +371,7 @@ public class MTEPurificationUnitDegasser extends MTEPurificationUnitBase<MTEPuri
         return new ControlBitStatus(null, true);
     }
 
-    private ControlBitStatus isBit1Satisfied() {
+    private ControlBitStatus isBit1Satisfied(boolean updateMultiplier) {
         // Check if instructions matching the second bit (bit 1) are satisfied.
         // Instructions:
         // If bit 1 is on, insert molten superconductor.
@@ -386,7 +387,7 @@ public class MTEPurificationUnitDegasser extends MTEPurificationUnitBase<MTEPuri
                 // Get the material and set the output multiplier, then
                 // report success with the matching fluid.
                 SuperconductorMaterial scMaterial = material.get();
-                this.outputMultiplier = scMaterial.multiplier;
+                if (updateMultiplier) this.outputMultiplier = scMaterial.multiplier;
                 return new ControlBitStatus(scMaterial.fluid, true);
             }
             // No superconductor was inserted but bit is on fail.
@@ -422,7 +423,7 @@ public class MTEPurificationUnitDegasser extends MTEPurificationUnitBase<MTEPuri
         return new ControlBitStatus(null, true);
     }
 
-    private boolean areAllBitsSatisfied() {
+    private boolean areAllBitsSatisfied(boolean updateMultiplier) {
         // Check if each individual bit is satisfied.
         // Additional instructions: If no bits are on, insert super coolant
 
@@ -431,7 +432,7 @@ public class MTEPurificationUnitDegasser extends MTEPurificationUnitBase<MTEPuri
         }
 
         ControlBitStatus bit0 = isBit0Satisfied();
-        ControlBitStatus bit1 = isBit1Satisfied();
+        ControlBitStatus bit1 = isBit1Satisfied(updateMultiplier);
         ControlBitStatus bit2 = isBit2Satisfied();
         ControlBitStatus bit3 = isBit3Satisfied();
 
@@ -520,7 +521,7 @@ public class MTEPurificationUnitDegasser extends MTEPurificationUnitBase<MTEPuri
     @Override
     public float calculateFinalSuccessChance() {
         // Success chance is 100% when all bits are satisfied, 0% otherwise.
-        if (areAllBitsSatisfied()) {
+        if (areAllBitsSatisfied(true)) {
             return 100.0f;
         } else {
             return 0.0f;
@@ -610,6 +611,16 @@ public class MTEPurificationUnitDegasser extends MTEPurificationUnitBase<MTEPuri
     }
 
     @Override
+    public float getWaterLineSuccessChance() {
+        return areAllBitsSatisfied(false) ? 100.0f : 0.0f;
+    }
+
+    @Override
+    public void addWaterLineData(Map<String, Object> data) {
+        data.put("signal", (int) controlSignal.getSignal());
+    }
+
+    @Override
     public void getInfoData(List<IChatComponent> info) {
         super.getInfoData(info);
         info.add(
@@ -637,7 +648,7 @@ public class MTEPurificationUnitDegasser extends MTEPurificationUnitBase<MTEPuri
             generateInfoStringForBit(
                 1,
                 controlSignal.getBit(3) && isBit3Satisfied().satisfied ? new ControlBitStatus(null, true)
-                    : isBit1Satisfied()));
+                    : isBit1Satisfied(true)));
         info.add(
             generateInfoStringForBit(
                 2,

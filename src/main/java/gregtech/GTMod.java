@@ -115,6 +115,7 @@ import gregtech.crossmod.ae2.AE2Compat;
 import gregtech.crossmod.chunkapi.ClientMetaManager;
 import gregtech.crossmod.holoinventory.HoloInventory;
 import gregtech.crossmod.liquidlogged.GTFluidHolders;
+import gregtech.crossmod.opencomputers.WaterLineDriver;
 import gregtech.crossmod.waila.Waila;
 import gregtech.loaders.load.FissionFuelLoader;
 import gregtech.loaders.load.FuelLoader;
@@ -378,6 +379,10 @@ public class GTMod {
     @Mod.EventHandler
     public void onInitialization(FMLInitializationEvent event) {
         DataRegistry.registerDataManager(new ClientMetaManager(), 1000);
+
+        if (Mods.OpenComputers.isModLoaded()) {
+            WaterLineDriver.register();
+        }
 
         if (Mods.LiquidLogged.isModLoaded()) {
             GTFluidHolders.register();
