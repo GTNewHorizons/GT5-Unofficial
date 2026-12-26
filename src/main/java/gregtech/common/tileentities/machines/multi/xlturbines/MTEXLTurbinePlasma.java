@@ -9,7 +9,6 @@ import static gregtech.api.util.GTStructureUtility.ofFrame;
 
 import java.util.ArrayList;
 
-import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.fluids.FluidRegistry;
@@ -25,7 +24,6 @@ import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.items.MetaGeneratedTool;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.recipe.check.CheckRecipeResult;
@@ -237,14 +235,11 @@ public class MTEXLTurbinePlasma extends MTEXLTurbineBase {
                 return CheckRecipeResultRegistry.NO_TURBINE_FOUND;
             }
 
-            ItemStack turbineItem = getPrimaryTurbine();
-            if (turbineItem == null) {
+            TurbineStatCalculator turbine = getPrimaryTurbineStats();
+            if (turbine == null) {
                 stopMachine(ShutDownReasonRegistry.NO_TURBINE);
                 return CheckRecipeResultRegistry.NO_TURBINE_FOUND;
             }
-            TurbineStatCalculator turbine = new TurbineStatCalculator(
-                (MetaGeneratedTool) turbineItem.getItem(),
-                turbineItem);
 
             ArrayList<FluidStack> tFluids = getStoredFluids();
 
@@ -263,7 +258,7 @@ public class MTEXLTurbinePlasma extends MTEXLTurbineBase {
                         aTotalOptimalFlow = 100;
                     }
 
-                    Materials turbineMaterial = MetaGeneratedTool.getPrimaryMaterial(turbineItem);
+                    Materials turbineMaterial = turbine.tMaterial;
                     flowMultipliers[0] = turbineMaterial.mSteamMultiplier;
                     flowMultipliers[1] = turbineMaterial.mGasMultiplier;
                     flowMultipliers[2] = turbineMaterial.mPlasmaMultiplier;

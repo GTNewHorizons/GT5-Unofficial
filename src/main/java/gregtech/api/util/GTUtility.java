@@ -27,6 +27,7 @@ import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.math.BigInteger;
+import java.math.RoundingMode;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.util.AbstractCollection;
@@ -136,6 +137,7 @@ import com.google.common.base.Splitter;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
 import com.gtnewhorizon.gtnhlib.item.ItemStackNBT;
+import com.gtnewhorizon.gtnhlib.util.numberformatting.options.CompactOptions;
 import com.gtnewhorizon.structurelib.alignment.enumerable.ExtendedFacing;
 import com.gtnewhorizon.structurelib.alignment.enumerable.Flip;
 import com.gtnewhorizon.structurelib.alignment.enumerable.Rotation;
@@ -4246,6 +4248,17 @@ public class GTUtility {
             return String.format("%.1f%c", shortened, suffix);
         }
     }
+
+    /**
+     * Options for a compact amount with {@code NumberFormatUtil.formatNumberCompact}: exact up to 9,999, then one
+     * decimal
+     * (12.3K, 1.2M, 4.5Q). Rounds down so it never shows more than there is, and never goes exponential. Six characters
+     * at most, which still fits a slot at half scale. Format on the client only, like any number.
+     */
+    public static final CompactOptions COMPACT_AMOUNT = new CompactOptions().setCompactThreshold(10_000)
+        .setDecimalPlaces(1)
+        .setRoundingMode(RoundingMode.DOWN)
+        .disableExponentialFormatting();
 
     /**
      * Formats a tick value into a localized string with using seconds or ticks, works with plurals too

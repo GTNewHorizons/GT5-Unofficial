@@ -87,6 +87,7 @@ import gregtech.api.metatileentity.implementations.MTEHatchOutput;
 import gregtech.api.metatileentity.implementations.MTEHatchOutputBus;
 import gregtech.api.modularui2.GTGuiTheme;
 import gregtech.api.modularui2.GTGuiThemes;
+import gregtech.api.objects.XSTR;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.structure.error.ErrorType;
@@ -201,6 +202,10 @@ public abstract class TTMultiblockBase extends MTEExtendedPowerMultiBlockBase<TT
 
     /** Index of the energy hatch {@link #powerInput()} drains first on the next tick */
     private int powerInputRotation = 0;
+
+    static final int CYCLIC_UPDATE_PERIOD = 1000;
+    // Ticks until the next cyclic structure check. The first one is random, but never before the start-up check.
+    private int cyclicUpdateDelay = mStartUpCheck + randomCyclicUpdatePhase(XSTR.XSTR_INSTANCE);
 
     private Vec3Impl pos;
 
@@ -545,8 +550,16 @@ public abstract class TTMultiblockBase extends MTEExtendedPowerMultiBlockBase<TT
      * blocks are not touching each other or they don't implement IMachineBlockUpdateable (ex. air,stone,weird TE's)
      */
     protected boolean cyclicUpdate_EM() {
-        return mUpdate <= -1000; // set to false to disable cyclic update
+        return mUpdate <= -cyclicUpdateDelay; // set to false to disable cyclic update
         // default is once per 50s; mUpdate is decremented every tick
+    }
+
+    /**
+     * Picks where in the cycle the first cyclic check lands. Multiblocks loaded in the same tick (forced chunks at
+     * server start) would otherwise all recheck their structure in the same tick, every cycle.
+     */
+    static int randomCyclicUpdatePhase(XSTR random) {
+        return 1 + random.nextInt(CYCLIC_UPDATE_PERIOD);
     }
 
     /**
@@ -777,9 +790,10 @@ public abstract class TTMultiblockBase extends MTEExtendedPowerMultiBlockBase<TT
     /**
      * cyclic check even when not working, called LESS frequently
      */
-    private boolean cyclicUpdate() {
+    protected boolean cyclicUpdate() {
         if (cyclicUpdate_EM()) {
             mUpdate = 0;
+            cyclicUpdateDelay = CYCLIC_UPDATE_PERIOD;
             return true;
         }
         return false;
