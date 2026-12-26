@@ -1,6 +1,5 @@
 package gregtech.api.net;
 
-import java.nio.charset.StandardCharsets;
 import java.util.concurrent.ThreadLocalRandom;
 
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -12,6 +11,7 @@ import net.minecraft.world.IBlockAccess;
 import com.google.common.io.ByteArrayDataInput;
 import com.gtnewhorizon.gtnhlib.item.ItemStackNBT;
 
+import cpw.mods.fml.common.network.ByteBufUtils;
 import gregtech.api.enums.SoundResource;
 import gregtech.api.enums.ToolboxSlot;
 import gregtech.api.util.GTUtility;
@@ -46,27 +46,16 @@ public class GTPacketToolboxEvent extends GTPacket {
 
     @Override
     public void encode(final ByteBuf buffer) {
-        final byte[] name = action.name()
-            .getBytes(StandardCharsets.UTF_8);
-
         buffer.writeInt(slot);
         buffer.writeInt(optionalArgument);
-        buffer.writeInt(name.length);
-        buffer.writeBytes(name);
+        ByteBufUtils.writeUTF8String(buffer, action.name());
     }
 
     @Override
     public GTPacket decode(final ByteArrayDataInput buffer) {
         final int slot = buffer.readInt();
         final int optionalArgument = buffer.readInt();
-        final int length = buffer.readInt();
-        final byte[] name = new byte[length];
-        buffer.readFully(name, 0, length);
-
-        return new GTPacketToolboxEvent(
-            GTPacketToolboxEvent.Action.valueOf(new String(name, StandardCharsets.UTF_8)),
-            slot,
-            optionalArgument);
+        return new GTPacketToolboxEvent(Action.valueOf(readUTF8String(buffer)), slot, optionalArgument);
     }
 
     @Override
