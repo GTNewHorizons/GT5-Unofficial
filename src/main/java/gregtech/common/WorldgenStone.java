@@ -29,7 +29,7 @@ public class WorldgenStone extends GTWorldgen {
     public final Collection<String> mBiomeList;
     public final boolean mAllowToGenerateinVoid;
 
-    public Long2ObjectOpenHashMap<StoneSeeds> validStoneSeeds = new Long2ObjectOpenHashMap<>(1024);
+    private final Long2ObjectOpenHashMap<StoneSeeds> validStoneSeeds = new Long2ObjectOpenHashMap<>(1024);
 
     static class StoneSeeds {
 
@@ -68,15 +68,14 @@ public class WorldgenStone extends GTWorldgen {
     @Override
     public boolean executeWorldgen(World aWorld, Random aRandom, String aBiome, int aChunkX, int aChunkZ,
         IChunkProvider aChunkGenerator, IChunkProvider aChunkProvider) {
-        XSTR stoneRNG = new XSTR();
-        ArrayList<ValidSeeds> stones = new ArrayList<>();
-
         if (!isGenerationAllowed(aWorld, mDimensionType)) {
             return false;
         }
         if (!(this.mBiomeList.isEmpty() || this.mBiomeList.contains(aBiome))) {
             return false;
         }
+        final XSTR stoneRNG = new XSTR();
+        final ArrayList<ValidSeeds> stones = new ArrayList<>();
         // I think the real size of the balls is mSize/8, but the original code was difficult to understand.
         // Overall there will be less GT stones since they aren't spheres any more. /16 since this code uses it as a
         // radius.
@@ -116,8 +115,6 @@ public class WorldgenStone extends GTWorldgen {
                 }
             }
         }
-
-        IStoneType stoneType = StoneType.findStoneType(mBlock, mBlockMeta);
 
         boolean result = !stones.isEmpty();
         for (ValidSeeds stone : stones) {
