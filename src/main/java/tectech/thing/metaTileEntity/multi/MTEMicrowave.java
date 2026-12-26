@@ -54,10 +54,6 @@ import gregtech.common.gui.modularui.multiblock.MTEMicrowaveGui;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import tectech.Reference;
 import tectech.loader.MainLoader;
-import tectech.thing.metaTileEntity.multi.base.INameFunction;
-import tectech.thing.metaTileEntity.multi.base.IStatusFunction;
-import tectech.thing.metaTileEntity.multi.base.LedStatus;
-import tectech.thing.metaTileEntity.multi.base.Parameters;
 import tectech.thing.metaTileEntity.multi.base.TTMultiblockBase;
 import tectech.thing.metaTileEntity.multi.base.parameter.IParametrized;
 import tectech.thing.metaTileEntity.multi.base.parameter.IntegerParameter;
@@ -98,29 +94,6 @@ public class MTEMicrowave extends TTMultiblockBase
     // endregion
 
     // region parameters
-    // TODO remove after 2.9
-    protected Parameters.Group.ParameterIn powerSetting, timerSetting;
-    protected Parameters.Group.ParameterOut timerValue, remainingTime;
-    private static final INameFunction<MTEMicrowave> POWER_SETTING_NAME = (base,
-        p) -> translateToLocal("gt.blockmachines.multimachine.tm.microwave.cfgi.0"); // Power setting
-    private static final INameFunction<MTEMicrowave> TIMER_SETTING_NAME = (base,
-        p) -> translateToLocal("gt.blockmachines.multimachine.tm.microwave.cfgi.1"); // Timer setting
-
-    private static final INameFunction<MTEMicrowave> TIMER_VALUE_NAME = (base,
-        p) -> translateToLocal("gt.blockmachines.multimachine.tm.microwave.cfgo.0"); // Timer value
-    private static final INameFunction<MTEMicrowave> TIMER_REMAINING_NAME = (base,
-        p) -> translateToLocal("gt.blockmachines.multimachine.tm.microwave.cfgo.1"); // Timer remaining
-    private static final IStatusFunction<MTEMicrowave> POWER_STATUS = (base, p) -> LedStatus
-        .fromLimitsInclusiveOuterBoundary(p.get(), 300, 1000, 1000, Double.POSITIVE_INFINITY);
-    private static final IStatusFunction<MTEMicrowave> TIMER_STATUS = (base, p) -> {
-        double value = p.get();
-        if (Double.isNaN(value)) return LedStatus.STATUS_WRONG;
-        value = (int) value;
-        if (value <= 0) return LedStatus.STATUS_TOO_LOW;
-        if (value > 3000) return LedStatus.STATUS_TOO_HIGH;
-        return LedStatus.STATUS_OK;
-    };
-
     private IntegerParameter powerParameter, timerParameter;
     public static final String POWER_PARAMETER = "power";
     public static final String TIMER_PARAMETER = "timer";
@@ -273,16 +246,6 @@ public class MTEMicrowave extends TTMultiblockBase
     @Override
     public ITexture getCasingTexture() {
         return Textures.BlockIcons.casingTexturePages[0][49];
-    }
-
-    @Override
-    protected void parametersInstantiation_EM() {
-        Parameters.Group hatch_0 = parametrization.getGroup(0, true);
-        powerSetting = hatch_0.makeInParameter(0, 1000, POWER_SETTING_NAME, POWER_STATUS);
-        timerSetting = hatch_0.makeInParameter(1, 360, TIMER_SETTING_NAME, TIMER_STATUS);
-
-        timerValue = hatch_0.makeOutParameter(0, 0, TIMER_VALUE_NAME, TIMER_STATUS);
-        remainingTime = hatch_0.makeOutParameter(1, 360, TIMER_REMAINING_NAME, TIMER_STATUS);
     }
 
     @Override
