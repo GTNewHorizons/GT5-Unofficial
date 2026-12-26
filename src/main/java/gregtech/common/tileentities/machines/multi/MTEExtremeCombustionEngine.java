@@ -61,7 +61,7 @@ import gregtech.api.util.MultiblockTooltipBuilder;
 public class MTEExtremeCombustionEngine extends MTEExtendedPowerMultiBlockBase<MTEExtremeCombustionEngine>
     implements ISurvivalConstructable, ICasingTextureProvider {
 
-    private static final int LUBRICANT_PER_HOUR = 8000;
+    private static final int LUBRICANT_PER_HOUR = 1000;
     private static final int OXYGEN_RATE = 40;
     private static final int DEFAULT_OUTPUT_EU = 10900;
     private static final int DEFAULT_EFFICIENCY_PERCENT = 100;
@@ -129,6 +129,7 @@ public class MTEExtremeCombustionEngine extends MTEExtendedPowerMultiBlockBase<M
                 new ResourceLocation("gregtech", "extreme-combustion-engine"),
                 ImmutableMap.<String, Object>builder()
                     .put("lubricant", LUBRICANT_PER_HOUR)
+                    .put("lubricant_boosted", formatNumber(LUBRICANT_PER_HOUR * 2))
                     .put("oxygen", OXYGEN_RATE)
                     .put("default_output", DEFAULT_OUTPUT_EU)
                     .put("default_eff", DEFAULT_EFFICIENCY_PERCENT)
