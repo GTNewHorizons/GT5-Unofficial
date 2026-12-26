@@ -111,7 +111,7 @@ public final class OreManager {
 
     private static ImmutableBlockMeta getOreBlockForWorldGen(World world, int x, int y, int z, IStoneType defaultStone,
         IOreMaterial material, boolean small) {
-        if (y < 0 || y >= world.getActualHeight()) return null;
+        if (y < 0 || y >= world.getHeight()) return null;
 
         IStoneType existingStone = StoneType.findStoneType(world, x, y, z);
 
