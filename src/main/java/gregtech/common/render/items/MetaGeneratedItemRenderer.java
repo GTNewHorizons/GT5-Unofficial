@@ -7,6 +7,8 @@ import net.minecraft.item.ItemStack;
 import net.minecraftforge.client.IItemRenderer;
 import net.minecraftforge.client.MinecraftForgeClient;
 
+import org.lwjgl.opengl.GL11;
+
 import com.gtnewhorizon.gtnhlib.util.ItemRenderUtil;
 
 import gregtech.api.enums.ItemList;
@@ -54,9 +56,24 @@ public final class MetaGeneratedItemRenderer implements IItemRenderer {
 
     @Override
     public void renderItem(ItemRenderType type, ItemStack aStack, Object... data) {
-        ItemRenderUtil.applyStandardItemTransform(type);
-        IItemRenderer itemRenderer = getRendererForItemStack(aStack);
-        itemRenderer.renderItem(type, aStack, data);
+        GL11.glPushAttrib(
+            GL11.GL_ENABLE_BIT | GL11.GL_COLOR_BUFFER_BIT
+                | GL11.GL_DEPTH_BUFFER_BIT
+                | GL11.GL_CURRENT_BIT
+                | GL11.GL_TEXTURE_BIT);
+        try {
+            if (type == ItemRenderType.INVENTORY) {
+                GL11.glEnable(GL11.GL_ALPHA_TEST);
+                GL11.glAlphaFunc(GL11.GL_GREATER, 0.1F);
+                GL11.glEnable(GL11.GL_DEPTH_TEST);
+                GL11.glDepthMask(true);
+                GL11.glDepthFunc(GL11.GL_LEQUAL);
+            }
+            ItemRenderUtil.applyStandardItemTransform(type);
+            getRendererForItemStack(aStack).renderItem(type, aStack, data);
+        } finally {
+            GL11.glPopAttrib();
+        }
     }
 
     private IItemRenderer getRendererForItemStack(ItemStack aStack) {
