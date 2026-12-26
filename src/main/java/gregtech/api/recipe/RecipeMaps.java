@@ -1102,7 +1102,7 @@ public final class RecipeMaps {
         .build();
     public static final RecipeMap<RecipeMapBackend> vacuumFreezerRecipes = RecipeMapBuilder
         .of("gt.recipe.vacuumfreezer")
-        .maxIO(1, 1, 2, 1)
+        .maxIO(1, 1, 2, 2)
         .recipeEmitter(b -> {
             FluidStack in, out;
             if (isArrayOfLength(b.getItemInputsBasic(), 1) && isArrayOfLength(b.getItemOutputs(), 1)
@@ -2245,6 +2245,12 @@ public final class RecipeMaps {
             builder -> builder.setDisplayStack(ItemList.Scrapbox.get(1))
                 .setMultipleWidgetsAllowed(true)
                 .setHeight(50))
+        .build();
+
+    public static final RecipeMap<RecipeMapBackend> scpRecipes = RecipeMapBuilder.of("gt.recipe.scp")
+        .maxIO(2, 1, 2, 0)
+        .minInputs(1, 1)
+        .progressBar(GTUITextures.PROGRESSBAR_ARROW)
         .build();
 
     private static void addElectricImplosionRecipe(GTRecipeBuilder sourceBuilder) {
