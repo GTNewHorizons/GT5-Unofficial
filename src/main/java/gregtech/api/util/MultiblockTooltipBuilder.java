@@ -1593,18 +1593,6 @@ public class MultiblockTooltipBuilder {
 
     /**
      * Use this method to add non-standard structural info:<br>
-     * (indent)Projector stack size determines [purpose]
-     *
-     * @param effect Effect of master channel
-     * @return Instance this method was called on.
-     */
-    public MultiblockTooltipBuilder addMasterChannel(String effect) {
-        sLines.add(translateToLocalFormatted("GT5U.MBTT.masterchannel", effect));
-        return this;
-    }
-
-    /**
-     * Use this method to add non-standard structural info:<br>
      * (indent)Subchannel [channel] determines [channel.tooltip]
      *
      * @param channel Name of subchannel
