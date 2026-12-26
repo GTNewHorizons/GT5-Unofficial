@@ -379,4 +379,9 @@ public class MTENetworkSwitch extends TTMultiblockBase
     public List<Parameter<?, ?>> getParameters() {
         return List.of(hatchParameters);
     }
+
+    @Override
+    public void onMachineBlockUpdate() {
+        // Ignored on purpose, like the Active Transformer
+    }
 }
