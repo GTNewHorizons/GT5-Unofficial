@@ -3426,12 +3426,19 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
         return ret;
     }
 
+    protected boolean canDumpAnyItemToME() {
+        for (MTEHatchOutputBusME bus : GTUtility.getMTEsOfType(mOutputBusses, MTEHatchOutputBusME.class)) {
+            if (bus.canSkipCapacityCheck() && !bus.isFiltered()) return true;
+        }
+        return false;
+    }
+
     @Override
     public boolean canDumpItemToME(List<GTUtility.ItemId> outputs) {
         List<MTEHatchOutputBusME> busses = GTUtility.getMTEsOfType(mOutputBusses, MTEHatchOutputBusME.class);
         List<MTEHatchOutputBusME> filteredBusses = new ArrayList<>();
         for (MTEHatchOutputBusME bus : busses) {
-            if (!bus.hasPhysicalSpace() || bus.getCheckMode()) continue;
+            if (!bus.canSkipCapacityCheck()) continue;
             if (!bus.isFiltered()) return true;
             filteredBusses.add(bus);
         }
