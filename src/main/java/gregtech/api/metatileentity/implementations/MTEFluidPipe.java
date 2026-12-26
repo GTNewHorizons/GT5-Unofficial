@@ -39,11 +39,10 @@ import net.minecraft.util.IChatComponent;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
+import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidTankInfo;
 import net.minecraftforge.fluids.IFluidHandler;
-
-import org.apache.commons.lang3.tuple.MutableTriple;
 
 import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentFluid;
 
@@ -409,58 +408,91 @@ public class MTEFluidPipe extends MetaPipeEntity implements ILocalizedMetaPipeEn
         final FluidStack tFluid = mFluids[index];
         if (tFluid == null) return;
 
-        // Tank, From, Amount to receive
-        final List<MutableTriple<IFluidHandler, ForgeDirection, Integer>> tTanks = new ArrayList<>();
+        IFluidHandler firstTank = null;
+        ForgeDirection firstSide = null;
+        IFluidHandler[] tTanks = null;
+        ForgeDirection[] tSides = null;
+        int tankCount = 0;
+
         final int amount = tFluid.amount;
-        final byte tOffset = (byte) getBaseMetaTileEntity().getRandomNumber(6);
+        final byte tOffset = (byte) aBaseMetaTileEntity.getRandomNumber(6);
+        final Fluid fluid = tFluid.getFluid();
         for (final byte i : ALL_VALID_SIDES) {
             // Get a list of tanks accepting fluids, and what side they're on
             final ForgeDirection side = ForgeDirection.getOrientation((i + tOffset) % 6);
-            final ForgeDirection oppositeSide = side.getOpposite();
-            final IFluidHandler tTank = aBaseMetaTileEntity.getITankContainerAtSide(side);
-            final IGregTechTileEntity gTank = tTank instanceof IGregTechTileEntity ? (IGregTechTileEntity) tTank : null;
+            if (!isConnectedAtSide(side) || (mLastReceivedFrom & side.flag) != 0) continue;
+            if (!aBaseMetaTileEntity.getCoverAtSide(side)
+                .letsFluidOut(fluid)) continue;
 
-            if (isConnectedAtSide(side) && tTank != null
-                && (mLastReceivedFrom & side.flag) == 0
-                && getBaseMetaTileEntity().getCoverAtSide(side)
-                    .letsFluidOut(tFluid.getFluid())
-                && (gTank == null || gTank.getCoverAtSide(oppositeSide)
-                    .letsFluidIn(tFluid.getFluid()))) {
-                if (tTank.fill(oppositeSide, tFluid, false) > 0) {
-                    tTanks.add(new MutableTriple<>(tTank, oppositeSide, 0));
-                }
-                tFluid.amount = amount; // Because some mods do actually modify input fluid stack
+            final IFluidHandler tTank = aBaseMetaTileEntity.getITankContainerAtSide(side);
+            if (tTank == null) continue;
+
+            final ForgeDirection oppositeSide = side.getOpposite();
+            if (tTank instanceof IGregTechTileEntity gTank && !gTank.getCoverAtSide(oppositeSide)
+                .letsFluidIn(fluid)) {
+                continue;
             }
+
+            if (tTank.fill(oppositeSide, tFluid, false) > 0) {
+                if (tankCount == 0) {
+                    firstTank = tTank;
+                    firstSide = oppositeSide;
+                } else {
+                    if (tTanks == null) {
+                        tTanks = new IFluidHandler[6];
+                        tSides = new ForgeDirection[6];
+                        tTanks[0] = firstTank;
+                        tSides[0] = firstSide;
+                    }
+                    tTanks[tankCount] = tTank;
+                    tSides[tankCount] = oppositeSide;
+                }
+                tankCount++;
+            }
+            tFluid.amount = amount; // Because some mods do actually modify input fluid stack
         }
+
+        if (tankCount == 0) return;
 
         // How much of this fluid is available for distribution?
         final double tAmount = Math.max(1, Math.min(mCapacity * 10, tFluid.amount));
 
+        if (tankCount == 1) {
+            final int toFill = (int) tAmount;
+            final int tFilledAmount = firstTank.fill(firstSide, drainFromIndex(toFill, false, index), false);
+            if (tFilledAmount > 0) {
+                firstTank.fill(firstSide, drainFromIndex(tFilledAmount, true, index), true);
+            }
+            return;
+        }
+
+        final int[] tShares = new int[tankCount];
         final FluidStack maxFluid = tFluid.copy();
         maxFluid.amount = Integer.MAX_VALUE;
 
         double availableCapacity = 0;
         // Calculate available capacity for distribution from all tanks
-        for (final MutableTriple<IFluidHandler, ForgeDirection, Integer> tEntry : tTanks) {
-            tEntry.right = tEntry.left.fill(tEntry.middle, maxFluid, false);
-            availableCapacity += tEntry.right;
+        for (int i = 0; i < tankCount; i++) {
+            tShares[i] = tTanks[i].fill(tSides[i], maxFluid, false);
+            availableCapacity += tShares[i];
         }
 
         // Now distribute
-        for (final MutableTriple<IFluidHandler, ForgeDirection, Integer> tEntry : tTanks) {
-            // Distribue fluids based on percentage available space at destination
-            if (availableCapacity > tAmount)
-                tEntry.right = (int) Math.floor(tEntry.right * tAmount / availableCapacity);
+        for (int i = 0; i < tankCount; i++) {
+            int share = tShares[i];
+            // Distribute fluids based on percentage available space at destination
+            if (availableCapacity > tAmount) share = (int) Math.floor(share * tAmount / availableCapacity);
 
             // If the percent is not enough to give at least 1L, try to give 1L
-            if (tEntry.right == 0) tEntry.right = (int) Math.min(1, tAmount);
+            if (share == 0) share = (int) Math.min(1, tAmount);
 
-            if (tEntry.right <= 0) continue;
+            if (share <= 0) continue;
 
-            final int tFilledAmount = tEntry.left
-                .fill(tEntry.middle, drainFromIndex(tEntry.right, false, index), false);
+            final int tFilledAmount = tTanks[i].fill(tSides[i], drainFromIndex(share, false, index), false);
 
-            if (tFilledAmount > 0) tEntry.left.fill(tEntry.middle, drainFromIndex(tFilledAmount, true, index), true);
+            if (tFilledAmount > 0) {
+                tTanks[i].fill(tSides[i], drainFromIndex(tFilledAmount, true, index), true);
+            }
 
             if (mFluids[index] == null || mFluids[index].amount <= 0) return;
         }
