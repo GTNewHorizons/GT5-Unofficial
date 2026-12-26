@@ -323,7 +323,8 @@ public class GodforgeMath {
 
     public static boolean factorChangeDuringRecipeAntiCheese(MTEBaseModule module) {
         if (module instanceof MTESmeltingModule || module instanceof MTEMoltenModule) {
-            return module.getCurrentRecipeHeat() > module.getHeat();
+            // The heat of the last recipe is kept after it has finished
+            return module.mMaxProgresstime > 0 && module.getCurrentRecipeHeat() > module.getHeat();
         } else {
             return false;
         }
