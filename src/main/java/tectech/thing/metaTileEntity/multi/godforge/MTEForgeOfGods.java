@@ -92,6 +92,7 @@ import gregtech.api.util.ItemEjectionHelper;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import gregtech.common.gui.modularui.multiblock.godforge.MTEForgeOfGodsGui;
+import gregtech.common.tileentities.machines.IRecipeProcessingAwareHatch;
 import tectech.loader.ConfigHandler;
 import tectech.recipe.TecTechRecipeMaps;
 import tectech.thing.block.BlockGodforgeGlass;
@@ -374,8 +375,6 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
             ticker++;
             // Check and drain fuel
             if (ticker % (5 * SECONDS) == 0) {
-                startRecipeProcessing();
-
                 int maxModuleCount = 8;
                 if (data.isUpgradeActive(CD)) {
                     maxModuleCount += 4;
@@ -395,18 +394,21 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
 
                         int invLength = inputBus.getSizeInventory();
                         for (int i = 0; i < invLength; i++) {
-                            ItemStack itemStack = inputBus.getStackInSlot(i);
-                            if (itemStack != null && itemStack.isItemEqual(itemToAbsorb)) {
-                                int stacksize = Math
-                                    .min(itemStack.stackSize, Integer.MAX_VALUE - data.getStellarFuelAmount());
-                                inputBus.decrStackSize(i, stacksize);
-                                if (data.getInternalBattery() == 0) {
-                                    data.setStellarFuelAmount(data.getStellarFuelAmount() + stacksize);
-                                } else {
-                                    data.setGravitonShardsAvailable(data.getGravitonShardsAvailable() + stacksize);
-                                    data.setGravitonShardsSpent(data.getGravitonShardsSpent() - stacksize);
-                                }
-                                inputBus.updateSlots();
+                            if (data.getInternalBattery() == 0) {
+                                int absorbed = absorbFromSlot(
+                                    inputBus,
+                                    i,
+                                    itemToAbsorb,
+                                    Integer.MAX_VALUE - data.getStellarFuelAmount());
+                                data.setStellarFuelAmount(data.getStellarFuelAmount() + absorbed);
+                            } else {
+                                int absorbed = absorbFromSlot(
+                                    inputBus,
+                                    i,
+                                    itemToAbsorb,
+                                    Integer.MAX_VALUE - Math.max(data.getGravitonShardsAvailable(), 0));
+                                data.setGravitonShardsAvailable(data.getGravitonShardsAvailable() + absorbed);
+                                data.setGravitonShardsSpent(data.getGravitonShardsSpent() - absorbed);
                             }
                         }
 
@@ -460,13 +462,36 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
                     }
                 }
                 if (mEfficiency < 0) mEfficiency = 0;
-                endRecipeProcessing();
             }
 
             if (ticker % SOUND_LOOP_LENGTH == 0 && data.isRenderActive()) {
                 sendLoopStart((byte) 1);
             }
         }
+    }
+
+    /**
+     * Takes up to {@code limit} matching items out of one slot.
+     *
+     * @return The amount that was removed from the bus
+     */
+    private int absorbFromSlot(MTEHatchInputBus inputBus, int slot, ItemStack itemToAbsorb, int limit) {
+        IRecipeProcessingAwareHatch awareBus = inputBus instanceof IRecipeProcessingAwareHatch aware ? aware : null;
+        if (awareBus != null) awareBus.startRecipeProcessing();
+
+        int absorbed = 0;
+        ItemStack itemStack = inputBus.getStackInSlot(slot);
+        if (itemStack != null && itemStack.isItemEqual(itemToAbsorb)) {
+            absorbed = Math.min(itemStack.stackSize, limit);
+            inputBus.decrStackSize(slot, absorbed);
+        }
+
+        if (awareBus != null && !awareBus.endRecipeProcessing(this)
+            .wasSuccessful()) {
+            absorbed = 0;
+        }
+        if (absorbed > 0) inputBus.updateSlots();
+        return absorbed;
     }
 
     private void drainFuel() {
@@ -957,7 +982,7 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
     }
 
     private void ejectGravitonShards() {
-        if (mOutputBusses.size() == 1) {
+        if (mOutputBusses.size() == 1 && data.getGravitonShardsAvailable() > 0) {
             ItemStack shard = GTOreDictUnificator.get(OrePrefixes.gem, Materials.GravitonShard, 1);
 
             shard.stackSize = data.getGravitonShardsAvailable();
