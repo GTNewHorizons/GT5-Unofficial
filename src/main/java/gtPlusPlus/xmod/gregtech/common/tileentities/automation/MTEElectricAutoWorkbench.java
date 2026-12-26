@@ -7,6 +7,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
+import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.oredict.OreDictionary;
 
 import com.cleanroommc.modularui.factory.PosGuiData;
@@ -36,8 +37,16 @@ import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
 @IMetaTileEntity.SkipGenerateName
 public class MTEElectricAutoWorkbench extends MTEBasicTank {
 
-    public int mMode = 0, mCurrentSlot = 0, mThroughPut = 0, mTicksUntilNextUpdate = 20;
-    public boolean mLastCraftSuccessful = false;
+    private static final int MODE_NORMAL = 0;
+    private static final int MODE_AUTO = 1;
+    private static final int MODE_SINGLE = 2;
+    private static final int MODE_SQUARE = 3;
+    private static final int MODE_FULL = 4;
+    private static final int MODE_UNIFY = 5;
+    private static final int MODE_DUST = 6;
+    private static final int MODE_NUGGET = 7;
+    private static final int MODE_REPAIR = 8;
+    private static final int MODE_CIRCLE = 9;
 
     public static final int MAX_MODES = 10;
     public static final int MAX_THROUGHPUT = 4;
@@ -46,27 +55,44 @@ public class MTEElectricAutoWorkbench extends MTEBasicTank {
     public static final int INPUT_SLOT_COUNT = 9;
     public static final int OUTPUT_SLOT_OFFSET = INPUT_SLOT_OFFSET + INPUT_SLOT_COUNT;
     public static final int OUTPUT_SLOT_COUNT = 9;
-    public static final int PHANTOM_SLOT_OFFSET = OUTPUT_SLOT_OFFSET + OUTPUT_SLOT_COUNT + 1;
+    public static final int RESULT_SLOT = OUTPUT_SLOT_OFFSET + OUTPUT_SLOT_COUNT;
+    public static final int PHANTOM_SLOT_OFFSET = RESULT_SLOT + 1;
     public static final int PHANTOM_SLOT_COUNT = 9;
+    public static final int PREVIEW_SLOT = PHANTOM_SLOT_OFFSET + PHANTOM_SLOT_COUNT;
 
-    public MTEElectricAutoWorkbench(final int aID, final int aTier, final String aDescription) {
+    private static final int INVENTORY_SIZE = PREVIEW_SLOT + 2;
+    private static final int LAST_INPUT_SLOT = OUTPUT_SLOT_OFFSET - 1;
+    private static final int LAST_BUFFER_SLOT = RESULT_SLOT - 1;
+    private static final int IDLE_UPDATE_INTERVAL = 32;
+    private static final int CRAFTING_GRID_WIDTH = 3;
+    private static final long STANDARD_CRAFT_COST = 2048;
+    private static final long REDUCED_CRAFT_COST = 128;
+    private static final long ITEM_TRANSFER_COST = 10;
+
+    private int mode;
+    private int throughput;
+    private int currentSlot;
+    private int ticksUntilNextUpdate = 20;
+    private boolean lastCraftSuccessful;
+
+    public MTEElectricAutoWorkbench(final int id, final int tier, final String description) {
         super(
-            aID,
-            "basicmachine.automation.autoworkbench.0" + aTier,
-            "Auto Workbench (" + GTValues.VN[aTier] + ")",
-            aTier,
-            30,
-            aDescription);
+            id,
+            "basicmachine.automation.autoworkbench.0" + tier,
+            "Auto Workbench (" + GTValues.VN[tier] + ")",
+            tier,
+            INVENTORY_SIZE,
+            description);
     }
 
-    public MTEElectricAutoWorkbench(final String aName, final int aTier, final String[] aDescription,
-        final ITexture[][][] aTextures) {
-        super(aName, aTier, 30, aDescription, aTextures);
+    public MTEElectricAutoWorkbench(final String name, final int tier, final String[] description,
+        final ITexture[][][] textures) {
+        super(name, tier, INVENTORY_SIZE, description, textures);
     }
 
     @Override
-    public boolean isValidSlot(int aIndex) {
-        return aIndex < PHANTOM_SLOT_OFFSET;
+    public boolean isValidSlot(int index) {
+        return index >= INPUT_SLOT_OFFSET && index <= RESULT_SLOT;
     }
 
     @Override
@@ -106,47 +132,47 @@ public class MTEElectricAutoWorkbench extends MTEBasicTank {
 
     @Override
     public long maxEUOutput() {
-        return mThroughPut % 2 == 0 ? GTValues.V[mTier] : 0;
+        return throughput % 2 == 0 ? GTValues.V[mTier] : 0;
     }
 
     @Override
     public long getMinimumStoredEU() {
-        return GTValues.V[this.mTier];
+        return GTValues.V[mTier];
     }
 
     @Override
     public long maxEUStore() {
-        return Math.max(2048L, GTValues.V[this.mTier] * (this.mTier * GTValues.V[this.mTier]));
+        return Math.max(STANDARD_CRAFT_COST, GTValues.V[mTier] * (mTier * GTValues.V[mTier]));
     }
 
     @Override
     public int getSizeInventory() {
-        return 30;
+        return INVENTORY_SIZE;
     }
 
     @Override
-    public boolean onRightclick(final IGregTechTileEntity aBaseMetaTileEntity, final EntityPlayer aPlayer) {
-        openGui(aPlayer);
+    public boolean onRightclick(final IGregTechTileEntity base, final EntityPlayer player) {
+        openGui(player);
         return true;
     }
 
     @Override
-    public MetaTileEntity newMetaEntity(IGregTechTileEntity aTileEntity) {
-        return new MTEElectricAutoWorkbench(this.mName, this.mTier, this.mDescriptionArray, this.mTextures);
+    public MetaTileEntity newMetaEntity(IGregTechTileEntity tileEntity) {
+        return new MTEElectricAutoWorkbench(mName, mTier, mDescriptionArray, mTextures);
     }
 
     @Override
-    public void saveNBTData(NBTTagCompound aNBT) {
-        super.saveNBTData(aNBT);
-        aNBT.setInteger("mMode", mMode);
-        aNBT.setInteger("mThroughPut", mThroughPut);
+    public void saveNBTData(NBTTagCompound nbt) {
+        super.saveNBTData(nbt);
+        nbt.setInteger("mMode", mode);
+        nbt.setInteger("mThroughPut", throughput);
     }
 
     @Override
-    public void loadNBTData(NBTTagCompound aNBT) {
-        super.loadNBTData(aNBT);
-        mMode = aNBT.getInteger("mMode");
-        mThroughPut = aNBT.getInteger("mThroughPut");
+    public void loadNBTData(NBTTagCompound nbt) {
+        super.loadNBTData(nbt);
+        mode = validateSetting(nbt.getInteger("mMode"), MAX_MODES);
+        throughput = validateSetting(nbt.getInteger("mThroughPut"), MAX_THROUGHPUT);
     }
 
     @Override
@@ -174,554 +200,433 @@ public class MTEElectricAutoWorkbench extends MTEBasicTank {
         return side != getBaseMetaTileEntity().getFrontFacing() && side != getBaseMetaTileEntity().getBackFacing();
     }
 
-    public void switchMode() {
-        mInventory[28] = null;
+    public int getMode() {
+        return mode;
+    }
+
+    public void setMode(int mode) {
+        int validMode = validateSetting(mode, MAX_MODES);
+        if (this.mode == validMode) return;
+        this.mode = validMode;
+        setRecipePreview(null);
+        lastCraftSuccessful = false;
+        ticksUntilNextUpdate = 1;
+        markDirty();
+    }
+
+    public int getThroughput() {
+        return throughput;
+    }
+
+    public void setThroughput(int throughput) {
+        int validThroughput = validateSetting(throughput, MAX_THROUGHPUT);
+        if (this.throughput == validThroughput) return;
+        this.throughput = validThroughput;
+        markDirty();
+    }
+
+    private static int validateSetting(int value, int count) {
+        return value >= 0 && value < count ? value : 0;
+    }
+
+    private boolean canEject() {
+        return throughput < 2;
+    }
+
+    private long minimumCraftEnergy() {
+        return mode == MODE_UNIFY || mode == MODE_DUST ? REDUCED_CRAFT_COST : STANDARD_CRAFT_COST;
+    }
+
+    private long craftCost() {
+        return mode == MODE_NUGGET ? REDUCED_CRAFT_COST : minimumCraftEnergy();
     }
 
     @Override
-    public void onPostTick(IGregTechTileEntity aBaseMetaTileEntity, long aTick) {
-        super.onPostTick(aBaseMetaTileEntity, aTick);
-        if (getBaseMetaTileEntity().isAllowedToWork() && getBaseMetaTileEntity().isServerSide()
-            && getBaseMetaTileEntity().getUniversalEnergyStored() >= (mMode == 5 || mMode == 6 ? 128 : 2048)
-            && (getBaseMetaTileEntity().hasWorkJustBeenEnabled() || --mTicksUntilNextUpdate < 1)) {
-            mTicksUntilNextUpdate = 32;
+    public void onPostTick(IGregTechTileEntity base, long tick) {
+        super.onPostTick(base, tick);
+        if (!base.isServerSide() || !base.isAllowedToWork()
+            || base.getUniversalEnergyStored() < minimumCraftEnergy()
+            || (!base.hasWorkJustBeenEnabled() && --ticksUntilNextUpdate > 0)) return;
 
-            for (byte i = 19; i < 28; i++) {
-                if (mInventory[i] != null && mInventory[i].isItemStackDamageable()
-                    && mInventory[i].getItem()
-                        .hasContainerItem(mInventory[i])) {
-                    mInventory[i].setItemDamage(OreDictionary.WILDCARD_VALUE);
-                }
-            }
+        ticksUntilNextUpdate = IDLE_UPDATE_INTERVAL;
+        preparePhantomTools();
 
-            if (mInventory[18] == null) {
-                for (byte i = 0; i < 18 && mFluid != null; i++) {
-                    ItemStack tOutput = GTUtility.fillFluidContainer(mFluid, mInventory[i], false, true);
-                    if (tOutput != null) {
-                        for (byte j = 0; j < 9; j++) {
-                            if (mInventory[j] == null || (GTUtility.areStacksEqual(tOutput, mInventory[j])
-                                && mInventory[j].stackSize + tOutput.stackSize <= tOutput.getMaxStackSize())) {
-                                mFluid.amount -= GTUtility.getFluidForFilledItem(tOutput, true).amount
-                                    * tOutput.stackSize;
-                                getBaseMetaTileEntity().decrStackSize(i, 1);
-                                if (mInventory[j] == null) {
-                                    mInventory[j] = tOutput;
-                                } else {
-                                    mInventory[j].stackSize++;
-                                }
-                                if (mFluid.amount <= 0) mFluid = null;
-                                break;
-                            }
-                        }
-                    }
-                }
+        if (mInventory[RESULT_SLOT] == null) {
+            fillContainers(base);
+            processCrafting(base);
+        }
 
-                ItemStack[] tRecipe = new ItemStack[9];
-                ItemStack tTempStack = null, tOutput = null;
+        if (canEject()) {
+            GTItemTransfer transfer = new GTItemTransfer();
+            transfer.outOfMachine(this, base.getBackFacing());
+            base.decreaseStoredEnergyUnits(transfer.transfer() * ITEM_TRANSFER_COST, true);
+        }
+    }
 
-                if (mInventory[17] != null && mThroughPut < 2 && mMode != 0) {
-                    if (mInventory[18] == null) {
-                        mInventory[18] = mInventory[17];
-                        mInventory[17] = null;
-                    }
-                } else {
-                    if (!mLastCraftSuccessful) {
-                        mCurrentSlot = (mCurrentSlot + 1) % 18;
-                        for (int i = 0; i < 17 && mInventory[mCurrentSlot] == null; i++)
-                            mCurrentSlot = (mCurrentSlot + 1) % 18;
-                    }
-                    switch (mMode) {
-                        case 0 -> {
-                            System.arraycopy(
-                                buildModeZeroRecipe(mInventory, mCurrentSlot, mThroughPut),
-                                0,
-                                tRecipe,
-                                0,
-                                9);
-                            if (isStrayBeingEjectedInModeZero(mInventory, mCurrentSlot, mThroughPut)) {
-                                mInventory[18] = mInventory[mCurrentSlot];
-                                mInventory[mCurrentSlot] = null;
-                                mTicksUntilNextUpdate = 1;
-                            }
-                        }
-                        case 1 -> {
-                            if (isItemTypeOrItsEmptyLiquidContainerInCraftingGrid(mInventory[mCurrentSlot])) {
-                                if (mInventory[18] == null && mThroughPut < 2) {
-                                    mInventory[18] = mInventory[mCurrentSlot];
-                                    mInventory[mCurrentSlot] = null;
-                                    mTicksUntilNextUpdate = 1;
-                                }
-                                break;
-                            }
-                            tTempStack = GTUtility.copy(mInventory[mCurrentSlot]);
-                            tTempStack.stackSize = 1;
-                            tRecipe[0] = tTempStack;
-                            if (GTModHandler.getAllRecipeOutput(getBaseMetaTileEntity().getWorld(), tRecipe) == null) {
-                                tRecipe[1] = tTempStack;
-                                tRecipe[3] = tTempStack;
-                                tRecipe[4] = tTempStack;
-                            } else break;
-                            if (GTModHandler.getAllRecipeOutput(getBaseMetaTileEntity().getWorld(), tRecipe) == null) {
-                                tRecipe[2] = tTempStack;
-                                tRecipe[5] = tTempStack;
-                                tRecipe[6] = tTempStack;
-                                tRecipe[7] = tTempStack;
-                                tRecipe[8] = tTempStack;
-                            } else break;
-                            if (GTModHandler.getAllRecipeOutput(getBaseMetaTileEntity().getWorld(), tRecipe) == null) {
-                                if (mInventory[18] == null) {
-                                    mInventory[18] = mInventory[mCurrentSlot];
-                                    mInventory[mCurrentSlot] = null;
-                                    mTicksUntilNextUpdate = 1;
-                                }
-                            }
-                        }
-                        case 2 -> {
-                            if (isItemTypeOrItsEmptyLiquidContainerInCraftingGrid(mInventory[mCurrentSlot])) {
-                                if (mInventory[18] == null && mThroughPut < 2) {
-                                    mInventory[18] = mInventory[mCurrentSlot];
-                                    mInventory[mCurrentSlot] = null;
-                                    mTicksUntilNextUpdate = 1;
-                                }
-                                break;
-                            }
-                            tTempStack = GTUtility.copy(mInventory[mCurrentSlot]);
-                            tTempStack.stackSize = 1;
-                            tRecipe[0] = tTempStack;
-                            if (GTModHandler.getAllRecipeOutput(getBaseMetaTileEntity().getWorld(), tRecipe) == null) {
-                                if (mInventory[18] == null) {
-                                    mInventory[18] = mInventory[mCurrentSlot];
-                                    mInventory[mCurrentSlot] = null;
-                                    mTicksUntilNextUpdate = 1;
-                                }
-                            }
-                        }
-                        case 3 -> {
-                            if (isItemTypeOrItsEmptyLiquidContainerInCraftingGrid(mInventory[mCurrentSlot])) {
-                                if (mInventory[18] == null && mThroughPut < 2) {
-                                    mInventory[18] = mInventory[mCurrentSlot];
-                                    mInventory[mCurrentSlot] = null;
-                                    mTicksUntilNextUpdate = 1;
-                                }
-                                break;
-                            }
-                            tTempStack = GTUtility.copy(mInventory[mCurrentSlot]);
-                            tTempStack.stackSize = 1;
-                            tRecipe[0] = tTempStack;
-                            tRecipe[1] = tTempStack;
-                            tRecipe[3] = tTempStack;
-                            tRecipe[4] = tTempStack;
-                            if (GTModHandler.getAllRecipeOutput(getBaseMetaTileEntity().getWorld(), tRecipe) == null) {
-                                if (mInventory[18] == null) {
-                                    mInventory[18] = mInventory[mCurrentSlot];
-                                    mInventory[mCurrentSlot] = null;
-                                    mTicksUntilNextUpdate = 1;
-                                }
-                            }
-                        }
-                        case 4 -> {
-                            if (isItemTypeOrItsEmptyLiquidContainerInCraftingGrid(mInventory[mCurrentSlot])) {
-                                if (mInventory[18] == null && mThroughPut < 2) {
-                                    mInventory[18] = mInventory[mCurrentSlot];
-                                    mInventory[mCurrentSlot] = null;
-                                    mTicksUntilNextUpdate = 1;
-                                }
-                                break;
-                            }
-                            tTempStack = GTUtility.copy(mInventory[mCurrentSlot]);
-                            tTempStack.stackSize = 1;
-                            tRecipe[0] = tTempStack;
-                            tRecipe[1] = tTempStack;
-                            tRecipe[2] = tTempStack;
-                            tRecipe[3] = tTempStack;
-                            tRecipe[4] = tTempStack;
-                            tRecipe[5] = tTempStack;
-                            tRecipe[6] = tTempStack;
-                            tRecipe[7] = tTempStack;
-                            tRecipe[8] = tTempStack;
-                            if (GTModHandler.getAllRecipeOutput(getBaseMetaTileEntity().getWorld(), tRecipe) == null) {
-                                if (mInventory[18] == null) {
-                                    mInventory[18] = mInventory[mCurrentSlot];
-                                    mInventory[mCurrentSlot] = null;
-                                    mTicksUntilNextUpdate = 1;
-                                }
-                            }
-                        }
-                        case 5 -> {
-                            if (isItemTypeOrItsEmptyLiquidContainerInCraftingGrid(mInventory[mCurrentSlot])) {
-                                if (mInventory[18] == null && mThroughPut < 2) {
-                                    mInventory[18] = mInventory[mCurrentSlot];
-                                    mInventory[mCurrentSlot] = null;
-                                    mTicksUntilNextUpdate = 1;
-                                }
-                                break;
-                            }
-                            tTempStack = GTUtility.copy(mInventory[mCurrentSlot]);
-                            tTempStack.stackSize = 1;
-                            tRecipe[0] = tTempStack;
-                            tOutput = GTOreDictUnificator.get(true, tTempStack);
-                            if (GTUtility.areStacksEqual(tOutput, tTempStack)) {
-                                tOutput = null;
-                            }
-                            if (tOutput == null) {
-                                tRecipe[0] = null;
-                                if (mInventory[18] == null) {
-                                    mInventory[18] = mInventory[mCurrentSlot];
-                                    mInventory[mCurrentSlot] = null;
-                                    mTicksUntilNextUpdate = 1;
-                                }
-                            }
-                        }
-                        case 6 -> {
-                            if (isItemTypeOrItsEmptyLiquidContainerInCraftingGrid(mInventory[mCurrentSlot])) {
-                                if (mInventory[18] == null && mThroughPut < 2) {
-                                    mInventory[18] = mInventory[mCurrentSlot];
-                                    mInventory[mCurrentSlot] = null;
-                                    mTicksUntilNextUpdate = 1;
-                                }
-                            } else if (OrePrefixes.dustSmall.contains(mInventory[mCurrentSlot])) {
-                                tTempStack = GTUtility.copy(mInventory[mCurrentSlot]);
-                                tTempStack.stackSize = 1;
-                                tRecipe[0] = tTempStack;
-                                tRecipe[1] = tTempStack;
-                                tRecipe[3] = tTempStack;
-                                tRecipe[4] = tTempStack;
-                                if (GTModHandler.getAllRecipeOutput(getBaseMetaTileEntity().getWorld(), tRecipe)
-                                    == null) {
-                                    if (mInventory[18] == null) {
-                                        mInventory[18] = mInventory[mCurrentSlot];
-                                        mInventory[mCurrentSlot] = null;
-                                        mTicksUntilNextUpdate = 1;
-                                    }
-                                }
-                            } else if (OrePrefixes.dustTiny.contains(mInventory[mCurrentSlot])) {
-                                tTempStack = GTUtility.copy(mInventory[mCurrentSlot]);
-                                tTempStack.stackSize = 1;
-                                tRecipe[0] = tTempStack;
-                                tRecipe[1] = tTempStack;
-                                tRecipe[2] = tTempStack;
-                                tRecipe[3] = tTempStack;
-                                tRecipe[4] = tTempStack;
-                                tRecipe[5] = tTempStack;
-                                tRecipe[6] = tTempStack;
-                                tRecipe[7] = tTempStack;
-                                tRecipe[8] = tTempStack;
-                                if (GTModHandler.getAllRecipeOutput(getBaseMetaTileEntity().getWorld(), tRecipe)
-                                    == null) {
-                                    if (mInventory[18] == null) {
-                                        mInventory[18] = mInventory[mCurrentSlot];
-                                        mInventory[mCurrentSlot] = null;
-                                        mTicksUntilNextUpdate = 1;
-                                    }
-                                }
-                            } else {
-                                if (mInventory[18] == null && mThroughPut < 2) {
-                                    mInventory[18] = mInventory[mCurrentSlot];
-                                    mInventory[mCurrentSlot] = null;
-                                    mTicksUntilNextUpdate = 1;
-                                }
-                            }
-                        }
-                        case 7 -> {
-                            if (isItemTypeOrItsEmptyLiquidContainerInCraftingGrid(mInventory[mCurrentSlot])
-                                || !OrePrefixes.nugget.contains(mInventory[mCurrentSlot])) {
-                                if (mInventory[18] == null && mThroughPut < 2) {
-                                    mInventory[18] = mInventory[mCurrentSlot];
-                                    mInventory[mCurrentSlot] = null;
-                                    mTicksUntilNextUpdate = 1;
-                                }
-                                break;
-                            }
-                            tTempStack = GTUtility.copy(mInventory[mCurrentSlot]);
-                            tTempStack.stackSize = 1;
-                            tRecipe[0] = tTempStack;
-                            tRecipe[1] = tTempStack;
-                            tRecipe[2] = tTempStack;
-                            tRecipe[3] = tTempStack;
-                            tRecipe[4] = tTempStack;
-                            tRecipe[5] = tTempStack;
-                            tRecipe[6] = tTempStack;
-                            tRecipe[7] = tTempStack;
-                            tRecipe[8] = tTempStack;
-                            if (GTModHandler.getAllRecipeOutput(getBaseMetaTileEntity().getWorld(), tRecipe) == null) {
-                                if (mInventory[18] == null) {
-                                    mInventory[18] = mInventory[mCurrentSlot];
-                                    mInventory[mCurrentSlot] = null;
-                                    mTicksUntilNextUpdate = 1;
-                                }
-                            }
-                        }
-                        case 8 -> {
-                            if (isItemTypeOrItsEmptyLiquidContainerInCraftingGrid(mInventory[mCurrentSlot])
-                                || mInventory[mCurrentSlot].getItemDamage() <= 0
-                                || !mInventory[mCurrentSlot].getItem()
-                                    .isRepairable()) {
-                                if (mInventory[18] == null && mThroughPut < 2) {
-                                    mInventory[18] = mInventory[mCurrentSlot];
-                                    mInventory[mCurrentSlot] = null;
-                                    mTicksUntilNextUpdate = 1;
-                                }
-                                break;
-                            }
-                            tTempStack = GTUtility.copy(mInventory[mCurrentSlot]);
-                            tTempStack.stackSize = 1;
-                            for (int i = mCurrentSlot + 1; i < 18; i++) {
-                                if (mInventory[i] != null && mInventory[i].getItem() == tTempStack.getItem()
-                                    && mInventory[mCurrentSlot].getItemDamage() + mInventory[i].getItemDamage()
-                                        > tTempStack.getMaxDamage()) {
-                                    tRecipe[0] = tTempStack;
-                                    tRecipe[1] = GTUtility.copy(mInventory[i]);
-                                    if (GTModHandler.getAllRecipeOutput(getBaseMetaTileEntity().getWorld(), tRecipe)
-                                        == null) {
-                                        if (mInventory[18] == null) {
-                                            mInventory[18] = mInventory[mCurrentSlot];
-                                            mInventory[mCurrentSlot] = null;
-                                            mTicksUntilNextUpdate = 1;
-                                        }
-                                    }
-                                    break;
-                                }
-                            }
-                        }
-                        case 9 -> System.arraycopy(buildCircleRecipe(mInventory), 0, tRecipe, 0, 9);
-                    }
-                }
-
-                if (tOutput == null)
-                    tOutput = GTModHandler.getAllRecipeOutput(getBaseMetaTileEntity().getWorld(), tRecipe);
-
-                updateRecipePreview(mInventory, tOutput);
-
-                if (tOutput == null) {
-                    mLastCraftSuccessful = false;
-                } else {
-                    if ((tTempStack = GTOreDictUnificator.get(true, tOutput)) != null) {
-                        tTempStack.stackSize = tOutput.stackSize;
-                        tOutput = tTempStack;
-                    }
-
-                    mInventory[28] = GTUtility.copy(tOutput);
-                    ArrayList<ItemStack> tList = recipeContent(tRecipe), tContent = benchContent();
-                    if (!tList.isEmpty() && !tContent.isEmpty()) {
-
-                        boolean success = (mMode == 6 || mMode == 7 || mInventory[17] == null);
-                        for (byte i = 0; i < tList.size() && success; i++) {
-                            success = false;
-                            for (byte j = 0; j < tContent.size() && !success; j++) {
-                                if (GTUtility.areStacksEqual(tList.get(i), tContent.get(j))) {
-                                    if (tList.get(i).stackSize <= tContent.get(j).stackSize) {
-                                        success = true;
-                                    }
-                                }
-                            }
-                        }
-
-                        if (success) {
-                            mLastCraftSuccessful = true;
-
-                            for (byte i = 8; i > -1; i--) {
-                                for (byte j = 17; j > -1; j--) {
-                                    if (tRecipe[i] != null && mInventory[j] != null) {
-                                        if (GTUtility.areStacksEqual(tRecipe[i], mInventory[j])) {
-                                            ItemStack tStack = GTUtility.getContainerItem(mInventory[j], true);
-                                            if (tStack != null) {
-                                                getBaseMetaTileEntity().decrStackSize(j, 1);
-                                                if (!tStack.isItemStackDamageable()
-                                                    || tStack.getItemDamage() < tStack.getMaxDamage()) {
-                                                    for (byte k = 9; k < 18; k++) {
-                                                        if (mInventory[k] == null) {
-                                                            mInventory[k] = GTUtility.copy(tStack);
-                                                            break;
-                                                        } else if (GTUtility.areStacksEqual(mInventory[k], tStack)
-                                                            && mInventory[k].stackSize + tStack.stackSize
-                                                                <= tStack.getMaxStackSize()) {
-                                                                    mInventory[k].stackSize += tStack.stackSize;
-                                                                    break;
-                                                                }
-                                                    }
-                                                }
-                                            } else {
-                                                getBaseMetaTileEntity().decrStackSize(j, 1);
-                                            }
-                                            break;
-                                        }
-                                    }
-                                }
-                            }
-
-                            mInventory[18] = GTUtility.copy(tOutput);
-                            getBaseMetaTileEntity()
-                                .decreaseStoredEnergyUnits(mMode == 5 || mMode == 6 || mMode == 7 ? 128 : 2048, true);
-                            mTicksUntilNextUpdate = 1;
-                        } else {
-                            mLastCraftSuccessful = false;
-                            if (mInventory[mMode == 0 ? 8 : 17] != null && mInventory[18] == null && mThroughPut < 2) {
-                                mInventory[18] = mInventory[mMode == 0 ? 8 : 17];
-                                mInventory[mMode == 0 ? 8 : 17] = null;
-                                mTicksUntilNextUpdate = 1;
-                            }
-                        }
-                    }
-
-                    if (mInventory[18] == null && mThroughPut < 2) {
-                        for (byte i = 0; i < 8; i++) {
-                            for (byte j = i; ++j < 9;) {
-                                if (GTUtility.areStacksEqual(mInventory[i], mInventory[j])
-                                    && mInventory[i].getMaxStackSize() > 8) {
-                                    mInventory[18] = mInventory[j];
-                                    mInventory[j] = null;
-                                    mTicksUntilNextUpdate = 1;
-                                    break;
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            if (mThroughPut < 2) {
-                GTItemTransfer transfer = new GTItemTransfer();
-
-                transfer.outOfMachine(this, aBaseMetaTileEntity.getBackFacing());
-
-                getBaseMetaTileEntity().decreaseStoredEnergyUnits(transfer.transfer() * 10L, true);
+    private void preparePhantomTools() {
+        for (int slot = PHANTOM_SLOT_OFFSET; slot < PREVIEW_SLOT; slot++) {
+            ItemStack stack = mInventory[slot];
+            if (stack != null && stack.isItemStackDamageable()
+                && stack.getItemDamage() != OreDictionary.WILDCARD_VALUE
+                && stack.getItem()
+                    .hasContainerItem(stack)) {
+                stack.setItemDamage(OreDictionary.WILDCARD_VALUE);
+                markDirty();
             }
         }
     }
 
-    private boolean isItemTypeOrItsEmptyLiquidContainerInCraftingGrid(ItemStack aStack) {
-        return isItemTypeOrItsEmptyLiquidContainerInCraftingGrid(mInventory, aStack);
+    private void fillContainers(IGregTechTileEntity base) {
+        for (int slot = INPUT_SLOT_OFFSET; slot < RESULT_SLOT && mFluid != null; slot++) {
+            ItemStack input = mInventory[slot];
+            if (input == null || input.stackSize <= 0) continue;
+            ItemStack filled = GTUtility.fillFluidContainer(mFluid, input, false, true);
+            if (filled == null || filled.stackSize <= 0) continue;
+            FluidStack fluid = GTUtility.getFluidForFilledItem(filled, true);
+            if (fluid == null || fluid.amount <= 0) continue;
+            long amount = (long) fluid.amount * filled.stackSize;
+            if (amount > mFluid.amount) continue;
+
+            for (int target = INPUT_SLOT_OFFSET; target < OUTPUT_SLOT_OFFSET; target++) {
+                ItemStack existing = mInventory[target];
+                if (target == slot && input.stackSize == 1) existing = null;
+                if (!canInsert(existing, filled)) continue;
+
+                base.decrStackSize(slot, 1);
+                if (mInventory[target] == null) {
+                    mInventory[target] = filled;
+                } else {
+                    mInventory[target].stackSize += filled.stackSize;
+                }
+                mFluid.amount -= (int) amount;
+                if (mFluid.amount <= 0) mFluid = null;
+                markDirty();
+                break;
+            }
+        }
     }
 
-    static boolean isItemTypeOrItsEmptyLiquidContainerInCraftingGrid(ItemStack[] mInventory, ItemStack aStack) {
-        if (aStack == null) return true;
-        for (byte i = 19; i < 28; i++) {
-            if (mInventory[i] != null) {
-                if (GTUtility.areStacksEqual(mInventory[i], aStack)) return true;
-                if (GTUtility.areStacksEqual(GTUtility.getContainerForFilledItem(mInventory[i], true), aStack))
-                    return true;
+    private static boolean canInsert(ItemStack existing, ItemStack stack) {
+        return existing == null ? stack.stackSize <= stack.getMaxStackSize()
+            : GTUtility.areStacksEqual(existing, stack)
+                && (long) existing.stackSize + stack.stackSize <= stack.getMaxStackSize();
+    }
+
+    private void processCrafting(IGregTechTileEntity base) {
+        // preserve the overflow slots existing behaviour
+        if (mode != MODE_NORMAL && canEject() && mInventory[LAST_BUFFER_SLOT] != null) {
+            moveToResult(LAST_BUFFER_SLOT, false);
+            lastCraftSuccessful = false;
+            setRecipePreview(null);
+            return;
+        }
+
+        advanceCurrentSlot();
+        ItemStack[] recipe = switch (mode) {
+            case MODE_NORMAL -> buildModeZeroRecipe(mInventory, currentSlot, throughput);
+            case MODE_CIRCLE -> buildCircleRecipe(mInventory);
+            default -> new ItemStack[INPUT_SLOT_COUNT];
+        };
+        ItemStack output = selectRecipe(base, recipe);
+        if (output == null || output.stackSize <= 0 || mInventory[RESULT_SLOT] != null) {
+            setRecipePreview(null);
+            lastCraftSuccessful = false;
+            return;
+        }
+
+        ItemStack unified = GTOreDictUnificator.get(true, output);
+        if (unified != null) {
+            int amount = output.stackSize;
+            output = GTUtility.copy(unified);
+            output.stackSize = amount;
+        }
+        setRecipePreview(output);
+
+        // applied even with auto eject off
+        ItemStack[] remaining = mode == MODE_DUST || mode == MODE_NUGGET || mInventory[LAST_BUFFER_SLOT] == null
+            ? prepareCraft(mInventory, recipe)
+            : null;
+        lastCraftSuccessful = remaining != null;
+        if (lastCraftSuccessful) {
+            System.arraycopy(remaining, 0, mInventory, INPUT_SLOT_OFFSET, RESULT_SLOT);
+            mInventory[RESULT_SLOT] = GTUtility.copy(output);
+            base.decreaseStoredEnergyUnits(craftCost(), true);
+            ticksUntilNextUpdate = 1;
+            markDirty();
+        } else if (canEject()) {
+            moveToResult(mode == MODE_NORMAL ? LAST_INPUT_SLOT : LAST_BUFFER_SLOT, true);
+            ejectDuplicate();
+        }
+    }
+
+    private void advanceCurrentSlot() {
+        if (lastCraftSuccessful) return;
+        for (int i = 0; i < RESULT_SLOT; i++) {
+            currentSlot = (currentSlot + 1) % RESULT_SLOT;
+            if (mInventory[currentSlot] != null) return;
+        }
+    }
+
+    private ItemStack selectRecipe(IGregTechTileEntity base, ItemStack[] recipe) {
+        if (mode == MODE_NORMAL) {
+            if (isStrayBeingEjectedInModeZero(mInventory, currentSlot, throughput)) {
+                moveToResult(currentSlot, true);
+                return null;
             }
+            return findRecipe(base, recipe);
+        }
+        if (mode == MODE_CIRCLE) {
+            return findRecipe(base, recipe);
+        }
+
+        ItemStack input = mInventory[currentSlot];
+        if (input == null || input.stackSize <= 0) return null;
+        if (isItemTypeOrItsEmptyLiquidContainerInCraftingGrid(mInventory, input)) {
+            if (canEject()) moveToResult(currentSlot, true);
+            return null;
+        }
+
+        return switch (mode) {
+            case MODE_AUTO -> findAutomaticRecipe(base, recipe, input);
+            case MODE_SINGLE -> findSizedRecipe(base, recipe, input, 1);
+            case MODE_SQUARE -> findSizedRecipe(base, recipe, input, 2);
+            case MODE_FULL -> findSizedRecipe(base, recipe, input, 3);
+            case MODE_UNIFY -> findUnifiedRecipe(recipe, input);
+            case MODE_DUST -> {
+                if (OrePrefixes.dustSmall.contains(input)) yield findSizedRecipe(base, recipe, input, 2);
+                if (OrePrefixes.dustTiny.contains(input)) yield findSizedRecipe(base, recipe, input, 3);
+                if (canEject()) moveToResult(currentSlot, true);
+                yield null;
+            }
+            case MODE_NUGGET -> {
+                if (OrePrefixes.nugget.contains(input)) yield findSizedRecipe(base, recipe, input, 3);
+                if (canEject()) moveToResult(currentSlot, true);
+                yield null;
+            }
+            case MODE_REPAIR -> findRepairRecipe(base, recipe, input);
+            default -> null;
+        };
+    }
+
+    private static ItemStack findRecipe(IGregTechTileEntity base, ItemStack[] recipe) {
+        for (ItemStack ingredient : recipe) {
+            if (ingredient != null) return GTModHandler.getAllRecipeOutput(base.getWorld(), recipe);
+        }
+        return null;
+    }
+
+    private static void fillSquare(ItemStack[] recipe, ItemStack ingredient, int size) {
+        for (int row = 0; row < size; row++) {
+            for (int column = 0; column < size; column++) {
+                int slot = row * CRAFTING_GRID_WIDTH + column;
+                if (recipe[slot] == null) recipe[slot] = GTUtility.copy(1, ingredient);
+            }
+        }
+    }
+
+    private ItemStack findAutomaticRecipe(IGregTechTileEntity base, ItemStack[] recipe, ItemStack input) {
+        for (int size = 1; size <= CRAFTING_GRID_WIDTH; size++) {
+            fillSquare(recipe, input, size);
+            ItemStack output = findRecipe(base, recipe);
+            if (output != null) return output;
+        }
+        moveToResult(currentSlot, true);
+        return null;
+    }
+
+    private ItemStack findSizedRecipe(IGregTechTileEntity base, ItemStack[] recipe, ItemStack input, int size) {
+        fillSquare(recipe, input, size);
+        ItemStack output = findRecipe(base, recipe);
+        if (output == null) moveToResult(currentSlot, true);
+        return output;
+    }
+
+    private ItemStack findUnifiedRecipe(ItemStack[] recipe, ItemStack input) {
+        recipe[0] = GTUtility.copy(1, input);
+        ItemStack output = GTOreDictUnificator.get(true, recipe[0]);
+        if (output != null && !GTUtility.areStacksEqual(output, recipe[0])) return output;
+        moveToResult(currentSlot, true);
+        return null;
+    }
+
+    private ItemStack findRepairRecipe(IGregTechTileEntity base, ItemStack[] recipe, ItemStack input) {
+        if (input.getItemDamage() <= 0 || !input.getItem()
+            .isRepairable()) {
+            if (canEject()) moveToResult(currentSlot, true);
+            return null;
+        }
+
+        for (int slot = currentSlot + 1; slot < RESULT_SLOT; slot++) {
+            ItemStack other = mInventory[slot];
+            if (other == null || other.getItem() != input.getItem()
+                || input.getItemDamage() + other.getItemDamage() <= input.getMaxDamage()) continue;
+
+            recipe[0] = GTUtility.copy(1, input);
+            recipe[1] = GTUtility.copy(1, other);
+            ItemStack output = findRecipe(base, recipe);
+            if (output == null) moveToResult(currentSlot, true);
+            return output;
+        }
+        return null;
+    }
+
+    private void moveToResult(int slot, boolean retryNextTick) {
+        if (mInventory[RESULT_SLOT] != null || mInventory[slot] == null) return;
+        mInventory[RESULT_SLOT] = mInventory[slot];
+        mInventory[slot] = null;
+        if (retryNextTick) ticksUntilNextUpdate = 1;
+        markDirty();
+    }
+
+    private void ejectDuplicate() {
+        if (mInventory[RESULT_SLOT] != null) return;
+        for (int first = INPUT_SLOT_OFFSET; first < LAST_INPUT_SLOT; first++) {
+            ItemStack stack = mInventory[first];
+            if (stack == null || stack.getMaxStackSize() <= 8) continue;
+            for (int second = first + 1; second < OUTPUT_SLOT_OFFSET; second++) {
+                if (GTUtility.areStacksEqual(stack, mInventory[second])) {
+                    moveToResult(second, true);
+                    return;
+                }
+            }
+        }
+    }
+
+    /**
+     * Simulate consumption and container returns before committing any inventory changes.
+     * Returned items cannot satisfy ingredients in the same craft.
+     */
+    static ItemStack[] prepareCraft(ItemStack[] inventory, ItemStack[] recipe) {
+        ItemStack[] remaining = new ItemStack[RESULT_SLOT];
+        System.arraycopy(inventory, INPUT_SLOT_OFFSET, remaining, 0, RESULT_SLOT);
+        ItemStack[] containers = new ItemStack[INPUT_SLOT_COUNT];
+        boolean consumed = false;
+
+        for (int ingredientSlot = recipe.length - 1; ingredientSlot >= 0; ingredientSlot--) {
+            ItemStack ingredient = recipe[ingredientSlot];
+            if (ingredient == null) continue;
+
+            int slot = LAST_BUFFER_SLOT;
+            for (; slot >= INPUT_SLOT_OFFSET; slot--) {
+                ItemStack stack = remaining[slot];
+                if (stack != null && stack.stackSize > 0 && GTUtility.areStacksEqual(ingredient, stack)) break;
+            }
+            if (slot < INPUT_SLOT_OFFSET) return null;
+
+            ItemStack stack = remaining[slot];
+            ItemStack container = GTUtility.getContainerItem(GTUtility.copy(1, stack), true);
+            if (container != null && container.stackSize > 0
+                && (!container.isItemStackDamageable() || container.getItemDamage() < container.getMaxDamage())) {
+                containers[ingredientSlot] = container;
+            }
+
+            if (stack.stackSize == 1) {
+                remaining[slot] = null;
+            } else {
+                if (stack == inventory[slot]) remaining[slot] = GTUtility.copy(stack);
+                remaining[slot].stackSize--;
+            }
+            consumed = true;
+        }
+
+        if (!consumed) return null;
+        for (int i = containers.length - 1; i >= 0; i--) {
+            ItemStack container = containers[i];
+            if (container == null) continue;
+            int slot = OUTPUT_SLOT_OFFSET;
+            for (; slot < RESULT_SLOT; slot++) {
+                ItemStack existing = remaining[slot];
+                if (!canInsert(existing, container)) continue;
+                if (existing == null) {
+                    remaining[slot] = GTUtility.copy(container);
+                } else {
+                    if (existing == inventory[slot]) remaining[slot] = GTUtility.copy(existing);
+                    remaining[slot].stackSize += container.stackSize;
+                }
+                break;
+            }
+            if (slot == RESULT_SLOT) return null;
+        }
+        return remaining;
+    }
+
+    static boolean isItemTypeOrItsEmptyLiquidContainerInCraftingGrid(ItemStack[] inventory, ItemStack stack) {
+        if (stack == null) return true;
+        for (int slot = PHANTOM_SLOT_OFFSET; slot < PREVIEW_SLOT; slot++) {
+            ItemStack template = inventory[slot];
+            if (template != null && (GTUtility.areStacksEqual(template, stack)
+                || GTUtility.areStacksEqual(GTUtility.getContainerForFilledItem(template, true), stack))) return true;
         }
         return false;
     }
 
-    /**
-     * In mode 0 a stray (non-template) item sitting in the input grid is moved to the output slot. This
-     * is only possible when the output is free, throughput allows ejecting, and the item is in the input
-     * grid (slots 0-7).
-     */
-    static boolean isStrayBeingEjectedInModeZero(ItemStack[] mInventory, int currentSlot, int throughPut) {
-        return mInventory[currentSlot] != null
-            && !isItemTypeOrItsEmptyLiquidContainerInCraftingGrid(mInventory, mInventory[currentSlot])
-            && mInventory[18] == null
-            && throughPut < 2
-            && currentSlot < 8;
+    static boolean isStrayBeingEjectedInModeZero(ItemStack[] inventory, int currentSlot, int throughput) {
+        return currentSlot < LAST_INPUT_SLOT && throughput < 2
+            && inventory[RESULT_SLOT] == null
+            && inventory[currentSlot] != null
+            && !isItemTypeOrItsEmptyLiquidContainerInCraftingGrid(inventory, inventory[currentSlot]);
     }
 
-    /**
-     * Builds the mode 0 (Normal Crafting Table) recipe grid from the phantom template (slots 19-27). The
-     * grid - and therefore the recipe preview in slot 28 - must reflect the template even when a stray
-     * item is present in the input buffer. The only exception is the single tick on which a stray item is
-     * ejected: the grid is left empty so the machine does not craft over the item just moved to the
-     * output slot.
-     */
-    static ItemStack[] buildModeZeroRecipe(ItemStack[] mInventory, int currentSlot, int throughPut) {
-        ItemStack[] tRecipe = new ItemStack[9];
-        if (isStrayBeingEjectedInModeZero(mInventory, currentSlot, throughPut)) {
-            return tRecipe;
+    private static void copyGrid(ItemStack[] inventory, int offset, ItemStack[] recipe) {
+        for (int slot = 0; slot < recipe.length; slot++) {
+            ItemStack stack = inventory[offset + slot];
+            if (stack != null) recipe[slot] = GTUtility.copy(1, stack);
         }
-        for (int i = 0; i < 9; i++) {
-            tRecipe[i] = mInventory[i + 19];
-            if (tRecipe[i] != null) {
-                tRecipe[i] = GTUtility.copy(tRecipe[i]);
-                tRecipe[i].stackSize = 1;
-            }
+    }
+
+    static ItemStack[] buildModeZeroRecipe(ItemStack[] inventory, int currentSlot, int throughput) {
+        ItemStack[] recipe = new ItemStack[INPUT_SLOT_COUNT];
+        if (!isStrayBeingEjectedInModeZero(inventory, currentSlot, throughput)) {
+            copyGrid(inventory, PHANTOM_SLOT_OFFSET, recipe);
         }
-        return tRecipe;
+        return recipe;
     }
 
-    /**
-     * Builds the Circle mode (mode 9) recipe grid directly from the live input grid (slots 0-8),
-     * preserving slot positions (empty slots stay null). Reading positionally - rather than compacting
-     * non-null items toward the front - is what lets shaped recipes match.
-     */
-    static ItemStack[] buildCircleRecipe(ItemStack[] mInventory) {
-        ItemStack[] tRecipe = new ItemStack[9];
-        for (int i = 0; i < 9; i++) {
-            tRecipe[i] = null;
-            if (mInventory[i] != null) {
-                tRecipe[i] = GTUtility.copy(mInventory[i]);
-                tRecipe[i].stackSize = 1;
-            }
+    static ItemStack[] buildCircleRecipe(ItemStack[] inventory) {
+        ItemStack[] recipe = new ItemStack[INPUT_SLOT_COUNT];
+        copyGrid(inventory, INPUT_SLOT_OFFSET, recipe);
+        return recipe;
+    }
+
+    private void setRecipePreview(ItemStack output) {
+        if (!ItemStack.areItemStacksEqual(mInventory[PREVIEW_SLOT], output)) {
+            updateRecipePreview(mInventory, output == null ? null : GTUtility.copy(output));
+            markDirty();
         }
-        return tRecipe;
     }
 
-    /**
-     * Writes the current recipe output into the preview slot (28). Done unconditionally for every mode
-     * so the preview always reflects the current grid and is cleared (set to null) as soon as no recipe
-     * matches.
-     */
-    static void updateRecipePreview(ItemStack[] mInventory, ItemStack tOutput) {
-        mInventory[28] = tOutput;
+    static void updateRecipePreview(ItemStack[] inventory, ItemStack output) {
+        inventory[PREVIEW_SLOT] = output;
     }
 
-    private ArrayList<ItemStack> recipeContent(ItemStack[] tRecipe) {
-        ArrayList<ItemStack> tList = new ArrayList<>();
-        for (byte i = 0; i < 9; i++) {
-            if (tRecipe[i] != null) {
-                boolean temp = false;
-                for (ItemStack itemStack : tList) {
-                    if (GTUtility.areStacksEqual(tRecipe[i], itemStack)) {
-                        itemStack.stackSize++;
-                        temp = true;
-                        break;
-                    }
+    // regression tests
+    static ArrayList<ItemStack> benchContent(ItemStack[] inventory) {
+        ArrayList<ItemStack> content = new ArrayList<>();
+        for (int slot = INPUT_SLOT_OFFSET; slot < RESULT_SLOT; slot++) {
+            ItemStack stack = inventory[slot];
+            if (stack == null) continue;
+            boolean merged = false;
+            for (ItemStack existing : content) {
+                if (GTUtility.areStacksEqual(stack, existing)) {
+                    existing.stackSize += stack.stackSize;
+                    merged = true;
+                    break;
                 }
-                if (!temp) tList.add(GTUtility.copy(1, tRecipe[i]));
             }
+            if (!merged) content.add(GTUtility.copy(stack));
         }
-        return tList;
-    }
-
-    private ArrayList<ItemStack> benchContent() {
-        return benchContent(mInventory);
-    }
-
-    static ArrayList<ItemStack> benchContent(ItemStack[] mInventory) {
-        ArrayList<ItemStack> tList = new ArrayList<>();
-        for (byte i = 0; i < 18; i++) {
-            if (mInventory[i] != null) {
-                boolean temp = false;
-                for (byte j = 0; j < tList.size(); j++) {
-                    if (GTUtility.areStacksEqual(mInventory[i], tList.get(j))) {
-                        tList.get(j).stackSize += mInventory[i].stackSize;
-                        temp = true;
-                        break;
-                    }
-                }
-                if (!temp) tList.add(GTUtility.copy(mInventory[i]));
-            }
-        }
-        return tList;
+        return content;
     }
 
     @Override
-    public boolean allowPullStack(IGregTechTileEntity aBaseMetaTileEntity, int aIndex, ForgeDirection side,
-        ItemStack aStack) {
-        return mMode == 0 ? aIndex >= 9 : aIndex >= 18;
+    public boolean allowPullStack(IGregTechTileEntity base, int index, ForgeDirection side, ItemStack stack) {
+        return isValidSlot(index) && index >= (mode == MODE_NORMAL ? OUTPUT_SLOT_OFFSET : RESULT_SLOT);
     }
 
     @Override
-    public boolean allowPutStack(IGregTechTileEntity aBaseMetaTileEntity, int aIndex, ForgeDirection side,
-        ItemStack aStack) {
-        return mMode == 0 ? aIndex < 9 : aIndex < 18;
+    public boolean allowPutStack(IGregTechTileEntity base, int index, ForgeDirection side, ItemStack stack) {
+        return index >= INPUT_SLOT_OFFSET && index < (mode == MODE_NORMAL ? OUTPUT_SLOT_OFFSET : RESULT_SLOT);
     }
-
-    /*
-     * @Override public int getTextureIndex(byte aSide, byte aFacing, boolean aActive, boolean aRedstone) { if (aSide ==
-     * aFacing) return 112; if (GT_Utility.getOppositeSide(aSide) == aFacing) return 113; return 114; }
-     */
 
     @Override
     public int getCapacity() {
@@ -741,62 +646,36 @@ public class MTEElectricAutoWorkbench extends MTEBasicTank {
     public String[] getDescription() {
         return new String[] {
             StatCollector.translateToLocal("gt.blockmachines.basicmachine.automation.autoworkbench.tooltip"),
-            // this.mDescription,
             GTPPCore.GT_Tooltip.get() };
     }
 
     @Override
-    public ITexture[][][] getTextureSet(final ITexture[] aTextures) {
-        final ITexture[][][] rTextures = new ITexture[10][17][];
-        for (byte i = -1; i < 16; i++) {
-            rTextures[0][i + 1] = this.getFront(i);
-            rTextures[1][i + 1] = this.getBack(i);
-            rTextures[2][i + 1] = this.getBottom(i);
-            rTextures[3][i + 1] = this.getTop(i);
-            rTextures[4][i + 1] = this.getSides(i);
-            rTextures[5][i + 1] = this.getFront(i);
-            rTextures[6][i + 1] = this.getBack(i);
-            rTextures[7][i + 1] = this.getBottom(i);
-            rTextures[8][i + 1] = this.getTop(i);
-            rTextures[9][i + 1] = this.getSides(i);
+    public ITexture[][][] getTextureSet(ITexture[] textures) {
+        ITexture[][][] textureSet = new ITexture[10][17][];
+        ITexture craftingOverlay = TextureFactory.of(TexturesGtBlock.Casing_Adv_Workbench_Crafting_Overlay);
+        ITexture pipeOverlay = TextureFactory.of(BlockIcons.OVERLAY_PIPE);
+        for (int color = 0; color < 17; color++) {
+            ITexture casing = Textures.BlockIcons.MACHINE_CASINGS[mTier][color];
+            ITexture[] crafting = { casing, craftingOverlay };
+            ITexture[] back = { casing, pipeOverlay };
+            ITexture[] bottom = { casing };
+            textureSet[0][color] = crafting;
+            textureSet[1][color] = back;
+            textureSet[2][color] = bottom;
+            textureSet[3][color] = crafting;
+            textureSet[4][color] = crafting;
+            for (int side = 0; side < 5; side++) {
+                textureSet[side + 5][color] = textureSet[side][color];
+            }
         }
-        return rTextures;
+        return textureSet;
     }
 
     @Override
-    public ITexture[] getTexture(final IGregTechTileEntity aBaseMetaTileEntity, final ForgeDirection side,
-        final ForgeDirection facing, final int aColorIndex, final boolean aActive, final boolean aRedstone) {
-        if (side == facing) {
-            return this.mTextures[0][aColorIndex + 1];
-        } else if (side.getOpposite() == facing) {
-            return this.mTextures[1][aColorIndex + 1];
-        } else {
-            return this.mTextures[4][aColorIndex + 1];
-        }
-    }
-
-    public ITexture[] getFront(final byte aColor) {
-        return new ITexture[] { Textures.BlockIcons.MACHINE_CASINGS[mTier][aColor + 1],
-            TextureFactory.of(TexturesGtBlock.Casing_Adv_Workbench_Crafting_Overlay) };
-    }
-
-    public ITexture[] getBack(final byte aColor) {
-        return new ITexture[] { Textures.BlockIcons.MACHINE_CASINGS[mTier][aColor + 1],
-            TextureFactory.of(BlockIcons.OVERLAY_PIPE) };
-    }
-
-    public ITexture[] getBottom(final byte aColor) {
-        return new ITexture[] { Textures.BlockIcons.MACHINE_CASINGS[mTier][aColor + 1], };
-    }
-
-    public ITexture[] getTop(final byte aColor) {
-        return new ITexture[] { Textures.BlockIcons.MACHINE_CASINGS[mTier][aColor + 1],
-            TextureFactory.of(TexturesGtBlock.Casing_Adv_Workbench_Crafting_Overlay) };
-    }
-
-    public ITexture[] getSides(final byte aColor) {
-        return new ITexture[] { Textures.BlockIcons.MACHINE_CASINGS[mTier][aColor + 1],
-            TextureFactory.of(TexturesGtBlock.Casing_Adv_Workbench_Crafting_Overlay) };
+    public ITexture[] getTexture(IGregTechTileEntity base, ForgeDirection side, ForgeDirection facing, int colorIndex,
+        boolean active, boolean redstone) {
+        int textureIndex = side == facing ? 0 : side.getOpposite() == facing ? 1 : 4;
+        return mTextures[textureIndex][colorIndex + 1];
     }
 
     @Override

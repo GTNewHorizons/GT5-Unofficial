@@ -4145,6 +4145,22 @@ GT5U.gui.text.volumetric_flask.max_capacity=Max Capacity of %s
 GT5U.gui.text.volumetric_flask.confirm=Confirm
 GT5U.gui.tooltip.hatch.crafting_pattern_provider=Pattern Storage for §eLarge Molecular Assembler (LMA)§r\nCapacity: %d Patterns
 
+GT5U.gui.tooltip.electric_auto_workbench.mode.0=Mode: Normal Crafting Table
+GT5U.gui.tooltip.electric_auto_workbench.mode.1=Mode: Automatic Crafting
+GT5U.gui.tooltip.electric_auto_workbench.mode.2=Mode: 1x1 Crafting
+GT5U.gui.tooltip.electric_auto_workbench.mode.3=Mode: 2x2 Crafting
+GT5U.gui.tooltip.electric_auto_workbench.mode.4=Mode: 3x3 Crafting
+GT5U.gui.tooltip.electric_auto_workbench.mode.5=Mode: Unification
+GT5U.gui.tooltip.electric_auto_workbench.mode.6=Mode: Dust
+GT5U.gui.tooltip.electric_auto_workbench.mode.7=Mode: Nugget
+GT5U.gui.tooltip.electric_auto_workbench.mode.8=Mode: Repair
+GT5U.gui.tooltip.electric_auto_workbench.mode.9=Mode: Circle
+
+GT5U.gui.tooltip.electric_auto_workbench.throughput.0=Item and Energy Output Enabled
+GT5U.gui.tooltip.electric_auto_workbench.throughput.1=Item Output Enabled
+GT5U.gui.tooltip.electric_auto_workbench.throughput.2=Energy Output Enabled
+GT5U.gui.tooltip.electric_auto_workbench.throughput.3=Item and Energy Output Disabled
+
 GT5U.gui.text.wireless_maintenance_detector.extra.no_issues=§8No Issues
 GT5U.gui.text.wireless_maintenance_detector.extra.ge1_issues=§8>= 1 Issue
 GT5U.gui.text.wireless_maintenance_detector.extra.ge2_issues=§8>= 2 Issues
