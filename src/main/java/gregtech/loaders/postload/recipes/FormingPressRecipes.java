@@ -192,7 +192,7 @@ public class FormingPressRecipes implements Runnable {
                 GTOreDictUnificator.get(OrePrefixes.nanite, Materials.TranscendentMetal, 4L),
                 GTOreDictUnificator.get(OrePrefixes.nanite, Materials.SixPhasedCopper, 4L),
                 GTOreDictUnificator.get(OrePrefixes.plate, Materials.BlackDwarfMatter, 1L))
-            .fluidInputs(Materials.UUMatter.getFluid(4_096_000L))
+            .fluidInputs(Materials.HyperdenseUUMatter.getFluid(4_096_000L))
             .itemOutputs(ItemList.NaniteFramework.get(1))
             .duration(60 * SECONDS)
             .eut(TierEU.RECIPE_UXV)
