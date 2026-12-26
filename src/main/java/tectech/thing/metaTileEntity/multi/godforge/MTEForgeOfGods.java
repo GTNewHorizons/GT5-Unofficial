@@ -24,6 +24,7 @@ import static tectech.thing.metaTileEntity.multi.godforge.upgrade.ForgeOfGodsUpg
 import static tectech.thing.metaTileEntity.multi.godforge.util.GodforgeMath.allowModuleConnection;
 import static tectech.thing.metaTileEntity.multi.godforge.util.GodforgeMath.calculateEnergyDiscountForModules;
 import static tectech.thing.metaTileEntity.multi.godforge.util.GodforgeMath.calculateFuelConsumption;
+import static tectech.thing.metaTileEntity.multi.godforge.util.GodforgeMath.calculateMaxFuelFactor;
 import static tectech.thing.metaTileEntity.multi.godforge.util.GodforgeMath.calculateMaxHeatForModules;
 import static tectech.thing.metaTileEntity.multi.godforge.util.GodforgeMath.calculateMaxParallelForModules;
 import static tectech.thing.metaTileEntity.multi.godforge.util.GodforgeMath.calculateProcessingVoltageForModules;
@@ -375,6 +376,9 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
             ticker++;
             // Check and drain fuel
             if (ticker % (5 * SECONDS) == 0) {
+                // The limit depends on the selected fuel and the unlocked upgrades
+                data.setFuelConsumptionFactor(Math.min(data.getFuelConsumptionFactor(), calculateMaxFuelFactor(data)));
+
                 int maxModuleCount = 8;
                 if (data.isUpgradeActive(CD)) {
                     maxModuleCount += 4;
@@ -495,26 +499,6 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
     }
 
     private void drainFuel() {
-        int fuelConsumptionFactor = data.getFuelConsumptionFactor();
-
-        if (data.getSelectedFuelType() == 0) {
-            if (data.isUpgradeActive(STEM)) {
-                if (fuelConsumptionFactor > ForgeOfGodsData.MAX_RESIDUE_FACTOR_DISCOUNTED) {
-                    data.setFuelConsumptionFactor(ForgeOfGodsData.MAX_RESIDUE_FACTOR_DISCOUNTED);
-                }
-            } else if (fuelConsumptionFactor > ForgeOfGodsData.MAX_RESIDUE_FACTOR) {
-                data.setFuelConsumptionFactor(ForgeOfGodsData.MAX_RESIDUE_FACTOR);
-            }
-        } else if (data.getSelectedFuelType() == 1) {
-            if (data.isUpgradeActive(STEM)) {
-                if (fuelConsumptionFactor > ForgeOfGodsData.MAX_STELLAR_PLASMA_FACTOR_DISCOUNTED) {
-                    data.setFuelConsumptionFactor(ForgeOfGodsData.MAX_STELLAR_PLASMA_FACTOR_DISCOUNTED);
-                }
-            } else if (fuelConsumptionFactor > ForgeOfGodsData.MAX_STELLAR_PLASMA_FACTOR) {
-                data.setFuelConsumptionFactor(ForgeOfGodsData.MAX_STELLAR_PLASMA_FACTOR);
-            }
-        }
-
         int updatedFuelConsumptionFactor = data.getFuelConsumptionFactor();
         data.setFuelConsumption(
             (long) Math.max(calculateFuelConsumption(data) * 5 * (data.isBatteryCharging() ? 2 : 1), 1));
