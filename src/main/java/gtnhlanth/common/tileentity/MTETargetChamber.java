@@ -50,6 +50,7 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.metatileentity.implementations.MTEHatchEnergy;
 import gregtech.api.metatileentity.implementations.MTEHatchInputBus;
 import gregtech.api.recipe.RecipeMap;
@@ -61,7 +62,8 @@ import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTStructureUtility;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.extensions.ArrayExt;
+import gregtech.api.util.OverclockCalculator;
+import gregtech.api.util.ParallelHelper;
 import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.tileentities.machines.IRecipeProcessingAwareHatch;
 import gregtech.common.tileentities.machines.MTEHatchInputBusME;
@@ -84,7 +86,6 @@ public class MTETargetChamber extends MTEBeamMultiBase<MTETargetChamber>
     private static final int ShieldedAccCasingTextureID = Casings.ShieldedAcceleratorCasing.getTextureId();
     private static final int MIN_GLASS_TIER = 6;
     private final ArrayList<MTEHatchInputBus> mMaskInputBusses = new ArrayList<>();
-    private GTRecipe lastRecipe;
     private int lastTCRecipeRate;
     private float lastTCRecipeMinFocus;
     private float lastTCRecipeMinEnergy;
@@ -301,131 +302,90 @@ public class MTETargetChamber extends MTEBeamMultiBase<MTETargetChamber>
 
     @NotNull
     @Override
-    public CheckRecipeResult checkProcessing() {
-        ArrayList<ItemStack> tItems = this.getStoredInputs();
-        // renamed in order to not confuse with focus bus
-        ArrayList<ItemStack> tMaskItemArray = this.getMaskItemStack();
-        // run recipe only if masks present in bus for masks
-        for (ItemStack stack : tMaskItemArray) {
-            if (stack != null && !(stack.getItem() instanceof ItemPhotolithographicMask)) {
-                return CheckRecipeResultRegistry.NO_RECIPE;
-            }
-        }
-        for (ItemStack stack : tItems) {
-            if (stack != null && stack.getItem() instanceof ItemPhotolithographicMask) {
-                return CheckRecipeResultRegistry.NO_RECIPE;
-            }
-        }
+    public boolean supportsVoidProtection() {
+        return true;
+    }
 
-        ArrayList<ItemStack> tItemsWithFocusItem = new ArrayList<>();
-        tItemsWithFocusItem.addAll(tMaskItemArray);
-        tItemsWithFocusItem.addAll(tItems);
-        ItemStack[] tItemsWithFocusItemArray = tItemsWithFocusItem.toArray(new ItemStack[0]);
+    @Override
+    protected void setProcessingLogicPower(ProcessingLogic logic) {
+        logic.setAvailableVoltage(GTValues.VP[(int) getInputVoltageTier()])
+            .setAvailableAmperage(1)
+            .setMaxTierSkips(0);
+    }
 
-        long tVoltageActual = GTValues.VP[(int) this.getInputVoltageTier()];
+    @Override
+    protected ProcessingLogic createProcessingLogic() {
+        return new ProcessingLogic() {
 
-        GTRecipe tRecipe = LanthanidesRecipeMaps.targetChamberRecipes.findRecipeQuery()
-            .items(tItemsWithFocusItemArray)
-            .voltage(tVoltageActual)
-            .filter((GTRecipe recipe) -> {
-                TargetChamberMetadata metadata = recipe.getMetadata(TARGET_CHAMBER_METADATA);
-                if (metadata == null) return false;
+            private TargetChamberMetadata metadata;
+            private float progressTime;
+            private int beamRate;
 
-                BeamInformation recipeInInfo = this.getInputInformation();
-                int particle = metadata.particleID;
+            @Override
+            protected @NotNull CheckRecipeResult validateRecipe(@NotNull GTRecipe recipe) {
+                metadata = recipe.getMetadata(TARGET_CHAMBER_METADATA);
+                BeamInformation beam = getInputInformation();
+                if (metadata == null || beam == null
+                    || beam.getRate() <= 0
+                    || beam.getParticleId() != metadata.particleID
+                    || beam.getFocus() < metadata.minFocus) return CheckRecipeResultRegistry.NO_RECIPE;
+                if (beam.getEnergy() < metadata.minEnergy) return CheckRecipeResultRegistry.LOW_ENERGY;
+                if (beam.getEnergy() > metadata.maxEnergy) return CheckRecipeResultRegistry.HIGH_ENERGY;
 
-                if (recipeInInfo != null) {
-                    return (particle == recipeInInfo.getParticleId() && !(recipeInInfo.getEnergy() < metadata.minEnergy
-                        || recipeInInfo.getEnergy() > metadata.maxEnergy));
-                }
-
-                return false;
-            })
-            .cachedRecipe(this.lastRecipe)
-            .find();
-        if (tRecipe == null) return CheckRecipeResultRegistry.NO_RECIPE;
-
-        TargetChamberMetadata metadata = tRecipe.getMetadata(TARGET_CHAMBER_METADATA);
-        if (metadata == null) return CheckRecipeResultRegistry.NO_RECIPE;
-
-        BeamInformation inputInfo = this.getInputInformation();
-        if (inputInfo == null) return CheckRecipeResultRegistry.NO_RECIPE;
-        float inputEnergy = inputInfo.getEnergy();
-        int inputRate = inputInfo.getRate();
-        int inputParticle = inputInfo.getParticleId();
-        float inputFocus = inputInfo.getFocus();
-
-        if (inputEnergy < metadata.minEnergy) {
-            return CheckRecipeResultRegistry.LOW_ENERGY;
-        } else if (inputEnergy > metadata.maxEnergy) {
-            return CheckRecipeResultRegistry.HIGH_ENERGY;
-        }
-        if (inputFocus < metadata.minFocus) return CheckRecipeResultRegistry.NO_RECIPE;
-        if (inputParticle != metadata.particleID) return CheckRecipeResultRegistry.NO_RECIPE;
-
-        this.lastTCRecipeMinFocus = metadata.minFocus;
-        this.lastTCRecipeMinEnergy = metadata.minEnergy;
-        this.lastTCRecipeMaxEnergy = metadata.maxEnergy;
-        this.lastTCRecipeInputParticle = metadata.particleID;
-        this.lastTCRecipeRate = inputRate;
-
-        // 5 seconds per integer multiple over the rate
-        float progressTime = calculateProgressTime(metadata.amount, inputRate);
-        int batchAmount = 1;
-        if (progressTime < 1) { // Subticking
-            batchAmount = (int) Math.round(1.0 / progressTime);
-
-            if (metadata.focusItem != null) {
-                int maskLimit = 0;
-
-                if (tMaskItemArray != null) {
-                    for (ItemStack t : tMaskItemArray) {
-                        maskLimit += t.stackSize;
-                    }
-                }
-
-                // Limited by mask durability first
-                if (batchAmount > maskLimit) batchAmount = maskLimit;
-                progressTime = 1;
-
-                // If enough mask durability is present, attempt to batch up to 128 instances
-                // while remaining within the mask limit. 128 chosen from normal batch mode
-                if (batchAmount < maskLimit) {
-                    int ratio = Math.min(maskLimit / batchAmount, 128);
-                    batchAmount *= ratio;
-                    progressTime = ratio;
-                }
+                beamRate = beam.getRate();
+                progressTime = calculateProgressTime(metadata.amount, beamRate);
+                if (progressTime >= Integer.MAX_VALUE) return CheckRecipeResultRegistry.DURATION_OVERFLOW;
+                return CheckRecipeResultRegistry.SUCCESSFUL;
             }
 
+            @Override
+            protected @NotNull ParallelHelper createParallelHelper(@NotNull GTRecipe recipe) {
+                // The chamber draws fixed power at its input tier regardless of beam throughput
+                ParallelHelper helper = super.createParallelHelper(recipe).setEUtModifier(0);
+                if (progressTime >= 1) return helper.enableBatchMode(1);
+
+                return helper.setMaxParallel((int) Math.round(1.0 / progressTime))
+                    .enableBatchMode(getMaxBatchSize())
+                    .setMaxParallelCalculator((candidate, limit, fluids, items) -> {
+                        int available = (int) candidate.maxParallelCalculatedByInputs(limit, fluids, items);
+                        // Process only whole extra ticks because ProcessingLogic truncates fractional durations
+                        int firstTick = helper.getCurrentParallel();
+                        return firstTick == 0 ? available : available - available % firstTick;
+                    });
+            }
+
+            @Override
+            protected @NotNull OverclockCalculator createOverclockCalculator(@NotNull GTRecipe recipe) {
+                return super.createOverclockCalculator(recipe).setNoOverclock(true)
+                    .setDuration(Math.max(1, (int) progressTime));
+            }
+
+            @Override
+            protected @NotNull CheckRecipeResult onRecipeStart(@NotNull GTRecipe recipe) {
+                lastTCRecipeMinFocus = metadata.minFocus;
+                lastTCRecipeMinEnergy = metadata.minEnergy;
+                lastTCRecipeMaxEnergy = metadata.maxEnergy;
+                lastTCRecipeInputParticle = metadata.particleID;
+                lastTCRecipeRate = beamRate;
+                calculatedEut = availableVoltage;
+                return CheckRecipeResultRegistry.SUCCESSFUL;
+            }
+        };
+    }
+
+    @Override
+    protected @NotNull CheckRecipeResult doCheckRecipe() {
+        List<ItemStack> masks = getMaskItemStack();
+        for (ItemStack stack : masks) {
+            if (!(stack.getItem() instanceof ItemPhotolithographicMask)) return CheckRecipeResultRegistry.NO_RECIPE;
         }
-
-        this.mMaxProgresstime = (int) progressTime;
-
-        if (this.mMaxProgresstime == Integer.MAX_VALUE - 1 && this.lEUt == Integer.MAX_VALUE - 1)
-            return CheckRecipeResultRegistry.NO_RECIPE;
-
-        double maxParallel = tRecipe
-            .maxParallelCalculatedByInputs(batchAmount, GTValues.emptyFluidStackArray, tItemsWithFocusItemArray);
-        if (batchAmount > maxParallel) batchAmount = (int) maxParallel;
-
-        if (!tRecipe.equals(this.lastRecipe)) this.lastRecipe = tRecipe;
-
-        tRecipe.consumeInput(batchAmount, GTValues.emptyFluidStackArray, tItemsWithFocusItemArray);
-        ItemStack[] itemOutputArray = ArrayExt.copyItemsIfNonEmpty(tRecipe.mOutputs);
-        for (ItemStack stack : itemOutputArray) {
-            stack.stackSize *= batchAmount;
+        List<ItemStack> targets = getStoredInputs();
+        for (ItemStack stack : targets) {
+            if (stack.getItem() instanceof ItemPhotolithographicMask) return CheckRecipeResultRegistry.NO_RECIPE;
         }
-        this.mOutputItems = itemOutputArray;
-
-        this.mEfficiency = (10000 - (this.getIdealStatus() - this.getRepairStatus()) * 1000);
-        this.mEfficiencyIncrease = 10000;
-
-        lEUt = (int) -tVoltageActual;
-        if (this.lEUt > 0) this.lEUt = (-this.lEUt);
-
-        this.updateSlots();
-
-        return CheckRecipeResultRegistry.SUCCESSFUL;
+        masks.addAll(targets);
+        return processingLogic.setInputItems(masks)
+            .process();
     }
 
     private static float calculateProgressTime(int particleAmount, int particleRate) {
@@ -444,7 +404,6 @@ public class MTETargetChamber extends MTEBeamMultiBase<MTETargetChamber>
     @Override
     public void checkMachine(IGregTechTileEntity arg0, ItemStack arg1, List<StructureError> errors) {
         glassTier = -1;
-        this.lastRecipe = null;
         if (!checkPiece("base", 2, 4, 0, errors)) return;
         checkHasEnergyHatch(errors);
         checkOneMaintenanceHatch(errors);
