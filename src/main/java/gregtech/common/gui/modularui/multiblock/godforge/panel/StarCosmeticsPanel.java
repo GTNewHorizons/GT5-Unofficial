@@ -150,8 +150,13 @@ public class StarCosmeticsPanel {
                 .marginBottom(10));
 
         // Text fields
-        miscColumn.child(createMiscTextFieldRow(SyncValues.STAR_ROTATION_SPEED, "spin", 100, hypervisor));
-        miscColumn.child(createMiscTextFieldRow(SyncValues.STAR_SIZE, "size", 40, hypervisor));
+        miscColumn.child(
+            createMiscTextFieldRow(
+                SyncValues.STAR_ROTATION_SPEED,
+                "spin",
+                SyncValues.MAX_STAR_ROTATION_SPEED,
+                hypervisor));
+        miscColumn.child(createMiscTextFieldRow(SyncValues.STAR_SIZE, "size", SyncValues.MAX_STAR_SIZE, hypervisor));
 
         // Animation toggle
         BooleanSyncValue rendererDisabledSyncer = SyncValues.RENDERER_DISABLED

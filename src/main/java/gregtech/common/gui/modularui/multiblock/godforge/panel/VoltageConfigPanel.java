@@ -26,6 +26,7 @@ import gregtech.common.gui.modularui.multiblock.godforge.sync.Modules;
 import gregtech.common.gui.modularui.multiblock.godforge.sync.Panels;
 import gregtech.common.gui.modularui.multiblock.godforge.sync.SyncHypervisor;
 import gregtech.common.gui.modularui.multiblock.godforge.sync.SyncValues;
+import tectech.thing.metaTileEntity.multi.godforge.MTEBaseModule;
 
 public class VoltageConfigPanel {
 
@@ -172,7 +173,7 @@ public class VoltageConfigPanel {
         // Voltage per parallel text field
         column.child(
             new TextFieldWidget().formatAsInteger(true)
-                .numbersLong(() -> 2_000_000_000L, () -> Long.MAX_VALUE)
+                .numbersLong(() -> MTEBaseModule.MIN_PROCESSING_VOLTAGE, () -> Long.MAX_VALUE)
                 .value(
                     new LongValue.Dynamic(processingVoltageSyncer::getLongValue, processingVoltageSyncer::setLongValue))
                 .scrollValues(1, 64, 4, 16)

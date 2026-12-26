@@ -253,7 +253,7 @@ public class GodforgeMath {
 
     public static void calculateProcessingVoltageForModules(MTEBaseModule module, ForgeOfGodsData data,
         int fuelFactor) {
-        long voltage = 2_000_000_000;
+        long voltage = MTEBaseModule.MIN_PROCESSING_VOLTAGE;
 
         if (data.isUpgradeActive(GISS)) {
             voltage += calculateEffectiveFuelFactor(fuelFactor) * 100_000_000L;

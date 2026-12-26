@@ -47,6 +47,8 @@ import tectech.thing.metaTileEntity.multi.base.TTMultiblockBase;
 
 public abstract class MTEBaseModule extends TTMultiblockBase implements ISurvivalConstructable {
 
+    public static final long MIN_PROCESSING_VOLTAGE = 2_000_000_000;
+
     protected final int tier = getTier();
     protected boolean isConnected = false;
     protected double overclockTimeFactor = 2d;
@@ -62,7 +64,7 @@ public abstract class MTEBaseModule extends TTMultiblockBase implements ISurviva
     protected int plasmaTier = 0;
     protected double processingSpeedBonus = 0;
     protected double energyDiscount = 0;
-    protected long processingVoltage = 2_000_000_000;
+    protected long processingVoltage = MIN_PROCESSING_VOLTAGE;
     protected BigInteger powerTally = BigInteger.ZERO;
     protected long recipeTally = 0;
     private long currentRecipeHeat = 0;
