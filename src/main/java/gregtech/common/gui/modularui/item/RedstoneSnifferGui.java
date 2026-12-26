@@ -192,19 +192,17 @@ public class RedstoneSnifferGui {
                         });
                     }
                 });
+                result.sort(
+                    Comparator.comparing((ItemRedstoneSniffer.SnifferEntry e) -> !e.owner.equals("Public"))
+                        .thenComparing(e -> e.owner)
+                        .thenComparing(e -> e.freq, String.CASE_INSENSITIVE_ORDER));
                 return result;
             });
         advancedMapSyncer.setChangeListener(() -> {
             if (!advancedListWidget.getChildren()
                 .isEmpty()) return;
-            List<ItemRedstoneSniffer.SnifferEntry> entries = new ArrayList<>(advancedMapSyncer.getValue());
-            entries.sort((a, b) -> {
-                if (a.owner.equals("Public")) return -1;
-                if (b.owner.equals("Public")) return 1;
-                return a.owner.compareTo(b.owner);
-            });
             List<IWidget> advancedList = processAdvancedFrequencies(
-                entries,
+                advancedMapSyncer.getValue(),
                 advancedListWidget,
                 guiSyncManager,
                 playerIsOpSyncer,
