@@ -15,6 +15,7 @@ import com.google.common.io.ByteArrayDataInput;
 import cpw.mods.fml.common.network.ByteBufUtils;
 import gregtech.api.net.GTPacket;
 import gregtech.api.net.GTPacketTypes;
+import gregtech.api.net.IClientboundPacket;
 import gregtech.client.GTCapesClientHandler;
 import io.netty.buffer.ByteBuf;
 
@@ -22,7 +23,7 @@ import io.netty.buffer.ByteBuf;
  * Sent from the server to the client, informing it about what cape one or multiple players selected.
  */
 @ParametersAreNonnullByDefault
-public class GTPacketBroadcastCapes extends GTPacket {
+public class GTPacketBroadcastCapes extends GTPacket implements IClientboundPacket {
 
     private Map<UUID, String> capes;
 

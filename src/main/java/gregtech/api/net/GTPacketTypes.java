@@ -22,7 +22,7 @@ public enum GTPacketTypes {
     BLOCK_EVENT(2, new GTPacketBlockEvent()),
     POLLUTION(4, new GTPacketPollution()),
     CLIENT_PREFERENCE(9, new GTPacketClientPreference()),
-    SET_CONFIGURATION_CIRCUIT(12, new GTPacketSetConfigurationCircuit()),
+    // ID 12 unused, was SET_CONFIGURATION_CIRCUIT
     UPDATE_ITEM(13, new GTPacketUpdateItem()),
     SEND_COVER_DATA(16, new GTPacketSendCoverData()),
     REQUEST_COVER_DATA(17, new GTPacketRequestCoverData()),
