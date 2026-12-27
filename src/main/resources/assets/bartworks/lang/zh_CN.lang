@@ -90,8 +90,6 @@ tooltip.labparts.6.name=这是一种很弱的培养菌,不能在细菌培养皿�
 tooltip.labparts.7.name=一个DNA烧瓶,内含: %s
 tooltip.labparts.8.name=一个质粒单元,内含: %s
 
-tooltip.tile.waterpump.0.name=在有燃料时,产出
-tooltip.tile.waterpump.1.name=L/s水.
 tooltip.tile.waterpump.2.name=必须放在地上.
 
 tooltip.tile.mbf.1.name=污染每秒

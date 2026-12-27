@@ -2,6 +2,8 @@ package gregtech.api.metatileentity.implementations;
 
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.LinkedList;
@@ -12,8 +14,13 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.ChunkCoordinates;
 import net.minecraft.util.StatCollector;
+import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
+import org.jetbrains.annotations.Nullable;
+
+import appeng.api.crafting.IPatternTargetKey;
+import appeng.api.crafting.IPatternTargetKeyProvider;
 import gregtech.api.enums.Dyes;
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.Textures;
@@ -249,6 +256,57 @@ public abstract class MTEHatch extends MTEBasicTank implements ICasingTexturePro
     @Override
     public ItemStack getMachineCraftingIcon() {
         return this.ae2CraftingIcon;
+    }
+
+    /**
+     * Returns the multiblock that set this hatch's crafting icon, or null if it is gone or not loaded.
+     */
+    @Nullable
+    protected MTEMultiBlockBase getCraftingIconOwner() {
+        final ChunkCoordinates owner = this.ae2CraftingIconOwner;
+        final IGregTechTileEntity base = getBaseMetaTileEntity();
+        if (owner == null || base == null) return null;
+        final World world = base.getWorld();
+        if (world == null || !world.blockExists(owner.posX, owner.posY, owner.posZ)) return null;
+        return world.getTileEntity(owner.posX, owner.posY, owner.posZ) instanceof IGregTechTileEntity ownerBase
+            && ownerBase.getMetaTileEntity() instanceof MTEMultiBlockBase multi ? multi : null;
+    }
+
+    /**
+     * Returns the pattern target key of the multiblock this input hatch feeds, or the not ready key if it is unformed.
+     */
+    @Nullable
+    protected IPatternTargetKey getOwnerPatternTargetKey() {
+        final MTEMultiBlockBase owner = getCraftingIconOwner();
+        // A multiblock that breaks clears the owner, so no owner also means "not formed".
+        if (owner == null || !owner.mMachine) return IPatternTargetKey.NOT_READY;
+        return owner.getPatternTargetKey(this);
+    }
+
+    @Nullable
+    @Override
+    public IPatternTargetKey getSubnetTargetKey(Collection<IPatternTargetKeyProvider> inputs) {
+        final MTEMultiBlockBase owner = getUniqueInputOwner();
+        if (owner == null) return null;
+
+        final List<MTEHatch> hatches = new ArrayList<>(inputs.size());
+        for (IPatternTargetKeyProvider input : inputs) {
+            if (!(input instanceof MTEHatch hatch) || hatch.getUniqueInputOwner() != owner) return null;
+            hatches.add(hatch);
+        }
+        return owner.getSubnetPatternTargetKey(hatches);
+    }
+
+    @Nullable
+    private MTEMultiBlockBase getUniqueInputOwner() {
+        MTEMultiBlockBase owner = null;
+        for (IHatchWatcher watcher : watchers) {
+            if (watcher instanceof MTEMultiBlockBase controller && controller.isValid() && controller.mMachine) {
+                if (owner != null) return null;
+                owner = controller;
+            }
+        }
+        return owner;
     }
 
     /**

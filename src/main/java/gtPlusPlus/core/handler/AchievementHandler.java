@@ -19,13 +19,11 @@ import cpw.mods.fml.common.gameevent.PlayerEvent.ItemCraftedEvent;
 import cpw.mods.fml.common.gameevent.PlayerEvent.ItemSmeltedEvent;
 import gregtech.GTMod;
 import gregtech.api.enums.ItemList;
-import gregtech.api.enums.Materials;
 import gtPlusPlus.core.lib.GTPPCore;
 import gtPlusPlus.core.material.MaterialsAlloy;
 import gtPlusPlus.core.material.MaterialsElements;
 import gtPlusPlus.core.util.minecraft.ItemUtils;
 import gtPlusPlus.xmod.gregtech.api.enums.GregtechItemList;
-import gtPlusPlus.xmod.gregtech.common.items.MetaGeneratedGregtechTools;
 
 public class AchievementHandler {
 
@@ -38,19 +36,7 @@ public class AchievementHandler {
 
     public AchievementHandler() {
         // register first
-        this.registerAchievement(
-            aBaseAchievementName,
-            0,
-            0,
-            MetaGeneratedGregtechTools.getInstance()
-                .getToolWithStats(
-                    MetaGeneratedGregtechTools.ANGLE_GRINDER,
-                    1,
-                    Materials.Osmium,
-                    Materials.Osmium,
-                    null),
-            "",
-            true);
+        this.registerAchievement(aBaseAchievementName, 0, 0, GregtechItemList.Casing_Multi_Use.get(1), "", true);
 
         // First multi anyone really needs
         this.registerAchievement(
@@ -131,13 +117,6 @@ public class AchievementHandler {
             2,
             -10,
             GregtechItemList.Casing_Coil_BlastSmelter.get(1),
-            aBaseAchievementName,
-            false);
-        this.registerAchievement(
-            "casing.cyclotron.coil",
-            3,
-            -10,
-            GregtechItemList.Casing_Cyclotron_Coil.get(1),
             aBaseAchievementName,
             false);
         this.registerAchievement(
@@ -376,8 +355,6 @@ public class AchievementHandler {
              */
             else if (aUnlocalName.equals("gtplusplus.blockcasings.14")) {
                 this.issueAchievement(aPlayer, "casing.abs");
-            } else if (aUnlocalName.equals("gtplusplus.blockcasings.2.9")) {
-                this.issueAchievement(aPlayer, "casing.cyclotron.coil");
             } else if (aUnlocalName.equals("gtplusplus.blockcasings.3.2")) {
                 this.issueAchievement(aPlayer, "casing.multiuse");
             } else if (aUnlocalName.equals("gtplusplus.blockcasings.3.15")) {

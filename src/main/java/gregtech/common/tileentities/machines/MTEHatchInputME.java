@@ -77,6 +77,7 @@ import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.recipe.check.SimpleCheckRecipeResult;
 import gregtech.api.render.TextureFactory;
+import gregtech.api.util.DataStickDisplay;
 import gregtech.api.util.GTDataUtils;
 import gregtech.api.util.GTSplit;
 import gregtech.api.util.GTUtility;
@@ -234,35 +235,25 @@ public class MTEHatchInputME extends MTEHatchInput implements IPowerChannelState
 
             if (curr.getStackSize() < minAutoPullAmount) continue;
 
-            Slot oldSlot = slots[index];
-            FluidStack oldStack = null;
-            if (oldSlot != null && oldSlot.extracted != null) oldStack = oldSlot.extracted.copy();
-
-            setSlotConfig(index, GTUtility.copyAmount(1, curr.getFluidStack()));
-
-            Slot newSlot = slots[index];
-            FluidStack newStack = null;
-            if (newSlot != null) {
-                newSlot.extracted = newStack = GTUtility.createFluidStack(curr.getFluidStack(), curr.getStackSize());
-                newSlot.extractedAmount = GTUtility.getFluidAmount(newSlot.extracted);
-            }
-            boolean sametype = GTUtility.areFluidsEqual(oldStack, newStack);
-            if (newStack != null) {
-                // lower amount/disappearance is not considered 'new fluids'
-                if (sametype) {
-                    if (GTUtility.getFluidAmount(newStack) > GTUtility.getFluidAmount(oldStack)) {
-                        justHadNewFluids = true; // same type, higher amount
-                    }
-                } else {
-                    justHadNewFluids = true; // different type
-                }
-            }
-            if (!((oldStack == null && newStack == null) || sametype)) {
+            Slot slot = slots[index];
+            FluidStack newStack = GTUtility.createFluidStack(curr.getFluidStack(), curr.getStackSize());
+            // lower amount/disappearance is not considered 'new fluids'
+            if (slot == null || !GTUtility.areFluidsEqual(slot.config, newStack)) {
+                slots[index] = slot = new Slot(GTUtility.copyAmount(1, newStack));
                 configChanged = true;
+                justHadNewFluids = true; // different type
+            } else if (slot.extracted == null || curr.getStackSize() > GTUtility.getFluidAmount(slot.extracted)) {
+                justHadNewFluids = true; // same type, higher amount
             }
+            slot.extracted = newStack;
+            slot.extractedAmount = curr.getStackSize();
             index++;
         }
-        Arrays.fill(slots, index, slots.length, null);
+        for (int i = index; i < slots.length; i++) {
+            if (slots[i] == null) continue;
+            slots[i] = null;
+            configChanged = true;
+        }
         if (configChanged) configureWatchers();
     }
 
@@ -956,8 +947,7 @@ public class MTEHatchInputME extends MTEHatchInput implements IPowerChannelState
         ItemStack dataStick = aPlayer.inventory.getCurrentItem();
         if (!ItemList.Tool_DataStick.isStackEqual(dataStick, false, true)) return;
 
-        dataStick.stackTagCompound = getCopiedData(aPlayer);
-        dataStick.setStackDisplayName("Stocking Input Hatch Configuration");
+        DataStickDisplay.write(dataStick, getCopiedData(aPlayer), "stocking_hatch");
         aPlayer.addChatMessage(new ChatComponentTranslation("GT5U.machines.stocking_bus.saved"));
     }
 

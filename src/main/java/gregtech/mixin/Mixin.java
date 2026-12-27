@@ -23,6 +23,9 @@ public enum Mixin implements IMixins {
     WorldMixin(new MixinBuilder("Block update detection")
         .addCommonMixins("minecraft.WorldMixin")
         .setPhase(Phase.EARLY)),
+    BlockMixin(new MixinBuilder("Vanilla compressed block machine update detection")
+        .addCommonMixins("minecraft.BlockMixin")
+        .setPhase(Phase.EARLY)),
     LanguageRegistryMixin(new MixinBuilder()
         .addCommonMixins("minecraft.LanguageRegistryMixin")
         .setPhase(Phase.EARLY)),
@@ -45,12 +48,6 @@ public enum Mixin implements IMixins {
             "minecraft.accessors.GuiTextFieldMixin",
             "minecraft.accessors.TessellatorMixin")
         .setPhase(Phase.EARLY)),
-    RemoveItemStack(new MixinBuilder()
-        .addCommonMixins(
-            "minecraft.ItemStackMixin_MetaItemRemover"
-        )
-        .setPhase(Phase.EARLY)
-    ),
     ItemMixinCoverFix(new MixinBuilder("Allow cover items to bypass sneak checks")
         .addCommonMixins("minecraft.ItemMixin")
         .setPhase(Phase.EARLY)),

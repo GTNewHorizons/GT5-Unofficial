@@ -9,7 +9,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
-import java.util.stream.Collectors;
 
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -20,7 +19,9 @@ import com.cleanroommc.modularui.api.IPanelHandler;
 import com.cleanroommc.modularui.api.drawable.IDrawable;
 import com.cleanroommc.modularui.api.widget.IWidget;
 import com.cleanroommc.modularui.drawable.UITexture;
+import com.cleanroommc.modularui.factory.PosGuiData;
 import com.cleanroommc.modularui.screen.ModularPanel;
+import com.cleanroommc.modularui.screen.UISettings;
 import com.cleanroommc.modularui.utils.Alignment;
 import com.cleanroommc.modularui.value.sync.BooleanSyncValue;
 import com.cleanroommc.modularui.value.sync.DoubleSyncValue;
@@ -38,6 +39,7 @@ import com.cleanroommc.modularui.widgets.slot.FluidSlot;
 import com.cleanroommc.modularui.widgets.slot.ItemSlot;
 import com.gtnewhorizons.modularui.api.widget.Interactable;
 
+import gregtech.api.enums.Mods;
 import gregtech.api.enums.TieredVariant;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.BaseTileEntity;
@@ -49,6 +51,8 @@ import gregtech.api.util.GTTooltipDataCache;
 import gregtech.api.util.GTUtility;
 import gregtech.common.gui.modularui.util.MachineModularSlot;
 import gregtech.common.modularui2.widget.GTProgressWidget;
+import gregtech.nei.transfer.RecipeTransferClient;
+import gregtech.nei.transfer.RecipeTransferSyncHandler;
 import it.unimi.dsi.fastutil.chars.CharList;
 import tectech.thing.metaTileEntity.pipe.MTEPipeData;
 import tectech.thing.metaTileEntity.pipe.MTEPipeLaser;
@@ -81,6 +85,16 @@ public class MTEBasicMachineBaseGui<T extends MTEBasicMachine> extends MTETiered
     }
 
     @Override
+    public ModularPanel build(PosGuiData guiData, PanelSyncManager syncManager, UISettings uiSettings) {
+        RecipeTransferSyncHandler recipeTransfer = new RecipeTransferSyncHandler(machine);
+        syncManager.syncValue(RecipeTransferSyncHandler.KEY, recipeTransfer);
+        if (syncManager.isClient() && Mods.NotEnoughItems.isModLoaded() && machine.getRecipeMap() != null) {
+            uiSettings.customContainer(() -> RecipeTransferClient.createContainer(machine, recipeTransfer));
+        }
+        return super.build(guiData, syncManager, uiSettings);
+    }
+
+    @Override
     protected void registerSyncValues(PanelSyncManager syncManager) {
         super.registerSyncValues(syncManager);
         BooleanSyncValue itemSync = new BooleanSyncValue(
@@ -92,7 +106,7 @@ public class MTEBasicMachineBaseGui<T extends MTEBasicMachine> extends MTETiered
         syncManager.syncValue("itemAutoOutput", itemSync);
         syncManager.syncValue("fluidAutoOutput", fluidSync);
 
-        syncManager.registerSlotGroup("item_inv", 1 + ((properties.maxItemInputs - 1) / 3));
+        syncManager.registerSlotGroup("item_inv", Math.max(1, getInputSlotCols()));
 
         initErrors(syncManager);
     }
@@ -343,7 +357,10 @@ public class MTEBasicMachineBaseGui<T extends MTEBasicMachine> extends MTETiered
     }
 
     protected ParentWidget<?> createItemInputSlots(ModularPanel panel, PanelSyncManager syncManager) {
-        return new ParentWidget<>().size(3 * SLOT_SIZE)
+        int width = Math.max(3, getInputSlotCols()) * SLOT_SIZE;
+        int height = Math.max(3, getInputSlotRows()) * SLOT_SIZE;
+
+        return new ParentWidget<>().size(width, height)
             .child(
                 new Grid().coverChildren()
                     .gridOfElements(
@@ -411,95 +428,60 @@ public class MTEBasicMachineBaseGui<T extends MTEBasicMachine> extends MTETiered
     }
 
     protected List<CharList> mapInSlotsToMatrix() {
-        int slots = properties.maxItemInputs;
-        String[] matrix = new String[1 + ((slots - 1) / 3)];
-
-        Arrays.fill(matrix, "");
-        switch (slots) {
-            case 1 -> matrix[0] = "c";
-            case 2 -> matrix[0] = "cc";
-            case 3 -> matrix[0] = "ccc";
-            case 4 -> {
-                matrix[0] = "cc";
-                matrix[1] = "cc";
-            }
-            case 5 -> {
-                matrix[0] = " cc";
-                matrix[1] = "ccc";
-            }
-            case 6 -> {
-                matrix[0] = "ccc";
-                matrix[1] = "ccc";
-            }
-            case 7 -> {
-                matrix[0] = "ccc";
-                matrix[1] = "ccc";
-                matrix[2] = "  c";
-            }
-            case 8 -> {
-                matrix[0] = "ccc";
-                matrix[1] = "ccc";
-                matrix[2] = " cc";
-            }
-            case 9 -> {
-                matrix[0] = "ccc";
-                matrix[1] = "ccc";
-                matrix[2] = "ccc";
-            }
-        }
-
-        return Arrays.stream(matrix)
-            .map(String::toCharArray)
-            .map(CharList::of)
-            .collect(Collectors.toList());
+        return buildSlotMatrix(properties.maxItemInputs, getInputSlotCols(), true);
     }
 
     protected List<CharList> mapOutSlotsToMatrix() {
-        int slots = properties.maxItemOutputs;
+        return buildSlotMatrix(properties.maxItemOutputs, 3, false);
+    }
 
-        String[] matrix = new String[1 + ((slots - 1) / 3)];
-
-        Arrays.fill(matrix, "");
-        switch (slots) {
-            case 1 -> matrix[0] = "c";
-            case 2 -> matrix[0] = "cc";
-            case 3 -> matrix[0] = "ccc";
-            case 4 -> {
-                matrix[0] = "cc";
-                matrix[1] = "cc";
-            }
-            case 5 -> {
-                matrix[0] = "ccc";
-                matrix[1] = "cc ";
-            }
-            case 6 -> {
-                matrix[0] = "ccc";
-                matrix[1] = "ccc";
-            }
-            case 7 -> {
-                matrix[0] = "ccc";
-                matrix[1] = "ccc";
-                matrix[2] = "c  ";
-            }
-            case 8 -> {
-                matrix[0] = "ccc";
-                matrix[1] = "ccc";
-                matrix[2] = "cc ";
-            }
-            case 9 -> {
-                matrix[0] = "ccc";
-                matrix[1] = "ccc";
-                matrix[2] = "ccc";
-            }
+    protected int getInputSlotCols() {
+        int slots = properties.maxItemInputs;
+        if (slots <= 3) {
+            return slots;
         }
-        return Arrays.stream(matrix)
-            .map(String::toCharArray)
-            .map(CharList::of)
-            .collect(Collectors.toList());
+        return (int) Math.ceil(Math.sqrt(slots));
+    }
+
+    protected int getInputSlotRows() {
+        int slots = properties.maxItemInputs;
+        int cols = getInputSlotCols();
+        return (slots + cols - 1) / cols;
+    }
+
+    protected List<CharList> buildSlotMatrix(int slots, int columns, boolean alignRight) {
+        int rows = (slots + columns - 1) / columns;
+        List<CharList> matrix = new ArrayList<>(rows);
+
+        int remaining = slots;
+        for (int r = 0; r < rows; r++) {
+            int count = Math.min(columns, remaining);
+            char[] row = new char[columns];
+            Arrays.fill(row, ' ');
+
+            int start = alignRight ? (columns - count) : 0;
+            Arrays.fill(row, start, start + count, 'c');
+
+            matrix.add(CharList.of(row));
+            remaining -= count;
+        }
+        return matrix;
     }
 
     @Override
     protected boolean doesAddGregTechLogo() {
         return this.mAddGregTechLogo;
+    }
+
+    @Override
+    protected int getBasePanelWidth() {
+        int extraCols = Math.max(0, getInputSlotCols() - 3);
+        return super.getBasePanelWidth() + extraCols * SLOT_SIZE;
+    }
+
+    @Override
+    protected int getBasePanelHeight() {
+        int extraRows = Math.max(0, getInputSlotRows() - 3);
+        return super.getBasePanelHeight() + extraRows * SLOT_SIZE;
     }
 }

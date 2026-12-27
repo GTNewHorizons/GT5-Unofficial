@@ -15,6 +15,7 @@ import net.minecraft.nbt.NBTBase;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
@@ -26,6 +27,8 @@ import com.cleanroommc.modularui.screen.ModularPanel;
 import com.cleanroommc.modularui.screen.UISettings;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
 import com.glodblock.github.common.item.ItemFluidVoidStorageCell;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentItemName;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 
 import appeng.api.AEApi;
 import appeng.api.config.Actionable;
@@ -572,12 +575,12 @@ public class MTEHatchOutputBusME extends MTEHatchOutputBus implements IPowerChan
     }
 
     @Override
-    public String[] getInfoData() {
-        return provider.getInfoData(
+    public void getInfoData(List<IChatComponent> info) {
+        provider.getInfoData(
+            info,
             getAEDiagnostics(),
             "GT5U.infodata.hatch.output_bus_me",
-            (IAEItemStack s) -> s.getItem()
-                .getItemStackDisplayName(s.getItemStack()));
+            (IAEItemStack s) -> new ChatComponentItemName(s.getItemStack()));
     }
 
     @Override
@@ -588,6 +591,11 @@ public class MTEHatchOutputBusME extends MTEHatchOutputBus implements IPowerChan
     @Override
     public @NotNull String getUnitSuffix() {
         return "";
+    }
+
+    @Override
+    public @NotNull IChatComponent getAmountComponent(long amount) {
+        return new ChatComponentNumber(amount);
     }
 
     @Override

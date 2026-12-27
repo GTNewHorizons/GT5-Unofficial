@@ -2,152 +2,46 @@ package gtPlusPlus.core.item.chemistry;
 
 import static gregtech.api.enums.Mods.GTPlusPlus;
 
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 
-import net.minecraft.client.renderer.texture.IIconRegister;
-import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.item.EnumRarity;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.EnumChatFormatting;
-import net.minecraft.util.IIcon;
-import net.minecraft.util.StatCollector;
 
-import gregtech.api.util.StringUtils;
-import gtPlusPlus.core.item.base.misc.BaseItemParticle;
-import gtPlusPlus.core.material.Particle;
-import gtPlusPlus.core.material.Particle.ElementaryGroup;
-import gtPlusPlus.core.util.Utils;
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
+import gregtech.api.enums.GTValues;
+import gtPlusPlus.core.creative.AddToCreativeTab;
+import gtPlusPlus.core.item.base.CoreItem;
 
-public class StandardBaseParticles extends BaseItemParticle {
+public class StandardBaseParticles extends CoreItem {
 
-    public static HashMap<String, Integer> NameToMetaMap = new HashMap<>();
-    public static HashMap<Integer, String> MetaToNameMap = new HashMap<>();
+    public static final int UNKNOWN_META = 24;
 
     public StandardBaseParticles() {
-        super("Base", aTypes.length, EnumRarity.rare);
-    }
+        super(
+            "particleBase",
+            AddToCreativeTab.tabOther,
+            64,
+            0,
+            GTValues.emptyStringArray,
+            EnumRarity.rare,
+            false,
+            null);
 
-    private static final String[] aTypes = new String[] { "Graviton", "Up", "Down", "Charm", "Strange", "Top", "Bottom",
-        "Electron", "Electron Neutrino", "Muon", "Muon Neutrino", "Tau", "Tau Neutrino", "Gluon", "Photon", "Z Boson",
-        "W Boson", "Higgs Boson", "Proton", "Neutron", "Lambda", "Omega", "Pion", "ETA Meson", "Unknown" };
-
-    public IIcon[] icons = new IIcon[aTypes.length];
-
-    static {
-        // Generate Ions
-        int key = 0;
-
-        for (String s : aTypes) {
-            // Map names to Meta
-            NameToMetaMap.put(StringUtils.sanitizeString(s.toLowerCase()), key);
-            MetaToNameMap.put(key, StringUtils.sanitizeString(s.toLowerCase()));
-            for (Particle o : Particle.aMap) {
-                int aColour = 0;
-                if (o.mParticleName.equalsIgnoreCase(s)) {
-                    if (o.mParticleType == ElementaryGroup.BARYON) {
-                        aColour = Utils.rgbtoHexValue(174, 226, 156);
-                        aColourMap.put(key++, aColour);
-                    } else if (o.mParticleType == ElementaryGroup.BOSON) {
-                        if (o == Particle.HIGGS_BOSON) {
-                            aColour = Utils.rgbtoHexValue(226, 196, 104);
-                            aColourMap.put(key++, aColour);
-                        } else {
-                            aColour = Utils.rgbtoHexValue(226, 52, 66);
-                            aColourMap.put(key++, aColour);
-                        }
-                    } else if (o.mParticleType == ElementaryGroup.LEPTON) {
-                        aColour = Utils.rgbtoHexValue(126, 226, 95);
-                        aColourMap.put(key++, aColour);
-                    } else if (o.mParticleType == ElementaryGroup.MESON) {
-                        aColour = Utils.rgbtoHexValue(90, 154, 226);
-                        aColourMap.put(key++, aColour);
-                    } else {
-                        aColour = Utils.rgbtoHexValue(188, 61, 226);
-                        aColourMap.put(key++, aColour);
-                    }
-                }
-            }
-        }
+        setHasSubtypes(true);
+        setTextureName(GTPlusPlus.ID + ":particle/24");
     }
 
     @Override
-    public String[] getAffixes() {
-        return new String[] { "", "" };
+    public String getUnlocalizedName(ItemStack stack) {
+        return stack.getItemDamage() == UNKNOWN_META ? "item.particle.base.Unknown" : "item.particle.base.Removed";
     }
 
     @Override
-    public String getUnlocalizedName() {
-        return "";
-    }
-
-    @Override
-    public String getUnlocalizedName(final ItemStack itemStack) {
-        return "item.particle.base" + "." + aTypes[itemStack.getItemDamage()];
-    }
-
-    public static Particle getParticle(ItemStack aStack) {
-        ArrayList<Particle> g = Particle.aMap;
-        for (Particle p : g) {
-            String aPartName = StringUtils.sanitizeString(p.mParticleName.toLowerCase());
-            String expectedPart = StringUtils.sanitizeString(aTypes[aStack.getItemDamage()].toLowerCase());
-            if (aPartName.equals(expectedPart)) {
-                return p;
-            }
-        }
-        return Particle.UNKNOWN;
-    }
-
-    @Override
-    public int getColorFromItemStack(final ItemStack stack, final int HEX_OxFFFFFF) {
-        // return Utils.rgbtoHexValue(200, 200, 200);
-        return super.getColorFromParentClass(stack, HEX_OxFFFFFF);
-    }
-
-    @Override
-    public void addInformation(ItemStack stack, EntityPlayer player, List<String> list, boolean adv) {
-        Particle aCharge = getParticle(stack);
-        EnumChatFormatting aColour = EnumChatFormatting.GRAY;
-        if (aCharge != null) {
-            String aGroup = aCharge.mParticleType.name()
-                .toLowerCase();
-            if (aGroup.toLowerCase()
-                .contains("quark")) {
-                aColour = EnumChatFormatting.LIGHT_PURPLE;
-            } else if (aGroup.toLowerCase()
-                .contains("lepton")) {
-                    aColour = EnumChatFormatting.GREEN;
-                } else if (aCharge == Particle.HIGGS_BOSON) {
-                    aColour = EnumChatFormatting.YELLOW;
-                } else if (aGroup.toLowerCase()
-                    .contains("boson")) {
-                        aColour = EnumChatFormatting.RED;
-                    } else if (aGroup.toLowerCase()
-                        .contains("baryon")) {
-                            aColour = EnumChatFormatting.BLUE;
-                        } else if (aGroup.toLowerCase()
-                            .contains("meson")) {
-                                aColour = EnumChatFormatting.WHITE;
-                            }
-            String aGroupKey = "gtpp.tooltip.base_particles.type." + aGroup;
-            String aState = aColour + StatCollector.translateToLocal(aGroupKey) + EnumChatFormatting.RESET;
-            list.add(
-                EnumChatFormatting.GRAY
-                    + StatCollector.translateToLocalFormatted("gtpp.tooltip.base_particles.type", aState));
-        }
-        super.addInformation(stack, player, list, adv);
-    }
-
-    @Override
-    public void registerIcons(IIconRegister reg) {
-        for (int i = 0; i < this.icons.length; i++) {
-            this.icons[i] = reg.registerIcon(GTPlusPlus.ID + ":particle/" + i);
-        }
-    }
-
-    @Override
-    public IIcon getIconFromDamage(int meta) {
-        return this.icons[meta];
+    @SideOnly(Side.CLIENT)
+    public void getSubItems(Item item, CreativeTabs tab, List<ItemStack> list) {
+        list.add(new ItemStack(item, 1, UNKNOWN_META));
     }
 }

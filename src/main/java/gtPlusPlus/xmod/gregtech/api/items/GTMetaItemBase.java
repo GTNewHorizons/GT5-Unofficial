@@ -1,5 +1,6 @@
 package gtPlusPlus.xmod.gregtech.api.items;
 
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatFluid;
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static gregtech.api.enums.GTValues.V;
 
@@ -90,7 +91,7 @@ public abstract class GTMetaItemBase extends GTGenericItem
                     + EnumChatFormatting.GRAY);
             tooltip.add(
                 EnumChatFormatting.BLUE
-                    + (formatNumber(tFluid == null ? 0 : tFluid.amount) + "L / " + formatNumber(tStats[0]) + "L")
+                    + (formatFluid(tFluid == null ? 0 : tFluid.amount) + " / " + formatFluid(tStats[0]))
                     + EnumChatFormatting.GRAY);
         }
     }

@@ -22,6 +22,9 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
+import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.Constants;
@@ -69,7 +72,6 @@ import gregtech.api.interfaces.IPhysicalCircuitDisplay;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.OCMethod;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatchInputBus;
@@ -78,6 +80,7 @@ import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.recipe.check.SimpleCheckRecipeResult;
 import gregtech.api.render.TextureFactory;
+import gregtech.api.util.DataStickDisplay;
 import gregtech.api.util.GTDataUtils;
 import gregtech.api.util.GTSplit;
 import gregtech.api.util.GTUtility;
@@ -434,10 +437,12 @@ public class MTEHatchInputBusME extends MTEHatchInputBus implements IRecipeProce
     }
 
     @Override
-    public String[] getInfoData() {
-        return new String[] { getProxy().isActive() ? "GT5U.infodata.hatch.crafting_input_me.bus.online"
-            : IGregTechDeviceInformation
-                .encode("GT5U.infodata.hatch.crafting_input_me.bus.offline", getAEDiagnostics()) };
+    public void getInfoData(List<IChatComponent> info) {
+        info.add(
+            getProxy().isActive() ? new ChatComponentTranslation("GT5U.infodata.hatch.crafting_input_me.bus.online")
+                : new ChatComponentTranslation(
+                    "GT5U.infodata.hatch.crafting_input_me.bus.offline",
+                    getAEDiagnostics().setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED))));
     }
 
     @Override
@@ -498,8 +503,7 @@ public class MTEHatchInputBusME extends MTEHatchInputBus implements IRecipeProce
         ItemStack dataStick = aPlayer.inventory.getCurrentItem();
         if (!ItemList.Tool_DataStick.isStackEqual(dataStick, false, true)) return;
 
-        dataStick.stackTagCompound = getCopiedData(aPlayer);
-        dataStick.setStackDisplayName("Stocking Input Bus Configuration");
+        DataStickDisplay.write(dataStick, getCopiedData(aPlayer), "stocking_bus");
         aPlayer.addChatMessage(new ChatComponentTranslation("GT5U.machines.stocking_bus.saved"));
     }
 
@@ -726,35 +730,25 @@ public class MTEHatchInputBusME extends MTEHatchInputBus implements IRecipeProce
 
             if (curr.getStackSize() < minAutoPullStackSize) continue;
 
-            Slot oldSlot = slots[index];
-            ItemStack oldStack = null;
-            if (oldSlot != null && oldSlot.extracted != null) oldStack = oldSlot.extracted.copy();
-
-            setSlotConfig(index, GTUtility.copyAmount(1, curr.getItemStack()));
-
-            Slot newSlot = slots[index];
-            ItemStack newStack = null;
-            if (newSlot != null) {
-                newSlot.extracted = newStack = curr.getItemStack();
-                newSlot.extractedAmount = newSlot.extracted.stackSize;
-            }
-            boolean sametype = GTUtility.areStacksEqual(oldStack, newStack);
-            if (newStack != null) {
-                // lower amount/disappearance is not considered 'new items'
-                if (sametype) {
-                    if (newStack.stackSize > oldStack.stackSize) {
-                        justHadNewItems = true; // same type, higher amount
-                    }
-                } else {
-                    justHadNewItems = true; // different type
-                }
-            }
-            if (!((oldStack == null && newStack == null) || sametype)) {
+            Slot slot = slots[index];
+            ItemStack newStack = curr.getItemStack();
+            // lower amount/disappearance is not considered 'new items'
+            if (slot == null || !slot.prototypeStack.isSameType(curr)) {
+                slots[index] = slot = new Slot(GTUtility.copyAmount(1, newStack));
                 configChanged = true;
+                justHadNewItems = true; // different type
+            } else if (slot.extracted == null || newStack.stackSize > slot.extracted.stackSize) {
+                justHadNewItems = true; // same type, higher amount
             }
+            slot.extracted = newStack;
+            slot.extractedAmount = newStack.stackSize;
             index++;
         }
-        Arrays.fill(slots, index, slots.length, null);
+        for (int i = index; i < slots.length; i++) {
+            if (slots[i] == null) continue;
+            slots[i] = null;
+            configChanged = true;
+        }
         if (configChanged) configureWatchers();
     }
 

@@ -45,7 +45,7 @@ public class CoverWirelessController extends CoverAdvancedRedstoneReceiverBase {
     }
 
     @Override
-    protected void readDataFromNbt(NBTBase nbt) {
+    protected void readSettingsDataFromNbt(NBTBase nbt) {
         // Meta item 747 used to be CoverRedstoneReceiverInternal, whose data was an int bit field.
         if (nbt instanceof NBTTagInt legacyData) {
             int data = legacyData.func_150287_d();
@@ -59,7 +59,7 @@ public class CoverWirelessController extends CoverAdvancedRedstoneReceiverBase {
             return;
         }
 
-        super.readDataFromNbt(nbt);
+        super.readSettingsDataFromNbt(nbt);
         if (!tag.hasKey("mode")) setMode(GateMode.SINGLE_SOURCE);
         state = State.values()[tag.getByte("state")];
     }

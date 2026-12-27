@@ -80,6 +80,7 @@ public class RecipeLoader2 {
         // Compact MK1 Fusion Disassembly Recipe
         GTValues.RA.stdBuilder()
             .itemInputs(ItemRefer.Compact_Fusion_Coil_T0.get(1))
+            .circuit(1)
             .itemOutputs(ItemList.Casing_Coil_Superconductor.get(3))
             .duration(30 * SECONDS)
             .eut(TierEU.RECIPE_ZPM)
@@ -88,6 +89,7 @@ public class RecipeLoader2 {
         // Compact MK2 Fusion Disassembly Recipe
         GTValues.RA.stdBuilder()
             .itemInputs(ItemRefer.Compact_Fusion_Coil_T1.get(1))
+            .circuit(1)
             .itemOutputs(ItemList.Casing_Fusion_Coil.get(3))
             .duration(30 * SECONDS)
             .eut(TierEU.RECIPE_UV)
@@ -96,6 +98,7 @@ public class RecipeLoader2 {
         // Compact MK3 Fusion Disassembly Recipe
         GTValues.RA.stdBuilder()
             .itemInputs(ItemRefer.Compact_Fusion_Coil_T2.get(1))
+            .circuit(1)
             .itemOutputs(ItemList.Casing_Fusion_Coil.get(3))
             .duration(30 * SECONDS)
             .eut(TierEU.RECIPE_UHV)
@@ -1361,6 +1364,7 @@ public class RecipeLoader2 {
         // Compact MK4 Fusion Disassembly Recipe
         GTValues.RA.stdBuilder()
             .itemInputs(ItemRefer.Compact_Fusion_Coil_T3.get(1))
+            .circuit(1)
             .itemOutputs(GregtechItemList.Casing_Fusion_Internal.get(3))
             .duration(30 * SECONDS)
             .eut(TierEU.RECIPE_UEV)
@@ -1422,6 +1426,7 @@ public class RecipeLoader2 {
         // Compact MK5 Fusion Disassembly Recipe
         GTValues.RA.stdBuilder()
             .itemInputs(ItemRefer.Compact_Fusion_Coil_T4.get(1))
+            .circuit(1)
             .itemOutputs(GregtechItemList.Casing_Fusion_Internal2.get(3))
             .duration(1 * MINUTES)
             .eut(TierEU.RECIPE_UIV)

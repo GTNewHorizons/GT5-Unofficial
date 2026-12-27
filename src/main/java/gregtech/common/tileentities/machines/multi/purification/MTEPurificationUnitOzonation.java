@@ -14,7 +14,11 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_LARGE_CHEMICA
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_LARGE_CHEMICAL_REACTOR_GLOW;
 import static gregtech.api.util.GTStructureUtility.ofFrame;
 
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
@@ -42,10 +46,12 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.metatileentity.implementations.MTEHatchInput;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.structure.error.StructureError;
+import gregtech.api.structure.error.StructureErrors;
 import gregtech.api.util.GTStructureUtility;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
@@ -67,6 +73,7 @@ public class MTEPurificationUnitOzonation extends MTEPurificationUnitBase<MTEPur
     // spotless:on
 
     private static final int MAIN_CASING_INDEX = getTextureIndex(GregTechAPI.sBlockCasings9, 10);
+    private static final FluidStack OZONE = Materials.Ozone.getGas(1);
 
     private static final int OFFSET_X = 6;
     private static final int OFFSET_Y = 9;
@@ -84,6 +91,7 @@ public class MTEPurificationUnitOzonation extends MTEPurificationUnitBase<MTEPur
 
     private int casingCount = 0;
     private static final int MIN_CASING = 96;
+    private final Set<MTEHatchInput> ozoneInputHatches = new HashSet<>();
 
     private static final IStructureDefinition<MTEPurificationUnitOzonation> STRUCTURE_DEFINITION = StructureDefinition
         .<MTEPurificationUnitOzonation>builder()
@@ -112,6 +120,7 @@ public class MTEPurificationUnitOzonation extends MTEPurificationUnitBase<MTEPur
             lazy(
                 t -> GTStructureUtility.<MTEPurificationUnitOzonation>buildHatchAdder()
                     .atLeast(InputHatch)
+                    .adder(MTEPurificationUnitOzonation::addOzoneInputHatch)
                     .casingIndex(getTextureIndex(GregTechAPI.sBlockCasings9, 9))
                     .hint(2)
                     .buildAndChain(onElementPass(x -> x.casingCount++, ofBlock(GregTechAPI.sBlockCasings9, 9)))))
@@ -214,6 +223,33 @@ public class MTEPurificationUnitOzonation extends MTEPurificationUnitBase<MTEPur
         return RecipeMaps.purificationOzonationRecipes;
     }
 
+    private boolean addOzoneInputHatch(IGregTechTileEntity tile, int casingIndex) {
+        if (!addInputHatchToMachineList(tile, casingIndex)) return false;
+        if (tile.getMetaTileEntity() instanceof MTEHatchInput hatch) {
+            ozoneInputHatches.add(hatch);
+        }
+        return true;
+    }
+
+    @Override
+    public ArrayList<FluidStack> getStoredFluids() {
+        ArrayList<FluidStack> waterInputs = getStoredFluidsForColor(
+            Optional.empty(),
+            hatch -> !ozoneInputHatches.contains(hatch));
+        waterInputs.removeIf(OZONE::isFluidEqual);
+        ArrayList<FluidStack> ozoneInputs = getStoredFluidsForColor(Optional.empty(), ozoneInputHatches::contains);
+        ozoneInputs.removeIf(fluid -> !OZONE.isFluidEqual(fluid));
+        waterInputs.addAll(ozoneInputs);
+        return waterInputs;
+    }
+
+    @Override
+    public long depleteInputQuantity(FluidStack fluid, boolean simulate) {
+        if (fluid == null) return 0;
+        boolean ozone = OZONE.isFluidEqual(fluid);
+        return depleteInputQuantity(fluid, simulate, hatch -> ozoneInputHatches.contains(hatch) == ozone);
+    }
+
     @NotNull
     @Override
     public CheckRecipeResult checkProcessing() {
@@ -221,8 +257,8 @@ public class MTEPurificationUnitOzonation extends MTEPurificationUnitBase<MTEPur
         CheckRecipeResult result = super.checkProcessing();
         if (!result.wasSuccessful()) return result;
         // Look for ozone, blow up if more than max allowed
-        for (FluidStack fluid : this.storedFluids) {
-            if (fluid.isFluidEqual(Materials.Ozone.getGas(1L))) {
+        for (FluidStack fluid : super.getStoredFluids()) {
+            if (fluid.isFluidEqual(OZONE)) {
                 if (fluid.amount > MAX_OZONE_GAS_FOR_EXPLOSION) {
                     this.explodeMultiblock();
                 }
@@ -244,9 +280,12 @@ public class MTEPurificationUnitOzonation extends MTEPurificationUnitBase<MTEPur
     @Override
     public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
         casingCount = 0;
+        ozoneInputHatches.clear();
         if (!checkPiece(STRUCTURE_PIECE_MAIN, OFFSET_X, OFFSET_Y, OFFSET_Z, errors)) return;
         checkCasingMin(errors, casingCount, MIN_CASING);
-        checkHasInputHatch(errors);
+        if (ozoneInputHatches.isEmpty() || mInputHatches.size() == ozoneInputHatches.size()) {
+            errors.add(StructureErrors.missingHatch(InputHatch));
+        }
         checkHasOutputHatch(errors);
     }
 

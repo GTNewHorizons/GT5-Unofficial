@@ -19,6 +19,7 @@ import gregtech.api.enums.Mods;
 import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.ITexture;
+import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatch;
@@ -31,6 +32,7 @@ import gregtech.common.tileentities.machines.ISmartInputHatch;
 /**
  * Created by Tec on 03.04.2017.
  */
+@IMetaTileEntity.SkipGenerateDescription
 public class MTEHatchObjectHolder extends MTEHatch implements ISmartInputHatch {
 
     private static IIconContainer EM_H;

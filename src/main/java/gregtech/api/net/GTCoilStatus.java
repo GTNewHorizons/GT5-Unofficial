@@ -11,7 +11,7 @@ import io.netty.buffer.ByteBuf;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.longs.LongCollection;
 
-public class GTCoilStatus extends GTPacket {
+public class GTCoilStatus extends GTPacket implements IClientboundPacket {
 
     public int worldId;
     public boolean isActive;

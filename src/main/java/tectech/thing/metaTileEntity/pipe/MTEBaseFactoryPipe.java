@@ -7,6 +7,8 @@ import java.util.List;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.IChatComponent;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import gregtech.api.enums.Dyes;
@@ -16,7 +18,6 @@ import gregtech.api.enums.Mods;
 import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.ITexture;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaPipeEntity;
 import gregtech.api.render.TextureFactory;
@@ -166,9 +167,10 @@ public abstract class MTEBaseFactoryPipe extends MetaPipeEntity {
     }
 
     @Override
-    public String[] getInfoData() {
-        return new String[] { getActive() ? IGregTechDeviceInformation.encode("tt.infodata.pipe.active")
-            : IGregTechDeviceInformation.encode("tt.infodata.pipe.inactive") };
+    public void getInfoData(List<IChatComponent> info) {
+        info.add(
+            getActive() ? new ChatComponentTranslation("tt.infodata.pipe.active")
+                : new ChatComponentTranslation("tt.infodata.pipe.inactive"));
     }
 
     @Override

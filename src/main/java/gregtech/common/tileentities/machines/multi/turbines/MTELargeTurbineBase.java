@@ -1,6 +1,5 @@
 package gregtech.common.tileentities.machines.multi.turbines;
 
-import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.lazy;
 import static gregtech.api.enums.HatchElement.*;
 import static gregtech.api.enums.Textures.BlockIcons.*;
@@ -13,12 +12,16 @@ import java.util.List;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.FluidStack;
 
 import org.jetbrains.annotations.NotNull;
 
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.alignment.IAlignmentLimits;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.alignment.enumerable.ExtendedFacing;
@@ -35,7 +38,6 @@ import gregtech.api.enums.SoundResource;
 import gregtech.api.interfaces.IHatchElement;
 import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.INEIPreviewModifier;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.items.MetaGeneratedTool;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
@@ -47,6 +49,8 @@ import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.GTUtilityClient;
 import gregtech.api.util.TurbineStatCalculator;
+import gregtech.api.util.scanner.ChatComponentFluidUnit;
+import gregtech.api.util.shutdown.ShutDownReason;
 import gregtech.api.util.shutdown.ShutDownReasonRegistry;
 import gregtech.common.items.MetaGeneratedTool01;
 
@@ -89,6 +93,25 @@ public abstract class MTELargeTurbineBase extends MTEExtendedPowerMultiBlockBase
         }
     };
 
+    /**
+     * The EU/t below which the output will jump to the new power
+     */
+    private static final int ABSOLUTE_EU_STEP_SIZE = 10;
+
+    /**
+     * The proportional amount the output EU/t will move relative to the difference
+     * (stored as the inverse) each machine tick
+     */
+    private static final int INVERSE_PROPORTIONAL_EU_STEP_SIZE = 100;
+
+    /**
+     * The maximum allowed spin-up energy in EU to avoid overflow issues. Large enough
+     * to account for the whole spin-up process of the largest turbines
+     * 
+     * @see spinUpEnergy
+     */
+    private static final long MAXIMUM_SPIN_UP_ENERGY = Long.MAX_VALUE / 2L;
+
     protected int baseEff = 0;
     protected int optFlow = 0;
     protected double realOptFlow = 0;
@@ -97,6 +120,12 @@ public abstract class MTELargeTurbineBase extends MTEExtendedPowerMultiBlockBase
     protected boolean looseFit = false;
     protected int overflowMultiplier = 0;
     protected long maxPower = 0;
+
+    /**
+     * The amount of energy received in excess of the current output, used to spin up the turbine.
+     * This value is also not persisted
+     */
+    protected long spinUpEnergy = 0L;
 
     protected final List<RenderOverlay.OverlayTicket> overlayTickets = new ArrayList<>();
     protected boolean mHasTurbine;
@@ -192,6 +221,37 @@ public abstract class MTELargeTurbineBase extends MTEExtendedPowerMultiBlockBase
         return false;
     }
 
+    /**
+     * Calculates the energy stored in the turbine.
+     * This is based on the EU output as the turbine spins down using:
+     * ∆EU = -max(absoluteStepSize, ceil(EU / inverseProportionalStepSize))
+     * This function is the minimum upper-bound on the EU produced by a spin-down
+     * made by a piecewise quadratic and linear function.
+     *
+     * @param absoluteStepSize            the minimum decay in turbine output
+     * @param inverseProportionalStepSize the minimum proportional decay in turbine output
+     * @param euPerTick                   the current turbine output, must be greater than or equal to zero
+     * @return an upper bound on the energy contained in the turbine
+     */
+    private static long calculateEnergy(int absoluteStepSize, int inverseProportionalStepSize, long euPerTick) {
+        // Below this EU/t the turbine will decay at a constant rate
+        final int crossoverPoint = absoluteStepSize * inverseProportionalStepSize;
+        if (euPerTick <= crossoverPoint) {
+            // A small correction to account for the step taking EU over the crossover, this avoids a 1 EU energy
+            // error in the upper-bound for EU/t just above 1000 EU
+            final int crossoverCorrection = euPerTick == crossoverPoint ? 1 : 0;
+            return (euPerTick + absoluteStepSize / 2L) * (euPerTick + absoluteStepSize / 2L) / (2L * absoluteStepSize)
+                + crossoverCorrection;
+        }
+
+        final long energyAtCrossoverPoint = calculateEnergy(
+            absoluteStepSize,
+            inverseProportionalStepSize,
+            crossoverPoint);
+
+        return (euPerTick - crossoverPoint) * inverseProportionalStepSize + energyAtCrossoverPoint;
+    }
+
     @Override
     public @NotNull CheckRecipeResult checkProcessing() {
         ItemStack controllerSlot = getControllerSlot();
@@ -229,9 +289,21 @@ public abstract class MTELargeTurbineBase extends MTEExtendedPowerMultiBlockBase
             }
         }
 
+        long oldPower = this.lEUt;
         int newPower = fluidIntoPower(tFluids, turbine);
-        int difference = GTUtility.safeInt((long) newPower - this.lEUt);
-        int maxChangeAllowed = Math.max(10, GTUtility.safeInt((long) Math.abs(difference) / 100));
+        int difference = GTUtility.safeInt((long) newPower - oldPower);
+
+        // The proportional minimum value for max change allowed is rounded up
+        // this permits a linear upper-bound of the stored energy in the turbine
+        int maxChangeAllowed = Math.max(
+            ABSOLUTE_EU_STEP_SIZE,
+            (int) ((Math.abs(difference) - 1L + INVERSE_PROPORTIONAL_EU_STEP_SIZE)
+                / INVERSE_PROPORTIONAL_EU_STEP_SIZE));
+        // The energy stored in the rotation of the turbine in EU
+        final long energy = calculateEnergy(
+            ABSOLUTE_EU_STEP_SIZE,
+            INVERSE_PROPORTIONAL_EU_STEP_SIZE,
+            GTUtility.safeInt(oldPower));
 
         if (Math.abs(difference) > maxChangeAllowed) {
             this.lEUt += maxChangeAllowed * (difference > 0 ? 1 : -1);
@@ -239,15 +311,46 @@ public abstract class MTELargeTurbineBase extends MTEExtendedPowerMultiBlockBase
             this.lEUt = newPower;
         }
 
+        // The spin-down case is always energy-negative due to the definition of the energy function
+        // handle the spin-up case here
+        if (difference > 0) {
+            // Slow the spin-up if we don't have the energy
+            final long availableEnergy = Math.min(this.spinUpEnergy + energy + newPower, MAXIMUM_SPIN_UP_ENERGY);
+
+            // The maximum EU/t allowed based on EU in, EU out, and the change in turbine speed
+            long newEnergy = calculateEnergy(
+                ABSOLUTE_EU_STEP_SIZE,
+                INVERSE_PROPORTIONAL_EU_STEP_SIZE,
+                GTUtility.safeInt(this.lEUt));
+
+            if (availableEnergy - newEnergy < this.lEUt) {
+                // Pause the spin-up until we have enough energy to jump to the next level
+                // Cheat 1EU/t at a minimum so that the turbine doesn't stall, this will occur at VERY low input
+                // fluid levels from startup
+                this.lEUt = Math.max(1L, oldPower);
+                newEnergy = energy;
+            }
+
+            this.spinUpEnergy = Math
+                .clamp(availableEnergy - GTUtility.safeInt(this.lEUt) - newEnergy, 0L, MAXIMUM_SPIN_UP_ENERGY);
+        }
+
         if (this.lEUt <= 0) {
             this.lEUt = 0;
             this.mEfficiency = 0;
+            this.spinUpEnergy = 0L;
             return CheckRecipeResultRegistry.NO_FUEL_FOUND;
         } else {
             this.mMaxProgresstime = 1;
             this.mEfficiencyIncrease = 10;
             return CheckRecipeResultRegistry.GENERATING;
         }
+    }
+
+    @Override
+    public void stopMachine(@NotNull ShutDownReason reason) {
+        spinUpEnergy = 0L;
+        super.stopMachine(reason);
     }
 
     public abstract int fluidIntoPower(ArrayList<FluidStack> aFluids, TurbineStatCalculator turbine);
@@ -365,17 +468,17 @@ public abstract class MTELargeTurbineBase extends MTEExtendedPowerMultiBlockBase
     }
 
     @Override
-    public String[] getInfoData() {
-        String tRunning = mMaxProgresstime > 0
-            ? EnumChatFormatting.GREEN + IGregTechDeviceInformation.decode("GT5U.turbine.running.true")
-                + EnumChatFormatting.RESET
-            : EnumChatFormatting.RED + IGregTechDeviceInformation.decode("GT5U.turbine.running.false")
-                + EnumChatFormatting.RESET;
-        String tMaintainance = getIdealStatus() == getRepairStatus()
-            ? EnumChatFormatting.GREEN + IGregTechDeviceInformation.decode("GT5U.turbine.maintenance.false")
-                + EnumChatFormatting.RESET
-            : EnumChatFormatting.RED + IGregTechDeviceInformation.decode("GT5U.turbine.maintenance.true")
-                + EnumChatFormatting.RESET;
+    public void getInfoData(List<IChatComponent> info) {
+        IChatComponent tRunning = mMaxProgresstime > 0
+            ? new ChatComponentTranslation("GT5U.turbine.running.true")
+                .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))
+            : new ChatComponentTranslation("GT5U.turbine.running.false")
+                .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED));
+        IChatComponent tMaintainance = getIdealStatus() == getRepairStatus()
+            ? new ChatComponentTranslation("GT5U.turbine.maintenance.false")
+                .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))
+            : new ChatComponentTranslation("GT5U.turbine.maintenance.true")
+                .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED));
 
         int tDura = 0;
         if (mInventory[1] != null && mInventory[1].getItem() instanceof MetaGeneratedTool01) {
@@ -393,38 +496,45 @@ public abstract class MTELargeTurbineBase extends MTEExtendedPowerMultiBlockBase
                 .getEUCapacity();
         }
 
-        return new String[] {
-            IGregTechDeviceInformation.encode(
+        info.add(
+            new ChatComponentTranslation(
                 "GT5U.infodata.turbine.output",
                 tRunning,
-                EnumChatFormatting.RED + formatNumber(lEUt) + EnumChatFormatting.RESET),
-            tMaintainance,
-            IGregTechDeviceInformation.encode(
+                new ChatComponentNumber(lEUt).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED))));
+        info.add(tMaintainance);
+        info.add(
+            new ChatComponentTranslation(
                 "GT5U.infodata.turbine.efficiency",
-                EnumChatFormatting.YELLOW + "" + (mEfficiency / 100F) + EnumChatFormatting.RESET),
-            IGregTechDeviceInformation.encode(
+                new ChatComponentNumber(mEfficiency / 100F)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        info.add(
+            new ChatComponentTranslation(
                 "GT5U.infodata.energy",
-                EnumChatFormatting.GREEN + formatNumber(storedEnergy) + EnumChatFormatting.RESET,
-                EnumChatFormatting.YELLOW + formatNumber(maxEnergy) + EnumChatFormatting.RESET),
-            IGregTechDeviceInformation.encode(
-                "GT5U.infodata.turbine.flow",
-                EnumChatFormatting.YELLOW + formatNumber(GTUtility.safeInt((long) realOptFlow))
-                    + EnumChatFormatting.RESET,
-                String.valueOf(this.mMaxProgresstime == 1 ? 't' : 's'),
-                EnumChatFormatting.YELLOW
-                    + IGregTechDeviceInformation.decode(looseFit ? "GT5U.turbine.loose" : "GT5U.turbine.tight")
-                    + EnumChatFormatting.RESET),
-            IGregTechDeviceInformation.encode(
+                new ChatComponentNumber(storedEnergy).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
+                new ChatComponentNumber(maxEnergy).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        info.add(
+            new ChatComponentTranslation(
+                this.mMaxProgresstime == 1 ? "GT5U.infodata.turbine.flow.t" : "GT5U.infodata.turbine.flow.s",
+                ChatComponentFluidUnit.amount(GTUtility.safeInt((long) realOptFlow), EnumChatFormatting.YELLOW),
+                new ChatComponentTranslation(looseFit ? "GT5U.turbine.loose" : "GT5U.turbine.tight")
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        info.add(
+            new ChatComponentTranslation(
                 "GT5U.infodata.turbine.fuel",
-                EnumChatFormatting.GOLD + formatNumber(storedFluid) + EnumChatFormatting.RESET),
-            IGregTechDeviceInformation
-                .encode("GT5U.infodata.turbine.dmg", EnumChatFormatting.RED + "" + tDura + EnumChatFormatting.RESET),
-            IGregTechDeviceInformation.encode(
+                ChatComponentFluidUnit.amount(storedFluid, EnumChatFormatting.GOLD)));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.infodata.turbine.dmg",
+                new ChatComponentNumber(tDura).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED))));
+        info.add(
+            new ChatComponentTranslation(
                 "GT5U.infodata.turbine.pollution",
-                EnumChatFormatting.GREEN + "" + getAveragePollutionPercentage() + EnumChatFormatting.RESET),
-            IGregTechDeviceInformation.encode(
+                new ChatComponentNumber(getAveragePollutionPercentage())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
+        info.add(
+            new ChatComponentTranslation(
                 "GT5U.multiblock.recipesDone.fmt",
-                EnumChatFormatting.GREEN + formatNumber(recipesDone) + EnumChatFormatting.RESET) };
+                new ChatComponentNumber(recipesDone).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
     }
 
     @Override

@@ -24,6 +24,7 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.IIcon;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.FluidStack;
@@ -70,6 +71,7 @@ import gtPlusPlus.core.material.Material;
 import gtPlusPlus.core.material.MaterialsElements;
 import io.netty.buffer.ByteBuf;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class MTEQuadcellPlasmaCollider extends MTEExtendedPowerMultiBlockBase<MTEQuadcellPlasmaCollider>
     implements ISurvivalConstructable, ICasingTextureProvider, IMTERenderer {
 
@@ -177,8 +179,10 @@ public class MTEQuadcellPlasmaCollider extends MTEExtendedPowerMultiBlockBase<MT
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
+        String colliderCasing = Casings.PlasmaColliderCasing.getLocalizedName();
+        String hatchPosition = StatCollector.translateToLocalFormatted("GT5U.MBTT.HatchInfo", colliderCasing);
         // spotless:off
-        tt.addMachineType("Plasma Collider, Quadcell, QPC")
+        tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.quadcell_plasma_collider"))
             .addMarkdown(
                 new ResourceLocation("gregtech", "quadcell-plasma-collider"),
                 ImmutableMap.<String, Object>builder()
@@ -199,14 +203,14 @@ public class MTEQuadcellPlasmaCollider extends MTEExtendedPowerMultiBlockBase<MT
                     .build())
             .addSupportAny()
             .beginStructureBlock(23, 13, 9, true)
-            .addController("Front center, 2nd layer")
-            .addCasing("280", "Plasma Collider Casing", false)
-            .addCasing("126", "Plasma Collider Glass", false)
-            .addCasing("56", "Superconducting Coil Block", false)
-            .addCasing("36", "Quadcell Driving Casing", false)
-            .addDynamoHatch("1", "Any Plasma Collider Casing", 1)
-            .addInputHatch("1", "Any Plasma Collider Casing", 1)
-            .addOutputHatch("1", "Any Plasma Collider Casing", 1)
+            .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_2nd_layer"))
+            .addCasing("280", colliderCasing, false)
+            .addCasing("126", Casings.PlasmaColliderGlass.getLocalizedName(), false)
+            .addCasing("56", Casings.SuperconductingCoilBlock.getLocalizedName(), false)
+            .addCasing("36", Casings.QuadcellDrivingCasing.getLocalizedName(), false)
+            .addDynamoHatch("1", hatchPosition, 1)
+            .addInputHatch("1", hatchPosition, 1)
+            .addOutputHatch("1", hatchPosition, 1)
             .toolTipFinisher();
         // spotless:on
         return tt;

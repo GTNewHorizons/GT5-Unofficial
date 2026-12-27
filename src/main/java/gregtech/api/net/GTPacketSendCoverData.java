@@ -20,7 +20,7 @@ import io.netty.buffer.ByteBuf;
 /**
  * Server -> Client : Update cover data
  */
-public class GTPacketSendCoverData extends GTPacket {
+public class GTPacketSendCoverData extends GTPacket implements IClientboundPacket {
 
     protected int mX;
     protected short mY;
