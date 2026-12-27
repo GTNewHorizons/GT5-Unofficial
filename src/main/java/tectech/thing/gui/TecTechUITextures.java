@@ -37,6 +37,10 @@ public class TecTechUITextures {
         .fullImage(MODID, "gui/overlay_button/safe_void_off");
     public static final UITexture OVERLAY_BUTTON_SAFE_VOID_ON = UITexture
         .fullImage(MODID, "gui/overlay_button/safe_void_on");
+    public static final UITexture OVERLAY_BUTTON_STRUCTURE_CHECK_OFF = UITexture
+        .fullImage(MODID, "gui/overlay_button/structure_check_off");
+    public static final UITexture OVERLAY_BUTTON_STRUCTURE_CHECK_ON = UITexture
+        .fullImage(MODID, "gui/overlay_button/structure_check_on");
     public static final UITexture OVERLAY_BUTTON_POWER_PASS_DISABLED = UITexture
         .fullImage(MODID, "gui/overlay_button/power_pass_disabled");
     public static final UITexture OVERLAY_BUTTON_POWER_PASS_OFF = UITexture
