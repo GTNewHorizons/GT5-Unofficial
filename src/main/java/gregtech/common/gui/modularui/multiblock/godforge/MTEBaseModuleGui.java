@@ -110,6 +110,11 @@ public abstract class MTEBaseModuleGui<T extends MTEBaseModule> extends TTMultib
     }
 
     @Override
+    protected boolean shouldDisplayParametersButtonInPanelGap() {
+        return false;
+    }
+
+    @Override
     protected Flow createRightPanelGapRow(ModularPanel parent, PanelSyncManager syncManager) {
         return super.createRightPanelGapRow(parent, syncManager).marginRight(2)
             .childIf(usesExtraButton(), this::createExtraButton);

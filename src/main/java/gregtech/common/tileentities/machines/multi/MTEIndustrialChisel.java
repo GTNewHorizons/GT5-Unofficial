@@ -307,15 +307,11 @@ public class MTEIndustrialChisel extends MTEExtendedPowerMultiBlockBase<MTEIndus
             List<ItemStack> busItems = collectBusItems(bus);
             if (busItems.isEmpty()) continue;
 
-            ItemStack[] inputArray = busItems.toArray(new ItemStack[busItems.size() + 1]);
-            int targetIndex = busItems.size();
-
             for (int g = 0; g < chiselBus.ghostTargets.getSlots(); g++) {
                 ItemStack ghostTarget = chiselBus.ghostTargets.getStackInSlot(g);
                 if (ghostTarget == null) continue;
 
-                inputArray[targetIndex] = ghostTarget;
-                processingLogic.setInputItems(inputArray);
+                processingLogic.setInputItems(busItems);
                 processingLogic.setSpecialSlotItem(ghostTarget);
 
                 CheckRecipeResult foundResult = processingLogic.process();
