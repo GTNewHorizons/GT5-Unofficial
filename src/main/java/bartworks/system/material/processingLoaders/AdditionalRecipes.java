@@ -212,7 +212,7 @@ public class AdditionalRecipes {
                 || !BioCultureEnum.LOOKUPS_BY_BIODATA.containsKey(resultCulture)) {
                 continue;
             }
-            ItemStack dnaOrb = ItemList.Tool_DataOrb.get(1L);
+            ItemStack dnaOrb = ItemList.Tool_DataOrb.get(0L);
             BehaviourDataOrb.setDataTitle(dnaOrb, "DNA Sample");
             BehaviourDataOrb.setDataName(dnaOrb, DNA.getName());
             GTValues.RA.stdBuilder()
