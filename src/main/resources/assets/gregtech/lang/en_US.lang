@@ -4255,6 +4255,8 @@ GT5U.infodata.time.over_9000=It's over 9000 years!!
 GT5U.gui.text.show-powerfail-layer=Show Powerfails
 GT5U.gui.chat.powerfail=%s at %s in %s powerfailed %s time %s ago
 GT5U.gui.chat.powerfail.plural=%s at %s in %s powerfailed %s times %s ago
+GT5U.gui.chat.powerfail.occurred=%s at %s in %s powerfailed
+GT5U.gui.chat.powerfail.occurred.plural=%s at %s in %s powerfailed (%s times)
 GT5U.gui.chat.powerfail.waypoint=%s (%s time, %s ago)
 GT5U.gui.chat.powerfail.waypoint.plural=%s (%s times, %s ago)
 

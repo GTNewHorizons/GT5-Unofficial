@@ -79,7 +79,7 @@ public class GTPacketOnPowerfail extends GTPacket implements IClientboundPacket 
         if (Client.chat.powerfailNotifications && (previous == null || previous.getSecs() > 60)) {
             GTUtility.sendChatToPlayer(
                 player,
-                powerfail.toDescription()
+                powerfail.toNotification()
                     .toString());
 
             if (Client.chat.printPowerfailHelpText && !printedHelpMessage) {
