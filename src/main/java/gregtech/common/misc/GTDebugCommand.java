@@ -1,5 +1,6 @@
 package gregtech.common.misc;
 
+import static com.gtnewhorizon.gtnhlib.util.CommandUtils.argument;
 import static com.gtnewhorizon.gtnhlib.util.CommandUtils.literal;
 
 import net.minecraft.command.ICommandSender;
@@ -10,6 +11,7 @@ import net.minecraft.util.EnumChatFormatting;
 
 import com.gtnewhorizon.gtnhlib.brigadier.BrigadierApi;
 import com.mojang.brigadier.Command;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 
 /**
@@ -23,11 +25,17 @@ public final class GTDebugCommand {
     public static void register() {
         BrigadierApi.getCommandDispatcher().register(literal("gtdebug")
                 .requires(src -> src.canCommandSenderUseCommand(4, "gtdebug"))
-                .executes(ctx -> tell(ctx, EnumChatFormatting.YELLOW, "commands.generic.usage", "/gtdebug <ore-showroom>"))
+                .executes(ctx -> tell(ctx, EnumChatFormatting.YELLOW, "commands.generic.usage", "/gtdebug <ore-showroom|scrapbox-dump>"))
 
                 .then(literal("ore-showroom")
-                        .executes(ctx -> oreShowroom(ctx, false))
-                        .then(literal("confirm").executes(ctx -> oreShowroom(ctx, true))))
+                    .executes(ctx -> oreShowroom(ctx, false))
+                    .then(literal("confirm")
+                        .executes(ctx -> oreShowroom(ctx, true))))
+
+                .then(literal("scrapbox-dump")
+                    .executes(ctx -> scrapbox(ctx, 100000))
+                    .then(argument("rolls", IntegerArgumentType.integer())
+                        .executes(ctx -> scrapbox(ctx, IntegerArgumentType.getInteger(ctx, "rolls")))))
         );
     }
     // spotless:on
@@ -38,6 +46,11 @@ public final class GTDebugCommand {
         } else {
             tell(ctx, EnumChatFormatting.RED, "GT5U.chat.ore_showroom.player_only");
         }
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private static int scrapbox(CommandContext<ICommandSender> ctx, int rolls) {
+        ScrapboxDump.process(ctx.getSource(), rolls);
         return Command.SINGLE_SUCCESS;
     }
 

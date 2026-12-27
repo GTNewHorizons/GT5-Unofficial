@@ -122,7 +122,7 @@ Don't call `StatCollector`, `formatNumber`, `formatFluid` or `getFluidUnit` in i
 - **Text** - `new ChatComponentTranslation(key, args...)`, with `%s` for every argument (see [section 3](#3-format-placeholders)).
 - **Numbers** - `new ChatComponentNumber(value)` (GTNHLib). The reader's client formats it.
 - **Fluid amounts** - `new ChatComponentFluid(amount)` (GTNHLib) shows the number with the reader's unit (L or mB).
-  Use `ChatComponentFluidUnit.amount(value, colour)` when only the number should be coloured and the unit left plain.
+  Use `ChatComponentFluidUnit.amount(value, color)` when only the number should be colored and the unit left plain.
 - **Names** - nest a `ChatComponentTranslation` for a lang key, `ChatComponentItemName(stack)` for an item and
   `ChatComponentFluidName(stack)` for a fluid, so they're named in the reader's language.
 - **True / False** - `IGregTechDeviceInformation.trueFalse(value)`.
@@ -153,11 +153,11 @@ public void getInfoData(List<IChatComponent> info) {
 // lang: GT5U.infodata.progress=Progress: %s s / %s s
 ```
 
-> **Colours:**
-> - `§` codes in a lang string only colour the lang string's own text, not a component passed in as an argument.
->   Colour the argument in code with `setChatStyle(new ChatStyle().setColor(...))` instead.
+> **Colors:**
+> - `§` codes in a lang string only color the lang string's own text, not a component passed in as an argument.
+>   Color the argument in code with `setChatStyle(new ChatStyle().setColor(...))` instead.
 > - Give each component its own `new ChatStyle()`. Vanilla rewires a style's parent when the component is used,
->   so sharing one style between components can change their colours.
+>   so sharing one style between components can change their colors.
 >
 > **Plain arguments:** an argument that isn't a chat component is shown with `String.valueOf`, so a raw number
 > skips number formatting (a `double` shows as `123456.78901234`). Only pass plain values for things that should

@@ -47,6 +47,7 @@ public class PosteaTransformers implements Runnable {
         registerExtruderShapeTransformers();
         registerBartworksMaterialBlockTransformers();
         registerSolarReflectorTransformers();
+        registerLFTRControlCircuitTransformer();
     }
 
     private static NBTTagCompound passthrough(NBTTagCompound tag) {
@@ -125,6 +126,9 @@ public class PosteaTransformers implements Runnable {
             .addSimpleReplacement("gregtech:gt.metaitem.01", 32015, ItemList.Credit_Greg_Platinum.get(1), true);
         ItemStackReplacementManager
             .addSimpleReplacement("gregtech:gt.metaitem.01", 32016, ItemList.Credit_Greg_Osmium.get(1), true);
+
+        ItemStackReplacementManager.addSimpleReplacement("IC2:itemScrap", 0, ItemList.Scrap.get(1));
+        ItemStackReplacementManager.addSimpleReplacement("IC2:itemScrapbox", 0, ItemList.Scrapbox.get(1));
     }
 
     private void registerIC2BlocksTransformer() {
@@ -466,5 +470,12 @@ public class PosteaTransformers implements Runnable {
             tag.setInteger("Damage", 8);
             return true;
         });
+    }
+
+    private void registerLFTRControlCircuitTransformer() {
+        ItemStackReplacementManager.addSimpleReplacement(
+            "miscutils:itemCircuitLFTR",
+            GTOreDictUnificator.get(OrePrefixes.circuit, Materials.LuV, 1L));
+        ItemStackReplacementManager.ignoreMissingMapping("miscutils:itemCircuitLFTR");
     }
 }

@@ -150,7 +150,7 @@ public class CoverEnderFluidLink extends Cover {
     }
 
     @Override
-    protected void readDataFromNbt(NBTBase nbt) {
+    protected void readSettingsDataFromNbt(NBTBase nbt) {
         NBTTagCompound tag = (NBTTagCompound) nbt;
         this.export = tag.getBoolean("export");
         this.privateChannel = tag.getBoolean("privateChannel");

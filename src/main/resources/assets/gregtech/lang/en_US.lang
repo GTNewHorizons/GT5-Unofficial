@@ -1131,7 +1131,7 @@ gt.blockmachines.basicmachine.sifter.tier.10.name=Epic Pulsation Filter II
 gt.blockmachines.basicmachine.sifter.tier.11.name=Epic Pulsation Filter III
 gt.blockmachines.basicmachine.sifter.tier.12.name=Epic Pulsation Filter IV
 gt.blockmachines.basicmachine.teleporter.name=Teleporter
-gt.blockmachines.basicmachine.teleporter.tooltip=Teleport long distances with this little device.\nUse a Dragon Egg or Nitrogen Plasma\nfor Inter-dimensional transmission
+gt.blockmachines.basicmachine.teleporter.tooltip=Teleport entities or items across dimensions with this device.
 gt.blockmachines.basicmachine.thermalcentrifuge.tier.01.name=Basic Thermal Centrifuge
 gt.blockmachines.basicmachine.thermalcentrifuge.tier.02.name=Advanced Thermal Centrifuge
 gt.blockmachines.basicmachine.thermalcentrifuge.tier.03.name=Advanced Thermal Centrifuge II
@@ -1881,6 +1881,8 @@ GT5U.providesbiologicalhazmatprotection=Provides biological hazard protection.
 GT5U.providesfrosthazmatprotection=Provides frost protection.
 GT5U.providesheathazmatprotection=Provides heat protection.
 GT5U.providesradiohazmatprotection=Provides radiation protection.
+potion.gregtech.radiation=Radiation
+death.attack.gregtech.radiation=%1$s died from radiation
 GT5U.provideselectricalhazmatprotection=Provides electrical protection.
 GT5U.providesgashazmatprotection=Provides gas protection.
 
@@ -2182,7 +2184,10 @@ gt.mbtt.structure.any_cutting_factory_frame=Any cutting factory frame
 gt.mbtt.structure.any_structural_casing_on_base=Any structural casing on base structure
 gt.mbtt.structure.any_tungstensteel_casing_not_next_to_gearbox=Any tungstensteel machine casing NOT next to a gearbox
 gt.mbtt.structure.any_tungstensteel_casing_next_to_gearbox=Any tungstensteel machine casing next to a gearbox
+gt.mbtt.structure.any_titanium_casing_not_next_to_gearbox=Any titanium machine casing NOT next to a gearbox
+gt.mbtt.structure.any_titanium_casing_next_to_gearbox=Any titanium machine casing next to a gearbox
 gt.mbtt.structure.area_above_engine_intakes=3x4 area above the extreme engine intake casings
+gt.mbtt.structure.area_in_front_of_engine_intakes=4x2 area in front of the engine intake casings
 gt.mbtt.structure.containment_block=Containment Block
 gt.mbtt.structure.heat_resistant_proof_coke_oven_casing=Heat Resistant/Proof Coke Oven Casing
 gt.mbtt.structure.input_or_solidifier_hatch=Input/Solidifier Hatch
@@ -5294,6 +5299,13 @@ gt.item.compressed_fireclay.name=Compressed Fireclay
 gt.item.compressed_fireclay.tooltip=Brick-shaped
 gt.item.firebrick.name=Firebrick
 gt.item.firebrick.tooltip=Heat resistant
+
+## Scrap
+gt.item.scrap.name=Scrap
+gt.item.scrap.tooltip=A pile of... something
+gt.Item_Scrapbox.name=Scrapbox
+gt.Item_Scrapboxtooltip=Recycled and boxed
+gt.recipe.scrapbox=Scrapbox
 
 ## Shape
 gt.item.shape_empty.name=Empty Shape Plate
@@ -8837,6 +8849,11 @@ GT5U.infodata.cable.failed=§cFailed to get Power Node info§r
 GT5U.infodata.cable.voltage=Voltage: %s / %s V
 GT5U.infodata.cable.throughput=Throughput: %s / %s EU/t (%s / %s A)
 GT5U.infodata.cable.avg=Avg (20t): %s EU/t (%s A)
+
+GT5U.infodata.hatch.magical_maintenance.vis=%s: %s / %s vis (%s)
+GT5U.infodata.hatch.magical_maintenance.rate=+%s vis/s
+GT5U.infodata.hatch.magical_maintenance.full=Full
+GT5U.infodata.hatch.magical_maintenance.cost=Repair costs %s vis of each
 
 GT5U.infodata.hatch.output=§9Output Hatch§r
 GT5U.infodata.hatch.output.fluid=Stored Fluid: §6%s§r
