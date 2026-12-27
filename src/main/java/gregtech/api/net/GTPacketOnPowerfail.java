@@ -17,7 +17,7 @@ import gregtech.common.data.GTPowerfailTracker;
 import gregtech.crossmod.navigator.PowerfailLayerManager;
 import io.netty.buffer.ByteBuf;
 
-public class GTPacketOnPowerfail extends GTPacket {
+public class GTPacketOnPowerfail extends GTPacket implements IClientboundPacket {
 
     private GTPowerfailTracker.Powerfail powerfail;
 
@@ -79,7 +79,7 @@ public class GTPacketOnPowerfail extends GTPacket {
         if (Client.chat.powerfailNotifications && (previous == null || previous.getSecs() > 60)) {
             GTUtility.sendChatToPlayer(
                 player,
-                powerfail.toDescription()
+                powerfail.toNotification()
                     .toString());
 
             if (Client.chat.printPowerfailHelpText && !printedHelpMessage) {

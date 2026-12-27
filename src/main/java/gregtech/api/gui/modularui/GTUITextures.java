@@ -82,7 +82,6 @@ public class GTUITextures {
     public static final UITexture OVERLAY_SLOT_IN = UITexture.fullImage(GregTech.ID, "gui/overlay_slot/in");
     public static final SteamTexture OVERLAY_SLOT_IN_STEAM = SteamTexture.fullImage(GregTech.ID, "gui/overlay_slot/in_%s");
     public static final SteamTexture OVERLAY_SLOT_INGOT_STEAM = SteamTexture.fullImage(GregTech.ID, "gui/overlay_slot/ingot_%s");
-    public static final UITexture OVERLAY_SLOT_INT_CIRCUIT = UITexture.fullImage(GregTech.ID, "gui/overlay_slot/int_circuit");
     public static final UITexture OVERLAY_SLOT_LENS = UITexture.fullImage(GregTech.ID, "gui/overlay_slot/lens");
     public static final UITexture OVERLAY_SLOT_MICROSCOPE = UITexture.fullImage(GregTech.ID, "gui/overlay_slot/microscope");
     public static final UITexture OVERLAY_SLOT_MINING_PIPE = UITexture.fullImage(GregTech.ID, "gui/overlay_slot/mining_pipe");

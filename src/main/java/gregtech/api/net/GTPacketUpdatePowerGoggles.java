@@ -10,7 +10,7 @@ import gregtech.common.powergoggles.PowerGogglesMeasurement;
 import gregtech.common.powergoggles.handlers.PowerGogglesHudHandler;
 import io.netty.buffer.ByteBuf;
 
-public class GTPacketUpdatePowerGoggles extends GTPacket {
+public class GTPacketUpdatePowerGoggles extends GTPacket implements IClientboundPacket {
 
     BigInteger EU;
     long lscCapacity;
