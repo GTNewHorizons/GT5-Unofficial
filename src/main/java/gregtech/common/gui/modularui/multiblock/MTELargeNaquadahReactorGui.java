@@ -16,9 +16,12 @@ import com.cleanroommc.modularui.utils.Alignment;
 import com.cleanroommc.modularui.value.sync.IntSyncValue;
 import com.cleanroommc.modularui.value.sync.LongSyncValue;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
+import com.cleanroommc.modularui.widgets.ButtonWidget;
 import com.cleanroommc.modularui.widgets.ListWidget;
 import com.cleanroommc.modularui.widgets.TextWidget;
+import com.cleanroommc.modularui.widgets.layout.Flow;
 
+import gregtech.api.modularui2.GTGuiTextures;
 import gregtech.api.modularui2.GTWidgetThemes;
 import gregtech.common.gui.modularui.multiblock.base.TTMultiblockBaseGui;
 import gregtech.common.tileentities.machines.multi.MTELargeNaquadahReactor;
@@ -30,33 +33,30 @@ public class MTELargeNaquadahReactorGui extends TTMultiblockBaseGui<MTELargeNaqu
     }
 
     @Override
-    protected int getTextBoxToInventoryGap() {
-        return 4;
+    protected Flow createRightPanelGapRow(ModularPanel parent, PanelSyncManager syncManager) {
+        return Flow.row()
+            .coverChildrenWidth()
+            .fullHeight()
+            .child(
+                new ButtonWidget<>().widgetTheme(GTWidgetThemes.BUTTON_DISABLED)
+                    .overlay(
+                        GTGuiTextures.TT_OVERLAY_BUTTON_POWER_PANEL.asIcon()
+                            .size(16))
+                    .tooltipDynamic(
+                        t -> t.addLine(IKey.lang("GT5U.gui.text.power_panel"))
+                            .addLine(IKey.lang("gg.gui.naquadah.no_power_settings"))));
     }
 
     @Override
-    protected boolean showParametersButton() {
-        return false;
-    }
-
-    @Override
-    protected boolean shouldDisplayVoidExcess() {
-        return false;
-    }
-
-    @Override
-    protected boolean shouldDisplayInputSeparation() {
-        return false;
-    }
-
-    @Override
-    protected boolean shouldDisplayBatchMode() {
-        return false;
-    }
-
-    @Override
-    protected boolean shouldDisplayRecipeLock() {
-        return false;
+    protected Flow createButtonColumn(ModularPanel panel, PanelSyncManager syncManager) {
+        return Flow.column()
+            .width(18)
+            .leftRel(1, -2, 1)
+            .mainAxisAlignment(Alignment.MainAxis.END)
+            .child(createPowerPassButton())
+            .child(createStructureUpdateButton(syncManager))
+            .child(createPowerSwitchButton())
+            .childIf(multiblock.doesBindPlayerInventory(), this::createControllerSlot);
     }
 
     @Override
@@ -81,22 +81,23 @@ public class MTELargeNaquadahReactorGui extends TTMultiblockBaseGui<MTELargeNaqu
         syncManager.syncValue("coolantEfficiency", efficiency);
         syncManager.syncValue("activeMultiplier", multiplier);
 
-        return super.createTerminalTextWidget(syncManager, parent).child(line(IKey.dynamic(() -> {
-            Fluid fluid = FluidRegistry.getFluid(fuel.getIntValue());
-            String name = fluid == null
-                ? StatCollector.translateToLocal(
-                    baseMetaTileEntity.isActive() ? "gg.gui.naquadah.unknown" : "gg.gui.naquadah.none")
-                : new FluidStack(fluid, 1).getLocalizedName();
-            return StatCollector.translateToLocalFormatted("gg.gui.naquadah.fuel", name);
-        })).tooltipDynamic(
-            t -> t.addLine(
-                StatCollector.translateToLocalFormatted("gg.gui.naquadah.air", formatFluid(airRate.getIntValue()))))
-            .tooltipAutoUpdate(true))
+        return super.createTerminalTextWidget(syncManager, parent)
             .child(
                 line(
                     IKey.dynamic(
                         () -> StatCollector
                             .translateToLocalFormatted("gg.gui.naquadah.output", formatNumber(output.getLongValue())))))
+            .child(line(IKey.dynamic(() -> {
+                Fluid fluid = FluidRegistry.getFluid(fuel.getIntValue());
+                String name = fluid == null
+                    ? StatCollector.translateToLocal(
+                        baseMetaTileEntity.isActive() ? "gg.gui.naquadah.unknown" : "gg.gui.naquadah.none")
+                    : new FluidStack(fluid, 1).getLocalizedName();
+                return StatCollector.translateToLocalFormatted("gg.gui.naquadah.fuel", name);
+            })).tooltipDynamic(
+                t -> t.addLine(
+                    StatCollector.translateToLocalFormatted("gg.gui.naquadah.air", formatFluid(airRate.getIntValue()))))
+                .tooltipAutoUpdate(true))
             .child(bonusLine("gg.gui.naquadah.coolant", output, coolant, efficiency, 100, coolantRate))
             .child(bonusLine("gg.gui.naquadah.exciter", output, exciter, multiplier, 1, exciterRate));
     }

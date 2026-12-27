@@ -460,6 +460,11 @@ public class MTELargeNaquadahReactor extends TTMultiblockBase
     }
 
     @Override
+    public boolean supportsSingleRecipeLocking() {
+        return false;
+    }
+
+    @Override
     public boolean supportsPowerPanel() {
         return false;
     }
