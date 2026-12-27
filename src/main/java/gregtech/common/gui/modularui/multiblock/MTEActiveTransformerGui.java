@@ -11,31 +11,52 @@ import net.minecraft.util.StatCollector;
 import com.cleanroommc.modularui.api.drawable.IKey;
 import com.cleanroommc.modularui.api.widget.IWidget;
 import com.cleanroommc.modularui.screen.ModularPanel;
+import com.cleanroommc.modularui.utils.Alignment;
 import com.cleanroommc.modularui.value.sync.DoubleSyncValue;
 import com.cleanroommc.modularui.value.sync.IntSyncValue;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
+import com.cleanroommc.modularui.widgets.ButtonWidget;
 import com.cleanroommc.modularui.widgets.ListWidget;
 import com.cleanroommc.modularui.widgets.layout.Flow;
 
-import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
+import gregtech.api.modularui2.GTGuiTextures;
+import gregtech.api.modularui2.GTWidgetThemes;
+import gregtech.common.gui.modularui.multiblock.base.TTMultiblockBaseGui;
 import tectech.thing.metaTileEntity.multi.MTEActiveTransformer;
 
-public class MTEActiveTransformerGui extends MTEMultiBlockBaseGui<MTEActiveTransformer> {
+public class MTEActiveTransformerGui extends TTMultiblockBaseGui<MTEActiveTransformer> {
 
     public MTEActiveTransformerGui(MTEActiveTransformer multiblock) {
         super(multiblock);
     }
 
     @Override
-    protected int getTextBoxToInventoryGap() {
-        return 4;
+    protected Flow createRightPanelGapRow(ModularPanel parent, PanelSyncManager syncManager) {
+        return Flow.row()
+            .coverChildrenWidth()
+            .fullHeight()
+            .child(createPowerPassButton());
     }
 
     @Override
-    protected Flow createPanelGap(ModularPanel parent, PanelSyncManager syncManager) {
-        return Flow.row()
-            .fullWidth()
-            .height(getTextBoxToInventoryGap());
+    protected IWidget createPowerPassButton() {
+        return new ButtonWidget<>().widgetTheme(GTWidgetThemes.BUTTON_DISABLED)
+            .overlay(GTGuiTextures.OVERLAY_BUTTON_POWER_PASS_DISABLED)
+            .tooltipBuilder(t -> {
+                t.addLine(IKey.lang("tt.gui.tooltip.power_pass"));
+                t.addLine(IKey.lang("tt.gui.tooltip.at.power_pass"));
+            });
+    }
+
+    @Override
+    protected Flow createButtonColumn(ModularPanel panel, PanelSyncManager syncManager) {
+        return Flow.column()
+            .width(18)
+            .leftRel(1, -2, 1)
+            .mainAxisAlignment(Alignment.MainAxis.END)
+            .child(createStructureUpdateButton(syncManager))
+            .child(createPowerSwitchButton())
+            .childIf(multiblock.doesBindPlayerInventory(), this::createControllerSlot);
     }
 
     @Override
@@ -76,6 +97,7 @@ public class MTEActiveTransformerGui extends MTEMultiBlockBaseGui<MTEActiveTrans
             IKey.lang("GT5U.gui.text.at_eu_transferred")
                 .asWidget()
                 .color(0xFF555555)
+                .fullWidth()
                 .marginBottom(2))
             .child(throughputColumn);
     }
@@ -83,14 +105,14 @@ public class MTEActiveTransformerGui extends MTEMultiBlockBaseGui<MTEActiveTrans
     private Flow createIndividualThroughputColumn(DoubleSyncValue transferSyncer, IntSyncValue hatchTierSyncer,
         String headerLangKey) {
         return Flow.column()
-            .height(18)
+            .coverChildrenHeight()
             .fullWidth()
             .marginBottom(2)
             .child(
                 IKey.lang(headerLangKey)
                     .asWidget()
                     .color(0xFFAAAAAA)
-                    .anchorLeft(0))
+                    .fullWidth())
             .child(IKey.dynamic(() -> {
                 int tier = hatchTierSyncer.getIntValue();
                 double transfer = transferSyncer.getDoubleValue();
@@ -102,6 +124,6 @@ public class MTEActiveTransformerGui extends MTEMultiBlockBaseGui<MTEActiveTrans
             })
                 .asWidget()
                 .color(0xFFAAAAAA)
-                .anchorLeft(0));
+                .fullWidth());
     }
 }

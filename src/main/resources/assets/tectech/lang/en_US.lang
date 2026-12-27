@@ -1875,6 +1875,7 @@ tt.spacepump.utilitypanelButtonTooltip=Open Space Pump Quick Picker\n - &6Click&
 
 # Gui
 tt.gui.tooltip.power_pass=Power Pass
+tt.gui.tooltip.at.power_pass=The power switch controls energy transfer.
 tt.gui.tooltip.safe_void=Safe Void
 tt.gui.tooltip.power_switch=Power Switch
 tt.gui.tooltip.edit_parameters=Edit Parameters
