@@ -20,6 +20,7 @@ import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 
+import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.ImmutableMap;
 
 import gregtech.api.enums.GTValues;
@@ -367,20 +368,32 @@ public class SingleRecipeCheck {
         Map<Fluid, Long> savedCost = new HashMap<>();
         GTUtility.streamCompounds(tag.getTagList("fluidCost", Constants.NBT.TAG_COMPOUND))
             .forEach(t -> savedCost.put(FluidRegistry.getFluid(t.getString("id")), t.getLong("count")));
+        return completeFluidCost(recipe, savedCost);
+    }
 
-        Map<Fluid, Long> recipeCost = new HashMap<>();
+    /**
+     * Raises a saved fluid cost to what the recipe always consumes. Inputs with a consumption chance keep their saved
+     * cost, and so do inputs where the saved cost does not tell which alternative fluid was used.
+     */
+    @VisibleForTesting
+    static ImmutableMap<Fluid, Long> completeFluidCost(GTRecipe recipe, Map<Fluid, Long> savedCost) {
+        Map<Fluid, Long> cost = new HashMap<>();
         for (int i = 0; i < recipe.mFluidInputs.length; i++) {
+            if (recipe.getFluidInputChance(i) < 10000) continue;
             FluidStack input = recipe.mFluidInputs[i];
+            if (recipe.mAltFluidInputs != null && i < recipe.mAltFluidInputs.length
+                && recipe.mAltFluidInputs[i] != null) {
+                FluidStack[] used = Arrays.stream(recipe.mAltFluidInputs[i])
+                    .filter(alt -> alt != null && savedCost.containsKey(alt.getFluid()))
+                    .toArray(FluidStack[]::new);
+                if (used.length > 1) continue;
+                if (used.length == 1) input = used[0];
+            }
             if (input == null || GTUtility.getFluidAmount(input) <= 0) continue;
-            FluidStack[] alternatives = recipe.mAltFluidInputs != null && i < recipe.mAltFluidInputs.length
-                ? recipe.mAltFluidInputs[i]
-                : null;
-            if (alternatives != null && Arrays.stream(alternatives)
-                .anyMatch(alt -> alt != null && savedCost.containsKey(alt.getFluid()))) continue;
-            recipeCost.merge(input.getFluid(), GTUtility.getFluidAmount(input), Long::sum);
+            cost.merge(input.getFluid(), GTUtility.getFluidAmount(input), Long::sum);
         }
-        recipeCost.forEach((fluid, amount) -> savedCost.merge(fluid, amount, Math::max));
-        return ImmutableMap.copyOf(savedCost);
+        savedCost.forEach((fluid, amount) -> cost.merge(fluid, amount, Math::max));
+        return ImmutableMap.copyOf(cost);
     }
 
     /**
