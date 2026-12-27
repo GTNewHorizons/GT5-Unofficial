@@ -133,6 +133,11 @@ public class TileEntityModuleMinerGui extends TileEntityModuleBaseGui<TileEntity
         return Flow.row();
     }
 
+    @Override
+    protected boolean shouldDisplayParametersButtonInPanelGap() {
+        return false;
+    }
+
     private IWidget createFilterButton() {
         IPanelHandler filterConfigurationPanel = panelMap.get("filterConfiguration");
         return new ButtonWidget<>().overlay(new DynamicDrawable(() -> {
