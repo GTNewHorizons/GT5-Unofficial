@@ -8,11 +8,13 @@ import java.util.concurrent.ConcurrentHashMap;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import gregtech.api.metatileentity.MetaTileEntity;
+import tectech.voidcraft.machine.AssemblyBayLayout;
 
 /**
- * Per-assembler client visuals: an immutable state snapshot published by the assemblers from their
- * {@code onPostTick} (server thread) and consumed by {@link RenderVoidcraftAssembler} (render thread).
- * Snapshots are immutable and the registry is concurrent, so no extra synchronization is needed.
+ * Per-assembler client visuals: an immutable state snapshot published by the assemblers' CLIENT copies from their
+ * {@code onPostTick} (the server syncs the state in the machine's update byte) and consumed by
+ * {@link RenderVoidcraftAssembler}. A snapshot not refreshed for {@link #STALE_TICKS} (the chunk unloaded, the machine
+ * removed) is dropped.
  *
  * <p>
  * The dimension id is stored instead of a world reference: in singleplayer the server MTE lives in the
@@ -22,14 +24,11 @@ import gregtech.api.metatileentity.MetaTileEntity;
  *
  * <p>
  * The geometry helpers ({@link #scanAxes}, {@link #scanCell}, {@link #gridIndex}, {@link #planeDepths},
- * {@link #previewOffset}) are the single source of truth for the scan volume's placement — they mirror the
+ * {@link #tableOffset}) are the single source of truth for the scan volume's placement — they mirror the
  * assemblers' own scan basis exactly (the machine's front face spanned by two perpendicular axes, the
  * build volume extending in front of it).
  */
 public final class AssemblerVisuals {
-
-    /** Both assemblers are 3 blocks deep (the machine body behind the controller). */
-    public static final int MACHINE_DEPTH = 3;
 
     /**
      * Immutable per-assembler state.
@@ -87,6 +86,38 @@ public final class AssemblerVisuals {
 
     private static final Map<MetaTileEntity, Snapshot> SNAPSHOTS = new ConcurrentHashMap<>();
 
+    /** The world tick each machine last published at (stale snapshots are dropped). */
+    private static final Map<MetaTileEntity, Long> SEEN = new ConcurrentHashMap<>();
+
+    /** Ticks without a publish after which a snapshot is dropped. */
+    static final long STALE_TICKS = 40L;
+
+    /**
+     * Publish (refresh) this machine's snapshot — called every tick from the assembler's client copy.
+     *
+     * @param worldTime the client world's tick (the staleness clock)
+     */
+    public static void publish(MetaTileEntity machine, int dimensionId, int x, int y, int z, int facing, int volumeX,
+        int volumeY, int volumeZ, boolean base, boolean machineValid, boolean scanning, long worldTime) {
+        publish(machine, dimensionId, x, y, z, facing, volumeX, volumeY, volumeZ, base, machineValid, scanning);
+        SEEN.put(machine, worldTime);
+    }
+
+    /** @return the snapshots refreshed within {@link #STALE_TICKS} of the world tick (stale ones are dropped) */
+    public static List<Snapshot> current(long worldTime) {
+        java.util.Iterator<Map.Entry<MetaTileEntity, Snapshot>> it = SNAPSHOTS.entrySet()
+            .iterator();
+        while (it.hasNext()) {
+            Map.Entry<MetaTileEntity, Snapshot> entry = it.next();
+            Long seen = SEEN.get(entry.getKey());
+            if (seen != null && (worldTime - seen > STALE_TICKS || worldTime < seen)) {
+                it.remove();
+                SEEN.remove(entry.getKey());
+            }
+        }
+        return current();
+    }
+
     /**
      * Publish this machine's snapshot when its state changed. Called from the assembler's onPostTick
      * (server side only).
@@ -119,6 +150,7 @@ public final class AssemblerVisuals {
     /** Remove this machine's snapshot. Called from the assembler's onRemoval. */
     public static void unpublish(MetaTileEntity machine) {
         SNAPSHOTS.remove(machine);
+        SEEN.remove(machine);
     }
 
     /** Point-in-time copy of all current snapshots. Called from the render thread. */
@@ -190,28 +222,27 @@ public final class AssemblerVisuals {
     }
 
     /**
-     * World offset of the preview hologram position from the controller block center: behind the machine's
-     * back face (the side opposite the construction area).
+     * World offset of the hologram table's top surface (its centre) from the controller block centre: the table
+     * stands in the middle of the control room behind the controller ({@link AssemblyBayLayout.Kind#tableZ()}),
+     * its top half a block above its own block centre at {@link AssemblyBayLayout#TABLE_Y}.
      * <ul>
-     * <li>Horizontal-facing machine (3 deep, controller on the front face): behind the back face and
-     * {@code machineHeight / 2 + height} above the controller — i.e. {@code height} above the machine's top
-     * (the controller sits at the machine's vertical center).</li>
-     * <li>Vertical-facing machine (machineHeight tall along the front axis, controller centered): directly
-     * behind the back face, which is {@code machineHeight / 2} from the controller.</li>
+     * <li>Horizontal-facing machine: behind the controller, at the table-top height.</li>
+     * <li>Vertical-facing machine (the room's "up" is a horizontal axis then): straight behind the controller along
+     * the front axis, at the room's centre depth — the hologram floats in the room.</li>
      * </ul>
      *
-     * @param frontOrdinal  the machine's front direction
-     * @param machineHeight machine cross-section height in blocks (5 ship / 15 base)
-     * @param distance      blocks behind the machine's back face
-     * @param height        blocks above the machine's top (horizontal facing only)
+     * @param frontOrdinal the machine's front direction
+     * @param base         a Voidbase Assembler (else a Voidcraft Assembler) — the two control rooms differ in depth
      * @return {dx, dy, dz}
      */
-    public static double[] previewOffset(int frontOrdinal, int machineHeight, double distance, double height) {
+    public static double[] tableOffset(int frontOrdinal, boolean base) {
         ForgeDirection front = ForgeDirection.getOrientation(frontOrdinal);
-        boolean vertical = front.offsetY != 0;
-        double behind = vertical ? machineHeight / 2.0 + distance : MACHINE_DEPTH - 1 + 0.5 + distance;
-        return new double[] { -front.offsetX * behind,
-            -front.offsetY * behind + (vertical ? 0.0 : machineHeight / 2.0 + height), -front.offsetZ * behind };
+        AssemblyBayLayout.Kind kind = base ? AssemblyBayLayout.Kind.VOIDBASE : AssemblyBayLayout.Kind.VOIDCRAFT;
+        double behind = -kind.tableZ();
+        if (front.offsetY != 0) {
+            return new double[] { 0.0, -front.offsetY * behind, 0.0 };
+        }
+        return new double[] { -front.offsetX * behind, AssemblyBayLayout.TABLE_Y + 0.5, -front.offsetZ * behind };
     }
 
     private AssemblerVisuals() {

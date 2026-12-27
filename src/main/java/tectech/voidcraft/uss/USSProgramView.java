@@ -233,7 +233,8 @@ public final class USSProgramView {
     // region row wire form (list sync)
 
     /**
-     * Row → wire JSON: {@code {"d":1,"p":[0,1],"l":"IF","s":[["left","VAR 3",0],["op","EQ",1],["right","5",0]]}}.
+     * Row → wire JSON: {@code {"d":1,"p":[0,1],"l":"IF","b":1,"s":[["left","VAR 3",0],["op","EQ",1],["right","5",0]]}}
+     * ({@code "b":1} only on the rows that own a body — IF / WHILE / REPEAT).
      */
     public static String rowToJson(Row row) {
         JsonObject o = new JsonObject();
@@ -244,6 +245,9 @@ public final class USSProgramView {
         }
         o.add("p", p);
         o.addProperty("l", row.label);
+        if (row.hasBody) {
+            o.addProperty("b", 1);
+        }
         JsonArray s = new JsonArray();
         for (Slot slot : row.slots) {
             JsonArray e = new JsonArray();
@@ -284,7 +288,9 @@ public final class USSProgramView {
                         a.size() > 2 && a.get(2)
                             .getAsInt() == 1));
             }
-            return new Row(depth, path, label, slots, false);
+            boolean hasBody = o.has("b") && o.get("b")
+                .getAsInt() == 1;
+            return new Row(depth, path, label, slots, hasBody);
         } catch (RuntimeException ex) {
             return null;
         }

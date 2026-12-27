@@ -23,9 +23,11 @@ import cpw.mods.fml.client.registry.RenderingRegistry;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.common.render.RenderInit;
 import tectech.Reference;
+import tectech.client.USSStarFX;
 import tectech.rendering.EOH.EOHRenderingUtils;
 import tectech.rendering.EOH.EOHTileEntitySR;
 import tectech.rendering.EOH.ItemRenderEOH;
+import tectech.rendering.EOH.USSStarRenderer;
 import tectech.thing.block.BlockGodforgeGlass;
 import tectech.thing.block.BlockQuantumGlass;
 import tectech.thing.block.RenderDoubleSidedGlass;
@@ -59,6 +61,11 @@ public class ClientProxy extends CommonProxy {
         // The assemblers' scan wireframe, scanning planes and preview hologram draw in the same world-last
         // pass (same ordering guarantees as the fleet beams).
         MinecraftForge.EVENT_BUS.register(new RenderVoidcraftAssembler());
+        // The Dimensional Gateways' openings (a window into the system) draw in the same world-last pass.
+        MinecraftForge.EVENT_BUS.register(new tectech.voidcraft.render.RenderGatewayPortal());
+        // The supernova/hypernova show's client sparks emit from the client tick — the EoH tile renderer only
+        // reports which stars are mid-show.
+        MinecraftForge.EVENT_BUS.register(new USSStarFX());
 
         // The blueprint items (ship + base) render the actual 3D model of the craft they carry, in inventory,
         // in hand and when dropped, instead of a single flat texture.
@@ -75,6 +82,8 @@ public class ClientProxy extends CommonProxy {
 
         RenderInit.onAtlasStitched(RenderForgeOfGods::reload);
         RenderInit.onResourceReload(EOHRenderingUtils::reloadShaders);
+        // The shaded USS star family (surface / corona / shock front) — falls back to the legacy look when absent.
+        RenderInit.onResourceReload(USSStarRenderer::reload);
         // The voidcraft shader family (color / beam / ripple) rebakes on resource reload — the model cache and
         // every baked VAO go with it (VoidcraftShaders.reload cascades the release).
         RenderInit.onResourceReload(VoidcraftShaders::reload);

@@ -242,6 +242,102 @@ public final class USSShipCargo {
     }
 
     /**
+     * The outcome of a work yield loaded into a ship's hold: the filled hold plus the body's reserve after the draw —
+     * reduced ONLY by what the hold actually took (a full hold leaves the rest of the yield in the reserve).
+     */
+    public static final class HoldYield {
+
+        /** The ship's hold after loading the yield (clamped by its capacity). */
+        public final CargoHold hold;
+
+        /** The body's reserve after the draw (never null). */
+        public final VoidcraftUSS.MaterialReserve newReserve;
+
+        HoldYield(CargoHold hold, VoidcraftUSS.MaterialReserve newReserve) {
+            this.hold = hold;
+            this.newReserve = newReserve;
+        }
+    }
+
+    /**
+     * Mine ONE planet into a ship's hold: {@link #minePlanet} computes the yield, {@link #fillHold} loads it
+     * (clamped by the hold's capacity), and the planet's reserve is reduced by exactly the amount per ore that the
+     * hold accepted — ore that does not fit stays in the planet instead of being destroyed.
+     *
+     * @param planet         the planet to mine (null → hold and reserve unchanged)
+     * @param miningPower    the ship's total mining power
+     * @param currentReserve the planet's current reserve (null → initialized from the planet definition)
+     * @param hold           the ship's hold (null → treated as a zero-capacity hold: nothing mined)
+     * @return the filled hold + the new reserve
+     */
+    public static HoldYield mineIntoHold(USSPlanets.USSPlanet planet, long miningPower,
+        VoidcraftUSS.MaterialReserve currentReserve, CargoHold hold) {
+        if (planet == null || planet.definition == null || hold == null) {
+            return new HoldYield(
+                hold,
+                currentReserve != null ? currentReserve
+                    : new VoidcraftUSS.MaterialReserve(new java.util.LinkedHashMap<>()));
+        }
+        VoidcraftUSS.MaterialReserve initial = currentReserve != null ? currentReserve
+            : VoidcraftUSS.MaterialReserve.fromPlanet(planet.definition, planet.scale);
+        MinerResult mined = minePlanet(planet, miningPower, initial);
+        CargoHold filled = fillHold(hold, mined.cargo);
+        VoidcraftUSS.MaterialReserve reserve = initial;
+        java.util.Set<Materials> seen = new java.util.LinkedHashSet<>();
+        NBTTagList items = readItems(mined.cargo);
+        for (int i = 0; i < items.tagCount(); i++) {
+            NBTTagCompound entry = items.getCompoundTagAt(i);
+            Materials material = entry == null ? null : Materials.get(entry.getString(ITEM_ENTRY_MATERIAL));
+            if (material == null || material == Materials._NULL || !seen.add(material)) {
+                continue;
+            }
+            long accepted = filled.itemsOf(material) - hold.itemsOf(material);
+            if (accepted > 0L) {
+                reserve = reserve.mine(material, accepted);
+            }
+        }
+        return new HoldYield(filled, reserve);
+    }
+
+    /**
+     * Siphon ONE star into a ship's hold: {@link #siphonStar} computes the yield, {@link #fillHold} loads it
+     * (clamped by the hold's capacity), and the star's fluid reserve is reduced by exactly the mB per fluid that the
+     * hold accepted — fluid that does not fit stays in the star.
+     *
+     * @param star           the star definition to siphon (null → hold unchanged)
+     * @param starSize       the star's sampled size
+     * @param siphonPower    the ship's total siphon power
+     * @param currentReserve the star's current fluid reserve (null → initialized from the star definition)
+     * @param hold           the ship's hold (null → treated as a zero-capacity hold: nothing siphoned)
+     * @return the filled hold + the new reserve
+     */
+    public static HoldYield siphonIntoHold(USSStarDefinition star, double starSize, long siphonPower,
+        VoidcraftUSS.MaterialReserve currentReserve, CargoHold hold) {
+        VoidcraftUSS.MaterialReserve initial = currentReserve != null ? currentReserve
+            : VoidcraftUSS.MaterialReserve.fromStar(star, starSize);
+        if (star == null || hold == null) {
+            return new HoldYield(hold, initial);
+        }
+        StarlifterResult siphoned = siphonStar(star, starSize, siphonPower, initial);
+        CargoHold filled = fillHold(hold, siphoned.cargo);
+        VoidcraftUSS.MaterialReserve reserve = initial;
+        java.util.Set<Materials> seen = new java.util.LinkedHashSet<>();
+        NBTTagList fluids = readFluids(siphoned.cargo);
+        for (int i = 0; i < fluids.tagCount(); i++) {
+            NBTTagCompound entry = fluids.getCompoundTagAt(i);
+            Materials material = entry == null ? null : Materials.get(entry.getString(FLUID_ENTRY_MATERIAL));
+            if (material == null || material == Materials._NULL || !seen.add(material)) {
+                continue;
+            }
+            long accepted = filled.fluidsOf(material) - hold.fluidsOf(material);
+            if (accepted > 0L) {
+                reserve = reserve.mine(material, accepted);
+            }
+        }
+        return new HoldYield(filled, reserve);
+    }
+
+    /**
      * One abstract FLUID cargo entry: material name + mB amount (the Fluid itself is only resolved at the
      * delivery boundary — the bay's {@code deliverFluids} pump, see {@link #TAG_FLUIDS}).
      */

@@ -10,11 +10,11 @@ import java.util.Optional;
  *
  * <p>
  * PASS 23 (user spec): <b>covers are the primary components â€” all ship functionality comes from the covers.</b>
- * Only FOUR components are placeable hull blocks:
+ * The placeable hull blocks are:
  *
  * <ul>
  * <li>{@link #CONTROLLER} â€” the ship's brain (required, exactly one per ship).</li>
- * <li>{@link #FRAME}, {@link #FRAME_2}, {@link #FRAME_3}, {@link #FRAME_4} â€” the frame tiers:
+ * <li>{@link #FRAME}, {@link #FRAME_2}, {@link #FRAME_3} - the frame tiers (Mk I / II / III = UIV / UMV / UXV):
  * mostly-transparent framebox hull blocks whose purpose is to accept the Voidcraft component covers on their
  * faces. A ship may use frames of exactly ONE tier (no mix-and-match; multiblock components are exempt) and a
  * frame tier only accepts components of its own tier or lower (see
@@ -35,8 +35,8 @@ import java.util.Optional;
  * casing entries contribute mass only).
  *
  * <p>
- * Each entry contributes fixed stats (see the per-field javadoc). The {@code tier} gates which assembler circuit
- * tier may digitize it (higher tech = more options, per the rework proposal). The grid encoding used in
+ * Each entry contributes fixed stats (see the per-field javadoc). The {@code tier} ({@link VoidcraftTier}) gates which
+ * assembly-bay tier may digitize it (higher tech = more options, per the rework proposal). The grid encoding used in
  * {@link VoidcraftBlueprint} is {@code meta + 1} (0 = empty cell).
  */
 public enum VoidcraftComponent {
@@ -45,15 +45,15 @@ public enum VoidcraftComponent {
      * Required, exactly one per ship. The Voidcraft's "brain": without it the build is rejected. Contributes base
      * mass and a little integrity; every function of the ship comes from its covers.
      */
-    CONTROLLER(0, "Voidcraft Controller", "tt.voidcraft.component.controller", true, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    CONTROLLER(0, "Voidcraft Controller", "tt.voidcraft.component.controller", true, 1, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 10, false),
 
     /**
      * COVER-ONLY: thrust is delivered by the {@link VoidcraftCoverComponent#THRUSTER_NOZZLE} cover.
      * Kept as the function definition behind that cover (icon + stat shape); not a placeable block.
      */
-    ENGINE(1, "Voidcraft Engine", "tt.voidcraft.component.engine", false, 0, 8, 100, 0, 0, 0, 0, 0, 0, 5, 0, 0, 0,
-        false),
+    ENGINE(1, "Voidcraft Plasma Nozzle", "tt.voidcraft.component.engine", false, 1, 4, 100, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, false),
 
     /**
      * The "Voidcraft Frame" (tier 1, renamed from the old "Voidcraft Utility Block"): the mostly-transparent
@@ -62,13 +62,14 @@ public enum VoidcraftComponent {
      * facing another frame side adds integrity, a side exposed to air removes some (see
      * {@link VoidcraftBlueprint#computeStats}).
      */
-    FRAME(2, "Voidcraft Frame", "tt.voidcraft.component.frame", true, 0, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10, false),
+    FRAME(2, "Voidcraft Frame Mk I", "tt.voidcraft.component.frame", true, 1, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10,
+        false),
 
     /**
      * COVER-ONLY: cargo is delivered by the {@link VoidcraftCoverComponent#CARGO_POD} cover. Kept as the
      * function definition behind that cover (icon + stat shape); not a placeable block.
      */
-    CARGO_BAY(3, "Voidcraft Cargo Bay", "tt.voidcraft.component.cargo_bay", false, 0, 15, 0, 50, 0, 0, 0, 0, 0, 0, 0, 0,
+    CARGO_BAY(3, "Voidcraft Cargo Bay", "tt.voidcraft.component.cargo_bay", false, 1, 15, 0, 50, 0, 0, 0, 0, 0, 0, 0, 0,
         0, false),
 
     /**
@@ -82,21 +83,21 @@ public enum VoidcraftComponent {
      * COVER-ONLY: starlifting is delivered by the {@link VoidcraftCoverComponent#STAR_SIPHON} cover. Kept as the
      * function definition behind that cover (icon + stat shape); not a placeable block.
      */
-    STARLIFTER_ARRAY(5, "Starlifter Array", "tt.voidcraft.component.starlifter_array", false, 2, 40, 0, 0, 0, 0, 100, 0,
+    STARLIFTER_ARRAY(5, "Starlifter Array", "tt.voidcraft.component.starlifter_array", false, 1, 40, 0, 0, 0, 0, 100, 0,
         0, 0, 40, 0, 0, false),
 
     /**
      * COVER-ONLY: scanning is delivered by the {@link VoidcraftCoverComponent#SCANNER_DISH} cover. Kept as the
      * function definition behind that cover (icon + stat shape); not a placeable block.
      */
-    SPACETIME_SCANNER(6, "Spacetime Fabric Scanner", "tt.voidcraft.component.spacetime_scanner", false, 2, 15, 0, 0, 0,
+    SPACETIME_SCANNER(6, "Spacetime Fabric Scanner", "tt.voidcraft.component.spacetime_scanner", false, 1, 15, 0, 0, 0,
         100, 0, 0, 0, 0, 20, 0, 0, false),
 
     /**
      * COVER-ONLY: construction is delivered by the {@link VoidcraftCoverComponent#FABRICATOR_UNIT} cover. Kept as
      * the function definition behind that cover (icon + stat shape); not a placeable block.
      */
-    CONSTRUCTION_ARM(7, "Construction Fabricator", "tt.voidcraft.component.construction_arm", false, 2, 25, 0, 0, 0, 0,
+    CONSTRUCTION_ARM(7, "Construction Fabricator", "tt.voidcraft.component.construction_arm", false, 1, 25, 0, 0, 0, 0,
         100, 0, 0, 0, 20, 0, 0, false),
 
     /**
@@ -111,7 +112,7 @@ public enum VoidcraftComponent {
      * command restores the station's integrity, consuming the energy draw while active). Kept as the function
      * definition behind that cover; not a placeable block.
      */
-    REPAIR_BAY(9, "Voidcraft Repair Bay", "tt.voidcraft.component.repair_bay", false, 2, 12, 0, 0, 0, 0, 0, 0, 0, 0,
+    REPAIR_BAY(9, "Voidcraft Repair Bay", "tt.voidcraft.component.repair_bay", false, 1, 12, 0, 0, 0, 0, 0, 0, 0, 0,
         2_000, 0, 0, false),
 
     /**
@@ -120,8 +121,8 @@ public enum VoidcraftComponent {
      * star-dependent generation is a later pass). Kept as the function definition behind that cover; not a
      * placeable block.
      */
-    SOLAR_PANEL(10, "Voidcraft Solar Panel", "tt.voidcraft.component.solar_panel", false, 2, 8, 0, 0, 0, 0, 0, 0, 0, 0,
-        0, 2_000, 0, false),
+    SOLAR_PANEL(10, "Voidcraft Solar Panel", "tt.voidcraft.component.solar_panel", false, 1, 4, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 120, 0, false),
 
     /**
      * MULTIBLOCK CONTROLLER: the Voidcraft Heavy Mining Array — a 3×3×2 GT multiblock (1 controller block + 17 casing
@@ -136,14 +137,14 @@ public enum VoidcraftComponent {
      * MULTIBLOCK CASING: the Mining Array's plain filler block — a "dumb" casing with no stats of its own beyond
      * mass (it takes no covers). Tolerated as inert mass / decoration when found outside a formed structure.
      */
-    MINING_ARRAY_CASING(12, "Mining Array Casing", "tt.voidcraft.component.mining_array_casing", true, 0, 5, 0, 0, 0, 0,
+    MINING_ARRAY_CASING(12, "Mining Array Casing", "tt.voidcraft.component.mining_array_casing", true, 1, 5, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, true),
 
     /**
      * MULTIBLOCK CASING: the Mining Array's accent panel around the controller's front face (no covers, no stats
      * beyond mass).
      */
-    MINING_ARRAY_PANEL(13, "Mining Array Panel", "tt.voidcraft.component.mining_array_panel", true, 0, 5, 0, 0, 0, 0, 0,
+    MINING_ARRAY_PANEL(13, "Mining Array Panel", "tt.voidcraft.component.mining_array_panel", true, 1, 5, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, true),
 
     /**
@@ -151,7 +152,7 @@ public enum VoidcraftComponent {
      * ship-to-ship cargo transfer, SEND / TAKE: 1 power = 1 cargo unit per second). Kept as the function
      * definition behind that cover; not a placeable block.
      */
-    CARGO_DRONE_BAY(14, "Voidcraft Cargo Drone Bay", "tt.voidcraft.component.cargo_drone_bay", false, 2, 10, 0, 0, 0, 0,
+    CARGO_DRONE_BAY(14, "Voidcraft Cargo Drone Bay", "tt.voidcraft.component.cargo_drone_bay", false, 1, 10, 0, 0, 0, 0,
         0, 0, 10, 0, 0, 0, 0, false),
 
     /**
@@ -161,7 +162,7 @@ public enum VoidcraftComponent {
      * star's size). Bases only — a ship build containing it is rejected at the assembler
      * ({@code voidcraft_launcher_station_only}).
      */
-    SATELLITE_LAUNCHER(15, "Satellite Rail Launcher", "tt.voidcraft.component.satellite_launcher", true, 2, 60, 0, 0, 0,
+    SATELLITE_LAUNCHER(15, "Satellite Rail Launcher", "tt.voidcraft.component.satellite_launcher", true, 3, 60, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, true),
 
     /**
@@ -169,35 +170,35 @@ public enum VoidcraftComponent {
      * beyond mass (it takes no covers). Tolerated as inert mass / decoration when found outside a formed structure.
      */
     SATELLITE_LAUNCHER_CASING(16, "Satellite Launcher Casing", "tt.voidcraft.component.satellite_launcher_casing", true,
-        0, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, true),
+        1, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, true),
 
     /**
      * MULTIBLOCK CASING: the Satellite Launcher's deck panel (the top launch-deck layers — no covers, no stats
      * beyond mass).
      */
-    SATELLITE_LAUNCHER_PANEL(17, "Satellite Launcher Panel", "tt.voidcraft.component.satellite_launcher_panel", true, 0,
+    SATELLITE_LAUNCHER_PANEL(17, "Satellite Launcher Panel", "tt.voidcraft.component.satellite_launcher_panel", true, 1,
         5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, true),
 
     /**
-     * Frame tier 2: hosts covers of tier 1 or lower (all of tier 0, plus the tier-1 engines and reactor). Higher
-     * base integrity than tier 1. All frames of a ship must be the same tier.
+     * Frame Mk II (UMV): hosts covers up to Mk II (the UMV engine and reactor families included). Higher base
+     * integrity than Mk I. All frames of a ship must be the same tier.
      */
-    FRAME_2(18, "Voidcraft Frame (Tier 2)", "tt.voidcraft.component.frame_2", true, 1, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        15, false),
+    FRAME_2(18, "Voidcraft Frame Mk II", "tt.voidcraft.component.frame_2", true, 2, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 20,
+        false),
 
     /**
-     * Frame tier 3: hosts covers of tier 2 or lower. Higher base integrity than tier 2. All frames of a ship must
-     * be the same tier.
+     * Frame Mk III (UXV): hosts every cover (Mk III and the UXV antimatter families). Highest base integrity. All
+     * frames of a ship must be the same tier.
      */
-    FRAME_3(19, "Voidcraft Frame (Tier 3)", "tt.voidcraft.component.frame_3", true, 2, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        20, false),
+    FRAME_3(19, "Voidcraft Frame Mk III", "tt.voidcraft.component.frame_3", true, 3, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        40, false),
 
     /**
-     * Frame tier 4: hosts covers of tier 3 or lower (the full catalog). Highest base integrity. All frames of a
-     * ship must be the same tier.
+     * RESERVED: the retired fourth frame tier's slot (the frames are three tiers now, one per voltage). Kept so the
+     * entries after it keep their metas — the multiblock components' MTE ids are {@code 32058 + meta}. Cover-only and
+     * inert: no MTE, no cover mirrors it, zero stats; a grid holding it fails {@code voidcraft_cover_only_component}.
      */
-    FRAME_4(20, "Voidcraft Frame (Tier 4)", "tt.voidcraft.component.frame_4", true, 3, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        25, false),
+    RESERVED_20(20, "Reserved", "tt.voidcraft.component.reserved", false, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, false),
 
     /**
      * COVER-ONLY: the Fusion Reactor is delivered by the {@link VoidcraftCoverComponent#FUSION_REACTOR} cover. A
@@ -206,7 +207,7 @@ public enum VoidcraftComponent {
      * function definition behind that cover (icon + stat shape); not a placeable block.
      */
     FUSION_REACTOR(21, "Voidcraft Fusion Reactor", "tt.voidcraft.component.fusion_reactor", false, 2, 20, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 5_000, 0, false),
+        0, 0, 0, 0, 1_500, 0, false),
 
     /**
      * COVER-ONLY: the Antimatter Reactor is delivered by the {@link VoidcraftCoverComponent#ANTIMATTER_REACTOR}
@@ -215,23 +216,23 @@ public enum VoidcraftComponent {
      * definition behind that cover (icon + stat shape); not a placeable block.
      */
     ANTIMATTER_REACTOR(22, "Voidcraft Antimatter Reactor", "tt.voidcraft.component.antimatter_reactor", false, 3, 30, 0,
-        0, 0, 0, 0, 0, 0, 0, 0, 25_000, 0, false),
+        0, 0, 0, 0, 0, 0, 0, 0, 8_000, 0, false),
 
     /**
      * COVER-ONLY: the Ion Thruster is delivered by the {@link VoidcraftCoverComponent#ION_THRUSTER} cover. The
      * fuel-burning engine family's baseline (burns Xenon while travelling); a ship may carry exactly one engine
      * type. Kept as the function definition behind that cover (icon + stat shape); not a placeable block.
      */
-    ION_THRUSTER(23, "Voidcraft Ion Thruster", "tt.voidcraft.component.ion_thruster", false, 1, 3, 150, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, false),
+    ION_THRUSTER(23, "Voidcraft Ion Drive", "tt.voidcraft.component.ion_thruster", false, 1, 3, 180, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, false),
 
     /**
      * COVER-ONLY: the Fusion Torch is delivered by the {@link VoidcraftCoverComponent#FUSION_TORCH} cover.
      * High-thrust fuel-burning engine (burns Water while travelling); a ship may carry exactly one engine type.
      * Kept as the function definition behind that cover (icon + stat shape); not a placeable block.
      */
-    FUSION_TORCH(24, "Voidcraft Fusion Torch", "tt.voidcraft.component.fusion_torch", false, 2, 6, 400, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, false),
+    FUSION_TORCH(24, "Voidcraft Fusion Torch", "tt.voidcraft.component.fusion_torch", false, 2, 12, 1_400, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, false),
 
     /**
      * COVER-ONLY: the Antimatter Engine is delivered by the {@link VoidcraftCoverComponent#ANTIMATTER_ENGINE}
@@ -239,7 +240,7 @@ public enum VoidcraftComponent {
      * carry exactly one engine type. Kept as the function definition behind that cover (icon + stat shape); not a
      * placeable block.
      */
-    ANTIMATTER_ENGINE(25, "Voidcraft Antimatter Engine", "tt.voidcraft.component.antimatter_engine", false, 3, 10, 900,
+    ANTIMATTER_ENGINE(25, "Voidcraft Antimatter Torch", "tt.voidcraft.component.antimatter_engine", false, 3, 20, 4_000,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, false),
 
     /**
@@ -248,7 +249,7 @@ public enum VoidcraftComponent {
      * Gateway only launches the ship when the tank is full, and the fuel is consumed while travelling. Kept as
      * the function definition behind that cover (icon + stat shape); not a placeable block.
      */
-    FUEL_STORAGE(26, "Voidcraft Fuel Storage", "tt.voidcraft.component.fuel_storage", false, 0, 8, 0, 0, 0, 0, 0, 0, 0,
+    FUEL_STORAGE(26, "Voidcraft Fuel Storage", "tt.voidcraft.component.fuel_storage", false, 1, 8, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, false),
 
     /**
@@ -257,14 +258,14 @@ public enum VoidcraftComponent {
      * digitizes it into a Voidbase blueprint. The star-feeding injector it provides is an internal of the
      * Unstable Solar System, contributed by the base that carries it.
      */
-    STELLAR_INJECTOR(27, "Stellar Injector", "tt.voidcraft.component.stellar_injector", true, 2, 80, 0, 0, 0, 0, 0, 0,
+    STELLAR_INJECTOR(27, "Stellar Injector", "tt.voidcraft.component.stellar_injector", true, 3, 80, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, true),
 
     /**
      * MULTIBLOCK CASING: the Stellar Injector's plain filler block — a "dumb" casing with no stats of its own
      * beyond mass (it takes no covers).
      */
-    STELLAR_INJECTOR_CASING(28, "Stellar Injector Casing", "tt.voidcraft.component.stellar_injector_casing", true, 0, 5,
+    STELLAR_INJECTOR_CASING(28, "Stellar Injector Casing", "tt.voidcraft.component.stellar_injector_casing", true, 1, 5,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, true),
 
     /**
@@ -280,7 +281,7 @@ public enum VoidcraftComponent {
      * MULTIBLOCK CASING: the Continuum Stabilizer's plain filler block (no stats beyond mass).
      */
     CONTINUUM_STABILIZER_CASING(30, "Continuum Stabilizer Casing", "tt.voidcraft.component.continuum_stabilizer_casing",
-        true, 0, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, true),
+        true, 1, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, true),
 
     /**
      * MULTIBLOCK CONTROLLER: the Stellar Lens — a 7×7×12 STATION component like the Satellite Rail Launcher: a
@@ -288,13 +289,13 @@ public enum VoidcraftComponent {
      * digitizes it into a Voidbase blueprint. The visual it provides around the star is an internal of the
      * Unstable Solar System, contributed by the base that carries it.
      */
-    STELLAR_LENS(31, "Stellar Lens", "tt.voidcraft.component.stellar_lens", true, 2, 80, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    STELLAR_LENS(31, "Stellar Lens", "tt.voidcraft.component.stellar_lens", true, 3, 80, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, true),
 
     /**
      * MULTIBLOCK CASING: the Stellar Lens's plain filler block (no stats beyond mass).
      */
-    STELLAR_LENS_CASING(32, "Stellar Lens Casing", "tt.voidcraft.component.stellar_lens_casing", true, 0, 5, 0, 0, 0, 0,
+    STELLAR_LENS_CASING(32, "Stellar Lens Casing", "tt.voidcraft.component.stellar_lens_casing", true, 1, 5, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, true),
 
     /**
@@ -310,7 +311,42 @@ public enum VoidcraftComponent {
      * MULTIBLOCK CASING: the Stabilization Matrix's plain filler block (no stats beyond mass).
      */
     STABILIZATION_MATRIX_CASING(34, "Stabilization Matrix Casing", "tt.voidcraft.component.stabilization_matrix_casing",
-        true, 0, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, true);
+        true, 1, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, true),
+
+    // The engine and power ladder (cover-only: each is the function definition behind its cover, see
+    // VoidcraftCoverComponent — icon + stat shape; never placeable, so no machine-block id).
+
+    /** COVER-ONLY: the Fusion Rocket (UIV) — {@link VoidcraftCoverComponent#FUSION_ROCKET}. */
+    FUSION_ROCKET(35, "Voidcraft Fusion Rocket", "tt.voidcraft.component.fusion_rocket", false, 1, 8, 450, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, false),
+
+    /** COVER-ONLY: the Magnetoplasma Drive (UMV) — {@link VoidcraftCoverComponent#MAGNETOPLASMA_DRIVE}. */
+    MAGNETOPLASMA_DRIVE(36, "Voidcraft Magnetoplasma Drive", "tt.voidcraft.component.magnetoplasma_drive", false, 2, 5,
+        600, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, false),
+
+    /** COVER-ONLY: the Light Sail (UMV) — {@link VoidcraftCoverComponent#LIGHT_SAIL}. */
+    LIGHT_SAIL(37, "Voidcraft Light Sail", "tt.voidcraft.component.light_sail", false, 2, 2, 300, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, false),
+
+    /** COVER-ONLY: the Field Drive (UXV) — {@link VoidcraftCoverComponent#FIELD_DRIVE}. */
+    FIELD_DRIVE(38, "Voidcraft Field Drive", "tt.voidcraft.component.field_drive", false, 3, 6, 2_000, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, false),
+
+    /** COVER-ONLY: the Fission Reactor (UIV) — {@link VoidcraftCoverComponent#FISSION_REACTOR}. */
+    FISSION_REACTOR(39, "Voidcraft Fission Reactor", "tt.voidcraft.component.fission_reactor", false, 1, 16, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 400, 0, false),
+
+    /** COVER-ONLY: the Stellar Concentrator (UMV) — {@link VoidcraftCoverComponent#STELLAR_CONCENTRATOR}. */
+    STELLAR_CONCENTRATOR(40, "Voidcraft Stellar Concentrator", "tt.voidcraft.component.stellar_concentrator", false, 2,
+        10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 600, 0, false),
+
+    /** COVER-ONLY: the Dyson Receiver (UMV) — {@link VoidcraftCoverComponent#DYSON_RECEIVER}. */
+    DYSON_RECEIVER(41, "Voidcraft Dyson Receiver", "tt.voidcraft.component.dyson_receiver", false, 2, 6, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 2_000, 0, false),
+
+    /** COVER-ONLY: the Hawking Collector (UXV) — {@link VoidcraftCoverComponent#HAWKING_COLLECTOR}. */
+    HAWKING_COLLECTOR(42, "Voidcraft Hawking Collector", "tt.voidcraft.component.hawking_collector", false, 3, 25, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 10_000, 0, false);
 
     /** All components in meta order (index == meta). */
     public static final VoidcraftComponent[] ALL = values();
@@ -409,12 +445,13 @@ public enum VoidcraftComponent {
     }
 
     /**
-     * @return true when this entry is one of the frame tiers ({@link #FRAME} through {@link #FRAME_4}). The frame
+     * @return true when this entry is one of the frame tiers ({@link #FRAME}, {@link #FRAME_2}, {@link #FRAME_3}). The
+     *         frame
      *         tier gates which covers may attach to its faces and contributes the face-based integrity math;
      *         all frames of a ship must be the same tier.
      */
     public boolean isFrame() {
-        return this == FRAME || this == FRAME_2 || this == FRAME_3 || this == FRAME_4;
+        return this == FRAME || this == FRAME_2 || this == FRAME_3;
     }
 
     /**
@@ -438,11 +475,17 @@ public enum VoidcraftComponent {
     }
 
     /**
-     * Technology tier. Gated by the assembler circuit: circuit damage 0-2 = tier 0, 3-5 = tier 1, 6-8 = tier 2,
-     * 9+ = tier 3. For the frame tiers this is also the highest cover tier the frame may host.
+     * Technology tier level, 1..3 ({@link VoidcraftTier}: Mk I = UIV, Mk II = UMV, Mk III = UXV). The assembler
+     * digitizes components up to its assembly-bay tier; for the frame tiers this is also the highest cover tier the
+     * frame may host.
      */
     public int getTier() {
         return tier;
+    }
+
+    /** The technology tier (Mk I = UIV, Mk II = UMV, Mk III = UXV). */
+    public VoidcraftTier getVoidcraftTier() {
+        return VoidcraftTier.of(tier);
     }
 
     public long getMass() {
@@ -540,6 +583,10 @@ public enum VoidcraftComponent {
             throw new IllegalStateException("Controller and Frame must be placeable full blocks");
         }
         // Every multiblock component block (controller or casing) is a placeable full block.
+        if (Arrays.stream(ALL)
+            .anyMatch(c -> c.tier < VoidcraftTier.MIN || c.tier > VoidcraftTier.MAX)) {
+            throw new IllegalStateException("Component tier outside Mk I..Mk III");
+        }
         if (Arrays.stream(ALL)
             .anyMatch(c -> c.multiblock && !c.placeable)) {
             throw new IllegalStateException("Multiblock component blocks must be placeable");

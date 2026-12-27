@@ -22,6 +22,7 @@ import cpw.mods.fml.relauncher.SideOnly;
 import tectech.TecTech;
 import tectech.voidcraft.VoidcraftTextures;
 import tectech.voidcraft.ship.VoidcraftCoverComponent;
+import tectech.voidcraft.ship.VoidcraftEngineType;
 import tectech.voidcraft.ship.VoidcraftFuel;
 
 /**
@@ -126,6 +127,19 @@ public final class ItemVoidcraftCovers extends Item {
                 EnumChatFormatting.GRAY + translateToLocalFormatted(
                     "tt.voidcraft.item.stat.gen",
                     NumberFormatUtil.formatNumber(cover.getEnergyGen())));
+            switch (cover.getPowerSource()) {
+                case STARLIGHT:
+                    aList.add(EnumChatFormatting.YELLOW + translateToLocal("tt.voidcraft_cover.gen.starlight"));
+                    break;
+                case DYSON:
+                    aList.add(EnumChatFormatting.YELLOW + translateToLocal("tt.voidcraft_cover.gen.dyson"));
+                    break;
+                case REMNANT:
+                    aList.add(EnumChatFormatting.YELLOW + translateToLocal("tt.voidcraft_cover.gen.remnant"));
+                    break;
+                default:
+                    break;
+            }
         }
         if (cover.getEnergyDraw() > 0) {
             aList.add(
@@ -139,13 +153,46 @@ public final class ItemVoidcraftCovers extends Item {
                     "tt.voidcraft_cover.fuel_tank",
                     NumberFormatUtil.formatNumber(cover.getFuelCapacity())));
         }
-        if (cover.isEngine() && cover.getEngineType()
-            .requiresFuel()) {
-            Fluid fuel = VoidcraftFuel.engineFuel(cover.getEngineType());
-            if (fuel != null) {
+        if (cover.isEngine()) {
+            VoidcraftEngineType family = cover.getEngineType();
+            if (cover.getTravelEnergyPerTick() > 0) {
+                aList.add(
+                    EnumChatFormatting.GRAY + translateToLocalFormatted(
+                        "tt.voidcraft_cover.travel_draw",
+                        NumberFormatUtil.formatNumber(cover.getTravelEnergyPerTick())));
+            }
+            if (family.requiresFuel()) {
+                Fluid fuel = VoidcraftFuel.engineFuel(family);
+                if (fuel != null) {
+                    aList.add(
+                        EnumChatFormatting.GRAY + translateToLocalFormatted(
+                            "tt.voidcraft_cover.engine_fuel",
+                            NumberFormatUtil.formatNumber(cover.getTravelFuelPerTick()),
+                            fuel.getLocalizedName()));
+                }
+            }
+            if (family.exhaustLength() > 0) {
                 aList.add(
                     EnumChatFormatting.GRAY
-                        + translateToLocalFormatted("tt.voidcraft_cover.engine_fuel", fuel.getLocalizedName()));
+                        + translateToLocalFormatted("tt.voidcraft_cover.exhaust", family.exhaustLength()));
+            } else {
+                aList.add(EnumChatFormatting.GRAY + translateToLocal("tt.voidcraft_cover.no_exhaust"));
+            }
+            if (family.hullWearPerSecond() > 0) {
+                aList.add(
+                    EnumChatFormatting.RED
+                        + translateToLocalFormatted("tt.voidcraft_cover.hull_wear", family.hullWearPerSecond()));
+            }
+            if (family.isStarlightDriven()) {
+                aList.add(EnumChatFormatting.YELLOW + translateToLocal("tt.voidcraft_cover.starlight_thrust"));
+            }
+            if (family.isMassIndependent()) {
+                aList.add(
+                    EnumChatFormatting.YELLOW + translateToLocalFormatted(
+                        "tt.voidcraft_cover.mass_independent",
+                        String.format(
+                            "%.1f",
+                            (double) cover.getThrust() / (double) VoidcraftEngineType.FIELD_REFERENCE_MASS)));
             }
         }
         if (cover.isReactor()) {
@@ -164,10 +211,21 @@ public final class ItemVoidcraftCovers extends Item {
                     "tt.voidcraft.item.stat.integrity",
                     NumberFormatUtil.formatNumber(cover.getIntegrity())));
         }
-        if (cover.getTier() > 0) {
+        if (cover.getRepairRate() > 0) {
             aList.add(
-                EnumChatFormatting.GRAY + translateToLocalFormatted("tt.voidcraft.item.stat.tier", cover.getTier()));
+                EnumChatFormatting.GRAY + translateToLocalFormatted(
+                    "tt.voidcraft.item.stat.repair",
+                    NumberFormatUtil.formatNumber(cover.getRepairRate())));
         }
+        aList.add(
+            EnumChatFormatting.GRAY + translateToLocalFormatted(
+                "tt.voidcraft.item.stat.tier",
+                VoidcraftTierText.label(cover.getTier()) + EnumChatFormatting.GRAY));
+        aList.add(
+            EnumChatFormatting.DARK_GRAY + translateToLocalFormatted(
+                "tt.voidcraft_cover.frame_needed",
+                VoidcraftTierText.label(cover.getVoidcraftTier(), EnumChatFormatting.DARK_GRAY)
+                    + EnumChatFormatting.DARK_GRAY));
         if (cover.isEngine()) {
             aList.add(EnumChatFormatting.GOLD + translateToLocal("tt.voidcraft_cover.thrust_direction"));
         }

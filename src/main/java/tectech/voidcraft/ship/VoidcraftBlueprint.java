@@ -5,6 +5,8 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
+import tectech.voidcraft.ship.VoidcraftStatBreakdown.Stat;
+
 /**
  * A Voidcraft blueprint: the placed component grid (with per-cell facing), the per-face cover grid, and the stats
  * derived from them.
@@ -25,8 +27,9 @@ import java.util.Optional;
  *
  * <p>
  * <b>Component model (pass 23).</b> Covers are the primary components: the ONLY placeable full blocks are the
- * {@link VoidcraftComponent#CONTROLLER} and the frame tiers ({@link VoidcraftComponent#FRAME} through
- * {@link VoidcraftComponent#FRAME_4}); every other catalog entry is cover-only, and a cell holding one fails
+ * {@link VoidcraftComponent#CONTROLLER}, the frame tiers ({@link VoidcraftComponent#FRAME},
+ * {@link VoidcraftComponent#FRAME_2}, {@link VoidcraftComponent#FRAME_3}) and the multiblock blocks; every other
+ * catalog entry is cover-only, and a cell holding one fails
  * validation ({@code voidcraft_cover_only_component}). A ship needs at least one frame hull block
  * ({@code voidcraft_no_frame}) — the blocks whose faces accept the covers that carry all ship functionality. All
  * frames of a ship must be the SAME tier ({@code voidcraft_frame_tier_mismatch}); a frame tier only accepts covers
@@ -80,8 +83,9 @@ public final class VoidcraftBlueprint {
     public static final int BACK_FACE = 2;
 
     /**
-     * Thruster clearance: a back-facing thruster fires out its BACK face (grid −Z, the assembler side). It needs
-     * the {@code EXHAUST_CLEARANCE} cells directly on that exhaust side (grid −Z, toward the assembler) free of
+     * Default thruster clearance (each engine family has its own: {@link VoidcraftEngineType#exhaustLength()}): a
+     * back-facing thruster fires out its BACK face (grid −Z, the assembler side). It needs the cells directly on
+     * that exhaust side (grid −Z, toward the assembler) free of
      * Voidcraft blocks, otherwise the thruster is blocked and contributes nothing. The assembler machine and air
      * out there are not Voidcraft blocks, so a nozzle on the near end (z=0) is always clear.
      */
@@ -405,6 +409,39 @@ public final class VoidcraftBlueprint {
     }
 
     /**
+     * @param family a cover function family (the catalog entry its covers mirror,
+     *               {@link VoidcraftCoverComponent#getFamily()})
+     * @return how many covers of that function, of any mark, are mounted on faces
+     */
+    public int countCoverFamily(VoidcraftComponent family) {
+        int count = 0;
+        for (byte b : coverGrid) {
+            if (b != 0 && VoidcraftCoverComponent.fromGridValue(b)
+                .map(c -> c.getFamily() == family)
+                .orElse(false)) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    /**
+     * @return the integrity the REPAIR command restores per second: the sum of the mounted repair bays' rates
+     *         (Mk I 1, Mk II 4, Mk III 16); 0 when the build carries no repair bay.
+     */
+    public long repairRate() {
+        long total = 0L;
+        for (byte b : coverGrid) {
+            if (b != 0) {
+                total += VoidcraftCoverComponent.fromGridValue(b)
+                    .map(VoidcraftCoverComponent::getRepairRate)
+                    .orElse(0L);
+            }
+        }
+        return total;
+    }
+
+    /**
      * Sum of one stat over all components in the base grid.
      *
      * @param stat one of the {@link VoidcraftComponent} stat getters
@@ -432,7 +469,7 @@ public final class VoidcraftBlueprint {
         for (int cell = 0; cell < grid.length; cell++) {
             VoidcraftCoverComponent cover = VoidcraftCoverComponent.fromGridValue(coverGrid[cell * 6 + BACK_FACE])
                 .orElse(null);
-            if (cover != null && cover.isEngine() && !isExhaustBlocked(cell)) {
+            if (cover != null && cover.isEngine() && !isExhaustBlocked(cell, cover)) {
                 total += cover.getThrust();
             }
         }
@@ -443,9 +480,10 @@ public final class VoidcraftBlueprint {
      * Pass 24: is the thruster at {@code cell} blocked?
      *
      * <p>
-     * The thruster fires out its BACK face (grid −Z, the assembler side — {@link #BACK_FACE}). The
-     * {@link #EXHAUST_CLEARANCE} cells directly on that EXHAUST side (grid −Z: z−1…z−5 from the thruster cell —
-     * toward the assembler) must be free of Voidcraft component blocks. "Empty" = no Voidcraft block; the assembler
+     * The thruster fires out its BACK face (grid −Z, the assembler side — {@link #BACK_FACE}). The cells directly on
+     * that EXHAUST side (grid −Z, toward the assembler), as many as its family's exhaust length
+     * ({@link VoidcraftEngineType#exhaustLength()}, 0 for the exhaust-less Light Sail and Field Drive), must be free
+     * of Voidcraft component blocks. "Empty" = no Voidcraft block; the assembler
      * machine and any air out there are NOT Voidcraft blocks, so they never block the exhaust. A Voidcraft block in
      * any of those 5 cells (i.e. the hull is between the nozzle and the open exhaust) blocks the thruster.
      *
@@ -453,14 +491,18 @@ public final class VoidcraftBlueprint {
      * A nozzle on the ship's near end (grid z=0, the assembler end) always has a clear exhaust — its exhaust cells
      * are outside the hull (toward the assembler), so it contributes thrust with no clearance requirement.
      *
-     * @param cell the thruster's cell index
-     * @return true if any of the 5 blocks on the thruster's exhaust side is a Voidcraft block
+     * @param cell     the thruster's cell index
+     * @param thruster the engine cover on the cell's back face
+     * @return true if any of the blocks in the thruster's exhaust plume is a Voidcraft block
      */
-    private boolean isExhaustBlocked(int cell) {
+    private boolean isExhaustBlocked(int cell, VoidcraftCoverComponent thruster) {
         int x = cell % width;
         int y = (cell / width) % height;
         int z = cell / (width * height);
-        for (int dz = 1; dz <= EXHAUST_CLEARANCE; dz++) {
+        int length = thruster == null ? EXHAUST_CLEARANCE
+            : thruster.getEngineType()
+                .exhaustLength();
+        for (int dz = 1; dz <= length; dz++) {
             int z2 = z - dz;
             if (z2 < 0) {
                 break; // toward the assembler = air / the assembler machine, which never blocks the exhaust
@@ -498,7 +540,7 @@ public final class VoidcraftBlueprint {
      */
     private int frameTierInUse() {
         for (VoidcraftComponent frame : new VoidcraftComponent[] { VoidcraftComponent.FRAME, VoidcraftComponent.FRAME_2,
-            VoidcraftComponent.FRAME_3, VoidcraftComponent.FRAME_4 }) {
+            VoidcraftComponent.FRAME_3 }) {
             if (count(frame) > 0) {
                 return frame.getTier();
             }
@@ -541,8 +583,21 @@ public final class VoidcraftBlueprint {
      * {@code fuelCapacity} the sum of the Fuel Storage covers' mB capacities.
      */
     public VoidcraftStats computeStats() {
+        return computeStats(null);
+    }
+
+    /**
+     * {@link #computeStats()}, recording where each stat comes from.
+     *
+     * @param breakdown receives every part's contribution as it is summed (see {@link VoidcraftStatBreakdown}); may
+     *                  be null
+     * @return the stats
+     */
+    public VoidcraftStats computeStats(VoidcraftStatBreakdown breakdown) {
+        final VoidcraftStatBreakdown bd = breakdown == null ? new VoidcraftStatBreakdown() : breakdown;
         long mass = 0, cargoSlots = 0, miningPower = 0, scanPower = 0, constructionPower = 0, starlifterPower = 0,
             logisticsPower = 0, energyBuffer = 0, energyDraw = 0, energyGen = 0, integrity = 0;
+        long starlightGen = 0, dysonGen = 0, remnantGen = 0;
         long thrust = 0;
         long fuelCapacity = 0, thrusterCount = 0;
         int engineType = VoidcraftEngineType.NONE.id();
@@ -555,6 +610,18 @@ public final class VoidcraftBlueprint {
                 // the covers mounted on their faces.
                 VoidcraftComponent component = VoidcraftComponent.fromGridValue(grid[cell])
                     .orElseThrow();
+                String source = VoidcraftStatBreakdown.component(component);
+                bd.add(Stat.MASS, source, component.getMass());
+                bd.add(Stat.CARGO, source, component.getCargoSlots());
+                bd.add(Stat.MINING, source, component.getMiningPower());
+                bd.add(Stat.SCAN, source, component.getScanPower());
+                bd.add(Stat.CONSTRUCTION, source, component.getConstructionPower());
+                bd.add(Stat.STARLIFTER, source, component.getStarlifterPower());
+                bd.add(Stat.LOGISTICS, source, component.getLogisticsPower());
+                bd.add(Stat.ENERGY_BUFFER, source, component.getEnergyBuffer());
+                bd.add(Stat.ENERGY_DRAW, source, component.getEnergyDraw());
+                bd.add(Stat.ENERGY_GEN, source, component.getEnergyGen());
+                bd.add(Stat.INTEGRITY, source, component.getIntegrity());
                 mass += component.getMass();
                 cargoSlots += component.getCargoSlots();
                 miningPower += component.getMiningPower();
@@ -572,10 +639,18 @@ public final class VoidcraftBlueprint {
                         int neighbour = neighborCell(cell, side);
                         if (neighbour < 0 || grid[neighbour] == 0) {
                             integrity -= VoidcraftConstants.FRAME_FACE_INTEGRITY_PENALTY;
+                            bd.add(
+                                Stat.INTEGRITY,
+                                VoidcraftStatBreakdown.FRAME_EXPOSED,
+                                -VoidcraftConstants.FRAME_FACE_INTEGRITY_PENALTY);
                         } else if (VoidcraftComponent.fromGridValue(grid[neighbour])
                             .orElseThrow()
                             .isFrame()) {
                                 integrity += VoidcraftConstants.FRAME_FACE_INTEGRITY_BONUS;
+                                bd.add(
+                                    Stat.INTEGRITY,
+                                    VoidcraftStatBreakdown.FRAME_JOINED,
+                                    VoidcraftConstants.FRAME_FACE_INTEGRITY_BONUS);
                             }
                     }
                 } else {
@@ -589,6 +664,25 @@ public final class VoidcraftBlueprint {
                 }
                 VoidcraftCoverComponent cover = VoidcraftCoverComponent.fromGridValue(value)
                     .orElseThrow();
+                String source = VoidcraftStatBreakdown.cover(cover);
+                bd.add(Stat.MASS, source, cover.getMass());
+                bd.add(Stat.CARGO, source, cover.getCargoSlots());
+                bd.add(Stat.MINING, source, cover.getMiningPower());
+                bd.add(Stat.SCAN, source, cover.getScanPower());
+                bd.add(Stat.CONSTRUCTION, source, cover.getConstructionPower());
+                bd.add(Stat.STARLIFTER, source, cover.getStarlifterPower());
+                bd.add(Stat.LOGISTICS, source, cover.getLogisticsPower());
+                bd.add(Stat.ENERGY_BUFFER, source, cover.getEnergyBuffer());
+                bd.add(Stat.ENERGY_DRAW, source, cover.getEnergyDraw());
+                bd.add(Stat.INTEGRITY, source, cover.getIntegrity());
+                bd.add(Stat.FUEL_CAPACITY, source, cover.getFuelCapacity());
+                bd.add(Stat.REPAIR, source, cover.getRepairRate());
+                bd.add(switch (cover.getPowerSource()) {
+                    case STARLIGHT -> Stat.STARLIGHT_GEN;
+                    case DYSON -> Stat.DYSON_GEN;
+                    case REMNANT -> Stat.REMNANT_GEN;
+                    default -> Stat.ENERGY_GEN;
+                }, source, cover.getEnergyGen());
                 mass += cover.getMass();
                 cargoSlots += cover.getCargoSlots();
                 miningPower += cover.getMiningPower();
@@ -598,7 +692,19 @@ public final class VoidcraftBlueprint {
                 logisticsPower += cover.getLogisticsPower();
                 energyBuffer += cover.getEnergyBuffer();
                 energyDraw += cover.getEnergyDraw();
-                energyGen += cover.getEnergyGen();
+                switch (cover.getPowerSource()) {
+                    case STARLIGHT:
+                        starlightGen += cover.getEnergyGen();
+                        break;
+                    case DYSON:
+                        dysonGen += cover.getEnergyGen();
+                        break;
+                    case REMNANT:
+                        remnantGen += cover.getEnergyGen();
+                        break;
+                    default:
+                        energyGen += cover.getEnergyGen();
+                }
                 integrity += cover.getIntegrity();
                 fuelCapacity += cover.getFuelCapacity();
                 if (cover.isEngine()) {
@@ -609,8 +715,13 @@ public final class VoidcraftBlueprint {
                         engineType = type;
                         engineTypeSet = true;
                     }
-                    if (side == BACK_FACE && !isExhaustBlocked(cell)) {
+                    if (side != BACK_FACE) {
+                        bd.note(Stat.THRUST, VoidcraftStatBreakdown.ENGINES_MISAIMED, cover.getThrust());
+                    } else if (isExhaustBlocked(cell, cover)) {
+                        bd.note(Stat.THRUST, VoidcraftStatBreakdown.ENGINES_BLOCKED, cover.getThrust());
+                    } else {
                         thrust += cover.getThrust();
+                        bd.add(Stat.THRUST, source, cover.getThrust());
                     }
                 }
             }
@@ -628,6 +739,9 @@ public final class VoidcraftBlueprint {
             energyBuffer,
             energyDraw,
             energyGen,
+            starlightGen,
+            dysonGen,
+            remnantGen,
             integrity,
             fuelCapacity,
             engineType,
@@ -841,7 +955,7 @@ public final class VoidcraftBlueprint {
                     }
                     if (side != BACK_FACE) {
                         wrongFacing = true;
-                    } else if (isExhaustBlocked(cell)) {
+                    } else if (isExhaustBlocked(cell, cover)) {
                         blocked = true;
                     }
                 }

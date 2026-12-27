@@ -208,6 +208,7 @@ public class ItemVoidcraft extends Item implements IGuiHolder<PlayerInventoryGui
         if (draw > 0) {
             aList.add(EnumChatFormatting.GRAY + translateToLocalFormatted("item.tm.voidcraft.stat.draw", draw));
         }
+        addPowerLines(nbt, aList);
         long thrusters = VoidcraftNbt.readLong(nbt, VoidcraftNbt.TAG_THRUSTERS);
         int engineType = VoidcraftNbt.readInt(nbt, VoidcraftNbt.TAG_ENGINE);
         long fuelCapacity = VoidcraftNbt.readLong(nbt, VoidcraftNbt.TAG_FUEL);
@@ -232,7 +233,9 @@ public class ItemVoidcraft extends Item implements IGuiHolder<PlayerInventoryGui
         }
         if (frameTier > 0) {
             aList.add(
-                EnumChatFormatting.GRAY + translateToLocalFormatted("item.tm.voidcraft.stat.frame_tier", frameTier));
+                EnumChatFormatting.GRAY + translateToLocalFormatted(
+                    "item.tm.voidcraft.stat.frame_tier",
+                    VoidcraftTierText.label(frameTier) + EnumChatFormatting.GRAY));
         }
         for (Map.Entry<VoidcraftCoverComponent, Long> fee : blueprint.reactorLaunchFuel()
             .entrySet()) {
@@ -255,7 +258,58 @@ public class ItemVoidcraft extends Item implements IGuiHolder<PlayerInventoryGui
                 + translateToLocalFormatted("item.tm.voidcraft.integrity", NumberFormatUtil.formatNumber(integrity)));
     }
 
-    private static String engineFamilyKey(int engineType) {
+    /** The ship's generation by source and its engines' travel economics (draw, hull wear, starlight). */
+    private static void addPowerLines(NBTTagCompound nbt, List<String> aList) {
+        long gen = VoidcraftNbt.readLong(nbt, VoidcraftNbt.TAG_ENERGY_GEN);
+        long starlight = VoidcraftNbt.readLong(nbt, VoidcraftNbt.TAG_GEN_STARLIGHT);
+        long dyson = VoidcraftNbt.readLong(nbt, VoidcraftNbt.TAG_GEN_DYSON);
+        long remnant = VoidcraftNbt.readLong(nbt, VoidcraftNbt.TAG_GEN_REMNANT);
+        if (gen > 0) {
+            aList.add(
+                EnumChatFormatting.GRAY
+                    + translateToLocalFormatted("item.tm.voidcraft.stat.gen", NumberFormatUtil.formatNumber(gen)));
+        }
+        if (starlight > 0) {
+            aList.add(
+                EnumChatFormatting.GRAY + translateToLocalFormatted(
+                    "item.tm.voidcraft.stat.gen_starlight",
+                    NumberFormatUtil.formatNumber(starlight)));
+        }
+        if (dyson > 0) {
+            aList.add(
+                EnumChatFormatting.GRAY + translateToLocalFormatted(
+                    "item.tm.voidcraft.stat.gen_dyson",
+                    NumberFormatUtil.formatNumber(dyson)));
+        }
+        if (remnant > 0) {
+            aList.add(
+                EnumChatFormatting.GRAY + translateToLocalFormatted(
+                    "item.tm.voidcraft.stat.gen_remnant",
+                    NumberFormatUtil.formatNumber(remnant)));
+        }
+        int engineType = VoidcraftNbt.readInt(nbt, VoidcraftNbt.TAG_ENGINE);
+        long thrusters = VoidcraftNbt.readLong(nbt, VoidcraftNbt.TAG_THRUSTERS);
+        VoidcraftEngineType family = VoidcraftEngineType.byId(engineType);
+        VoidcraftCoverComponent engine = VoidcraftCoverComponent.engineCoverOf(engineType)
+            .orElse(null);
+        if (engine != null && thrusters > 0 && engine.getTravelEnergyPerTick() > 0) {
+            aList.add(
+                EnumChatFormatting.GRAY + translateToLocalFormatted(
+                    "item.tm.voidcraft.stat.travel",
+                    NumberFormatUtil.formatNumber(thrusters * engine.getTravelEnergyPerTick())));
+        }
+        if (family.hullWearPerSecond() > 0) {
+            aList.add(
+                EnumChatFormatting.RED
+                    + translateToLocalFormatted("item.tm.voidcraft.stat.hull_wear", family.hullWearPerSecond()));
+        }
+        if (family.isStarlightDriven()) {
+            aList.add(EnumChatFormatting.YELLOW + translateToLocal("item.tm.voidcraft.stat.sail"));
+        }
+    }
+
+    /** @return the lang key of an engine family's name */
+    public static String engineFamilyKey(int engineType) {
         switch (VoidcraftEngineType.byId(engineType)) {
             case ION:
                 return "tt.voidcraft.engine.ion";
@@ -263,6 +317,14 @@ public class ItemVoidcraft extends Item implements IGuiHolder<PlayerInventoryGui
                 return "tt.voidcraft.engine.fusion";
             case ANTIMATTER:
                 return "tt.voidcraft.engine.antimatter";
+            case FUSION_ROCKET:
+                return "tt.voidcraft.engine.fusion_rocket";
+            case MAGNETOPLASMA:
+                return "tt.voidcraft.engine.magnetoplasma";
+            case SAIL:
+                return "tt.voidcraft.engine.sail";
+            case FIELD:
+                return "tt.voidcraft.engine.field";
             case NONE:
             case STANDARD:
             default:

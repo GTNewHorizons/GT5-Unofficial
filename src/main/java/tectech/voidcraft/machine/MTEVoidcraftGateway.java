@@ -1,13 +1,14 @@
 package tectech.voidcraft.machine;
 
+import static com.gtnewhorizon.structurelib.structure.StructureUtility.isAir;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
-import static com.gtnewhorizon.structurelib.structure.StructureUtility.transpose;
 import static gregtech.api.enums.HatchElement.InputBus;
 import static gregtech.api.enums.HatchElement.InputHatch;
 import static gregtech.api.enums.HatchElement.OutputBus;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static net.minecraft.util.StatCollector.translateToLocal;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -15,8 +16,9 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.World;
 import net.minecraftforge.fluids.Fluid;
@@ -29,10 +31,10 @@ import org.jetbrains.annotations.Nullable;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IItemSource;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
+import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 
 import gregtech.api.casing.Casings;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
 import gregtech.api.metatileentity.implementations.MTEHatchInputBus;
@@ -45,9 +47,11 @@ import gregtech.api.util.MultiblockTooltipBuilder;
 import gtPlusPlus.core.util.minecraft.ItemUtils;
 import tectech.thing.casing.TTCasingsContainer;
 import tectech.thing.metaTileEntity.multi.base.TTMultiblockBase;
+import tectech.voidcraft.VoidcraftLog;
 import tectech.voidcraft.item.ItemVoidbaseBlueprint;
 import tectech.voidcraft.item.ItemVoidcraft;
 import tectech.voidcraft.loader.VoidcraftLoader;
+import tectech.voidcraft.render.GatewayPortals;
 import tectech.voidcraft.ship.VoidcraftBlueprint;
 import tectech.voidcraft.ship.VoidcraftCoverComponent;
 import tectech.voidcraft.ship.VoidcraftEngineType;
@@ -64,82 +68,59 @@ import tectech.voidcraft.uss.USSProgramDefaults;
 import tectech.voidcraft.uss.VoidcraftActiveShip;
 
 /**
- * Voidcraft Gateway (EoH rework, Phase 3).
+ * Dimensional Gateway: the module that sends Voidcraft into the Unstable Solar System and receives them back.
  *
  * <p>
- * A 3×3×3 BA0-cased shell with the controller at the front-face center, ringed by the hatch-capable perimeter.
- * The INPUT buses are the ship source: feed a digitized
- * {@link ItemVoidcraft} through them and — when a valid Unstable Solar System (star ignited) and a Storage Bay
- * are both within range — the gateway launches the ship
- * on a mining mission: the ship flies out to the star, mines, and returns with cargo, which the USS delivers to
- * the nearest bay. A ship's integrity is its time limit (it drops 1 per second while in the USS): a ship that
- * finishes before it expires is re-emitted into the gateway's OUTPUT bus (integrity back at maximum); one that
- * hits 0 is lost with its cargo.
+ * A module docks on one of the Eye of Harmony's five free faces (see {@link VoidcraftModules}): its back plate against
+ * the face, centered on the face's window. The Gateway comes in three sizes ({@link GatewayLayout}): its outer face is
+ * a frame around a 1x1, 3x3 or 5x5 opening, which caps the cross-section of the ships that fit through; a ship with
+ * room to spare enters and leaves the system faster. The opening shows a window into the system (rendered by
+ * {@code RenderGatewayPortal}).
  *
  * <p>
- * No energy hatches, no recipes — the interaction surface is the BLUEPRINT slot (right-click with a Voidbase
- * blueprint item in hand — the blueprint is KEPT, the constructor ship carries a data copy) plus the front-face
- * hatch ring: the input side (buses + hatches) feeds the ship and its cargo — everything on the input side but
- * the ship item loads into the ship's cargo hold at launch (no validity checks; the user loads what the mission
- * needs, a Constructor the parts it carries). The output bus is the return path for the surviving ship — the
- * structure check requires an input bus AND an output bus.
- *
- * <p>
- * The gateway renders nothing itself: a ship's hologram exists only while it is in flight, and that in-flight anchor
- * is owned by the Unstable Solar System (see {@link MTEUnstableSolarSystem}).
+ * The INPUT side is the ship source: feed a digitized {@link ItemVoidcraft} through the input buses and — when the
+ * gateway is docked on a running system and a Storage Bay is docked on the same structure — the gateway launches it.
+ * Everything else on the input side loads into the ship's cargo hold, and the input hatches pay the launch fuel. A
+ * ship that finishes inside its time limit is re-emitted into the OUTPUT bus; one that runs out of integrity is lost
+ * with its cargo. A Voidbase blueprint in the blueprint slot (right-click with it) turns launches into construction
+ * missions; the blueprint is kept.
  */
 @IMetaTileEntity.SkipGenerateDescription
 public class MTEVoidcraftGateway extends TTMultiblockBase implements ISurvivalConstructable {
 
-    private static final String STRUCTURE_PIECE_MAIN = "main";
+    /** How often (ticks) the gateway re-resolves the Eye of Harmony it is docked on. */
+    private static final long DOCK_INTERVAL = 20;
 
-    /** How far (blocks) the gateway scans for a USS / Storage Bay. */
-    private static final int SCAN_RADIUS = 32;
+    private static final IStructureDefinition<MTEVoidcraftGateway> STRUCTURE_DEFINITION = defineStructure();
 
-    /**
-     * Minimum interval (ticks) between target scans while a ship waits on the input side. The scan sweeps the
-     * whole sphere at full resolution, so the result is cached instead of re-scanning every tick.
-     */
-    private static final long SCAN_COOLDOWN_TICKS = 20;
-
-    /**
-     * 3×3×3 shell: the <strong>front face</strong> (z=0) is the controller (center) ringed by the hatch-capable
-     * perimeter 'C' (input buses + input hatches — the SHIP source, a launch consumes one Voidcraft from them,
-     * and the CARGO source: everything on the input side but the ship loads into the ship's cargo hold at
-     * launch; and the output bus — the return path for the surviving ship; non-hatch ring
-     * cells render as HighPowerCasing, same family convention as the Storage Bay and the Energy Infuser), the two
-     * back planes are BA0 casing meta 10. The controller sits at the front-face center (x=1, y=1, z=0 — the same
-     * convention as the Storage Bay and the Assembler; a buried center controller would be unreachable once the
-     * shell is closed).
-     */
-    private static final IStructureDefinition<MTEVoidcraftGateway> STRUCTURE_DEFINITION = IStructureDefinition
-        .<MTEVoidcraftGateway>builder()
-        .addShape(
-            STRUCTURE_PIECE_MAIN,
-            transpose(new String[][] { { "CCC", "AAA", "AAA" }, { "C~C", "AAA", "AAA" }, { "CCC", "AAA", "AAA" } }))
-        .addElement('A', ofBlock(TTCasingsContainer.sBlockCasingsBA0, 10))
-        .addElement(
-            'C',
-            buildHatchAdder(MTEVoidcraftGateway.class)
-                // InputBus: the cargo source (everything but the ship item, incl. ME item buses).
-                // InputHatch slot 0 is also read for items (the standard GT hatch slot).
-                // OutputBus: the return path for the surviving ship (mission complete).
-                // Non-hatch ring cells fall back to the HighPowerCasing render.
-                .atLeast(InputBus, InputHatch, OutputBus)
-                .casingIndex(Casings.HighPowerCasing.getTextureId())
-                .hint(1)
-                .buildAndChain(Casings.HighPowerCasing.asElement()))
-        .build();
+    private static IStructureDefinition<MTEVoidcraftGateway> defineStructure() {
+        StructureDefinition.Builder<MTEVoidcraftGateway> builder = StructureDefinition.builder();
+        for (int tier = 1; tier <= GatewayLayout.TIERS; tier++) {
+            builder.addShape(GatewayLayout.piece(tier), GatewayLayout.shape(tier));
+        }
+        return builder.addElement(GatewayLayout.FRAME, ofBlock(TTCasingsContainer.sBlockCasingsBA0, 11))
+            .addElement(GatewayLayout.BACK, ofBlock(TTCasingsContainer.sBlockCasingsBA0, 10))
+            .addElement(GatewayLayout.OPEN, isAir())
+            .addElement(
+                GatewayLayout.WALL,
+                buildHatchAdder(MTEVoidcraftGateway.class)
+                    // InputBus: the ship and cargo source; InputHatch: the launch fuel; OutputBus: the return path
+                    // for the surviving ship. Wall cells without a hatch are High Power Casing.
+                    .atLeast(InputBus, InputHatch, OutputBus)
+                    .casingIndex(Casings.HighPowerCasing.getTextureId())
+                    .hint(1)
+                    .buildAndChain(Casings.HighPowerCasing.asElement()))
+            .build();
+    }
 
     /** Rate-limits launch-failure chat (ticks). */
     private long lastErrorTick = -1000;
 
-    /**
-     * Cached launch targets, refreshed at most every {@link #SCAN_COOLDOWN_TICKS} (see {@link #refreshLaunchTargets}).
-     */
-    private MTEUnstableSolarSystem targetUSS;
-    private MTEVoidcraftStorageBay targetBay;
-    private long lastTargetScan = Long.MIN_VALUE;
+    /** The formed size tier (1..3; 0 = not formed). Synced to the client (the portal's size). */
+    private int gatewayTier;
+
+    /** The Eye of Harmony this gateway is docked on (null = not docked); re-resolved every {@link #DOCK_INTERVAL}. */
+    private MTEUnstableSolarSystem host;
 
     /**
      * The Voidbase blueprint in the blueprint slot (a single {@code ItemVoidbaseBlueprint} stack — REUSABLE: it
@@ -147,12 +128,6 @@ public class MTEVoidcraftGateway extends TTMultiblockBase implements ISurvivalCo
      * the gateway has no GUI and renders nothing of its own, so no client sync.
      */
     private ItemStack blueprint;
-
-    /** Scan detail buffer (per-sweep diagnostics for failed target searches). */
-    private final StringBuilder diag = new StringBuilder();
-
-    /** Rate-limits scan-diagnostic chat (ticks). */
-    private long lastDiagTick = Long.MIN_VALUE;
 
     /**
      * Plain log4j logger at INFO (NOT {@code GTLog.conditionalLogger}, which forces Level.OFF) — gateway lifecycle
@@ -175,7 +150,27 @@ public class MTEVoidcraftGateway extends TTMultiblockBase implements ISurvivalCo
 
     @Override
     public void checkMachine(IGregTechTileEntity aMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
-        if (!checkPiece(STRUCTURE_PIECE_MAIN, 1, 1, 0, errors)) {
+        gatewayTier = 0;
+        // The largest complete size wins; a failed larger attempt leaves no hatches behind for the smaller one.
+        for (int tier = GatewayLayout.TIERS; tier >= 1; tier--) {
+            List<StructureError> tierErrors = new ArrayList<>();
+            if (checkPiece(
+                GatewayLayout.piece(tier),
+                GatewayLayout.controllerColumn(tier),
+                GatewayLayout.controllerRow(tier),
+                0,
+                tierErrors)) {
+                gatewayTier = tier;
+                break;
+            }
+            mInputBusses.clear();
+            mInputHatches.clear();
+            mOutputBusses.clear();
+            if (tier == 1) {
+                errors.addAll(tierErrors);
+            }
+        }
+        if (gatewayTier == 0) {
             return;
         }
         // The input bus is the ship source (and the Constructor parts path); the output bus is the return path
@@ -236,15 +231,54 @@ public class MTEVoidcraftGateway extends TTMultiblockBase implements ISurvivalCo
     public void onPostTick(IGregTechTileEntity aBaseMetaTileEntity, long aTick) {
         super.onPostTick(aBaseMetaTileEntity, aTick);
         if (!aBaseMetaTileEntity.isServerSide()) {
+            // The window into the system: the client renders the opening of a formed gateway.
+            if (gatewayTier > 0) {
+                GatewayPortals.publish(this, aBaseMetaTileEntity, gatewayTier);
+            }
             return;
         }
         cleanupLegacyDockAnchor();
         migrateLegacyShipSlot();
+        if (aTick % DOCK_INTERVAL == 0) {
+            redock();
+        }
         if (!mMachine) {
             return;
         }
 
         attemptLaunch(aTick);
+    }
+
+    /** The synced byte: the formed size tier (0 when not formed) — the client draws the opening from it. */
+    @Override
+    public byte getUpdateData() {
+        return (byte) (mMachine ? gatewayTier : 0);
+    }
+
+    @Override
+    public void onValueUpdate(byte value) {
+        gatewayTier = Math.max(0, Math.min(GatewayLayout.TIERS, value));
+    }
+
+    /**
+     * Re-resolve the Eye of Harmony behind the gateway (a formed gateway with its back plate on a free face, centered
+     * on the face's window) and register with it — the system renders its gateways and launches ships from them.
+     */
+    private void redock() {
+        host = mMachine && gatewayTier > 0 ? VoidcraftModules.findHost(
+            getBaseMetaTileEntity(),
+            getExtendedFacing(),
+            GatewayLayout.openingAbove(gatewayTier),
+            GatewayLayout.depth(gatewayTier)) : null;
+        if (host != null) {
+            IGregTechTileEntity base = getBaseMetaTileEntity();
+            host.registerGateway(base.getXCoord(), base.getYCoord(), base.getZCoord());
+        }
+    }
+
+    /** @return the formed size tier (1..3), 0 when not formed */
+    public int getGatewayTier() {
+        return gatewayTier;
     }
 
     // region launch
@@ -286,15 +320,30 @@ public class MTEVoidcraftGateway extends TTMultiblockBase implements ISurvivalCo
         int cy = base.getYCoord();
         int cz = base.getZCoord();
 
-        refreshLaunchTargets(aTick, world, cx, cy, cz);
+        // The targets come from the dock: the Eye of Harmony behind the gateway, and a Storage Bay docked on the
+        // same structure.
+        MTEUnstableSolarSystem targetUSS = host != null && isLive(host) ? host : null;
         if (targetUSS == null) {
+            reportError(aTick, "not_docked");
+            return;
+        }
+        if (!targetUSS.canAcceptLaunch()) {
             reportError(aTick, "no_uss");
             return;
         }
+        MTEVoidcraftStorageBay targetBay = targetUSS.firstDockedBay();
         if (targetBay == null) {
             reportError(aTick, "no_bay");
             return;
         }
+
+        // The opening caps the ship's cross-section; a ship with room to spare transits faster.
+        VoidcraftBlueprint sized = VoidcraftNbt.read(payload);
+        if (!GatewayLayout.fits(gatewayTier, sized.width, sized.height)) {
+            reportError(aTick, "too_large", " (" + sized.width + "x" + sized.height + ")");
+            return;
+        }
+        int transitBoost = GatewayLayout.transitBoost(gatewayTier, sized.width, sized.height);
 
         // The launch fuel (validated + drained against the INPUT HATCHES only — the ship's fuel tank is filled
         // at launch, the reactor fees are paid at launch): the ship's fuel-burning engine needs its tank FULL
@@ -308,8 +357,9 @@ public class MTEVoidcraftGateway extends TTMultiblockBase implements ISurvivalCo
         // The ship's cargo: everything on the input side (the input-hatch slot 0 + every input-bus slot) but the
         // ship item itself loads into the ship's cargo hold — no validity checks (it is up to the user to load
         // what the mission needs, for whatever role the ship is), clamped by the ship's cargo space (a full hold
-        // simply stops accepting). The hold enters the USS as part of the ship payload.
-        loadCargoFromInput(payload);
+        // simply stops accepting). The hold enters the USS as part of the ship payload. The input stacks are only
+        // PLANNED here — they leave the input after the launch succeeds, so a rejected launch loses nothing.
+        List<CargoPull> cargoPulls = loadCargoFromInput(payload);
 
         // A Voidbase blueprint in the blueprint slot turns the launch into a construction mission: the ship
         // leaves loaded with a DATA COPY of the blueprint (the item stays in the slot — reusable). The parts it
@@ -327,7 +377,7 @@ public class MTEVoidcraftGateway extends TTMultiblockBase implements ISurvivalCo
             targetBay.getBaseMetaTileEntity()
                 .getZCoord() };
 
-        if (targetUSS.launchShip(payload, new int[] { cx, cy, cz }, bayPos)) {
+        if (targetUSS.launchShip(payload, new int[] { cx, cy, cz }, bayPos, transitBoost)) {
             // The launch is in flight — consume the ship from the input side. The pull matches on item +
             // payload NBT (the consumed ship IS the found ship, even when several ships wait on the input),
             // and the find + pull run in the same tick, so the found stack cannot vanish in between.
@@ -335,6 +385,10 @@ public class MTEVoidcraftGateway extends TTMultiblockBase implements ISurvivalCo
                 try {
                     LOGGER.warn("[Voidcraft] gateway launched a ship but could not consume its item from the input");
                 } catch (Throwable ignored) {}
+            }
+            // The cargo loaded into the hold leaves the input side now that the ship is in flight.
+            for (CargoPull pull : cargoPulls) {
+                pull.base.decrStackSize(pull.slot, pull.count);
             }
             // The validated launch fuel leaves the input hatches in the same tick (the tank + the reactor fees).
             pullLaunchFuel(launchBlueprint, payload);
@@ -447,14 +501,18 @@ public class MTEVoidcraftGateway extends TTMultiblockBase implements ISurvivalCo
      * rest stays in the input). The gateway does no validity checks: it is up to the user to load what the
      * mission needs — the parts a Voidbase Constructor has to carry, the infrastructure payloads a base has to
      * build, the Field Generators a matrix consumes, or anything else the user wants carried. The updated hold
-     * is written into the payload; the consumed stacks leave the input in the same tick.
+     * is written into the payload. The input stacks are NOT touched here: the returned pulls are applied by the
+     * caller only once the launch has succeeded.
+     *
+     * @return the planned input pulls (one per slot that contributed to the hold)
      */
-    private void loadCargoFromInput(NBTTagCompound payload) {
+    private List<CargoPull> loadCargoFromInput(NBTTagCompound payload) {
+        List<CargoPull> pulls = new ArrayList<>();
         CargoHold hold = CargoHold.of(VoidcraftActiveShip.holdCapacityFor(payload));
         for (MTEHatchInput hatch : GTUtility.validMTEList(mInputHatches)) {
             IGregTechTileEntity base = hatch.getBaseMetaTileEntity();
             if (base != null) {
-                hold = pullCargo(hold, base, 0);
+                hold = planCargoPull(hold, base, 0, pulls);
             }
         }
         for (MTEHatchInputBus bus : GTUtility.validMTEList(mInputBusses)) {
@@ -463,21 +521,36 @@ public class MTEVoidcraftGateway extends TTMultiblockBase implements ISurvivalCo
                 continue;
             }
             for (int i = 0; i < base.getSizeInventory(); i++) {
-                hold = pullCargo(hold, base, i);
+                hold = planCargoPull(hold, base, i, pulls);
             }
         }
         NBTTagCompound holdTag = new NBTTagCompound();
         hold.writeToNBT(holdTag);
         payload.setTag(VoidcraftNbt.TAG_HOLD, holdTag);
+        return pulls;
+    }
+
+    /** One planned input pull: {@code count} items out of {@code slot} of {@code base}, applied after launch. */
+    private static final class CargoPull {
+
+        final IGregTechTileEntity base;
+        final int slot;
+        final int count;
+
+        CargoPull(IGregTechTileEntity base, int slot, int count) {
+            this.base = base;
+            this.slot = slot;
+            this.count = count;
+        }
     }
 
     /**
-     * Pull one input slot into the hold (a digitized ship item is never cargo — the launch consumes it
-     * separately; a full hold keeps the slot untouched).
+     * Plan one input slot into the hold (a digitized ship item is never cargo — the launch consumes it
+     * separately; a full hold keeps the slot untouched). The slot itself is not modified — the pull is recorded.
      *
      * @return the updated hold (unchanged when the slot is empty, a ship item, or the hold has no room)
      */
-    private CargoHold pullCargo(CargoHold hold, IGregTechTileEntity base, int slot) {
+    private CargoHold planCargoPull(CargoHold hold, IGregTechTileEntity base, int slot, List<CargoPull> pulls) {
         if (hold.isFull()) {
             return hold;
         }
@@ -493,8 +566,14 @@ public class MTEVoidcraftGateway extends TTMultiblockBase implements ISurvivalCo
         if (take <= 0L) {
             return hold;
         }
-        base.decrStackSize(slot, (int) take);
+        pulls.add(new CargoPull(base, slot, (int) take));
         return hold.addItem(key, take);
+    }
+
+    /** True when the MTE is still the live machine at its position (not removed / unloaded since the scan). */
+    private static boolean isLive(IMetaTileEntity mte) {
+        IGregTechTileEntity base = mte == null ? null : mte.getBaseMetaTileEntity();
+        return base != null && !base.isDead() && !base.isInvalidTileEntity() && base.getMetaTileEntity() == mte;
     }
 
     /**
@@ -519,7 +598,8 @@ public class MTEVoidcraftGateway extends TTMultiblockBase implements ISurvivalCo
         payload.setTag(VoidcraftNbt.TAG_BUILD_BLUEPRINT, blueprintNbt.copy());
         try {
             USSBaseAnchor anchor = resolveBuildAnchor(blueprintNbt);
-            LOGGER.info(
+            VoidcraftLog.info(
+                LOGGER,
                 "[Voidcraft] gateway loaded a constructor for the Voidbase at "
                     + (anchor != null ? anchor : "?dynamic anchor"));
         } catch (Throwable ignored) {}
@@ -651,151 +731,6 @@ public class MTEVoidcraftGateway extends TTMultiblockBase implements ISurvivalCo
         return before - stack.stackSize;
     }
 
-    /**
-     * (Re-)scan for the nearest ignited USS and a valid Storage Bay within {@link #SCAN_RADIUS}, at most once every
-     * {@link #SCAN_COOLDOWN_TICKS} — the sweep checks every position in the sphere (full resolution), which is too
-     * expensive to repeat every tick while a ship waits on the input side. Between sweeps the cached result
-     * (including "not found") is reused.
-     */
-    private void refreshLaunchTargets(long aTick, World world, int cx, int cy, int cz) {
-        // NB: the `!= Long.MIN_VALUE` checks are NOT optional — the sentinels start at Long.MIN_VALUE, so
-        // `aTick - Long.MIN_VALUE` overflows to a large negative and `< SCAN_COOLDOWN_TICKS` is always true,
-        // which would early-return on every call and the scan (and the diagnostics below) would never run.
-        // Short-circuiting on the sentinel guarantees the first call always scans.
-        if (lastTargetScan != Long.MIN_VALUE && aTick - lastTargetScan < SCAN_COOLDOWN_TICKS) {
-            return;
-        }
-        lastTargetScan = aTick;
-        diag.setLength(0);
-        // A FULL USS (all ship slots occupied) is NOT a valid launch target: it would reject the launch
-        // (uss_busy) — and a launch is rejected only AFTER its cargo was already pulled from the inputs
-        // (material loss). A USS with free slots is a valid target even while other ships are in flight
-        // (Phase 4 pass 4 — multiple ships per star system).
-        targetUSS = findNearest(
-            world,
-            cx,
-            cy,
-            cz,
-            MTEUnstableSolarSystem.class,
-            m -> m.isStarIgnited() && m.hasFreeShipSlot());
-        // Register this gateway with the USS it locked on to: the USS renders the gateway as a permanent part of
-        // the system view (the fleet anchor's gateway list, independent of the fleet's ship list). The client-side
-        // MTE mirror runs the same scan, but its registration is a no-op there (the fleet anchor sync is
-        // server-only).
-        if (!world.isRemote && targetUSS != null) {
-            targetUSS.registerGateway(cx, cy, cz);
-        }
-        diag.append(" | ");
-        targetBay = findNearest(world, cx, cy, cz, MTEVoidcraftStorageBay.class, b -> b.mMachine);
-        if ((targetUSS == null || targetBay == null)
-            && (lastDiagTick == Long.MIN_VALUE || aTick - lastDiagTick >= 100)) {
-            lastDiagTick = aTick;
-            emitScanDiagnostics(diag.toString());
-        }
-    }
-
-    /**
-     * Broadcast a failed target scan's details (game log + chat for nearby players) so "no USS / no bay" can be
-     * diagnosed in-game without the server console.
-     */
-    private void emitScanDiagnostics(String details) {
-        IGregTechTileEntity base = getBaseMetaTileEntity();
-        if (base == null) {
-            return;
-        }
-        String msg = "launch-target scan @ " + base
-            .getXCoord() + "," + base.getYCoord() + "," + base.getZCoord() + " — " + details;
-        try {
-            LOGGER.info("[Voidcraft] gateway " + msg);
-        } catch (Throwable ignored) {
-            // Logging must never break the tick.
-        }
-        World world = base.getWorld();
-        if (world == null) {
-            return;
-        }
-        double cx = base.getXCoord() + 0.5;
-        double cy = base.getYCoord() + 0.5;
-        double cz = base.getZCoord() + 0.5;
-        for (EntityPlayer player : world.playerEntities) {
-            double dx = player.posX - cx;
-            double dy = player.posY - cy;
-            double dz = player.posZ - cz;
-            if (dx * dx + dy * dy + dz * dz <= 16.0D * 16.0D) {
-                player.addChatMessage(new ChatComponentText("[Voidcraft] " + msg));
-            }
-        }
-    }
-
-    /**
-     * Scan the full {@link #SCAN_RADIUS} sphere at full resolution for the nearest valid MTE of the given type
-     * (null when none is found).
-     *
-     * <p>
-     * A coarse-grid scan (step &gt; 1) must NOT be used here: it only tests positions exactly on grid lines, so a
-     * perfectly valid target a few blocks off a line (e.g. the USS 5–10 blocks away) is silently invisible to it.
-     * The sweep is therefore rate-limited by the caller ({@link #refreshLaunchTargets}).
-     */
-    private <T> T findNearest(World world, int cx, int cy, int cz, Class<T> type,
-        java.util.function.Predicate<T> valid) {
-        T best = null;
-        long bestDist = Long.MAX_VALUE;
-        int candidates = 0;
-        int r = SCAN_RADIUS;
-        for (int x = cx - r; x <= cx + r; x++) {
-            for (int y = Math.max(1, cy - r); y <= Math.min(world.getHeight() - 1, cy + r); y++) {
-                for (int z = cz - r; z <= cz + r; z++) {
-                    // Skip positions outside the scan sphere (the loop walks a box).
-                    long dx = x - cx;
-                    long dy = y - cy;
-                    long dz = z - cz;
-                    if (dx * dx + dy * dy + dz * dz > (long) r * r) {
-                        continue;
-                    }
-                    TileEntity te = world.getTileEntity(x, y, z);
-                    IMetaTileEntity mte = GTUtility.getMetaTileEntity(te);
-                    if (mte == null || !type.isInstance(mte)) {
-                        continue;
-                    }
-                    T candidate = type.cast(mte);
-                    boolean ok;
-                    try {
-                        ok = valid.test(candidate);
-                    } catch (Throwable t) {
-                        ok = false;
-                    }
-                    candidates++;
-                    diag.append(type.getSimpleName())
-                        .append("@(")
-                        .append(x)
-                        .append(',')
-                        .append(y)
-                        .append(',')
-                        .append(z)
-                        .append(")[")
-                        .append(ok ? "valid" : "rejected")
-                        .append("] ");
-                    if (!ok) {
-                        continue;
-                    }
-                    long dist = (long) (te.xCoord - cx) * (te.xCoord - cx) + (long) (te.yCoord - cy) * (te.yCoord - cy)
-                        + (long) (te.zCoord - cz) * (te.zCoord - cz);
-                    if (dist < bestDist) {
-                        bestDist = dist;
-                        best = candidate;
-                    }
-                }
-            }
-        }
-        if (candidates == 0) {
-            diag.append(type.getSimpleName())
-                .append(": 0 candidates within ")
-                .append(r)
-                .append(" blocks");
-        }
-        return best;
-    }
-
     private void reportError(long aTick, String key) {
         reportError(aTick, key, null);
     }
@@ -862,7 +797,7 @@ public class MTEVoidcraftGateway extends TTMultiblockBase implements ISurvivalCo
         if (world.getBlock(x, y, z) == VoidcraftLoader.sBlockVoidcraftShipRender) {
             world.setBlockToAir(x, y, z);
             try {
-                LOGGER.info("[Voidcraft] gateway removed legacy dock anchor @ " + x + "," + y + "," + z);
+                VoidcraftLog.info(LOGGER, "[Voidcraft] gateway removed legacy dock anchor @ " + x + "," + y + "," + z);
             } catch (Throwable ignored) {}
         }
     }
@@ -899,7 +834,8 @@ public class MTEVoidcraftGateway extends TTMultiblockBase implements ISurvivalCo
             }
         }
         try {
-            LOGGER.info(
+            VoidcraftLog.info(
+                LOGGER,
                 "[Voidcraft] gateway moved the legacy docked ship to the output bus ({} absorbed, {} dropped)",
                 absorbed,
                 docked.stackSize);
@@ -909,17 +845,22 @@ public class MTEVoidcraftGateway extends TTMultiblockBase implements ISurvivalCo
     // endregion
 
     @Override
-    public String[] getInfoData() {
-        List<String> str = new java.util.ArrayList<>(java.util.Arrays.asList(super.getInfoData()));
-        str.add("tt.voidcraft.gateway.infodata.header");
+    public void getInfoData(List<IChatComponent> str) {
+        super.getInfoData(str);
+        str.add(
+            new ChatComponentTranslation(
+                host != null ? "tt.voidcraft.module.infodata.docked" : "tt.voidcraft.module.infodata.undocked"));
+        if (gatewayTier > 0) {
+            int opening = GatewayLayout.aperture(gatewayTier);
+            str.add(new ChatComponentTranslation("tt.voidcraft.gateway.infodata.opening", opening + "x" + opening));
+        }
+        str.add(new ChatComponentTranslation("tt.voidcraft.gateway.infodata.header"));
         if (blueprint != null) {
             str.add(
-                IGregTechDeviceInformation
-                    .encode("tt.voidcraft.gateway.infodata.blueprint", blueprint.getDisplayName()));
+                new ChatComponentTranslation("tt.voidcraft.gateway.infodata.blueprint", blueprint.getDisplayName()));
         } else {
-            str.add(IGregTechDeviceInformation.encode("tt.voidcraft.gateway.infodata.blueprint", ""));
+            str.add(new ChatComponentTranslation("tt.voidcraft.gateway.infodata.blueprint", ""));
         }
-        return str.toArray(new String[0]);
     }
 
     @Override
@@ -928,20 +869,56 @@ public class MTEVoidcraftGateway extends TTMultiblockBase implements ISurvivalCo
         // spotless:off
         tt.addMachineType(translateToLocal("gt.mbtt.machine_type.launchpad"))
             .addMarkdown(new ResourceLocation("gregtech", "voidcraft-gateway"))
-            .beginStructureBlock(3, 3, 3, false)
-            .addController(translateToLocal("tt.keyword.Structure.FrontCenter3rd"))
-            .addCasing("18", new ItemStack(TTCasingsContainer.sBlockCasingsBA0, 1, 10).getDisplayName(), false)
-            .addInputBus("1+", translateToLocal("tt.keyword.Structure.AnyHighPowerCasing"), 1)
-            .addInputHatch("1+", translateToLocal("tt.keyword.Structure.AnyHighPowerCasing"), 1)
-            .addOutputBus("1+", translateToLocal("tt.keyword.Structure.AnyHighPowerCasing"), 1)
+            .addInfo(translateToLocal("tt.voidcraft.gateway.tooltip.tiers"))
+            .addInfo(translateToLocal("tt.voidcraft.gateway.tooltip.transit"))
+            .addInfo(translateToLocal("tt.voidcraft.gateway.tooltip.upgrade"))
+            .beginStructureBlock(GatewayLayout.face(3), GatewayLayout.face(3), GatewayLayout.depth(3), false)
+            .addController(translateToLocal("tt.voidcraft.gateway.tooltip.controller"))
+            .addCasing(perTier(GatewayLayout.FRAME), new ItemStack(TTCasingsContainer.sBlockCasingsBA0, 1, 11).getDisplayName(), false)
+            .addCasing(perTier(GatewayLayout.BACK), new ItemStack(TTCasingsContainer.sBlockCasingsBA0, 1, 10).getDisplayName(), false)
+            .addInputBus("1+", translateToLocal("tt.voidcraft.gateway.tooltip.walls"), 1)
+            .addInputHatch("1+", translateToLocal("tt.voidcraft.gateway.tooltip.walls"), 1)
+            .addOutputBus("1+", translateToLocal("tt.voidcraft.gateway.tooltip.walls"), 1)
+            .addStructureInfo(translateToLocal("tt.voidcraft.gateway.tooltip.open"))
+            .addStructureInfo(translateToLocal("tt.voidcraft.module.dock_hint"))
             .toolTipFinisher();
         // spotless:on
         return tt;
     }
 
+    /** "n1 / n2 / n3": a part's block count at each size tier. */
+    private static String perTier(char part) {
+        StringBuilder sb = new StringBuilder();
+        for (int tier = 1; tier <= GatewayLayout.TIERS; tier++) {
+            int count = 0;
+            for (String[] layer : GatewayLayout.shape(tier)) {
+                for (String row : layer) {
+                    for (char ch : row.toCharArray()) {
+                        if (ch == part) count++;
+                    }
+                }
+            }
+            if (tier > 1) sb.append(" / ");
+            sb.append(count);
+        }
+        return sb.toString();
+    }
+
+    /** The hologram projector's stack size picks the size tier (1, 2 or 3+). */
+    private static int constructTier(ItemStack stackSize) {
+        return Math.max(1, Math.min(GatewayLayout.TIERS, stackSize == null ? 1 : stackSize.stackSize));
+    }
+
     @Override
     public void construct(ItemStack stackSize, boolean hintsOnly) {
-        buildPiece(STRUCTURE_PIECE_MAIN, stackSize, hintsOnly, 1, 1, 0);
+        int tier = constructTier(stackSize);
+        buildPiece(
+            GatewayLayout.piece(tier),
+            stackSize,
+            hintsOnly,
+            GatewayLayout.controllerColumn(tier),
+            GatewayLayout.controllerRow(tier),
+            0);
     }
 
     @Override
@@ -949,7 +926,18 @@ public class MTEVoidcraftGateway extends TTMultiblockBase implements ISurvivalCo
         if (mMachine) {
             return -1;
         }
-        return survivalBuildPiece(STRUCTURE_PIECE_MAIN, stackSize, 1, 1, 0, elementBudget, source, actor, false, true);
+        int tier = constructTier(stackSize);
+        return survivalBuildPiece(
+            GatewayLayout.piece(tier),
+            stackSize,
+            GatewayLayout.controllerColumn(tier),
+            GatewayLayout.controllerRow(tier),
+            0,
+            elementBudget,
+            source,
+            actor,
+            false,
+            true);
     }
 
     @Override

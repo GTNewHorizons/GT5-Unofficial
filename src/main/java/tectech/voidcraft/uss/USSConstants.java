@@ -492,7 +492,8 @@ public final class USSConstants {
     public static final long CONSTRUCT_ENERGY_PER_TICK = 100L;
 
     /**
-     * The REPAIR work command draw (EU per second of repair: one integrity per second, drawn from the executor's
+     * The REPAIR work command draw (EU per integrity point restored; the station restores its repair bays' rate per
+     * second — Mk I 1, Mk II 4, Mk III 16 — each point drawn from the executor's
      * energy buffer when the repair boundary fires).
      */
     public static final long REPAIR_DRAW = 2000L;
@@ -538,6 +539,94 @@ public final class USSConstants {
             return 0L;
         }
         return Math.max(0L, ship.getThrusterCount()) * ship.getTravelFuelPerTick();
+    }
+
+    /**
+     * The star's brightness factor: scales the starlight power sources (Solar Panel, Stellar Concentrator) and the
+     * Light Sail's thrust. A yellow dwarf is 1; hot giants and explosions are brighter; the dark remnants give
+     * (almost) nothing. Placeholder balance table, keyed like {@link #starIntegrityLossPerSecond}.
+     *
+     * @param starType the star class (null → yellow dwarf).
+     * @return the factor (&gt;= 0)
+     */
+    public static double starlightFactor(USSStarType starType) {
+        switch (starType == null ? USSStarType.YELLOW_DWARF : starType) {
+            case RED_DWARF:
+                return 0.4;
+            case WHITE_DWARF:
+                return 0.6;
+            case BLACK_DWARF:
+            case BLACK_HOLE:
+                return 0.0;
+            case BLUE_GIANT:
+                return 2.5;
+            case RED_GIANT:
+                return 1.5;
+            case RED_SUPERGIANT:
+                return 2.0;
+            case SUPERNOVA:
+                return 4.0;
+            case QUASI_STAR:
+            case BLUE_SUPERGIANT:
+                return 3.0;
+            case HYPERNOVA:
+                return 5.0;
+            case NEUTRON_STAR:
+            case QUARK_STAR:
+                return 0.2;
+            case MAGNETAR:
+                return 0.3;
+            case GRAVASTAR:
+                return 0.1;
+            default:
+                return 1.0;
+        }
+    }
+
+    /**
+     * The star's compact-remnant factor: scales the Hawking Collector. The reverse of starlight — the collapsed
+     * remnants give the most, ordinary stars nothing. Placeholder balance table.
+     *
+     * @param starType the star class (null → yellow dwarf).
+     * @return the factor (&gt;= 0)
+     */
+    public static double remnantFactor(USSStarType starType) {
+        switch (starType == null ? USSStarType.YELLOW_DWARF : starType) {
+            case BLACK_HOLE:
+                return 1.5;
+            case MAGNETAR:
+            case QUARK_STAR:
+                return 1.25;
+            case NEUTRON_STAR:
+            case GRAVASTAR:
+                return 1.0;
+            case QUASI_STAR:
+                return 0.75;
+            case WHITE_DWARF:
+                return 0.25;
+            case BLACK_DWARF:
+                return 0.1;
+            default:
+                return 0.0;
+        }
+    }
+
+    /**
+     * A ship's speed in a system: its stat speed, scaled by the star's brightness for a starlight-driven family (the
+     * Light Sail). Computed once at launch — a system's star class never changes under a live fleet (evolution wipes
+     * it).
+     *
+     * @param statSpeed    the ship's stat speed (at a starlight factor of 1)
+     * @param engineTypeId the ship's engine family
+     * @param starType     the system's star class
+     * @return the effective speed (&gt;= 0)
+     */
+    public static double effectiveSpeed(double statSpeed, int engineTypeId, USSStarType starType) {
+        if (tectech.voidcraft.ship.VoidcraftEngineType.byId(engineTypeId)
+            .isStarlightDriven()) {
+            return Math.max(0.0, statSpeed * starlightFactor(starType));
+        }
+        return Math.max(0.0, statSpeed);
     }
 
     /**

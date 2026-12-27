@@ -1,6 +1,6 @@
-The launch pad of the new Voidcraft program (Eye of Harmony rework). A 3x3x3 shell
-of high-power casings with the controller at the center of the front face, ringed
-by the hatch perimeter.
+The Dimensional Gateway: the module that sends Voidcraft into the Eye of Harmony's
+star system and receives them back. It docks on one of the Eye of Harmony's five
+free faces.
 {gold:{hr:87}}
 {blue}How it works:
 - Feed a {gold}Voidcraft{gray} ship item (digitized by a Voidcraft Assembler) into
@@ -8,16 +8,28 @@ by the hatch perimeter.
 - Right-click the gateway holding a {gold}Voidbase blueprint{gray} (from the Voidbase
   Assembler) to load it into the blueprint slot. The blueprint is KEPT — every
   Constructor launch copies its data into the ship.
-- The gateway then searches up to 32 blocks for the nearest {gold}ignited{gray}
-  Unstable Solar System and a {gold}Voidcraft Storage Bay{gray}, and launches the
-  ship: outbound flight, a work leg at the target, and the return flight.
+- The gateway launches the ship into the system it is docked on: outbound
+  flight, the ship's program, and the return flight.
+{blue}Docking:
+- Build the gateway with its {gold}back plate against a free face{gray} of the Eye of
+  Harmony (any face but the controller's), centered on the face's 3x3 opening.
+- The scanner shows "Docked on an Eye of Harmony" when it is linked.
+{blue}Sizes:
+- Three sizes, picked by how you build it (hologram projector stack 1, 2 or 3):
+  a {gold}1x1{gray}, {gold}3x3{gray} or {gold}5x5{gray} opening in a 3x3x3, 5x5x4 or 7x7x5 body.
+- A ship fits when its width and height fit the opening (its length does not
+  matter). Larger ships are refused.
+- A ship with room to spare {gold}enters and leaves the system faster{gray}: x2 per
+  size step of headroom (a 1x1 ship through a 5x5 opening transits 4x faster).
+- The controller sits in the frame directly below the opening; the opening runs
+  back to the back plate and must stay clear. It shows a window into the system.
 {blue}Launch requirements:
 - The ship must carry a mission role ({gold}Miner{gray}, {gold}Starlifter{gray},
   {gold}Explorer{gray} or {gold}Constructor{gray}, set at digitization time).
 - At least one {gold}input bus{gray} (the ship source) and one {gold}output
-  bus{gray} (the return path) on the front-face ring.
-- A nearby Unstable Solar System must be ignited, with at least one free ship slot.
-- A nearby Voidcraft Storage Bay receives the mined cargo.
+  bus{gray} (the return path) in the shaft walls; input hatches pay the fuel.
+- The docked Eye of Harmony must be running a star system with a free ship slot.
+- A Storage Bay must be docked on the same Eye of Harmony; it receives the cargo.
 {blue}Voidbase construction (the Constructor role):
 - A Constructor launch needs a blueprint in the blueprint slot. The ship leaves
   with a copy of the blueprint plus a partial parts loadout, pulled from the input

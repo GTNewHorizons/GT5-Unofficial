@@ -243,6 +243,11 @@ public class MTEVoidcraftComponent extends MetaTileEntity implements VoidcraftPr
      * stored program is kept and the rejection reason becomes the note. NEVER throws (bad action → rejection).
      */
     @Override
+    public String getTitle() {
+        return "Voidcraft Controller";
+    }
+
+    @Override
     public void applyAction(String actionJson) {
         if (component != VoidcraftComponent.CONTROLLER) {
             setNote("not a controller");
@@ -320,7 +325,7 @@ public class MTEVoidcraftComponent extends MetaTileEntity implements VoidcraftPr
             case USSCommand.CONSTRUCT:
                 return stats[4] > 0L ? "Construction power: " + stats[4] : "";
             case USSCommand.REPAIR:
-                return stats[5] > 0L ? "Repair bays: " + stats[5] : "";
+                return stats[5] > 0L ? "Repair: " + stats[5] + " integrity/s" : "";
             case USSCommand.SEND:
             case USSCommand.TAKE:
                 return stats[6] > 0L ? "Logistics power: " + stats[6] : "";
@@ -332,7 +337,8 @@ public class MTEVoidcraftComponent extends MetaTileEntity implements VoidcraftPr
     /**
      * The stats of the covers mounted on this controller's OWN block (all six faces), per
      * {@link VoidcraftCoverComponent}: {@code [0] thrust [1] mining [2] scan [3] siphon [4] construction
-     * [5] repair bays [6] logistics}. Zeroes when the base TE is not available (a client read before sync).
+     * [5] repair rate (integrity/s) [6] logistics}. Zeroes when the base TE is not available (a client read before
+     * sync).
      */
     private long[] mountedCoverStats() {
         long[] out = new long[7];
@@ -352,9 +358,7 @@ public class MTEVoidcraftComponent extends MetaTileEntity implements VoidcraftPr
             out[3] += cover.getStarlifterPower();
             out[4] += cover.getConstructionPower();
             out[6] += cover.getLogisticsPower();
-            if (cover == VoidcraftCoverComponent.REPAIR_BAY) {
-                out[5]++;
-            }
+            out[5] += cover.getRepairRate();
         }
         return out;
     }
@@ -496,15 +500,17 @@ public class MTEVoidcraftComponent extends MetaTileEntity implements VoidcraftPr
                     "tt.voidcraft.item.stat.integrity",
                     NumberFormatUtil.formatNumber(component.getIntegrity())));
         }
-        if (component.getTier() > 0) {
-            lines.add(translateToLocalFormatted("tt.voidcraft.item.stat.tier", component.getTier()));
-        }
-        if (component.isFrame() && component.getTier() > 0) {
+        lines.add(
+            translateToLocalFormatted(
+                "tt.voidcraft.item.stat.tier",
+                tectech.voidcraft.item.VoidcraftTierText.label(component.getTier())
+                    + net.minecraft.util.EnumChatFormatting.GRAY));
+        if (component.isFrame()) {
             lines.add(
                 translateToLocalFormatted(
                     "tt.voidcraft.component.frame_tier",
-                    component.getTier(),
-                    component.getTier()));
+                    tectech.voidcraft.item.VoidcraftTierText.label(component.getTier())
+                        + net.minecraft.util.EnumChatFormatting.GRAY));
         }
 
         if (component == VoidcraftComponent.CONTROLLER) {

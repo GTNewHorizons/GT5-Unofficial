@@ -1,6 +1,7 @@
 package tectech.voidcraft.ship;
 
 import net.minecraftforge.fluids.Fluid;
+import net.minecraftforge.fluids.FluidStack;
 
 import bartworks.system.material.WerkstoffLoader;
 import gregtech.api.enums.Materials;
@@ -13,29 +14,35 @@ import gregtech.api.enums.Materials;
  * Engine families (the fuel tank, consumed by travel legs):
  *
  * <ul>
- * <li>Ion — Xenon (liquid)</li>
- * <li>Fusion — Water (liquid)</li>
- * <li>Antimatter — Semi-Stable Antimatter (liquid)</li>
+ * <li>Ion Drive — Xenon</li>
+ * <li>Fusion Rocket — Deuterium</li>
+ * <li>Magnetoplasma Drive — Argon</li>
+ * <li>Fusion Torch — Helium-3</li>
+ * <li>Antimatter Torch — Semi-Stable Antimatter</li>
  * </ul>
  *
  * <p>
  * Reactor launch fees (paid at the Gateway, scaled by the number of reactors of each type):
  *
  * <ul>
- * <li>Fusion Reactor — Deuterium (liquid)</li>
- * <li>Antimatter Reactor — Semi-Stable Antimatter (liquid)</li>
+ * <li>Fission Reactor — molten Uranium-238</li>
+ * <li>Fusion Reactor — Deuterium</li>
+ * <li>Antimatter Reactor — Semi-Stable Antimatter</li>
  * </ul>
  *
  * <p>
- * The baseline nozzles burn no fuel. {@link #init()} must run in the POST-init phase on both sides: BartWorks
- * registers its Werkstoff fluids (Xenon) during its own init, which is declared {@code after:tectech}, so the
- * load phase is too early (WerkstoffLoader.fluids is still empty there).
+ * The Plasma Nozzle, Light Sail and Field Drive burn no fuel. {@link #init()} must run in the POST-init phase on both
+ * sides: BartWorks registers its Werkstoff fluids (Xenon) during its own init, which is declared {@code after:tectech},
+ * so the load phase is too early (WerkstoffLoader.fluids is still empty there).
  */
 public final class VoidcraftFuel {
 
     private static Fluid ionFuel;
+    private static Fluid fusionRocketFuel;
+    private static Fluid magnetoplasmaFuel;
     private static Fluid fusionFuel;
     private static Fluid antimatterFuel;
+    private static Fluid reactorFissionFuel;
     private static Fluid reactorFusionFuel;
     private static Fluid reactorAntimatterFuel;
     private static boolean initialized;
@@ -51,13 +58,25 @@ public final class VoidcraftFuel {
         if (initialized) {
             return;
         }
-        ionFuel = WerkstoffLoader.Xenon.getFluidOrGas(1_000)
-            .getFluid();
-        fusionFuel = Materials.Water.mFluid;
+        ionFuel = fluid(WerkstoffLoader.Xenon.getFluidOrGas(1_000));
+        fusionRocketFuel = gas(Materials.Deuterium);
+        magnetoplasmaFuel = gas(Materials.Argon);
+        fusionFuel = gas(Materials.Helium3);
         antimatterFuel = Materials.Antimatter.mFluid;
-        reactorFusionFuel = Materials.Deuterium.mFluid;
+        reactorFissionFuel = fluid(Materials.Uranium.getMolten(1));
+        reactorFusionFuel = gas(Materials.Deuterium);
         reactorAntimatterFuel = Materials.Antimatter.mFluid;
         initialized = true;
+    }
+
+    /** The material's gas, falling back to its fluid (whichever GT registered). */
+    private static Fluid gas(Materials material) {
+        Fluid gas = fluid(material.getGas(1));
+        return gas != null ? gas : fluid(material.getFluid(1));
+    }
+
+    private static Fluid fluid(FluidStack stack) {
+        return stack == null ? null : stack.getFluid();
     }
 
     /**
@@ -71,6 +90,10 @@ public final class VoidcraftFuel {
         switch (type) {
             case ION:
                 return ionFuel;
+            case FUSION_ROCKET:
+                return fusionRocketFuel;
+            case MAGNETOPLASMA:
+                return magnetoplasmaFuel;
             case FUSION:
                 return fusionFuel;
             case ANTIMATTER:
@@ -85,15 +108,18 @@ public final class VoidcraftFuel {
      * @return the launch-fee fluid for that reactor type, or null when it is not a reactor (or is unresolved).
      */
     public static synchronized Fluid reactorLaunchFluid(VoidcraftCoverComponent reactor) {
-        if (!initialized) {
+        if (!initialized || reactor == null) {
             return null;
         }
-        if (reactor == VoidcraftCoverComponent.FUSION_REACTOR) {
-            return reactorFusionFuel;
+        switch (reactor) {
+            case FISSION_REACTOR:
+                return reactorFissionFuel;
+            case FUSION_REACTOR:
+                return reactorFusionFuel;
+            case ANTIMATTER_REACTOR:
+                return reactorAntimatterFuel;
+            default:
+                return null;
         }
-        if (reactor == VoidcraftCoverComponent.ANTIMATTER_REACTOR) {
-            return reactorAntimatterFuel;
-        }
-        return null;
     }
 }

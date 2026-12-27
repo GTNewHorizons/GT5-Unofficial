@@ -3,9 +3,7 @@ package tectech.rendering.EOH;
 import static tectech.rendering.EOH.EOHRenderingUtils.renderOuterSpaceShell;
 
 import java.awt.Color;
-import java.util.Random;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.TextureMap;
 import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
 import net.minecraft.tileentity.TileEntity;
@@ -18,7 +16,7 @@ import org.lwjgl.opengl.GL11;
 
 import gregtech.common.render.shader.RenderState;
 import tectech.Reference;
-import tectech.client.USSSparkFX;
+import tectech.client.USSStarFX;
 import tectech.thing.block.TileEntityEyeOfHarmony;
 import tectech.voidcraft.uss.USSConstants;
 import tectech.voidcraft.uss.USSInfraBuild;
@@ -55,8 +53,6 @@ public class EOHTileEntitySR extends TileEntitySpecialRenderer {
     /** How far the spark colors mix toward white (the hot-core look over the class color). */
     public static final float PARTICLE_WHITE_MIX = 0.5f;
 
-    private static final Random PARTICLE_RANDOM = new Random();
-
     @Override
     public void renderTileEntityAt(TileEntity tile, double x, double y, double z, float partialTicks) {
 
@@ -73,6 +69,7 @@ public class EOHTileEntitySR extends TileEntitySpecialRenderer {
         } else {
             time = (double) world.getTotalWorldTime() + partialTicks;
         }
+        final float renderTime = (float) time;
 
         eyeModel.translation((float) x + 0.5f, (float) y + 0.5f, (float) z + 0.5f);
 
@@ -84,9 +81,9 @@ public class EOHTileEntitySR extends TileEntitySpecialRenderer {
         // 15).
         renderOuterSpaceShell(eyeModel, te.getDomeRadius());
         renderOrbitObjects(te, time);
-        // USS machines (an explicit planet system) render the star over the neutral-gray USS base layers with the
-        // star class's registered color; legacy EoH machines keep the orange legacy layers + default orange tint.
-        if (te.hasExplicitPlanets()) {
+        // USS machines render the star over the neutral-gray USS base layers with the star class's registered color
+        // (with or without planets); legacy EoH machines keep the orange legacy layers + default orange tint.
+        if (te.isUss()) {
             final USSStarRenderType starRenderType = te.getStarRenderType();
             final boolean hypernova = starRenderType == USSStarRenderType.HYPERNOVA;
             final boolean exploding = starRenderType == USSStarRenderType.SUPERNOVA || hypernova;
@@ -99,21 +96,45 @@ public class EOHTileEntitySR extends TileEntitySpecialRenderer {
                 // −1 = "not mid-show": the detonation burst fires only on a crossing the client saw (see
                 // explosionLastProgress).
                 te.setExplosionLastProgress(-1f);
+                USSStarFX.unregisterShow(te);
             }
-            EOHRenderingUtils.renderUSSStar(
-                eyeModel,
-                IItemRenderer.ItemRenderType.INVENTORY,
-                new Color(te.getStarColor()),
-                te.getStarShellColor(),
-                time,
-                starRadius,
-                te.isStarHalo(),
-                exploding ? USSSupernovaExplosion.bodyGain(progress, hypernova, time) : 1f);
-            // The explosion's surface churn — drawn right after the star body so the swarm/infrastructure shells pass
-            // over
-            // it (the star's roiling layer, spinning and pulsing on the virtual clock).
-            if (exploding) {
-                EOHRenderingUtils.renderSupernovaChurn(eyeModel, time, (float) starRadius, te.getStarColor());
+            final float gain = exploding ? USSSupernovaExplosion.bodyGain(progress, hypernova, renderTime) : 1f;
+            // The shader pipeline (corona + shock front, and the procedural surface where it wins) when its
+            // shaders are baked and the config allows it. The procedural surface is used only for the halo stars
+            // and the supernova/hypernova show; ordinary stars render as one animated surface on their
+            // high-resolution main texture (boiling warp, limb darkening, edge shift toward the shell color) with
+            // the corona supplying the glow the legacy outer shells used to.
+            final boolean shaded = USSStarRenderer.active();
+            final boolean shadedSurface = shaded && (exploding || te.isStarHalo());
+            if (shaded) {
+                USSStarRenderer.beginFrame();
+            }
+            if (shadedSurface) {
+                USSStarRenderer.renderStar(
+                    eyeModel,
+                    te.getStarColor(),
+                    te.getStarShellColor(),
+                    renderTime,
+                    starRadius,
+                    te.isStarHalo(),
+                    gain,
+                    starActivity(starRenderType, exploding));
+            } else {
+                EOHRenderingUtils.renderUSSStar(
+                    eyeModel,
+                    IItemRenderer.ItemRenderType.INVENTORY,
+                    new Color(te.getStarColor()),
+                    te.getStarShellColor(),
+                    time,
+                    starRadius,
+                    te.isStarHalo(),
+                    gain,
+                    shaded);
+            }
+            // The explosion's surface churn (legacy look only — the shaded surface's instability replaces it) —
+            // drawn right after the star body so the swarm/infrastructure shells pass over it.
+            if (exploding && !shadedSurface) {
+                EOHRenderingUtils.renderSupernovaChurn(eyeModel, renderTime, (float) starRadius, te.getStarColor());
             }
             // Custom render treatments (the star's registered render type): the magnetar's magnetic dipole loops
             // pass through the core — drawn AFTER the star body so the body's written depth occludes the far arcs
@@ -163,6 +184,18 @@ public class EOHTileEntitySR extends TileEntitySpecialRenderer {
                         EOHRenderingUtils.LENS_ACCENT_TINT);
                 }
             }
+            // The corona (shaded look): additive glow around the star, over the infrastructure shells; the
+            // explosion's gain overdrives it with the body.
+            if (shaded) {
+                USSStarRenderer.renderCorona(
+                    eyeModel,
+                    te.getStarColor(),
+                    te.getStarShellColor(),
+                    renderTime,
+                    starRadius,
+                    te.isStarHalo(),
+                    USSStarRenderer.CORONA_INTENSITY * Math.min(gain, 4f));
+            }
             // The supernova/hypernova explosion overlay — drawn LAST: the additive light washes over the
             // infrastructure shells too (the detonation illuminates the whole system view).
             if (exploding) {
@@ -172,7 +205,10 @@ public class EOHTileEntitySR extends TileEntitySpecialRenderer {
                     te.getDomeRadius(),
                     te.getStarShellColor(),
                     hypernova,
-                    progress);
+                    progress,
+                    shaded,
+                    starSeed(te),
+                    renderTime);
                 // The orbit rings light up in sequence as the shock disc crosses them (the disc's own radius and alpha
                 // — the
                 // flash dies with the disc). The disc travels from the NOMINAL rim (the body re-inflates during
@@ -190,7 +226,8 @@ public class EOHTileEntitySR extends TileEntitySpecialRenderer {
                         USSSupernovaExplosion.shellAlpha(progress, hypernova),
                         USSSupernovaExplosion.SHELL_COLOR[hypernova ? 1 : 0]);
                 }
-                spawnExplosionParticles(te, world, hypernova, progress, te.getStarSize(), x, y, z);
+                // The show's client sparks emit from the client tick (the render pass only reports the star).
+                USSStarFX.registerShow(te);
             }
         } else {
             EOHRenderingUtils.renderEOHStar(eyeModel, IItemRenderer.ItemRenderType.INVENTORY, time, te.getStarSize());
@@ -199,12 +236,29 @@ public class EOHTileEntitySR extends TileEntitySpecialRenderer {
         RenderState.restore(GL11.GL_BLEND, blendWas);
     }
 
+    /**
+     * The shaded surface's instability (0..1): the full overdrive through a supernova/hypernova show, a restless
+     * magnetar, a calm baseline otherwise (the shaded surface currently draws only halo stars and the show).
+     */
+    static float starActivity(USSStarRenderType renderType, boolean exploding) {
+        if (exploding) {
+            return 1f;
+        }
+        return renderType == USSStarRenderType.MAGNETAR ? 0.35f : 0.1f;
+    }
+
+    /** A stable per-star noise seed from the render block's position (two systems never explode identically). */
+    static float starSeed(TileEntityEyeOfHarmony te) {
+        final int hash = te.xCoord * 73_856_093 ^ te.yCoord * 19_349_663 ^ te.zCoord * 83_492_791;
+        return (hash & 1023) / 37f;
+    }
+
     private void renderOrbitObjects(TileEntityEyeOfHarmony te, double time) {
 
         // Phase 4 pass 5.1: an EXPLICIT planet system (USS) renders as self-contained tinted spheres — it never
         // falls back to the legacy lazy random fill, and does not depend on the legacy orbit shader or the IORE
         // dimension blocks resolving (the USS planet colors carry the look).
-        if (te.hasExplicitPlanets()) {
+        if (te.isUss() || te.hasExplicitPlanets()) {
             EOHRenderingUtils.renderUSSOrbits(eyeModel, te.getPlanetSpecs(), time, (float) te.getStarSize());
             return;
         }
@@ -220,65 +274,5 @@ public class EOHTileEntitySR extends TileEntitySpecialRenderer {
 
         bindTexture(TextureMap.locationBlocksTexture);
         EOHRenderingUtils.renderOrbits(eyeModel, objects, time, (float) te.getStarSize(), SPEED_SCALE, STAR_RESCALE);
-    }
-
-    /**
-     * The explosion's client particles: one radial detonation burst on the frame the show crosses into the
-     * detonation (the burst detector, see {@code TileEntityEyeOfHarmony.explosionLastProgress}), plus a thin
-     * continuous spray of sparks while the disc is expanding — at most one spawn per world tick (the render
-     * pass runs many frames per tick).
-     */
-    private void spawnExplosionParticles(TileEntityEyeOfHarmony te, World world, boolean hypernova, float progress,
-        double starRadius, double x, double y, double z) {
-        final int v = hypernova ? 1 : 0;
-        final float det = USSSupernovaExplosion.DETONATION_START[v];
-        final float last = te.getExplosionLastProgress();
-        te.setExplosionLastProgress(progress);
-        final boolean burst = last >= 0f && last < det && progress >= det;
-        if (burst) {
-            for (int i = 0; i < PARTICLE_BURST_COUNT; i++) {
-                spawnSpark(world, x, y, z, starRadius, PARTICLE_BURST_SPEED_FACTOR, v);
-            }
-            return; // the burst frame carries its own 240 sparks — skip the per-tick spray
-        }
-        final float shellEnd = USSSupernovaExplosion.SHELL_TRAVEL_END[v];
-        if (progress >= det && progress <= shellEnd && world.getTotalWorldTime() != te.getExplosionLastSparkTick()) {
-            te.setExplosionLastSparkTick(world.getTotalWorldTime());
-            for (int i = 0; i < PARTICLE_SPARKS_PER_TICK; i++) {
-                spawnSpark(world, x, y, z, starRadius, PARTICLE_SPARK_SPEED_FACTOR, v);
-            }
-        }
-    }
-
-    /** One spark: a uniform random direction from the star's surface, the class color mixed toward white. */
-    private void spawnSpark(World world, double x, double y, double z, double starRadius, float speedFactor,
-        int variant) {
-        final float theta = (float) (PARTICLE_RANDOM.nextDouble() * 2.0 * Math.PI);
-        final float cosPhi = (float) (PARTICLE_RANDOM.nextDouble() * 2.0 - 1.0);
-        final float sinPhi = (float) Math.sqrt(1.0 - cosPhi * cosPhi);
-        final double dx = sinPhi * Math.cos(theta);
-        final double dy = cosPhi;
-        final double dz = sinPhi * Math.sin(theta);
-        final float speed = (float) starRadius * speedFactor;
-        final int color = USSSupernovaExplosion.SHELL_COLOR[variant];
-        final int r = mixTowardWhite((color >> 16) & 0xFF);
-        final int g = mixTowardWhite((color >> 8) & 0xFF);
-        final int b = mixTowardWhite(color & 0xFF);
-        final USSSparkFX fx = new USSSparkFX(
-            world,
-            x + 0.5 + dx * starRadius,
-            y + 0.5 + dy * starRadius,
-            z + 0.5 + dz * starRadius,
-            dx * speed,
-            dy * speed,
-            dz * speed);
-        fx.setRBGColorF(r / 255f, g / 255f, b / 255f);
-        Minecraft.getMinecraft().effectRenderer.addEffect(fx);
-    }
-
-    /** One tint channel mixed toward white by {@link #PARTICLE_WHITE_MIX} (clamped to 0..255). */
-    private static int mixTowardWhite(int channel) {
-        final int out = (int) Math.floor(channel + (255 - channel) * PARTICLE_WHITE_MIX);
-        return out < 0 ? 0 : (out > 255 ? 255 : out);
     }
 }

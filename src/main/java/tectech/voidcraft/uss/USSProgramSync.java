@@ -132,6 +132,16 @@ public final class USSProgramSync {
                         return map(
                             USSProgramEditor.setParam(current, readPath(a.get("path")), key, USSValue.location()));
                     }
+                    if (a.has("stat")) {
+                        return map(
+                            USSProgramEditor.setParam(
+                                current,
+                                readPath(a.get("path")),
+                                key,
+                                USSValue.stat(
+                                    a.get("stat")
+                                        .getAsInt())));
+                    }
                     String value = a.has("value") ? a.get("value")
                         .getAsString() : "";
                     return map(USSProgramEditor.setParam(current, readPath(a.get("path")), key, value));

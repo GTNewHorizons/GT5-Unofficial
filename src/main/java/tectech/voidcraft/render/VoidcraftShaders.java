@@ -18,6 +18,8 @@ import tectech.Reference;
  * cross-section axes + half-width as uniforms) so one static VAO serves every beam.</li>
  * <li>{@code voidcraft_ripple} — the Explorer's camera-facing triangle billboards (center + camera axes + scale
  * as uniforms).</li>
+ * <li>{@code voidcraft_portal} — the Dimensional Gateway's opening, a window into the system (see
+ * {@link RenderGatewayPortal}).</li>
  *
  * <p>
  * Re-baked by the resource-reload hook ({@link #reload()}) after the shared shaders have been re-baked; a re-bake
@@ -41,7 +43,20 @@ public final class VoidcraftShaders {
         .modelUniform("u_ModelMatrix")
         .attribute("a_Position", VertexAttribute.POSITION);
 
+    private static final ShaderRecipe PORTAL = ShaderRecipe.of(Reference.MODID, "voidcraft_portal")
+        .required("u_Center", "u_Right", "u_Up", "u_In", "u_Star", "u_Time", "u_Seed")
+        .modelUniform("u_ModelMatrix")
+        .attribute("a_Position", VertexAttribute.POSITION);
+
     public static final Uniform COLOR_COLOR = COLOR.uniform("u_Color");
+
+    public static final Uniform PORTAL_CENTER = PORTAL.uniform("u_Center");
+    public static final Uniform PORTAL_RIGHT = PORTAL.uniform("u_Right");
+    public static final Uniform PORTAL_UP = PORTAL.uniform("u_Up");
+    public static final Uniform PORTAL_IN = PORTAL.uniform("u_In");
+    public static final Uniform PORTAL_STAR = PORTAL.uniform("u_Star");
+    public static final Uniform PORTAL_TIME = PORTAL.uniform("u_Time");
+    public static final Uniform PORTAL_SEED = PORTAL.uniform("u_Seed");
 
     public static final Uniform BEAM_START = BEAM.uniform("u_Start");
     public static final Uniform BEAM_END = BEAM.uniform("u_End");
@@ -59,6 +74,7 @@ public final class VoidcraftShaders {
     private static ShaderHandle color;
     private static ShaderHandle beam;
     private static ShaderHandle ripple;
+    private static ShaderHandle portal;
 
     private VoidcraftShaders() {}
 
@@ -68,6 +84,11 @@ public final class VoidcraftShaders {
         color = COLOR.bake();
         beam = BEAM.bake();
         ripple = RIPPLE.bake();
+        portal = PORTAL.bake();
+        if (portal == null || !portal.isValid()) {
+            GTLoggers.GT_FML_LOGGER
+                .error("Voidcraft gateway portal shader failed to load; gateway openings will not render");
+        }
         if (!ready()) {
             GTLoggers.GT_FML_LOGGER
                 .error("Voidcraft render shaders failed to load; the voidcraft effects will not render");
@@ -89,6 +110,8 @@ public final class VoidcraftShaders {
         beam = null;
         release(ripple);
         ripple = null;
+        release(portal);
+        portal = null;
     }
 
     private static void release(ShaderHandle handle) {
@@ -107,5 +130,10 @@ public final class VoidcraftShaders {
 
     public static ShaderHandle ripple() {
         return ripple;
+    }
+
+    /** @return the gateway portal shader (may be null or invalid; the portal then simply does not draw) */
+    public static ShaderHandle portal() {
+        return portal;
     }
 }

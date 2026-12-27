@@ -45,4 +45,9 @@ public interface VoidcraftProgramSource {
      * command has no stat or the craft has none of it). Indexed by command id (0..{@link USSCommand#MAX_ID}).
      */
     String getCommandStatLine(int commandId);
+
+    /** The editor's title: the craft's name ("Voidcraft program" when it has none). */
+    default String getTitle() {
+        return "Voidcraft program";
+    }
 }

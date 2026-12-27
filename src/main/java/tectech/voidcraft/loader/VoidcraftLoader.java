@@ -92,7 +92,7 @@ public final class VoidcraftLoader {
     public static BlockVoidcraftShipRender sBlockVoidcraftShipRender;
 
     /**
-     * The placeable full blocks have creative-tab items (controller + the four frame tiers) — every other
+     * The placeable full blocks have creative-tab items (controller + the three frame tiers) — every other
      * classic function ships as a cover (see {@link ItemVoidcraftCovers}). The multiblock component entries
      * (mining array controller + casings) register in {@link #registerMultiblockMTEs()}. The entry array is
      * indexed by component meta.
@@ -102,12 +102,12 @@ public final class VoidcraftLoader {
         CustomItemList.VoidcraftMiningArray_Controller, CustomItemList.VoidcraftMiningArray_Casing,
         CustomItemList.VoidcraftMiningArray_Panel, null, CustomItemList.VoidcraftSatelliteLauncher_Controller,
         CustomItemList.VoidcraftSatelliteLauncher_Casing, CustomItemList.VoidcraftSatelliteLauncher_Panel,
-        CustomItemList.VoidcraftComponent_Frame2, CustomItemList.VoidcraftComponent_Frame3,
-        CustomItemList.VoidcraftComponent_Frame4, null, null, null, null, null, null,
-        CustomItemList.VoidcraftStellarInjector_Controller, CustomItemList.VoidcraftStellarInjector_Casing,
-        CustomItemList.VoidcraftContinuumStabilizer_Controller, CustomItemList.VoidcraftContinuumStabilizer_Casing,
-        CustomItemList.VoidcraftStellarLens_Controller, CustomItemList.VoidcraftStellarLens_Casing,
-        CustomItemList.VoidcraftStabilizationMatrix_Controller, CustomItemList.VoidcraftStabilizationMatrix_Casing };
+        CustomItemList.VoidcraftComponent_Frame2, CustomItemList.VoidcraftComponent_Frame3, null, null, null, null,
+        null, null, null, CustomItemList.VoidcraftStellarInjector_Controller,
+        CustomItemList.VoidcraftStellarInjector_Casing, CustomItemList.VoidcraftContinuumStabilizer_Controller,
+        CustomItemList.VoidcraftContinuumStabilizer_Casing, CustomItemList.VoidcraftStellarLens_Controller,
+        CustomItemList.VoidcraftStellarLens_Casing, CustomItemList.VoidcraftStabilizationMatrix_Controller,
+        CustomItemList.VoidcraftStabilizationMatrix_Casing };
 
     private VoidcraftLoader() {}
 
@@ -459,12 +459,17 @@ public final class VoidcraftLoader {
         // unregistered containers and NPE at render time.
         VoidcraftTextures.resolveAll();
 
-        // The full-block MTEs (machine block) — controller (id 32058) + the four frame tiers (id 32060 / 32076 /
-        // 32077 / 32078); everything else is a cover
+        // The full-block MTEs (machine block) — controller (id 32058) + the three frame tiers (id 32060 / 32076 /
+        // 32077); everything else is a cover
         registerComponentMTEs();
 
         // The multiblock components (GT multiblocks; machine-block MTEs, id = 32058 + catalog meta)
         registerMultiblockMTEs();
+
+        // The Assembly Bay Casing (the assemblers' bay + control room blocks) — before the assemblers, whose
+        // structure definitions reference it.
+        tectech.voidcraft.block.BlockAssemblyBayCasing.run();
+        TecTech.LOGGER.info("Assembly Bay Casing registered");
 
         // The Voidcraft Assembler multiblock
         CustomItemList.Machine_Multi_VoidcraftAssembler.set(
@@ -546,14 +551,8 @@ public final class VoidcraftLoader {
             VoidcraftComponent.FRAME_3.getDisplayName(),
             VoidcraftComponent.FRAME_3);
         COMPONENT_ENTRIES[VoidcraftComponent.FRAME_3.getMeta()].set(frame3.getStackForm(1L));
-        MTEVoidcraftComponent frame4 = new MTEVoidcraftComponent(
-            gregtech.api.enums.MetaTileEntityIDs.VoidcraftComponent_Frame4.ID,
-            "voidcraft_component_frame_4",
-            VoidcraftComponent.FRAME_4.getDisplayName(),
-            VoidcraftComponent.FRAME_4);
-        COMPONENT_ENTRIES[VoidcraftComponent.FRAME_4.getMeta()].set(frame4.getStackForm(1L));
         TecTech.LOGGER.info(
-            "Voidcraft full-block MTEs registered (controller + the four frame tiers — all other functions are covers)");
+            "Voidcraft full-block MTEs registered (controller + the three frame tiers — all other functions are covers)");
     }
 
     private static void registerMultiblockMTEs() {
@@ -665,7 +664,7 @@ public final class VoidcraftLoader {
 
     private static void registerCovers() {
         for (VoidcraftCoverComponent cover : VoidcraftCoverComponent.ALL) {
-            ITexture texture = VoidcraftTextures.componentTexture(cover.getMirroredComponent());
+            ITexture texture = VoidcraftTextures.coverTexture(cover);
             CoverRegistry.registerCover(
                 ItemVoidcraftCovers.stack(cover),
                 texture,

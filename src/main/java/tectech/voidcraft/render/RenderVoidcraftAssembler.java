@@ -44,9 +44,9 @@ import tectech.voidcraft.ship.VoidcraftComponent;
  * area;</li>
  * <li>while digitizing — two transparent pulsing cyan planes sweeping from both ends of the volume towards
  * the middle;</li>
- * <li>whenever the volume holds components — a rotating 1/4-scale cyan hologram of the current build
- * behind the machine, even while the machine is idle or the build is invalid (the building-progress
- * preview). Its location is set by {@link #PREVIEW_DISTANCE} / {@link #PREVIEW_HEIGHT}.</li>
+ * <li>whenever the volume holds components — a rotating cyan hologram of the current build floating over the
+ * control room's hologram table (at most 1/4 scale, shrunk to fit the table — {@link #TABLE_FIT}), even while the
+ * machine is idle or the build is invalid (the building-progress preview).</li>
  * </ul>
  *
  * <p>
@@ -60,7 +60,9 @@ import tectech.voidcraft.ship.VoidcraftComponent;
 @SideOnly(Side.CLIENT)
 public class RenderVoidcraftAssembler {
 
-    /** Preview hologram scale: 1/4 of the real build size. */
+    /**
+     * Preview hologram scale: at most 1/4 of the real build size (smaller when the build is too long for the table).
+     */
     private static final double PREVIEW_SCALE = 0.25;
 
     /** Preview spin period in ticks (one turn per 360 ticks — 5x slower than the in-flight ship's spin). */
@@ -69,11 +71,11 @@ public class RenderVoidcraftAssembler {
     /** Whether the preview hologram is drawn at all. */
     public static final boolean PREVIEW_ENABLED = true;
 
-    /** Blocks behind the machine's back face where the preview hologram floats. */
-    public static final double PREVIEW_DISTANCE = 1.5D;
+    /** The longest the hologram may be (blocks): it fits on the 3x3 hologram table. */
+    public static final double TABLE_FIT = 2.6D;
 
-    /** Blocks above the machine's top where the preview hologram floats (horizontal-facing machines). */
-    public static final double PREVIEW_HEIGHT = 1.5D;
+    /** The gap between the table top and the hologram's lowest point (blocks). */
+    public static final double TABLE_HOVER = 0.3D;
 
     /** Re-scan the build volume (for the preview hologram) at most every N render frames. */
     private static final int PREVIEW_SCAN_INTERVAL_FRAMES = 10;
@@ -131,7 +133,7 @@ public class RenderVoidcraftAssembler {
         }
         frame++;
 
-        List<AssemblerVisuals.Snapshot> snapshots = AssemblerVisuals.current();
+        List<AssemblerVisuals.Snapshot> snapshots = AssemblerVisuals.current(world.getTotalWorldTime());
         if (snapshots.isEmpty()) {
             return;
         }
@@ -315,10 +317,15 @@ public class RenderVoidcraftAssembler {
             return;
         }
 
-        ForgeDirection front = ForgeDirection.getOrientation(snap.facing);
-        double[] off = AssemblerVisuals.previewOffset(snap.facing, snap.volumeY, PREVIEW_DISTANCE, PREVIEW_HEIGHT);
+        // On the control room's hologram table: scaled to fit the table top (a 5x5x10 ship stays at 1/4 scale, a
+        // 15-block base shrinks to fit), floating a little above it (horizontal-facing machines; a vertical-facing
+        // machine's hologram floats in the room's centre).
+        double scale = Math.min(PREVIEW_SCALE, TABLE_FIT / Math.max(1, state.model.maxAxis()));
+        boolean vertical = ForgeDirection.getOrientation(snap.facing).offsetY != 0;
+        double[] off = AssemblerVisuals.tableOffset(snap.facing, snap.base);
+        double lift = vertical ? 0.0 : TABLE_HOVER + (state.model.height * scale) / 2.0;
         double px = snap.x + 0.5 + off[0];
-        double py = snap.y + 0.5 + off[1];
+        double py = snap.y + 0.5 + off[1] + lift;
         double pz = snap.z + 0.5 + off[2];
 
         // The blueprint cells span 0..n-1 on each axis — center the model on the preview position. (JOML's
@@ -334,7 +341,7 @@ public class RenderVoidcraftAssembler {
                 .translate((float) -camX, (float) -camY, (float) -camZ)
                 .translate((float) px, (float) py, (float) pz)
                 .rotate((float) Math.toRadians((worldTime * 360.0 / PREVIEW_SPIN_TICKS) % 360.0), 0.0F, 1.0F, 0.0F)
-                .scale((float) PREVIEW_SCALE)
+                .scale((float) scale)
                 .translate(
                     -(state.model.width - 1) / 2.0F,
                     -(state.model.height - 1) / 2.0F,

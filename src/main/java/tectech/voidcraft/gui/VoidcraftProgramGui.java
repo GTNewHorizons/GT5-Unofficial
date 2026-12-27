@@ -2,15 +2,19 @@ package tectech.voidcraft.gui;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicInteger;
+import java.util.Map;
+import java.util.function.Consumer;
 
 import net.minecraft.network.PacketBuffer;
+import net.minecraft.util.EnumChatFormatting;
 
-import com.cleanroommc.modularui.api.drawable.IIcon;
+import com.cleanroommc.modularui.api.drawable.IDrawable;
 import com.cleanroommc.modularui.api.drawable.IKey;
 import com.cleanroommc.modularui.api.widget.IWidget;
-import com.cleanroommc.modularui.api.widget.Interactable;
 import com.cleanroommc.modularui.drawable.GuiTextures;
 import com.cleanroommc.modularui.drawable.Rectangle;
 import com.cleanroommc.modularui.factory.GuiData;
@@ -23,6 +27,7 @@ import com.cleanroommc.modularui.value.sync.GenericListSyncHandler;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
 import com.cleanroommc.modularui.value.sync.StringSyncValue;
 import com.cleanroommc.modularui.widget.ParentWidget;
+import com.cleanroommc.modularui.widget.scroll.ScrollData;
 import com.cleanroommc.modularui.widgets.ButtonWidget;
 import com.cleanroommc.modularui.widgets.DropDownMenu;
 import com.cleanroommc.modularui.widgets.DynamicSyncedWidget;
@@ -36,68 +41,126 @@ import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
 
 import cpw.mods.fml.relauncher.Side;
+import tectech.voidcraft.gui.VoidcraftProgramLayout.Category;
+import tectech.voidcraft.gui.VoidcraftProgramLayout.Line;
+import tectech.voidcraft.gui.VoidcraftProgramLayout.LineKind;
+import tectech.voidcraft.gui.VoidcraftProgramLayout.PaletteEntry;
+import tectech.voidcraft.gui.VoidcraftProgramLayout.Target;
+import tectech.voidcraft.gui.VoidcraftProgramLayout.ValueKind;
 import tectech.voidcraft.uss.USSCapabilities;
-import tectech.voidcraft.uss.USSCommand;
 import tectech.voidcraft.uss.USSCommandRepair;
-import tectech.voidcraft.uss.USSConditionOp;
 import tectech.voidcraft.uss.USSConstants;
+import tectech.voidcraft.uss.USSProgram;
 import tectech.voidcraft.uss.USSProgramDefaults;
 import tectech.voidcraft.uss.USSProgramView;
+import tectech.voidcraft.uss.USSShipStat;
 
 /**
- * The Voidcraft programming GUI — a linear block-based visual programming view
- * (Scratch-style), opened by right-clicking the controller block, or by right-clicking a digitized blueprint
- * item (ship / base) in hand.
+ * The Voidcraft program editor — a Scratch-style block editor, opened by right-clicking the controller block or a
+ * digitized blueprint item (ship / base) in hand.
  *
  * <p>
- * LEFT: the current program as horizontal blocks (loops indented one level per depth), each block showing its
- * arguments as visually distinct SLOTS; a FREEFORM slot with hard-coded options (the MOVE / SEND / TAKE /
- * REPAIR target, the WRITE value) is a drop-down that lists those options on click (the click also selects the
- * slot into the CURSOR editor above the list, where the text field keeps the freeform text path); each row has
- * up / down arrow (reorder) and x (delete) buttons; the footer shows the program caps and the last server
- * rejection.
+ * Layout:
+ * <ul>
+ * <li>HEADER: the craft's name, its capability chips, and the program's node / depth budget.</li>
+ * <li>SCRIPT (left): the program as colour-coded blocks (one colour per {@link Category}), line numbers in the
+ * gutter, loops drawn as C-shaped brackets (a rail down their body and a foot bar), empty loop bodies as a
+ * placeholder. Each block shows its arguments as pills (text / variable / ship stat / location); hovering a block
+ * shows its actions (move up, move down, duplicate, delete). Clicking a block selects it and sets the insertion
+ * cursor (a cyan line): after a plain block, at the start of a loop's body (its header or placeholder), or after a
+ * loop (its foot bar).</li>
+ * <li>INSPECTOR (below the script): every argument of the selected block as a labelled editor — target menus,
+ * number fields, a text / variable / stat / location picker for values, and the operator chips of a
+ * condition.</li>
+ * <li>PALETTE (right): the commands grouped by category; a command the craft cannot run is greyed out with what it
+ * is missing in its tooltip. A click inserts the block at the cursor and selects it. Below: the presets.</li>
+ * <li>STATUS (bottom): the last server rejection, or where the next block goes.</li>
+ * </ul>
  *
  * <p>
- * RIGHT: (1) USS VALUES — pick a global USS variable slot (0..255) and assign it as a reference into the
- * selected slot (SLOT SELECTION ONLY — no live USS value display); (2) COMMANDS — the palette with an [Add] per
- * command (inserts below the selected node), gated by the craft's
- * CAPABILITY SET (a ship without thrusters gets no MOVE row; without mining power no MINE row, etc.) and each
- * row's tooltip carries the command description + the craft's stat line for it (speed / mining power / scan
- * power / siphon power / construction power); (3) PRESETS — Miner / Starlifter / Explorer / Build / Clear, each
- * hidden when the craft lacks the capability the preset needs.
- *
- * <p>
- * Sync (server authoritative): the program lives in the {@link VoidcraftProgramSource} (the controller block
- * NBT or the blueprint item NBT); the ROWS sync (S2C list of row JSON) drives the left list; every edit is one
- * C2S action ({@code uss.action} = one action JSON, see {@link tectech.voidcraft.uss.USSProgramSync}) — the
- * server runs the editor and pushes the new rows + note.
+ * Sync (server authoritative): the program lives in the {@link VoidcraftProgramSource} (the controller block NBT
+ * or the blueprint item NBT); the ROWS sync (S2C list of row JSON) drives the script; every edit is one C2S action
+ * ({@code uss.action}, see {@link tectech.voidcraft.uss.USSProgramSync}) — the server runs the editor and pushes the
+ * new rows + note. The selection and the insertion cursor are client-side only; the layout logic lives in the pure
+ * {@link VoidcraftProgramLayout}.
  */
+@SuppressWarnings({ "deprecation", "unchecked", "rawtypes" })
 public class VoidcraftProgramGui {
 
-    // command palette node specs (see USSProgramSync#readNode)
-    private static final String SPEC_MOVE = "{\"t\":0,\"c\":0,\"p\":{\"target\":\"HOME\"}}";
-    private static final String SPEC_MINE = "{\"t\":0,\"c\":1}";
-    private static final String SPEC_WRITE = "{\"t\":0,\"c\":2,\"p\":{\"value\":\"\",\"slot\":0}}";
-    private static final String SPEC_READ = "{\"t\":0,\"c\":3,\"p\":{\"from\":0,\"to\":1}}";
-    private static final String SPEC_WAIT = "{\"t\":0,\"c\":4,\"p\":{\"ticks\":20}}";
-    private static final String SPEC_STOP = "{\"t\":0,\"c\":5}";
-    private static final String SPEC_CONSTRUCT = "{\"t\":0,\"c\":6}";
-    private static final String SPEC_REPAIR = "{\"t\":0,\"c\":7,\"p\":{\"target\":\"SELF\"}}";
-    private static final String SPEC_SCAN = "{\"t\":0,\"c\":8}";
-    private static final String SPEC_SIPHON = "{\"t\":0,\"c\":9}";
-    private static final String SPEC_SEND = "{\"t\":0,\"c\":10,\"p\":{\"amount\":-1,\"filter\":\"*\",\"target\":\"\"}}";
-    private static final String SPEC_TAKE = "{\"t\":0,\"c\":11,\"p\":{\"amount\":-1,\"filter\":\"*\",\"target\":\"\"}}";
-    private static final String SPEC_STABILIZE = "{\"t\":0,\"c\":12,\"p\":{\"ticks\":"
-        + USSConstants.STABILIZE_DEFAULT_TICKS
-        + "}}";
-    private static final String SPEC_IF = "{\"t\":1,\"l\":{\"k\":0,\"s\":\"\"},\"op\":0,\"r\":{\"k\":0,\"s\":\"\"}}";
-    private static final String SPEC_WHILE = "{\"t\":2,\"l\":{\"k\":0,\"s\":\"\"},\"op\":0,\"r\":{\"k\":0,\"s\":\"\"}}";
-    private static final String SPEC_REPEAT = "{\"t\":3,\"n\":1}";
+    // region palette node specs (see USSProgramSync#readNode)
+
+    private static final Map<String, String> SPECS = new HashMap<>();
+
+    static {
+        SPECS.put("MOVE", "{\"t\":0,\"c\":0,\"p\":{\"target\":\"NEAREST_PLANET\"}}");
+        SPECS.put("MINE", "{\"t\":0,\"c\":1}");
+        SPECS.put("WRITE", "{\"t\":0,\"c\":2,\"p\":{\"value\":\"\",\"slot\":0}}");
+        SPECS.put("READ", "{\"t\":0,\"c\":3,\"p\":{\"from\":0,\"to\":1}}");
+        SPECS.put("WAIT", "{\"t\":0,\"c\":4,\"p\":{\"ticks\":20}}");
+        SPECS.put("STOP", "{\"t\":0,\"c\":5}");
+        SPECS.put("CONSTRUCT", "{\"t\":0,\"c\":6}");
+        SPECS.put("REPAIR", "{\"t\":0,\"c\":7,\"p\":{\"target\":\"SELF\"}}");
+        SPECS.put("SCAN", "{\"t\":0,\"c\":8}");
+        SPECS.put("SIPHON", "{\"t\":0,\"c\":9}");
+        SPECS.put("SEND", "{\"t\":0,\"c\":10,\"p\":{\"amount\":-1,\"filter\":\"*\",\"target\":\"NEARBY\"}}");
+        SPECS.put("TAKE", "{\"t\":0,\"c\":11,\"p\":{\"amount\":-1,\"filter\":\"*\",\"target\":\"NEARBY\"}}");
+        SPECS.put("STABILIZE", "{\"t\":0,\"c\":12,\"p\":{\"ticks\":" + USSConstants.STABILIZE_DEFAULT_TICKS + "}}");
+        SPECS.put("IF", "{\"t\":1,\"l\":{\"k\":0,\"s\":\"\"},\"op\":0,\"r\":{\"k\":0,\"s\":\"\"}}");
+        SPECS.put("WHILE", "{\"t\":2,\"l\":{\"k\":0,\"s\":\"\"},\"op\":0,\"r\":{\"k\":0,\"s\":\"\"}}");
+        SPECS.put("REPEAT", "{\"t\":3,\"n\":2}");
+    }
+
+    private static final String[][] PRESETS = { { "Miner", "miner" }, { "Starlifter", "starlifter" },
+        { "Explorer", "explorer" }, { "Builder", "constructor" }, { "Stabilizer", "stabilizer" },
+        { "Clear", "clear" } };
+
+    // endregion
+
+    // region geometry + palette
+
+    private static final int W = 460;
+    private static final int H = 300;
+    private static final int PAD = 6;
+    private static final int TOP = 24;
+    private static final int LEFT_W = 288;
+    private static final int SCRIPT_H = 180;
+    private static final int INSP_Y = TOP + SCRIPT_H + 4;
+    private static final int INSP_H = 74;
+    private static final int PAL_X = PAD + LEFT_W + 6;
+    private static final int PAL_W = W - PAL_X - PAD;
+    private static final int LINE_W = LEFT_W - 10;
+    private static final int LINE_H = 16;
+    private static final int GUTTER = 18;
+    private static final int RAIL = 8;
+
+    private static final int C_PANEL = 0xFF1B1E26;
+    private static final int C_EDGE = 0xFF3A4052;
+    private static final int C_BOX = 0xFF14171E;
+    private static final int C_HEADER = 0xFF232733;
+    private static final int C_TEXT = 0xFFE6E8EE;
+    private static final int C_MUTED = 0xFF9AA1B4;
+    private static final int C_DIM = 0xFF6D7385;
+    private static final int C_CURSOR = 0xFF5BF0FF;
+    private static final int C_PILL = 0xFFF1F3F7;
+    private static final int C_PILL_TEXT = 0xFF1F2430;
+    private static final int C_VAR = 0xFF6B4FD0;
+    private static final int C_VAR_TEXT = 0xFFF1EDFF;
+    private static final int C_STAT = 0xFF1D8F86;
+    private static final int C_STAT_TEXT = 0xFFE0FBF7;
+    private static final int C_OP = 0xFF2A2F3A;
+    private static final int C_OP_TEXT = 0xFFFFD27A;
+    private static final int C_OFF = 0xFF3A3E48;
+    private static final int C_OFF_TEXT = 0xFF7B8090;
+    private static final int C_FIELD = 0xFF0E1015;
+    private static final int C_CHIP = 0xFF2A2F3A;
+    private static final int C_CHIP_ON = 0xFF4A5470;
+    private static final int C_HOVER = 0x30FFFFFF;
+    private static final int C_ERROR = 0xFFFF7A7A;
+    private static final int C_CLEAR = 0xFF8A2F3A;
+
+    // endregion
 
     private final VoidcraftProgramSource source;
-
-    // the craft's capability set (the capability system): which commands the underlying ship / base can run —
-    // read once at build (the caps never change while the GUI is open)
     private USSCapabilities caps;
 
     // sync handlers (created in build)
@@ -105,33 +168,29 @@ public class VoidcraftProgramGui {
     private StringSyncValue noteSyncer;
     private PanelSyncManager syncManager;
 
-    // client-side CURSOR (selected row + slot)
-    private final AtomicInteger selRow = new AtomicInteger(-1);
-    private final AtomicInteger selSlot = new AtomicInteger(-1);
-    private volatile USSProgramView.Row selectedRow;
-    private final AtomicInteger maxDepth = new AtomicInteger(0);
+    // the script as last received (client)
+    private List<String> lastRaw = Collections.emptyList();
+    private List<USSProgramView.Row> rows = Collections.emptyList();
+    private List<Line> lines = Collections.emptyList();
+    private int maxDepth;
 
-    // input fields (client-side text; the StringValue binding is the source of truth for the text)
-    private TextFieldWidget slotField;
-    private TextFieldWidget varField;
-    private String slotText = "";
-    private String varText = "";
+    // the selection (client): the selected line's kind + node path; null path = nothing selected
+    private int[] selPath;
+    private LineKind selKind = LineKind.BLOCK;
+    private USSProgramView.Row selRow;
+    private int selRowIndex = -1;
+    private Target target = VoidcraftProgramLayout.append(Collections.emptyList(), Collections.emptyList());
+    // the selection to apply once the next row update lands (after an insert / move / duplicate / delete)
+    private boolean pendingSet;
+    private int[] pendingPath;
+    private LineKind pendingKind = LineKind.BLOCK;
+    // value pickers: a kind the user switched to that has no value yet (slot label -> kind)
+    private final Map<String, ValueKind> kindOverride = new HashMap<>();
 
-    // selection highlight (UI-3): per-row button references, rebuilt with the list
-    private final List<ButtonWidget> rowLabelBtns = new ArrayList<ButtonWidget>();
-    private final List<int[]> rowPaths = new ArrayList<int[]>();
-    private final List<List<ButtonWidget>> rowSlotBtns = new ArrayList<List<ButtonWidget>>();
-    private final List<List<Rectangle>> rowSlotDefaults = new ArrayList<List<Rectangle>>();
-    private final List<List<DropDownMenu>> rowSlotDropdowns = new ArrayList<List<DropDownMenu>>();
-
-    // the WRITE-value drop-down's "Current location" choice (the action JSON carries the "loc" marker instead)
-    private static final String LOC_CHOICE = "Current location";
-
-    // highlight / slot-kind backgrounds (UI-3)
-    private static final Rectangle ROW_HILITE = new Rectangle().color(70, 130, 70, 255);
-    private static final Rectangle SLOT_HILITE = new Rectangle().color(110, 170, 110, 255);
-    private static final Rectangle OP_BG = new Rectangle().color(110, 62, 24, 255);
-    private static final Rectangle VAR_BG = new Rectangle().color(32, 52, 110, 255);
+    // widgets rebuilt on the client
+    private ParentWidget<?> inspectorHost;
+    private ListWidget<?, ?> scriptList;
+    private int keepScroll = -1;
 
     public VoidcraftProgramGui(VoidcraftProgramSource source) {
         this.source = source;
@@ -164,772 +223,1106 @@ public class VoidcraftProgramGui {
             noteSyncer.notifyUpdate();
         });
 
-        ModularPanel panel = ModularPanel.defaultPanel("voidcraft_program", 440, 312);
-        panel.child(
-            Flow.row()
-                .child(createLeftPanel())
-                .child(createRightPanel())
-                .childPadding(4)
-                .margin(4)
-                .coverChildren());
+        ModularPanel panel = ModularPanel.defaultPanel("voidcraft_program", W, H);
+        panel.disableThemeBackground(true)
+            .background(
+                new Rectangle().color(C_PANEL),
+                new Rectangle().color(C_EDGE)
+                    .hollow(1));
+
+        DynamicLinkedSyncHandler<GenericListSyncHandler<String>> rowsDynamic = new DynamicLinkedSyncHandler<GenericListSyncHandler<String>>(
+            rowsSyncer).widgetProvider((manager, value) -> createScript(value.getValue()));
+
+        inspectorHost = new ParentWidget<>();
+        inspectorHost.pos(PAD, INSP_Y)
+            .size(LEFT_W, INSP_H)
+            .background(
+                new Rectangle().color(C_BOX),
+                new Rectangle().color(C_EDGE)
+                    .hollow(1));
+
+        panel.child(createHeader())
+            .child(
+                new ParentWidget<>().pos(PAD, TOP)
+                    .size(LEFT_W, SCRIPT_H)
+                    .background(
+                        new Rectangle().color(C_BOX),
+                        new Rectangle().color(C_EDGE)
+                            .hollow(1))
+                    .child(
+                        new DynamicSyncedWidget<>().syncHandler(rowsDynamic)
+                            .pos(3, 3)
+                            .size(LEFT_W - 4, SCRIPT_H - 6)))
+            .child(inspectorHost)
+            .child(createPalette())
+            .child(
+                new TextWidget<>(IKey.dynamic(this::statusText)).color(() -> statusColor())
+                    .shadow(false)
+                    .textAlign(Alignment.CenterLeft)
+                    .pos(PAD + 2, H - 13)
+                    .size(W - 2 * PAD - 4, 10));
+        inspectorHost.child(buildInspector());
         return panel;
     }
 
-    // region left panel (program block list + cursor + footer)
+    // region header + status
 
-    private IWidget createLeftPanel() {
-        // The DynamicLinkedSyncHandler is bound to the rows sync value: it rebuilds the list
-        // automatically whenever the rows change (initial S2C push + every server update),
-        // and pushes the initial content when the widget is initialised.
-        DynamicLinkedSyncHandler<GenericListSyncHandler<String>> rowsDynamic = new DynamicLinkedSyncHandler<GenericListSyncHandler<String>>(
-            rowsSyncer).widgetProvider((manager, rows) -> createRowsList(rows.getValue()));
-        return new ParentWidget<>().width(248)
-            .height(300)
-            .child(
-                Flow.column()
-                    .child(createSlotEditor())
-                    .child(
-                        new DynamicSyncedWidget<>().syncHandler(rowsDynamic)
-                            .coverChildren())
-                    .child(createFooter())
-                    .childPadding(2)
-                    .coverChildren())
-            .coverChildren();
-    }
-
-    /** The CURSOR line: the selected row + slot (with its current value), then the text field + Set / VAR. */
-    private IWidget createSlotEditor() {
-        // A bound value is required for the text field to render (bare text fields drop out of the flow)
-        slotField = new TextFieldWidget().value(new StringValue.Dynamic(this::readSlotText, this::writeSlotText))
-            .width(110)
-            .height(14);
-        return new ParentWidget<>().width(244)
-            .height(30)
-            .child(
-                Flow.column()
-                    .child(new TextWidget(IKey.dynamic(this::selectionLabel)).textAlign(Alignment.CenterLeft))
-                    .child(
-                        Flow.row()
-                            .child(slotField)
-                            .child(new ButtonWidget<>().onMousePressed(mb -> {
-                                applySet();
-                                return true;
-                            })
-                                .overlay(IKey.str("Set"))
-                                .width(24)
-                                .height(14))
-                            .child(new ButtonWidget<>().onMousePressed(mb -> {
-                                applyVar();
-                                return true;
-                            })
-                                .overlay(IKey.str("VAR"))
-                                .width(24)
-                                .height(14))
-                            .childPadding(2)
-                            .coverChildren())
-                    .childPadding(1)
-                    .coverChildren())
-            .coverChildren();
-    }
-
-    private String selectionLabel() {
-        USSProgramView.Row row = selectedRow;
-        int si = selSlot.get();
-        if (row == null || si < 0 || si >= row.slots.size()) {
-            return "no slot selected - click a slot inside a block";
-        }
-        USSProgramView.Slot slot = row.slots.get(si);
-        return "row " + (selRow.get() + 1) + " " + slot.label + " = " + slot.display;
-    }
-
-    private String readSlotText() {
-        return slotText == null ? "" : slotText;
-    }
-
-    private void writeSlotText(String text) {
-        slotText = text == null ? "" : text;
-    }
-
-    private String readVarText() {
-        return varText == null ? "" : varText;
-    }
-
-    private void writeVarText(String text) {
-        varText = text == null ? "" : text;
-    }
-
-    private IWidget createRowsList(List<String> rows) {
-        maxDepth.set(0);
-        rowLabelBtns.clear();
-        rowPaths.clear();
-        rowSlotBtns.clear();
-        rowSlotDefaults.clear();
-        rowSlotDropdowns.clear();
-        List<IWidget> children = new ArrayList<IWidget>();
-        if (rows != null) {
-            for (int i = 0; i < rows.size(); i++) {
-                USSProgramView.Row row = USSProgramView.rowFromJson(rows.get(i));
-                if (row == null) {
-                    continue;
-                }
-                if (row.depth > maxDepth.get()) {
-                    maxDepth.set(row.depth);
-                }
-                children.add(createRow(row, i));
-            }
-        }
-        if (children.isEmpty()) {
-            TextWidget<?> hint = new TextWidget(IKey.str("(empty program - add commands on the right)"));
-            hint.textAlign(Alignment.CenterLeft);
-            children.add(
-                hint.posRel(0.5F, 0.5F)
-                    .center());
-        }
-        refreshHighlight(); // re-apply the selection to the freshly built rows (or clear it if the row is gone)
-        return new ListWidget<>().children(children)
-            .childSeparator(IIcon.EMPTY_2PX)
-            .size(244, 196)
-            .crossAxisAlignment(Alignment.CrossAxis.START);
-    }
-
-    /** One block row: indent, label, argument slots, up / down / delete. */
-    private IWidget createRow(USSProgramView.Row row, int index) {
-        Flow flow = Flow.row()
-            .coverChildren();
-        if (row.depth > 1) {
-            flow.child(new ParentWidget<>().size((row.depth - 1) * 12, 2));
-        }
-        ButtonWidget<?> labelBtn = new ButtonWidget<>().onMousePressed(mb -> {
-            select(index, -1);
-            return true;
-        })
-            .overlay(IKey.str(row.label))
-            .width(row.label.length() * 5 + 8)
-            .height(14)
-            .tooltip(t -> t.add(IKey.str(rowTip(row, index))));
-        flow.child(labelBtn);
-        rowLabelBtns.add(labelBtn);
-        rowPaths.add(row.path);
-        List<ButtonWidget> slotBtns = new ArrayList<ButtonWidget>();
-        List<Rectangle> slotDefs = new ArrayList<Rectangle>();
-        List<DropDownMenu> slotDds = new ArrayList<DropDownMenu>();
-        for (int si = 0; si < row.slots.size(); si++) {
-            final int s = si;
-            USSProgramView.Slot slot = row.slots.get(si);
-            String ddKind = slotOptionKind(row, slot);
-            if (ddKind != null) {
-                DropDownMenu dd = createSlotDropdown(row, index, s, ddKind, slot);
-                slotBtns.add(null);
-                slotDefs.add(null);
-                slotDds.add(dd);
-                flow.child(dd);
+    private IWidget createHeader() {
+        ParentWidget<?> header = new ParentWidget<>();
+        header.pos(PAD, 4)
+            .size(W - 2 * PAD, 16)
+            .background(
+                new Rectangle().color(C_HEADER)
+                    .cornerRadius(2));
+        String title = source.getTitle();
+        header.child(
+            new TextWidget<>(IKey.str(title)).color(C_TEXT)
+                .textAlign(Alignment.CenterLeft)
+                .pos(5, 4)
+                .size(textWidth(title, false) + 2, 9));
+        int x = 5 + textWidth(title, false) + 8;
+        String[][] capNames = { { "MOVE", "move" }, { "MINE", "mine" }, { "SCAN", "scan" }, { "SIPHON", "siphon" },
+            { "CONSTRUCT", "build" }, { "SEND", "cargo" }, { "REPAIR", "repair" }, { "STABILIZE", "stabilize" } };
+        for (String[] cap : capNames) {
+            PaletteEntry entry = VoidcraftProgramLayout.entryOf(cap[0]);
+            if (entry == null || entry.capability == 0 || !entry.availableTo(caps)) {
                 continue;
             }
-            Rectangle def = slot.isOp ? OP_BG : (slot.display.startsWith("VAR ") ? VAR_BG : null);
-            ButtonWidget<?> slotBtn = new ButtonWidget<>().onMousePressed(mb -> {
-                if (slot.isOp) {
-                    cycleOp(row, s);
-                } else {
-                    select(index, s);
-                }
-                return true;
-            })
-                .overlay(IKey.str(slot.display))
-                .width(Math.max(14, slot.display.length() * 5 + 8))
-                .height(14)
-                .tooltip(
-                    t -> t.add(
-                        IKey.str(
-                            slot.label + (slot.isOp ? " (click to cycle EQ/NEQ/LT/GT)"
-                                : slot.display.startsWith("VAR ")
-                                    ? " (a USS variable slot - assign a new slot, or a literal, via Set/VAR)"
-                                    : " (click to edit)"))));
-            if (def != null) {
-                slotBtn.disableThemeBackground(true)
-                    .background(def);
-            }
-            slotBtns.add(slotBtn);
-            slotDefs.add(def);
-            slotDds.add(null);
-            flow.child(slotBtn);
+            int w = (int) (textWidth(cap[1], false) * 0.75F) + 6;
+            header.child(
+                new TextWidget<>(
+                    IKey.str(cap[1])
+                        .color(0xFFFFFFFF)).scale(0.75F)
+                            .textAlign(Alignment.Center)
+                            .background(
+                                new Rectangle().color(VoidcraftProgramLayout.categoryOf(cap[0]).color)
+                                    .cornerRadius(2))
+                            .pos(x, 4)
+                            .size(w, 9));
+            x += w + 2;
         }
-        rowSlotBtns.add(slotBtns);
-        rowSlotDefaults.add(slotDefs);
-        rowSlotDropdowns.add(slotDds);
-        flow.child(new ButtonWidget<>().onMousePressed(mb -> {
-            sendAction(moveJson(row.path, true));
-            return true;
-        })
-            .overlay(GuiTextures.ARROW_UP)
-            .width(14)
-            .height(14)
-            .tooltip(t -> t.add(IKey.str("move up"))));
-        flow.child(new ButtonWidget<>().onMousePressed(mb -> {
-            sendAction(moveJson(row.path, false));
-            return true;
-        })
-            .overlay(GuiTextures.ARROW_DOWN)
-            .width(14)
-            .height(14)
-            .tooltip(t -> t.add(IKey.str("move down"))));
-        flow.child(new ButtonWidget<>().onMousePressed(mb -> {
-            sendAction(removeJson(row.path));
-            return true;
-        })
-            .overlay(IKey.str("x"))
-            .width(14)
-            .height(14)
-            .tooltip(t -> t.add(IKey.str("delete"))));
-        return flow.childPadding(2)
-            .margin(1)
-            .height(16);
+        header.child(
+            new TextWidget<>(IKey.dynamic(() -> "nodes " + rows.size() + "/" + USSProgram.MAX_NODES)).color(C_MUTED)
+                .scale(0.75F)
+                .textAlign(Alignment.CenterRight)
+                .right(118)
+                .top(4)
+                .size(56, 9));
+        header.child(
+            new ParentWidget<>().right(70)
+                .top(6)
+                .size(44, 4)
+                .background(new Rectangle().color(C_EDGE), (IDrawable) (ctx, x0, y0, w, h, theme) -> {
+                    int fill = Math.min(w, Math.round(w * rows.size() / (float) USSProgram.MAX_NODES));
+                    if (fill > 0) {
+                        new Rectangle().color(C_CURSOR)
+                            .draw(ctx, x0, y0, Math.max(1, fill), h, theme);
+                    }
+                }));
+        header.child(
+            new TextWidget<>(IKey.dynamic(() -> "depth " + maxDepth + "/" + USSProgram.MAX_DEPTH)).color(C_MUTED)
+                .scale(0.75F)
+                .textAlign(Alignment.CenterRight)
+                .right(6)
+                .top(4)
+                .size(60, 9));
+        return header;
     }
 
-    /** A short per-block description for the label tooltip (UI-3). */
-    private static String rowTip(USSProgramView.Row row, int index) {
-        switch (row.label) {
-            case "MOVE":
-                return "row " + (index + 1) + " - fly to a target (HOME / planet / ripple)";
-            case "WORK":
-                return "row " + (index + 1) + " - do work at the current position (mine / starlift / build)";
-            case "WRITE":
-                return "row " + (index + 1) + " - write a value into a USS variable slot";
-            case "READ":
-                return "row " + (index + 1) + " - read a USS variable slot into another slot";
-            case "WAIT":
-                return "row " + (index + 1) + " - wait for N ticks";
-            case "STOP":
-                return "row " + (index + 1) + " - end the program (the ship holds)";
-            case "SEND":
-                return "row " + (index + 1) + " - send cargo to the target ship (needs a shared location)";
-            case "TAKE":
-                return "row " + (index + 1) + " - take cargo from the target ship (needs a shared location)";
-            case "IF":
-                return "row " + (index + 1) + " - run the block below once, when the condition holds";
-            case "WHILE":
-                return "row " + (index + 1) + " - run the block below, while the condition holds";
-            case "REPEAT":
-                return "row " + (index + 1) + " - run the block below N times";
-            default:
-                return "row " + (index + 1);
+    private String statusText() {
+        String note = noteSyncer == null ? "" : noteSyncer.getStringValue();
+        if (note != null && !note.isEmpty()) {
+            return "Couldn't apply that: " + note;
         }
+        return "New blocks go " + target.description + ".  Click a block to move the cursor.";
     }
 
-    private IWidget createFooter() {
-        return new ParentWidget<>().height(20)
-            .child(
-                Flow.column()
-                    .child(
-                        new TextWidget(
-                            IKey.dynamic(() -> "nodes " + rowCount() + " / 255    depth " + maxDepth.get() + " / 8")))
-                    .child(new TextWidget(IKey.dynamic(() -> noteSyncer.getStringValue())))
-                    .childPadding(0)
-                    .coverChildren())
-            .coverChildren();
-    }
-
-    private int rowCount() {
-        List<String> rows = rowsSyncer.getValue();
-        return rows == null ? 0 : rows.size();
+    private int statusColor() {
+        String note = noteSyncer == null ? "" : noteSyncer.getStringValue();
+        return note != null && !note.isEmpty() ? C_ERROR : C_DIM;
     }
 
     // endregion
 
-    // region right panel (USS values / arguments / commands / presets)
+    // region script
 
-    private IWidget createRightPanel() {
-        varField = new TextFieldWidget().value(new StringValue.Dynamic(this::readVarText, this::writeVarText))
-            .width(30)
-            .height(14);
-        // The capability system: the palette only offers the commands the craft can run (a ship without
-        // thruster covers gets no MOVE row; the presets needing a missing capability are hidden). WRITE /
-        // READ / WAIT / STOP and the flow commands are always available (they need no ship capability).
-        Flow col = Flow.column()
-            .child(sectionLabel("USS VALUES"))
-            .child(
-                Flow.row()
-                    .child(slotLabel("slot").width(26))
-                    .child(varField)
-                    .child(new ButtonWidget<>().onMousePressed(mb -> {
-                        applyVar();
-                        return true;
-                    })
-                        .overlay(IKey.str("Assign"))
-                        .width(36)
-                        .height(14)
-                        .tooltip(t -> t.add(IKey.str("assign this USS slot to the selected slot"))))
-                    .childPadding(2)
-                    .coverChildren());
-        col.child(sectionLabel("COMMANDS"));
-        if (caps.has(USSCapabilities.MOVE)) {
-            col.child(cmdRow(USSCommand.MOVE, SPEC_MOVE, "fly to the target body (HOME = the gateway)"));
-        }
-        if (caps.has(USSCapabilities.MINE)) {
-            col.child(cmdRow(USSCommand.MINE, SPEC_MINE, "mine the target body"));
-        }
-        if (caps.has(USSCapabilities.SCAN)) {
-            col.child(cmdRow(USSCommand.SCAN, SPEC_SCAN, "scan the system for new ripple points"));
-        }
-        if (caps.has(USSCapabilities.SIPHON)) {
-            col.child(cmdRow(USSCommand.SIPHON, SPEC_SIPHON, "siphon the target star into fluid cargo"));
-        }
-        if (caps.has(USSCapabilities.LOGISTICS)) {
-            col.child(
-                cmdRow(
-                    USSCommand.SEND,
-                    SPEC_SEND,
-                    "send cargo to the target ship (amount, filter, target — index / name / NEARBY; default ALL / * )"))
-                .child(
-                    cmdRow(
-                        USSCommand.TAKE,
-                        SPEC_TAKE,
-                        "take cargo from the target ship (amount, filter, target — index / name / NEARBY; default ALL / * )"));
-        }
-        col.child(cmdRow(USSCommand.WRITE, SPEC_WRITE, "write a USS slot value into the selected slot"))
-            .child(cmdRow(USSCommand.READ, SPEC_READ, "copy one USS slot into another"))
-            .child(cmdRow(USSCommand.WAIT, SPEC_WAIT, "pause the program for a number of ticks"))
-            .child(cmdRow(USSCommand.STOP, SPEC_STOP, "end the program and return home"));
-        if (caps.has(USSCapabilities.CONSTRUCT)) {
-            col.child(cmdRow(USSCommand.CONSTRUCT, SPEC_CONSTRUCT, "build the stored base at the target site"));
-        }
-        if (caps.has(USSCapabilities.REPAIR) || caps.has(USSCapabilities.STABILIZE)) {
-            Flow station = Flow.row();
-            if (caps.has(USSCapabilities.REPAIR)) {
-                station.child(
-                    cmdRow(
-                        USSCommand.REPAIR,
-                        SPEC_REPAIR,
-                        "repair the station (target — SELF or a fleet member at the station's location)"));
+    private IWidget createScript(List<String> raw) {
+        List<String> incoming = raw == null ? Collections.<String>emptyList() : new ArrayList<>(raw);
+        boolean changed = !incoming.equals(lastRaw);
+        lastRaw = incoming;
+        List<USSProgramView.Row> parsed = new ArrayList<>();
+        maxDepth = 0;
+        for (String json : incoming) {
+            USSProgramView.Row row = USSProgramView.rowFromJson(json);
+            if (row != null) {
+                parsed.add(row);
+                maxDepth = Math.max(maxDepth, row.depth);
             }
-            if (caps.has(USSCapabilities.STABILIZE)) {
-                station.child(
-                    cmdRow(
-                        USSCommand.STABILIZE,
-                        SPEC_STABILIZE,
-                        "run a Stabilization Matrix window for the given ticks (needs a built Stabilizer + Field Generators)"));
-            }
-            col.child(
-                station.childPadding(2)
-                    .coverChildren());
         }
-        col.child(flowRow("IF", SPEC_IF, "run the block when the condition holds"))
-            .child(flowRow("WHILE", SPEC_WHILE, "repeat the block while the condition holds"))
-            .child(flowRow("REPEAT", SPEC_REPEAT, "repeat the block a fixed number of times"));
-        col.child(sectionLabel("PRESETS"));
-        if (caps.has(USSCapabilities.MINE) || caps.has(USSCapabilities.SIPHON)) {
-            Flow row = Flow.row();
-            if (caps.has(USSCapabilities.MINE)) {
-                row.child(presetButton("Miner", "miner"));
-            }
-            if (caps.has(USSCapabilities.SIPHON)) {
-                row.child(presetButton("Star", "starlifter"));
-            }
-            col.child(
-                row.childPadding(2)
-                    .coverChildren());
+        rows = parsed;
+        lines = VoidcraftProgramLayout.lines(rows);
+        if (pendingSet && changed) {
+            selPath = pendingPath;
+            selKind = pendingKind;
         }
-        Flow row2 = Flow.row()
-            .child(presetButton("Clear", "clear"));
-        if (caps.has(USSCapabilities.SCAN)) {
-            row2.child(presetButton("Scan", "explorer"));
+        pendingSet = false;
+        resolveSelection();
+
+        List<IWidget> children = new ArrayList<>();
+        for (Line line : lines) {
+            children.add(createLine(line));
         }
-        col.child(
-            row2.childPadding(2)
-                .coverChildren());
-        if (caps.has(USSCapabilities.CONSTRUCT) || caps.has(USSCapabilities.STABILIZE)) {
-            Flow row3 = Flow.row();
-            if (caps.has(USSCapabilities.CONSTRUCT)) {
-                row3.child(presetButton("Build", "constructor"));
-            }
-            if (caps.has(USSCapabilities.STABILIZE)) {
-                row3.child(presetButton("Stabilize", "stabilizer"));
-            }
-            col.child(
-                row3.childPadding(2)
-                    .coverChildren());
+        if (children.isEmpty()) {
+            children.add(
+                new TextWidget<>(IKey.str("Empty program. Click a command on the right to add it.")).color(C_DIM)
+                    .shadow(false)
+                    .textAlign(Alignment.CenterLeft)
+                    .size(LINE_W, 24));
         }
-        return new ParentWidget<>().width(172)
-            .height(300)
-            .child(
-                col.childPadding(2)
-                    .coverChildren())
-            .coverChildren();
+        // Keep the scroll position across the rebuild. The widget provider also runs on the SERVER (the sync handler
+        // builds the widget there too), where the list is never initialised and has no scroll data — guard it.
+        ScrollData oldScroll = scriptList == null ? null : scriptList.getScrollData();
+        if (oldScroll != null) {
+            keepScroll = oldScroll.getScroll();
+        }
+        final ListWidget<IWidget, ?> list = new ListWidget<>();
+        list.children(children)
+            .size(LEFT_W - 4, SCRIPT_H - 6)
+            .crossAxisAlignment(Alignment.CrossAxis.START);
+        list.onUpdateListener(w -> {
+            ScrollData scroll = list.getScrollData();
+            if (keepScroll > 0 && scroll != null) {
+                scroll.scrollTo(list.getScrollArea(), keepScroll);
+            }
+            keepScroll = -1;
+        });
+        scriptList = list;
+        rebuildInspector();
+        return list;
     }
 
-    private IWidget sectionLabel(String text) {
-        TextWidget<?> label = new TextWidget(IKey.str(text));
-        label.textAlign(Alignment.CenterLeft);
-        return label.height(12)
-            .marginTop(2);
-    }
-
-    private TextWidget<?> slotLabel(String text) {
-        TextWidget<?> label = new TextWidget(IKey.str(text));
-        label.textAlign(Alignment.CenterLeft);
-        return label;
-    }
-
-    /**
-     * A palette row: label + [Add] (inserts the node at the cursor). The tooltip carries the description plus an
-     * optional STAT LINE (the craft's stats for the command — the ship's speed for MOVE, its mining power for
-     * MINE, and so on; flow rows carry none).
-     */
-    private IWidget row(String label, String specJson, String description, String stat) {
-        return Flow.row()
-            .child(slotLabel(label).width(56))
-            .child(new ButtonWidget<>().onMousePressed(mb -> {
-                sendAction(insertSpecJson(specJson));
-                return true;
-            })
-                .overlay(IKey.str("Add"))
-                .width(24)
-                .height(14)
-                .tooltip(t -> {
-                    t.add(IKey.str(description));
-                    if (!stat.isEmpty()) {
-                        t.newLine();
-                        t.add(IKey.str(stat));
+    /** Re-resolve the selection against the current lines (the selected node may have moved or vanished). */
+    private void resolveSelection() {
+        Line found = null;
+        if (selPath != null) {
+            for (Line line : lines) {
+                if (line.kind == selKind && Arrays.equals(line.row.path, selPath)) {
+                    found = line;
+                    break;
+                }
+            }
+            if (found == null) {
+                for (Line line : lines) {
+                    if (line.kind == LineKind.BLOCK && Arrays.equals(line.row.path, selPath)) {
+                        found = line;
+                        break;
                     }
-                }))
-            .childPadding(2)
-            .coverChildren();
-    }
-
-    /**
-     * A COMMAND-palette row: the command's label + [Add], with the craft's STAT LINE for the command in the
-     * tooltip (the capability system: the ship's speed for MOVE, its mining power for MINE, and so on).
-     */
-    private IWidget cmdRow(int commandId, String specJson, String description) {
-        return row(USSCommand.label(commandId), specJson, description, source.getCommandStatLine(commandId));
-    }
-
-    /** A FLOW-block row (IF / WHILE / REPEAT — always available, no stat line). */
-    private IWidget flowRow(String label, String specJson, String description) {
-        return row(label, specJson, description, "");
-    }
-
-    private IWidget presetButton(String label, String preset) {
-        return new ButtonWidget<>().onMousePressed(mb -> {
-            sendAction(applyPresetJson(preset));
-            return true;
-        })
-            .overlay(IKey.str(label))
-            .width(38)
-            .height(14);
-    }
-
-    // endregion
-
-    // region cursor + actions
-
-    private void select(int rowIndex, int slotIndex) {
-        List<String> rows = rowsSyncer.getValue();
-        if (rows == null || rowIndex < 0 || rowIndex >= rows.size()) {
-            selRow.set(-1);
-            selSlot.set(-1);
-            selectedRow = null;
-            writeSlotText("");
-            if (slotField != null) {
-                slotField.setText("");
-            }
-            refreshHighlight();
-            return;
-        }
-        USSProgramView.Row row = USSProgramView.rowFromJson(rows.get(rowIndex));
-        selRow.set(rowIndex);
-        selSlot.set(slotIndex);
-        selectedRow = row;
-        if (slotField != null) {
-            String text = (row != null && slotIndex >= 0 && slotIndex < row.slots.size())
-                ? row.slots.get(slotIndex).display
-                : "";
-            writeSlotText(text);
-            slotField.setText(text);
-        }
-        refreshHighlight();
-    }
-
-    private boolean hasSelectedSlot() {
-        USSProgramView.Row row = selectedRow;
-        int si = selSlot.get();
-        return row != null && si >= 0 && si < row.slots.size();
-    }
-
-    /** Restore every row button to its default look (theme background / slot-kind background). */
-    private void clearHighlights() {
-        for (ButtonWidget b : rowLabelBtns) {
-            b.disableThemeBackground(false);
-        }
-        for (int i = 0; i < rowSlotBtns.size(); i++) {
-            List<ButtonWidget> btns = rowSlotBtns.get(i);
-            List<Rectangle> defs = rowSlotDefaults.get(i);
-            List<DropDownMenu> dds = rowSlotDropdowns.get(i);
-            for (int j = 0; j < btns.size(); j++) {
-                if (btns.get(j) != null) {
-                    if (defs.get(j) == null) {
-                        btns.get(j)
-                            .disableThemeBackground(false);
-                    } else {
-                        btns.get(j)
-                            .disableThemeBackground(true)
-                            .background(defs.get(j));
-                    }
-                } else {
-                    dds.get(j)
-                        .disableThemeBackground(false);
                 }
             }
         }
+        if (found == null) {
+            selPath = null;
+            selRow = null;
+            selRowIndex = -1;
+            target = VoidcraftProgramLayout.append(rows, lines);
+        } else {
+            selKind = found.kind;
+            selRow = found.row;
+            selRowIndex = found.rowIndex;
+            target = VoidcraftProgramLayout.targetFor(found);
+        }
     }
 
-    /** (Re)apply the selection highlight to the currently built rows; clears the selection if the row is gone. */
-    private void refreshHighlight() {
-        clearHighlights();
-        USSProgramView.Row sel = selectedRow;
-        if (sel == null) {
-            return;
+    private void select(Line line) {
+        if (line == null) {
+            selPath = null;
+        } else {
+            selPath = line.row.path.clone();
+            selKind = line.kind;
         }
-        int idx = -1;
-        for (int i = 0; i < rowPaths.size(); i++) {
-            if (java.util.Arrays.equals(rowPaths.get(i), sel.path)) {
-                idx = i;
-                break;
+        kindOverride.clear();
+        resolveSelection();
+        rebuildInspector();
+    }
+
+    private boolean isSelected(Line line) {
+        return selPath != null && line.kind == selKind && Arrays.equals(line.row.path, selPath);
+    }
+
+    private IWidget createLine(Line line) {
+        final ParentWidget<?> w = new ParentWidget<>();
+        w.size(LINE_W, LINE_H);
+        // the gutter line number, the loop rails, and the insertion cursor (drawn under the line)
+        final int railX = GUTTER;
+        w.background((IDrawable) (ctx, x, y, width, height, theme) -> {
+            for (int k = 0; k < line.rails.size(); k++) {
+                int c = VoidcraftProgramLayout.categoryOf(line.rails.get(k)).color;
+                new Rectangle().color(c)
+                    .draw(ctx, x + railX + k * RAIL, y, 4, height, theme);
             }
-        }
-        if (idx < 0) {
-            // the selected row no longer exists (it was deleted) — drop the selection
-            select(-1, -1);
-            return;
-        }
-        rowLabelBtns.get(idx)
+        });
+        w.overlay((IDrawable) (ctx, x, y, width, height, theme) -> {
+            if (line.key.equals(target.cursorKey)) {
+                int cx = x + railX + line.rails.size() * RAIL;
+                new Rectangle().color(C_CURSOR)
+                    .draw(ctx, cx, y + height - 2, Math.max(8, width - (cx - x) - 52), 2, theme);
+            }
+        });
+        // the whole line selects it (the block and its pills sit on top)
+        w.child(new ButtonWidget<>().onMousePressed(mb -> {
+            select(line);
+            return true;
+        })
             .disableThemeBackground(true)
-            .background(ROW_HILITE);
-        int si = selSlot.get();
-        if (si >= 0 && si < rowSlotBtns.get(idx)
-            .size()) {
-            if (rowSlotBtns.get(idx)
-                .get(si) != null) {
-                rowSlotBtns.get(idx)
-                    .get(si)
-                    .disableThemeBackground(true)
-                    .background(SLOT_HILITE);
-            } else {
-                rowSlotDropdowns.get(idx)
-                    .get(si)
-                    .disableThemeBackground(true)
-                    .background(SLOT_HILITE);
+            .disableHoverThemeBackground(true)
+            .hoverBackground(new Rectangle().color(0x14FFFFFF))
+            .pos(0, 0)
+            .size(LINE_W, LINE_H));
+        int indent = railX + line.rails.size() * RAIL;
+        if (line.kind == LineKind.BLOCK) {
+            w.child(
+                new TextWidget<>(IKey.str(String.valueOf(line.rowIndex + 1))).color(C_DIM)
+                    .shadow(false)
+                    .scale(0.75F)
+                    .textAlign(Alignment.CenterRight)
+                    .pos(0, 5)
+                    .size(GUTTER - 4, 7));
+            w.child(createBlock(line, indent));
+            w.child(createActions(line, w));
+        } else if (line.kind == LineKind.FOOT) {
+            int c = VoidcraftProgramLayout.categoryOf(line.row.label).color;
+            w.child(new ButtonWidget<>().onMousePressed(mb -> {
+                select(line);
+                return true;
+            })
+                .disableThemeBackground(true)
+                .disableHoverThemeBackground(true)
+                .background(
+                    new Rectangle().color(c)
+                        .cornerRadius(2),
+                    selectionOutline(line))
+                .hoverBackground(
+                    new Rectangle().color(c)
+                        .cornerRadius(2),
+                    new Rectangle().color(C_HOVER)
+                        .cornerRadius(2))
+                .tooltip(t -> t.add(IKey.str("End of " + line.row.label + " - click to add after the loop")))
+                .pos(indent, 3)
+                .size(44, 8));
+        } else {
+            w.child(new ButtonWidget<>().onMousePressed(mb -> {
+                select(line);
+                return true;
+            })
+                .disableThemeBackground(true)
+                .disableHoverThemeBackground(true)
+                .background(
+                    new Rectangle().color(C_DIM)
+                        .hollow(1),
+                    selectionOutline(line))
+                .hoverBackground(
+                    new Rectangle().color(C_MUTED)
+                        .hollow(1))
+                .overlay(
+                    IKey.str("empty - click to add inside")
+                        .color(C_DIM)
+                        .shadow(false)
+                        .scale(0.75F))
+                .pos(indent, 1)
+                .size(Math.min(150, LINE_W - indent - 4), LINE_H - 2));
+        }
+        return w;
+    }
+
+    private IDrawable selectionOutline(Line line) {
+        return (ctx, x, y, width, height, theme) -> {
+            if (isSelected(line)) {
+                new Rectangle().color(C_CURSOR)
+                    .hollow(1)
+                    .cornerRadius(2)
+                    .draw(ctx, x - 1, y - 1, width + 2, height + 2, theme);
             }
-        }
+        };
     }
 
-    private String selectedSlotLabel() {
-        return selectedRow.slots.get(selSlot.get()).label;
-    }
-
-    /** [Set]: write the text field as a literal into the selected slot (param / count / condition side). */
-    private void applySet() {
-        if (!hasSelectedSlot()) {
-            return;
-        }
-        USSProgramView.Row row = selectedRow;
-        String label = selectedSlotLabel();
-        String text = readSlotText();
-        if ("count".equals(label)) {
-            int n;
-            try {
-                n = Integer.parseInt(text.trim());
-            } catch (NumberFormatException e) {
-                return;
+    /** A block: the rounded body in its category colour, the bold label, and the argument pills. */
+    private IWidget createBlock(Line line, int x) {
+        USSProgramView.Row row = line.row;
+        Category cat = VoidcraftProgramLayout.categoryOf(row.label);
+        int labelW = textWidth(row.label, true);
+        Flow content = Flow.row();
+        content.child(
+            new TextWidget<>(
+                IKey.str(row.label)
+                    .style(EnumChatFormatting.BOLD)).color(cat.textColor)
+                        .shadow(cat.textColor == 0xFFFFFFFF)
+                        .textAlign(Alignment.CenterLeft)
+                        .size(labelW + 1, 10));
+        int width = 5 + labelW + 1;
+        for (int si = 0; si < row.slots.size(); si++) {
+            USSProgramView.Slot slot = row.slots.get(si);
+            String joiner = joinerBefore(row, slot);
+            if (joiner != null) {
+                int jw = textWidth(joiner, false);
+                content.child(
+                    new TextWidget<>(IKey.str(joiner)).color(cat.textColor)
+                        .shadow(false)
+                        .textAlign(Alignment.Center)
+                        .size(jw, 10));
+                width += jw + 3;
             }
-            sendAction(countJson(row, n));
-            return;
+            int[] pw = new int[1];
+            content.child(createPill(line, slot, pw));
+            width += pw[0] + 3;
         }
-        if ("left".equals(label) || "right".equals(label)) {
-            sendAction(condLitJson(row, "left".equals(label), text));
-            return;
-        }
-        if ("op".equals(label)) {
-            cycleOp(row, selSlot.get());
-            return;
-        }
-        // target / index / value / slot / from / to / ticks
-        sendAction(paramJson(row, label, text));
+        width = Math.min(width + 3, LINE_W - x - 52);
+        return new ButtonWidget<>().onMousePressed(mb -> {
+            select(line);
+            return true;
+        })
+            .disableThemeBackground(true)
+            .disableHoverThemeBackground(true)
+            .background(
+                new Rectangle().color(cat.color)
+                    .cornerRadius(3),
+                selectionOutline(line))
+            .hoverBackground(
+                new Rectangle().color(cat.color)
+                    .cornerRadius(3),
+                new Rectangle().color(C_HOVER)
+                    .cornerRadius(3),
+                selectionOutline(line))
+            .tooltip(t -> {
+                PaletteEntry entry = VoidcraftProgramLayout.entryOf(row.label);
+                t.add(IKey.str("Row " + (line.rowIndex + 1) + ": " + row.label));
+                if (entry != null) {
+                    t.newLine();
+                    t.add(IKey.str(entry.description));
+                }
+            })
+            .child(
+                content.childPadding(3)
+                    .crossAxisAlignment(Alignment.CrossAxis.CENTER)
+                    .pos(5, 2)
+                    .size(width - 6, 10))
+            .pos(x, 1)
+            .size(width, LINE_H - 2);
     }
 
-    /** [VAR] / [Assign]: assign the selected USS slot as a reference (WRITE value / condition side). */
-    private void applyVar() {
-        if (!hasSelectedSlot() || varField == null) {
-            return;
+    /** A word drawn between two pills to make a block read as a sentence ("SEND all * to Nearby"). */
+    private static String joinerBefore(USSProgramView.Row row, USSProgramView.Slot slot) {
+        if (("SEND".equals(row.label) || "TAKE".equals(row.label))
+            && USSProgramDefaults.PARAM_TARGET.equals(slot.label)) {
+            return "SEND".equals(row.label) ? "to" : "from";
         }
-        USSProgramView.Row row = selectedRow;
-        String label = selectedSlotLabel();
-        int slot;
-        try {
-            slot = Integer.parseInt(readVarText().trim());
-        } catch (NumberFormatException e) {
-            slot = 0;
+        if ("WRITE".equals(row.label) && "slot".equals(slot.label)) {
+            return "into";
         }
-        slot = Math.max(0, Math.min(255, slot));
-        if ("left".equals(label) || "right".equals(label)) {
-            sendAction(condVarJson(row, "left".equals(label), slot));
-            return;
-        }
-        if ("value".equals(label)) {
-            sendAction(paramVarJson(row, slot));
-        }
-        // any other slot kind: a USS reference is not valid there — silent no-op
-    }
-
-    /** Op slot: cycle EQ → NEQ → LT → GT → EQ. */
-    private void cycleOp(USSProgramView.Row row, int slotIndex) {
-        String current = row.slots.get(slotIndex).display;
-        USSConditionOp op;
-        try {
-            op = USSConditionOp.valueOf(current);
-        } catch (IllegalArgumentException e) {
-            op = USSConditionOp.EQ;
-        }
-        USSConditionOp next = op == USSConditionOp.EQ ? USSConditionOp.NEQ
-            : op == USSConditionOp.NEQ ? USSConditionOp.LT
-                : op == USSConditionOp.LT ? USSConditionOp.GT : USSConditionOp.EQ;
-        sendAction(condopJson(row, next.name()));
-    }
-
-    /**
-     * The drop-down option kind of a freeform slot, or null when the slot has no hard-coded options: "move" /
-     * "send" / "repair" = the target slot of those commands, "write" = the WRITE value slot.
-     */
-    private static String slotOptionKind(USSProgramView.Row row, USSProgramView.Slot slot) {
-        if (slot.isOp) {
-            return null;
-        }
-        if ("target".equals(slot.label)) {
-            switch (row.label) {
-                case "MOVE":
-                    return "move";
-                case "SEND":
-                case "TAKE":
-                    return "send";
-                case "REPAIR":
-                    return "repair";
-                default:
-                    return null;
-            }
-        }
-        if ("value".equals(slot.label) && "WRITE".equals(row.label)) {
-            return "write";
+        if ("READ".equals(row.label) && "to".equals(slot.label)) {
+            return "into";
         }
         return null;
     }
 
-    /**
-     * A freeform slot with hard-coded options, rendered as a drop-down: on click the options appear (and the
-     * slot is selected into the editor at the same time, so the freeform text path stays available). The closed
-     * state shows the current value; a value that is not an option gets its own choice added. A choice click
-     * sends the same one C2S action as the freeform path (the server stays authoritative).
-     */
-    @SuppressWarnings("deprecation")
-    private DropDownMenu createSlotDropdown(USSProgramView.Row row, int rowIndex, int slotIndex, String kind,
-        USSProgramView.Slot slot) {
-        final int s = slotIndex;
-        List<String> labels = new ArrayList<String>();
-        List<String> values = new ArrayList<String>();
-        if ("move".equals(kind)) {
-            labels.add("Star");
-            values.add(USSProgramDefaults.TARGET_STAR);
-            labels.add("Planet");
-            values.add(USSProgramDefaults.TARGET_PLANET);
-            labels.add("Nearest planet");
-            values.add(USSProgramDefaults.TARGET_NEAREST_PLANET);
-            labels.add("Random planet");
-            values.add(USSProgramDefaults.TARGET_RANDOM_PLANET);
-            labels.add("Ripple");
-            values.add(USSProgramDefaults.TARGET_RIPPLE);
-            labels.add("Random ripple");
-            values.add(USSProgramDefaults.TARGET_RIPPLE_UNSCANNED);
-            labels.add("Ship");
-            values.add(USSProgramDefaults.TARGET_SHIP);
-            labels.add("Home");
-            values.add(USSProgramDefaults.TARGET_HOME);
-        } else if ("send".equals(kind)) {
-            labels.add("Nearby");
-            values.add(USSProgramDefaults.TARGET_NEARBY);
-        } else if ("repair".equals(kind)) {
-            labels.add("Self");
-            values.add(USSCommandRepair.TARGET_SELF);
+    /** One argument pill. Clicking it selects the block (the inspector then edits it); an operator pill cycles. */
+    private IWidget createPill(Line line, USSProgramView.Slot slot, int[] widthOut) {
+        String text;
+        int bg;
+        int fg;
+        if (slot.isOp) {
+            text = VoidcraftProgramLayout.opSymbol(slot.display);
+            bg = C_OP;
+            fg = C_OP_TEXT;
         } else {
-            labels.add(LOC_CHOICE);
-            values.add(LOC_CHOICE);
-        }
-        String display = slot.display;
-        int sel = -1;
-        for (int i = 0; i < values.size(); i++) {
-            if (values.get(i)
-                .equals(display)) {
-                sel = i;
-                break;
+            text = pillTextFor(line.row, slot);
+            switch (VoidcraftProgramLayout.kindOf(slot.display)) {
+                case VAR:
+                    bg = C_VAR;
+                    fg = C_VAR_TEXT;
+                    break;
+                case STAT:
+                case LOC:
+                    bg = C_STAT;
+                    fg = C_STAT_TEXT;
+                    break;
+                default:
+                    bg = C_PILL;
+                    fg = C_PILL_TEXT;
+                    break;
             }
         }
-        if (sel < 0 && !display.isEmpty()) {
-            // a custom value (freeform text, a VAR / STAT reference) gets its own choice so the closed state
-            // can show it
-            labels.add(display);
-            values.add(display);
-            sel = values.size() - 1;
+        if (text.length() > 18) {
+            text = text.substring(0, 17) + "..";
         }
-        int textW = display.length();
-        for (String l : labels) {
-            textW = Math.max(textW, l.length());
-        }
-        DropDownMenu dd = new SlotDropdown(new Runnable() {
-
-            @Override
-            public void run() {
-                select(rowIndex, s);
+        int w = textWidth(text, false) * 3 / 4 + 8;
+        widthOut[0] = w;
+        final String shown = text;
+        return new ButtonWidget<>().onMousePressed(mb -> {
+            if (slot.isOp) {
+                sendAction(condopJson(line.row, nextOp(slot.display)));
             }
-        });
-        for (int i = 0; i < values.size(); i++) {
-            final String value = values.get(i);
-            dd.addChoice(new DropDownMenu.ItemSelected() {
-
-                @Override
-                public void selected(DropDownMenu menu) {
-                    // the built-in choice handler already closed the internal list (on mouse release) — the
-                    // mirror must not stay open or the next bar press reopens it
-                    ((SlotDropdown) dd).setOpen(false);
-                    String json = slotChoiceActionJson(row, kind, value);
-                    if (json != null) {
-                        sendAction(json);
-                    }
-                }
-            }, labels.get(i));
-        }
-        dd.setSelectedIndex(sel);
-        dd.width(Math.max(40, Math.min(textW * 5 + 17, 110)))
-            .height(14)
-            .tooltip(t -> t.add(IKey.str(slot.label + " - pick an option, or type a value in the editor")));
-        return dd;
+            select(line);
+            return true;
+        })
+            .disableThemeBackground(true)
+            .disableHoverThemeBackground(true)
+            .background(
+                new Rectangle().color(bg)
+                    .cornerRadius(4))
+            .hoverBackground(
+                new Rectangle().color(bg)
+                    .cornerRadius(4),
+                new Rectangle().color(0x30000000)
+                    .cornerRadius(4))
+            .overlay(
+                IKey.str(shown)
+                    .color(fg)
+                    .shadow(false)
+                    .scale(0.75F))
+            .tooltip(
+                t -> t.add(
+                    IKey.str(slotTitle(line.row, slot) + (slot.isOp ? " (click to cycle)" : "") + ": " + slot.display)))
+            .size(w, 10);
     }
 
-    /** The one C2S action a drop-down choice sends (null = no action — the current value is kept). */
-    private String slotChoiceActionJson(USSProgramView.Row row, String kind, String value) {
-        if (!"write".equals(kind)) {
-            return paramJson(row, "target", value);
+    private static String pillTextFor(USSProgramView.Row row, USSProgramView.Slot slot) {
+        if (("SEND".equals(row.label) || "TAKE".equals(row.label)) && USSProgramDefaults.PARAM_AMOUNT.equals(slot.label)
+            && "-1".equals(slot.display)) {
+            return "all";
         }
-        if (LOC_CHOICE.equals(value)) {
-            return paramLocJson(row);
+        if ("WAIT".equals(row.label) || "STABILIZE".equals(row.label)) {
+            return slot.display + " t";
         }
-        if (value.startsWith("VAR ")) {
-            try {
-                return paramVarJson(row, Integer.parseInt(value.substring(4)));
-            } catch (NumberFormatException e) {
-                return null;
+        if ("REPEAT".equals(row.label)) {
+            return slot.display + "x";
+        }
+        if ("WRITE".equals(row.label) && "slot".equals(slot.label)
+            || "READ".equals(row.label) && ("from".equals(slot.label) || "to".equals(slot.label))) {
+            return "var " + slot.display;
+        }
+        if (USSCommandRepair.TARGET_SELF.equals(slot.display)) {
+            return "Self";
+        }
+        return VoidcraftProgramLayout.pillText(slot.display);
+    }
+
+    private static String nextOp(String op) {
+        switch (op) {
+            case "EQ":
+                return "NEQ";
+            case "NEQ":
+                return "LT";
+            case "LT":
+                return "GT";
+            default:
+                return "EQ";
+        }
+    }
+
+    /** The hover actions at the right of a block: move up, move down, duplicate, delete. */
+    private IWidget createActions(Line line, ParentWidget<?> lineWidget) {
+        Flow actions = Flow.row();
+        actions.child(actionButton(GuiTextures.MOVE_UP, "Move up", () -> {
+            int[] p = line.row.path;
+            int[] np = p.clone();
+            np[np.length - 1] = Math.max(0, np[np.length - 1] - 1);
+            expectSelection(np, LineKind.BLOCK);
+            sendAction(moveJson(p, true));
+        }))
+            .child(actionButton(GuiTextures.MOVE_DOWN, "Move down", () -> {
+                int[] p = line.row.path;
+                int[] np = p.clone();
+                np[np.length - 1] = np[np.length - 1] + 1;
+                expectSelection(np, LineKind.BLOCK);
+                sendAction(moveJson(p, false));
+            }))
+            .child(actionButton(GuiTextures.DUPE, "Duplicate", () -> {
+                int[] np = line.row.path.clone();
+                np[np.length - 1] = np[np.length - 1] + 1;
+                expectSelection(np, LineKind.BLOCK);
+                sendAction(copyJson(line.row.path));
+            }))
+            .child(actionButton(GuiTextures.CROSS_TINY, "Delete", () -> {
+                expectSelection(null, LineKind.BLOCK);
+                sendAction(removeJson(line.row.path));
+            }));
+        return actions.childPadding(1)
+            .setEnabledIf(a -> lineWidget.isBelowMouse() || isSelected(line))
+            .right(1)
+            .top(2)
+            .size(4 * 11 + 3, 11);
+    }
+
+    private IWidget actionButton(IDrawable icon, String tip, Runnable run) {
+        return new ButtonWidget<>().onMousePressed(mb -> {
+            run.run();
+            return true;
+        })
+            .disableThemeBackground(true)
+            .disableHoverThemeBackground(true)
+            .background(
+                new Rectangle().color(C_CHIP)
+                    .cornerRadius(2))
+            .hoverBackground(
+                new Rectangle().color(C_CHIP_ON)
+                    .cornerRadius(2))
+            .overlay(icon)
+            .tooltip(t -> t.add(IKey.str(tip)))
+            .size(11, 11);
+    }
+
+    private void expectSelection(int[] path, LineKind kind) {
+        pendingSet = true;
+        pendingPath = path;
+        pendingKind = kind;
+    }
+
+    // endregion
+
+    // region inspector
+
+    private void rebuildInspector() {
+        if (inspectorHost == null || !inspectorHost.isValid()) {
+            return;
+        }
+        inspectorHost.removeAll();
+        inspectorHost.addChild(buildInspector(), -1);
+    }
+
+    private IWidget buildInspector() {
+        Flow col = Flow.column();
+        col.pos(6, 4)
+            .size(LEFT_W - 12, INSP_H - 8)
+            .crossAxisAlignment(Alignment.CrossAxis.START)
+            .childPadding(2);
+        USSProgramView.Row row = selRow;
+        if (row == null) {
+            col.child(text("Select a block to edit it.", C_MUTED, 1F))
+                .child(text("Click a command on the right to add it " + target.description + ".", C_DIM, 0.75F))
+                .child(
+                    text(
+                        "Loops (IF, WHILE, REPEAT): click the header to add inside, the foot bar to add after.",
+                        C_DIM,
+                        0.75F));
+            return col;
+        }
+        Category cat = VoidcraftProgramLayout.categoryOf(row.label);
+        PaletteEntry entry = VoidcraftProgramLayout.entryOf(row.label);
+        Flow title = Flow.row();
+        title.child(
+            new TextWidget<>(
+                IKey.str(row.label)
+                    .style(EnumChatFormatting.BOLD)).color(cat.textColor)
+                        .shadow(cat.textColor == 0xFFFFFFFF)
+                        .textAlign(Alignment.Center)
+                        .background(
+                            new Rectangle().color(cat.color)
+                                .cornerRadius(2))
+                        .size(textWidth(row.label, true) + 8, 10))
+            .child(text("row " + (selRowIndex + 1), C_MUTED, 0.75F))
+            .child(text(entry == null ? "" : entry.description, C_DIM, 0.75F))
+            .childPadding(5)
+            .crossAxisAlignment(Alignment.CrossAxis.CENTER)
+            .size(LEFT_W - 12, 10);
+        col.child(title);
+        if (row.slots.isEmpty()) {
+            col.child(text(row.hasBody ? "" : "This block takes no arguments.", C_DIM, 0.75F));
+        }
+        boolean hasIndex = false;
+        for (USSProgramView.Slot slot : row.slots) {
+            col.child(fieldRow(row, slot));
+            hasIndex |= USSProgramDefaults.PARAM_INDEX.equals(slot.label);
+        }
+        if ("MOVE".equals(row.label) && !hasIndex && !row.slots.isEmpty() && needsIndex(row.slots.get(0).display)) {
+            // PLANET / RIPPLE / SHIP pick one by number: offer the index even before it is set
+            col.child(fieldRow(row, new USSProgramView.Slot(USSProgramDefaults.PARAM_INDEX, "0", false)));
+        }
+        return col;
+    }
+
+    private Flow fieldRow(USSProgramView.Row row, USSProgramView.Slot slot) {
+        Flow f = Flow.row();
+        f.child(text(slotTitle(row, slot), C_MUTED, 0.75F).size(46, 12))
+            .childPadding(3)
+            .crossAxisAlignment(Alignment.CrossAxis.CENTER)
+            .size(LEFT_W - 12, 13);
+        String label = slot.label;
+        if (slot.isOp) {
+            for (String op : new String[] { "EQ", "NEQ", "LT", "GT" }) {
+                boolean on = op.equals(slot.display);
+                f.child(
+                    chip(
+                        VoidcraftProgramLayout.opSymbol(op),
+                        on ? C_OP_TEXT : C_CHIP,
+                        on ? 0xFF2B2105 : C_TEXT,
+                        16,
+                        () -> sendAction(condopJson(row, op))));
             }
+            return f;
         }
-        if (value.startsWith("STAT ")) {
-            return null; // no GUI action for a STAT reference — the value is kept as-is
+        if ("value".equals(label) && "WRITE".equals(row.label) || "left".equals(label) || "right".equals(label)) {
+            valuePicker(f, row, slot);
+            return f;
         }
-        return paramJson(row, "value", value);
+        if (USSProgramDefaults.PARAM_TARGET.equals(label)) {
+            targetEditor(f, row, slot);
+            return f;
+        }
+        if ("count".equals(label)) {
+            f.child(numberField(slot.display, 1, 10_000, 50, text -> sendAction(countJson(row, parseInt(text, 1)))));
+            f.child(text("times", C_DIM, 0.75F));
+            return f;
+        }
+        if (USSProgramDefaults.PARAM_AMOUNT.equals(label)) {
+            f.child(
+                numberField(
+                    slot.display,
+                    -1,
+                    Integer.MAX_VALUE,
+                    60,
+                    text -> sendAction(paramJson(row, label, text.trim()))));
+            f.child(chip("All", C_CHIP, C_TEXT, 22, () -> sendAction(paramJson(row, label, "-1"))));
+            f.child(text("-1 = everything", C_DIM, 0.75F));
+            return f;
+        }
+        if (USSProgramDefaults.PARAM_FILTER.equals(label)) {
+            f.child(textField(slot.display, 110, "*", text -> sendAction(paramJson(row, label, text))));
+            f.child(chip("Any", C_CHIP, C_TEXT, 22, () -> sendAction(paramJson(row, label, "*"))));
+            return f;
+        }
+        if ("ticks".equals(label)) {
+            f.child(
+                numberField(
+                    slot.display,
+                    1,
+                    Integer.MAX_VALUE,
+                    60,
+                    text -> sendAction(paramJson(row, label, text.trim()))));
+            f.child(text(IKey.dynamic(() -> secondsOf(slot.display)), C_DIM, 0.75F));
+            return f;
+        }
+        // index / slot / from / to: a number
+        int max = USSProgramDefaults.PARAM_INDEX.equals(label) ? 1024 : 255;
+        f.child(numberField(slot.display, 0, max, 50, text -> sendAction(paramJson(row, label, text.trim()))));
+        if (!USSProgramDefaults.PARAM_INDEX.equals(label)) {
+            f.child(text("USS variable slot 0-255", C_DIM, 0.75F));
+        }
+        return f;
+    }
+
+    private static boolean needsIndex(String target) {
+        return USSProgramDefaults.TARGET_PLANET.equals(target) || USSProgramDefaults.TARGET_RIPPLE.equals(target)
+            || USSProgramDefaults.TARGET_SHIP.equals(target);
+    }
+
+    private static String secondsOf(String ticks) {
+        try {
+            long t = Long.parseLong(ticks.trim());
+            return "= " + (t / 20.0) + " s";
+        } catch (NumberFormatException e) {
+            return "";
+        }
+    }
+
+    /** A target: the MOVE menu, or a free name / index with quick chips (Nearby / Self). */
+    private void targetEditor(Flow f, USSProgramView.Row row, USSProgramView.Slot slot) {
+        if ("MOVE".equals(row.label)) {
+            DropDownMenu dd = new DropDownMenu();
+            String[][] targets = VoidcraftProgramLayout.moveTargets();
+            int sel = -1;
+            for (int i = 0; i < targets.length; i++) {
+                final String value = targets[i][0];
+                dd.addChoice(menu -> sendAction(paramJson(row, USSProgramDefaults.PARAM_TARGET, value)), targets[i][1]);
+                if (value.equals(slot.display)) {
+                    sel = i;
+                }
+            }
+            if (sel < 0 && !slot.display.isEmpty()) {
+                dd.addChoice(menu -> {}, slot.display);
+                sel = targets.length;
+            }
+            dd.setSelectedIndex(sel);
+            f.child(
+                dd.size(100, 12)
+                    .tooltip(t -> t.add(IKey.str("Where the craft flies"))));
+            f.child(text("or", C_DIM, 0.75F));
+            f.child(
+                textField(
+                    sel < targets.length ? "" : slot.display,
+                    70,
+                    "name / var",
+                    text -> sendAction(paramJson(row, USSProgramDefaults.PARAM_TARGET, text))));
+            return;
+        }
+        boolean repair = "REPAIR".equals(row.label);
+        String quick = repair ? USSCommandRepair.TARGET_SELF : USSProgramDefaults.TARGET_NEARBY;
+        f.child(
+            textField(
+                slot.display,
+                110,
+                repair ? "fleet index or name" : "ship index or name",
+                text -> sendAction(paramJson(row, USSProgramDefaults.PARAM_TARGET, text))));
+        f.child(
+            chip(
+                repair ? "Self" : "Nearby",
+                quick.equals(slot.display) ? C_CHIP_ON : C_CHIP,
+                C_TEXT,
+                34,
+                () -> sendAction(paramJson(row, USSProgramDefaults.PARAM_TARGET, quick))));
+    }
+
+    /** A value: the kind chips (text / var / stat / here) and the editor of the chosen kind. */
+    private void valuePicker(Flow f, USSProgramView.Row row, USSProgramView.Slot slot) {
+        String label = slot.label;
+        ValueKind current = kindOverride.containsKey(label) ? kindOverride.get(label)
+            : VoidcraftProgramLayout.kindOf(slot.display);
+        String[] names = { "text", "var", "stat", "here" };
+        ValueKind[] kinds = { ValueKind.TEXT, ValueKind.VAR, ValueKind.STAT, ValueKind.LOC };
+        for (int i = 0; i < kinds.length; i++) {
+            final ValueKind k = kinds[i];
+            boolean on = k == current;
+            int bg = !on ? C_CHIP : k == ValueKind.VAR ? C_VAR : k == ValueKind.TEXT ? C_CHIP_ON : C_STAT;
+            f.child(chip(names[i], bg, on ? 0xFFFFFFFF : C_MUTED, 22, () -> {
+                if (k == ValueKind.LOC) {
+                    kindOverride.remove(label);
+                    sendAction(valueLocJson(row, label));
+                } else {
+                    kindOverride.put(label, k);
+                    rebuildInspector();
+                }
+            }));
+        }
+        boolean sameKind = current == VoidcraftProgramLayout.kindOf(slot.display);
+        switch (current) {
+            case VAR:
+                f.child(
+                    numberField(
+                        sameKind ? String.valueOf(VoidcraftProgramLayout.refNumber(slot.display)) : "",
+                        0,
+                        255,
+                        40,
+                        text -> {
+                            kindOverride.remove(label);
+                            sendAction(valueVarJson(row, label, parseInt(text, 0)));
+                        }));
+                f.child(text("slot 0-255", C_DIM, 0.75F));
+                break;
+            case STAT: {
+                DropDownMenu dd = new DropDownMenu();
+                USSShipStat[] stats = USSShipStat.values();
+                int sel = sameKind ? VoidcraftProgramLayout.refNumber(slot.display) : -1;
+                int selIndex = -1;
+                for (int i = 0; i < stats.length; i++) {
+                    final USSShipStat stat = stats[i];
+                    dd.addChoice(menu -> {
+                        kindOverride.remove(label);
+                        sendAction(valueStatJson(row, label, stat.getId()));
+                    }, VoidcraftProgramLayout.statLabel(stat));
+                    if (stat.getId() == sel) {
+                        selIndex = i;
+                    }
+                }
+                dd.setSelectedIndex(selIndex);
+                f.child(
+                    dd.size(104, 12)
+                        .tooltip(t -> t.add(IKey.str("A live value of the craft, read when the block runs"))));
+                break;
+            }
+            case LOC:
+                f.child(text("the craft's current location", C_STAT_TEXT, 0.75F));
+                break;
+            default:
+                f.child(textField(sameKind ? slot.display : "", 100, "text or number", text -> {
+                    kindOverride.remove(label);
+                    sendAction(valueTextJson(row, label, text));
+                }));
+                break;
+        }
+    }
+
+    // endregion
+
+    // region palette
+
+    private IWidget createPalette() {
+        Flow col = Flow.column();
+        col.pos(PAL_X, TOP)
+            .size(PAL_W, H - TOP - 16)
+            .crossAxisAlignment(Alignment.CrossAxis.START)
+            .childPadding(1);
+        List<List<PaletteEntry>> groups = VoidcraftProgramLayout.palette();
+        for (int g = 0; g < groups.size(); g++) {
+            Category cat = Category.values()[g];
+            col.child(text(cat.title, C_MUTED, 0.75F).size(PAL_W, 8));
+            Flow chips = Flow.row();
+            chips.childPadding(2)
+                .size(PAL_W, 13);
+            for (PaletteEntry e : groups.get(g)) {
+                chips.child(paletteChip(e, cat));
+            }
+            col.child(chips);
+        }
+        col.child(text("Presets (replace the program)", C_MUTED, 0.75F).size(PAL_W, 10));
+        Flow presetRow = Flow.row();
+        presetRow.childPadding(2)
+            .size(PAL_W, 13);
+        int used = 0;
+        for (String[] preset : PRESETS) {
+            if (caps != null && !caps.allowsPreset(preset[1])) {
+                continue;
+            }
+            int w = textWidth(preset[0], false) * 3 / 4 + 8;
+            if (used + w > PAL_W) {
+                col.child(presetRow);
+                presetRow = Flow.row();
+                presetRow.childPadding(2)
+                    .size(PAL_W, 13);
+                used = 0;
+            }
+            used += w + 2;
+            boolean clear = "clear".equals(preset[1]);
+            presetRow.child(chip(preset[0], clear ? C_CLEAR : C_CHIP, C_TEXT, w, () -> {
+                expectSelection(null, LineKind.BLOCK);
+                sendAction(applyPresetJson(preset[1]));
+            }));
+        }
+        col.child(presetRow);
+        return col;
+    }
+
+    private IWidget paletteChip(PaletteEntry e, Category cat) {
+        boolean live = e.availableTo(caps);
+        int w = textWidth(e.chip, true) + 7;
+        String stat = e.commandId >= 0 ? source.getCommandStatLine(e.commandId) : "";
+        return new ButtonWidget<>().onMousePressed(mb -> {
+            if (live) {
+                insertBlock(e.label);
+            }
+            return true;
+        })
+            .disableThemeBackground(true)
+            .disableHoverThemeBackground(true)
+            .background(
+                new Rectangle().color(live ? cat.color : C_OFF)
+                    .cornerRadius(3))
+            .hoverBackground(
+                new Rectangle().color(live ? cat.color : C_OFF)
+                    .cornerRadius(3),
+                new Rectangle().color(live ? C_HOVER : 0)
+                    .cornerRadius(3))
+            .overlay(
+                IKey.str(e.chip)
+                    .style(EnumChatFormatting.BOLD)
+                    .color(live ? cat.textColor : C_OFF_TEXT)
+                    .shadow(live && cat.textColor == 0xFFFFFFFF))
+            .tooltip(t -> {
+                t.add(IKey.str(e.description));
+                if (!live) {
+                    t.newLine();
+                    t.add(IKey.str(EnumChatFormatting.RED + e.missing));
+                } else {
+                    if (stat != null && !stat.isEmpty()) {
+                        t.newLine();
+                        t.add(IKey.str(EnumChatFormatting.GRAY + stat));
+                    }
+                    t.newLine();
+                    t.add(IKey.str(EnumChatFormatting.DARK_GRAY + "Click to add " + target.description));
+                }
+            })
+            .size(w, 13);
+    }
+
+    private void insertBlock(String label) {
+        String spec = SPECS.get(label);
+        if (spec == null) {
+            return;
+        }
+        Target t = target;
+        expectSelection(t.insertedPath(), LineKind.BLOCK);
+        JsonObject o = new JsonObject();
+        o.addProperty("op", "insert");
+        o.add("path", pathArray(t.listPath));
+        o.addProperty("index", t.index);
+        o.add(
+            "node",
+            new JsonParser().parse(spec)
+                .getAsJsonObject());
+        sendAction(o.toString());
+    }
+
+    // endregion
+
+    // region small widgets
+
+    private static TextWidget<?> text(String s, int color, float scale) {
+        return text(IKey.str(s), color, scale);
+    }
+
+    private static TextWidget<?> text(IKey key, int color, float scale) {
+        TextWidget<?> t = new TextWidget<>(key);
+        t.color(color)
+            .shadow(false)
+            .scale(scale)
+            .textAlign(Alignment.CenterLeft);
+        return t;
+    }
+
+    private static IWidget chip(String label, int bg, int fg, int width, Runnable onClick) {
+        return new ButtonWidget<>().onMousePressed(mb -> {
+            onClick.run();
+            return true;
+        })
+            .disableThemeBackground(true)
+            .disableHoverThemeBackground(true)
+            .background(
+                new Rectangle().color(bg)
+                    .cornerRadius(2))
+            .hoverBackground(
+                new Rectangle().color(bg)
+                    .cornerRadius(2),
+                new Rectangle().color(C_HOVER)
+                    .cornerRadius(2))
+            .overlay(
+                IKey.str(label)
+                    .color(fg)
+                    .shadow(false)
+                    .scale(0.75F))
+            .size(width, 11);
+    }
+
+    /** A text field that applies its text when it loses focus (Enter / click away), if the text changed. */
+    private static IWidget textField(String initial, int width, String hint, Consumer<String> apply) {
+        final String[] value = { initial == null ? "" : initial };
+        TextFieldWidget field = new TextFieldWidget();
+        field.value(new StringValue.Dynamic(() -> value[0], text -> {
+            String t = text == null ? "" : text;
+            if (!t.equals(value[0])) {
+                value[0] = t;
+                apply.accept(t);
+            }
+        }))
+            .setTextColor(C_TEXT)
+            .hintText(hint)
+            .hintColor(C_DIM)
+            .disableThemeBackground(true)
+            .background(
+                new Rectangle().color(C_FIELD),
+                new Rectangle().color(C_EDGE)
+                    .hollow(1))
+            .size(width, 12);
+        return field;
+    }
+
+    private static IWidget numberField(String initial, long min, long max, int width, Consumer<String> apply) {
+        final String[] value = { initial == null ? "" : initial };
+        TextFieldWidget field = new TextFieldWidget();
+        field.setValidator(text -> {
+            String t = text == null ? "" : text.trim();
+            if (t.isEmpty() || "-".equals(t) && min < 0) {
+                return t;
+            }
+            try {
+                long v = Long.parseLong(t);
+                return String.valueOf(Math.max(min, Math.min(max, v)));
+            } catch (NumberFormatException e) {
+                return value[0];
+            }
+        });
+        field.value(new StringValue.Dynamic(() -> value[0], text -> {
+            String t = text == null ? "" : text.trim();
+            if (!t.isEmpty() && !"-".equals(t) && !t.equals(value[0])) {
+                value[0] = t;
+                apply.accept(t);
+            }
+        }))
+            .setTextColor(C_TEXT)
+            .disableThemeBackground(true)
+            .background(
+                new Rectangle().color(C_FIELD),
+                new Rectangle().color(C_EDGE)
+                    .hollow(1))
+            .size(width, 12);
+        return field;
+    }
+
+    private static int parseInt(String text, int fallback) {
+        try {
+            return Integer.parseInt(text.trim());
+        } catch (NumberFormatException e) {
+            return fallback;
+        }
+    }
+
+    /** A friendly field name for a slot. */
+    private static String slotTitle(USSProgramView.Row row, USSProgramView.Slot slot) {
+        switch (slot.label) {
+            case "left":
+                return "if";
+            case "op":
+                return "is";
+            case "right":
+                return "than / to";
+            case "slot":
+                return "into slot";
+            case "from":
+                return "from slot";
+            case "to":
+                return "into slot";
+            case "count":
+                return "repeat";
+            case "ticks":
+                return "duration";
+            default:
+                return slot.label;
+        }
+    }
+
+    /**
+     * An estimate of the Minecraft font's text width (the layout runs on both sides, so the client font renderer
+     * is not available): 6 px per character, less for the narrow glyphs; bold adds a pixel per character.
+     */
+    static int textWidth(String s, boolean bold) {
+        int w = 0;
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            int cw;
+            switch (c) {
+                case 'i':
+                case '.':
+                case ',':
+                case ':':
+                case ';':
+                case '!':
+                case '|':
+                case '\'':
+                    cw = 2;
+                    break;
+                case 'l':
+                case '`':
+                    cw = 3;
+                    break;
+                case 'I':
+                case 't':
+                case ' ':
+                case '[':
+                case ']':
+                case '(':
+                case ')':
+                case '*':
+                    cw = 4;
+                    break;
+                case 'f':
+                case 'k':
+                case '<':
+                case '>':
+                    cw = 5;
+                    break;
+                default:
+                    cw = 6;
+            }
+            w += cw + (bold ? 1 : 0);
+        }
+        return Math.max(0, w - 1);
     }
 
     // endregion
@@ -954,102 +1347,83 @@ public class VoidcraftProgramGui {
         return a;
     }
 
-    private String paramJson(USSProgramView.Row row, String key, String value) {
+    private static JsonObject at(String op, int[] path) {
         JsonObject o = new JsonObject();
-        o.addProperty("op", "param");
-        o.add("path", pathArray(row.path));
+        o.addProperty("op", op);
+        o.add("path", pathArray(path));
+        return o;
+    }
+
+    private static String paramJson(USSProgramView.Row row, String key, String value) {
+        JsonObject o = at("param", row.path);
         o.addProperty("key", key);
         o.addProperty("value", value);
         return o.toString();
     }
 
-    private String paramVarJson(USSProgramView.Row row, int slot) {
-        JsonObject o = new JsonObject();
-        o.addProperty("op", "param");
-        o.add("path", pathArray(row.path));
+    /** A value edit: the WRITE value (a param) or a condition side. */
+    private static JsonObject valueAction(USSProgramView.Row row, String label) {
+        if ("left".equals(label) || "right".equals(label)) {
+            JsonObject o = at("cond", row.path);
+            o.addProperty("side", "left".equals(label) ? 0 : 1);
+            return o;
+        }
+        JsonObject o = at("param", row.path);
         o.addProperty("key", "value");
-        o.addProperty("var", slot);
+        return o;
+    }
+
+    private static boolean isCondition(String label) {
+        return "left".equals(label) || "right".equals(label);
+    }
+
+    private static String valueTextJson(USSProgramView.Row row, String label, String text) {
+        JsonObject o = valueAction(row, label);
+        o.addProperty(isCondition(label) ? "lit" : "value", text);
         return o.toString();
     }
 
-    private String paramLocJson(USSProgramView.Row row) {
-        JsonObject o = new JsonObject();
-        o.addProperty("op", "param");
-        o.add("path", pathArray(row.path));
-        o.addProperty("key", "value");
+    private static String valueVarJson(USSProgramView.Row row, String label, int slot) {
+        JsonObject o = valueAction(row, label);
+        o.addProperty("var", Math.max(0, Math.min(255, slot)));
+        return o.toString();
+    }
+
+    private static String valueStatJson(USSProgramView.Row row, String label, int stat) {
+        JsonObject o = valueAction(row, label);
+        o.addProperty("stat", stat);
+        return o.toString();
+    }
+
+    private static String valueLocJson(USSProgramView.Row row, String label) {
+        JsonObject o = valueAction(row, label);
         o.addProperty("loc", true);
         return o.toString();
     }
 
-    private String countJson(USSProgramView.Row row, int value) {
-        JsonObject o = new JsonObject();
-        o.addProperty("op", "count");
-        o.add("path", pathArray(row.path));
+    private static String countJson(USSProgramView.Row row, int value) {
+        JsonObject o = at("count", row.path);
         o.addProperty("value", value);
         return o.toString();
     }
 
-    private String condLitJson(USSProgramView.Row row, boolean left, String lit) {
-        JsonObject o = new JsonObject();
-        o.addProperty("op", "cond");
-        o.add("path", pathArray(row.path));
-        o.addProperty("side", left ? 0 : 1);
-        o.addProperty("lit", lit);
-        return o.toString();
-    }
-
-    private String condVarJson(USSProgramView.Row row, boolean left, int slot) {
-        JsonObject o = new JsonObject();
-        o.addProperty("op", "cond");
-        o.add("path", pathArray(row.path));
-        o.addProperty("side", left ? 0 : 1);
-        o.addProperty("var", slot);
-        return o.toString();
-    }
-
-    private String condopJson(USSProgramView.Row row, String op) {
-        JsonObject o = new JsonObject();
-        o.addProperty("op", "condop");
-        o.add("path", pathArray(row.path));
+    private static String condopJson(USSProgramView.Row row, String op) {
+        JsonObject o = at("condop", row.path);
         o.addProperty("operator", op); // "op" is the action discriminator — the operator goes under "operator"
         return o.toString();
     }
 
     private static String removeJson(int[] path) {
-        JsonObject o = new JsonObject();
-        o.addProperty("op", "remove");
-        o.add("path", pathArray(path));
-        return o.toString();
+        return at("remove", path).toString();
+    }
+
+    private static String copyJson(int[] path) {
+        return at("copy", path).toString();
     }
 
     private static String moveJson(int[] path, boolean up) {
-        JsonObject o = new JsonObject();
-        o.addProperty("op", "move");
-        o.add("path", pathArray(path));
+        JsonObject o = at("move", path);
         o.addProperty("up", up);
-        return o.toString();
-    }
-
-    /**
-     * INSERT at the cursor: below the selected row (its list, one after its index) or at the end of the
-     * program.
-     */
-    private String insertSpecJson(String specJson) {
-        JsonObject o = new JsonObject();
-        o.addProperty("op", "insert");
-        USSProgramView.Row sel = selectedRow;
-        if (sel == null) {
-            o.add("path", new JsonArray());
-            o.addProperty("index", rowCount());
-        } else {
-            int[] p = sel.path;
-            o.add("path", pathArray(java.util.Arrays.copyOf(p, p.length - 1)));
-            o.addProperty("index", p[p.length - 1] + 1);
-        }
-        o.add(
-            "node",
-            new JsonParser().parse(specJson)
-                .getAsJsonObject());
         return o.toString();
     }
 
@@ -1062,33 +1436,4 @@ public class VoidcraftProgramGui {
 
     // endregion
 
-    /**
-     * A {@link DropDownMenu} that selects its slot into the editor the moment it opens — the same click that
-     * shows the options also makes the freeform text field available for that slot.
-     */
-    @SuppressWarnings("deprecation")
-    private static final class SlotDropdown extends DropDownMenu {
-
-        private final Runnable onOpen;
-        private boolean open;
-
-        SlotDropdown(Runnable onOpen) {
-            this.onOpen = onOpen;
-        }
-
-        public void setOpen(boolean open) {
-            this.open = open;
-        }
-
-        @Override
-        public Interactable.Result onMousePressed(int mouseButton) {
-            if (open) {
-                open = false;
-            } else {
-                open = true;
-                onOpen.run();
-            }
-            return super.onMousePressed(mouseButton);
-        }
-    }
 }

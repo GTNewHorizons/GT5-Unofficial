@@ -716,6 +716,10 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
         // duration depends on the KIND (mines at mining power, scans at scan power, siphons at siphon power), so
         // the client must derive the SAME duration the server ticks for a ship with several work capabilities.
         int workKind = entry.getInteger(TileEntityVoidcraftShip.TAG_ENTRY_WORK_KIND);
+        // The ship's speed in this system (the server's, synced in the entry; the stat speed for an older entry).
+        double shipSpeed = entry.hasKey(TileEntityVoidcraftShip.TAG_ENTRY_SPEED)
+            ? entry.getDouble(TileEntityVoidcraftShip.TAG_ENTRY_SPEED)
+            : VoidcraftNbt.readDouble(payload, VoidcraftNbt.TAG_SPEED);
         VoidcraftBlueprint blueprint = VoidcraftNbt.read(payload);
         if (blueprint == null) {
             return;
@@ -816,6 +820,15 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
         // INSIDE the shell, toward the star). gw stays the server's truth; gwRender is the gate center.
         double[] gwRender = gatewayAnchor(gw);
         double[] hover = { body[0] + spread[0], body[1] + hoverAbove + spread[1], body[2] + spread[2] };
+        // A ship working a planet ORBITS it (user: the ships were static when attached to a planet): its satellite
+        // orbit around the planet's live position — the same law the server resolves the work point with.
+        TileEntityEyeOfHarmony.PlanetSpec orbitSpec = (!staticBody && target >= 0
+            && planets != null
+            && target < planets.size()) ? planets.get(target) : null;
+        long orbitSeed = (seed != 0) ? seed : key.hashCode();
+        if (orbitSpec != null) {
+            hover = satellite(body, orbitSpec, orbitSeed, shipRenderTime);
+        }
         // Gateway render pass: a FRESH ship is still at its launch origin — the server writes the SAME point to
         // TAG_ENTRY_POS (launch origin) and TAG_ENTRY_GW_REL (gateway) — so it must spawn at, and depart from,
         // the DOME-EDGE gateway render (inside the shell), not the actual dome-external gateway block. A
@@ -871,7 +884,7 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
         // body / the gateway). legProgress advances the per-leg phase, so it is called ONCE per frame and its
         // value shared between the lerp and the trail's length ramp.
         double travelProgress = travelLeg
-            ? legProgress(phase, payload, travelDistance, shipRenderTime, state, legId, workKind)
+            ? legProgress(phase, payload, shipSpeed, travelDistance, shipRenderTime, state, legId, workKind)
             : 0.0;
         double[] pos;
         switch (state) {
@@ -894,9 +907,15 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
                 // (a fresh ship: the gateway; a finished one: its last body) + its swarm spread. Gateway render
                 // pass: a fresh ship holds at the DOME-EDGE gateway render (inside the shell), not the actual
                 // (dome-external) gateway block.
-                pos = (entryPos != null && !atGateway)
-                    ? new double[] { entryPos[0] + spread[0], entryPos[1] + spread[1], entryPos[2] + spread[2] }
-                    : new double[] { gwRender[0] + spread[0], gwRender[1] + spread[1], gwRender[2] + spread[2] };
+                // A ship holding at a planet keeps orbiting it (the live satellite orbit, not the frozen arrival
+                // point).
+                if (orbitSpec != null && entryPos != null && !atGateway) {
+                    pos = new double[] { hover[0], hover[1], hover[2] };
+                } else {
+                    pos = (entryPos != null && !atGateway)
+                        ? new double[] { entryPos[0] + spread[0], entryPos[1] + spread[1], entryPos[2] + spread[2] }
+                        : new double[] { gwRender[0] + spread[0], gwRender[1] + spread[1], gwRender[2] + spread[2] };
+                }
                 break;
             case DOCKED:
             default:
@@ -916,7 +935,7 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
 
         // Ship-to-ship transfer beams: register this ship's rendered position under its uuid (the server's
         // transfer identity) so both endpoints of a transfer resolve once the whole fleet has been placed.
-        String transferUuid = payload.getString(VoidcraftNbt.TAG_UUID);
+        String transferUuid = entry.getString(TileEntityVoidcraftShip.TAG_ENTRY_FLIGHT_ID);
         if (!transferUuid.isEmpty()) {
             transferPositions.put(transferUuid, new double[] { x + pos[0], y + pos[1], z + pos[2] });
         }
@@ -926,7 +945,16 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
         // Phase C: the heading is the leg's direction (legFrom → leg end) — OUTBOUND/RETURNING travel it, MINING
         // keeps the arrival heading, HOVERING holds the current attitude.
         double[] legTo = (state == USSShipState.RETURNING) ? gwRender : hover;
-        double[] heading = headingFor(legFrom, legTo, state);
+        double[] heading;
+        boolean orbiting = orbitSpec != null
+            && (state == USSShipState.MINING || (state == USSShipState.HOVERING && entryPos != null && !atGateway));
+        if (orbiting) {
+            // Nose along the orbit (the direction of motion a moment ahead), eased in from the arrival heading.
+            double[] ahead = satellite(body, orbitSpec, orbitSeed, shipRenderTime + ORBIT_HEADING_LEAD_TICKS);
+            heading = headingFor(pos, ahead, USSShipState.OUTBOUND);
+        } else {
+            heading = headingFor(legFrom, legTo, state);
+        }
         if (heading != null) {
             double targetYaw = heading[0];
             double targetPitch = heading[1];
@@ -1024,7 +1052,15 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
         // own cube).
         if (state == USSShipState.MINING && (workKind == USSWorkKind.MINE || workKind == USSWorkKind.SIPHON)) {
             double fade = VoidcraftShipFx.beamFade(
-                legProgress(phase, payload, travelDistance, shipRenderTime, USSShipState.MINING, legId, workKind));
+                legProgress(
+                    phase,
+                    payload,
+                    shipSpeed,
+                    travelDistance,
+                    shipRenderTime,
+                    USSShipState.MINING,
+                    legId,
+                    workKind));
             if (fade > 0.0) {
                 queueBeam(
                     new double[] { x + pos[0], y + pos[1], z + pos[2] },
@@ -1118,7 +1154,7 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
                 if (chord > 1e-9) {
                     // The rendered speed in blocks/tick: the leg distance over the SAME leg duration the server
                     // ticks with (the trail's length scales with it).
-                    double speed = VoidcraftNbt.readDouble(payload, VoidcraftNbt.TAG_SPEED);
+                    double speed = shipSpeed;
                     long leg = USSConstants.legTicks(
                         state,
                         travelDistance,
@@ -1464,8 +1500,8 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
      *                       whole ticks, so the ship glides between the per-tick positions exactly like the planets'
      *                       orbit does.
      */
-    private double legProgress(LegPhase phase, NBTTagCompound payload, double travelDistance, double renderTime,
-        USSShipState state, int legId, int workKind) {
+    private double legProgress(LegPhase phase, NBTTagCompound payload, double speed, double travelDistance,
+        double renderTime, USSShipState state, int legId, int workKind) {
         // Phase C: a new leg id resets the progress even for the SAME state (MOVE → MOVE legs of one program).
         boolean fresh = phase.lastState != state.getId() || phase.lastLegId != legId || phase.startTick < 0;
         if (fresh) {
@@ -1473,7 +1509,6 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
             phase.lastLegId = legId;
             phase.startTick = renderTime;
         }
-        double speed = VoidcraftNbt.readDouble(payload, VoidcraftNbt.TAG_SPEED);
         long mining = VoidcraftNbt.readLong(payload, VoidcraftNbt.TAG_MINING);
         long scan = VoidcraftNbt.readLong(payload, VoidcraftNbt.TAG_SCAN);
         long siphon = VoidcraftNbt.readLong(payload, VoidcraftNbt.TAG_STARLIFTER);
@@ -1548,6 +1583,21 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
         return new double[] { yaw, pitch };
     }
 
+    /** How far ahead (ticks) an orbiting ship looks to aim its nose along the orbit. */
+    private static final double ORBIT_HEADING_LEAD_TICKS = 10.0;
+
+    /** A ship's point on its satellite orbit around a planet (fleet-anchor coords) — see USSFleetOrbit. */
+    private static double[] satellite(double[] body, TileEntityEyeOfHarmony.PlanetSpec spec, long seed, double time) {
+        USSPosition p = USSFleetOrbit.satellitePoint(
+            USSPosition.of(body[0], body[1], body[2]),
+            USSFleetOrbit.shipOrbitRadius(spec.scale, seed),
+            seed,
+            spec.xAngle,
+            spec.zAngle,
+            time);
+        return new double[] { p.x(), p.y(), p.z() };
+    }
+
     private static double[] lerp(double[] from, double[] to, double t) {
         return new double[] { from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t,
             from[2] + (to[2] - from[2]) * t };
@@ -1572,13 +1622,17 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
         double[] body = targetBody(target, planets, starSize, (float) renderTime);
         boolean isPlanet = target >= 0 && planets != null && target < planets.size();
         if (isPlanet) {
-            // The station equatorial band: the same point the server places the base/site at (within ±30° of
-            // the orbital plane, seeded by the planet index — one stable point per planet).
+            // The station orbits its planet: the same satellite orbit the server places the base/site on.
             TileEntityEyeOfHarmony.PlanetSpec spec = planets.get(target);
             USSPosition center = USSPosition.of(body[0], body[1], body[2]);
-            double hoverRadius = 0.5 + 0.375 * spec.scale; // the same hover distance the server keeps off the surface
-            USSPosition band = USSFleetOrbit.orbitalBandPoint(center, hoverRadius, target, spec.xAngle, spec.zAngle);
-            return new double[] { band.x(), band.y(), band.z() };
+            USSPosition orbit = USSFleetOrbit.satellitePoint(
+                center,
+                USSFleetOrbit.stationOrbitRadius(spec.scale),
+                target,
+                spec.xAngle,
+                spec.zAngle,
+                renderTime);
+            return new double[] { orbit.x(), orbit.y(), orbit.z() };
         }
         return new double[] { body[0], body[1] + USSConstants.HOVER_ABOVE_STAR, body[2] };
     }
@@ -1713,7 +1767,7 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
             double[] pos = anchorHoverPoint(entry, planets, starSize, renderTime);
             // Transfer beams with the base at either endpoint: register its rendered position under its uuid
             // (the server's transfer identity), the same map the ships fill in renderShip.
-            String transferUuid = payload != null ? payload.getString(VoidcraftNbt.TAG_UUID) : "";
+            String transferUuid = entry.getString(TileEntityVoidcraftShip.TAG_ENTRY_FLIGHT_ID);
             if (!transferUuid.isEmpty()) {
                 transferPositions.put(transferUuid, new double[] { x + pos[0], y + pos[1], z + pos[2] });
             }

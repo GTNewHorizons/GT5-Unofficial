@@ -417,12 +417,11 @@ public enum CustomItemList implements IItemContainer {
 
     // Pass 23: covers are the primary components — only the placeable full blocks have items (the engine,
     // cargo bay, mining centre, starlifter, scanner, fabricator and reactor functions ship as covers: see
-    // ItemVoidcraftCovers). The frame tiers (2 / 3 / 4) are placeable too.
+    // ItemVoidcraftCovers). The frame tiers (Mk II / Mk III) are placeable too.
     VoidcraftComponent_Controller,
     VoidcraftComponent_Frame,
     VoidcraftComponent_Frame2,
     VoidcraftComponent_Frame3,
-    VoidcraftComponent_Frame4,
 
     // Multiblock components (GT multiblocks; machine-block MTEs, id = 32058 + catalog meta): the Mining Array
     // controller + its two casing blocks.

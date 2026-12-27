@@ -13,7 +13,6 @@ import tectech.voidcraft.item.ItemVoidbaseBlueprint;
 import tectech.voidcraft.item.ItemVoidcraft;
 import tectech.voidcraft.ship.VoidcraftBlueprint;
 import tectech.voidcraft.ship.VoidcraftComponent;
-import tectech.voidcraft.ship.VoidcraftCoverComponent;
 import tectech.voidcraft.ship.VoidcraftNbt;
 import tectech.voidcraft.ship.VoidcraftStats;
 import tectech.voidcraft.uss.USSBlueprintProgram;
@@ -44,9 +43,10 @@ public class VoidcraftProgramItemSource implements VoidcraftProgramSource {
     private final long siphonPower;
     private final long constructionPower;
     private final long logisticsPower;
-    private final int repairBays;
+    private final int repairRate;
     private final int matrix;
     private final double speed;
+    private final String title;
 
     /**
      * @param data the GUI data (carries the player and the slot index of the blueprint item)
@@ -58,6 +58,8 @@ public class VoidcraftProgramItemSource implements VoidcraftProgramSource {
         ItemStack stack = data.getUsedItemStack();
         NBTTagCompound nbt = stack == null ? null : stack.getTagCompound();
         this.caps = deriveCaps(item, stack);
+        String name = nbt == null ? "" : nbt.getString(VoidcraftNbt.TAG_NAME);
+        this.title = !name.isEmpty() ? name : (stack == null ? "Voidcraft program" : stack.getDisplayName());
         this.store = new USSBlueprintProgram(nbt, caps);
         // The stat lines (tooltips) are derived from the same source as the caps — read once here (the item's
         // stats never change while the GUI is open).
@@ -68,7 +70,7 @@ public class VoidcraftProgramItemSource implements VoidcraftProgramSource {
             this.siphonPower = VoidcraftNbt.readLong(nbt, VoidcraftNbt.TAG_STARLIFTER);
             this.constructionPower = VoidcraftNbt.readLong(nbt, VoidcraftNbt.TAG_CONSTRUCTION);
             this.logisticsPower = VoidcraftNbt.readLong(nbt, VoidcraftNbt.TAG_LOGISTICS);
-            this.repairBays = 0;
+            this.repairRate = 0;
             this.matrix = 0;
         } else {
             this.speed = 0.0; // a base cannot move
@@ -77,7 +79,7 @@ public class VoidcraftProgramItemSource implements VoidcraftProgramSource {
             long siphon = 0L;
             long construction = 0L;
             long logistics = 0L;
-            int bays = 0;
+            int repair = 0;
             int matrix = 0;
             VoidcraftBlueprint blueprint = stack == null ? null : ItemVoidbaseBlueprint.getBlueprint(stack);
             if (blueprint != null) {
@@ -87,7 +89,7 @@ public class VoidcraftProgramItemSource implements VoidcraftProgramSource {
                 siphon = stats.starlifterPower;
                 construction = stats.constructionPower;
                 logistics = stats.logisticsPower;
-                bays = blueprint.countCover(VoidcraftCoverComponent.REPAIR_BAY);
+                repair = (int) blueprint.repairRate();
                 matrix = blueprint.count(VoidcraftComponent.STABILIZATION_MATRIX);
             }
             this.miningPower = mining;
@@ -95,7 +97,7 @@ public class VoidcraftProgramItemSource implements VoidcraftProgramSource {
             this.siphonPower = siphon;
             this.constructionPower = construction;
             this.logisticsPower = logistics;
-            this.repairBays = bays;
+            this.repairRate = repair;
             this.matrix = matrix;
         }
     }
@@ -143,7 +145,7 @@ public class VoidcraftProgramItemSource implements VoidcraftProgramSource {
                 if (stats.logisticsPower > 0L) {
                     bits |= USSCapabilities.LOGISTICS;
                 }
-                if (blueprint.countCover(VoidcraftCoverComponent.REPAIR_BAY) > 0) {
+                if (blueprint.repairRate() > 0L) {
                     bits |= USSCapabilities.REPAIR;
                 }
                 if (blueprint.count(VoidcraftComponent.STABILIZATION_MATRIX) > 0) {
@@ -152,6 +154,11 @@ public class VoidcraftProgramItemSource implements VoidcraftProgramSource {
             }
         }
         return USSCapabilities.of(bits);
+    }
+
+    @Override
+    public String getTitle() {
+        return title;
     }
 
     @Override
@@ -193,7 +200,7 @@ public class VoidcraftProgramItemSource implements VoidcraftProgramSource {
             case USSCommand.CONSTRUCT:
                 return constructionPower > 0L ? "Construction power: " + constructionPower : "";
             case USSCommand.REPAIR:
-                return repairBays > 0 ? "Repair bays: " + repairBays : "";
+                return repairRate > 0 ? "Repair: " + repairRate + " integrity/s" : "";
             case USSCommand.SEND:
             case USSCommand.TAKE:
                 return logisticsPower > 0L ? "Logistics power: " + logisticsPower : "";

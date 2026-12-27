@@ -39,23 +39,66 @@ public final class VoidcraftTextures {
      */
     public static final String FRAME_ICON_NAME = "tectech:iconsets/VC_FRAME";
 
-    /** The frame-tier block icons (tier 2 / 3 / 4): the framebox in green / purple / red. */
+    /** The frame-tier block icons (Mk II = UMV, Mk III = UXV); Mk I (UIV) is {@link #FRAME_ICON_NAME}. */
     public static final String FRAME_2_ICON_NAME = "tectech:iconsets/VC_FRAME_2";
     public static final String FRAME_3_ICON_NAME = "tectech:iconsets/VC_FRAME_3";
-    public static final String FRAME_4_ICON_NAME = "tectech:iconsets/VC_FRAME_4";
 
     /**
-     * Cover icon names in {@link VoidcraftCoverComponent#getId()} order — each cover has its OWN 16×16 icon
-     * (pass 24: the old {@code iconsets/EM_DIM_*} names pointed at the IORE dimension-block planet sheets — 16×64
-     * multi-tile textures, which rendered squashed in-world and made covers like the armor plate look
-     * unrendered).
+     * The Mk I / single-family cover icon basenames, in {@link VoidcraftCoverComponent#getId()} order (ids 0..16) —
+     * each cover has its OWN 16×16 icon (pass 24: the old {@code iconsets/EM_DIM_*} names pointed at the IORE
+     * dimension-block planet sheets — 16×64 multi-tile textures, which rendered squashed in-world and made covers
+     * like the armor plate look unrendered).
      */
-    /** Cover icon basenames in {@link VoidcraftCoverComponent#getId()} order (also exposed for the item icons). */
-    public static final String[] COVER_ICON_BASE = { "VC_COVER_NOZZLE", "VC_COVER_ARMOR", "VC_COVER_POD",
-        "VC_COVER_MINING", "VC_COVER_SIPHON", "VC_COVER_DISH", "VC_COVER_FABRICATOR", "VC_COVER_CELL",
-        "VC_COVER_REPAIR", "VC_COVER_SOLAR", "VC_COVER_DRONE_BAY", "VC_COVER_FUSION_REACTOR",
-        "VC_COVER_ANTIMATTER_REACTOR", "VC_COVER_ION_THRUSTER", "VC_COVER_FUSION_TORCH", "VC_COVER_ANTIMATTER_ENGINE",
-        "VC_COVER_FUEL_STORAGE" };
+    private static String baseIcon(VoidcraftCoverComponent mk1) {
+        switch (mk1) {
+            case THRUSTER_NOZZLE:
+                return "VC_COVER_NOZZLE";
+            case ARMOR_PLATE:
+                return "VC_COVER_ARMOR";
+            case CARGO_POD:
+                return "VC_COVER_POD";
+            case MINING_ARRAY:
+                return "VC_COVER_MINING";
+            case STAR_SIPHON:
+                return "VC_COVER_SIPHON";
+            case SCANNER_DISH:
+                return "VC_COVER_DISH";
+            case FABRICATOR_UNIT:
+                return "VC_COVER_FABRICATOR";
+            case POWER_CELL:
+                return "VC_COVER_CELL";
+            case REPAIR_BAY:
+                return "VC_COVER_REPAIR";
+            case CARGO_DRONE_BAY:
+                return "VC_COVER_DRONE_BAY";
+            case ANTIMATTER_ENGINE:
+                return "VC_COVER_ANTIMATTER_TORCH";
+            case ION_THRUSTER:
+                return "VC_COVER_ION_DRIVE";
+            default:
+                // the engine and power ladder: named after the cover (VC_COVER_FUSION_ROCKET, VC_COVER_SOLAR_PANEL,
+                // ...)
+                return "VC_COVER_" + mk1.name();
+        }
+    }
+
+    /**
+     * Cover icon basenames in {@link VoidcraftCoverComponent#getId()} order (also exposed for the item icons): the Mk
+     * I and single-family covers use {@link #baseIcon}; a Mk II / Mk III variant has its own art, named after its Mk I
+     * icon plus {@code _MK2} / {@code _MK3} (e.g. {@code VC_COVER_POD_MK3}).
+     */
+    public static final String[] COVER_ICON_BASE = coverIconBases();
+
+    private static String[] coverIconBases() {
+        String[] names = new String[VoidcraftCoverComponent.ALL.length];
+        for (VoidcraftCoverComponent cover : VoidcraftCoverComponent.ALL) {
+            VoidcraftCoverComponent mk1 = cover.variants()
+                .get(0);
+            String base = baseIcon(mk1);
+            names[cover.getId()] = cover == mk1 ? base : base + "_MK" + cover.getTier();
+        }
+        return names;
+    }
 
     private static final String[] COVER_ICON_NAMES = coverIconNames();
 
@@ -133,8 +176,8 @@ public final class VoidcraftTextures {
         if (c == VoidcraftComponent.FRAME_3) {
             return FRAME_3_ICON_NAME;
         }
-        if (c == VoidcraftComponent.FRAME_4) {
-            return FRAME_4_ICON_NAME;
+        if (c == VoidcraftComponent.RESERVED_20) {
+            return FRAME_ICON_NAME; // the retired frame slot: inert, never placed
         }
         if (c.isMultiblock()) {
             // Multiblock component block — its own dedicated 16×16 icon (VC_MBLK_<entry name>)

@@ -13,7 +13,9 @@ package tectech.voidcraft.ship;
  * net vector and no cancellation.
  *
  * <p>
- * {@code speed} is derived, not additive: {@code max(0, thrust / mass)} — the thrust-to-mass ratio, unclamped.
+ * {@code speed} is derived, not additive: {@code max(0, thrust / mass)} — the thrust-to-mass ratio, unclamped (the
+ * Field Drive ignores the mass: {@code thrust / FIELD_REFERENCE_MASS}; the Light Sail's speed is this value at a
+ * starlight factor of 1, scaled in the system it flies in).
  * Travel time to a destination is an actual measure of DISTANCE divided by this ratio:
  * {@code USSConstants.travelTicks(distance, speed)} = {@code distance · 20 / speed} (clamped to [20, 600] ticks),
  * so a high thrust/mass ratio (or a closer destination) means a short leg.
@@ -46,8 +48,14 @@ public final class VoidcraftStats {
     public final long logisticsPower;
     public final long energyBuffer;
     public final long energyDraw;
-    /** Energy generated per game tick (solar panels, reactors; 0 for a plain ship). */
+    /** Flat energy generated per game tick (the reactors; 0 for a plain ship). */
     public final long energyGen;
+    /** Starlight-scaled generation at a factor of 1 (Solar Panels, Stellar Concentrators). */
+    public final long starlightGen;
+    /** Dyson-scaled generation at a full swarm (Dyson Receivers). */
+    public final long dysonGen;
+    /** Remnant-scaled generation at a factor of 1 (Hawking Collectors). */
+    public final long remnantGen;
     public final long integrity;
     /** Fuel tank capacity in mB (sum of the Fuel Storage covers). */
     public final long fuelCapacity;
@@ -60,10 +68,14 @@ public final class VoidcraftStats {
 
     public VoidcraftStats(long mass, long thrust, long cargoSlots, long miningPower, long scanPower,
         long constructionPower, long starlifterPower, long logisticsPower, long energyBuffer, long energyDraw,
-        long energyGen, long integrity, long fuelCapacity, int engineType, long thrusterCount, int frameTier) {
+        long energyGen, long starlightGen, long dysonGen, long remnantGen, long integrity, long fuelCapacity,
+        int engineType, long thrusterCount, int frameTier) {
         this.mass = mass;
         this.thrust = thrust;
-        this.speed = speedFor(thrust, mass);
+        this.speed = speedFor(thrust, mass, engineType);
+        this.starlightGen = starlightGen;
+        this.dysonGen = dysonGen;
+        this.remnantGen = remnantGen;
         this.cargoSlots = cargoSlots;
         this.miningPower = miningPower;
         this.scanPower = scanPower;
@@ -97,6 +109,23 @@ public final class VoidcraftStats {
         return Math.max(0.0, (double) thrust / (double) mass);
     }
 
+    /**
+     * The speed of a ship of the given engine family: {@link #speedFor(long, long)}, except the Field Drive, whose
+     * speed ignores the mass ({@code thrust / FIELD_REFERENCE_MASS}).
+     *
+     * @param thrust       total thrust (sum of back-facing engines)
+     * @param mass         total mass
+     * @param engineTypeId the ship's engine family ({@link VoidcraftEngineType#id()})
+     * @return the speed (&gt;= 0)
+     */
+    public static double speedFor(long thrust, long mass, int engineTypeId) {
+        if (VoidcraftEngineType.byId(engineTypeId)
+            .isMassIndependent()) {
+            return mass <= 0 ? 0.0 : Math.max(0.0, (double) thrust / (double) VoidcraftEngineType.FIELD_REFERENCE_MASS);
+        }
+        return speedFor(thrust, mass);
+    }
+
     @Override
     public String toString() {
         return "VoidcraftStats[mass=" + mass
@@ -122,6 +151,12 @@ public final class VoidcraftStats {
             + energyDraw
             + ", gen="
             + energyGen
+            + ", starlightGen="
+            + starlightGen
+            + ", dysonGen="
+            + dysonGen
+            + ", remnantGen="
+            + remnantGen
             + ", integrity="
             + integrity
             + ", fuel="

@@ -215,58 +215,107 @@ public final class USSFleetOrbit {
     }
 
     /**
-     * Half-width of the station equatorial band (degrees): a planet-anchored Voidbase stays within this angle of
-     * the planet's orbital plane (its equator) instead of floating directly above the planet.
+     * The maximum inclination (degrees) of a satellite orbit against the planet's orbital plane: a planet-anchored
+     * Voidbase or a ship working a planet circles it within this angle of the planet's equator, so the swarm reads
+     * as a ring of satellites rather than a ball.
      */
     public static final float ORBITAL_BAND_DEG = 30.0f;
 
     /**
-     * A deterministic point in a planet's EQUATORIAL BAND (the station hover law): on the shell of radius
-     * {@code radius} around the planet center, at an elevation of at most {@link #ORBITAL_BAND_DEG} from the
-     * planet's orbital plane (the plane through the planet center, parallel to its orbit) and a seeded azimuth
-     * within that plane.
+     * The satellite orbit pace (user: "the Voidcraft and bases are currently static when attached to a planet - can
+     * they be made to orbit around them?"): one full orbit takes this many ticks per block of orbit radius, so a
+     * ship 1.5 blocks out circles its planet every 1.5 minutes (tighter orbits are faster, like the planet law). On
+     * the shared orbit clock, so a stellar acceleration speeds the satellites up with the planets.
+     */
+    public static final double SATELLITE_TICKS_PER_BLOCK = 1200.0;
+
+    /**
+     * Extra orbit radius (blocks) a working ship adds on top of its hover distance, seeded per ship (0 to this),
+     * so a fleet working one planet spreads over several orbit shells instead of one.
+     */
+    public static final double SATELLITE_SPREAD = 1.0;
+
+    /**
+     * A deterministic point on a SATELLITE ORBIT around a planet (the shared orbit law of planet-anchored bases and
+     * ships working a planet): a circle of {@code radius} around the planet center, inclined at most
+     * {@link #ORBITAL_BAND_DEG} against the planet's orbital plane, with a seeded ascending node and starting
+     * phase, swept prograde (the same sense the planet orbits the star) at one orbit per
+     * {@link #SATELLITE_TICKS_PER_BLOCK}·radius ticks.
      *
      * <p>
      * The orbital plane's normal follows {@link #planetAnchorPosition} (Ry(θ)·(r,0,0), then Rz(zAngle), then
-     * Rx(xAngle)) — the normal is Rx(xAngle)·Rz(zAngle)·(0,1,0). Deterministic in {@code seed} (the planet
-     * index — one stable point per planet); server and client evaluate this at the synced world time, so they
-     * never drift apart.
+     * Rx(xAngle)) — the normal is Rx(xAngle)·Rz(zAngle)·(0,1,0). Server and client evaluate this at the shared
+     * orbit clock, so they agree on where the satellite is.
      *
      * @param center the planet's live position (null → origin)
-     * @param radius the shell radius in blocks (the hover distance; &lt;= 0 → the center itself)
-     * @param seed   the deterministic seed (the planet index)
-     * @param xAngle the orbit tilt about X (degrees)
-     * @param zAngle the orbit tilt about Z (degrees)
-     * @return the band point (never null), exactly {@code radius} from the center
+     * @param radius the orbit radius in blocks (&lt;= 0 → the center itself)
+     * @param seed   the deterministic seed (a base: the planet index; a ship: its per-launch seed)
+     * @param xAngle the planet's orbit tilt about X (degrees)
+     * @param zAngle the planet's orbit tilt about Z (degrees)
+     * @param time   the orbit clock in ticks
+     * @return the satellite position (never null), exactly {@code radius} from the center
      */
-    public static USSPosition orbitalBandPoint(USSPosition center, double radius, long seed, float xAngle,
-        float zAngle) {
+    public static USSPosition satellitePoint(USSPosition center, double radius, long seed, float xAngle, float zAngle,
+        double time) {
         USSPosition origin = (center == null) ? USSPosition.zero() : center;
         if (radius <= 0.0) {
             return origin;
         }
         java.util.Random rng = new java.util.Random(seed ^ 0x5550535342414E44L); // salt: "USSBAND"
-        double alpha = rng.nextDouble() * 2.0 * Math.PI; // azimuth within the orbital plane
-        double delta = Math.toRadians((rng.nextDouble() * 2.0 - 1.0) * ORBITAL_BAND_DEG); // elevation, [-30°, +30°]
+        double node = rng.nextDouble() * 2.0 * Math.PI; // ascending node within the orbital plane
+        double incl = Math.toRadians((rng.nextDouble() * 2.0 - 1.0) * ORBITAL_BAND_DEG);
+        double phase0 = rng.nextDouble() * 2.0 * Math.PI;
+        double period = SATELLITE_TICKS_PER_BLOCK * radius;
+        double u = phase0 + 2.0 * Math.PI * ((time % period + period) % period) / period;
+        double[] n = orbitNormal(xAngle, zAngle);
+        double cx = Math.cos(Math.toRadians(xAngle));
+        double sx = Math.sin(Math.toRadians(xAngle));
+        // Orthonormal basis of the plane: m1 = (0, -sin x, cos x) (unit, perpendicular to n); m2 = n × m1.
+        double[] m1 = { 0.0, -sx, cx };
+        double[] m2 = cross(n, m1);
+        // The node line N (in the plane) and its in-plane perpendicular M = n × N (prograde: N × M = n); the
+        // inclined orbit tips M toward the normal by the inclination.
+        double[] nn = { Math.cos(node) * m1[0] + Math.sin(node) * m2[0],
+            Math.cos(node) * m1[1] + Math.sin(node) * m2[1], Math.cos(node) * m1[2] + Math.sin(node) * m2[2] };
+        double[] mm = cross(n, nn);
+        double ci = Math.cos(incl), si = Math.sin(incl);
+        double[] tilted = { ci * mm[0] + si * n[0], ci * mm[1] + si * n[1], ci * mm[2] + si * n[2] };
+        double cu = Math.cos(u), su = Math.sin(u);
+        return origin.add(
+            radius * (cu * nn[0] + su * tilted[0]),
+            radius * (cu * nn[1] + su * tilted[1]),
+            radius * (cu * nn[2] + su * tilted[2]));
+    }
+
+    /**
+     * The orbit radius of a ship working a planet: the hover distance off the surface ({@link
+     * USSConstants#HOVER_ABOVE_PLANET} over the planet's half size) plus a seeded 0..{@link #SATELLITE_SPREAD}
+     * spread, so a fleet occupies several shells. Bounded by 0.5 + 0.375 + 1.0 = 1.875 for the largest planet —
+     * inside the dome margin (see the class javadoc).
+     */
+    public static double shipOrbitRadius(double planetScale, long seed) {
+        return USSConstants.HOVER_ABOVE_PLANET + 0.5 * planetScale
+            + SATELLITE_SPREAD * frac(finalizer32((int) (seed ^ 0x5A5A5A5A)));
+    }
+
+    /**
+     * The orbit radius of a planet-anchored Voidbase: the hover distance a station keeps off the planet surface.
+     */
+    public static double stationOrbitRadius(double planetScale) {
+        return 0.5 + 0.375 * planetScale;
+    }
+
+    /** The planet's orbital-plane normal: Rx(xAngle)·Rz(zAngle)·(0,1,0). */
+    public static double[] orbitNormal(float xAngle, float zAngle) {
         double cx = Math.cos(Math.toRadians(xAngle));
         double sx = Math.sin(Math.toRadians(xAngle));
         double cz = Math.cos(Math.toRadians(zAngle));
         double sz = Math.sin(Math.toRadians(zAngle));
-        // The orbital plane normal: Rx(xAngle)·Rz(zAngle)·(0,1,0).
-        double nx = -sz;
-        double ny = cz * cx;
-        double nz = cz * sx;
-        // Orthonormal basis of the plane: m1 = (0, -sin x, cos x) (unit, perpendicular to n); m2 = n × m1.
-        double m1x = 0.0, m1y = -sx, m1z = cx;
-        double m2x = ny * m1z - nz * m1y;
-        double m2y = nz * m1x - nx * m1z;
-        double m2z = nx * m1y - ny * m1x;
-        double inPlane = Math.cos(delta);
-        double outPlane = Math.sin(delta);
-        double dx = inPlane * (Math.cos(alpha) * m1x + Math.sin(alpha) * m2x) + outPlane * nx;
-        double dy = inPlane * (Math.cos(alpha) * m1y + Math.sin(alpha) * m2y) + outPlane * ny;
-        double dz = inPlane * (Math.cos(alpha) * m1z + Math.sin(alpha) * m2z) + outPlane * nz;
-        return origin.add(dx * radius, dy * radius, dz * radius);
+        return new double[] { -sz, cz * cx, cz * sx };
+    }
+
+    private static double[] cross(double[] a, double[] b) {
+        return new double[] { a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0] };
     }
 
     /**

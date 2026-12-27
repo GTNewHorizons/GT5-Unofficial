@@ -18,6 +18,8 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fluids.FluidStack;
 
@@ -31,7 +33,6 @@ import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import gregtech.api.casing.Casings;
 import gregtech.api.enums.Materials;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatchInputBus;
 import gregtech.api.recipe.check.CheckRecipeResult;
@@ -43,7 +44,9 @@ import gregtech.api.util.ItemEjectionHelper;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import tectech.thing.casing.TTCasingsContainer;
 import tectech.thing.metaTileEntity.multi.base.TTMultiblockBase;
+import tectech.voidcraft.uss.MTEUnstableSolarSystem;
 import tectech.voidcraft.uss.USSShipCargo;
+import tectech.voidcraft.uss.USSYieldBuffer;
 import tectech.voidcraft.uss.VoidcraftCargoPool;
 import tectech.voidcraft.uss.VoidcraftFluidPool;
 
@@ -106,6 +109,15 @@ public class MTEVoidcraftStorageBay extends TTMultiblockBase implements ISurviva
                 .buildAndChain(Casings.HighPowerCasing.asElement()))
         .build();
 
+    /** The bay's depth: its back plate docks against an Eye of Harmony face (see {@link VoidcraftModules}). */
+    public static final int DEPTH = 3;
+
+    /** How often (ticks) the bay re-resolves the Eye of Harmony it is docked on and re-registers with it. */
+    private static final long DOCK_INTERVAL = 20;
+
+    /** The Eye of Harmony this bay is docked on (null = not docked); re-resolved every {@link #DOCK_INTERVAL}. */
+    private MTEUnstableSolarSystem host;
+
     /** The shared cargo pool (16 slots). */
     private @Nullable VoidcraftCargoPool pool = new VoidcraftCargoPool();
 
@@ -144,6 +156,9 @@ public class MTEVoidcraftStorageBay extends TTMultiblockBase implements ISurviva
     public void onPostTick(IGregTechTileEntity aBaseMetaTileEntity, long aTick) {
         super.onPostTick(aBaseMetaTileEntity, aTick);
         if (!aBaseMetaTileEntity.isServerSide()) return;
+        if (aTick % DOCK_INTERVAL == 0) {
+            redock();
+        }
         if (!mMachine) return;
         if (pool == null) {
             pool = new VoidcraftCargoPool();
@@ -194,13 +209,9 @@ public class MTEVoidcraftStorageBay extends TTMultiblockBase implements ISurviva
             for (int slot = 0; slot < VoidcraftFluidPool.SLOTS; slot++) {
                 String materialName = fluidPool.getMaterial(slot);
                 if (materialName == null) continue;
-                Materials material = Materials.get(materialName);
-                if (material == null || material == Materials._NULL) {
-                    continue; // unresolvable (mod removed) — the entry sits until it is pulled
-                }
-                FluidStack toEject = material.getFluid(fluidPool.getAmount(slot));
+                FluidStack toEject = resolveFluid(materialName, fluidPool.getAmount(slot));
                 if (toEject == null || toEject.amount <= 0) continue;
-                int accepted = helper.ejectStack(toEject); // accepted mB out; the remainder stays in toEject
+                long accepted = helper.ejectStack(toEject); // accepted mB out; the remainder stays in toEject
                 if (accepted > 0) {
                     fluidPool.remove(slot, accepted);
                 }
@@ -291,6 +302,54 @@ public class MTEVoidcraftStorageBay extends TTMultiblockBase implements ISurviva
      * @param entries abstract fluid entry list ({@code USSShipCargo.TAG_FLUIDS} format)
      * @return true if everything was accepted (no loss), false if some was lost (and logged)
      */
+    /**
+     * The Forge fluid of a pool key: a GT material name ({@code getFluid}), or {@code molten:<name>} for the
+     * material's molten form (the star-expiry yield, see {@link USSYieldBuffer}). Null when unresolvable (an unknown
+     * material, or one without that form) — the pool entry then sits until it resolves.
+     *
+     * @param amount mB (clamped to an int: one hatch transaction)
+     */
+    public static FluidStack resolveFluid(String key, long amount) {
+        if (key == null || key.isEmpty() || amount <= 0L) {
+            return null;
+        }
+        final boolean molten = key.startsWith(USSYieldBuffer.MOLTEN_PREFIX);
+        final Materials material = Materials.get(molten ? key.substring(USSYieldBuffer.MOLTEN_PREFIX.length()) : key);
+        if (material == null || material == Materials._NULL) {
+            return null;
+        }
+        final int mb = (int) Math.min(Integer.MAX_VALUE, amount);
+        final FluidStack fluid = molten ? material.getMolten(mb) : material.getFluid(mb);
+        return fluid == null || fluid.amount <= 0 ? null : fluid;
+    }
+
+    /**
+     * Take as much of a fluid as this bay can hold: its output hatches first (an ME output hatch is the bulk sink),
+     * then its fluid pool. Never voids: the caller keeps what is not accepted.
+     *
+     * @param key    a pool key (see {@link #resolveFluid})
+     * @param amount mB offered
+     * @return mB accepted (0 when not formed, or the fluid does not resolve)
+     */
+    public long acceptFluid(String key, long amount) {
+        if (!mMachine) {
+            return 0L;
+        }
+        if (fluidPool == null) {
+            fluidPool = new VoidcraftFluidPool();
+        }
+        final FluidStack fluid = resolveFluid(key, amount);
+        if (fluid == null) {
+            return 0L;
+        }
+        final long offered = fluid.amount;
+        final FluidEjectionHelper helper = new FluidEjectionHelper(getOutputHatches(), true);
+        helper.ejectStack(fluid);
+        helper.commit();
+        final long toHatches = offered - fluid.amount;
+        return toHatches + fluidPool.insert(key, offered - toHatches);
+    }
+
     public boolean deliverFluids(NBTTagList entries) {
         if (fluidPool == null) {
             fluidPool = new VoidcraftFluidPool();
@@ -339,13 +398,33 @@ public class MTEVoidcraftStorageBay extends TTMultiblockBase implements ISurviva
         return allFitted;
     }
 
+    /**
+     * Re-resolve the Eye of Harmony behind the bay (a formed bay with its back plate on a free face, centered on the
+     * face's window) and register with it, so the gateways docked on the same structure deliver here.
+     */
+    private void redock() {
+        host = mMachine ? VoidcraftModules.findHost(getBaseMetaTileEntity(), getExtendedFacing(), 0, DEPTH) : null;
+        if (host != null) {
+            IGregTechTileEntity base = getBaseMetaTileEntity();
+            host.registerBay(base.getXCoord(), base.getYCoord(), base.getZCoord());
+        }
+    }
+
+    /** @return the Eye of Harmony this bay is docked on, or null */
+    public MTEUnstableSolarSystem getHost() {
+        return host;
+    }
+
     @Override
-    public String[] getInfoData() {
-        List<String> str = new java.util.ArrayList<>(java.util.Arrays.asList(super.getInfoData()));
-        str.add("tt.voidcraft.bay.infodata.header");
+    public void getInfoData(List<IChatComponent> str) {
+        super.getInfoData(str);
+        str.add(
+            new ChatComponentTranslation(
+                host != null ? "tt.voidcraft.module.infodata.docked" : "tt.voidcraft.module.infodata.undocked"));
+        str.add(new ChatComponentTranslation("tt.voidcraft.bay.infodata.header"));
         int used = pool == null ? 0 : pool.size();
         str.add(
-            IGregTechDeviceInformation.encode(
+            new ChatComponentTranslation(
                 "tt.voidcraft.bay.infodata.slots",
                 "" + YELLOW + used + RESET + " / " + VoidcraftCargoPool.SLOTS));
         if (pool != null) {
@@ -353,27 +432,25 @@ public class MTEVoidcraftStorageBay extends TTMultiblockBase implements ISurviva
                 ItemStack stack = pool.get(slot);
                 if (stack == null) continue;
                 str.add(
-                    IGregTechDeviceInformation.encode(
+                    new ChatComponentTranslation(
                         "tt.voidcraft.bay.infodata.item",
                         "" + stack.stackSize + " × " + stack.getDisplayName()));
             }
         }
         // The fluid pool (Starlifter Stellar Plasma).
         if (fluidPool != null && !fluidPool.isEmpty()) {
-            str.add("tt.voidcraft.bay.infodata.fluids.header");
+            str.add(new ChatComponentTranslation("tt.voidcraft.bay.infodata.fluids.header"));
             for (int slot = 0; slot < VoidcraftFluidPool.SLOTS; slot++) {
                 String materialName = fluidPool.getMaterial(slot);
                 if (materialName == null) continue;
-                Materials material = Materials.get(materialName);
-                FluidStack fluid = material == null ? null : material.getFluid(fluidPool.getAmount(slot));
+                FluidStack fluid = resolveFluid(materialName, fluidPool.getAmount(slot));
                 String displayName = fluid == null ? materialName : fluid.getLocalizedName();
                 str.add(
-                    IGregTechDeviceInformation.encode(
+                    new ChatComponentTranslation(
                         "tt.voidcraft.bay.infodata.fluid",
                         "" + fluidPool.getAmount(slot) + " mB × " + displayName));
             }
         }
-        return str.toArray(new String[0]);
     }
 
     // region NBT persistence
@@ -417,6 +494,7 @@ public class MTEVoidcraftStorageBay extends TTMultiblockBase implements ISurviva
             .addCasing("9", new ItemStack(TTCasingsContainer.sBlockCasingsBA0, 1, 11).getDisplayName(), false)
             .addInputBus("1+", translateToLocal("tt.keyword.Structure.AnyHighPowerCasing"), 1)
             .addOutputBus("1+", translateToLocal("tt.keyword.Structure.AnyHighPowerCasing"), 1)
+            .addStructureInfo(translateToLocal("tt.voidcraft.module.dock_hint"))
             .toolTipFinisher();
         // spotless:on
         return tt;

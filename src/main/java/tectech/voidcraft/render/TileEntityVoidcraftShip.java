@@ -76,6 +76,8 @@ public class TileEntityVoidcraftShip extends TileEntity {
      * in the entry and the client animates each leg for its true length.
      */
     public static final String TAG_ENTRY_TDIST = "vc_tdist";
+    /** The ship's speed in the system (the payload's stat speed, scaled by starlight for the Light Sail). */
+    public static final String TAG_ENTRY_SPEED = "vc_espeed";
 
     /**
      * System tags (pass 7): the planet specs + star size the client renders the planets AND the ships' dynamic
@@ -115,6 +117,12 @@ public class TileEntityVoidcraftShip extends TileEntity {
      * item-UUID fallback).
      */
     public static final String TAG_ENTRY_SEED = "vc_seed";
+
+    /**
+     * The fleet entity's per-flight identity (ships and bases): the key the server's transfer endpoints
+     * ({@link #TAG_TRANSFER_SOURCE} / {@link #TAG_TRANSFER_TARGET}) refer to — unique even for duplicated ship items.
+     */
+    public static final String TAG_ENTRY_FLIGHT_ID = "vc_flight";
 
     /**
      * Entry tag (programming framework, Phase C): the ship's CURRENT position in fleet-anchor coordinates (its

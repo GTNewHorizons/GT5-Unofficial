@@ -10,8 +10,8 @@ import net.minecraft.nbt.NBTTagCompound;
  * determines how they are moving." The target is the ship's destination:
  * <ul>
  * <li>{@link Kind#STAR} — the star center (Starlifters' natural work point).</li>
- * <li>{@link Kind#PLANET} — a system planet (index into the system's planet list); a Miner hovers at a random
- * spherical-shell point around it (see {@link USSFleetOrbit#shellPoint}).</li>
+ * <li>{@link Kind#PLANET} — a system planet (index into the system's planet list); the ship orbits it on its own
+ * seeded satellite orbit (see {@link USSFleetOrbit#satellitePoint}).</li>
  * <li>{@link Kind#SHIP} — another ship in the fleet (identified by its per-launch seed); the targeting ship
  * nudges itself to hover near it without overlapping (see {@link USSFleetOrbit#nudge}).</li>
  * </ul>

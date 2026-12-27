@@ -198,6 +198,9 @@ public final class USSShipPilot implements USSExecutionContext {
             long fuelDraw = USSConstants.travelFuelDraw(ship.getLegWorkKind(), ship);
             if (ship.spendEnergy(energyDraw) && ship.spendFuel(fuelDraw)) {
                 ship.tickLeg();
+                if (ship.getLegWorkKind() == USSWorkKind.TRAVEL) {
+                    ship.markEnginesFired();
+                }
             }
         }
 
@@ -402,6 +405,10 @@ public final class USSShipPilot implements USSExecutionContext {
             log("SIPHON: no siphon power — skipping");
             return false;
         }
+        // Entering and leaving the system (the first leg out of the gateway, and the HOME leg back to it) runs at the
+        // gateway's transit boost.
+        ship.setTransitLeg(
+            !USSWorkKind.isWork(workKind) && (pendingHome || (origin != null && origin.equals(ship.getPosition()))));
         long ticks = world.legTicks(workKind, ship, dist);
         if (ticks <= 0 || dest == null) {
             return false;

@@ -9,7 +9,7 @@ import java.util.Optional;
  * <p>
  * The catalog is declared once in {@link VoidcraftComponent} (pass 23: two placeable full blocks — controller and
  * frame — plus seven cover-only function definitions); this registry centralizes meta-value lookups (the
- * world-scanning code in the Voidcraft Assembler only ever talks to this class) and the assembler-circuit →
+ * world-scanning code in the Voidcraft Assembler only ever talks to this class) and the assembly-bay-tier →
  * max-component-tier gate.
  */
 public final class VoidcraftComponentRegistry {
@@ -46,17 +46,14 @@ public final class VoidcraftComponentRegistry {
     }
 
     /**
-     * Map an assembler integrated-circuit damage value to the highest component tier it may digitize.
+     * The highest component tier an assembler with the given assembly-bay tier may digitize: the bay tier itself
+     * (a tier-1 bay digitizes Mk I / UIV, tier 2 up to Mk II / UMV, tier 3 everything). A bigger bay is the upgrade
+     * path for both the build size and the technology level.
      *
-     * <p>
-     * Circuit damage 0-2 = tier 0 (base components), 3-5 = tier 1, 6-8 = tier 2, 9+ = tier 3 — the EoH machine uses
-     * the same integrated-circuit-in-input-bus convention for its overclock, so operators already know the pattern.
-     *
-     * @param circuitDamage integrated circuit damage (0-24)
-     * @return allowed max component tier (0..MAX_TIER)
+     * @param bayTier the formed assembly-bay tier (0 = no bay formed)
+     * @return allowed max component tier (0..MAX_TIER; 0 digitizes nothing)
      */
-    public static int maxTierForCircuit(int circuitDamage) {
-        int tier = circuitDamage / 3;
-        return Math.max(0, Math.min(MAX_TIER, tier));
+    public static int maxTierForBay(int bayTier) {
+        return Math.max(0, Math.min(MAX_TIER, bayTier));
     }
 }

@@ -44,6 +44,7 @@ public final class VoidcraftGeometry {
     private static IVertexArrayObject rippleTriangle;
     private static IVertexArrayObject beamRod;
     private static IVertexArrayObject unitTube;
+    private static IVertexArrayObject portalQuad;
 
     private VoidcraftGeometry() {}
 
@@ -79,6 +80,19 @@ public final class VoidcraftGeometry {
             unitQuad = mesh.build();
         }
         return unitQuad;
+    }
+
+    /** The gateway opening's unit quad (x/y in [-1, 1] at z = 0), built against the portal shader's format. */
+    public static IVertexArrayObject portalQuad() {
+        if (portalQuad == null) {
+            final MeshBuilder mesh = MeshBuilder.of(VoidcraftShaders.portal(), 6);
+            mesh.vertex(-1, -1, 0, 0, 0);
+            mesh.vertex(1, -1, 0, 0, 0);
+            mesh.vertex(1, 1, 0, 0, 0);
+            mesh.vertex(-1, 1, 0, 0, 0);
+            portalQuad = mesh.build();
+        }
+        return portalQuad;
     }
 
     /** The unit equilateral triangle (circumradius 1, apex up) at z = 0. */
@@ -152,6 +166,8 @@ public final class VoidcraftGeometry {
         beamRod = null;
         delete(unitTube);
         unitTube = null;
+        delete(portalQuad);
+        portalQuad = null;
     }
 
     private static void delete(IVertexArrayObject vao) {

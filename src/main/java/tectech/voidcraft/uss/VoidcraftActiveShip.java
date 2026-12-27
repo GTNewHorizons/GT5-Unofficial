@@ -53,11 +53,14 @@ import tectech.voidcraft.ship.VoidcraftNbt;
 public final class VoidcraftActiveShip {
 
     private static final String TAG_UUID = "vc_uuid";
+    private static final String TAG_FLIGHT_ID = "vc_flight_id";
     private static final String TAG_NAME = "vc_name";
     private static final String TAG_SPEED = "vc_speed";
     private static final String TAG_MINING = "vc_mining";
     private static final String TAG_INTEGRITY = "vc_integrity";
     private static final String TAG_INTEG_TICKS = "vc_integ_ticks";
+    private static final String TAG_TRANSIT_BOOST = "vc_transit_boost";
+    private static final String TAG_LEG_SPEED_FACTOR = "vc_leg_speed_factor";
     private static final String TAG_STATE = "vc_state";
     private static final String TAG_TICKS = "vc_ticks";
     private static final String TAG_LEG = "vc_leg";
@@ -103,6 +106,15 @@ public final class VoidcraftActiveShip {
     public static final long DEFAULT_INTEGRITY = 60L;
 
     private final String uuid;
+
+    /**
+     * The fleet entity's own identity for THIS flight (a fresh random UUID per launch / base spawn, persisted):
+     * copies of one ship item share the item's {@link #uuid}, so every fleet-side lookup and session (SEND / TAKE,
+     * REPAIR, STABILIZE, the builders' countdowns, location identity) keys on this instead.
+     */
+    private String flightId = java.util.UUID.randomUUID()
+        .toString();
+
     private final String name;
     private final double speed;
     private final long miningPower;
@@ -166,8 +178,31 @@ public final class VoidcraftActiveShip {
     private long energy;
     /** The buffer capacity in EU (the blueprint's power cells, from the payload's {@code vc_energy_buffer}). */
     private final long energyCapacity;
-    /** The buffer generation in EU/tick (the blueprint's solar covers, from the payload's {@code vc_energy_gen}). */
+    /** The flat generation in EU/tick (the blueprint's reactors, from the payload's {@code vc_energy_gen}). */
     private final long energyGen;
+    /** Starlight-scaled generation at a factor of 1 (Solar Panels, Stellar Concentrators). */
+    private final long starlightGen;
+    /** Dyson-scaled generation at a full swarm (Dyson Receivers). */
+    private final long dysonGen;
+    /** Remnant-scaled generation at a factor of 1 (Hawking Collectors). */
+    private final long remnantGen;
+    /**
+     * The system's power environment, set by the USS every tick ({@link #setPowerEnvironment}): the star's
+     * brightness, the Dyson Swarm's fill (0..1) and the star's compact-remnant factor. Not persisted (re-set on the
+     * next tick); the defaults are a plain yellow star without a swarm.
+     */
+    private double starlight = 1.0;
+    private double dysonFill;
+    private double remnant;
+    /** True when the engines fired (a travel leg advanced) since the last integrity second (the hull-wear rule). */
+    private boolean enginesFired;
+    /**
+     * The launching gateway's transit boost: the speed multiplier of the legs that enter and leave the system (a ship
+     * with room to spare in the gateway's opening; 1 = none). Persisted.
+     */
+    private int transitBoost = 1;
+    /** The current leg's speed multiplier (the transit boost on a transit leg, else 1). Persisted. */
+    private int legSpeedFactor = 1;
 
     // endregion
 
@@ -244,6 +279,13 @@ public final class VoidcraftActiveShip {
             : 0L;
         this.energyGen = (payload != null) ? Math.max(0L, VoidcraftNbt.readLong(payload, VoidcraftNbt.TAG_ENERGY_GEN))
             : 0L;
+        this.starlightGen = (payload != null)
+            ? Math.max(0L, VoidcraftNbt.readLong(payload, VoidcraftNbt.TAG_GEN_STARLIGHT))
+            : 0L;
+        this.dysonGen = (payload != null) ? Math.max(0L, VoidcraftNbt.readLong(payload, VoidcraftNbt.TAG_GEN_DYSON))
+            : 0L;
+        this.remnantGen = (payload != null) ? Math.max(0L, VoidcraftNbt.readLong(payload, VoidcraftNbt.TAG_GEN_REMNANT))
+            : 0L;
         this.energy = this.energyCapacity;
         // The fuel tank: capacity from the payload's Fuel Storage stat; the Gateway only launches a ship with a
         // full tank, so the content enters the USS at capacity.
@@ -312,8 +354,14 @@ public final class VoidcraftActiveShip {
         return ship;
     }
 
+    /** @return the ship ITEM's identity ({@code vc_uuid}) — shared by copies of the same item. */
     public String getUuid() {
         return uuid;
+    }
+
+    /** @return this flight's unique identity (see {@link #flightId}) — the key for every fleet-side lookup. */
+    public String getFlightId() {
+        return flightId;
     }
 
     /** @return the per-launch identity seed (0 = unset/legacy — the client uses the item UUID instead). */
@@ -373,9 +421,26 @@ public final class VoidcraftActiveShip {
         return energyCapacity;
     }
 
-    /** @return the energy generation in EU/tick. */
+    /**
+     * @return the energy generation in EU/tick in the current system: the flat reactors plus the starlight, Dyson and
+     *         remnant sources scaled by the power environment.
+     */
     public long getEnergyGen() {
-        return energyGen;
+        double scaled = starlightGen * starlight + dysonGen * dysonFill + remnantGen * remnant;
+        return energyGen + Math.max(0L, Math.round(scaled));
+    }
+
+    /**
+     * Set the system's power environment (the USS calls this every tick before the ship's energy ticks).
+     *
+     * @param starlight the star's brightness factor ({@code USSConstants.starlightFactor})
+     * @param dysonFill the Dyson Swarm's fill, 0..1
+     * @param remnant   the star's compact-remnant factor ({@code USSConstants.remnantFactor})
+     */
+    public void setPowerEnvironment(double starlight, double dysonFill, double remnant) {
+        this.starlight = Math.max(0.0, starlight);
+        this.dysonFill = Math.max(0.0, Math.min(1.0, dysonFill));
+        this.remnant = Math.max(0.0, remnant);
     }
 
     /**
@@ -383,9 +448,21 @@ public final class VoidcraftActiveShip {
      * stays at 0). Call once per tick while the entity is in the USS.
      */
     public void tickEnergy() {
-        if (energyGen > 0L && energy < energyCapacity) {
-            energy = Math.min(energyCapacity, energy + energyGen);
+        long gen = getEnergyGen();
+        if (gen > 0L && energy < energyCapacity) {
+            energy = Math.min(energyCapacity, energy + gen);
         }
+    }
+
+    /** Record that the engines fired this tick (a travel leg advanced) — the hull-wear rule. */
+    public void markEnginesFired() {
+        enginesFired = true;
+    }
+
+    /** @return the integrity this ship's engine family wears off per second of firing (0 for most families). */
+    public int getHullWearPerSecond() {
+        return tectech.voidcraft.ship.VoidcraftEngineType.byId(getEngineType())
+            .hullWearPerSecond();
     }
 
     /**
@@ -499,6 +576,29 @@ public final class VoidcraftActiveShip {
         return speed;
     }
 
+    /** @return the current leg's speed: the ship's speed times the leg's factor (the transit boost on transit legs) */
+    public double getLegSpeed() {
+        return speed * legSpeedFactor;
+    }
+
+    /** @return the launching gateway's transit boost (1 = none) */
+    public int getTransitBoost() {
+        return transitBoost;
+    }
+
+    /** @param boost the launching gateway's transit boost (clamped to &gt;= 1) */
+    public void setTransitBoost(int boost) {
+        transitBoost = Math.max(1, boost);
+    }
+
+    /**
+     * Set the speed multiplier of the leg about to start: the transit boost for a leg entering or leaving the system,
+     * 1 for every other leg (the pilot calls this before it times the leg).
+     */
+    public void setTransitLeg(boolean transit) {
+        legSpeedFactor = transit ? transitBoost : 1;
+    }
+
     public long getMiningPower() {
         return miningPower;
     }
@@ -596,7 +696,13 @@ public final class VoidcraftActiveShip {
         }
         if (integrityTimer <= 0) {
             integrityTimer = TICKS_PER_INTEGRITY;
-            integrity -= Math.max(1L, lossPerSecond);
+            long loss = Math.max(1L, lossPerSecond);
+            // Hot engines (the Fusion and Antimatter Torches) wear the hull on top of the clock while they fire.
+            if (enginesFired) {
+                loss += getHullWearPerSecond();
+                enginesFired = false;
+            }
+            integrity -= loss;
         }
         return integrity <= 0L;
     }
@@ -847,11 +953,14 @@ public final class VoidcraftActiveShip {
     public NBTTagCompound writeToNBT() {
         NBTTagCompound nbt = new NBTTagCompound();
         nbt.setString(TAG_UUID, uuid);
+        nbt.setString(TAG_FLIGHT_ID, flightId);
         nbt.setString(TAG_NAME, name);
         nbt.setDouble(TAG_SPEED, speed);
         nbt.setLong(TAG_MINING, miningPower);
         nbt.setLong(TAG_INTEGRITY, integrity);
         nbt.setInteger(TAG_INTEG_TICKS, integrityTimer);
+        nbt.setInteger(TAG_TRANSIT_BOOST, transitBoost);
+        nbt.setInteger(TAG_LEG_SPEED_FACTOR, legSpeedFactor);
         nbt.setInteger(TAG_STATE, state.getId());
         nbt.setInteger(TAG_TICKS, ticksRemaining);
         nbt.setInteger(TAG_LEG, legTotal);
@@ -941,12 +1050,18 @@ public final class VoidcraftActiveShip {
             bayPos,
             seed);
         ship.state = state;
+        if (nbt.hasKey(TAG_FLIGHT_ID) && !nbt.getString(TAG_FLIGHT_ID)
+            .isEmpty()) {
+            ship.flightId = nbt.getString(TAG_FLIGHT_ID);
+        }
         ship.targetPlanet = targetPlanet;
         // The integrity time limit: restore the persisted countdown (missing tag → the full maximum, as if the
         // ship had just entered the USS).
         ship.integrity = nbt.hasKey(TAG_INTEGRITY) ? Math.max(0L, nbt.getLong(TAG_INTEGRITY)) : ship.maxIntegrity();
         ship.integrityTimer = nbt.hasKey(TAG_INTEG_TICKS) ? Math.max(1, nbt.getInteger(TAG_INTEG_TICKS))
             : TICKS_PER_INTEGRITY;
+        ship.transitBoost = Math.max(1, nbt.getInteger(TAG_TRANSIT_BOOST));
+        ship.legSpeedFactor = Math.max(1, nbt.getInteger(TAG_LEG_SPEED_FACTOR));
         ship.ticksRemaining = nbt.getInteger(TAG_TICKS);
         ship.legTotal = nbt.hasKey(TAG_LEG) ? nbt.getInteger(TAG_LEG) : ship.ticksRemaining;
         ship.legActive = nbt.hasKey(TAG_LEG_ACTIVE) && nbt.getBoolean(TAG_LEG_ACTIVE);

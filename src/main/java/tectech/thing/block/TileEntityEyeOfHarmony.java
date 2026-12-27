@@ -114,19 +114,53 @@ public class TileEntityEyeOfHarmony extends TileEntity {
     }
 
     /**
-     * The star's remaining lifespan in machine ticks — the server's truth, re-pushed every machine tick while the
-     * star burns (the machine's render-state re-assert): the client derives the transient render treatment's
-     * lifetime progress from it (the supernova/hypernova show, see
-     * {@link tectech.voidcraft.uss.USSSupernovaExplosion}). -1 = not synced.
+     * The star's remaining lifespan in machine ticks at {@link #starLifespanSyncTime}: the client derives the
+     * transient render treatment's lifetime progress from it (the supernova/hypernova show, see
+     * {@link tectech.voidcraft.uss.USSSupernovaExplosion}). The machine syncs it on change and on a slow heartbeat,
+     * and the reader extrapolates it at one tick per world tick in between. -1 = not synced.
      */
     private long starLifespanRemaining = -1;
 
-    public long getStarLifespanRemaining() {
-        return starLifespanRemaining;
+    /** The world tick {@link #starLifespanRemaining} was taken at (0 = not extrapolated). */
+    private long starLifespanSyncTime = 0;
+
+    /**
+     * Whether this render block shows a Voidcraft Unstable Solar System (as opposed to the legacy Eye of Harmony):
+     * the renderer branches on it, so a USS star with no planets still renders as a USS star.
+     */
+    private boolean uss = false;
+
+    public boolean isUss() {
+        return uss;
     }
 
+    public void setUss(boolean uss) {
+        this.uss = uss;
+    }
+
+    /** @return the remaining lifespan now (extrapolated from the last sync), or -1 when not synced */
+    public long getStarLifespanRemaining() {
+        if (starLifespanRemaining < 0L || starLifespanSyncTime <= 0L || worldObj == null) {
+            return starLifespanRemaining;
+        }
+        long elapsed = Math.max(0L, worldObj.getTotalWorldTime() - starLifespanSyncTime);
+        return Math.max(0L, starLifespanRemaining - elapsed);
+    }
+
+    /** Set the remaining lifespan without extrapolation (it reads back as given until the next set). */
     public void setStarLifespanRemaining(long remaining) {
+        setStarLifespanRemaining(remaining, 0L);
+    }
+
+    /**
+     * Set the remaining lifespan as of a world tick: readers extrapolate it at one tick per world tick from there.
+     *
+     * @param remaining the lifespan at {@code syncTime}
+     * @param syncTime  the world tick (0 = no extrapolation)
+     */
+    public void setStarLifespanRemaining(long remaining, long syncTime) {
         this.starLifespanRemaining = remaining;
+        this.starLifespanSyncTime = syncTime;
     }
 
     /**
@@ -145,9 +179,9 @@ public class TileEntityEyeOfHarmony extends TileEntity {
     }
 
     /**
-     * The last world tick this client spawned the explosion's continuous sparks on: the render pass runs many
-     * frames per tick, so the sparks emit at most once per tick. Client-only render state, never synced or
-     * written to NBT.
+     * The last world tick this client emitted the explosion's continuous sparks on: the sparks emit at most once
+     * per tick (the client-tick emitter, see {@link tectech.client.USSStarFX}). Client-only render state, never
+     * synced or written to NBT.
      */
     private long explosionLastSparkTick = -1L;
 
@@ -428,7 +462,7 @@ public class TileEntityEyeOfHarmony extends TileEntity {
     // This must be set last.
     public void generateImportantInfo() {
         // An explicit planet system (Voidcraft) wins over the legacy lazy random fill — and never mix the two.
-        if (explicitPlanets || !orbitingObjects.isEmpty()) {
+        if (uss || explicitPlanets || !orbitingObjects.isEmpty()) {
             return;
         }
 
@@ -458,6 +492,8 @@ public class TileEntityEyeOfHarmony extends TileEntity {
     private static final String HALO_NBT_TAG = EOH_NBT_TAG + "halo";
     private static final String RENDER_TYPE_NBT_TAG = EOH_NBT_TAG + "render_type";
     private static final String LIFESPAN_NBT_TAG = EOH_NBT_TAG + "lifespan";
+    private static final String LIFESPAN_SYNC_NBT_TAG = EOH_NBT_TAG + "lifespan_sync";
+    private static final String USS_NBT_TAG = EOH_NBT_TAG + "uss";
     private static final String SWARM_COUNT_NBT_TAG = EOH_NBT_TAG + "swarm_count";
     private static final String SWARM_CAP_NBT_TAG = EOH_NBT_TAG + "swarm_cap";
     private static final String INFRA_SHELL_TYPE_NBT_TAG = EOH_NBT_TAG + "infra_shell_type";
@@ -486,6 +522,12 @@ public class TileEntityEyeOfHarmony extends TileEntity {
         }
         if (starLifespanRemaining >= 0L) {
             compound.setLong(LIFESPAN_NBT_TAG, starLifespanRemaining);
+            if (starLifespanSyncTime > 0L) {
+                compound.setLong(LIFESPAN_SYNC_NBT_TAG, starLifespanSyncTime);
+            }
+        }
+        if (uss) {
+            compound.setBoolean(USS_NBT_TAG, true);
         }
 
         // Dyson Swarm state (Voidcraft infrastructure pass) — persisted so chunk reloads and description packets
@@ -562,10 +604,11 @@ public class TileEntityEyeOfHarmony extends TileEntity {
             setStarRenderType(USSStarRenderType.STANDARD);
         }
         if (compound.hasKey(LIFESPAN_NBT_TAG)) {
-            setStarLifespanRemaining(compound.getLong(LIFESPAN_NBT_TAG));
+            setStarLifespanRemaining(compound.getLong(LIFESPAN_NBT_TAG), compound.getLong(LIFESPAN_SYNC_NBT_TAG));
         } else if (starLifespanRemaining >= 0L) {
             setStarLifespanRemaining(-1L);
         }
+        uss = compound.getBoolean(USS_NBT_TAG);
 
         // Dyson Swarm state (Voidcraft): restore it, or clear a stale swarm when a legacy / fresh-star NBT arrives.
         if (compound.hasKey(SWARM_CAP_NBT_TAG)) {

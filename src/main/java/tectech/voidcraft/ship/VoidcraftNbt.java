@@ -35,6 +35,12 @@ public final class VoidcraftNbt {
     public static final String TAG_ENERGY_BUFFER = "vc_energy_buffer";
     public static final String TAG_ENERGY_DRAW = "vc_energy_draw";
     public static final String TAG_ENERGY_GEN = "vc_energy_gen";
+    /** Starlight-scaled generation at a factor of 1 (Solar Panels, Stellar Concentrators). */
+    public static final String TAG_GEN_STARLIGHT = "vc_gen_starlight";
+    /** Dyson-scaled generation at a full swarm (Dyson Receivers). */
+    public static final String TAG_GEN_DYSON = "vc_gen_dyson";
+    /** Remnant-scaled generation at a factor of 1 (Hawking Collectors). */
+    public static final String TAG_GEN_REMNANT = "vc_gen_remnant";
     public static final String TAG_INTEGRITY = "vc_integrity";
 
     // Format v3 (the reactor / fuel / frame-tier mechanics pass):
@@ -112,6 +118,9 @@ public final class VoidcraftNbt {
         nbt.setLong(TAG_ENERGY_BUFFER, stats.energyBuffer);
         nbt.setLong(TAG_ENERGY_DRAW, stats.energyDraw);
         nbt.setLong(TAG_ENERGY_GEN, stats.energyGen);
+        nbt.setLong(TAG_GEN_STARLIGHT, stats.starlightGen);
+        nbt.setLong(TAG_GEN_DYSON, stats.dysonGen);
+        nbt.setLong(TAG_GEN_REMNANT, stats.remnantGen);
         nbt.setLong(TAG_INTEGRITY, stats.integrity);
         nbt.setLong(TAG_FUEL, stats.fuelCapacity);
         nbt.setInteger(TAG_ENGINE, stats.engineType);

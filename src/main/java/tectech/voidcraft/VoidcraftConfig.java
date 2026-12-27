@@ -33,11 +33,17 @@ public final class VoidcraftConfig {
     /** Whether the assemblers draw the rotating preview hologram of the build in their scan volume. */
     public static boolean assemblerPreviewEnabled = true;
 
-    /** How far behind the machine's back face the assembler preview hologram floats (blocks). */
-    public static double assemblerPreviewDistance = 1.5;
+    /**
+     * Whether the Unstable Solar System stars render with the shader pipeline (procedural surface, corona, shock
+     * front) instead of the legacy textured layers. Client-side only.
+     */
+    public static boolean shadedStars = true;
 
-    /** How far above the machine's top the assembler preview hologram floats (blocks). */
-    public static double assemblerPreviewHeight = 1.5;
+    /**
+     * Whether the runtime diagnostics (ship legs, missions, launches, star lifecycle) are written to the game log —
+     * see {@link VoidcraftLog}. Off by default.
+     */
+    public static boolean debugLogging = false;
 
     private static boolean initialized = false;
 
@@ -72,20 +78,23 @@ public final class VoidcraftConfig {
                 true,
                 "Whether the assemblers draw the rotating preview hologram of the build in their scan volume.")
             .getBoolean();
-        assemblerPreviewDistance = config
+        shadedStars = config
             .get(
-                "Assembler visuals",
-                "preview_distance",
-                1.5D,
-                "How far behind the assembler's back face the preview hologram floats (blocks).")
-            .getDouble();
-        assemblerPreviewHeight = config
+                "Star visuals",
+                "shaded_stars",
+                true,
+                "Render the Unstable Solar System stars with the shader pipeline (corona glow, supernova shock "
+                    + "front, procedural surface for halo stars and the supernova show). Set to false for the "
+                    + "legacy look everywhere.")
+            .getBoolean();
+        debugLogging = config
             .get(
-                "Assembler visuals",
-                "preview_height",
-                1.5D,
-                "How far above the assembler's top the preview hologram floats (blocks).")
-            .getDouble();
+                Configuration.CATEGORY_GENERAL,
+                "debug_logging",
+                false,
+                "Write the Voidcraft runtime diagnostics (ship legs, missions, launches, star lifecycle) to the game "
+                    + "log. Useful for bug reports; noisy with a large fleet.")
+            .getBoolean();
         if (config.hasChanged()) {
             config.save();
         }

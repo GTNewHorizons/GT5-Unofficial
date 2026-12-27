@@ -132,6 +132,7 @@ public abstract class EOHRenderingUtils {
             LEGACY_STAR_LAYER_ALPHA,
             NO_LAYER_GAIN,
             USS_STAR_LAYER_SCALE,
+            false,
             false);
     }
 
@@ -154,6 +155,7 @@ public abstract class EOHRenderingUtils {
             LEGACY_STAR_LAYER_ALPHA,
             NO_LAYER_GAIN,
             USS_STAR_LAYER_SCALE,
+            false,
             false);
     }
 
@@ -186,6 +188,16 @@ public abstract class EOHRenderingUtils {
      */
     public static void renderUSSStar(Matrix4fc base, IItemRenderer.ItemRenderType type, Color color, int shellColor,
         double time, double starRadius, boolean halo, float gainBoost) {
+        renderUSSStar(base, type, color, shellColor, time, starRadius, halo, gainBoost, false);
+    }
+
+    /**
+     * The USS star, optionally as the single animated surface ({@code uss_star_layer}: the main star texture with
+     * a boiling warp, limb darkening and an edge shift toward the shell color) instead of the three-layer stack.
+     * The caller must have run {@link USSStarRenderer#beginFrame()} when {@code enhanced} is set.
+     */
+    public static void renderUSSStar(Matrix4fc base, IItemRenderer.ItemRenderType type, Color color, int shellColor,
+        double time, double starRadius, boolean halo, float gainBoost, boolean enhanced) {
         final Color shell = shellColor != 0 ? new Color(shellColor) : color;
         renderStar(
             base,
@@ -199,7 +211,8 @@ public abstract class EOHRenderingUtils {
             new float[] { USS_STAR_LAYER_GAIN[0] * gainBoost, USS_STAR_LAYER_GAIN[1] * gainBoost,
                 USS_STAR_LAYER_GAIN[2] * gainBoost },
             halo ? HALO_STAR_LAYER_SCALE : USS_STAR_LAYER_SCALE,
-            halo);
+            halo,
+            enhanced && USSStarRenderer.layerShader() != null && USSStarRenderer.layerSphere() != null);
     }
 
     // Used for GORGE item renderer only.
@@ -218,15 +231,18 @@ public abstract class EOHRenderingUtils {
             LEGACY_STAR_LAYER_ALPHA,
             NO_LAYER_GAIN,
             USS_STAR_LAYER_SCALE,
+            false,
             false);
     }
 
     private static final Matrix4f starBase = new Matrix4f();
 
-    private static void renderStar(Matrix4fc base, IItemRenderer.ItemRenderType type, Color[] layerColors,
-        double time, double starRadius, ResourceLocation[] layers, float rotationScale, float[] layerAlpha,
-        float[] layerGain, float[] layerScale, boolean shellInverted) {
+    private static void renderStar(Matrix4fc base, IItemRenderer.ItemRenderType type, Color[] layerColors, double time,
+        double starRadius, ResourceLocation[] layers, float rotationScale, float[] layerAlpha, float[] layerGain,
+        float[] layerScale, boolean shellInverted, boolean enhanced) {
         if (!shadersReady()) return;
+        final ShaderHandle program = enhanced ? USSStarRenderer.layerShader() : texturedShader();
+        final IVertexArrayObject sphere = enhanced ? USSStarRenderer.layerSphere() : eohSphere;
 
         starBase.set(base);
         if (type == IItemRenderer.ItemRenderType.INVENTORY) starBase.rotateY((float) Math.PI);
@@ -241,10 +257,23 @@ public abstract class EOHRenderingUtils {
 
         GL11.glEnable(GL11.GL_BLEND);
 
-        texturedShader().use();
-        eohSphere.bind();
+        program.use();
+        sphere.bind();
 
-        for (int layer = 0; layer < 3; layer++) {
+        if (enhanced) {
+            // The single animated surface replaces the three-layer stack (the corona supplies the glow).
+            final long cullWas = beginSphereCull(false);
+            renderStarSurface(
+                layers[0],
+                layerColors[0],
+                layerColors[2],
+                time,
+                starRadius,
+                rotationScale,
+                layerGain[0],
+                sphere);
+            endSphereCull(cullWas);
+        } else for (int layer = 0; layer < 3; layer++) {
             final boolean invert = shellInverted && layer > 0;
             final long cullWas = beginSphereCull(invert);
             renderStarLayer(
@@ -257,11 +286,12 @@ public abstract class EOHRenderingUtils {
                 rotationScale,
                 layerScale[layer],
                 layerGain[layer],
-                invert);
+                invert,
+                sphere);
             endSphereCull(cullWas);
         }
 
-        eohSphere.unbind();
+        sphere.unbind();
         ShaderProgram.clear();
 
         RenderState.restore(GL11.GL_BLEND, blendWas);
@@ -273,8 +303,9 @@ public abstract class EOHRenderingUtils {
 
     private static final Matrix4f layerMatrix = new Matrix4f();
 
-    private static void renderStarLayer(int layer, ResourceLocation texture, Color color, float alpha,
-        double time, double starRadius, float rotationScale, float scale, float gain, boolean invertWinding) {
+    private static void renderStarLayer(int layer, ResourceLocation texture, Color color, float alpha, double time,
+        double starRadius, float rotationScale, float scale, float gain, boolean invertWinding,
+        IVertexArrayObject sphere) {
 
         if (layer >= 3) throw new IllegalArgumentException("Star rendering only supports three layers.");
 
@@ -310,7 +341,43 @@ public abstract class EOHRenderingUtils {
             color.getBlue() / 255f * gain,
             alpha);
         shader.uploadModel(layerMatrix);
-        eohSphere.draw();
+        sphere.draw();
+    }
+
+    /**
+     * The single animated star surface (the {@code uss_star_layer} program, already bound): the main star texture
+     * at the star's full radius, rotating like the legacy core layer, tinted between the core and shell colors
+     * and brightened to reproduce the legacy three-layer stack's combined color (see
+     * {@link USSStarRenderer#SURFACE_TINT_MIX} / {@link USSStarRenderer#SURFACE_GAIN}); opaque, writes depth.
+     */
+    private static void renderStarSurface(ResourceLocation texture, Color core, Color shell, double time,
+        double starRadius, float rotationScale, float gain, IVertexArrayObject sphere) {
+        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+        FMLClientHandler.instance()
+            .getClient()
+            .getTextureManager()
+            .bindTexture(texture);
+
+        final float rotation = (float) ((BASE_ROTATIONS[0] + ROTATION_SPEEDS[0] * rotationScale * time) % 360f);
+        final float radius = (float) starRadius;
+        final Vector3f axis = LAYER_AXIS[0];
+        layerMatrix.set(starBase)
+            .rotate((float) Math.toRadians(rotation), axis.x, axis.y, axis.z)
+            .scale(radius, radius, radius);
+
+        final float mix = USSStarRenderer.SURFACE_TINT_MIX;
+        final float g = gain * USSStarRenderer.SURFACE_GAIN / 255f;
+        USSStarRenderer.uploadSurface(
+            (core.getRed() + (shell.getRed() - core.getRed()) * mix) * g,
+            (core.getGreen() + (shell.getGreen() - core.getGreen()) * mix) * g,
+            (core.getBlue() + (shell.getBlue() - core.getBlue()) * mix) * g,
+            1.0f,
+            shell.getRed() / 255f,
+            shell.getGreen() / 255f,
+            shell.getBlue() / 255f,
+            layerMatrix,
+            (float) time);
+        sphere.draw();
     }
 
     public static final Matrix4fc IDENTITY = new Matrix4f();
@@ -375,6 +442,11 @@ public abstract class EOHRenderingUtils {
             vao.delete();
         }
         DYSON_SHELLS.clear();
+        // The orbit rings were built against the same shader layout.
+        for (IVertexArrayObject vao : USS_ORBIT_RINGS.values()) {
+            vao.delete();
+        }
+        USS_ORBIT_RINGS.clear();
     }
 
     private static void releaseOrbitMesh() {
@@ -681,7 +753,7 @@ public abstract class EOHRenderingUtils {
             }
             built = mesh.build();
         }
-        if (USS_ORBIT_RINGS.size() >= MAX_USS_PLANETS) {
+        if (USS_ORBIT_RINGS.size() >= MAX_USS_RINGS) {
             final Iterator<Float> oldest = USS_ORBIT_RINGS.keySet()
                 .iterator();
             if (oldest.hasNext()) {
@@ -815,10 +887,10 @@ public abstract class EOHRenderingUtils {
      * written depth occludes the parts of each loop behind the body, which is what makes the lines read as passing
      * through the core — with depth writes off, blended, and cull and alpha-test disabled.
      *
-     * @param base         the star-center model matrix (as in {@link #renderUSSStar})
-     * @param time the smooth animation clock (as in {@link #renderUSSStar})
-     * @param starRadius   the star's render radius (as in {@link #renderUSSStar})
-     * @param tint         the loops' opaque ARGB tint (the star's core color; 0 → white)
+     * @param base       the star-center model matrix (as in {@link #renderUSSStar})
+     * @param time       the smooth animation clock (as in {@link #renderUSSStar})
+     * @param starRadius the star's render radius (as in {@link #renderUSSStar})
+     * @param tint       the loops' opaque ARGB tint (the star's core color; 0 → white)
      */
     public static void renderMagnetarFieldLoops(Matrix4fc base, double time, double starRadius, int tint) {
         if (!shadersReady() || starRadius <= 0.0) return;
@@ -975,6 +1047,20 @@ public abstract class EOHRenderingUtils {
      */
     public static void renderSupernovaExplosion(Matrix4fc base, double starRadius, double domeRadius, int shellColor,
         boolean hypernova, float progress) {
+        renderSupernovaExplosion(base, starRadius, domeRadius, shellColor, hypernova, progress, false, 0f, 0f);
+    }
+
+    /**
+     * The explosion overlay, optionally with the shader shock front ({@link USSStarRenderer#renderShockFront}) in
+     * place of the textured disc.
+     *
+     * @param shadedShock draw the shock front with the star shaders (the caller has run
+     *                    {@link USSStarRenderer#beginFrame()})
+     * @param seed        the per-star noise seed for the shaded front
+     * @param time        the animation clock for the shaded front (ticks)
+     */
+    public static void renderSupernovaExplosion(Matrix4fc base, double starRadius, double domeRadius, int shellColor,
+        boolean hypernova, float progress, boolean shadedShock, float seed, float time) {
         if (!shadersReady() || starRadius <= 0.0 || domeRadius <= 0.0) {
             return;
         }
@@ -1004,7 +1090,9 @@ public abstract class EOHRenderingUtils {
                 final float radius = (float) (starRadius * USSSupernovaExplosion.SHELL_START_FACTOR
                     + (domeRadius - starRadius * USSSupernovaExplosion.SHELL_START_FACTOR) * travel);
                 final int shellTint = USSSupernovaExplosion.SHELL_COLOR[v];
-                drawGlowSphere(
+                if (shadedShock) {
+                    USSStarRenderer.renderShockFront(base, radius, travel, alpha, shellTint, seed, time);
+                } else drawGlowSphere(
                     base,
                     SUPERNOVA_SHELL_TEXTURE,
                     radius,
@@ -1384,9 +1472,15 @@ public abstract class EOHRenderingUtils {
         return USS_STITCHED_CUBE;
     }
 
-    // PASS 22: systems now carry up to MAX_PLANETS_PER_SYSTEM (9) planets — the cap must cover every planet,
-    // else the last one of a 9-planet system would be invisible.
-    private static final int MAX_USS_PLANETS = 9;
+    // The cap must cover every planet a system can hold: one per orbit slot (the generator never places more
+    // planets than slots), else the outermost planets of a full system would exist but be invisible.
+    private static final int MAX_USS_PLANETS = java.util.Arrays.stream(tectech.voidcraft.uss.USSOrbitBand.values())
+        .mapToInt(band -> band.slotCount)
+        .sum();
+
+    // Orbit-ring VAOs are keyed by their rendered radius, which scales with each machine's star size: room for the
+    // rings of several systems in view at once, so none of them is rebuilt every frame.
+    private static final int MAX_USS_RINGS = 64;
 
     /** Orbit angular speed scale (matches the legacy {@code SPEED_SCALE} so USS planets spin at a similar pace). */
     private static final float USS_ORBIT_SPEED_SCALE = 0.1f;
