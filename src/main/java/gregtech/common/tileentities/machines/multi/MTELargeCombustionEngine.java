@@ -137,6 +137,7 @@ public class MTELargeCombustionEngine extends MTEExtendedPowerMultiBlockBase<MTE
                     .put("wait_power", formatNumber(WAIT_POWER_PERCENT))
                     .build())
             .addPollutionAmount(getPollutionPerSecond(null))
+            .addSupport4A()
             .beginStructureBlock(8, 3, 3, false)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_left_2nd_layer"))
             .addCasing("21", OrePrefixes.frameGt.getLocalizedNameForItem(Materials.Polytetrafluoroethylene), false)
@@ -150,7 +151,6 @@ public class MTELargeCombustionEngine extends MTEExtendedPowerMultiBlockBase<MTE
             .addInputHatch("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_titanium_casing_next_to_gearbox"), 1)
             .addAir(StatCollector.translateToLocal("gt.mbtt.structure.area_in_front_of_engine_intakes"))
             .addStructureInfo("")
-            .addStructureFooter(StatCollector.translateToLocal("GT5U.MBTT.Structure.DynamoLimit"))
             .toolTipFinisher();
         // spotless:on
         return tt;
