@@ -80,13 +80,13 @@ public class MTEResearchCompleter extends MTEEnhancedMultiBlockBase<MTEResearchC
     private static final String STRUCTURE_PIECE_FIRST = "first";
     private static final String STRUCTURE_PIECE_LATER = "later";
     private static final String STRUCTURE_PIECE_LAST = "last";
-    private static final String STRUCTURE_PIECE_LATER_HINT = "laterHint";
+    private static final String STRUCTURE_PIECE_END_GLASS = "endGlass";
     private static final IStructureDefinition<MTEResearchCompleter> STRUCTURE_DEFINITION = StructureDefinition
         .<MTEResearchCompleter>builder()
         .addShape(STRUCTURE_PIECE_FIRST, transpose(new String[][] { { "ccc" }, { "g~g" }, { "ccc" }, }))
-        .addShape(STRUCTURE_PIECE_LATER, transpose(new String[][] { { "c c" }, { "gxg" }, { "c c" }, }))
+        .addShape(STRUCTURE_PIECE_LATER, transpose(new String[][] { { "c c" }, { "g g" }, { "c c" }, }))
         .addShape(STRUCTURE_PIECE_LAST, transpose(new String[][] { { "c" }, { "g" }, { "c" }, }))
-        .addShape(STRUCTURE_PIECE_LATER_HINT, transpose(new String[][] { { "c c" }, { "g g" }, { "c c" }, }))
+        .addShape(STRUCTURE_PIECE_END_GLASS, new String[][] { { "g" } })
         .addElement(
             'c',
             ofChain( // Magical machine casing or hatch
@@ -95,12 +95,6 @@ public class MTEResearchCompleter extends MTEEnhancedMultiBlockBase<MTEResearchC
                     .casingIndex(CASING_INDEX)
                     .build(),
                 onElementPass(MTEResearchCompleter::onCasingFound, ofBlock(GregTechAPI.sBlockCasings8, 8))))
-        .addElement(
-            'x',
-            ofChain( // Check for the end but otherwise treat as a skipped spot
-                onElementPass(MTEResearchCompleter::onEndFound, ofBlock(ConfigBlocks.blockCosmeticOpaque, 2)),
-                isAir(), // Forgive me
-                notAir()))
         .addElement('g', ofBlock(ConfigBlocks.blockCosmeticOpaque, 2)) // Warded glass
         .build();
 
@@ -303,6 +297,8 @@ public class MTEResearchCompleter extends MTEEnhancedMultiBlockBase<MTEResearchC
         // check middle pieces
         while (!endFound && mLength++ < MAX_LENGTH) {
             if (!checkPiece(STRUCTURE_PIECE_LATER, 1, 1, -(mLength - 1), errors)) return;
+            // Only the end glass belongs to the structure. Nodes in the middle are consumables.
+            if (checkPiece(STRUCTURE_PIECE_END_GLASS, 0, 0, -(mLength - 1), null)) onEndFound();
         }
 
         if (!endFound) {
@@ -384,7 +380,7 @@ public class MTEResearchCompleter extends MTEEnhancedMultiBlockBase<MTEResearchC
         buildPiece(STRUCTURE_PIECE_FIRST, stackSize, hintsOnly, 1, 1, 0);
         int tTotalLength = Math.min(MAX_LENGTH, stackSize.stackSize + 2);
         for (int i = 1; i < tTotalLength; i++) {
-            buildPiece(STRUCTURE_PIECE_LATER_HINT, stackSize, hintsOnly, 1, 1, -i);
+            buildPiece(STRUCTURE_PIECE_LATER, stackSize, hintsOnly, 1, 1, -i);
         }
         buildPiece(STRUCTURE_PIECE_LAST, stackSize, hintsOnly, 0, 1, -(tTotalLength - 1));
     }
@@ -398,16 +394,7 @@ public class MTEResearchCompleter extends MTEEnhancedMultiBlockBase<MTEResearchC
         int tTotalLength = Math.min(MAX_LENGTH, stackSize.stackSize + 2);
         for (int i = 1; i < tTotalLength; i++) {
             mLength = i;
-            built = survivalBuildPiece(
-                STRUCTURE_PIECE_LATER_HINT,
-                stackSize,
-                1,
-                1,
-                -i,
-                elementBudget,
-                env,
-                false,
-                true);
+            built = survivalBuildPiece(STRUCTURE_PIECE_LATER, stackSize, 1, 1, -i, elementBudget, env, false, true);
             if (built >= 0) return built;
         }
         mLength = tTotalLength;

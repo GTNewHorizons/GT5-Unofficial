@@ -25,9 +25,11 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -71,6 +73,8 @@ import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.structure.IStructureElement;
+import com.gtnewhorizon.structurelib.structure.IStructureWalker;
+import com.gtnewhorizon.structurelib.util.Vec3Impl;
 import com.gtnewhorizons.modularui.api.NumberFormatMUI;
 import com.gtnewhorizons.modularui.api.drawable.FluidDrawable;
 import com.gtnewhorizons.modularui.api.drawable.ItemDrawable;
@@ -277,6 +281,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
      * refactor if needed).
      */
     private final List<StructureError> structureErrors = new ArrayList<>();
+    private @Nullable List<Vec3Impl> structureBlocks;
 
     protected static final byte INTERRUPT_SOUND_INDEX = 8;
     protected static final byte PROCESS_START_SOUND_INDEX = 1;
@@ -584,6 +589,61 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
         for (MTEHatch hatch : hatches) {
             hatch.updateCraftingIcon(null, getBaseMetaTileEntity());
         }
+    }
+
+    /**
+     * Rechecks a formed machine on the server and returns the non-air world positions of its accepted StructureLib
+     * pieces in visit order. The controller marker is not a structure element. Custom checks that bypass the piece
+     * walkers are not captured. Returns an empty set if the machine is unformed or the check fails.
+     */
+    public Set<Vec3Impl> getFormedStructureBlocks() {
+        if (!mMachine || structureBlocks != null) return Collections.emptySet();
+        IGregTechTileEntity base = getBaseMetaTileEntity();
+        if (!base.isServerSide()) return Collections.emptySet();
+
+        structureBlocks = new ArrayList<>();
+        try {
+            if (!checkStructure(true, base)) return Collections.emptySet();
+            return new LinkedHashSet<>(structureBlocks);
+        } finally {
+            structureBlocks = null;
+        }
+    }
+
+    /** Save the current piece boundary before trying an alternative layout. */
+    protected final int markStructureBlocks() {
+        return structureBlocks == null ? 0 : structureBlocks.size();
+    }
+
+    protected final void discardStructureBlocksFrom(int mark) {
+        if (structureBlocks != null) structureBlocks.subList(mark, structureBlocks.size())
+            .clear();
+    }
+
+    /** Ordinary structure checks keep their original walker and allocate no position data. */
+    @ApiStatus.Internal
+    public final <T> IStructureWalker<T> trackStructurePiece(IStructureWalker<T> walker) {
+        if (structureBlocks == null) return walker;
+        int start = markStructureBlocks();
+        return new IStructureWalker<>() {
+
+            @Override
+            public boolean visit(IStructureElement<T> element, World world, int x, int y, int z, int a, int b, int c) {
+                if (!walker.visit(element, world, x, y, z, a, b, c)) {
+                    discardStructureBlocksFrom(start);
+                    return false;
+                }
+                if (!world.isAirBlock(x, y, z)) structureBlocks.add(new Vec3Impl(x, y, z));
+                return true;
+            }
+
+            @Override
+            public boolean blockNotLoaded(IStructureElement<T> element, World world, int x, int y, int z, int a, int b,
+                int c) {
+                discardStructureBlocksFrom(start);
+                return walker.blockNotLoaded(element, world, x, y, z, a, b, c);
+            }
+        };
     }
 
     public boolean checkStructure(boolean aForceReset, IGregTechTileEntity aBaseMetaTileEntity) {

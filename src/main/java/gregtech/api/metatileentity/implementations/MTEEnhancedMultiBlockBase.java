@@ -318,7 +318,7 @@ public abstract class MTEEnhancedMultiBlockBase<T extends MTEEnhancedMultiBlockB
                 horizontalOffset,
                 verticalOffset,
                 depthOffset,
-                centerWalker);
+                trackStructurePiece(centerWalker));
         }
 
         return success;
@@ -363,7 +363,7 @@ public abstract class MTEEnhancedMultiBlockBase<T extends MTEEnhancedMultiBlockB
                 horizontalOffset,
                 verticalOffset,
                 depthOffset,
-                centerWalker);
+                trackStructurePiece(centerWalker));
         }
 
         return checker.success;
