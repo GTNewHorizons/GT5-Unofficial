@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 
@@ -78,7 +79,7 @@ public final class USSStarRegistry {
         }
         return STARS.get(
             starType.name()
-                .toLowerCase());
+                .toLowerCase(Locale.ROOT));
     }
 
     /**

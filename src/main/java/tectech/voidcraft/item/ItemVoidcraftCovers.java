@@ -151,7 +151,7 @@ public final class ItemVoidcraftCovers extends Item {
             aList.add(
                 EnumChatFormatting.GRAY + translateToLocalFormatted(
                     "tt.voidcraft_cover.fuel_tank",
-                    NumberFormatUtil.formatNumber(cover.getFuelCapacity())));
+                    NumberFormatUtil.formatFluid(cover.getFuelCapacity()) + " " + NumberFormatUtil.getFluidUnit()));
         }
         if (cover.isEngine()) {
             VoidcraftEngineType family = cover.getEngineType();
@@ -167,7 +167,8 @@ public final class ItemVoidcraftCovers extends Item {
                     aList.add(
                         EnumChatFormatting.GRAY + translateToLocalFormatted(
                             "tt.voidcraft_cover.engine_fuel",
-                            NumberFormatUtil.formatNumber(cover.getTravelFuelPerTick()),
+                            NumberFormatUtil.formatFluid(cover.getTravelFuelPerTick()) + " "
+                                + NumberFormatUtil.getFluidUnit(),
                             fuel.getLocalizedName()));
                 }
             }
@@ -201,7 +202,7 @@ public final class ItemVoidcraftCovers extends Item {
                 aList.add(
                     EnumChatFormatting.GRAY + translateToLocalFormatted(
                         "tt.voidcraft_cover.launch_fuel",
-                        NumberFormatUtil.formatNumber(cover.getLaunchFuel()),
+                        NumberFormatUtil.formatFluid(cover.getLaunchFuel()) + " " + NumberFormatUtil.getFluidUnit(),
                         feeFuel.getLocalizedName()));
             }
         }

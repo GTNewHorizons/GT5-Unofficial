@@ -911,10 +911,10 @@ public final class VoidcraftUSS {
         }
         // The per-planet ore reserves (the mechanics pass). Null entries = not yet mined.
         List<MaterialReserve> reserves = new ArrayList<>();
-        NBTTagList reservesTag = nbt.getTagList(TAG_PLANET_RESERVES, 9);
+        NBTTagList reservesTag = nbt.getTagList(TAG_PLANET_RESERVES, 10);
         for (int i = 0; i < reservesTag.tagCount(); i++) {
             NBTTagCompound entry = reservesTag.getCompoundTagAt(i);
-            reserves.add(MaterialReserve.readFromNBT(entry));
+            reserves.add(entry.hasNoTags() ? null : MaterialReserve.readFromNBT(entry));
         }
         // The star's fluid reserve (the starlifter pass). Absent tag = not yet siphoned.
         MaterialReserve starReserve = nbt.hasKey(TAG_STAR_FLUID_RESERVE)

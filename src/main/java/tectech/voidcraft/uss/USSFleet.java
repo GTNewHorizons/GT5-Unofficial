@@ -780,15 +780,7 @@ final class USSFleet {
                                                // contract
                 }
             } else {
-                List<ItemStack> stacks = new ArrayList<>();
-                for (int i = 0; i < items.tagCount(); i++) {
-                    NBTTagCompound entry = items.getCompoundTagAt(i);
-                    if (entry == null) continue;
-                    ItemStack stack = ItemStack.loadItemStackFromNBT(entry);
-                    if (stack != null) {
-                        stacks.add(stack);
-                    }
-                }
+                List<ItemStack> stacks = USSShipCargo.toStacks(items);
                 if (!stacks.isEmpty()) {
                     GTUtility.dropItemsOrClusters(world, dropX, dropY, dropZ, stacks);
                 }

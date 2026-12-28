@@ -12,6 +12,7 @@ import net.minecraft.init.Blocks;
 import net.minecraft.world.World;
 import net.minecraftforge.client.event.RenderWorldLastEvent;
 import net.minecraftforge.common.util.ForgeDirection;
+import net.minecraftforge.event.world.WorldEvent;
 
 import org.joml.Matrix4f;
 import org.lwjgl.opengl.GL11;
@@ -106,6 +107,7 @@ public class RenderVoidcraftAssembler {
         int lastBlueprintHash;
         int cells;
         ShipModel model;
+        VoidcraftBlueprint blueprint;
     }
 
     private static final Map<MetaTileEntity, PreviewState> PREVIEW_STATES = new IdentityHashMap<>();
@@ -120,6 +122,13 @@ public class RenderVoidcraftAssembler {
      */
     public static void releaseGeometry() {
         PREVIEW_STATES.clear();
+    }
+
+    @SubscribeEvent
+    public void onWorldUnload(WorldEvent.Unload event) {
+        if (event.world != null && event.world.isRemote) {
+            PREVIEW_STATES.clear();
+        }
     }
 
     public RenderVoidcraftAssembler() {}
@@ -292,6 +301,7 @@ public class RenderVoidcraftAssembler {
             state.cells = cells;
             if (cells == 0) {
                 state.model = null;
+                state.blueprint = null;
                 state.lastBlueprintHash = 0;
                 return;
             }
@@ -304,14 +314,19 @@ public class RenderVoidcraftAssembler {
                         .of(snap.volumeX, snap.volumeY, snap.volumeZ, scan.grid, scan.facingGrid, scan.coverGrid);
             } catch (IllegalArgumentException e) {
                 state.model = null;
+                state.blueprint = null;
                 state.lastBlueprintHash = 0;
                 return;
             }
+            state.blueprint = blueprint;
             int hash = blueprint.hashCode();
             if (hash != state.lastBlueprintHash) {
                 state.lastBlueprintHash = hash;
                 state.model = VoidcraftShipModelCache.get(blueprint);
             }
+        }
+        if (state.blueprint != null) {
+            state.model = VoidcraftShipModelCache.get(state.blueprint);
         }
         if (state.model == null) {
             return;

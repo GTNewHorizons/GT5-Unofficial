@@ -181,32 +181,47 @@ public class ItemVoidcraft extends Item implements IGuiHolder<PlayerInventoryGui
                 "item.tm.voidcraft.stats",
                 NumberFormatUtil.formatNumber(mass),
                 NumberFormatUtil.formatNumber(thrust),
-                String.format("%.2f", speed),
+                NumberFormatUtil.formatNumber(speed),
                 NumberFormatUtil.formatNumber(cargo)));
         if (mining > 0) {
-            aList.add(EnumChatFormatting.GRAY + translateToLocalFormatted("item.tm.voidcraft.stat.mining", mining));
+            aList.add(
+                EnumChatFormatting.GRAY + translateToLocalFormatted(
+                    "item.tm.voidcraft.stat.mining",
+                    NumberFormatUtil.formatNumber(mining)));
         }
         if (scan > 0) {
-            aList.add(EnumChatFormatting.GRAY + translateToLocalFormatted("item.tm.voidcraft.stat.scan", scan));
+            aList.add(
+                EnumChatFormatting.GRAY
+                    + translateToLocalFormatted("item.tm.voidcraft.stat.scan", NumberFormatUtil.formatNumber(scan)));
         }
         if (construction > 0) {
             aList.add(
-                EnumChatFormatting.GRAY
-                    + translateToLocalFormatted("item.tm.voidcraft.stat.construction", construction));
+                EnumChatFormatting.GRAY + translateToLocalFormatted(
+                    "item.tm.voidcraft.stat.construction",
+                    NumberFormatUtil.formatNumber(construction)));
         }
         if (starlifter > 0) {
             aList.add(
-                EnumChatFormatting.GRAY + translateToLocalFormatted("item.tm.voidcraft.stat.starlifter", starlifter));
+                EnumChatFormatting.GRAY + translateToLocalFormatted(
+                    "item.tm.voidcraft.stat.starlifter",
+                    NumberFormatUtil.formatNumber(starlifter)));
         }
         if (logistics > 0) {
             aList.add(
-                EnumChatFormatting.GRAY + translateToLocalFormatted("item.tm.voidcraft.stat.logistics", logistics));
+                EnumChatFormatting.GRAY + translateToLocalFormatted(
+                    "item.tm.voidcraft.stat.logistics",
+                    NumberFormatUtil.formatNumber(logistics)));
         }
         if (buffer > 0) {
-            aList.add(EnumChatFormatting.GRAY + translateToLocalFormatted("item.tm.voidcraft.stat.buffer", buffer));
+            aList.add(
+                EnumChatFormatting.GRAY + translateToLocalFormatted(
+                    "item.tm.voidcraft.stat.buffer",
+                    NumberFormatUtil.formatNumber(buffer)));
         }
         if (draw > 0) {
-            aList.add(EnumChatFormatting.GRAY + translateToLocalFormatted("item.tm.voidcraft.stat.draw", draw));
+            aList.add(
+                EnumChatFormatting.GRAY
+                    + translateToLocalFormatted("item.tm.voidcraft.stat.draw", NumberFormatUtil.formatNumber(draw)));
         }
         addPowerLines(nbt, aList);
         long thrusters = VoidcraftNbt.readLong(nbt, VoidcraftNbt.TAG_THRUSTERS);
@@ -215,7 +230,9 @@ public class ItemVoidcraft extends Item implements IGuiHolder<PlayerInventoryGui
         int frameTier = VoidcraftNbt.readInt(nbt, VoidcraftNbt.TAG_FRAME_TIER);
         if (thrusters > 0) {
             aList.add(
-                EnumChatFormatting.GRAY + translateToLocalFormatted("item.tm.voidcraft.stat.thrusters", thrusters));
+                EnumChatFormatting.GRAY + translateToLocalFormatted(
+                    "item.tm.voidcraft.stat.thrusters",
+                    NumberFormatUtil.formatNumber(thrusters)));
             aList.add(
                 EnumChatFormatting.GRAY + translateToLocalFormatted(
                     "item.tm.voidcraft.stat.engine",
@@ -227,7 +244,7 @@ public class ItemVoidcraft extends Item implements IGuiHolder<PlayerInventoryGui
                 aList.add(
                     EnumChatFormatting.GRAY + translateToLocalFormatted(
                         "item.tm.voidcraft.stat.fuel",
-                        NumberFormatUtil.formatNumber(fuelCapacity),
+                        NumberFormatUtil.formatFluid(fuelCapacity) + " " + NumberFormatUtil.getFluidUnit(),
                         fuel.getLocalizedName()));
             }
         }
@@ -244,7 +261,7 @@ public class ItemVoidcraft extends Item implements IGuiHolder<PlayerInventoryGui
                 aList.add(
                     EnumChatFormatting.GRAY + translateToLocalFormatted(
                         "item.tm.voidcraft.stat.launch_fuel",
-                        NumberFormatUtil.formatNumber(fee.getValue()),
+                        NumberFormatUtil.formatFluid(fee.getValue()) + " " + NumberFormatUtil.getFluidUnit(),
                         feeFuel.getLocalizedName(),
                         blueprint.countCover(fee.getKey()),
                         fee.getKey()

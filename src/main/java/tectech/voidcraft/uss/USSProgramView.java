@@ -197,10 +197,7 @@ public final class USSProgramView {
                 break;
             }
             case USSCommand.REPAIR:
-                if (p.hasKey(USSProgramDefaults.PARAM_TARGET)) {
-                    s.add(
-                        new Slot(USSProgramDefaults.PARAM_TARGET, p.getString(USSProgramDefaults.PARAM_TARGET), false));
-                }
+                s.add(new Slot(USSProgramDefaults.PARAM_TARGET, p.getString(USSProgramDefaults.PARAM_TARGET), false));
                 break;
             default:
                 break; // MINE / SCAN / SIPHON / STOP take no arguments

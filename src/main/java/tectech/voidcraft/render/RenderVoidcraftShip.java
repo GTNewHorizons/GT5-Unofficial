@@ -270,7 +270,7 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
         // Phase D: the Voidbase construction sites (gray wireframe + progressive fill) and the standing bases
         // (static models) — drawn before the ships so the fleet renders on top of them.
         renderSites(sites, planets, starSize, x, y, z, worldTime, partialTicks);
-        renderBases(bases, planets, starSize, x, y, z, worldTime, partialTicks, transferPositions);
+        renderBases(fleet, bases, planets, starSize, x, y, z, worldTime, partialTicks, transferPositions);
 
         // Gateway render pass: a star-facing opaque TUBE (0.1 blocks deep) with a flat 25% cyan event plane in its
         // bore,
@@ -291,6 +291,7 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
         // endpoints are ships and/or bases, so neither is known while a single member is being drawn).
         for (int i = 0; i < ships.size(); i++) {
             renderShip(
+                fleet,
                 ships.get(i),
                 i,
                 x,
@@ -698,9 +699,9 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
         out[2] = cz + (uz * ca + vz * sa) * radius + nz * axisOffset;
     }
 
-    private void renderShip(NBTTagCompound entry, int index, double x, double y, double z, long worldTime,
-        float partialTicks, List<TileEntityEyeOfHarmony.PlanetSpec> planets, float starSize, World world,
-        List<NBTTagCompound> sites, Map<String, double[]> transferPositions) {
+    private void renderShip(TileEntityVoidcraftShip fleet, NBTTagCompound entry, int index, double x, double y,
+        double z, long worldTime, float partialTicks, List<TileEntityEyeOfHarmony.PlanetSpec> planets, float starSize,
+        World world, List<NBTTagCompound> sites, Map<String, double[]> transferPositions) {
         NBTTagCompound payload = entry.getCompoundTag(TileEntityVoidcraftShip.TAG_ENTRY_PAYLOAD);
         if (payload == null) {
             return;
@@ -720,7 +721,7 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
         double shipSpeed = entry.hasKey(TileEntityVoidcraftShip.TAG_ENTRY_SPEED)
             ? entry.getDouble(TileEntityVoidcraftShip.TAG_ENTRY_SPEED)
             : VoidcraftNbt.readDouble(payload, VoidcraftNbt.TAG_SPEED);
-        VoidcraftBlueprint blueprint = VoidcraftNbt.read(payload);
+        VoidcraftBlueprint blueprint = fleet.getShipBlueprint(entry);
         if (blueprint == null) {
             return;
         }
@@ -1742,9 +1743,9 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
      * from the base to the anchor body — the same beam the ships fire, fading in/out over the leg
      * (VoidcraftShipFx.beamFade).
      */
-    private static void renderBases(List<NBTTagCompound> bases, List<TileEntityEyeOfHarmony.PlanetSpec> planets,
-        float starSize, double x, double y, double z, long worldTime, float partialTicks,
-        Map<String, double[]> transferPositions) {
+    private static void renderBases(TileEntityVoidcraftShip fleet, List<NBTTagCompound> bases,
+        List<TileEntityEyeOfHarmony.PlanetSpec> planets, float starSize, double x, double y, double z, long worldTime,
+        float partialTicks, Map<String, double[]> transferPositions) {
         if (bases == null || bases.isEmpty()) {
             return;
         }
@@ -1756,7 +1757,7 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
         for (NBTTagCompound entry : bases) {
             NBTTagCompound payload = entry.getCompoundTag(TileEntityVoidcraftShip.TAG_ENTRY_PAYLOAD);
             // A BASE payload (15x15x15, cover components included) — the base reader, not the ship reader.
-            VoidcraftBlueprint blueprint = payload != null ? VoidcraftNbt.readBase(payload) : null;
+            VoidcraftBlueprint blueprint = fleet.getBaseBlueprint(entry);
             if (blueprint == null) {
                 continue;
             }

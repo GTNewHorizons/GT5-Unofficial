@@ -55,7 +55,13 @@ final class USSShipActions {
             return false;
         }
         String name = bpTag.hasKey(VoidcraftNbt.TAG_NAME) ? bpTag.getString(VoidcraftNbt.TAG_NAME) : "Voidbase";
-        USSBaseSite site = m.createOrGetBaseSite(anchor, blueprint, name);
+        USSBaseSite existingSite = m.getBaseSite(anchor);
+        if (existingSite != null && !existingSite.blueprint()
+            .equals(blueprint)) {
+            m.log(ship, "CONSTRUCT: ship blueprint does not match the site at " + anchor + " - skipping");
+            return false;
+        }
+        USSBaseSite site = existingSite != null ? existingSite : m.createOrGetBaseSite(anchor, blueprint, name);
         // The base's infrastructure cargo (the dedicated hold keys) lands on the site NOW (unpaced — the
         // finished base's hold receives it at spawn) and never enters the parts transfer total.
         m.infrastructure.deliverInfraCargo(ship, site);
@@ -113,6 +119,15 @@ final class USSShipActions {
         USSBaseSite site = anchor != null ? m.getBaseSite(anchor) : null;
         // No site, or no leg (nothing was transferred, or the site completed and the base took its place): done.
         if (site == null || site.constructLegId() <= 0) {
+            return false;
+        }
+        NBTTagCompound payload = ship.getPayload();
+        VoidcraftBlueprint blueprint = payload != null && payload.hasKey(VoidcraftNbt.TAG_BUILD_BLUEPRINT)
+            ? VoidcraftNbt.readBase(payload.getCompoundTag(VoidcraftNbt.TAG_BUILD_BLUEPRINT))
+            : null;
+        if (blueprint == null || !site.blueprint()
+            .equals(blueprint)) {
+            m.log(ship, "CONSTRUCT: ship blueprint does not match the site at " + anchor + " - skipping");
             return false;
         }
         if (m.getBase(anchor) != null || site.isComplete()) {
@@ -778,7 +793,7 @@ final class USSShipActions {
         }
         USSStabilize.Session session = new USSStabilize.Session();
         session.ticks = ticks;
-        session.fieldGeneratorTicks = USSConstants.STABILIZE_FIELD_GENERATOR_INTERVAL_TICKS;
+        session.fieldGeneratorTicks = 0L;
         session.weight = 0;
         m.stabilizes.put(ship.getFlightId(), session);
         m.log(

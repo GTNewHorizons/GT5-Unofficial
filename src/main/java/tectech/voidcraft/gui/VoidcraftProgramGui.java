@@ -924,7 +924,7 @@ public class VoidcraftProgramGui {
         }
     }
 
-    /** A target: the MOVE menu, or a free name / index with quick chips (Nearby / Self). */
+    /** A target: the MOVE menu, or a fleet name / index with quick chips. */
     private void targetEditor(Flow f, USSProgramView.Row row, USSProgramView.Slot slot) {
         if ("MOVE".equals(row.label)) {
             DropDownMenu dd = new DropDownMenu();
@@ -945,13 +945,6 @@ public class VoidcraftProgramGui {
             f.child(
                 dd.size(100, 12)
                     .tooltip(t -> t.add(IKey.str("Where the craft flies"))));
-            f.child(text("or", C_DIM, 0.75F));
-            f.child(
-                textField(
-                    sel < targets.length ? "" : slot.display,
-                    70,
-                    "name / var",
-                    text -> sendAction(paramJson(row, USSProgramDefaults.PARAM_TARGET, text))));
             return;
         }
         boolean repair = "REPAIR".equals(row.label);

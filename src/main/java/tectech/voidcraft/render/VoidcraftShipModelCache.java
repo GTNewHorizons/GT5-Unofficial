@@ -22,13 +22,20 @@ import tectech.voidcraft.ship.VoidcraftBlueprint;
 public final class VoidcraftShipModelCache {
 
     /** Cache capacity (distinct ship shapes kept in memory). */
-    private static final int CAPACITY = 16;
+    private static final int CAPACITY = 64;
 
     private static final Map<Integer, ShipModel> CACHE = new LinkedHashMap<Integer, ShipModel>(16, 0.75f, true) {
 
         @Override
         protected boolean removeEldestEntry(Map.Entry<Integer, ShipModel> eldest) {
-            return size() > CAPACITY;
+            if (size() <= CAPACITY) {
+                return false;
+            }
+            ShipModel model = eldest.getValue();
+            if (model != null && model.vao != null) {
+                model.vao.delete();
+            }
+            return true;
         }
     };
 

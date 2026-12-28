@@ -215,6 +215,9 @@ public final class VoidcraftCargoPool {
     }
 
     private static boolean canStack(ItemStack a, ItemStack b) {
-        return a.getItem() == b.getItem() && a.getItemDamage() == b.getItemDamage();
+        return a.getItem() == b.getItem() && a.getItemDamage() == b.getItemDamage()
+            && (a.getTagCompound() == null ? b.getTagCompound() == null
+                : a.getTagCompound()
+                    .equals(b.getTagCompound()));
     }
 }

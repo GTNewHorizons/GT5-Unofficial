@@ -8,6 +8,7 @@ import org.jetbrains.annotations.Nullable;
 
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
+import gregtech.api.enums.OrePrefixes;
 import gregtech.api.objects.ItemData;
 import gregtech.api.util.GTOreDictUnificator;
 import gregtech.api.util.GTUtility;
@@ -32,7 +33,7 @@ import tectech.voidcraft.ship.VoidcraftCoverRegistry;
  * <li>Voidcraft hull parts → the blueprint parts-list keys ({@code block.<component>} / {@code cover.<cover>})</li>
  * <li>Infrastructure payloads (Power Satellite, the builder components, the UMV / UXV Field Generators) → their
  * dedicated keys ({@link USSInfra} / {@link USSConstants})</li>
- * <li>anything else → the item's unlocalized name + {@code :} + meta</li>
+ * <li>anything else → the item's registry name + {@code :} + meta; NBT-tagged stacks are refused</li>
  * </ul>
  *
  * <p>
@@ -51,10 +52,10 @@ public final class USSItemCargo {
      * untouched).
      *
      * @param stack the stack on the gateway's input side
-     * @return the key the hold stores the stack under (never null for a valid stack)
+     * @return the key the hold stores the stack under, or null for an invalid, unregistered, or NBT-tagged stack
      */
     public static String keyOf(ItemStack stack) {
-        if (GTUtility.isStackInvalid(stack)) {
+        if (GTUtility.isStackInvalid(stack) || stack.hasTagCompound()) {
             return null;
         }
         if (stack.getItem() == ItemVoidcraftSatellite.INSTANCE) {
@@ -84,12 +85,16 @@ public final class USSItemCargo {
             return "cover." + cover.name();
         }
         ItemData data = GTOreDictUnificator.getAssociation(stack);
-        if (data != null && data.mMaterial != null && data.mMaterial.mMaterial != null) {
+        if (data != null && data.mPrefix == OrePrefixes.dust
+            && data.mMaterial != null
+            && data.mMaterial.mMaterial != null) {
             return data.mMaterial.mMaterial.getName();
         }
-        return stack.getItem()
-            .getUnlocalizedNameInefficiently(stack) + ":"
-            + stack.getItemDamage();
+        String registryName = Item.itemRegistry.getNameForObject(stack.getItem());
+        if (registryName == null) {
+            return null;
+        }
+        return registryName + ":" + stack.getItemDamage();
     }
 
     /**

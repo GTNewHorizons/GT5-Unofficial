@@ -7,8 +7,6 @@ import static gregtech.api.enums.HatchElement.InputHatch;
 import static gregtech.api.enums.HatchElement.OutputBus;
 import static gregtech.api.enums.HatchElement.OutputHatch;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
-import static net.minecraft.util.EnumChatFormatting.RESET;
-import static net.minecraft.util.EnumChatFormatting.YELLOW;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -44,6 +42,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import com.google.common.collect.ImmutableList;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IItemSource;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -67,6 +66,7 @@ import gregtech.api.structure.error.StructureErrorRegistry;
 import gregtech.api.structure.error.StructureErrors;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.api.util.scanner.ChatComponentFluidUnit;
 import gregtech.api.util.shutdown.ShutDownReason;
 import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.tileentities.machines.MTEHatchInputBusME;
@@ -169,6 +169,9 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
 
     /** Star lifecycle model (persisted in NBT — the state survives chunk/world reloads). */
     VoidcraftUSS uss = VoidcraftUSS.cold();
+
+    /** Allows inventory teardown while the lit star's controller slot is otherwise locked. */
+    private boolean controllerLockSuspended;
 
     /**
      * Voidbase construction sites (one per anchor — a Constructor's CONSTRUCT leg creates or fills them; a
@@ -584,7 +587,7 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
             }
             return true;
         }
-        if (getControllerSlot() == null) {
+        if (getControllerSlot() == null && !isStarIgnited()) {
             ItemStack heldItem = aPlayer.getHeldItem();
             if (heldItem != null && heldItem.getItem() == ItemUSSController.INSTANCE) {
                 mInventory[getControllerSlotIndex()] = heldItem.copy();
@@ -594,6 +597,27 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
             }
         }
         return super.onRightclick(aBaseMetaTileEntity, aPlayer);
+    }
+
+    @Override
+    public boolean isSlotLocked(int slot) {
+        return slot == getControllerSlotIndex() && isStarIgnited() && !controllerLockSuspended;
+    }
+
+    @Override
+    public void setInventorySlotContents(int index, ItemStack stack) {
+        if (isSlotLocked(index)) {
+            return;
+        }
+        super.setInventorySlotContents(index, stack);
+    }
+
+    @Override
+    public ItemStack decrStackSize(int index, int amount) {
+        if (isSlotLocked(index)) {
+            return null;
+        }
+        return super.decrStackSize(index, amount);
     }
 
     @Override
@@ -617,6 +641,9 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
             uss = VoidcraftUSS.cold();
         }
         if (uss.isIgnited()) {
+            if (aTick % 20 == 0) {
+                aBaseMetaTileEntity.markDirty();
+            }
             // A system resumed after a pause (stopMachine hid the render block): bring the star back.
             if (animationsEnabled && !renderSync.hasRenderBlock()) {
                 renderSync.createRenderBlock(uss.getTier());
@@ -872,7 +899,12 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
 
     @Override
     public void onBlockDestroyed() {
-        super.onBlockDestroyed();
+        controllerLockSuspended = true;
+        try {
+            super.onBlockDestroyed();
+        } finally {
+            controllerLockSuspended = false;
+        }
         fleet.discardAllShips();
         resetAccelerationCycle();
         renderSync.destroyRenderBlock();
@@ -1045,7 +1077,14 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
      *         payload)
      */
     public boolean launchShip(NBTTagCompound payload, int[] gatewayPos, int[] bayPos) {
-        return fleet.launchShip(payload, gatewayPos, bayPos);
+        boolean launched = fleet.launchShip(payload, gatewayPos, bayPos);
+        if (launched) {
+            IGregTechTileEntity base = getBaseMetaTileEntity();
+            if (base != null) {
+                base.markDirty();
+            }
+        }
+        return launched;
     }
 
     /**
@@ -1055,7 +1094,14 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
      * @param transitBoost the speed multiplier of the legs entering and leaving the system (&gt;= 1)
      */
     public boolean launchShip(NBTTagCompound payload, int[] gatewayPos, int[] bayPos, int transitBoost) {
-        return fleet.launchShip(payload, gatewayPos, bayPos, transitBoost);
+        boolean launched = fleet.launchShip(payload, gatewayPos, bayPos, transitBoost);
+        if (launched) {
+            IGregTechTileEntity base = getBaseMetaTileEntity();
+            if (base != null) {
+                base.markDirty();
+            }
+        }
+        return launched;
     }
 
     // region USSPilotWorld (programming framework, Phase C — the game seam the pilots run against)
@@ -1077,6 +1123,10 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
     @Override
     public void onWorkComplete(VoidcraftActiveShip ship, int workKind, String targetKind, int targetIndex) {
         fleet.onWorkComplete(ship, workKind, targetKind, targetIndex);
+        IGregTechTileEntity base = getBaseMetaTileEntity();
+        if (base != null) {
+            base.markDirty();
+        }
     }
 
     /**
@@ -1456,7 +1506,7 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
             str.add(
                 new ChatComponentTranslation(
                     "tt.voidcraft_uss.tier.label",
-                    "" + YELLOW + (model.getTier() + 1) + RESET));
+                    new ChatComponentNumber(model.getTier() + 1)));
             str.add(
                 new ChatComponentTranslation(
                     "tt.voidcraft_uss.star.label",
@@ -1466,7 +1516,7 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
             str.add(
                 new ChatComponentTranslation(
                     "tt.voidcraft_uss.lifespan.label",
-                    "" + YELLOW + model.getLifespanRemaining() + RESET));
+                    new ChatComponentNumber(model.getLifespanRemaining())));
             // Stellar acceleration: the last completed second — the tachyon fluid drained, the lifespan ticks it
             // shortened, and the orbit clock's rate (ticks per tick) while that second runs.
             str.add(new ChatComponentTranslation("tt.voidcraft_uss.acceleration.header"));
@@ -1474,21 +1524,32 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
                 str.add(
                     new ChatComponentTranslation(
                         "tt.voidcraft_uss.acceleration.tachyon",
-                        "" + YELLOW + lastAccelerationSecondMB + RESET));
+                        ChatComponentFluidUnit.amount(lastAccelerationSecondMB, EnumChatFormatting.YELLOW)));
                 str.add(
                     new ChatComponentTranslation(
                         "tt.voidcraft_uss.acceleration.reduction",
-                        "-" + YELLOW
-                            + USSStellarEvolution.lifespanReductionPerSecond(lastAccelerationSecondMB)
-                            + RESET));
+                        new ChatComponentText("-").appendSibling(
+                            new ChatComponentNumber(
+                                USSStellarEvolution.lifespanReductionPerSecond(lastAccelerationSecondMB)))));
                 str.add(
                     new ChatComponentTranslation(
                         "tt.voidcraft_uss.acceleration.orbit",
-                        "x" + USSStellarEvolution.orbitAdvancePerTick(lastAccelerationSecondMB)));
+                        new ChatComponentText("x").appendSibling(
+                            new ChatComponentNumber(
+                                USSStellarEvolution.orbitAdvancePerTick(lastAccelerationSecondMB)))));
             } else {
-                str.add(new ChatComponentTranslation("tt.voidcraft_uss.acceleration.tachyon", "0"));
-                str.add(new ChatComponentTranslation("tt.voidcraft_uss.acceleration.reduction", "0"));
-                str.add(new ChatComponentTranslation("tt.voidcraft_uss.acceleration.orbit", "x1"));
+                str.add(
+                    new ChatComponentTranslation(
+                        "tt.voidcraft_uss.acceleration.tachyon",
+                        ChatComponentFluidUnit.amount(0, EnumChatFormatting.YELLOW)));
+                str.add(
+                    new ChatComponentTranslation(
+                        "tt.voidcraft_uss.acceleration.reduction",
+                        new ChatComponentNumber(0)));
+                str.add(
+                    new ChatComponentTranslation(
+                        "tt.voidcraft_uss.acceleration.orbit",
+                        new ChatComponentText("x").appendSibling(new ChatComponentNumber(1))));
             }
             // Stellar Injector (the Stellar Evolution pass): the star's size progress against the 1.5x cap, the
             // buffer's
@@ -1506,14 +1567,20 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
             str.add(
                 new ChatComponentTranslation(
                     "tt.voidcraft_uss.injector.buffer",
-                    (buffer == null ? 0L : buffer.usedUnits()) + " / " + (buffer == null ? 0L : buffer.getCapacity())));
+                    new ChatComponentText("")
+                        .appendSibling(new ChatComponentNumber(buffer == null ? 0L : buffer.usedUnits()))
+                        .appendText(" / ")
+                        .appendSibling(new ChatComponentNumber(buffer == null ? 0L : buffer.getCapacity()))));
             long shellCount = model.getInfrastructure()
                 .count(USSInfraBuild.key(USSInfraBuild.INJECTOR, USSInfraBuild.TARGET_STAR, -1));
             long shellCap = infraShellCapacity(USSInfraBuild.INJECTOR, USSInfraBuild.TARGET_STAR, -1);
             str.add(
                 new ChatComponentTranslation(
                     "tt.voidcraft_uss.injector.shell",
-                    new ChatComponentText("").appendText(shellCount + " / " + shellCap + " ")
+                    new ChatComponentText("").appendSibling(new ChatComponentNumber(shellCount))
+                        .appendText(" / ")
+                        .appendSibling(new ChatComponentNumber(shellCap))
+                        .appendText(" ")
                         .appendSibling(
                             new ChatComponentTranslation(
                                 shellCap > 0L && shellCount >= shellCap ? "tt.voidcraft_uss.injector.active"
@@ -1556,14 +1623,17 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
             }
         }
         if (shipCount > 0) {
-            str.add(new ChatComponentTranslation("tt.voidcraft_uss.ships.header", String.valueOf(shipCount)));
+            str.add(new ChatComponentTranslation("tt.voidcraft_uss.ships.header", new ChatComponentNumber(shipCount)));
             int shown = 0;
             for (VoidcraftActiveShip ship : activeShips) {
                 if (ship.getAnchor() != null) {
                     continue; // anchored stations get their own section below
                 }
                 if (shown++ >= 3) {
-                    str.add(new ChatComponentTranslation("tt.voidcraft_uss.ships.more", String.valueOf(shipCount - 3)));
+                    str.add(
+                        new ChatComponentTranslation(
+                            "tt.voidcraft_uss.ships.more",
+                            new ChatComponentNumber(shipCount - 3)));
                     break;
                 }
                 str.add(
@@ -1574,7 +1644,9 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
                                 new ChatComponentTranslation(
                                     ship.getState()
                                         .getLangKey()))
-                            .appendText(" " + YELLOW + ship.getTicksRemaining() + RESET + "t")));
+                            .appendText(" ")
+                            .appendSibling(new ChatComponentNumber(ship.getTicksRemaining()))
+                            .appendText("t")));
             }
         }
         // Voidbases: the construction sites (in progress) and the anchored stations.
@@ -1584,13 +1656,9 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
                 str.add(
                     new ChatComponentTranslation(
                         "tt.voidcraft_uss.infodata.site.line",
-                        anchorName(site.anchor()) + " — "
-                            + site.name()
-                            + " "
-                            + YELLOW
-                            + (int) (site.progressFraction() * 100)
-                            + RESET
-                            + "%"));
+                        anchorComponent(site.anchor()),
+                        new ChatComponentText(site.name() + " ")
+                            .appendSibling(new ChatComponentNumber((int) (site.progressFraction() * 100)))));
             }
             for (VoidcraftActiveShip base : activeShips) {
                 if (base.getAnchor() == null) {
@@ -1599,14 +1667,11 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
                 str.add(
                     new ChatComponentTranslation(
                         "tt.voidcraft_uss.infodata.base.line",
-                        base.getName() + " "
-                            + anchorName(base.getAnchor())
-                            + " — integrity "
-                            + YELLOW
-                            + base.getIntegrity()
-                            + "/"
-                            + base.maxIntegrity()
-                            + RESET));
+                        base.getName(),
+                        anchorComponent(base.getAnchor()),
+                        new ChatComponentText("").appendSibling(new ChatComponentNumber(base.getIntegrity()))
+                            .appendText("/")
+                            .appendSibling(new ChatComponentNumber(base.maxIntegrity()))));
             }
         }
     }
@@ -1625,15 +1690,14 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
         return material == null ? "?" : material.getName();
     }
 
-    /** The localized in-game name of a Voidbase anchor (star / planet i / ripple j). */
-    private static String anchorName(USSBaseAnchor anchor) {
+    /** A client-translatable name for a Voidbase anchor (star / planet i / ripple j). */
+    private static IChatComponent anchorComponent(USSBaseAnchor anchor) {
         if (anchor.isStar()) {
-            return StatCollector.translateToLocal("tt.voidcraft_uss.anchor.star");
+            return new ChatComponentTranslation("tt.voidcraft_uss.anchor.star");
         }
-        if (anchor.isPlanet()) {
-            return StatCollector.translateToLocal("tt.voidcraft_uss.anchor.planet") + " " + anchor.index();
-        }
-        return StatCollector.translateToLocal("tt.voidcraft_uss.anchor.ripple") + " " + anchor.index();
+        String key = anchor.isPlanet() ? "tt.voidcraft_uss.anchor.planet" : "tt.voidcraft_uss.anchor.ripple";
+        return new ChatComponentTranslation(key).appendText(" ")
+            .appendSibling(new ChatComponentNumber(anchor.index()));
     }
 
     @Override

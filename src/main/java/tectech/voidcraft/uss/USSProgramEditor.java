@@ -313,6 +313,7 @@ public final class USSProgramEditor {
      * <li>WAIT: {@code ticks} (long, 0..2147483647);</li>
      * <li>SEND / TAKE: {@code amount} (long ≥ -1; -1 = ALL), {@code filter} (string, "*" = match all),
      * {@code target} (string — a fleet index or a ship name).</li>
+     * <li>REPAIR: {@code target} (empty, {@code SELF}, a fleet index, or a ship name).</li>
      * </ul>
      *
      * @param program  the program
@@ -670,6 +671,11 @@ public final class USSProgramEditor {
                     return null;
                 }
                 return "unknown STABILIZE parameter '" + key + "'";
+            case USSCommand.REPAIR:
+                if (USSProgramDefaults.PARAM_TARGET.equals(key)) {
+                    return null;
+                }
+                return "unknown REPAIR parameter '" + key + "'";
             case USSCommand.SEND:
             case USSCommand.TAKE:
                 if (USSProgramDefaults.PARAM_AMOUNT.equals(key) || USSProgramDefaults.PARAM_FILTER.equals(key)
@@ -716,8 +722,12 @@ public final class USSProgramEditor {
             Long v = parseLong(raw);
             return (v != null && v >= -1L) ? null : "amount must be a number ≥ -1 (-1 = ALL)";
         }
-        if ((cmdId == USSCommand.SEND || cmdId == USSCommand.TAKE)
-            && (USSProgramDefaults.PARAM_FILTER.equals(key) || USSProgramDefaults.PARAM_TARGET.equals(key))) {
+        if ((cmdId == USSCommand.SEND || cmdId == USSCommand.TAKE) && USSProgramDefaults.PARAM_FILTER.equals(key)) {
+            String s = (raw == null) ? "" : raw.trim();
+            return s.length() <= 32 ? null : "too long (max 32 characters)";
+        }
+        if ((cmdId == USSCommand.SEND || cmdId == USSCommand.TAKE || cmdId == USSCommand.REPAIR)
+            && USSProgramDefaults.PARAM_TARGET.equals(key)) {
             String s = (raw == null) ? "" : raw.trim();
             return s.length() <= 32 ? null : "too long (max 32 characters)";
         }
@@ -748,7 +758,7 @@ public final class USSProgramEditor {
             } else if ((cmdId == USSCommand.SEND || cmdId == USSCommand.TAKE)
                 && USSProgramDefaults.PARAM_FILTER.equals(key)) {
                     params.setString(USSProgramDefaults.PARAM_FILTER, raw == null ? "" : raw.trim());
-                } else if ((cmdId == USSCommand.SEND || cmdId == USSCommand.TAKE)
+                } else if ((cmdId == USSCommand.SEND || cmdId == USSCommand.TAKE || cmdId == USSCommand.REPAIR)
                     && USSProgramDefaults.PARAM_TARGET.equals(key)) {
                         params.setString(USSProgramDefaults.PARAM_TARGET, raw == null ? "" : raw.trim());
                     }
@@ -845,6 +855,10 @@ public final class USSProgramEditor {
                         return "a STABILIZE ticks value must be ≥ 0";
                     }
                     return null;
+                case USSCommand.REPAIR: {
+                    String target = p.getString(USSProgramDefaults.PARAM_TARGET);
+                    return target.length() <= 32 ? null : "a REPAIR target is too long (max 32 characters)";
+                }
                 case USSCommand.SEND:
                 case USSCommand.TAKE: {
                     if (p.hasKey(USSProgramDefaults.PARAM_AMOUNT, 3)
@@ -858,7 +872,7 @@ public final class USSProgramEditor {
                     return null;
                 }
                 default:
-                    return null; // STOP / CONSTRUCT / REPAIR / SCAN / SIPHON — unknown extra keys are ignored by the
+                    return null; // STOP / CONSTRUCT / SCAN / SIPHON — unknown extra keys are ignored by the
                                  // executor
             }
         }

@@ -172,9 +172,11 @@ public class MTEVoidcraftStorageBay extends TTMultiblockBase implements ISurviva
                 ItemStack inSlot = busBase.getStackInSlot(i);
                 if (inSlot == null) continue;
                 ItemStack toInsert = inSlot.copy();
-                if (pool.insert(toInsert) > 0) {
-                    // Deplete exactly what was inserted (depleteInput removes a matching stack from the buses).
-                    depleteInput(toInsert);
+                int inserted = pool.insert(toInsert);
+                if (inserted > 0) {
+                    ItemStack deplete = inSlot.copy();
+                    deplete.stackSize = inserted;
+                    depleteInput(deplete);
                 }
             }
         }
@@ -426,7 +428,8 @@ public class MTEVoidcraftStorageBay extends TTMultiblockBase implements ISurviva
         str.add(
             new ChatComponentTranslation(
                 "tt.voidcraft.bay.infodata.slots",
-                "" + YELLOW + used + RESET + " / " + VoidcraftCargoPool.SLOTS));
+                "" + YELLOW + used + RESET,
+                "" + VoidcraftCargoPool.SLOTS));
         if (pool != null) {
             for (int slot = 0; slot < VoidcraftCargoPool.SLOTS; slot++) {
                 ItemStack stack = pool.get(slot);
@@ -434,7 +437,8 @@ public class MTEVoidcraftStorageBay extends TTMultiblockBase implements ISurviva
                 str.add(
                     new ChatComponentTranslation(
                         "tt.voidcraft.bay.infodata.item",
-                        "" + stack.stackSize + " × " + stack.getDisplayName()));
+                        "" + stack.stackSize,
+                        stack.getDisplayName()));
             }
         }
         // The fluid pool (Starlifter Stellar Plasma).
@@ -448,7 +452,8 @@ public class MTEVoidcraftStorageBay extends TTMultiblockBase implements ISurviva
                 str.add(
                     new ChatComponentTranslation(
                         "tt.voidcraft.bay.infodata.fluid",
-                        "" + fluidPool.getAmount(slot) + " mB × " + displayName));
+                        "" + fluidPool.getAmount(slot),
+                        displayName + " mB"));
             }
         }
     }

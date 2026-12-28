@@ -2,7 +2,9 @@ package tectech.voidcraft.render;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
 
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
@@ -13,6 +15,8 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.AxisAlignedBB;
 
 import tectech.thing.block.TileEntityEyeOfHarmony;
+import tectech.voidcraft.ship.VoidcraftBlueprint;
+import tectech.voidcraft.ship.VoidcraftNbt;
 
 /**
  * The ship fleet anchor (Phase 4 pass 5): ONE invisible, non-collidable block per Unstable Solar System carrying
@@ -206,6 +210,10 @@ public class TileEntityVoidcraftShip extends TileEntity {
 
     private final List<NBTTagCompound> ships = new ArrayList<NBTTagCompound>();
 
+    /** Parsed ship and base blueprints, keyed by entry object from the current fleet packet. */
+    private final Map<NBTTagCompound, VoidcraftBlueprint> shipBlueprintCache = new IdentityHashMap<>();
+    private final Map<NBTTagCompound, VoidcraftBlueprint> baseBlueprintCache = new IdentityHashMap<>();
+
     // Pass 7: the system's planets (specs in star-block coordinates) + star size — the client resolves each
     // ship's mission target (TAG_ENTRY_TARGET) against these to hover above the planet's RENDERED position.
     private final List<TileEntityEyeOfHarmony.PlanetSpec> systemPlanets = new ArrayList<TileEntityEyeOfHarmony.PlanetSpec>();
@@ -271,11 +279,40 @@ public class TileEntityVoidcraftShip extends TileEntity {
         return Collections.unmodifiableList(ships);
     }
 
+    /** @return the parsed ship blueprint for an entry, cached for the current fleet packet */
+    public VoidcraftBlueprint getShipBlueprint(NBTTagCompound entry) {
+        return blueprint(entry, shipBlueprintCache, false);
+    }
+
+    /** @return the parsed base blueprint for an entry, cached for the current fleet packet */
+    public VoidcraftBlueprint getBaseBlueprint(NBTTagCompound entry) {
+        return blueprint(entry, baseBlueprintCache, true);
+    }
+
+    private static VoidcraftBlueprint blueprint(NBTTagCompound entry, Map<NBTTagCompound, VoidcraftBlueprint> cache,
+        boolean base) {
+        if (entry == null) {
+            return null;
+        }
+        if (cache.containsKey(entry)) {
+            return cache.get(entry);
+        }
+        NBTTagCompound payload = entry.getCompoundTag(TAG_ENTRY_PAYLOAD);
+        if (payload == null) {
+            cache.put(entry, null);
+            return null;
+        }
+        VoidcraftBlueprint blueprint = base ? VoidcraftNbt.readBase(payload) : VoidcraftNbt.read(payload);
+        cache.put(entry, blueprint);
+        return blueprint;
+    }
+
     /**
      * Replace the whole fleet (the MTE rebuilds the entry list on every launch/completion/state change).
      */
     public void setShips(List<NBTTagCompound> entries) {
         ships.clear();
+        shipBlueprintCache.clear();
         if (entries != null) {
             for (NBTTagCompound entry : entries) {
                 ships.add(entry);
@@ -425,6 +462,7 @@ public class TileEntityVoidcraftShip extends TileEntity {
      */
     public void setBases(List<NBTTagCompound> entries) {
         bases.clear();
+        baseBlueprintCache.clear();
         if (entries != null) {
             for (NBTTagCompound entry : entries) {
                 if (entry != null) {
@@ -560,6 +598,8 @@ public class TileEntityVoidcraftShip extends TileEntity {
     @Override
     public void readFromNBT(NBTTagCompound compound) {
         super.readFromNBT(compound);
+        shipBlueprintCache.clear();
+        baseBlueprintCache.clear();
         ships.clear();
         NBTTagList list = compound.getTagList(TAG_FLEET, 10);
         for (int i = 0; i < list.tagCount(); i++) {

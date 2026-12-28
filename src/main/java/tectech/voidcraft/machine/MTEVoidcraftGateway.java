@@ -9,6 +9,7 @@ import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static net.minecraft.util.StatCollector.translateToLocal;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -187,17 +188,27 @@ public class MTEVoidcraftGateway extends TTMultiblockBase implements ISurvivalCo
 
     @Override
     public boolean onRightclick(IGregTechTileEntity aBaseMetaTileEntity, EntityPlayer aPlayer) {
-        // Insert a Voidbase blueprint into the empty blueprint slot (the item is consumed from the hand; the
-        // blueprint is KEPT in the slot for the next launch). Ships are not inserted by hand — the gateway
-        // consumes them from its input buses.
-        if (blueprint == null && aBaseMetaTileEntity.isServerSide()) {
-            ItemStack heldItem = aPlayer.getHeldItem();
-            if (heldItem != null && heldItem.getItem() == ItemVoidbaseBlueprint.INSTANCE
-                && !ItemVoidbaseBlueprint.isEmptyBlueprint(heldItem)) {
-                blueprint = heldItem.copy();
-                blueprint.stackSize = 1;
-                aPlayer.setCurrentItemOrArmor(0, ItemUtils.depleteStack(heldItem, 1));
+        // Insert a Voidbase blueprint into the empty blueprint slot, or take it back with an empty hand. The item is
+        // consumed from the hand on insertion and remains in the slot for the next launch. Ships are not inserted by
+        // hand — the gateway consumes them from its input buses.
+        if (aBaseMetaTileEntity.isServerSide()) {
+            if (blueprint != null && aPlayer.getHeldItem() == null) {
+                ItemStack retrieved = blueprint;
+                blueprint = null;
+                aPlayer.setCurrentItemOrArmor(0, retrieved);
+                markDirty();
                 return true;
+            }
+            if (blueprint == null) {
+                ItemStack heldItem = aPlayer.getHeldItem();
+                if (heldItem != null && heldItem.getItem() == ItemVoidbaseBlueprint.INSTANCE
+                    && !ItemVoidbaseBlueprint.isEmptyBlueprint(heldItem)) {
+                    blueprint = heldItem.copy();
+                    blueprint.stackSize = 1;
+                    aPlayer.setCurrentItemOrArmor(0, ItemUtils.depleteStack(heldItem, 1));
+                    markDirty();
+                    return true;
+                }
             }
         }
         return super.onRightclick(aBaseMetaTileEntity, aPlayer);
@@ -225,6 +236,31 @@ public class MTEVoidcraftGateway extends TTMultiblockBase implements ISurvivalCo
                 blueprint = stack;
             }
         }
+    }
+
+    @Override
+    public void onBlockDestroyed() {
+        dropBlueprint();
+        super.onBlockDestroyed();
+    }
+
+    /** Drop the reusable blueprint with the gateway instead of leaving it inside the removed machine. */
+    private void dropBlueprint() {
+        if (blueprint == null) {
+            return;
+        }
+        IGregTechTileEntity base = getBaseMetaTileEntity();
+        World world = base == null ? null : base.getWorld();
+        if (world != null && !world.isRemote) {
+            GTUtility.dropItemsOrClusters(
+                world,
+                base.getXCoord() + 0.5f,
+                base.getYCoord() + 0.5f,
+                base.getZCoord() + 0.5f,
+                java.util.Collections.singletonList(blueprint));
+        }
+        blueprint = null;
+        markDirty();
     }
 
     @Override
@@ -310,9 +346,13 @@ public class MTEVoidcraftGateway extends TTMultiblockBase implements ISurvivalCo
         // "tag" key, so writeToNBT must NOT be used here. It is COPIED before the mission is loaded: the
         // launch mutates the payload (the cargo hold, the Constructor's blueprint data + flag), and the input
         // item is consumed by full-NBT equality against the bus's stack — a mutated payload would never match.
-        NBTTagCompound payload = (NBTTagCompound) ship.getTagCompound()
-            .copy();
-        if (payload == null || VoidcraftNbt.read(payload) == null) {
+        NBTTagCompound shipTag = ship.getTagCompound();
+        if (shipTag == null) {
+            reportError(aTick, "invalid_ship");
+            return;
+        }
+        NBTTagCompound payload = (NBTTagCompound) shipTag.copy();
+        if (VoidcraftNbt.read(payload) == null) {
             reportError(aTick, "invalid_ship");
             return;
         }
@@ -340,7 +380,7 @@ public class MTEVoidcraftGateway extends TTMultiblockBase implements ISurvivalCo
         // The opening caps the ship's cross-section; a ship with room to spare transits faster.
         VoidcraftBlueprint sized = VoidcraftNbt.read(payload);
         if (!GatewayLayout.fits(gatewayTier, sized.width, sized.height)) {
-            reportError(aTick, "too_large", " (" + sized.width + "x" + sized.height + ")");
+            reportError(aTick, "too_large", new ChatComponentText("(" + sized.width + "x" + sized.height + ")"));
             return;
         }
         int transitBoost = GatewayLayout.transitBoost(gatewayTier, sized.width, sized.height);
@@ -366,7 +406,9 @@ public class MTEVoidcraftGateway extends TTMultiblockBase implements ISurvivalCo
         // builds with are its cargo — the CONSTRUCT leg credits the site part by part, drawing from the hold (the
         // first Constructor creates the construction site, the rest fill it). Without a blueprint the launch is a
         // plain mission.
-        if (prepareVoidbaseMission(payload)) {
+        payload.removeTag(VoidcraftNbt.TAG_BUILD_MISSION);
+        payload.removeTag(VoidcraftNbt.TAG_BUILD_BLUEPRINT);
+        if (VoidcraftNbt.readLong(payload, VoidcraftNbt.TAG_CONSTRUCTION) > 0L && prepareVoidbaseMission(payload)) {
             payload.setBoolean(VoidcraftNbt.TAG_BUILD_MISSION, true);
         }
 
@@ -408,19 +450,31 @@ public class MTEVoidcraftGateway extends TTMultiblockBase implements ISurvivalCo
         long tankCapacity = Math.max(0L, VoidcraftNbt.readLong(payload, VoidcraftNbt.TAG_FUEL));
         Fluid tankFluid = VoidcraftFuel
             .engineFuel(VoidcraftEngineType.byId(VoidcraftNbt.readInt(payload, VoidcraftNbt.TAG_ENGINE)));
-        if (tankFluid != null && tankCapacity > 0L && countFluidInput(tankFluid) < tankCapacity) {
-            reportError(aTick, "fuel_short", " " + tankFluid.getLocalizedName());
-            return false;
+        Map<Fluid, Long> requiredFluids = new HashMap<>();
+        if (tankFluid != null && tankCapacity > 0L) {
+            requiredFluids.put(tankFluid, tankCapacity);
         }
         if (blueprint != null) {
             for (Map.Entry<VoidcraftCoverComponent, Long> fee : blueprint.reactorLaunchFuel()
                 .entrySet()) {
                 Fluid feeFluid = VoidcraftFuel.reactorLaunchFluid(fee.getKey());
                 long required = Math.max(0L, fee.getValue());
-                if (feeFluid == null || countFluidInput(feeFluid) < required) {
-                    reportError(aTick, "reactor_fuel_short", feeFluid == null ? "" : " " + feeFluid.getLocalizedName());
+                if (feeFluid == null) {
+                    reportError(aTick, "reactor_fuel_short", null);
                     return false;
                 }
+                if (required > 0L) {
+                    requiredFluids.merge(feeFluid, required, Long::sum);
+                }
+            }
+        }
+        // Combine requirements before checking so a shared fluid is not counted twice.
+        for (Map.Entry<Fluid, Long> requirement : requiredFluids.entrySet()) {
+            Fluid fluid = requirement.getKey();
+            if (countFluidInput(fluid) < requirement.getValue()) {
+                String key = fluid == tankFluid ? "fuel_short" : "reactor_fuel_short";
+                reportError(aTick, key, new ChatComponentTranslation(fluid.getUnlocalizedName()));
+                return false;
             }
         }
         return true;
@@ -736,10 +790,9 @@ public class MTEVoidcraftGateway extends TTMultiblockBase implements ISurvivalCo
     }
 
     /**
-     * Same as {@link #reportError(long, String)} with a plain-text suffix appended (the fuel/fees errors carry
-     * the fluid's name).
+     * Same as {@link #reportError(long, String)} with an optional component suffix appended.
      */
-    private void reportError(long aTick, String key, String suffix) {
+    private void reportError(long aTick, String key, IChatComponent suffix) {
         if (aTick - lastErrorTick < 40) {
             return;
         }
@@ -755,14 +808,16 @@ public class MTEVoidcraftGateway extends TTMultiblockBase implements ISurvivalCo
         double cx = base.getXCoord() + 0.5;
         double cy = base.getYCoord() + 0.5;
         double cz = base.getZCoord() + 0.5;
-        String suffixText = (suffix == null || suffix.isEmpty()) ? "" : suffix;
         for (EntityPlayer player : world.playerEntities) {
             double dx = player.posX - cx;
             double dy = player.posY - cy;
             double dz = player.posZ - cz;
             if (dx * dx + dy * dy + dz * dz <= 16.0D * 16.0D) {
-                ChatComponentText message = new ChatComponentText(
-                    translateToLocal("tt.voidcraft.gateway.error." + key) + suffixText);
+                ChatComponentTranslation message = new ChatComponentTranslation("tt.voidcraft.gateway.error." + key);
+                if (suffix != null) {
+                    message.appendSibling(new ChatComponentText(" "));
+                    message.appendSibling(suffix);
+                }
                 player.addChatMessage(message);
             }
         }

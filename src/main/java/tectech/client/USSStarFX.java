@@ -9,9 +9,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.World;
 
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
-
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
 import tectech.rendering.EOH.EOHTileEntitySR;
@@ -30,19 +27,10 @@ public class USSStarFX {
 
     private static final Random RANDOM = new Random();
 
-    private static final Logger LOGGER = LogManager.getLogger("USSStarFX");
-
     private static final Set<TileEntityEyeOfHarmony> SHOWS = new LinkedHashSet<>();
 
     public static void registerShow(TileEntityEyeOfHarmony te) {
-        if (SHOWS.add(te)) {
-            LOGGER.info(
-                "[USSStarFX] registered star show at ({}, {}, {}), type={}",
-                te.xCoord,
-                te.yCoord,
-                te.zCoord,
-                te.getStarRenderType());
-        }
+        SHOWS.add(te);
     }
 
     public static void unregisterShow(TileEntityEyeOfHarmony te) {
@@ -62,21 +50,6 @@ public class USSStarFX {
             final boolean sameWorld = te.getWorldObj() == mc.theWorld;
             final TileEntity atPos = sameWorld ? mc.theWorld.getTileEntity(te.xCoord, te.yCoord, te.zCoord) : null;
             final boolean sameTe = atPos == te;
-            if (now % 20L == 0L) {
-                LOGGER.info(
-                    "[USSStarFX] tick check: invalid={}, sameWorld={}, mapMatch={} (found {}), tePos=({}, {}, {}), progress={}, type={}",
-                    invalid,
-                    sameWorld,
-                    sameTe,
-                    atPos == null ? "null"
-                        : atPos.getClass()
-                            .getSimpleName(),
-                    te.xCoord,
-                    te.yCoord,
-                    te.zCoord,
-                    showProgress(te),
-                    te.getStarRenderType());
-            }
             if (invalid || !sameWorld || !sameTe) {
                 it.remove();
                 continue;
@@ -109,14 +82,6 @@ public class USSStarFX {
             for (int i = 0; i < EOHTileEntitySR.PARTICLE_BURST_COUNT; i++) {
                 spawnSpark(world, x, y, z, starRadius, EOHTileEntitySR.PARTICLE_BURST_SPEED_FACTOR, v);
             }
-            LOGGER.info(
-                "[USSStarFX] detonation burst: {} sparks at ({}, {}, {}) — progress={}, starRadius={}",
-                EOHTileEntitySR.PARTICLE_BURST_COUNT,
-                x,
-                y,
-                z,
-                progress,
-                starRadius);
             return; // the burst tick carries its own sparks — skip the per-tick spray
         }
         final float shellEnd = USSSupernovaExplosion.SHELL_TRAVEL_END[v];

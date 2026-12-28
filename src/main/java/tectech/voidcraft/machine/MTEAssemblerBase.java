@@ -534,6 +534,11 @@ public abstract class MTEAssemblerBase extends TTMultiblockBase implements ISurv
     }
 
     @Override
+    public boolean needsClientTick() {
+        return true;
+    }
+
+    @Override
     public void onPostTick(IGregTechTileEntity aBaseMetaTileEntity, long aTick) {
         super.onPostTick(aBaseMetaTileEntity, aTick);
         // The visuals are drawn by the client from its own copy of the machine (the server syncs the state byte), so
