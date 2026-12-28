@@ -37,7 +37,6 @@ public class ItemCustomSpawnEgg extends ItemMonsterPlacer {
     private static final HashMap<Integer, String> mEntityFullNameMap = new HashMap<>();
     private static final HashMap<String, Integer> mReverseEntityMap = new HashMap<>();
 
-    protected EntityLiving entityToSpawn = null;
     private IIcon eggIcon;
     private IIcon overlayIcon;
 
@@ -152,31 +151,33 @@ public class ItemCustomSpawnEgg extends ItemMonsterPlacer {
      *
      * @param par1ItemStack
      */
-    private Entity spawnEntity(ItemStack par1ItemStack, World parWorld, double parX, double parY, double parZ) {
+    private Entity spawnEntity(ItemStack par1ItemStack, World world, double parX, double parY, double parZ) {
         // never spawn entity on client side
-        if (!parWorld.isRemote) {
+        if (!world.isRemote) {
             int aDamage = par1ItemStack.getItemDamage();
             String entityToSpawnNameFull = mEntityFullNameMap.get(aDamage);
             String entityToSpawnName = mEntityNameMap.get(aDamage);
             // entityToSpawnNameFull = WildAnimals.MODID + "." + entityToSpawnName;
             if (EntityList.stringToClassMapping.containsKey(entityToSpawnNameFull)) {
-                entityToSpawn = (EntityLiving) EntityList.createEntityByName(entityToSpawnNameFull, parWorld);
+                final EntityLiving entityToSpawn = (EntityLiving) EntityList
+                    .createEntityByName(entityToSpawnNameFull, world);
                 entityToSpawn.setLocationAndAngles(
                     parX,
                     parY,
                     parZ,
-                    MathHelper.wrapAngleTo180_float(parWorld.rand.nextFloat() * 360.0F),
+                    MathHelper.wrapAngleTo180_float(world.rand.nextFloat() * 360.0F),
                     0.0F);
-                parWorld.spawnEntityInWorld(entityToSpawn);
+                world.spawnEntityInWorld(entityToSpawn);
                 entityToSpawn.onSpawnWithEgg(null);
                 entityToSpawn.playLivingSound();
+                return entityToSpawn;
             } else {
                 // DEBUG
                 GTplusplus.logger.debug("Entity not found {}", entityToSpawnName);
             }
         }
 
-        return entityToSpawn;
+        return null;
     }
 
     /**
