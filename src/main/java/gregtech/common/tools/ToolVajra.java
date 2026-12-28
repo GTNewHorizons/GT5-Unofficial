@@ -11,6 +11,7 @@ import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemStack;
@@ -21,6 +22,7 @@ import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.player.PlayerDestroyItemEvent;
+import net.minecraftforge.event.world.BlockEvent;
 
 import com.cleanroommc.modularui.api.IGuiHolder;
 import com.cleanroommc.modularui.factory.GuiFactories;
@@ -241,11 +243,12 @@ public class ToolVajra extends ItemTool implements IElectricItem, IGuiHolder<Pla
             Minecraft.getMinecraft().playerController.onPlayerDestroyBlock(x, y, z, side);
             player.swingItem();
         } else {
-            target.onBlockHarvested(world, x, y, z, metaData, player);
-            if (target.removedByPlayer(world, player, x, y, z, true)) {
-                target.onBlockDestroyedByPlayer(world, x, y, z, metaData);
-                target.harvestBlock(world, player, x, y, z, metaData);
-            }
+            // Breaking is not a placement
+            boolean capturing = world.captureBlockSnapshots;
+            world.captureBlockSnapshots = false;
+            boolean allowed = breakBlock(world, player, x, y, z);
+            world.captureBlockSnapshots = capturing;
+            if (!allowed) return false;
         }
         // FMP & Backhand interaction: don't place if removal doesn't actually succeed
         if (Mods.Backhand.isModLoaded() && world.isAirBlock(x, y, z)) {
@@ -269,6 +272,37 @@ public class ToolVajra extends ItemTool implements IElectricItem, IGuiHolder<Pla
             });
         }
         ElectricItem.manager.use(stack, baseCost, player);
+        return true;
+    }
+
+    /**
+     * @return false if the break event was canceled
+     */
+    private static boolean breakBlock(World world, EntityPlayer player, int x, int y, int z) {
+        BlockEvent.BreakEvent event = new BlockEvent.BreakEvent(
+            x,
+            y,
+            z,
+            world,
+            world.getBlock(x, y, z),
+            world.getBlockMetadata(x, y, z),
+            player);
+        if (MinecraftForge.EVENT_BUS.post(event)) {
+            // Undo what the client predicted
+            world.markBlockForUpdate(x, y, z);
+            if (player instanceof EntityPlayerMP playerMP && playerMP.playerNetServerHandler != null) {
+                playerMP.sendContainerToPlayer(playerMP.inventoryContainer);
+            }
+            return false;
+        }
+
+        Block block = world.getBlock(x, y, z);
+        int metadata = world.getBlockMetadata(x, y, z);
+        block.onBlockHarvested(world, x, y, z, metadata, player);
+        if (block.removedByPlayer(world, player, x, y, z, true)) {
+            block.onBlockDestroyedByPlayer(world, x, y, z, metadata);
+            block.harvestBlock(world, player, x, y, z, metadata);
+        }
         return true;
     }
 
