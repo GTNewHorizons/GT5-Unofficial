@@ -3732,8 +3732,7 @@ gt.circuitcomponent.plate.processed.hexanite=Обработанная пласт
 
 # NAC Machines
 gt.blockmachines.vacuum.pipe.name=Труба вакуумного конвейера
-gt.blockmachines.vacuum.pipe.desc.paint=Для работы необходимо §cп§eо§aк§2р§3а§bс§dи§5т§6ь§7
-gt.blockmachines.vacuum.pipe.desc.transport=Перемещает §e%s§7 между вакуумными конвейерами
+gt.blockmachines.vacuum.pipe.desc=Для работы необходимо §cп§eо§aк§2р§3а§bс§dи§5т§6ь§7\nПеремещает §e%s§7 между вакуумными конвейерами
 gt.blockmachines.vacuum.pipe.desc.components=компоненты электросхем
 
 GT5U.gui.hoverable.runningfine=Работает отлично.
@@ -7722,9 +7721,7 @@ gt.softmallet.mode.1=Режим активации
 gt.softmallet.mode.2=Режим деактивации
 
 # Tooltip for vajra
-gt.vajra.tooltip.flavor=Ваш дружеский мгновенный разрушитель блоков
-gt.vajra.tooltip.charge=Можно заряжать в любом %s механизме
-gt.vajra.tooltip.silk_touch=Shift+ПКМ по воздуху, чтобы переключить режим шёлкового касания
+gt.vajra.tooltip=Ваш верный помощник для мгновенного разрушения блоков\nМожно заряжать в любом механизме уровня %s\nШёлковое касание: %s\nЗадержка разрушения в творческом режиме: %s т\nРазрушение по ПКМ: %s\nДля настройки нажмите ПКМ, крадучись
 
 # GT++
 
@@ -7903,9 +7900,7 @@ GT5U.tooltip.mega_apiary.only_producer=Будет производиться т�
 GT5U.tooltip.electric.tier=Тир: %d
 GT5U.tooltip.electric.tier.s=Тир: %s
 
-GT5U.tooltip.typefilter.set_to=Фильтр установлен на %s
-GT5U.tooltip.typefilter.ore_prefix=Префикс руды: %s
-GT5U.tooltip.typefilter.size=Размер фильтра: %s
+GT5U.tooltip.typefilter=Фильтр установлен на %s\nПрефикс руды: §e%s§r\nРазмер фильтра: §e%s§r
 
 GT5U.tooltip.space_project_frontend.item_count=Количество предметов: %s
 

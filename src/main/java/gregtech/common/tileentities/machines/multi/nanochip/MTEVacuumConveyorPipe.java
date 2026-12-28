@@ -94,10 +94,10 @@ public class MTEVacuumConveyorPipe extends MTEBaseFactoryPipe implements VacuumF
 
     @Override
     public String[] getDescription() {
-        return new String[] { StatCollector.translateToLocal("gt.blockmachines.vacuum.pipe.desc.paint"),
+        return GTUtility.breakLines(
             StatCollector.translateToLocalFormatted(
-                "gt.blockmachines.vacuum.pipe.desc.transport",
-                StatCollector.translateToLocal("gt.blockmachines.vacuum.pipe.desc.components")) };
+                "gt.blockmachines.vacuum.pipe.desc",
+                StatCollector.translateToLocal("gt.blockmachines.vacuum.pipe.desc.components")));
     }
 
     @Override

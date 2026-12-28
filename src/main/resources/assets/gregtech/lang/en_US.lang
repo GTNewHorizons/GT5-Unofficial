@@ -3951,8 +3951,7 @@ gt.circuitcomponent.primedunattunedcircuitry=Primed Unattuned Circuitry
 
 # NAC Machines
 gt.blockmachines.vacuum.pipe.name=Vacuum Conveyor Pipe
-gt.blockmachines.vacuum.pipe.desc.paint=Must be §cc§eo§al§3o§br§de§5d§7 to work
-gt.blockmachines.vacuum.pipe.desc.transport=Transports §e%s§7 between Vacuum Conveyor Hatches
+gt.blockmachines.vacuum.pipe.desc=Must be §cc§eo§al§3o§br§de§5d§7 to work\nTransports §e%s§7 between Vacuum Conveyor Hatches
 gt.blockmachines.vacuum.pipe.desc.components=Circuit Components
 
 GT5U.gui.hoverable.runningfine=Running Fine.
@@ -8315,12 +8314,7 @@ gt.softmallet.mode.1=Activation Mode
 gt.softmallet.mode.2=Deactivation Mode
 
 # Tooltip for vajra
-gt.vajra.tooltip.flavor=Your friendly instant block breaker
-gt.vajra.tooltip.charge=Can be charged in any %s machine
-gt.vajra.tooltip.silk_touch=Silk Touch: %s
-gt.vajra.tooltip.creative_break_cooldown=Creative break cooldown: %st
-gt.vajra.tooltip.right_click_breaking=Right-click breaking: %s
-gt.vajra.tooltip.configure=Sneak right click to configure
+gt.vajra.tooltip=Your friendly instant block breaker\nCan be charged in any %s machine\nSilk Touch: %s\nCreative break cooldown: %st\nRight-click breaking: %s\nSneak right click to configure
 gt.vajra.gui.title=Vajra Configuration
 gt.vajra.gui.silk_touch=Silk Touch
 gt.vajra.gui.creative_break_cooldown=Break Cooldown (tick)
@@ -8526,9 +8520,7 @@ GT5U.tooltip.mega_apiary.only_producer=Will only be produced in mega Apiary
 GT5U.tooltip.electric.tier=Tier: %d
 GT5U.tooltip.electric.tier.s=Tier: %s
 
-GT5U.tooltip.typefilter.set_to=Filter set to %s
-GT5U.tooltip.typefilter.ore_prefix=Ore prefix: %s
-GT5U.tooltip.typefilter.size=Filter size: %s
+GT5U.tooltip.typefilter=Filter set to %s\nOre prefix: §e%s§r\nFilter size: §e%s§r
 
 GT5U.tooltip.space_project_frontend.item_count=Item Count: %s
 

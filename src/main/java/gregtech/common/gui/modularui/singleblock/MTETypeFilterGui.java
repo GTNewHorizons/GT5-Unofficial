@@ -21,6 +21,7 @@ import com.cleanroommc.modularui.widgets.slot.PhantomItemSlot;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.objects.ItemData;
 import gregtech.api.util.GTOreDictUnificator;
+import gregtech.api.util.GTUtility;
 import gregtech.common.gui.modularui.singleblock.base.MTESpecialFilterBaseGui;
 import gregtech.common.tileentities.automation.MTETypeFilter;
 
@@ -43,14 +44,14 @@ public class MTETypeFilterGui extends MTESpecialFilterBaseGui<MTETypeFilter> {
                 .getValue());
 
         List<String> replacementTooltip = new ArrayList<>();
-        replacementTooltip.add(
-            StatCollector.translateToLocalFormatted("GT5U.tooltip.typefilter.set_to", orePrefix.getDefaultLocalName()));
-        replacementTooltip.add(
-            StatCollector.translateToLocalFormatted("GT5U.tooltip.typefilter.ore_prefix", "§e" + orePrefix + "§r"));
-        replacementTooltip.add(
-            StatCollector.translateToLocalFormatted(
-                "GT5U.tooltip.typefilter.size",
-                "§e" + orePrefix.mPrefixedItems.size() + "§r"));
+        Collections.addAll(
+            replacementTooltip,
+            GTUtility.breakLines(
+                StatCollector.translateToLocalFormatted(
+                    "GT5U.tooltip.typefilter",
+                    orePrefix.getDefaultLocalName(),
+                    orePrefix,
+                    orePrefix.mPrefixedItems.size())));
         replacementTooltip.addAll(machine.mTooltipCache.getData("GT5U.type_filter.representation_slot.tooltip").text);
         return replacementTooltip;
     }

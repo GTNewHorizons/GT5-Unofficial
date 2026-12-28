@@ -78,8 +78,7 @@ public class MTERadioHatch extends MTEHatch implements RecipeMapWorkable, ISmart
             aNameRegional,
             aTier,
             1,
-            new String[] { StatCollector.translateToLocal("tooltip.tile.radhatch.0.name"),
-                StatCollector.translateToLocal("tooltip.tile.radhatch.1.name") });
+            GTUtility.breakLines(StatCollector.translateToLocal("tooltip.tile.radhatch.name")));
     }
 
     public MTERadioHatch(String aName, int aTier, String[] aDescription, ITexture[][][] aTextures) {

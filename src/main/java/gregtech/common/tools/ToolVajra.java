@@ -36,6 +36,7 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.api.enums.Mods;
 import gregtech.api.items.ItemTool;
+import gregtech.api.util.GTUtility;
 import gregtech.common.gui.modularui.item.VajraGui;
 import gregtech.crossmod.backhand.Backhand;
 import ic2.api.item.ElectricItem;
@@ -125,21 +126,16 @@ public class ToolVajra extends ItemTool implements IElectricItem, IGuiHolder<Pla
 
     @Override
     public void addInformation(ItemStack stack, EntityPlayer par2EntityPlayer, List<String> list, boolean par4) {
-        list.add(EnumChatFormatting.WHITE + StatCollector.translateToLocal("gt.vajra.tooltip.flavor"));
-        list.add(
-            EnumChatFormatting.WHITE + StatCollector.translateToLocalFormatted("gt.vajra.tooltip.charge", VN[tier]));
-        list.add(
-            EnumChatFormatting.YELLOW + StatCollector
-                .translateToLocalFormatted("gt.vajra.tooltip.silk_touch", getStateName(isSilkTouchEnabled(stack))));
-        list.add(
-            EnumChatFormatting.YELLOW + StatCollector.translateToLocalFormatted(
-                "gt.vajra.tooltip.creative_break_cooldown",
-                getCreativeBreakCooldown(stack)));
-        list.add(
-            EnumChatFormatting.YELLOW + StatCollector.translateToLocalFormatted(
-                "gt.vajra.tooltip.right_click_breaking",
+        String[] lines = GTUtility.breakLines(
+            StatCollector.translateToLocalFormatted(
+                "gt.vajra.tooltip",
+                VN[tier],
+                getStateName(isSilkTouchEnabled(stack)),
+                getCreativeBreakCooldown(stack),
                 getStateName(isRightClickEnabled(stack))));
-        list.add(EnumChatFormatting.YELLOW + StatCollector.translateToLocal("gt.vajra.tooltip.configure"));
+        for (int i = 0; i < lines.length; i++) {
+            list.add((i < 2 ? EnumChatFormatting.WHITE : EnumChatFormatting.YELLOW) + lines[i]);
+        }
     }
 
     private static String getStateName(boolean enabled) {

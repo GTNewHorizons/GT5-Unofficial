@@ -27,6 +27,7 @@ import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEBasicGenerator;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.render.TextureFactory;
+import gregtech.api.util.GTUtility;
 
 @IMetaTileEntity.SkipGenerateDescription
 @IMetaTileEntity.SkipGenerateName
@@ -155,8 +156,8 @@ public class MTEAcidGenerator extends MTEBasicGenerator {
 
     @Override
     public String[] getDescription() {
-        return new String[] { StatCollector.translateToLocal("tooltip.tile.acidgen.0.name"),
-            StatCollector.translateToLocal("tooltip.tile.acidgen.1.name"),
+        return GTUtility.breakLines(
+            StatCollector.translateToLocal("tooltip.tile.acidgen.name"),
             StatCollector.translateToLocal("tooltip.tile.tiereddsc.0.name") + " "
                 + EnumChatFormatting.YELLOW
                 + GTValues.V[this.mTier],
@@ -165,6 +166,6 @@ public class MTEAcidGenerator extends MTEBasicGenerator {
                 + this.getEfficiency(),
             StatCollector.translateToLocal("tooltip.tile.tiereddsc.2.name") + " "
                 + EnumChatFormatting.YELLOW
-                + this.maxAmperesOut() };
+                + this.maxAmperesOut());
     }
 }
