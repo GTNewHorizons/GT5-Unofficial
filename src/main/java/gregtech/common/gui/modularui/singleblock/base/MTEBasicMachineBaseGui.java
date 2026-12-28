@@ -1,6 +1,5 @@
 package gregtech.common.gui.modularui.singleblock.base;
 
-import static gregtech.api.metatileentity.BaseTileEntity.BUTTON_FORBIDDEN_TOOLTIP;
 import static gregtech.api.metatileentity.BaseTileEntity.TOOLTIP_DELAY;
 import static gregtech.api.util.GTTooltipDataCache.getAllLines;
 
@@ -118,11 +117,7 @@ public class MTEBasicMachineBaseGui<T extends MTEBasicMachine> extends MTETiered
     protected void initErrors(PanelSyncManager syncManager) {
         BooleanSyncValue powerfailSyncer = new BooleanSyncValue(machine::isStuttering);
         syncManager.syncValue("powerfail", powerfailSyncer);
-        errorMap.put(
-            powerfailSyncer,
-            () -> machine.mTooltipCache.getData(
-                "GT5U.machines.stalled_stuttering.tooltip",
-                StatCollector.translateToLocal("GT5U.machines.powersource.power")));
+        errorMap.put(powerfailSyncer, () -> machine.mTooltipCache.getData(BaseTileEntity.STALLED_POWER_TOOLTIP));
     }
 
     @Override
@@ -154,7 +149,7 @@ public class MTEBasicMachineBaseGui<T extends MTEBasicMachine> extends MTETiered
                     "fluidAutoOutput",
                     GTGuiTextures.OVERLAY_BUTTON_AUTOOUTPUT_FLUID,
                     BaseTileEntity.FLUID_TRANSFER_TOOLTIP,
-                    "GT5U.gui.button.forbidden.reason.fluid"))
+                    "GT5U.machines.fluid_transfer.disabled.tooltip"))
             .child(
                 createAutoOutputButton(
                     properties.maxItemOutputs > 0,
@@ -162,7 +157,7 @@ public class MTEBasicMachineBaseGui<T extends MTEBasicMachine> extends MTETiered
                     "itemAutoOutput",
                     GTGuiTextures.OVERLAY_BUTTON_AUTOOUTPUT_ITEM,
                     BaseTileEntity.ITEM_TRANSFER_TOOLTIP,
-                    "GT5U.gui.button.forbidden.reason.item"))
+                    "GT5U.machines.item_transfer.disabled.tooltip"))
 
             .childIf(properties.maxFluidInputs > 0, () -> createFluidInputSlot().marginLeft(SLOT_SIZE / 2));
     }
@@ -191,13 +186,12 @@ public class MTEBasicMachineBaseGui<T extends MTEBasicMachine> extends MTETiered
             .overlay(overlay);
 
         if (isEnabled) button[0].addTooltipLine(StatCollector.translateToLocal(tooltipKey));
-        if (!isEnabled) button[0].tooltip(
-            t -> t.addLine(StatCollector.translateToLocal(BUTTON_FORBIDDEN_TOOLTIP))
-                .addLine(
-                    GTUtility.getColoredSecondaryTooltip(
-                        StatCollector.translateToLocalFormatted(
-                            "GT5U.gui.button.forbidden.reason",
-                            StatCollector.translateToLocal(disabledTooltipKey)))))
+        if (!isEnabled) button[0].tooltip(t -> {
+            List<String> lines = getAllLines(disabledTooltipKey);
+            for (int i = 0; i < lines.size(); i++) {
+                t.addLine(i == 0 ? lines.get(i) : GTUtility.getColoredSecondaryTooltip(lines.get(i)));
+            }
+        })
             .widgetTheme(GTWidgetThemes.TOGGLE_BUTTON_DISABLED);
 
         return button[0];

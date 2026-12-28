@@ -64,11 +64,7 @@ public class MTEBasicMachineBronzeGui extends MTEBasicMachineBaseGui<MTEBasicMac
         // this has a different tooltip than the normal powerfail error
         BooleanSyncValue powerfailSyncer = new BooleanSyncValue(machine::isStuttering);
         syncManager.syncValue("powerfail", powerfailSyncer);
-        errorMap.put(
-            powerfailSyncer,
-            () -> machine.mTooltipCache.getData(
-                "GT5U.machines.stalled_stuttering.tooltip",
-                StatCollector.translateToLocal("GT5U.machines.powersource.steam")));
+        errorMap.put(powerfailSyncer, () -> machine.mTooltipCache.getData(BaseTileEntity.STALLED_STEAM_TOOLTIP));
 
         BooleanSyncValue ventingSyncer = new BooleanSyncValue(machine::needsSteamVenting);
         syncManager.syncValue("venting", ventingSyncer);

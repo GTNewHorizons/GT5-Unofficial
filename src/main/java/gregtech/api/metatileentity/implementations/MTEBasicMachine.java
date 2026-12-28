@@ -11,9 +11,9 @@ import static gregtech.api.metatileentity.BaseTileEntity.FLUID_TRANSFER_TOOLTIP;
 import static gregtech.api.metatileentity.BaseTileEntity.ITEM_TRANSFER_TOOLTIP;
 import static gregtech.api.metatileentity.BaseTileEntity.NEI_TRANSFER_STEAM_TOOLTIP;
 import static gregtech.api.metatileentity.BaseTileEntity.NEI_TRANSFER_VOLTAGE_TOOLTIP;
-import static gregtech.api.metatileentity.BaseTileEntity.POWER_SOURCE_KEY;
 import static gregtech.api.metatileentity.BaseTileEntity.SPECIAL_SLOT_TOOLTIP;
-import static gregtech.api.metatileentity.BaseTileEntity.STALLED_STUTTERING_TOOLTIP;
+import static gregtech.api.metatileentity.BaseTileEntity.STALLED_POWER_TOOLTIP;
+import static gregtech.api.metatileentity.BaseTileEntity.STALLED_STEAM_TOOLTIP;
 import static gregtech.api.metatileentity.BaseTileEntity.STALLED_VENT_TOOLTIP;
 import static gregtech.api.metatileentity.BaseTileEntity.TOOLTIP_DELAY;
 import static gregtech.api.metatileentity.BaseTileEntity.UNUSED_SLOT_TOOLTIP;
@@ -1797,9 +1797,7 @@ public abstract class MTEBasicMachine extends MTEBasicTank implements RecipeMapW
             }
         }
         if (mStuttering) {
-            return mTooltipCache.getData(
-                STALLED_STUTTERING_TOOLTIP,
-                translateToLocal(POWER_SOURCE_KEY + (isSteampowered() ? "steam" : "power")));
+            return mTooltipCache.getData(isSteampowered() ? STALLED_STEAM_TOOLTIP : STALLED_POWER_TOOLTIP);
         }
         return null;
     }
