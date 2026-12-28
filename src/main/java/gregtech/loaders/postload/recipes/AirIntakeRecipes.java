@@ -105,7 +105,7 @@ public class AirIntakeRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .circuit(2)
-            .fluidOutputs(Materials.Radon.getGas(BASE_RECIPE_AMOUNT/40))
+            .fluidOutputs(Materials.Radon.getGas(BASE_RECIPE_AMOUNT / 40))
             .metadata(DimensionRecipeKey.INSTANCE, DimensionDef.Overworld)
             .metadata(AirIntakeFilterRecipeKey.INSTANCE, IntakeFilterType.Noble)
             .duration(BASE_RECIPE_TIME * 30)
