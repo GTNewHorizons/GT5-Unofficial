@@ -65,7 +65,7 @@ public class GTPowerfailTracker {
      * player uuids are secondary and only added specifically when a player & not the entire team should
      * receive updates
      */
-    private static final HashSet<UUID> pendingUpdates = new HashSet<>();
+    private final HashSet<UUID> pendingUpdates = new HashSet<>();
 
     public static class Powerfail {
 
@@ -343,7 +343,10 @@ public class GTPowerfailTracker {
             if (teamById != null) {
                 TeamManager.forEachOnlineTeamMember(teamById, this::sendPlayerPowerfailStatus);
             } else {
-                sendPlayerPowerfailStatus(getPlayer(uuid));
+                final EntityPlayerMP player = getPlayer(uuid);
+                if (player != null) {
+                    sendPlayerPowerfailStatus(player);
+                }
             }
         }
 
@@ -405,6 +408,7 @@ public class GTPowerfailTracker {
                 dimensionInfo.byCoord.putAll(oldDimInfo.byCoord);
             });
 
+            final HashSet<UUID> pendingUpdates = GTMod.proxy.powerfailTracker.pendingUpdates;
             pendingUpdates.remove(consumed.getTeamId());
             pendingUpdates.add(surviving.getTeamId());
         }
@@ -427,6 +431,7 @@ public class GTPowerfailTracker {
                 coords.forEach(coord -> oldDimInfo.byCoord.remove(coord));
             });
 
+            final HashSet<UUID> pendingUpdates = GTMod.proxy.powerfailTracker.pendingUpdates;
             pendingUpdates.add(prevTeam.getTeamId());
             pendingUpdates.add(newTeam.getTeamId());
         }
