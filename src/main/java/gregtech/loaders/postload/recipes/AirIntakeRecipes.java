@@ -105,6 +105,15 @@ public class AirIntakeRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .circuit(2)
+            .fluidOutputs(Materials.Radon.getGas(BASE_RECIPE_AMOUNT/40))
+            .metadata(DimensionRecipeKey.INSTANCE, DimensionDef.Overworld)
+            .metadata(AirIntakeFilterRecipeKey.INSTANCE, IntakeFilterType.Noble)
+            .duration(BASE_RECIPE_TIME * 30)
+            .eut(TierEU.RECIPE_IV)
+            .addTo(airIntakePlantRecipes);
+
+        GTValues.RA.stdBuilder()
+            .circuit(3)
             .fluidOutputs(WerkstoffLoader.Neon.getFluidOrGas(BASE_RECIPE_AMOUNT / 10))
             .metadata(DimensionRecipeKey.INSTANCE, DimensionDef.Overworld)
             .metadata(AirIntakeFilterRecipeKey.INSTANCE, IntakeFilterType.Noble)
@@ -113,7 +122,7 @@ public class AirIntakeRecipes implements Runnable {
             .addTo(airIntakePlantRecipes);
 
         GTValues.RA.stdBuilder()
-            .circuit(3)
+            .circuit(4)
             .fluidOutputs(WerkstoffLoader.Krypton.getFluidOrGas(BASE_RECIPE_AMOUNT / 25))
             .metadata(DimensionRecipeKey.INSTANCE, DimensionDef.Overworld)
             .metadata(AirIntakeFilterRecipeKey.INSTANCE, IntakeFilterType.Noble)
@@ -122,7 +131,7 @@ public class AirIntakeRecipes implements Runnable {
             .addTo(airIntakePlantRecipes);
 
         GTValues.RA.stdBuilder()
-            .circuit(4)
+            .circuit(5)
             .fluidOutputs(WerkstoffLoader.Xenon.getFluidOrGas(BASE_RECIPE_AMOUNT / 100))
             .metadata(DimensionRecipeKey.INSTANCE, DimensionDef.Overworld)
             .metadata(AirIntakeFilterRecipeKey.INSTANCE, IntakeFilterType.Noble)
