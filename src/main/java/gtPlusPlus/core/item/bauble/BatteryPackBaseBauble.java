@@ -1,5 +1,7 @@
 package gtPlusPlus.core.item.bauble;
 
+import static gregtech.api.util.GTTooltipDataCache.getAllLines;
+
 import java.util.List;
 
 import net.minecraft.creativetab.CreativeTabs;
@@ -57,24 +59,13 @@ public class BatteryPackBaseBauble extends ElectricBaseBauble {
     public void addInformation(final ItemStack stack, final EntityPlayer aPlayer, final List<String> list,
         final boolean bool) {
         list.add("");
-        String aString1 = StatCollector.translateToLocal("GTPP.battpack.tooltip.1");
-        String aString2 = StatCollector.translateToLocal("GTPP.battpack.tooltip.2");
-        String aString3 = StatCollector.translateToLocal("GTPP.battpack.tooltip.3");
-        String aString4 = StatCollector.translateToLocal("GTPP.battpack.tooltip.4");
 
         String aEU = StatCollector.translateToLocal("GTPP.info.eu");
         String aEUT = aEU + "/t";
 
-        list.add(EnumChatFormatting.GREEN + aString1 + EnumChatFormatting.GRAY);
-        list.add(
-            EnumChatFormatting.GREEN + aString2
-                + " "
-                + (int) getTransferLimit(stack)
-                + aEUT
-                + " "
-                + aString3
-                + EnumChatFormatting.GRAY);
-        list.add(EnumChatFormatting.GREEN + aString4 + EnumChatFormatting.GRAY);
+        for (String line : getAllLines("GTPP.battpack.tooltip", (int) getTransferLimit(stack) + aEUT)) {
+            list.add(EnumChatFormatting.GREEN + line + EnumChatFormatting.GRAY);
+        }
         super.addInformation(stack, aPlayer, list, bool);
     }
 

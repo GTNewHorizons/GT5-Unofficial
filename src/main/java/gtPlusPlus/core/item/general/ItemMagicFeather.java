@@ -1,6 +1,7 @@
 package gtPlusPlus.core.item.general;
 
 import static gregtech.api.enums.Mods.GTPlusPlus;
+import static gregtech.api.util.GTTooltipDataCache.getAllLines;
 
 import java.lang.ref.WeakReference;
 import java.util.Collection;
@@ -62,8 +63,7 @@ public class ItemMagicFeather extends CoreItem {
         final boolean adv) {
         list.add(StatCollector.translateToLocal("gtpp.tooltip.magic_feather.0"));
         super.addInformation(stack, aPlayer, list, adv);
-        list.add(StatCollector.translateToLocal("gtpp.tooltip.magic_feather.1"));
-        list.add(StatCollector.translateToLocal("gtpp.tooltip.magic_feather.2"));
+        list.addAll(getAllLines("gtpp.tooltip.magic_feather.usage"));
     }
 
     @Override

@@ -1,6 +1,6 @@
 package tectech.thing.item;
 
-import static net.minecraft.util.StatCollector.translateToLocal;
+import static gregtech.api.util.GTTooltipDataCache.getColoredLines;
 
 import java.util.List;
 
@@ -28,14 +28,12 @@ public final class ItemPowerPassUpgradeCover extends Item {
 
     @Override
     public void addInformation(ItemStack aStack, EntityPlayer ep, List<String> aList, boolean boo) {
-        aList.add(translateToLocal("item.tm.powerpassupgradecover.desc.0")); // Add power pass functionality to TecTech
-                                                                             // Multiblocks
-        aList.add(EnumChatFormatting.BLUE + translateToLocal("item.tm.powerpassupgradecover.desc.1")); // Active
-                                                                                                       // transformer in
-                                                                                                       // a can??
-        aList.add(EnumChatFormatting.BLUE + translateToLocal("item.tm.powerpassupgradecover.desc.2")); // Chain them up
-                                                                                                       // like Christmas
-                                                                                                       // lights!
+        aList.addAll(
+            getColoredLines(
+                "item.tm.powerpassupgradecover.desc",
+                "",
+                EnumChatFormatting.BLUE.toString(),
+                EnumChatFormatting.BLUE.toString()));
     }
 
     public static void run() {

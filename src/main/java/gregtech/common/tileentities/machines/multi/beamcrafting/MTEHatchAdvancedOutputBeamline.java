@@ -1,5 +1,7 @@
 package gregtech.common.tileentities.machines.multi.beamcrafting;
 
+import static gregtech.api.util.GTTooltipDataCache.getAllLines;
+
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -7,7 +9,6 @@ import java.util.Map;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.util.StatCollector;
 
 import com.cleanroommc.modularui.factory.PosGuiData;
 import com.cleanroommc.modularui.screen.ModularPanel;
@@ -145,10 +146,7 @@ public class MTEHatchAdvancedOutputBeamline extends MTEHatchOutputBeamline {
 
     @Override
     public String[] getDescription() {
-        return new String[] {
-            StatCollector.translateToLocalFormatted(
-                "gt.blockmachines.multimachine.beamcrafting.ttbeamouthatchfiltered.description1"),
-            StatCollector.translateToLocalFormatted(
-                "gt.blockmachines.multimachine.beamcrafting.ttbeamouthatchfiltered.description2") };
+        return getAllLines("gt.blockmachines.multimachine.beamcrafting.ttbeamouthatchfiltered.description")
+            .toArray(new String[0]);
     }
 }

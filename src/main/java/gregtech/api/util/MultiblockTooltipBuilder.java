@@ -1540,7 +1540,11 @@ public class MultiblockTooltipBuilder {
      * @return Instance this method was called on.
      */
     public MultiblockTooltipBuilder addStructureFooter(String info) {
-        sLines.add(info);
+        if (info.contains("\\n")) {
+            Collections.addAll(sLines, GTUtility.breakLines(info));
+        } else {
+            sLines.add(info);
+        }
         return this;
     }
 

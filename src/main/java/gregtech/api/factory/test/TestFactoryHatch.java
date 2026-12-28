@@ -1,5 +1,7 @@
 package gregtech.api.factory.test;
 
+import static gregtech.api.util.GTTooltipDataCache.getColoredLines;
+
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -32,9 +34,8 @@ public class TestFactoryHatch extends MTEBaseFactoryHatch implements TestFactory
             aID,
             aName,
             aTier,
-            new String[] { StatCollector.translateToLocal("gt.blockmachines.hatch.datain.desc.0"),
-                StatCollector.translateToLocal("gt.blockmachines.hatch.datain.desc.1"),
-                EnumChatFormatting.AQUA + StatCollector.translateToLocal("gt.blockmachines.hatch.datain.desc.2") });
+            getColoredLines("gt.blockmachines.hatch.datain.desc", "", "", EnumChatFormatting.AQUA.toString())
+                .toArray(new String[0]));
     }
 
     protected TestFactoryHatch(TestFactoryHatch prototype) {

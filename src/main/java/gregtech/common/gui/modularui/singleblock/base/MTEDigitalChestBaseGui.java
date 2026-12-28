@@ -1,6 +1,7 @@
 package gregtech.common.gui.modularui.singleblock.base;
 
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
+import static gregtech.api.util.GTTooltipDataCache.getAllLines;
 import static net.minecraft.util.StatCollector.translateToLocal;
 
 import net.minecraft.item.ItemStack;
@@ -201,37 +202,23 @@ public class MTEDigitalChestBaseGui extends MTEMachineWithItemScreenBaseGui<MTED
                 new ToggleButton().value(itemLock)
                     .setEnabledIf(button -> !voidFull.getBoolValue())
                     .overlay(GTGuiTextures.OVERLAY_BUTTON_LOCK)
-                    .tooltip(t -> {
-                        t.addLine(translateToLocal(LANG_PREFIX + "lockitem.tooltip.0"));
-                        t.addLine(translateToLocal(LANG_PREFIX + "lockitem.tooltip.1"));
-                    }))
+                    .tooltip(t -> t.addStringLines(getAllLines(LANG_PREFIX + "lockitem.tooltip"))))
             .child(
                 new ToggleButton()
                     .value(
                         new BooleanSyncValue(machine::isPassThroughEnabled, machine::setPassThroughEnabled).allowC2S())
                     .overlay(GTGuiTextures.OVERLAY_BUTTON_EXPORT)
-                    .tooltip(
-                        t -> {
-                            for (int i = 0; i < 8; i++) t.addLine(translateToLocal(LANG_PREFIX + "passthrough." + i));
-                        }))
+                    .tooltip(t -> t.addStringLines(getAllLines(LANG_PREFIX + "passthrough"))))
             .child(
                 new ToggleButton().value(
                     new BooleanSyncValue(machine::isInputFilterDisabled, machine::setInputFilterDisabled).allowC2S())
                     .overlay(GTGuiTextures.OVERLAY_BUTTON_ALLOW_INPUT)
-                    .tooltip(
-                        t -> {
-                            for (int i = 0; i < 4; i++)
-                                t.addLine(translateToLocal(LANG_PREFIX + "disableinputfilter." + i));
-                        }))
+                    .tooltip(t -> t.addStringLines(getAllLines(LANG_PREFIX + "disableinputfilter"))))
             .child(
                 new ToggleButton().value(
                     new BooleanSyncValue(machine::isBlockExternalAccess, machine::setBlockExternalAccess).allowC2S())
                     .overlay(GTGuiTextures.OVERLAY_BUTTON_RECIPE_LOCKED)
-                    .tooltip(
-                        t -> {
-                            for (int i = 0; i < 9; i++)
-                                t.addLine(translateToLocal(LANG_PREFIX + "block_external_access." + i));
-                        }))
+                    .tooltip(t -> t.addStringLines(getAllLines(LANG_PREFIX + "block_external_access"))))
             .child(
                 new ToggleButton()
                     .value(
@@ -243,10 +230,7 @@ public class MTEDigitalChestBaseGui extends MTEMachineWithItemScreenBaseGui<MTED
                 new ToggleButton()
                     .value(new BooleanSyncValue(machine::isOutputToSlot, machine::setOutputToSlot).allowC2S())
                     .overlay(GTGuiTextures.OVERLAY_BUTTON_ALLOW_OUTPUT)
-                    .tooltip(t -> {
-                        t.addLine(translateToLocal(LANG_PREFIX + "outputslot.tooltip.0"));
-                        t.addLine(translateToLocal(LANG_PREFIX + "outputslot.tooltip.1"));
-                    }));
+                    .tooltip(t -> t.addStringLines(getAllLines(LANG_PREFIX + "outputslot.tooltip"))));
     }
 
     @Override
@@ -257,17 +241,11 @@ public class MTEDigitalChestBaseGui extends MTEMachineWithItemScreenBaseGui<MTED
                 new ToggleButton()
                     .value(new BooleanSyncValue(machine::isVoidOverflow, machine::setVoidOverflow).allowC2S())
                     .overlay(GTGuiTextures.OVERLAY_BUTTON_TANK_VOID_EXCESS)
-                    .tooltip(t -> {
-                        t.addLine(translateToLocal(LANG_PREFIX + "voidoverflow.tooltip.0"));
-                        t.addLine(translateToLocal(LANG_PREFIX + "voidoverflow.tooltip.1"));
-                    }))
+                    .tooltip(t -> t.addStringLines(getAllLines(LANG_PREFIX + "voidoverflow.tooltip"))))
             .child(
                 new ToggleButton().value(voidFull)
                     .overlay(GTGuiTextures.OVERLAY_BUTTON_TANK_VOID_ALL)
-                    .tooltip(t -> {
-                        t.addLine(translateToLocal(LANG_PREFIX + "voidfull.tooltip.0"));
-                        t.addLine(translateToLocal(LANG_PREFIX + "voidfull.tooltip.1"));
-                    }));
+                    .tooltip(t -> t.addStringLines(getAllLines(LANG_PREFIX + "voidfull.tooltip"))));
 
         return super.createBottomRightCornerFlow(panel, syncManager).child(buttonRow);
     }

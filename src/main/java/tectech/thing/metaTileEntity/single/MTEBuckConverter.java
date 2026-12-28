@@ -2,7 +2,7 @@ package tectech.thing.metaTileEntity.single;
 
 import static gregtech.api.enums.GTValues.V;
 import static gregtech.api.enums.Textures.BlockIcons.custom;
-import static net.minecraft.util.StatCollector.translateToLocal;
+import static gregtech.api.util.GTTooltipDataCache.getColoredLines;
 
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.entity.player.EntityPlayer;
@@ -47,8 +47,8 @@ public class MTEBuckConverter extends MTETieredMachineBlock {
             aNameRegional,
             aTier,
             0,
-            new String[] { translateToLocal("gt.blockmachines.machine.tt.buck.desc.0"),
-                EnumChatFormatting.BLUE + translateToLocal("gt.blockmachines.machine.tt.buck.desc.1"), });
+            getColoredLines("gt.blockmachines.machine.tt.buck.desc", "", EnumChatFormatting.BLUE.toString())
+                .toArray(new String[0]));
     }
 
     public MTEBuckConverter(String aName, int aTier, String[] aDescription, ITexture[][][] aTextures) {

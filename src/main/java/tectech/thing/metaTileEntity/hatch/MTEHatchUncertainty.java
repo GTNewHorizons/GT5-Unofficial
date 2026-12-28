@@ -1,6 +1,6 @@
 package tectech.thing.metaTileEntity.hatch;
 
-import static net.minecraft.util.StatCollector.translateToLocal;
+import static gregtech.api.util.GTTooltipDataCache.getColoredLines;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -238,14 +238,11 @@ public class MTEHatchUncertainty extends MTEHatch implements ISmartInputHatch {
     @Override
     public String[] getDescription() {
         List<String> description = new ArrayList<>();
-        description.add(translateToLocal("gt.blockmachines.hatch.certain.desc.0"));
-        description.add(
-            EnumChatFormatting.AQUA.toString() + EnumChatFormatting.BOLD
-                + translateToLocal("gt.blockmachines.hatch.certain.desc.1"));
-        description.add(translateToLocal("gt.blockmachines.hatch.certain.desc.3"));
-        description.add(translateToLocal("gt.blockmachines.hatch.certain.desc.4"));
-        description.add(translateToLocal("gt.blockmachines.hatch.certain.desc.5"));
-        description.add(translateToLocal("gt.blockmachines.hatch.certain.desc.6"));
+        description.addAll(
+            getColoredLines(
+                "gt.blockmachines.hatch.certain.desc",
+                "",
+                EnumChatFormatting.AQUA.toString() + EnumChatFormatting.BOLD));
         return description.toArray(new String[0]);
     }
 

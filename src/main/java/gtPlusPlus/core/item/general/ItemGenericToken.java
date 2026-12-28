@@ -1,6 +1,7 @@
 package gtPlusPlus.core.item.general;
 
 import static gregtech.api.enums.Mods.GTPlusPlus;
+import static gregtech.api.util.GTTooltipDataCache.getAllLines;
 
 import java.util.HashMap;
 import java.util.List;
@@ -13,6 +14,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IIcon;
+import net.minecraft.util.StatCollector;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -68,10 +70,10 @@ public class ItemGenericToken extends CoreItem {
             .addStringLocalization("gtplusplus." + this.getUnlocalizedName() + "." + id + ".name", aLocalName);
         mMaxStackSizes.put(id, aMaxStack);
         mDescriptionArrays.put(id, aDescript);
-        for (int i = 0; i < aDescript.length; i++) {
+        if (aDescript.length > 0) {
             GTLanguageManager.addStringLocalization(
-                "gtplusplus." + this.getUnlocalizedName() + "." + id + ".tooltip." + i,
-                aDescript[i]);
+                "gtplusplus." + this.getUnlocalizedName() + "." + id + ".tooltip" + (aDescript.length == 1 ? ".0" : ""),
+                String.join("\\n", aDescript));
         }
         mRarities.put(id, aRarity);
         mCustomNameColours.put(id, aCustomNameColour);
@@ -100,16 +102,11 @@ public class ItemGenericToken extends CoreItem {
     @Override
     public void addInformation(ItemStack stack, EntityPlayer aPlayer, List<String> list, boolean adv) {
         super.addInformation(stack, aPlayer, list, adv);
-        for (int i = 0;; i++) {
-            String tooltip = GTLanguageManager.getTranslation(
-                "gtplusplus." + this
-                    .getUnlocalizedNameInefficiently(stack) + "." + stack.getItemDamage() + ".tooltip." + i);
-            if (!("gtplusplus." + this
-                .getUnlocalizedNameInefficiently(stack) + "." + stack.getItemDamage() + ".tooltip." + i)
-                    .equals(tooltip)) {
-                list.add(tooltip);
-            } else break;
-        }
+        String key = "gtplusplus." + this.getUnlocalizedNameInefficiently(stack)
+            + "."
+            + stack.getItemDamage()
+            + ".tooltip";
+        list.addAll(getAllLines(StatCollector.canTranslate(key) ? key : key + ".0"));
     }
 
     @Override

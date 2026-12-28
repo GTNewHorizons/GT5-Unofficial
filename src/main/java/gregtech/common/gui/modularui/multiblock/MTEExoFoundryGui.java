@@ -4,6 +4,7 @@ import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.fo
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static gregtech.api.enums.GTValues.formattingCodes;
 import static gregtech.api.metatileentity.BaseTileEntity.TOOLTIP_DELAY;
+import static gregtech.api.util.GTTooltipDataCache.getAllLines;
 import static gregtech.common.tileentities.machines.multi.foundry.FoundryTooltipValues.coolingStrOrder;
 import static gregtech.common.tileentities.machines.multi.foundry.FoundryTooltipValues.createModuleLimitText;
 import static gregtech.common.tileentities.machines.multi.foundry.FoundryTooltipValues.createTierLine;
@@ -568,150 +569,67 @@ public class MTEExoFoundryGui extends MTEMultiBlockBaseGui<MTEExoFoundry> {
         switch (module) {
             case UNSET -> t.addLine(StatCollector.translateToLocal("GT5U.gui.text.foundry.modules.tooltip.empty"));
             case POWER_EFFICIENT_SUBSYSTEMS -> {
-                t.addLine(
-                    StatCollector.translateToLocalFormatted(
-                        "gt.blockmachines.multimachine.foundry.powerefficient.tooltip1",
+                t.addStringLines(
+                    getAllLines(
+                        "gt.blockmachines.multimachine.foundry.powerefficient.tooltip",
+                        TooltipHelper.EFF_COLOR,
+                        TooltipHelper.EFF_COLOR,
                         TooltipHelper.EFF_COLOR));
-                t.addLine(
-                    StatCollector.translateToLocalFormatted(
-                        "gt.blockmachines.multimachine.foundry.powerefficient.tooltip2",
-                        TooltipHelper.EFF_COLOR));
-                t.addLine(
-                    StatCollector.translateToLocalFormatted(
-                        "gt.blockmachines.multimachine.foundry.powerefficient.tooltip3",
-                        TooltipHelper.EFF_COLOR));
-                t.addLine(
-                    StatCollector
-                        .translateToLocalFormatted("gt.blockmachines.multimachine.foundry.powerefficient.tooltip4"));
             }
             case EXTRA_CASTING_BASINS -> {
-                t.addLine(
-                    StatCollector.translateToLocalFormatted(
-                        "gt.blockmachines.multimachine.foundry.parallel.tooltip1",
+                t.addStringLines(
+                    getAllLines(
+                        "gt.blockmachines.multimachine.foundry.parallel.tooltip",
+                        TooltipTier.VOLTAGE.getValue(),
                         TooltipTier.VOLTAGE.getValue()));
-                t.addLine(StatCollector.translateToLocal("gt.blockmachines.multimachine.foundry.parallel.tooltip2"));
-                t.addLine(
-                    StatCollector.translateToLocalFormatted(
-                        "gt.blockmachines.multimachine.foundry.parallel.tooltip3",
-                        TooltipTier.VOLTAGE.getValue()));
-                t.addLine(StatCollector.translateToLocal("gt.blockmachines.multimachine.foundry.parallel.tooltip4"));
             }
             case STREAMLINED_CASTERS -> {
-                t.addLine(
-                    StatCollector.translateToLocalFormatted(
-                        "gt.blockmachines.multimachine.foundry.streamlinedcasters.tooltip1",
+                t.addStringLines(
+                    getAllLines(
+                        "gt.blockmachines.multimachine.foundry.streamlinedcasters.tooltip",
+                        TooltipHelper.SPEED_COLOR,
                         TooltipHelper.SPEED_COLOR));
-                t.addLine(
-                    StatCollector.translateToLocalFormatted(
-                        "gt.blockmachines.multimachine.foundry.streamlinedcasters.tooltip2",
-                        TooltipHelper.SPEED_COLOR));
-                t.addLine(
-                    StatCollector
-                        .translateToLocal("gt.blockmachines.multimachine.foundry.streamlinedcasters.tooltip3"));
             }
             case EFFICIENT_OC -> {
                 t.addLine(createModuleLimitText());
-                t.addLine(
-                    StatCollector
-                        .translateToLocalFormatted("gt.blockmachines.multimachine.foundry.efficientoc.tooltip1"));
-                t.addLine(
-                    StatCollector.translateToLocalFormatted(
-                        "gt.blockmachines.multimachine.foundry.efficientoc.tooltip2",
+                t.addStringLines(
+                    getAllLines(
+                        "gt.blockmachines.multimachine.foundry.efficientoc.tooltip",
                         TooltipHelper.SPEED_COLOR));
-                t.addLine(
-                    StatCollector
-                        .translateToLocalFormatted("gt.blockmachines.multimachine.foundry.efficientoc.tooltip3"));
-                t.addLine(
-                    StatCollector
-                        .translateToLocalFormatted("gt.blockmachines.multimachine.foundry.efficientoc.tooltip4"));
 
             }
             case HYPERCOOLER -> {
                 t.addLine(createModuleLimitText());
-                t.addLine(StatCollector.translateToLocal("gt.blockmachines.multimachine.foundry.hypercooler.tooltip1"));
-                t.addLine(
-                    StatCollector.translateToLocalFormatted(
-                        "gt.blockmachines.multimachine.foundry.hypercooler.tooltip2",
+                t.addStringLines(
+                    getAllLines(
+                        "gt.blockmachines.multimachine.foundry.hypercooler.tooltip",
                         coolingStrOrder(formatNumber(100), formatFluid(50)),
                         coolingStrOrder(
                             StatCollector.translateToLocal(
                                 "gt.blockmachines.multimachine.foundry.hypercooler.tooltip2.super_coolant"),
                             StatCollector.translateToLocal(
                                 "gt.blockmachines.multimachine.foundry.hypercooler.tooltip2.spacetime")),
-                        coolingStrOrder(formatNumber(1), formatNumber(2))));
-                t.addLine(StatCollector.translateToLocal("gt.blockmachines.multimachine.foundry.hypercooler.tooltip3"));
-                t.addLine(StatCollector.translateToLocal("gt.blockmachines.multimachine.foundry.hypercooler.tooltip4"));
-                t.addLine(
-                    StatCollector.translateToLocalFormatted(
-                        "gt.blockmachines.multimachine.foundry.hypercooler.tooltip5",
+                        coolingStrOrder(formatNumber(1), formatNumber(2)),
                         formatFluid(25),
                         formatNumber(3)));
-                t.addLine(StatCollector.translateToLocal("gt.blockmachines.multimachine.foundry.hypercooler.tooltip6"));
 
             }
             case HELIOCAST_REINFORCEMENT -> {
-                t.addLine(
-                    StatCollector.translateToLocalFormatted(
-                        "gt.blockmachines.multimachine.foundry.heliocastreinforcement.tooltip1"));
-                t.addLine(
-                    StatCollector.translateToLocalFormatted(
-                        "gt.blockmachines.multimachine.foundry.heliocastreinforcement.tooltip2"));
-                t.addLine(
-                    StatCollector.translateToLocalFormatted(
-                        "gt.blockmachines.multimachine.foundry.heliocastreinforcement.tooltip3"));
-                t.addLine(
-                    StatCollector.translateToLocalFormatted(
-                        "gt.blockmachines.multimachine.foundry.heliocastreinforcement.tooltip4",
-                        TooltipHelper.SPEED_COLOR));
-                t.addLine(
-                    StatCollector.translateToLocalFormatted(
-                        "gt.blockmachines.multimachine.foundry.heliocastreinforcement.tooltip5",
-                        TooltipHelper.EFF_COLOR));
-                t.addLine(
-                    StatCollector.translateToLocalFormatted(
-                        "gt.blockmachines.multimachine.foundry.heliocastreinforcement.tooltip6",
-                        TooltipHelper.SPEED_COLOR));
-                t.addLine(
-                    StatCollector.translateToLocalFormatted(
-                        "gt.blockmachines.multimachine.foundry.heliocastreinforcement.tooltip7",
-                        TooltipHelper.EFF_COLOR));
-                t.addLine(
-                    StatCollector.translateToLocalFormatted(
-                        "gt.blockmachines.multimachine.foundry.heliocastreinforcement.tooltip8",
+                t.addStringLines(
+                    getAllLines(
+                        "gt.blockmachines.multimachine.foundry.heliocastreinforcement.tooltip",
+                        TooltipHelper.SPEED_COLOR,
+                        TooltipHelper.EFF_COLOR,
                         TooltipHelper.PARALLEL_COLOR,
                         TooltipHelper.TIER_COLOR));
-                t.addLine(
-                    StatCollector.translateToLocalFormatted(
-                        "gt.blockmachines.multimachine.foundry.heliocastreinforcement.tooltip9"));
-                t.addLine(
-                    StatCollector.translateToLocalFormatted(
-                        "gt.blockmachines.multimachine.foundry.heliocastreinforcement.tooltip10"));
-                t.addLine(
-                    StatCollector.translateToLocalFormatted(
-                        "gt.blockmachines.multimachine.foundry.heliocastreinforcement.tooltip11"));
             }
             case UNIVERSAL_COLLAPSER -> {
                 t.addLine(createModuleLimitText());
-                t.addLine(
-                    StatCollector.translateToLocalFormatted(
-                        "gt.blockmachines.multimachine.foundry.universalcollapser.tooltip1",
+                t.addStringLines(
+                    getAllLines(
+                        "gt.blockmachines.multimachine.foundry.universalcollapser.tooltip",
+                        TooltipHelper.SPEED_COLOR,
                         TooltipHelper.SPEED_COLOR));
-                t.addLine(
-                    StatCollector.translateToLocalFormatted(
-                        "gt.blockmachines.multimachine.foundry.universalcollapser.tooltip2"));
-                t.addLine(
-                    StatCollector.translateToLocalFormatted(
-                        "gt.blockmachines.multimachine.foundry.universalcollapser.tooltip3"));
-                t.addLine(
-                    StatCollector.translateToLocalFormatted(
-                        "gt.blockmachines.multimachine.foundry.universalcollapser.tooltip4"));
-                t.addLine(
-                    StatCollector.translateToLocalFormatted(
-                        "gt.blockmachines.multimachine.foundry.universalcollapser.tooltip5",
-                        TooltipHelper.SPEED_COLOR));
-                t.addLine(
-                    StatCollector.translateToLocalFormatted(
-                        "gt.blockmachines.multimachine.foundry.universalcollapser.tooltip6"));
             }
         }
         if (module != FoundryModule.UNSET) t.addLine(createTierLine(module.voltageTier));
@@ -759,26 +677,13 @@ public class MTEExoFoundryGui extends MTEMultiBlockBaseGui<MTEExoFoundry> {
                         .tooltipTextColor(Color.GREY.main)
                         .tooltipAutoUpdate(true)
                         .tooltipDynamic(t -> {
-                            t.addLine(
-                                StatCollector.translateToLocalFormatted(
-                                    "GT5U.gui.text.foundry.pairings.optimumproduction.title"));
-                            t.addLine(
-                                StatCollector.translateToLocalFormatted(
-                                    "GT5U.gui.text.foundry.pairings.optimumproduction.required"));
-                            t.addLine(
-                                StatCollector.translateToLocalFormatted(
-                                    data.isProductionPairPresent ? "GT5U.gui.text.foundry.pairings.activity.on"
-                                        : "GT5U.gui.text.foundry.pairings.activity.off"));
-                            t.addLine(
-                                StatCollector
-                                    .translateToLocalFormatted("GT5U.gui.text.foundry.pairings.activity.bonus"));
-                            t.addLine(
-                                StatCollector.translateToLocalFormatted(
-                                    "GT5U.gui.text.foundry.pairings.optimumproduction.tooltip1",
-                                    TooltipHelper.SPEED_COLOR));
-                            t.addLine(
-                                StatCollector.translateToLocalFormatted(
-                                    "GT5U.gui.text.foundry.pairings.optimumproduction.tooltip2",
+                            t.addStringLines(
+                                getAllLines(
+                                    "GT5U.gui.text.foundry.pairings.optimumproduction.tooltip",
+                                    StatCollector.translateToLocal(
+                                        data.isProductionPairPresent ? "GT5U.gui.text.foundry.pairings.activity.on"
+                                            : "GT5U.gui.text.foundry.pairings.activity.off"),
+                                    TooltipHelper.SPEED_COLOR,
                                     TooltipHelper.PARALLEL_COLOR,
                                     TooltipHelper.TIER_COLOR));
                         }));
@@ -790,25 +695,12 @@ public class MTEExoFoundryGui extends MTEMultiBlockBaseGui<MTEExoFoundry> {
                         .tooltipTextColor(Color.GREY.main)
                         .tooltipAutoUpdate(true)
                         .tooltipDynamic(t -> {
-                            t.addLine(
-                                StatCollector.translateToLocalFormatted(
-                                    "GT5U.gui.text.foundry.pairings.harmonicefficiency.title"));
-                            t.addLine(
-                                StatCollector.translateToLocalFormatted(
-                                    "GT5U.gui.text.foundry.pairings.harmonicefficiency.required"));
-                            t.addLine(
-                                StatCollector.translateToLocalFormatted(
-                                    data.isEfficiencyPairPresent ? "GT5U.gui.text.foundry.pairings.activity.on"
-                                        : "GT5U.gui.text.foundry.pairings.activity.off"));
-                            t.addLine(
-                                StatCollector
-                                    .translateToLocalFormatted("GT5U.gui.text.foundry.pairings.activity.bonus"));
-                            t.addLine(
-                                StatCollector.translateToLocalFormatted(
-                                    "GT5U.gui.text.foundry.pairings.harmonicefficiency.tooltip1"));
-                            t.addLine(
-                                StatCollector.translateToLocalFormatted(
-                                    "GT5U.gui.text.foundry.pairings.harmonicefficiency.tooltip2",
+                            t.addStringLines(
+                                getAllLines(
+                                    "GT5U.gui.text.foundry.pairings.harmonicefficiency.tooltip",
+                                    StatCollector.translateToLocal(
+                                        data.isEfficiencyPairPresent ? "GT5U.gui.text.foundry.pairings.activity.on"
+                                            : "GT5U.gui.text.foundry.pairings.activity.off"),
                                     TooltipHelper.EFF_COLOR));
                         }));
         column.child(
@@ -819,50 +711,16 @@ public class MTEExoFoundryGui extends MTEMultiBlockBaseGui<MTEExoFoundry> {
                         .tooltipTextColor(Color.GREY.main)
                         .tooltipAutoUpdate(true)
                         .tooltipDynamic(t -> {
-                            t.addLine(
-                                StatCollector
-                                    .translateToLocalFormatted("GT5U.gui.text.foundry.pairings.entropiccore.title"));
-                            t.addLine(
-                                StatCollector
-                                    .translateToLocalFormatted("GT5U.gui.text.foundry.pairings.entropiccore.required"));
-                            t.addLine(
-                                StatCollector.translateToLocalFormatted(
-                                    data.isHRPairPresent ? "GT5U.gui.text.foundry.pairings.activity.on"
-                                        : "GT5U.gui.text.foundry.pairings.activity.off"));
-                            t.addLine(
-                                StatCollector
-                                    .translateToLocalFormatted("GT5U.gui.text.foundry.pairings.entropiccore.tooltip1"));
-                            t.addLine(
-                                StatCollector
-                                    .translateToLocalFormatted("GT5U.gui.text.foundry.pairings.entropiccore.tooltip2"));
-                            t.addLine(
-                                StatCollector
-                                    .translateToLocalFormatted("GT5U.gui.text.foundry.pairings.entropiccore.tooltip3"));
-                            t.addLine(
-                                StatCollector
-                                    .translateToLocalFormatted("GT5U.gui.text.foundry.pairings.entropiccore.tooltip4"));
-                            t.addLine(
-                                StatCollector.translateToLocalFormatted(
-                                    "GT5U.gui.text.foundry.pairings.entropiccore.tooltip5",
-                                    TooltipHelper.SPEED_COLOR));
-                            t.addLine(
-                                StatCollector.translateToLocalFormatted(
-                                    "GT5U.gui.text.foundry.pairings.entropiccore.tooltip6",
-                                    TooltipHelper.EFF_COLOR));
-                            t.addLine(
-                                StatCollector.translateToLocalFormatted(
-                                    "GT5U.gui.text.foundry.pairings.entropiccore.tooltip7",
+                            t.addStringLines(
+                                getAllLines(
+                                    "GT5U.gui.text.foundry.pairings.entropiccore.tooltip",
+                                    StatCollector.translateToLocal(
+                                        data.isHRPairPresent ? "GT5U.gui.text.foundry.pairings.activity.on"
+                                            : "GT5U.gui.text.foundry.pairings.activity.off"),
+                                    TooltipHelper.SPEED_COLOR,
+                                    TooltipHelper.EFF_COLOR,
                                     TooltipHelper.PARALLEL_COLOR,
                                     TooltipHelper.TIER_COLOR));
-                            t.addLine(
-                                StatCollector
-                                    .translateToLocalFormatted("GT5U.gui.text.foundry.pairings.entropiccore.tooltip8"));
-                            t.addLine(
-                                StatCollector
-                                    .translateToLocalFormatted("GT5U.gui.text.foundry.pairings.entropiccore.tooltip9"));
-                            t.addLine(
-                                StatCollector.translateToLocalFormatted(
-                                    "GT5U.gui.text.foundry.pairings.entropiccore.tooltip10"));
                         }));
         column.child(
             new DynamicDrawable(
@@ -871,29 +729,13 @@ public class MTEExoFoundryGui extends MTEMultiBlockBaseGui<MTEExoFoundry> {
                         .tooltipTextColor(Color.GREY.main)
                         .tooltipAutoUpdate(true)
                         .tooltipDynamic(t -> {
-                            t.addLine(
-                                StatCollector.translateToLocalFormatted(
-                                    "GT5U.gui.text.foundry.pairings.realizedpotential.title"));
-                            t.addLine(
-                                StatCollector.translateToLocalFormatted(
-                                    "GT5U.gui.text.foundry.pairings.realizedpotential.required"));
-                            t.addLine(
-                                StatCollector.translateToLocalFormatted(
-                                    data.isEndPairPresent ? "GT5U.gui.text.foundry.pairings.activity.on"
-                                        : "GT5U.gui.text.foundry.pairings.activity.off"));
-                            t.addLine(
-                                StatCollector
-                                    .translateToLocalFormatted("GT5U.gui.text.foundry.pairings.activity.bonus"));
-                            t.addLine(
-                                StatCollector.translateToLocalFormatted(
-                                    "GT5U.gui.text.foundry.pairings.realizedpotential.tooltip1"));
-                            t.addLine(
-                                StatCollector.translateToLocalFormatted(
-                                    "GT5U.gui.text.foundry.pairings.realizedpotential.tooltip2",
+                            t.addStringLines(
+                                getAllLines(
+                                    "GT5U.gui.text.foundry.pairings.realizedpotential.tooltip",
+                                    StatCollector.translateToLocal(
+                                        data.isEndPairPresent ? "GT5U.gui.text.foundry.pairings.activity.on"
+                                            : "GT5U.gui.text.foundry.pairings.activity.off"),
                                     TooltipHelper.SPEED_COLOR));
-                            t.addLine(
-                                StatCollector.translateToLocalFormatted(
-                                    "GT5U.gui.text.foundry.pairings.realizedpotential.tooltip3"));
 
                         }));
         return column;

@@ -1,7 +1,7 @@
 package tectech.thing.metaTileEntity.pipe;
 
 import static gregtech.api.enums.Dyes.MACHINE_METAL;
-import static net.minecraft.util.StatCollector.translateToLocal;
+import static gregtech.api.util.GTTooltipDataCache.getColoredLines;
 
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.tileentity.TileEntity;
@@ -58,11 +58,12 @@ public class MTEPipeLaserMirror extends MTEPipeLaser {
 
     @Override
     public String[] getDescription() {
-        return new String[] { translateToLocal("gt.blockmachines.pipe.energymirror.desc.0"),
-            EnumChatFormatting.AQUA.toString() + EnumChatFormatting.BOLD
-                + translateToLocal("gt.blockmachines.pipe.energystream.desc.1"),
-            EnumChatFormatting.AQUA + translateToLocal("gt.blockmachines.pipe.energystream.desc.2"),
-            EnumChatFormatting.AQUA + translateToLocal("gt.blockmachines.pipe.energymirror.desc.1") };
+        return getColoredLines(
+            "gt.blockmachines.pipe.energymirror.desc",
+            "",
+            EnumChatFormatting.AQUA.toString() + EnumChatFormatting.BOLD,
+            EnumChatFormatting.AQUA.toString(),
+            EnumChatFormatting.AQUA.toString()).toArray(new String[0]);
     }
 
     @Override

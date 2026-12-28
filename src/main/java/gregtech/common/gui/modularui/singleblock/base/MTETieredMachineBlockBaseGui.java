@@ -1,12 +1,11 @@
 package gregtech.common.gui.modularui.singleblock.base;
 
 import static gregtech.api.metatileentity.BaseTileEntity.TOOLTIP_DELAY;
+import static gregtech.api.util.GTTooltipDataCache.getAllLines;
 
 import java.util.Arrays;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
-
-import net.minecraft.util.StatCollector;
 
 import org.jetbrains.annotations.NotNull;
 
@@ -30,6 +29,7 @@ import com.cleanroommc.modularui.widgets.slot.ModularSlot;
 
 import gregtech.api.interfaces.IConfigurationCircuitSupport;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.metatileentity.BaseTileEntity;
 import gregtech.api.metatileentity.implementations.MTETieredMachineBlock;
 import gregtech.api.modularui2.GTGuiTextures;
 import gregtech.api.modularui2.GTWidgetThemes;
@@ -275,9 +275,7 @@ public class MTETieredMachineBlockBaseGui<T extends MTETieredMachineBlock> {
     protected void createTooltipForChargerSlot(RichTooltip tooltip) {
         final byte machineTier = machine.mTier;
         String tierName = GTUtility.getColoredTierNameFromTier(machineTier);
-        tooltip.addLine(StatCollector.translateToLocal("GT5U.machines.battery_slot.tooltip"))
-            .addLine(StatCollector.translateToLocalFormatted("GT5U.machines.battery_slot.tooltip.1", tierName))
-            .addLine(StatCollector.translateToLocalFormatted("GT5U.machines.battery_slot.tooltip.2", tierName));
+        tooltip.addStringLines(getAllLines(BaseTileEntity.BATTERY_SLOT_TOOLTIP, tierName));
     }
 
     /// Sets a static tooltip using the machine's tooltip cache. This means the tooltip **cannot** change while the Gui

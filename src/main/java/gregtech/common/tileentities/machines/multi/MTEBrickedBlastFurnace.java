@@ -140,8 +140,7 @@ public class MTEBrickedBlastFurnace extends MetaTileEntity implements IAlignment
                 .addCasing("32", Casings.Firebricks.getLocalizedName(), false)
                 .addAir(StatCollector.translateToLocal("gt.mbtt.structure.interior_and_top_center"))
                 .addStructureInfo("")
-                .addStructureFooter(StatCollector.translateToLocal("gt.mbtt.structure.wallshare_1"))
-                .addStructureFooter(StatCollector.translateToLocal("gt.mbtt.structure.wallshare_2"))
+                .addStructureFooter(StatCollector.translateToLocal("gt.mbtt.structure.wallshare"))
                 .toolTipFinisher();
         }
         return tooltipBuilder;

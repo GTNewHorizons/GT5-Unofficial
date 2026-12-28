@@ -1,7 +1,7 @@
 package tectech.thing.metaTileEntity.hatch;
 
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
-import static net.minecraft.util.StatCollector.translateToLocal;
+import static gregtech.api.util.GTTooltipDataCache.getColoredLines;
 
 import java.util.List;
 
@@ -43,9 +43,8 @@ public class MTEHatchDataInput extends MTEHatchDataConnector<QuantumDataPacket> 
             aName,
             aNameRegional,
             aTier,
-            new String[] { translateToLocal("gt.blockmachines.hatch.datain.desc.0"),
-                translateToLocal("gt.blockmachines.hatch.datain.desc.1"),
-                EnumChatFormatting.AQUA + translateToLocal("gt.blockmachines.hatch.datain.desc.2") });
+            getColoredLines("gt.blockmachines.hatch.datain.desc", "", "", EnumChatFormatting.AQUA.toString())
+                .toArray(new String[0]));
     }
 
     public MTEHatchDataInput(String aName, int aTier, String[] aDescription, ITexture[][][] aTextures) {

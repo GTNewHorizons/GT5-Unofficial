@@ -1,5 +1,7 @@
 package gtnhintergalactic.item;
 
+import static gregtech.api.util.GTTooltipDataCache.getColoredLines;
+
 import java.util.List;
 
 import net.minecraft.block.Block;
@@ -7,7 +9,6 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumChatFormatting;
-import net.minecraft.util.StatCollector;
 
 /**
  * Items of the space elevator cable
@@ -47,9 +48,10 @@ public class ItemBlockSpaceElevatorCable extends ItemBlock {
     @SuppressWarnings({ "rawtypes", "unchecked" })
     @Override
     public void addInformation(ItemStack stack, EntityPlayer player, List tooltip, boolean f3_h) {
-        tooltip.add(StatCollector.translateToLocal("gt.blockcasings.ig.cable.desc0"));
-        tooltip.add(
-            EnumChatFormatting.LIGHT_PURPLE.toString() + EnumChatFormatting.BOLD
-                + StatCollector.translateToLocal("gt.blockcasings.ig.cable.desc1"));
+        tooltip.addAll(
+            getColoredLines(
+                "gt.blockcasings.ig.cable.desc",
+                "",
+                EnumChatFormatting.LIGHT_PURPLE.toString() + EnumChatFormatting.BOLD));
     }
 }

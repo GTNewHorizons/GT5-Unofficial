@@ -1,6 +1,6 @@
 package gregtech.api.metatileentity.implementations;
 
-import static net.minecraft.util.StatCollector.translateToLocal;
+import static gregtech.api.util.GTTooltipDataCache.getAllLines;
 
 import java.util.List;
 
@@ -76,9 +76,7 @@ public class MTEMagicalMaintenanceHatch extends MTEHatchMaintenance {
 
     @Override
     public String[] getDescription() {
-        return new String[] { translateToLocal("gt.blockmachines.magical.maintenance.desc.0"),
-            translateToLocal("gt.blockmachines.magical.maintenance.desc.1"),
-            translateToLocal("gt.blockmachines.magical.maintenance.desc.2") };
+        return getAllLines("gt.blockmachines.magical.maintenance.desc").toArray(new String[0]);
     }
 
     @Override

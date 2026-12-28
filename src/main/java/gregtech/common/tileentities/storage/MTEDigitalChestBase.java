@@ -7,7 +7,6 @@ import static gregtech.api.enums.Textures.BlockIcons.MACHINE_CASINGS;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_PIPE;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_SCHEST;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_SCHEST_GLOW;
-import static net.minecraft.util.StatCollector.translateToLocal;
 import static net.minecraft.util.StatCollector.translateToLocalFormatted;
 
 import java.util.Arrays;
@@ -264,12 +263,10 @@ public abstract class MTEDigitalChestBase extends MTETieredMachineBlock
             aTier,
             3,
             GTUtility.breakLines(
-                translateToLocalFormatted("GT5U.machines.digitalchest.tooltip", formatNumber(commonSizeCompute(aTier))),
                 translateToLocalFormatted(
-                    "GT5U.machines.digitalchest.autooutput.rate",
-                    formatNumber(autoOutputLimit(aTier))),
-                translateToLocal("GT5U.machines.digitalchest.tooltip1"),
-                translateToLocal("GT5U.machines.digitaltank.tooltip1")));
+                    "GT5U.machines.digitalchest.description",
+                    formatNumber(commonSizeCompute(aTier)),
+                    formatNumber(autoOutputLimit(aTier)))));
     }
 
     protected static int commonSizeCompute(int tier) {

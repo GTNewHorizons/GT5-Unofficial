@@ -120,16 +120,10 @@ fuelrodheat.tooltip.0=具有与铀相同的发热量
 fuelrodheat.tooltip.1=发热量是铀的%s倍
 fuelrodheat.tooltip.2=具有MOX特性
 depletedfuelrod.tooltip.0=枯竭
-YOTTankCell.tooltip.0=容量：
-YOTTankCell.tooltip.1=用于YOT储罐的流体单元
+YOTTankCell.tooltip=容量：%s\n用于YOT储罐的流体单元
 hatchTier.tooltip.0=仓室等级：
-huiCircuit.tooltip.0=§b93015-T浮点运算/秒§r
-huiCircuit.tooltip.1=§e76M处理单元§r
-huiCircuit.tooltip.2=§a无效RSA算法§r
-huiCircuit.tooltip.3=§c第56梅森素数§r
-huiCircuit.tooltip.4=§5佯谬§r
-EssentiaOutputHatch.tooltip.0=空手右键清空容器.
-EssentiaOutputHatch.tooltip.1=容量：
+huiCircuit.tooltip=§b93015-T浮点运算/秒§r\n§e76M处理单元§r\n§a无效RSA算法§r\n§c第56梅森素数§r\n§5佯谬§r
+EssentiaOutputHatch.tooltip=空手右键清空容器.\n容量： %s
 
 #Fluids
 fluid.lightlyCrackedNaquadahGas=轻度裂化硅岩气

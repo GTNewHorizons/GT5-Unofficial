@@ -1,6 +1,6 @@
 package tectech.thing.metaTileEntity.single;
 
-import static net.minecraft.util.StatCollector.translateToLocal;
+import static gregtech.api.util.GTTooltipDataCache.getColoredLines;
 
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.entity.player.EntityPlayer;
@@ -45,9 +45,11 @@ public class MTEDebugPollutor extends MTETieredMachineBlock {
             aNameRegional,
             aTier,
             0,
-            new String[] { translateToLocal("gt.blockmachines.debug.tt.pollutor.desc.0"),
-                EnumChatFormatting.BLUE + translateToLocal("gt.blockmachines.debug.tt.pollutor.desc.1"),
-                EnumChatFormatting.BLUE + translateToLocal("gt.blockmachines.debug.tt.pollutor.desc.2") });
+            getColoredLines(
+                "gt.blockmachines.debug.tt.pollutor.desc",
+                "",
+                EnumChatFormatting.BLUE.toString(),
+                EnumChatFormatting.BLUE.toString()).toArray(new String[0]));
     }
 
     public MTEDebugPollutor(String aName, int aTier, String[] aDescription, ITexture[][][] aTextures) {

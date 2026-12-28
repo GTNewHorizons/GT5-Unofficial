@@ -154,8 +154,7 @@ beamline.out_pre.hdr=§lMultiblock Beam Line Output: §r
 
 gt.blockmachines.beamline_pipe.name=Beam Pipe
 
-beamline.pipe.desc.0=Transport for particles
-beamline.pipe.desc.1=Beams cannot cross or bend
+beamline.pipe.desc=Transport for particles\nBeams cannot cross or bend
 
 
 tile.recipe.tc=Target Chamber

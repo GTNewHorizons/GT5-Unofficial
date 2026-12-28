@@ -1,6 +1,6 @@
 package tectech.thing.metaTileEntity.hatch;
 
-import static net.minecraft.util.StatCollector.translateToLocal;
+import static gregtech.api.util.GTTooltipDataCache.getColoredLines;
 
 import net.minecraft.util.EnumChatFormatting;
 
@@ -26,9 +26,10 @@ public class MTEHatchCreativeUncertainty extends MTEHatchUncertainty {
 
     @Override
     public String[] getDescription() {
-        return new String[] { translateToLocal("gt.blockmachines.debug.tt.certain.desc.0"),
-            EnumChatFormatting.AQUA.toString() + EnumChatFormatting.BOLD
-                + translateToLocal("gt.blockmachines.debug.tt.certain.desc.1") };
+        return getColoredLines(
+            "gt.blockmachines.debug.tt.certain.desc",
+            "",
+            EnumChatFormatting.AQUA.toString() + EnumChatFormatting.BOLD).toArray(new String[0]);
     }
 
     @Override

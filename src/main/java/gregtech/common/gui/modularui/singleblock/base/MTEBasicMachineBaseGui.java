@@ -2,6 +2,7 @@ package gregtech.common.gui.modularui.singleblock.base;
 
 import static gregtech.api.metatileentity.BaseTileEntity.BUTTON_FORBIDDEN_TOOLTIP;
 import static gregtech.api.metatileentity.BaseTileEntity.TOOLTIP_DELAY;
+import static gregtech.api.util.GTTooltipDataCache.getAllLines;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -297,21 +298,13 @@ public class MTEBasicMachineBaseGui<T extends MTEBasicMachine> extends MTETiered
      * Typically, this is used for the 'special slot' on singleblocks
      */
     protected ItemSlot createSpecialSlot() {
-        String[] tooltipKeys = new String[2];
-        if (properties.useSpecialSlot) {
-            tooltipKeys[0] = "GT5U.machines.special_slot.tooltip";
-            tooltipKeys[1] = "GT5U.machines.special_slot.tooltip.1";
-        } else {
-            tooltipKeys[0] = "GT5U.machines.unused_slot.tooltip";
-            tooltipKeys[1] = "GT5U.machines.unused_slot.tooltip.1";
-        }
+        String tooltipKey = properties.useSpecialSlot ? BaseTileEntity.SPECIAL_SLOT_TOOLTIP
+            : BaseTileEntity.UNUSED_SLOT_TOOLTIP;
         return new ItemSlot().marginRight(SLOT_SIZE / 2)
             .slot(new MachineModularSlot(machine.inventoryHandler, machine.getSpecialSlotIndex(), baseMetaTileEntity))
             .backgroundOverlay(
                 properties.useSpecialSlot ? slotOverlayFunction.apply(0, false, false, true) : IDrawable.NONE)
-            .tooltip(
-                t -> t.addLine(StatCollector.translateToLocal(tooltipKeys[0]))
-                    .addLine(StatCollector.translateToLocal(tooltipKeys[1])))
+            .tooltip(t -> t.addStringLines(getAllLines(tooltipKey)))
             .tooltipShowUpTimer(TOOLTIP_DELAY);
     }
 

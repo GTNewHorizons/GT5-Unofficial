@@ -20,6 +20,8 @@
 
 package kubatech.loaders.block.kubablock.blocks;
 
+import static gregtech.api.util.GTTooltipDataCache.getAllLines;
+
 import java.util.List;
 
 import net.minecraft.entity.EntityLivingBase;
@@ -27,7 +29,6 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 
 import kubatech.loaders.block.kubablock.BlockProxy;
@@ -54,8 +55,7 @@ public class BlockTeaAcceptor extends BlockProxy implements IProxyTileEntityProv
 
     @Override
     public void addInformation(ItemStack stack, EntityPlayer entity, List<String> tooltipList, boolean showDebugInfo) {
-        tooltipList.add(StatCollector.translateToLocal("kubatech.tooltip.tea_acceptor.0"));
-        tooltipList.add(StatCollector.translateToLocal("kubatech.tooltip.tea_acceptor.1"));
+        tooltipList.addAll(getAllLines("kubatech.tooltip.tea_acceptor"));
     }
 
     @Override

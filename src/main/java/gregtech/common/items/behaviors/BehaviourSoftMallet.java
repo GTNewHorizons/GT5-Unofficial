@@ -1,12 +1,13 @@
 package gregtech.common.items.behaviors;
 
+import static gregtech.api.util.GTTooltipDataCache.getAllLines;
+
 import java.util.List;
 
 import net.minecraft.block.Block;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
@@ -124,8 +125,7 @@ public class BehaviourSoftMallet extends BehaviourNone {
 
     @Override
     public List<String> getAdditionalToolTips(MetaBaseItem aItem, List<String> aList, ItemStack aStack) {
-        aList.add(StatCollector.translateToLocal("gt.softmallet.tooltip"));
-        aList.add(StatCollector.translateToLocal("gt.softmallet.tooltip.mode"));
+        aList.addAll(getAllLines("gt.softmallet.description"));
         return aList;
     }
 }

@@ -2,6 +2,7 @@ package gregtech.common.gui.modularui.hatch;
 
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static gregtech.api.metatileentity.BaseTileEntity.TOOLTIP_DELAY;
+import static gregtech.api.util.GTTooltipDataCache.getAllLines;
 
 import net.minecraft.util.StatCollector;
 
@@ -83,7 +84,6 @@ public class MTEAtmosphericReconditionerGui extends MTEBasicMachineBaseGui<MTEAt
     protected ItemSlot createSpecialSlot() {
         return super.createSpecialSlot().tooltip(
             t -> t.clearText()
-                .addLine(StatCollector.translateToLocal("gtpp.gui.atmospheric_reconditioner.slot.conveyor"))
-                .addLine(StatCollector.translateToLocal("gtpp.gui.atmospheric_reconditioner.slot.conveyor.1")));
+                .addStringLines(getAllLines("gtpp.gui.atmospheric_reconditioner.slot.conveyor")));
     }
 }

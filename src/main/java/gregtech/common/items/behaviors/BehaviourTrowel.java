@@ -1,5 +1,7 @@
 package gregtech.common.items.behaviors;
 
+import static gregtech.api.util.GTTooltipDataCache.getAllLines;
+
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -8,7 +10,6 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.AxisAlignedBB;
-import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
@@ -22,8 +23,7 @@ public class BehaviourTrowel extends BehaviourNone {
     @Override
     public List<String> getAdditionalToolTips(final MetaBaseItem aItem, final List<String> aList,
         final ItemStack aStack) {
-        aList.add(StatCollector.translateToLocal("gt.behaviour.trowel.tooltip1"));
-        aList.add(StatCollector.translateToLocal("gt.behaviour.trowel.tooltip2"));
+        aList.addAll(getAllLines("gt.behaviour.trowel.tooltip"));
         return aList;
     }
 

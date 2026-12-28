@@ -1,13 +1,13 @@
 package gtnhlanth.common.beamline;
 
 import static gregtech.api.enums.Dyes.MACHINE_METAL;
+import static gregtech.api.util.GTTooltipDataCache.getColoredLines;
 
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumChatFormatting;
-import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import cpw.mods.fml.relauncher.Side;
@@ -170,11 +170,7 @@ public class MTEBeamlinePipe extends MetaPipeEntity implements IConnectsToBeamli
 
     @Override
     public String[] getDescription() {
-        return new String[] { StatCollector.translateToLocal("beamline.pipe.desc.0"), // Beamline pipe
-            EnumChatFormatting.AQUA + StatCollector.translateToLocal("beamline.pipe.desc.1") // Does not cross,
-                                                                                             // split
-                                                                                             // or turn
-        };
+        return getColoredLines("beamline.pipe.desc", "", EnumChatFormatting.AQUA.toString()).toArray(new String[0]);
     }
 
     @Override

@@ -15,6 +15,7 @@ import static detrav.enums.IDDetraveMetaGeneratedTool01.ProspectorScannerUHV;
 import static detrav.enums.IDDetraveMetaGeneratedTool01.ProspectorScannerUV;
 import static detrav.enums.IDDetraveMetaGeneratedTool01.ProspectorScannerZPM;
 import static gregtech.api.enums.Mods.NewHorizonsCoreMod;
+import static gregtech.api.util.GTTooltipDataCache.getAllLines;
 
 import java.util.List;
 
@@ -218,27 +219,18 @@ public class DetravMetaGeneratedTool01 extends MetaGeneratedTool {
                     "tooltip.detrav.scanner.range",
                     formatNumber(range),
                     formatNumber(range)));
+            for (String line : getAllLines("tooltip.detrav.scanner.usage")) {
+                aList.add(EnumChatFormatting.ITALIC + line + EnumChatFormatting.GRAY);
+            }
             aList.add(
-                tOffset + 3,
-                EnumChatFormatting.ITALIC + StatCollector.translateToLocal("tooltip.detrav.scanner.usage.0")
-                    + EnumChatFormatting.GRAY);
-            aList.add(
-                tOffset + 4,
-                EnumChatFormatting.ITALIC + StatCollector.translateToLocal("tooltip.detrav.scanner.usage.1")
-                    + EnumChatFormatting.GRAY);
-            aList.add(
-                tOffset + 5,
                 EnumChatFormatting.GRAY + ""
                     + EnumChatFormatting.ITALIC
                     + StatCollector.translateToLocalFormatted(
                         "tooltip.detrav.scanner.success.chance",
                         formatNumber(Math.min(((1 + meta) * 8), 100))));
-            aList.add(
-                tOffset + 6,
-                EnumChatFormatting.ITALIC + StatCollector.translateToLocal("tooltip.detrav.scanner.distance.0"));
-            aList.add(
-                tOffset + 7,
-                EnumChatFormatting.ITALIC + StatCollector.translateToLocal("tooltip.detrav.scanner.distance.1"));
+            for (String line : getAllLines("tooltip.detrav.scanner.distance")) {
+                aList.add(EnumChatFormatting.ITALIC + line);
+            }
             return;
         }
 
@@ -258,21 +250,12 @@ public class DetravMetaGeneratedTool01 extends MetaGeneratedTool {
             tOffset + 2,
             EnumChatFormatting.WHITE + StatCollector
                 .translateToLocalFormatted("tooltip.detrav.scanner.range", formatNumber(range), formatNumber(range)));
-        aList.add(
-            tOffset + 3,
-            EnumChatFormatting.ITALIC + StatCollector.translateToLocal("tooltip.detrav.scanner.usage.0"));
-        aList.add(
-            tOffset + 4,
-            EnumChatFormatting.ITALIC + StatCollector.translateToLocal("tooltip.detrav.scanner.usage.1"));
-        aList.add(
-            tOffset + 5,
-            EnumChatFormatting.ITALIC + StatCollector.translateToLocal("tooltip.detrav.scanner.usage.2"));
-        aList.add(
-            tOffset + 6,
-            EnumChatFormatting.ITALIC + StatCollector.translateToLocal("tooltip.detrav.scanner.usage.3"));
-        aList.add(
-            tOffset + 7,
-            EnumChatFormatting.ITALIC + StatCollector.translateToLocal("tooltip.detrav.scanner.usage.4"));
+        for (String line : getAllLines("tooltip.detrav.scanner.usage")) {
+            aList.add(EnumChatFormatting.ITALIC + line);
+        }
+        for (String line : getAllLines("tooltip.detrav.scanner.usage.electric")) {
+            aList.add(EnumChatFormatting.ITALIC + line);
+        }
     }
 
     public static final int MODE_BIG_ORES = 0;

@@ -1,6 +1,6 @@
 package tectech.thing.item;
 
-import static net.minecraft.util.StatCollector.translateToLocal;
+import static gregtech.api.util.GTTooltipDataCache.getColoredLines;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -142,9 +142,7 @@ public class ItemEuMeterGT extends Item {
 
     @Override
     public void addInformation(ItemStack aStack, EntityPlayer ep, List<String> aList, boolean boo) {
-        aList.add(translateToLocal("item.em.EuMeterGT.desc.0")); // Measures basic EU related stuff
-        aList.add(EnumChatFormatting.BLUE + translateToLocal("item.em.EuMeterGT.desc.1")); // Just right click on
-                                                                                           // blocks.
+        aList.addAll(getColoredLines("item.em.EuMeterGT.desc", "", EnumChatFormatting.BLUE.toString()));
     }
 
     public static void run() {

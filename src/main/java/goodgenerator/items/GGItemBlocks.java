@@ -4,9 +4,9 @@ import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.ge
 import static goodgenerator.loader.Loaders.essentiaCell;
 import static goodgenerator.loader.Loaders.yottaFluidTankCell;
 import static goodgenerator.util.CharExchanger.tierName;
+import static gregtech.api.util.GTTooltipDataCache.getAllLines;
 import static net.minecraft.util.StatCollector.translateToLocal;
 
-import java.util.Arrays;
 import java.util.List;
 
 import net.minecraft.block.Block;
@@ -21,7 +21,6 @@ import goodgenerator.blocks.regularBlock.BlockTEContainer;
 import goodgenerator.blocks.tileEntity.MTEEssentiaOutputHatch;
 import goodgenerator.main.GoodGenerator;
 import goodgenerator.util.CharExchanger;
-import goodgenerator.util.DescTextLocalization;
 
 public class GGItemBlocks extends ItemBlock {
 
@@ -66,11 +65,8 @@ public class GGItemBlocks extends ItemBlock {
         if (stack == null) return;
         tooltip.add(translateToLocal("gt.casing.no-mob-spawning"));
         if (Block.getBlockFromItem(stack.getItem()) instanceof BlockTEContainer tile) {
-            if (tile.getIndex() == 1)
-                tooltip.addAll(Arrays.asList(DescTextLocalization.addText("EssentiaHatch.tooltip", 2)));
             if (tile.getIndex() == 2) {
-                tooltip.add(translateToLocal("EssentiaOutputHatch.tooltip.0"));
-                tooltip.add(translateToLocal("EssentiaOutputHatch.tooltip.1") + " " + MTEEssentiaOutputHatch.CAPACITY);
+                tooltip.addAll(getAllLines("EssentiaOutputHatch.tooltip", MTEEssentiaOutputHatch.CAPACITY));
             }
         } else {
             tooltip.add(translateToLocal("gt.casing.not-tile-entity"));
@@ -83,8 +79,7 @@ public class GGItemBlocks extends ItemBlock {
             for (int i = 0; i < stack.getItemDamage(); i++) cap.append("00");
             cap.append(" ")
                 .append(getFluidUnit());
-            tooltip.add(translateToLocal("YOTTankCell.tooltip.0") + CharExchanger.formatNumber(cap.toString()));
-            tooltip.add(translateToLocal("YOTTankCell.tooltip.1"));
+            tooltip.addAll(getAllLines("YOTTankCell.tooltip", CharExchanger.formatNumber(cap.toString())));
         }
 
         if (Block.getBlockFromItem(stack.getItem())

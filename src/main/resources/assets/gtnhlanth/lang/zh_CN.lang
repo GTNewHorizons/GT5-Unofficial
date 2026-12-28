@@ -61,3 +61,4 @@ item.photomask.soc.name=掩膜（SoC）
 item.photomask.ssoc.name=掩膜（简单的SoC）
 item.photomask.uhpic.name=掩膜（超高功率IC）
 item.photomask.ulpic.name=掩膜（超低功率IC）
+beamline.pipe.desc=粒子传输管道\n束流不可交叉或转弯

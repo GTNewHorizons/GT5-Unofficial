@@ -3,6 +3,7 @@ package gregtech.common.items;
 import static ggfab.GGItemList.SingleUseScrewdriver;
 import static gregtech.GTLoggers.GT_FML_LOGGER;
 import static gregtech.api.enums.Mods.GregTech;
+import static gregtech.api.util.GTTooltipDataCache.getAllLines;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -217,12 +218,7 @@ public class ItemIntegratedCircuit extends GTGenericItem
     @Override
     public void addAdditionalToolTips(List<String> aList, ItemStack aStack, EntityPlayer aPlayer) {
         super.addAdditionalToolTips(aList, aStack, aPlayer);
-        aList.add(
-            StatCollector.translateToLocalFormatted(
-                "GT5U.item.programmed_circuit.tooltip.0",
-                getConfigurationString(getDamage(aStack))));
-        aList.add(StatCollector.translateToLocal("GT5U.item.programmed_circuit.tooltip.1"));
-        aList.add(StatCollector.translateToLocal("GT5U.item.programmed_circuit.tooltip.2"));
+        aList.addAll(getAllLines("GT5U.item.programmed_circuit.tooltip", getConfigurationString(getDamage(aStack))));
     }
 
     @Override

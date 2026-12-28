@@ -1,6 +1,6 @@
 package tectech.thing.metaTileEntity.single;
 
-import static net.minecraft.util.StatCollector.translateToLocal;
+import static gregtech.api.util.GTTooltipDataCache.getColoredLines;
 
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.entity.player.EntityPlayer;
@@ -40,9 +40,11 @@ public class MTEOwnerDetector extends MTETieredMachineBlock {
             aNameRegional,
             aTier,
             0,
-            new String[] { translateToLocal("gt.blockmachines.machine.tt.ownerdetector.desc.0"),
-                EnumChatFormatting.BLUE + translateToLocal("gt.blockmachines.machine.tt.ownerdetector.desc.1"),
-                EnumChatFormatting.BLUE + translateToLocal("gt.blockmachines.machine.tt.ownerdetector.desc.2") });
+            getColoredLines(
+                "gt.blockmachines.machine.tt.ownerdetector.desc",
+                "",
+                EnumChatFormatting.BLUE.toString(),
+                EnumChatFormatting.BLUE.toString()).toArray(new String[0]));
     }
 
     public MTEOwnerDetector(String aName, int aTier, String[] aDescription, ITexture[][][] aTextures) {

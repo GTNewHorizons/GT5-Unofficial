@@ -1,5 +1,7 @@
 package gregtech.common.gui.modularui.multiblock.dronecentre.panel;
 
+import static gregtech.api.util.GTTooltipDataCache.getAllLines;
+
 import java.text.Collator;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -226,9 +228,7 @@ public class DroneConnectionListPanel extends ModularPanel {
                 new ToggleButton().size(16)
                     .value(syncManager.findSyncHandler("update", BooleanSyncValue.class))
                     .overlay(GTGuiTextures.OVERLAY_BUTTON_CYCLIC)
-                    .tooltipBuilder(
-                        t -> t.addLine(IKey.lang("GT5U.gui.button.drone_pause.1"))
-                            .addLine(IKey.lang("GT5U.gui.button.drone_pause.2"))))
+                    .tooltipBuilder(t -> t.addStringLines(getAllLines("GT5U.gui.button.drone_pause"))))
             .child(new TextFieldWidget() {
 
                 @Override

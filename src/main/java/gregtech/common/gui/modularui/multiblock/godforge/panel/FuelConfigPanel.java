@@ -2,7 +2,7 @@ package gregtech.common.gui.modularui.multiblock.godforge.panel;
 
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.getFluidUnit;
 import static gregtech.api.metatileentity.BaseTileEntity.TOOLTIP_DELAY;
-import static net.minecraft.util.StatCollector.translateToLocal;
+import static gregtech.api.util.GTTooltipDataCache.getAllLines;
 
 import net.minecraft.util.MathHelper;
 
@@ -73,14 +73,7 @@ public class FuelConfigPanel {
             GTGuiTextures.PICTURE_INFO.asWidget()
                 .size(10)
                 .pos(SIZE_W - 10 - 4, 24) // i KNOW... its not really relative to anything tho...
-                .tooltip(t -> {
-                    t.addLine(translateToLocal("gt.blockmachines.multimachine.FOG.fuelinfo.0"));
-                    t.addLine(translateToLocal("gt.blockmachines.multimachine.FOG.fuelinfo.1"));
-                    t.addLine(translateToLocal("gt.blockmachines.multimachine.FOG.fuelinfo.2"));
-                    t.addLine(translateToLocal("gt.blockmachines.multimachine.FOG.fuelinfo.3"));
-                    t.addLine(translateToLocal("gt.blockmachines.multimachine.FOG.fuelinfo.4"));
-                    t.addLine(translateToLocal("gt.blockmachines.multimachine.FOG.fuelinfo.5"));
-                })
+                .tooltip(t -> { t.addStringLines(getAllLines("gt.blockmachines.multimachine.FOG.fuelinfo")); })
                 .tooltipShowUpTimer(TOOLTIP_DELAY));
 
         // Fuel type header

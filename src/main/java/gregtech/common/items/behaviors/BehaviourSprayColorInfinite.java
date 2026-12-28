@@ -1,5 +1,6 @@
 package gregtech.common.items.behaviors;
 
+import static gregtech.api.util.GTTooltipDataCache.getAllLines;
 import static net.minecraft.util.MovingObjectPosition.MovingObjectType.BLOCK;
 
 import java.util.ArrayList;
@@ -116,8 +117,7 @@ public class BehaviourSprayColorInfinite extends BehaviourSprayColor {
         if (!statuses.isEmpty()) {
             aList.add(String.join(" :: ", statuses));
         }
-        aList.add(StatCollector.translateToLocal("gt.behaviour.paintspray.infinite.tooltip.more_info"));
-        aList.add(StatCollector.translateToLocal("gt.behaviour.paintspray.infinite.tooltip.author_byline"));
+        aList.addAll(getAllLines("gt.behaviour.paintspray.infinite.tooltip.summary"));
         return aList;
     }
 
@@ -127,13 +127,9 @@ public class BehaviourSprayColorInfinite extends BehaviourSprayColor {
         aList.add(StatCollector.translateToLocal("gt.behaviour.paintspray.infinite.tooltip.infinite"));
         aList.add(StatCollector.translateToLocal("gt.behaviour.paintspray.chain"));
         aList.add(" ");
-        aList.add(StatCollector.translateToLocal("gt.behaviour.paintspray.infinite.tooltip.switch"));
-        aList.add(StatCollector.translateToLocal("gt.behaviour.paintspray.infinite.tooltip.gui"));
-        aList.add(StatCollector.translateToLocal("gt.behaviour.paintspray.infinite.tooltip.pick"));
-        aList.add(StatCollector.translateToLocal("gt.behaviour.paintspray.infinite.tooltip.lock"));
-        aList.add(
-            StatCollector.translateToLocalFormatted(
-                "gt.behaviour.paintspray.infinite.tooltip.prevent_shake",
+        aList.addAll(
+            getAllLines(
+                "gt.behaviour.paintspray.infinite.tooltip.extended",
                 GameSettings.getKeyDisplayString(GTMod.clientProxy().shakeLockKey.getKeyCode())));
         aList.add(" ");
 

@@ -1,6 +1,7 @@
 package gregtech.common.gui.modularui.multiblock.godforge.panel;
 
 import static gregtech.api.metatileentity.BaseTileEntity.TOOLTIP_DELAY;
+import static gregtech.api.util.GTTooltipDataCache.getAllLines;
 import static net.minecraft.util.StatCollector.translateToLocal;
 
 import net.minecraft.util.EnumChatFormatting;
@@ -248,10 +249,7 @@ public class StarCosmeticsPanel {
                     return true;
                 })
                 .clickSound(ForgeOfGodsGuiUtil.getButtonSound())
-                .tooltip(t -> {
-                    t.addLine(translateToLocal("fog.cosmetics.selectcolor.tooltip.1"));
-                    t.addLine(translateToLocal("fog.cosmetics.selectcolor.tooltip.2"));
-                })
+                .tooltip(t -> { t.addStringLines(getAllLines("fog.cosmetics.selectcolor.tooltip")); })
                 .tooltipShowUpTimer(TOOLTIP_DELAY)
                 .marginLeft(5));
 

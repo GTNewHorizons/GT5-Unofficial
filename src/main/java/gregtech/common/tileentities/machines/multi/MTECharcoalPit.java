@@ -249,8 +249,7 @@ public class MTECharcoalPit extends MTETooltipMultiBlockBase implements ICasingT
             .addCasing("4-431", StatCollector.translateToLocal("gt.mbtt.structure.charcoal_pit_dirt"), false)
             .addCasing("1-121", StatCollector.translateToLocal("gt.mbtt.structure.charcoal_pit_bricks"), false)
             .addStructureInfo("")
-            .addStructureFooter(StatCollector.translateToLocal("gt.mbtt.structure.charcoal_pit_footer_1"))
-            .addStructureFooter(StatCollector.translateToLocal("gt.mbtt.structure.charcoal_pit_footer_2"))
+            .addStructureFooter(StatCollector.translateToLocal("gt.mbtt.structure.charcoal_pit_footer"))
             .toolTipFinisher();
         // spotless:on
         return tt;

@@ -1,5 +1,7 @@
 package gregtech.common.modularui2.widget;
 
+import static gregtech.api.util.GTTooltipDataCache.getAllLines;
+
 import java.util.Arrays;
 
 import org.jetbrains.annotations.NotNull;
@@ -83,8 +85,7 @@ public class GhostShapeSlotWidget extends PhantomItemSlot {
         tooltip.clearText()
             .addLine(IKey.lang("GT5U.machines.select_shape.tooltip"))
             .spaceLine(2)
-            .addLine(IKey.lang("GT5U.machines.select_shape.tooltip.1"))
-            .addLine(IKey.lang("GT5U.machines.select_shape.tooltip.2"));
+            .addStringLines(getAllLines("GT5U.machines.select_shape.tooltip.instructions"));
     }
 
     private boolean isSelectorPanelOpen() {

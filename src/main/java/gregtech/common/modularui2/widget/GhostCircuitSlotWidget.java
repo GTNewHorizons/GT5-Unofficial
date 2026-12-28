@@ -1,5 +1,6 @@
 package gregtech.common.modularui2.widget;
 
+import static gregtech.api.util.GTTooltipDataCache.getAllLines;
 import static gregtech.api.util.item.GhostCircuitItemStackHandler.NO_CONFIG;
 import static gregtech.common.modularui2.factory.SelectItemGuiBuilder.DESELECTED;
 import static gregtech.common.modularui2.sync.GhostCircuitSyncHandler.SYNC_CIRCUIT_CONFIG;
@@ -100,9 +101,7 @@ public class GhostCircuitSlotWidget extends PhantomItemSlot {
             .addLine(IKey.lang("GT5U.machines.select_circuit.tooltip"))
             .spaceLine(2)
             .addLine(IKey.lang("GT5U.machines.select_circuit.tooltip.configuration", configString))
-            .addLine(IKey.lang("GT5U.machines.select_circuit.tooltip.1"))
-            .addLine(IKey.lang("GT5U.machines.select_circuit.tooltip.2"))
-            .addLine(IKey.lang("GT5U.machines.select_circuit.tooltip.3"));
+            .addStringLines(getAllLines("GT5U.machines.select_circuit.tooltip.instructions"));
     }
 
     private boolean isSelectorPanelOpen() {

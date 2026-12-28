@@ -1,6 +1,7 @@
 package gregtech.common.tileentities.debug;
 
 import static gregtech.GTLoggers.GT_FML_LOGGER;
+import static gregtech.api.util.GTTooltipDataCache.getAllLines;
 import static net.minecraft.util.StatCollector.translateToLocal;
 
 import java.util.HashMap;
@@ -227,11 +228,7 @@ public class MTEDebugStructureWriter extends MTETieredMachineBlock {
 
     @Override
     public String[] getDescription() {
-        return new String[] { translateToLocal("GT5U.machines.debugstructurewriter.tooltip"), // Scans Blocks Around
-            translateToLocal("GT5U.machines.debugstructurewriter.tooltip.1"), // Prints Multiblock NonTE
-                                                                              // structure check code
-            translateToLocal("GT5U.machines.debugstructurewriter.tooltip.2") // ABC axes aligned to machine front
-        };
+        return getAllLines("GT5U.machines.debugstructurewriter.tooltip").toArray(new String[0]);
     }
 
     @Override

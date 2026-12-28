@@ -1,6 +1,7 @@
 package toxiceverglades.item;
 
 import static gregtech.api.enums.Mods.GTPlusPlus;
+import static gregtech.api.util.GTTooltipDataCache.getColoredLines;
 
 import java.util.List;
 
@@ -52,8 +53,11 @@ public class ItemEvergladesPortalTrigger extends Item {
     @Override
     public void addInformation(final ItemStack stack, final EntityPlayer player, final List<String> tooltip,
         final boolean adv) {
-        tooltip.add(EnumChatFormatting.GREEN + StatCollector.translateToLocal("gtpp.tooltip.alkalus_disk.0"));
-        tooltip.add(EnumChatFormatting.GREEN + StatCollector.translateToLocal("gtpp.tooltip.alkalus_disk.1"));
+        tooltip.addAll(
+            getColoredLines(
+                "gtpp.tooltip.alkalus_disk",
+                EnumChatFormatting.GREEN.toString(),
+                EnumChatFormatting.GREEN.toString()));
         super.addInformation(stack, player, tooltip, adv);
     }
 

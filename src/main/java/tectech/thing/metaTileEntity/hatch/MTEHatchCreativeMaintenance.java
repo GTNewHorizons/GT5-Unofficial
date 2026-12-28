@@ -1,6 +1,6 @@
 package tectech.thing.metaTileEntity.hatch;
 
-import static net.minecraft.util.StatCollector.translateToLocal;
+import static gregtech.api.util.GTTooltipDataCache.getColoredLines;
 
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.entity.player.EntityPlayer;
@@ -39,13 +39,8 @@ public class MTEHatchCreativeMaintenance extends MTEHatchMaintenance {
 
     @Override
     public String[] getDescription() {
-        return new String[] { translateToLocal("gt.blockmachines.debug.tt.maintenance.desc.0"), // For automatically
-                                                                                                // maintaining
-            // Multiblocks
-            translateToLocal("gt.blockmachines.debug.tt.maintenance.desc.1"), // Does fix everything but itself.
-            EnumChatFormatting.AQUA + translateToLocal("gt.blockmachines.debug.tt.maintenance.desc.2") // Fixing is
-                                                                                                       // for plebs!
-        };
+        return getColoredLines("gt.blockmachines.debug.tt.maintenance.desc", "", "", EnumChatFormatting.AQUA.toString())
+            .toArray(new String[0]);
     }
 
     @Override

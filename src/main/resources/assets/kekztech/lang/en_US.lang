@@ -45,9 +45,7 @@ tile.kekztech_tfftstoragefield_block.8.name=TFFT Storage Field Block (Tier VIII)
 tile.kekztech_tfftstoragefield_block.9.name=TFFT Storage Field Block (Tier IX)
 tile.kekztech_tfftstoragefield_block.10.name=TFFT Storage Field Block (Tier X)
 tile.kekztech_tfftstoragefield_block.desc=This is not a fluid tank
-tile.kekztech_tfftstoragefield_block.hint.1=Hint 1 Dot: TFFT Casing, Energy Hatch, Maintenance Hatch
-tile.kekztech_tfftstoragefield_block.hint.2=Hint 2 Dot: TFFT Casing, Energy Hatch, Maintenance Hatch, TFFT Multi I/O Hatch, Input/Output Hatch
-tile.kekztech_tfftstoragefield_block.hint.3=Hint 3 Dot: EV+ Tiered Glass, TFFT Multi I/O Hatch, Input/Output Hatch
+tile.kekztech_tfftstoragefield_block.hint=Hint 1 Dot: TFFT Casing, Energy Hatch, Maintenance Hatch\nHint 2 Dot: TFFT Casing, Energy Hatch, Maintenance Hatch, TFFT Multi I/O Hatch, Input/Output Hatch\nHint 3 Dot: EV+ Tiered Glass, TFFT Multi I/O Hatch, Input/Output Hatch
 tile.kekztech_tfftstoragefield_block.hint.4=Hint 4 Dot: EV+ Tiered Glass
 
 # -------- Lapotronic Super Capacitor: Structure Blocks
@@ -184,8 +182,7 @@ kekztech.multiblock.TankTFFT.machine_type=Fluid Tank
 kekztech.multiblock.TankTFFT.multi_io_hatch=TFFT Multi I/O Hatch
 kekztech.multiblock.TankTFFT.any_casing_glass_adjacent=Any casing/glass adjacent to a field storage block
 kekztech.multiblock.TankTFFT.field_storage_block=Field Storage Block
-kekztech.multiblock.TankTFFT.footer1=No air gaps allowed
-kekztech.multiblock.TankTFFT.footer2=Place a fluid storage bus on the Multi I/O Hatch to interact with all fluids directly
+kekztech.multiblock.TankTFFT.footer=No air gaps allowed\nPlace a fluid storage bus on the Multi I/O Hatch to interact with all fluids directly
 
 # Multiblocks
 gt.blockmachines.multimachine.fuelcellmk1.name=Solid-Oxide Fuel Cell Mk-I

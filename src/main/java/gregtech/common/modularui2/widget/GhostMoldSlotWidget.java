@@ -1,5 +1,7 @@
 package gregtech.common.modularui2.widget;
 
+import static gregtech.api.util.GTTooltipDataCache.getAllLines;
+
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.StatCollector;
 
@@ -86,8 +88,7 @@ public class GhostMoldSlotWidget extends PhantomItemSlot {
             .translateToLocal(current != null ? current.getDisplayName() : "GT5U.machines.select_mold.tooltip");
         tooltip.clearText()
             .addLine(moldName)
-            .addLine(IKey.lang("GT5U.machines.select_mold.tooltip.1"))
-            .addLine(IKey.lang("GT5U.machines.select_mold.tooltip.2"));
+            .addStringLines(getAllLines("GT5U.machines.select_mold.tooltip.instructions"));
     }
 
     private boolean isSelectorPanelOpen() {

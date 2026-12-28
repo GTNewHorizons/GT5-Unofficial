@@ -7,16 +7,13 @@ tile.quantumStuff.name=Квантовая штучка
 tile.Eye of Harmony Renderer.name=Eye of Harmony Renderer
 
 tile.quantumGlass.name=Квантовое стекло
-tile.quantumGlass.desc.0=Плотное, но всё ещё прозрачное
-tile.quantumGlass.desc.1=Ультрамегасупернаностекло
+tile.quantumGlass.desc=Плотное, но всё ещё прозрачное\nУльтрамегасупернаностекло
 
 tile.spatiallyTranscendentGravitationalLens.name=Пространственно трансцендентный гравитационный линзовый блок
-tile.godforgeGlass.desc.0=Гравитационное линзирование в буквальном смысле
-tile.godforgeGlass.desc.1=ГравиЛинза 9000!
+tile.godforgeGlass.desc=Гравитационное линзирование в буквальном смысле\nГравиЛинза 9000!
 
 tile.reactorSim.name=Симулятор реактора
-tile.reactorSim.desc.0=Разрешитель неопределенности в реакциях деления 9001
-tile.reactorSim.desc.1=Взрывается, но не так сильно...
+tile.reactorSim.desc=Разрешитель неопределенности в реакциях деления 9001\nВзрывается, но не так сильно...
 
 gt.spacetime_compression_field_generator.name=Генератор поля пространственно-временного сжатия
 gt.time_acceleration_field_generator.name=Генератор поля замедления времени
@@ -57,8 +54,7 @@ item.em.constructable.desc.3=(Shift+ПКМ в креативе для постр
 item.em.constructable.desc.4=Количество влияет на уровень/режим/тип
 
 item.em.EuMeterGT.name=GT EU измеритель
-item.em.EuMeterGT.desc.0=Измеряет базовые параметры механизмов, связанные с EU
-item.em.EuMeterGT.desc.1=Просто кликните ПКМ по механизму
+item.em.EuMeterGT.desc=Измеряет базовые параметры механизмов, связанные с EU\nПросто кликните ПКМ по механизму
 
 item.em.frontRotate.name=Ключ поворота фасада
 item.em.frontRotate.desc.0=Открывает интерфейс поворота лицевой стороны
@@ -68,10 +64,8 @@ item.em.frontRotate.desc.2=что позволяет повернуть всю �
 item.em.parametrizerMemoryCard.name=Карта памяти Параметрайзер
 item.em.parametrizerMemoryCard.name.paste=Карта памяти Параметрайзер (Режим вставки)
 item.em.parametrizerMemoryCard.name.copy=Карта памяти Параметрайзер (Режим копирования)
-item.em.parametrizerMemoryCard.desc.0=Хранит параметры
-item.em.parametrizerMemoryCard.desc.1=Используйте на параметризаторе/контроллере чтобы настроить их конфигурацию
-item.em.parametrizerMemoryCard.desc.2=Используйте на параметризаторе/контроллере чтобы сохранить параметры
-item.em.parametrizerMemoryCard.desc.3=Shift+ПКМ чтобы заблокировать/разблокировать
+item.em.parametrizerMemoryCard.desc.configure=Хранит параметры\nИспользуйте на параметризаторе/контроллере чтобы настроить их конфигурацию\nShift+ПКМ чтобы заблокировать/разблокировать
+item.em.parametrizerMemoryCard.desc.store=Хранит параметры\nИспользуйте на параметризаторе/контроллере чтобы сохранить параметры\nShift+ПКМ чтобы заблокировать/разблокировать
 item.em.parametrizerMemoryCard.desc.copied_controller=Скопировано из: %s в %s
 item.em.parametrizerMemoryCard.copyMessage=Настройки скопированы на карту
 item.em.parametrizerMemoryCard.pasteMessage=Настройки вставлены с карты
@@ -89,8 +83,7 @@ item.tm.teslaCoilCapacitor.6.name=ZPM Тесла конденсатор
 item.tm.teslaCoilCapacitor.desc.0=Хранит
 item.tm.teslaCoilCapacitor.desc.1=EU в Башне Теслы при
 item.tm.teslaCoilCapacitor.desc.2=И все же этот сломанный предмет окунули в пряную воду!
-item.tm.teslaCoilCapacitor.desc.3=Вставьте это в конденсаторный люк Башни Теслы
-item.tm.teslaCoilCapacitor.desc.4=Конденсаторы работают прямо как аккумулятор, так ведь?
+item.tm.teslaCoilCapacitor.desc.usage=Вставьте это в конденсаторный люк Башни Теслы\nКонденсаторы работают прямо как аккумулятор, так ведь?
 
 item.tm.itemTeslaComponent.name=Обмотки Тесла
 item.tm.itemTeslaComponent.0.name=Электриумная обмотка Тесла
@@ -103,27 +96,19 @@ item.tm.teslaCover.1.name=Тесла-МЕГАпокрытие
 item.tm.teslaCover.desc.0=Заражает механизмы вирусом ТЕСЛА!
 item.tm.teslaCover.desc.1=Заражает механизмы вирусом ТЕСЛА! (ЕЩЁ ЗАРАЗНЕЕ!!)
 item.tm.teslaCover.desc.2=Зашвырни этот сломанный предмет в какую-нибудь ядрёную водичку!
-item.tm.teslaCover.desc.3=Используйте на механизме, чтобы приобщить его к гениальной Тесла-энергосистеме
-item.tm.teslaCover.desc.4=Кто, черт возьми, вообще пользуется кабелями?!
+item.tm.teslaCover.desc.usage=Используйте на механизме, чтобы приобщить его к гениальной Тесла-энергосистеме\nКто, черт возьми, вообще пользуется кабелями?!
 
 item.tm.teslaStaff.name=Посох Теслы
 item.tm.teslaStaff.desc=Сила богов по прихоти смертного!
 
 item.tm.enderfluidlinkcover.name=Модуль жидкостной телепортации
-item.tm.enderfluidlinkcover.desc.0=Приобщает механизмы к таинству жидкостной телепортации
-item.tm.enderfluidlinkcover.desc.1=Используйте на любую сторону резервуара чтобы подключить его к телепортационной сети
-item.tm.enderfluidlinkcover.desc.2="Цистерны Края такие лагучие" - Bot из Chads of NH
+item.tm.enderfluidlinkcover.desc=Приобщает механизмы к таинству жидкостной телепортации\nИспользуйте на любую сторону резервуара чтобы подключить его к телепортационной сети\n"Цистерны Края такие лагучие" - Bot из Chads of NH
 
 item.tm.powerpassupgradecover.name=Модуль трансформации энергии
-item.tm.powerpassupgradecover.desc.0=Добавляет трансформаторный функционал TecTech механизмам
-item.tm.powerpassupgradecover.desc.1=Трансформаторная подстанция у вас в кармане?!
-item.tm.powerpassupgradecover.desc.2=Сделайте из них гирлянду!
+item.tm.powerpassupgradecover.desc=Добавляет трансформаторный функционал TecTech механизмам\nТрансформаторная подстанция у вас в кармане?!\nСделайте из них гирлянду!
 
 item.tm.itemAstralArrayFabricator.name=Астральный массив
-item.tm.itemAstralArrayFabricator.desc0=Параллельные измерения?!
-item.tm.itemAstralArrayFabricator.desc1=Устройство, способное усилить пространственное сжатие Ока Гармонии,
-item.tm.itemAstralArrayFabricator.desc2=проникая в пространство за его пределами.
-item.tm.itemAstralArrayFabricator.desc3=Позволяет реализовать параллелизм рецептов.
+item.tm.itemAstralArrayFabricator.desc=Устройство, способное усилить пространственное сжатие Ока Гармонии,\nпроникая в пространство за его пределами.\nПозволяет реализовать параллелизм рецептов.\nПараллельные измерения?!
 
 item.tm.fakeItemQGP.name=Поддельный предмет
 
@@ -274,44 +259,30 @@ gt.blockmachines.emout.desc=Вывод элементной материи в м
 #TODO change tier.05 to tier.04
 
 gt.blockmachines.hatch.certain.tier.07.name=Разрешитель неопределенности
-gt.blockmachines.hatch.certain.desc.0=Определенно лучше, не так ли?
-gt.blockmachines.hatch.certain.desc.1=Уравнение Шредингера в одном блоке
+gt.blockmachines.hatch.certain.desc=Определенно лучше, не так ли?\nУравнение Шредингера в одном блоке\nInstall exactly one in a Quantum Computer\nClick two of the 16 buttons to swap their cells\nSucceeds when all cells symmetric about a light have similar brightness\nBrightness fades over time
 
 gt.blockmachines.hatch.datain.tier.07.name=Оптический входной разъём
-gt.blockmachines.hatch.datain.desc.0=Квантовый ввод данных в мультиблок
-gt.blockmachines.hatch.datain.desc.1=Высокоскоростное оптоволоконное соединение.
-gt.blockmachines.hatch.datain.desc.2=Должно быть окрашено для работы
+gt.blockmachines.hatch.datain.desc=Квантовый ввод данных в мультиблок\nВысокоскоростное оптоволоконное соединение.\nДолжно быть окрашено для работы
 
 gt.blockmachines.hatch.dataout.tier.07.name=Оптический выходной разъём
-gt.blockmachines.hatch.dataout.desc.0=Квантовый вывод данных в мультиблок
-gt.blockmachines.hatch.dataout.desc.1=Высокоскоростное оптоволоконное соединение.
-gt.blockmachines.hatch.dataout.desc.2=Должно быть окрашено для работы
+gt.blockmachines.hatch.dataout.desc=Квантовый вывод данных в мультиблок\nВысокоскоростное оптоволоконное соединение.\nДолжно быть окрашено для работы
 
 gt.blockmachines.hatch.datainass.tier.07.name=Входной разъём для Сборочной линии
-gt.blockmachines.hatch.datainass.desc.0=Квантовый ввод данных в мультиблок
-gt.blockmachines.hatch.datainass.desc.1=Высокоскоростное оптоволоконное соединение.
-gt.blockmachines.hatch.datainass.desc.2=Должно быть окрашено для работы
+gt.blockmachines.hatch.datainass.desc=Квантовый ввод данных в мультиблок\nВысокоскоростное оптоволоконное соединение.\nДолжно быть окрашено для работы
 
-gt.blockmachines.hatch.datainasswireless.desc.0=Беспроводной квантовый ввод данных в мультиблок
-gt.blockmachines.hatch.datainasswireless.desc.1=Высокоскоростное подключение к интернету
+gt.blockmachines.hatch.datainasswireless.desc=Беспроводной квантовый ввод данных в мультиблок\nВысокоскоростное подключение к интернету
 
 gt.blockmachines.hatch.dataoutass.tier.07.name=Выходной разъём для банка данных
-gt.blockmachines.hatch.dataoutass.desc.0=Квантовый вывод данных из мультиблока
-gt.blockmachines.hatch.dataoutass.desc.1=Высокоскоростное оптоволоконное соединение.
-gt.blockmachines.hatch.dataoutass.desc.2=Должно быть окрашено для работы
+gt.blockmachines.hatch.dataoutass.desc=Квантовый вывод данных из мультиблока\nВысокоскоростное оптоволоконное соединение.\nДолжно быть окрашено для работы
 
-gt.blockmachines.hatch.wirelessdataoutass.desc.0=Беспроводной квантовый вывод данных из мультиблока
-gt.blockmachines.hatch.wirelessdataoutass.desc.1=Высокоскоростное подключение к интернету
+gt.blockmachines.hatch.wirelessdataoutass.desc=Беспроводной квантовый вывод данных из мультиблока\nВысокоскоростное подключение к интернету
 
 gt.blockmachines.hatch.rack.tier.08.name=Стойка квантового компьютера
-gt.blockmachines.hatch.rack.desc.0=4-слотовая серверная стойка
-gt.blockmachines.hatch.rack.desc.1=Хранит компьютерные компоненты
+gt.blockmachines.hatch.rack.desc=4-слотовая серверная стойка\nХранит компьютерные компоненты
 gt.blockmachines.hatch.holder.tier.09.name=Держатель образцов
-gt.blockmachines.hatch.holder.desc.0=Для Исследовательской станции
-gt.blockmachines.hatch.holder.desc.1=Освободите свои руки!
+gt.blockmachines.hatch.holder.desc=Для Исследовательской станции\nОсвободите свои руки!
 gt.blockmachines.hatch.capacitor.tier.03.name=Конденсаторный шлюз
-gt.blockmachines.hatch.capacitor.desc.0=Для Башни Теслы
-gt.blockmachines.hatch.capacitor.desc.1=Сохраняет энергию (надолго!)
+gt.blockmachines.hatch.capacitor.desc=Для Башни Теслы\nСохраняет энергию (надолго!)
 
 #Casings
 gt.godforgecasing.name=Обшивка механизма
@@ -346,55 +317,38 @@ gt.blockhintTT.desc.5=ОШИБКА (а что вы ожидали?)
 
 gt.blockcasingsTT.name=Обшивка механизма
 gt.blockcasingsTT.0.name=Высокоэнергетический корпус
-gt.blockcasingsTT.0.desc.0=Прекрасно подготовлен для высоких энергий.
-gt.blockcasingsTT.0.desc.1=Энергия растёт!
+gt.blockcasingsTT.0.desc=Прекрасно подготовлен для высоких энергий.\nЭнергия растёт!
 gt.blockcasingsTT.1.name=Корпус компьютера
-gt.blockcasingsTT.1.desc.0=Аккуратненькая и чистая
-gt.blockcasingsTT.1.desc.1=Сдувайте пылинки!
+gt.blockcasingsTT.1.desc=Аккуратненькая и чистая\nСдувайте пылинки!
 gt.3blockcasingsTT.2.name=Компьютерный теплоотвод
-gt.blockcasingsTT.2.desc.0=Воздушное охлаждение с фильтром
-gt.blockcasingsTT.2.desc.1=Идеально приглушенный звук!
+gt.blockcasingsTT.2.desc=Воздушное охлаждение с фильтром\nИдеально приглушенный звук!
 gt.blockcasingsTT.3.name=Улучшенный корпус компьютера
-gt.blockcasingsTT.3.desc.0=Содержит шину с пропускной способностью
-gt.blockcasingsTT.3.desc.1=в несколько тысяч кубитов.
+gt.blockcasingsTT.3.desc=Содержит шину с пропускной способностью\nв несколько тысяч кубитов.
 gt.blockcasingsTT.4.name=Молекулярный корпус
-gt.blockcasingsTT.4.desc.0=Не выпускает наружу всякие элементные штучки.
-gt.blockcasingsTT.4.desc.1=А также радиацию и эмоции...
+gt.blockcasingsTT.4.desc=Не выпускает наружу всякие элементные штучки.\nА также радиацию и эмоции...
 gt.blockcasingsTT.5.name=Улучшенный молекулярный корпус
-gt.blockcasingsTT.5.desc.0=Охлаждение и стабилизация
-gt.blockcasingsTT.5.desc.1=Комфортно как в кровати
+gt.blockcasingsTT.5.desc=Охлаждение и стабилизация\nКомфортно как в кровати
 gt.blockcasingsTT.6.name=Генератор сдерживающего поля
-gt.blockcasingsTT.6.desc.0=Создает поле, которое...
-gt.blockcasingsTT.6.desc.1=может остановить что угодно!
+gt.blockcasingsTT.6.desc=Создает поле, которое...\nможет остановить что угодно!
 gt.blockcasingsTT.7.name=Молекулярная катушка
-gt.blockcasingsTT.7.desc.0=Нуууу, она тоже зачем-то нужна...
-gt.blockcasingsTT.7.desc.1=[Просто используйте катушку!]
+gt.blockcasingsTT.7.desc=Нуууу, она тоже зачем-то нужна...\n[Просто используйте катушку!]
 gt.blockcasingsTT.8.name=Полый корпус
-gt.blockcasingsTT.8.desc.0=Укрепленный туннель ускорителя.
-gt.blockcasingsTT.8.desc.1=Самая крутая из известных труб.
+gt.blockcasingsTT.8.desc=Укрепленный туннель ускорителя.\nСамая крутая из известных труб.
 gt.blockcasingsTT.9.name=Корпус искривления пространства-времени
-gt.blockcasingsTT.9.desc.0=скорость света вас не остановит.
-gt.blockcasingsTT.9.desc.1=Абракадабра!
+gt.blockcasingsTT.9.desc=скорость света вас не остановит.\nАбракадабра!
 gt.blockcasingsTT.10.name=Корпус телепорта
-gt.blockcasingsTT.10.desc.0=Удаленное соединение.
-gt.blockcasingsTT.10.desc.1=Сначала лучше бросить камешек.
+gt.blockcasingsTT.10.desc=Удаленное соединение.\nСначала лучше бросить камешек.
 gt.blockcasingsTT.11.name=Генератор межпространственных мостов
-gt.blockcasingsTT.11.desc.0=Межпространственные манипуляции.
-gt.blockcasingsTT.11.desc.1=Во всей Вселенной и в других местах тоже.
+gt.blockcasingsTT.11.desc=Межпространственные манипуляции.\nВо всей Вселенной и в других местах тоже.
 gt.blockcasingsTT.12.name=Совершенный молекулярный корпус
-gt.blockcasingsTT.12.desc.0=Совершенная, как ни крути
-gt.blockcasingsTT.12.desc.1=Я не знаю, что она НЕ может.
+gt.blockcasingsTT.12.desc=Совершенная, как ни крути\nЯ не знаю, что она НЕ может.
 gt.blockcasingsTT.13.name=Совершенный улучшенный молекулярный корпус
-gt.blockcasingsTT.13.desc.0=Ещё более совершенный!
-gt.blockcasingsTT.13.desc.1=ААА, что я делаю?!
+gt.blockcasingsTT.13.desc=Ещё более совершенный!\nААА, что я делаю?!
 gt.blockcasingsTT.14.name=Генератор максимального сдерживающего поля
-gt.blockcasingsTT.14.desc.0=Чёрная дыра...
-gt.blockcasingsTT.14.desc.1=Пффф...
+gt.blockcasingsTT.14.desc=Чёрная дыра...\nПффф...
 gt.blockcasingsTT.15.name=Отладочные стороны
-gt.blockcasingsTT.15.desc.0=Ленивый способ определения сторон
-gt.blockcasingsTT.15.desc.1=0, 1, 2, 3, 4, 5, 6?!
-gt.blockcasingsTT.default.desc.0=Черт, сынок, где ты это взял!?
-gt.blockcasingsTT.default.desc.1=Из космоса... Я полагаю...
+gt.blockcasingsTT.15.desc=Ленивый способ определения сторон\n0, 1, 2, 3, 4, 5, 6?!
+gt.blockcasingsTT.default.desc=Черт, сынок, где ты это взял!?\nИз космоса... Я полагаю...
 
 gt.blockcasingsBA0.name=Первичные обмотки Теслы
 gt.blockcasingsBA0.0.name=Первичные обмотки Теслы из сплава красного камня
@@ -404,17 +358,13 @@ gt.blockcasingsBA0.3.name=EV Сверхпроводниковые первичн
 gt.blockcasingsBA0.4.name=IV Сверхпроводниковые первичные обмотки Теслы
 gt.blockcasingsBA0.5.name=LuV Сверхпроводниковые первичные обмотки Теслы
 gt.blockcasingsBA0.9.name=ZPM Сверхпроводниковые первичные обмотки Теслы
-gt.blockcasingsBA0.0.desc.0=Обрабатывает до
-gt.blockcasingsBA0.0.desc.1=Что один зовет божественной силой, другой называет законом физики.
+gt.blockcasingsBA0.0.desc=Обрабатывает до %s EU/t\nЧто один зовет божественной силой, другой называет законом физики.
 gt.blockcasingsBA0.6.name=Корпус основания Башни Теслы
-gt.blockcasingsBA0.6.desc.0=Основание великого изобретения
-gt.blockcasingsBA0.6.desc.1=оно живое, ОНО ЖИВОЕ!
+gt.blockcasingsBA0.6.desc=Основание великого изобретения\nоно живое, ОНО ЖИВОЕ!
 gt.blockcasingsBA0.7.name=Тороидальный корпус Башни Теслы
-gt.blockcasingsBA0.7.desc.0=Создано из тончайшей оловянной фольги!
-gt.blockcasingsBA0.7.desc.1=Костюмы Фарадея в комплект не входят
+gt.blockcasingsBA0.7.desc=Создано из тончайшей оловянной фольги!\nКостюмы Фарадея в комплект не входят
 gt.blockcasingsBA0.8.name=Вторичная обмотка Башни Теслы
-gt.blockcasingsBA0.8.desc.0=Снимает энергию с первичной обмотки.
-gt.blockcasingsBA0.8.desc.1=Смертельно опасно!
+gt.blockcasingsBA0.8.desc=Снимает энергию с первичной обмотки.\nСмертельно опасно!
 
 #Multiblocks
 gt.blockmachines.multimachine.em.transformer.name=Активный трансформатор
@@ -571,11 +521,9 @@ achievement.gt.blockmachines.multimachine.em.eye_of_harmony=Контроллер
 achievement.gt.blockcasingsBA0.12=Граничный корпус бесконечной энергии пространства-времени
 gt.blockcasingsBA0.12.desc.0=Обеспечивает стабильный мост между областями пространства-времени.
 achievement.gt.blockcasingsBA0.11=Укреплённый пространственный структурный корпус
-gt.blockcasingsBA0.11.desc.0=Предназначен для сопротивления пространственным сдвигам, вызванным расширением внутреннего объема.
-gt.blockcasingsBA0.11.desc.1=Может пережить как минимум один большой взрыв, а может и два...
+gt.blockcasingsBA0.11.desc=Предназначен для сопротивления пространственным сдвигам, вызванным расширением внутреннего объема.\nМожет пережить как минимум один большой взрыв, а может и два...
 achievement.gt.blockcasingsBA0.10=Укреплённый временной структурный корпус
-gt.blockcasingsBA0.10.desc.0=Устойчив к временным сдвигам из-за разницы в замедлении времени.
-gt.blockcasingsBA0.10.desc.1=Этот блок может просуществовать вечность без какого-либо распада.
+gt.blockcasingsBA0.10.desc=Устойчив к временным сдвигам из-за разницы в замедлении времени.\nЭтот блок может просуществовать вечность без какого-либо распада.
 eoh.rightclick.wirecutter.1=Невозможно извлечь Астральные массивы, когда механизм работает!
 eoh.rightclick.wirecutter.2=Получено %s Астральных массивов
 
@@ -759,8 +707,7 @@ fog.button.furnacemode.tooltip.02=Режим печи
 fog.button.magmattermode.tooltip.01=Режим кварк-глюонная плазма
 fog.button.magmattermode.tooltip.02=Режим магматерии
 fog.button.magmattermode.tooltip.03=Режим магматерии заблокирован, отсутствует улучшение
-fog.button.battery.tooltip.01=Toggle Battery Charging
-fog.button.battery.tooltip.02=Щелкните ПКМ, чтобы открыть меню конфигурации (если оно разблокировано)
+fog.button.battery.tooltip=Toggle Battery Charging\nЩелкните ПКМ, чтобы открыть меню конфигурации (если оно разблокировано)
 fog.button.voltageconfig.tooltip.01=Открыть конфигурацию вольтажа
 fog.button.voltageconfig.tooltip.02=Конфигурация вольтажа заблокирована, требуется Безграничный поток (улучшение)
 fog.button.structurecheck.tooltip=Обновить статус подключения модуля
@@ -787,8 +734,7 @@ fog.text.tooltip.ocdivisor=Divisor for recipe time reduction per overclock (does
 fog.text.tooltip.processingvoltage=Base processing voltage for recipes
 fog.text.tooltip.factorpreview=Введите топливный коэффициент для моделирования расчетов с
 fog.text.tooltip.applysimulationchanges=Моделировать новые значения
-fog.text.tooltip.voltageadjustment=Because of overflow concerns, actual processing voltage follows this formula:
-fog.text.tooltip.voltageadjustment.1=Вольтаж = Мин(Выбранный вольтаж, 2^63 / Макс параллель)
+fog.text.tooltip.voltageadjustment=Because of overflow concerns, actual processing voltage follows this formula:\nВольтаж = Мин(Выбранный вольтаж, 2^63 / Макс параллель)
 
 achievement.gt.blockmachines.multimachine.em.forge_of_gods=Кузница Богов
 achievement.gt.blockmachines.multimachine.em.smelting_module=Helioflare Power Forge
@@ -821,12 +767,7 @@ achievement.gt.godforgecasing.7.desc=Строительный блок Кузн�
 gt.blockmachines.multimachine.FOG.parallel=Параллель
 gt.blockmachines.multimachine.FOG.batch=Размер партии
 gt.blockmachines.multimachine.FOG.fuelconsumption=Stellar Fuel Consumption Factor
-gt.blockmachines.multimachine.FOG.fuelinfo.0=The Stellar Fuel Consumption Factor is the main determining factor in calculating the total stellar fuel consumption per second. Each fuel type has different scaling, which is as follows:
-gt.blockmachines.multimachine.FOG.fuelinfo.1=Пространственно-трансцендентный остаток: factor*300*1.15^factor
-gt.blockmachines.multimachine.FOG.fuelinfo.2=Смесь конденсированной сырой звёздной плазмы: factor*2*1.08^factor
-gt.blockmachines.multimachine.FOG.fuelinfo.3=Магнитно-гидродинамически сдержанная звездная материя: factor/25
-gt.blockmachines.multimachine.FOG.fuelinfo.4=This factor also determines the base heat of the multiblock: Heat=log1.5(factor)*1000+12601
-gt.blockmachines.multimachine.FOG.fuelinfo.5=Upgrades can influence these formulas, the changes are listed in the respective upgrades' descriptions.
+gt.blockmachines.multimachine.FOG.fuelinfo=The Stellar Fuel Consumption Factor is the main determining factor in calculating the total stellar fuel consumption per second. Each fuel type has different scaling, which is as follows:\nПространственно-трансцендентный остаток: factor*300*1.15^factor\nСмесь конденсированной сырой звёздной плазмы: factor*2*1.08^factor\nМагнитно-гидродинамически сдержанная звездная материя: factor/25\nThis factor also determines the base heat of the multiblock: Heat=log1.5(factor)*1000+12601\nUpgrades can influence these formulas, the changes are listed in the respective upgrades' descriptions.
 gt.blockmachines.multimachine.FOG.fueltype=Click to Select Fuel Type
 gt.blockmachines.multimachine.FOG.fuelusage=Потребление топлива
 gt.blockmachines.multimachine.FOG.plasmamultistep=Многоступенчатая плазма
@@ -911,8 +852,7 @@ fog.cosmetics.color.red=Красный
 fog.cosmetics.color.green=Зелёный
 fog.cosmetics.color.blue=Синий
 fog.cosmetics.color.gamma=Гамма
-fog.cosmetics.selectcolor.tooltip.1=ЛКМ, чтобы выбрать этот цвет звезды
-fog.cosmetics.selectcolor.tooltip.2=Shift+ЛКМ, чтобы редактировать этот цвет звезды (цвет должен быть пользовательским)
+fog.cosmetics.selectcolor.tooltip=ЛКМ, чтобы выбрать этот цвет звезды\nShift+ЛКМ, чтобы редактировать этот цвет звезды (цвет должен быть пользовательским)
 fog.cosmetics.starcolor=Пользовательский цвет звезды
 fog.cosmetics.customstarcolor=Пользовательский...
 fog.cosmetics.misc=Разное
@@ -923,10 +863,8 @@ fog.cosmetics.cyclespeed=Скорость цикла между цветами
 fog.cosmetics.onlyintegers=Принимает целые числа
 fog.cosmetics.onlydecimals=Принимает десятичные дроби
 fog.cosmetics.starcolorname=Название цвета звезды:
-fog.cosmetics.starcolorname.tooltip.1=Задайте имя для этого цвета звезды (макс. 15 символов)
-fog.cosmetics.starcolorname.tooltip.2=Должно быть уникальным! В противном случае будет добавлен номер
-fog.cosmetics.colorlist.tooltip.1=ЛКМ, чтобы выбрать этот цвет звезды
-fog.cosmetics.colorlist.tooltip.2=ПКМ, чтобы удалить этот цвет звезды из списка
+fog.cosmetics.starcolorname.tooltip=Задайте имя для этого цвета звезды (макс. 15 символов)\nДолжно быть уникальным! В противном случае будет добавлен номер
+fog.cosmetics.colorlist.tooltip=ЛКМ, чтобы выбрать этот цвет звезды\nПКМ, чтобы удалить этот цвет звезды из списка
 fog.cosmetics.applycolor=Применить
 fog.cosmetics.applycolor.tooltip=Применить цвет к выбранному цвету звезды
 fog.cosmetics.addcolor=Добавить
@@ -981,28 +919,19 @@ gt.blockmachines.pipe.elementalmatter.desc.2=Должно быть окраше�
 gt.blockmachines.pipe.elementalmatter.desc.3=Не пересекайте, не разделяйте и не поворачивайте
 
 gt.blockmachines.pipe.energystream.name=Лазерная вакуумная труба
-gt.blockmachines.pipe.energystream.desc.0=Лазерное туннелирующее устройство.
-gt.blockmachines.pipe.energystream.desc.1=Ярчайший вакуум!!!
-gt.blockmachines.pipe.energystream.desc.2=Должно быть окрашено для работы
-gt.blockmachines.pipe.energystream.desc.3=Не разделяйте и не поворачивайте
+gt.blockmachines.pipe.energystream.desc=Лазерное туннелирующее устройство.\nЯрчайший вакуум!!!\nДолжно быть окрашено для работы\nНе разделяйте и не поворачивайте
 
 gt.blockmachines.pipe.energymirror.name=Лазерное вакуумное зеркало
-gt.blockmachines.pipe.energymirror.desc.0=Лазерное туннелирующее устройство.
-gt.blockmachines.pipe.energymirror.desc.1=Не разделяйте и не поворачивайте
+gt.blockmachines.pipe.energymirror.desc=Лазерное туннелирующее устройство.\nЯрчайший вакуум!!!\nДолжно быть окрашено для работы\nНе разделяйте и не поворачивайте
 
 gt.blockmachines.pipe.datastream.name=Оптоволоконный кабель
-gt.blockmachines.pipe.datastream.desc.0=Совершенная передача данных
-gt.blockmachines.pipe.datastream.desc.1=Не смотри на луч!
-gt.blockmachines.pipe.datastream.desc.2=Должно быть окрашено для работы
-gt.blockmachines.pipe.datastream.desc.3=Не пересекайте и не разделяйте
+gt.blockmachines.pipe.datastream.desc=Совершенная передача данных\nНе смотри на луч!\nДолжно быть окрашено для работы\nНе пересекайте и не разделяйте
 
 gt.blockmachines.pipe.desc.4=Защищён от взрыва
 
 #Single blocks
 gt.blockmachines.machine.tt.ownerdetector.name=Детектор владельца
-gt.blockmachines.machine.tt.ownerdetector.desc.0=Нажмите отвёрткой, чтобы изменить режим
-gt.blockmachines.machine.tt.ownerdetector.desc.1=Ищет свою мамочку
-gt.blockmachines.machine.tt.ownerdetector.desc.2=Излучает сигнал, когда счастлив
+gt.blockmachines.machine.tt.ownerdetector.desc=Нажмите отвёрткой, чтобы изменить режим\nИщет свою мамочку\nИзлучает сигнал, когда счастлив
 
 gt.blockmachines.machine.tt.datareader.name=Устройство визуализации данных
 gt.blockmachines.machine.tt.datareader.desc.0=Считывает флешки и сферы данных
@@ -1018,8 +947,7 @@ gt.blockmachines.machine.tt.buck.10.name=UEV Энергопреобразова�
 gt.blockmachines.machine.tt.buck.11.name=UIV Энергопреобразователь
 gt.blockmachines.machine.tt.buck.12.name=UMV Энергопреобразователь
 gt.blockmachines.machine.tt.buck.13.name=UXV Энергопреобразователь
-gt.blockmachines.machine.tt.buck.desc.0=Электронный вольтажный регулятор
-gt.blockmachines.machine.tt.buck.desc.1=Регулируемый понижающий трансформатор
+gt.blockmachines.machine.tt.buck.desc=Электронный вольтажный регулятор\nРегулируемый понижающий трансформатор
 gt.blockmachines.machine.tt.buck.desc.2=Импульсный источник питания...
 
 gt.blockmachines.machine.tt.tesla.01.name=LV Приемопередатчик Теслы
@@ -1027,29 +955,18 @@ gt.blockmachines.machine.tt.tesla.02.name=MV Приемопередатчик Т
 gt.blockmachines.machine.tt.tesla.03.name=HV Приемопередатчик Теслы
 gt.blockmachines.machine.tt.tesla.04.name=EV Приемопередатчик Теслы
 gt.blockmachines.machine.tt.tesla.05.name=IV Приемопередатчик Теслы
-gt.blockmachines.machine.tt.tesla.desc.0=Ваш личный Теслоприёмник
-gt.blockmachines.machine.tt.tesla.desc.1=Сила молнии для промышленных магнатов
+gt.blockmachines.machine.tt.tesla.desc=Ваш личный Теслоприёмник\nСила молнии для промышленных магнатов
 
 #Debug blocks
 gt.blockmachines.debug.tt.pollutor.name=Отладочный генератор загрязнения
-gt.blockmachines.debug.tt.pollutor.desc.0=Черт, оно сломалось!
-gt.blockmachines.debug.tt.pollutor.desc.1=Безграничный производитель/потребитель
-gt.blockmachines.debug.tt.pollutor.desc.2=Просто потому что я хочу?
+gt.blockmachines.debug.tt.pollutor.desc=Черт, оно сломалось!\nБезграничный производитель/потребитель\nПросто потому что я хочу?
 gt.blockmachines.debug.tt.data.name=Отладочный оптоволоконный разъём
-gt.blockmachines.debug.tt.data.desc.0=Квантовый вывод данных
-gt.blockmachines.debug.tt.data.desc.1=Высокоскоростное оптоволоконное соединение.
-gt.blockmachines.debug.tt.data.desc.2=Должно быть окрашено для работы
+gt.blockmachines.debug.tt.data.desc=Квантовый вывод данных\nВысокоскоростное оптоволоконное соединение.\nДолжно быть окрашено для работы
 gt.blockmachines.debug.tt.maintenance.name=Автоматический люк техобслуживания
-gt.blockmachines.debug.tt.maintenance.desc.0=Для техобслуживания мультиблоков
-gt.blockmachines.debug.tt.maintenance.desc.1=Способен починить все, кроме себя.
-gt.blockmachines.debug.tt.maintenance.desc.2=Чинить вручную - удел работяг!
+gt.blockmachines.debug.tt.maintenance.desc=Для техобслуживания мультиблоков\nСпособен починить все, кроме себя.\nЧинить вручную - удел работяг!
 gt.blockmachines.debug.tt.genny.name=Отладочный генератор энергии
-gt.blockmachines.debug.tt.genny.desc.0=Энергия из ниоткуда
-gt.blockmachines.debug.tt.genny.desc.1=Безграничный производитель/потребитель
-gt.blockmachines.debug.tt.genny.desc.2=Просто потому что я хочу...
-gt.blockmachines.debug.tt.genny.desc.3=С помощью отвертки переключите его в режим лазера
-gt.blockmachines.debug.tt.certain.desc.0=Чувствуя себя уверенным, наверняка
-gt.blockmachines.debug.tt.certain.desc.1=Кот Шрёдингера сбежал из коробки
+gt.blockmachines.debug.tt.genny.desc=Энергия из ниоткуда\nС помощью отвертки переключите его в режим лазера\nБезграничный производитель/потребитель\nПросто потому что я хочу...
+gt.blockmachines.debug.tt.certain.desc=Чувствуя себя уверенным, наверняка\nКот Шрёдингера сбежал из коробки
 
 GT5U.gui.text.recipe_result.computing=§aComputing
 GT5U.gui.text.recipe_result.providing_data=§aProviding Data
@@ -1666,31 +1583,20 @@ tt.eoh.fancy_names.gallifreyan=Галлифрейский
 tt.eoh.fancy_names.unknown=Неизвестный
 
 tt.godforge.casings.Error.Tooltip=Ошибка, сообщите команде GTNH
-tt.godforge.casings.0.Tooltip.0=Экранированный горизонт событий сингулярности
-tt.godforge.casings.0.Tooltip.1=Не подходите слишком близко...
-tt.godforge.casings.1.Tooltip.0=Предназначен для маршрутизации звездной материи с помощью искажения пространства-времени
-tt.godforge.casings.1.Tooltip.1=Искажение реальности
-tt.godforge.casings.2.Tooltip.0=Не подвержен влиянию гравитационных сил
-tt.godforge.casings.2.Tooltip.1=Даже черная дыра не сможет разорвать его на части.
-tt.godforge.casings.3.Tooltip.0=Создает огромные магнитные поля, способные сковывать целые звезды
-tt.godforge.casings.3.Tooltip.1=Это очень эффективно!
-tt.godforge.casings.4.Tooltip.0=Подключается к потокам звездной материи для использования их тепловой энергии
-tt.godforge.casings.4.Tooltip.1=Прибавьте жару!
-tt.godforge.casings.5.Tooltip.0=Управляет потоком гравитонов для управления гравитацией
-tt.godforge.casings.5.Tooltip.1=Экспоненциальное масштабирование за пределами 800 Галактик
-tt.godforge.casings.6.Tooltip.0=Управляет потоком гравитонов для управления гравитацией
-tt.godforge.casings.6.Tooltip.1=Все ближе...
-tt.godforge.casings.7.Tooltip.0=Управляет потоком гравитонов для управления гравитацией
-tt.godforge.casings.7.Tooltip.1=Гравитационный центр
-tt.godforge.casings.8.Tooltip.0=Переносит и сохраняет огромное количество тепла без потерь
-tt.godforge.casings.8.Tooltip.1=<<<Thermal<<<
-tt.godforge.casings.8.Tooltip.2=>>>Wave>>>
+tt.godforge.casings.0.Tooltip=Экранированный горизонт событий сингулярности\nНе подходите слишком близко...
+tt.godforge.casings.1.Tooltip=Предназначен для маршрутизации звездной материи с помощью искажения пространства-времени\nИскажение реальности
+tt.godforge.casings.2.Tooltip=Не подвержен влиянию гравитационных сил\nДаже черная дыра не сможет разорвать его на части.
+tt.godforge.casings.3.Tooltip=Создает огромные магнитные поля, способные сковывать целые звезды\nЭто очень эффективно!
+tt.godforge.casings.4.Tooltip=Подключается к потокам звездной материи для использования их тепловой энергии\nПрибавьте жару!
+tt.godforge.casings.5.Tooltip=Управляет потоком гравитонов для управления гравитацией\nЭкспоненциальное масштабирование за пределами 800 Галактик
+tt.godforge.casings.6.Tooltip=Управляет потоком гравитонов для управления гравитацией\nВсе ближе...
+tt.godforge.casings.7.Tooltip=Управляет потоком гравитонов для управления гравитацией\nГравитационный центр
+tt.godforge.casings.8.Tooltip=Переносит и сохраняет огромное количество тепла без потерь\n<<<Thermal<<<\n>>>Wave>>>
 
 tt.eoh.stability.tooltip=§b§lУвеличивает устойчивость поля пространства-времени.
 tt.eoh.time_dilation.standard.tooltip=§b§lЗамедление времени в коробке.
 tt.eoh.time_dilation.error.tooltip=§c§lОшибка, сообщите команде GTNH
-tt.eoh.spacetime.standard.tooltip.0=Поддерживает внутренний пространственно-временной объем до %d km³.
-tt.eoh.spacetime.standard.tooltip.1=§b§lВозможность запуска рецептов вплоть до %d тира
+tt.eoh.spacetime.standard.tooltip=Поддерживает внутренний пространственно-временной объем до %s km³.\n§b§lВозможность запуска рецептов вплоть до %d тира
 tt.eoh.spacetime.name=%s генератор поля пространственно-временного сжатия
 tt.eoh.stabilisation.name=%s генератор поля стабилизации
 tt.eoh.time_dilation.name=%s генератор поля замедления времени
@@ -1754,3 +1660,4 @@ gt.blockmachines.multimachine.tm.teslacoil.name=Башня Теслы
 
 # GUI tooltips
 tt.gui.tooltip.full_led_desc.value=Значение: §b%s
+gt.blockmachines.debug.tt.dataaccess.desc=Читерить в отдельных исследованиях - это так утомительно...\nПредоставляет все рецепты сборочной линии для AL и AAL.\nДля тестирования и разработки. Чрезмерное использование может вызвать лаги в мире.

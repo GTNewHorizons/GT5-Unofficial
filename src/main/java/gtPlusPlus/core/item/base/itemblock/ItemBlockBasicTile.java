@@ -1,5 +1,7 @@
 package gtPlusPlus.core.item.base.itemblock;
 
+import static gregtech.api.util.GTTooltipDataCache.getAllLines;
+
 import java.util.List;
 
 import net.minecraft.block.Block;
@@ -23,21 +25,13 @@ public class ItemBlockBasicTile extends ItemBlock {
     public void addInformation(final ItemStack stack, final EntityPlayer player, final List<String> list,
         final boolean adv) {
         if (this.mID == 1) { // Fish trap
-            list.add(StatCollector.translateToLocal("GTPP.tooltip.fish_trap.0"));
-            list.add(StatCollector.translateToLocal("GTPP.tooltip.fish_trap.1"));
-            list.add(StatCollector.translateToLocal("GTPP.tooltip.fish_trap.2"));
-            list.add(StatCollector.translateToLocal("GTPP.tooltip.fish_trap.3"));
+            list.addAll(getAllLines("GTPP.tooltip.fish_trap"));
         } else if (this.mID == 2) { // Circuit Table
-            list.add(StatCollector.translateToLocal("GTPP.tooltip.circuit_table.0"));
-            list.add(StatCollector.translateToLocal("GTPP.tooltip.circuit_table.1"));
-            list.add(StatCollector.translateToLocal("GTPP.tooltip.circuit_table.2"));
+            list.addAll(getAllLines("GTPP.tooltip.circuit_table"));
         } else if (this.mID == 3) { // Decayables Chest
-            list.add(StatCollector.translateToLocal("GTPP.tooltip.decayables_chest.0"));
-            list.add(StatCollector.translateToLocal("GTPP.tooltip.decayables_chest.1"));
-            list.add(StatCollector.translateToLocal("GTPP.tooltip.decayables_chest.2"));
+            list.addAll(getAllLines("GTPP.tooltip.decayables_chest"));
         } else if (this.mID == 5) { // Volumetric Flask Setter
-            list.add(StatCollector.translateToLocal("GTPP.tooltip.volumetric_flask_setter.0"));
-            list.add(StatCollector.translateToLocal("GTPP.tooltip.volumetric_flask_setter.1"));
+            list.addAll(getAllLines("GTPP.tooltip.volumetric_flask_setter"));
         } else {
             list.add(StatCollector.translateToLocalFormatted("GTPP.tooltip.bad_tooltip_id", mID));
         }

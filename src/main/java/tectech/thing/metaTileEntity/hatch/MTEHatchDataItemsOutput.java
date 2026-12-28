@@ -1,5 +1,7 @@
 package tectech.thing.metaTileEntity.hatch;
 
+import static gregtech.api.util.GTTooltipDataCache.getColoredLines;
+
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
@@ -12,7 +14,6 @@ import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
-import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
@@ -39,9 +40,8 @@ public class MTEHatchDataItemsOutput extends MTEHatchDataConnector<ALRecipeDataP
             aName,
             aNameRegional,
             aTier,
-            new String[] { StatCollector.translateToLocal("gt.blockmachines.hatch.dataoutass.desc.0"),
-                StatCollector.translateToLocal("gt.blockmachines.hatch.dataoutass.desc.1"),
-                EnumChatFormatting.AQUA + StatCollector.translateToLocal("gt.blockmachines.hatch.dataoutass.desc.2") });
+            getColoredLines("gt.blockmachines.hatch.dataoutass.desc", "", "", EnumChatFormatting.AQUA.toString())
+                .toArray(new String[0]));
     }
 
     public MTEHatchDataItemsOutput(String aName, int aTier, String[] aDescription, ITexture[][][] aTextures) {

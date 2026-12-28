@@ -1,6 +1,6 @@
 package tectech.thing.block;
 
-import static net.minecraft.util.StatCollector.translateToLocal;
+import static gregtech.api.util.GTTooltipDataCache.getColoredLines;
 
 import java.util.List;
 
@@ -23,12 +23,7 @@ public class ItemReactorSim extends ItemBlock {
 
     @Override
     public void addInformation(ItemStack aStack, EntityPlayer aPlayer, List<String> aList, boolean aF3_H) {
-        aList.add(translateToLocal("tile.reactorSim.desc.0")); // Fission Reaction Uncertainty Resolver 9001
-        aList.add(
-            EnumChatFormatting.AQUA.toString() + EnumChatFormatting.BOLD + translateToLocal("tile.reactorSim.desc.1")); // Explodes,
-                                                                                                                        // but
-                                                                                                                        // not
-                                                                                                                        // as
-                                                                                                                        // much...
+        aList.addAll(
+            getColoredLines("tile.reactorSim.desc", "", EnumChatFormatting.AQUA.toString() + EnumChatFormatting.BOLD));
     }
 }

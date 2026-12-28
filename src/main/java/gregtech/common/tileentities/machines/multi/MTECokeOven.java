@@ -99,8 +99,7 @@ public class MTECokeOven extends MTEEnhancedMultiBlockBase<MTECokeOven>
             .addMiscHatch("0+", StatCollector.translateToLocal("GT5U.MBTT.CokeOvenHatch"), StatCollector.translateToLocal("gt.mbtt.structure.any_coke_oven_brick"), 1)
             .addAir(StatCollector.translateToLocal("gt.mbtt.structure.interior"))
             .addStructureInfo("")
-            .addStructureFooter(StatCollector.translateToLocal("gt.mbtt.structure.wallshare_1"))
-            .addStructureFooter(StatCollector.translateToLocal("gt.mbtt.structure.wallshare_2"))
+            .addStructureFooter(StatCollector.translateToLocal("gt.mbtt.structure.wallshare"))
             .toolTipFinisher();
         // spotless:on
         return tt;

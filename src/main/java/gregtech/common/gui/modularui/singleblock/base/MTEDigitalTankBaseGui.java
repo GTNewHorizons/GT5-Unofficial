@@ -1,5 +1,6 @@
 package gregtech.common.gui.modularui.singleblock.base;
 
+import static gregtech.api.util.GTTooltipDataCache.getAllLines;
 import static net.minecraft.util.StatCollector.translateToLocal;
 
 import com.cleanroommc.modularui.screen.ModularPanel;
@@ -38,11 +39,7 @@ public class MTEDigitalTankBaseGui<T extends MTEDigitalTankBase> extends MTEBasi
         row.child(
             new ToggleButton().value(new BooleanSyncValue(machine::isFluidLocked, machine::lockFluid).allowC2S())
                 .overlay(GTGuiTextures.OVERLAY_BUTTON_LOCK)
-                .tooltip(t -> {
-                    t.addLine(translateToLocal("GT5U.machines.digitaltank.lockfluid.tooltip"));
-                    t.addLine(translateToLocal("GT5U.machines.digitaltank.lockfluid.tooltip.1"));
-                    t.addLine(translateToLocal("GT5U.machines.digitaltank.lockfluid.tooltip.2"));
-                }));
+                .tooltip(t -> t.addStringLines(getAllLines("GT5U.machines.digitaltank.lockfluid.tooltip"))));
 
         // allow input
         row.child(
@@ -75,20 +72,14 @@ public class MTEDigitalTankBaseGui<T extends MTEDigitalTankBase> extends MTEBasi
             new ToggleButton()
                 .value(new BooleanSyncValue(machine::isVoidFluidPart, machine::setVoidFluidPart).allowC2S())
                 .overlay(GTGuiTextures.OVERLAY_BUTTON_TANK_VOID_EXCESS)
-                .tooltip(t -> {
-                    t.addLine(translateToLocal("GT5U.machines.digitaltank.voidoverflow.tooltip"));
-                    t.addLine(translateToLocal("GT5U.machines.digitaltank.voidoverflow.tooltip.1"));
-                }));
+                .tooltip(t -> t.addStringLines(getAllLines("GT5U.machines.digitaltank.voidoverflow.tooltip"))));
 
         // void
         buttonRow.child(
             new ToggleButton()
                 .value(new BooleanSyncValue(machine::isVoidFluidFull, machine::setVoidFluidFull).allowC2S())
                 .overlay(GTGuiTextures.OVERLAY_BUTTON_TANK_VOID_ALL)
-                .tooltip(t -> {
-                    t.addLine(translateToLocal("GT5U.machines.digitaltank.voidfull.tooltip"));
-                    t.addLine(translateToLocal("GT5U.machines.digitaltank.voidfull.tooltip.1"));
-                }));
+                .tooltip(t -> t.addStringLines(getAllLines("GT5U.machines.digitaltank.voidfull.tooltip"))));
 
         return super.createBottomRightCornerFlow(panel, syncManager).child(buttonRow);
     }

@@ -1,6 +1,6 @@
 package tectech.thing.metaTileEntity.single;
 
-import static net.minecraft.util.StatCollector.translateToLocal;
+import static gregtech.api.util.GTTooltipDataCache.getColoredLines;
 
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.entity.player.EntityPlayer;
@@ -56,10 +56,12 @@ public class MTEDebugPowerGenerator extends MTETieredMachineBlock implements ICo
             aNameRegional,
             aTier,
             0,
-            new String[] { translateToLocal("gt.blockmachines.debug.tt.genny.desc.0"),
-                EnumChatFormatting.AQUA + translateToLocal("gt.blockmachines.debug.tt.genny.desc.3"),
-                EnumChatFormatting.BLUE + translateToLocal("gt.blockmachines.debug.tt.genny.desc.1"),
-                EnumChatFormatting.BLUE + translateToLocal("gt.blockmachines.debug.tt.genny.desc.2") });
+            getColoredLines(
+                "gt.blockmachines.debug.tt.genny.desc",
+                "",
+                EnumChatFormatting.AQUA.toString(),
+                EnumChatFormatting.BLUE.toString(),
+                EnumChatFormatting.BLUE.toString()).toArray(new String[0]));
     }
 
     public MTEDebugPowerGenerator(String aName, int aTier, String[] aDescription, ITexture[][][] aTextures) {

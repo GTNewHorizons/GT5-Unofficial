@@ -3,6 +3,7 @@ package tectech.thing.casing;
 import static com.google.common.math.LongMath.pow;
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static gregtech.api.util.GTRecipeBuilder.WILDCARD;
+import static gregtech.api.util.GTTooltipDataCache.getAllLines;
 import static net.minecraft.util.EnumChatFormatting.RESET;
 import static net.minecraft.util.EnumChatFormatting.WHITE;
 
@@ -42,13 +43,11 @@ public class ItemCasingsSpacetime extends ItemCasings {
             case 6:
             case 7:
             case 8:
-                tooltip.add(
-                    StatCollector.translateToLocalFormatted(
-                        "tt.eoh.spacetime.standard.tooltip.0",
-                        formatNumber(pow(10, 5 + aStack.getItemDamage()))));
-                tooltip.add(
-                    StatCollector
-                        .translateToLocalFormatted("tt.eoh.spacetime.standard.tooltip.1", aStack.getItemDamage() + 1));
+                tooltip.addAll(
+                    getAllLines(
+                        "tt.eoh.spacetime.standard.tooltip",
+                        formatNumber(pow(10, 5 + aStack.getItemDamage())),
+                        aStack.getItemDamage() + 1));
                 break;
             default:
                 tooltip.add(StatCollector.translateToLocal("tt.eoh.time_dilation.error.tooltip"));

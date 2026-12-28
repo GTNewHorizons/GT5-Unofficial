@@ -11,8 +11,8 @@ import static gregtech.api.enums.HatchElement.OutputHatch;
 import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.trueFalse;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
+import static gregtech.api.util.GTTooltipDataCache.getAllLines;
 import static gregtech.api.util.tooltip.TooltipHelper.anyCasingText;
-import static net.minecraft.util.StatCollector.translateToLocal;
 
 import java.math.BigInteger;
 import java.util.ArrayList;
@@ -247,17 +247,8 @@ public class MTETankTFFT extends MTEEnhancedMultiBlockBase<MTETankTFFT>
 
     @Override
     public String[] getStructureDescription(ItemStack stackSize) {
-        return description;
+        return getAllLines("tile.kekztech_tfftstoragefield_block.hint").toArray(new String[0]);
     }
-
-    private static final String[] description = new String[] {
-        translateToLocal("tile.kekztech_tfftstoragefield_block.hint.1"), // Casing, Energy Hatch, Maintenance Hatch
-        translateToLocal("tile.kekztech_tfftstoragefield_block.hint.2"), // Casing, Energy Hatch, Maintenance Hatch,
-                                                                         // TFFT Multi
-                                                                         // I/O Hatch, Input/Output Hatch
-        translateToLocal("tile.kekztech_tfftstoragefield_block.hint.3") // Glass, TFFT Multi I/O Hatch,
-                                                                        // Input/Output Hatch
-    };
 
     // length channel for length
     // field channel for field
@@ -416,8 +407,7 @@ public class MTETankTFFT extends MTEEnhancedMultiBlockBase<MTETankTFFT>
                 true,
                 true)
             .addStructureInfo("")
-            .addStructureFooter(StatCollector.translateToLocal("kekztech.multiblock.TankTFFT.footer1"))
-            .addStructureFooter(StatCollector.translateToLocal("kekztech.multiblock.TankTFFT.footer2"))
+            .addStructureFooter(StatCollector.translateToLocal("kekztech.multiblock.TankTFFT.footer"))
             .addSubChannel(GTStructureChannels.STRUCTURE_LENGTH)
             .addSubChannel(GTStructureChannels.BOROGLASS)
             .addSubChannel(GTStructureChannels.TFFT_FIELD)

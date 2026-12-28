@@ -91,15 +91,14 @@ public class MTEWirelessCharger extends MTETieredMachineBlock implements IWirele
 
     @Override
     public String[] getDescription() {
-        return new String[] { StatCollector.translateToLocal("gtpp.tooltip.wireless_charger.0"),
-            StatCollector.translateToLocal("gtpp.tooltip.wireless_charger.1"),
-            StatCollector.translateToLocalFormatted("gtpp.tooltip.wireless_charger.2", this.getLongRange(false)),
-            StatCollector.translateToLocalFormatted("gtpp.tooltip.wireless_charger.3", this.getLocalRange(false)),
+        return GTUtility.breakLines(
             StatCollector.translateToLocalFormatted(
-                "gtpp.tooltip.wireless_charger.4",
-                this.getLongRange(true),
-                this.getLocalRange(true)),
-            GTPPCore.GT_Tooltip.get() };
+                "gtpp.tooltip.wireless_charger",
+                getLongRange(false),
+                getLocalRange(false),
+                getLongRange(true),
+                getLocalRange(true)),
+            GTPPCore.GT_Tooltip.get());
     }
 
     private static String translateChat(String key) {

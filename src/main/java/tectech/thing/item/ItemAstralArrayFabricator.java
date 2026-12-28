@@ -1,6 +1,6 @@
 package tectech.thing.item;
 
-import static net.minecraft.util.StatCollector.translateToLocal;
+import static gregtech.api.util.GTTooltipDataCache.getColoredLines;
 
 import java.util.List;
 
@@ -30,12 +30,14 @@ public class ItemAstralArrayFabricator extends Item {
 
     @Override
     public void addInformation(ItemStack aStack, EntityPlayer ep, List<String> aList, boolean boo) {
-        aList.add(EnumChatFormatting.GRAY + translateToLocal("item.tm.itemAstralArrayFabricator.desc1"));
-        aList.add(EnumChatFormatting.GRAY + translateToLocal("item.tm.itemAstralArrayFabricator.desc2"));
-        aList.add(EnumChatFormatting.GRAY + translateToLocal("item.tm.itemAstralArrayFabricator.desc3"));
-        aList.add(
-            EnumChatFormatting.AQUA.toString() + EnumChatFormatting.BOLD
-                + translateToLocal("item.tm.itemAstralArrayFabricator.desc0"));
+        String gray = EnumChatFormatting.GRAY.toString();
+        aList.addAll(
+            getColoredLines(
+                "item.tm.itemAstralArrayFabricator.desc",
+                gray,
+                gray,
+                gray,
+                EnumChatFormatting.AQUA.toString() + EnumChatFormatting.BOLD));
     }
 
     public static void run() {

@@ -1,6 +1,6 @@
 package tectech.thing.item;
 
-import static net.minecraft.util.StatCollector.translateToLocal;
+import static gregtech.api.util.GTTooltipDataCache.getColoredLines;
 
 import java.util.List;
 
@@ -28,15 +28,12 @@ public final class ItemEnderFluidLinkCover extends Item {
 
     @Override
     public void addInformation(ItemStack aStack, EntityPlayer ep, List<String> aList, boolean boo) {
-        aList.add(translateToLocal("item.tm.enderfluidlinkcover.desc.0")); // Ender-Fluid-Enables Machines!
-        aList.add(EnumChatFormatting.BLUE + translateToLocal("item.tm.enderfluidlinkcover.desc.1")); // Use on any side
-                                                                                                     // of a fluid tank
-                                                                                                     // to link it to
-        // the Ender
-        aList.add(EnumChatFormatting.BLUE + translateToLocal("item.tm.enderfluidlinkcover.desc.2")); // Ender Tanks so
-                                                                                                     // are laggy -Bot
-                                                                                                     // from the Chads
-                                                                                                     // of NH
+        aList.addAll(
+            getColoredLines(
+                "item.tm.enderfluidlinkcover.desc",
+                "",
+                EnumChatFormatting.BLUE.toString(),
+                EnumChatFormatting.BLUE.toString()));
     }
 
     public static void run() {

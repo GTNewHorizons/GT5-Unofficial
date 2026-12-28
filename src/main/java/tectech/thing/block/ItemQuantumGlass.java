@@ -1,6 +1,6 @@
 package tectech.thing.block;
 
-import static net.minecraft.util.StatCollector.translateToLocal;
+import static gregtech.api.util.GTTooltipDataCache.getColoredLines;
 
 import java.util.List;
 
@@ -23,9 +23,10 @@ public class ItemQuantumGlass extends ItemBlock {
 
     @Override
     public void addInformation(ItemStack aStack, EntityPlayer aPlayer, List<String> aList, boolean aF3_H) {
-        aList.add(translateToLocal("tile.quantumGlass.desc.0")); // Dense yet transparent
-        aList.add(
-            EnumChatFormatting.AQUA.toString() + EnumChatFormatting.BOLD
-                + translateToLocal("tile.quantumGlass.desc.1")); // Glassy & Classy
+        aList.addAll(
+            getColoredLines(
+                "tile.quantumGlass.desc",
+                "",
+                EnumChatFormatting.AQUA.toString() + EnumChatFormatting.BOLD));
     }
 }

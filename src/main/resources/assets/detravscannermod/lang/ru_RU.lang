@@ -28,14 +28,10 @@ detrav.scanner.prospecting=Поиск в
 
 tooltip.detrav.scanner.durability=Прочность: %s / %s
 tooltip.detrav.scanner.range=Чанки: %s x %s
-tooltip.detrav.scanner.usage.0=ПКМ по камню для поиска в текущем чанке!
-tooltip.detrav.scanner.usage.1=ПКМ по бедроку для поиска жидкостей!
-tooltip.detrav.scanner.usage.2=ПКМ по воздуху для сканирования!
-tooltip.detrav.scanner.usage.3=Shift+ПКМ по воздуху для переключения режимов!
-tooltip.detrav.scanner.usage.4=Двойной клик по любой записи для инвертирования фонового цвета!
+tooltip.detrav.scanner.usage=ПКМ по камню для поиска в текущем чанке!\nПКМ по бедроку для поиска жидкостей!
+tooltip.detrav.scanner.usage.electric=ПКМ по воздуху для сканирования!\nShift+ПКМ по воздуху для переключения режимов!\nДвойной клик по любой записи для инвертирования фонового цвета!
 tooltip.detrav.scanner.success.chance=Шанс успешного сканирования: §r%s%%
-tooltip.detrav.scanner.distance.0=рядом с тобой (0 чанков отсюда), близко к тебе (1-2)
-tooltip.detrav.scanner.distance.1=на среднем расстоянии (3-5), на большом расстоянии (6-8), далеко (9+)
+tooltip.detrav.scanner.distance=рядом с тобой (0 чанков отсюда), близко к тебе (1-2)\nна среднем расстоянии (3-5), на большом расстоянии (6-8), далеко (9+)
 
 gui.detrav.scanner.all=Все
 gui.detrav.scanner.pollution=Загрязнение

@@ -1,6 +1,6 @@
 package tectech.thing.block;
 
-import static net.minecraft.util.StatCollector.translateToLocal;
+import static gregtech.api.util.GTTooltipDataCache.getColoredLines;
 
 import java.util.List;
 
@@ -20,9 +20,10 @@ public class ItemGodForgeGlass extends ItemBlock {
 
     @Override
     public void addInformation(ItemStack aStack, EntityPlayer aPlayer, List<String> aList, boolean aF3_H) {
-        aList.add(translateToLocal("tile.godforgeGlass.desc.0"));
-        aList.add(
-            EnumChatFormatting.AQUA.toString() + EnumChatFormatting.BOLD
-                + translateToLocal("tile.godforgeGlass.desc.1"));
+        aList.addAll(
+            getColoredLines(
+                "tile.godforgeGlass.desc",
+                "",
+                EnumChatFormatting.AQUA.toString() + EnumChatFormatting.BOLD));
     }
 }

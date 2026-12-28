@@ -1,7 +1,7 @@
 package tectech.thing.metaTileEntity.pipe;
 
 import static gregtech.api.enums.Dyes.MACHINE_METAL;
-import static net.minecraft.util.StatCollector.translateToLocal;
+import static gregtech.api.util.GTTooltipDataCache.getColoredLines;
 
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.item.ItemStack;
@@ -209,17 +209,12 @@ public class MTEPipeLaser extends MetaPipeEntity implements IConnectsToEnergyTun
 
     @Override
     public String[] getDescription() {
-        return new String[] { translateToLocal("gt.blockmachines.pipe.energystream.desc.0"), // Laser
-            // tunneling
-            // device.
-            EnumChatFormatting.AQUA.toString() + EnumChatFormatting.BOLD
-                + translateToLocal("gt.blockmachines.pipe.energystream.desc.1"), // Bright Vacuum!!!
-            EnumChatFormatting.AQUA + translateToLocal("gt.blockmachines.pipe.energystream.desc.2"), // Must be
-            // painted to
-            // work
-            EnumChatFormatting.AQUA + translateToLocal("gt.blockmachines.pipe.energystream.desc.3") // Do not split
-            // or turn
-        };
+        return getColoredLines(
+            "gt.blockmachines.pipe.energystream.desc",
+            "",
+            EnumChatFormatting.AQUA.toString() + EnumChatFormatting.BOLD,
+            EnumChatFormatting.AQUA.toString(),
+            EnumChatFormatting.AQUA.toString()).toArray(new String[0]);
     }
 
     @Override

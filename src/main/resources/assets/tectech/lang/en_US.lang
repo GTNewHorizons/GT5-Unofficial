@@ -7,16 +7,13 @@ tile.quantumStuff.name=Quantum Stuff
 tile.Eye of Harmony Renderer.name=Eye of Harmony Renderer
 
 tile.quantumGlass.name=Quantum Glass
-tile.quantumGlass.desc.0=Dense yet transparent
-tile.quantumGlass.desc.1=Glassy & Classy
+tile.quantumGlass.desc=Dense yet transparent\nGlassy & Classy
 
 tile.spatiallyTranscendentGravitationalLens.name=Spatially Transcendent Gravitational Lens Block
-tile.godforgeGlass.desc.0=Gravitational lensing taken literal
-tile.godforgeGlass.desc.1=GraviLens 9000!
+tile.godforgeGlass.desc=Gravitational lensing taken literal\nGraviLens 9000!
 
 tile.reactorSim.name=Reactor Simulator
-tile.reactorSim.desc.0=Fission Reaction Uncertainty Resolver 9001
-tile.reactorSim.desc.1=Explodes, but not as much...
+tile.reactorSim.desc=Fission Reaction Uncertainty Resolver 9001\nExplodes, but not as much...
 
 gt.spacetime_compression_field_generator.name=Spacetime Compression Field Generator
 gt.time_acceleration_field_generator.name=Time Dilation Field Generator
@@ -57,8 +54,7 @@ item.em.constructable.desc.3=(Sneak Use in creative to build)
 item.em.constructable.desc.4=Quantity affects tier/mode/type
 
 item.em.EuMeterGT.name=GT EU meter
-item.em.EuMeterGT.desc.0=Measures basic EU related stuff
-item.em.EuMeterGT.desc.1=Just right click on blocks.
+item.em.EuMeterGT.desc=Measures basic EU related stuff\nJust right click on blocks.
 
 item.em.frontRotate.name=Front Rotation Scrench
 item.em.frontRotate.desc.0=Triggers Front Rotation Interface
@@ -68,10 +64,8 @@ item.em.frontRotate.desc.2=which allows structure rotation.
 item.em.parametrizerMemoryCard.name=Parametrizer Memory Card
 item.em.parametrizerMemoryCard.name.paste=Parametrizer Memory Card (Paste Mode)
 item.em.parametrizerMemoryCard.name.copy=Parametrizer Memory Card (Copy Mode)
-item.em.parametrizerMemoryCard.desc.0=Stores Parameters
-item.em.parametrizerMemoryCard.desc.1=Use on Multiblock Controller to configure it
-item.em.parametrizerMemoryCard.desc.2=Use on Multiblock Controller to store parameters
-item.em.parametrizerMemoryCard.desc.3=Sneak right click to lock/unlock
+item.em.parametrizerMemoryCard.desc.configure=Stores Parameters\nUse on Multiblock Controller to configure it\nSneak right click to lock/unlock
+item.em.parametrizerMemoryCard.desc.store=Stores Parameters\nUse on Multiblock Controller to store parameters\nSneak right click to lock/unlock
 item.em.parametrizerMemoryCard.desc.copied_controller=Copied from: %s at %s
 item.em.parametrizerMemoryCard.copyMessage=Configuration copied to the card
 item.em.parametrizerMemoryCard.pasteMessage=Configuration pasted from the card
@@ -91,8 +85,7 @@ item.tm.teslaCoilCapacitor.6.name=ZPM Tesla Capacitor
 item.tm.teslaCoilCapacitor.desc.0=Stores
 item.tm.teslaCoilCapacitor.desc.1=EU in a tesla tower at
 item.tm.teslaCoilCapacitor.desc.2=Yeet this broken item into some spicy water!
-item.tm.teslaCoilCapacitor.desc.3=Insert into a Capacitor hatch of a Tesla Tower
-item.tm.teslaCoilCapacitor.desc.4=Capacitors are the same thing as batteries, right?
+item.tm.teslaCoilCapacitor.desc.usage=Insert into a Capacitor hatch of a Tesla Tower\nCapacitors are the same thing as batteries, right?
 
 item.tm.itemTeslaComponent.name=Tesla Windings
 item.tm.itemTeslaComponent.0.name=Electrum Tesla Windings
@@ -105,27 +98,19 @@ item.tm.teslaCover.1.name=Tesla Coil Cover Rich Edition
 item.tm.teslaCover.desc.0=Tesla-Enables Machines!
 item.tm.teslaCover.desc.1=Tesla-Enables Machines! (BUT LOUDER!!)
 item.tm.teslaCover.desc.2=Yeet this broken item into some spicy water!
-item.tm.teslaCover.desc.3=Use on top of a machine to enable Tesla capabilities
-item.tm.teslaCover.desc.4=Who the hell uses cables anyway?
+item.tm.teslaCover.desc.usage=Use on top of a machine to enable Tesla capabilities\nWho the hell uses cables anyway?
 
 item.tm.teslaStaff.name=Tesla Staff
 item.tm.teslaStaff.desc=Power of the gods, at the whim of a mortal!
 
 item.tm.enderfluidlinkcover.name=Ender Fluid Link Cover
-item.tm.enderfluidlinkcover.desc.0=Ender-Fluid-Enables Machines!
-item.tm.enderfluidlinkcover.desc.1=Use on any side of a fluid tank to link it to the Ender
-item.tm.enderfluidlinkcover.desc.2=Ender Tanks so are laggy -Bot from the Chads of NH
+item.tm.enderfluidlinkcover.desc=Ender-Fluid-Enables Machines!\nUse on any side of a fluid tank to link it to the Ender\nEnder Tanks so are laggy -Bot from the Chads of NH
 
 item.tm.powerpassupgradecover.name=Power Pass Upgrade Cover
-item.tm.powerpassupgradecover.desc.0=Add power pass functionality to TecTech Multiblocks
-item.tm.powerpassupgradecover.desc.1=Active transformer in a can??
-item.tm.powerpassupgradecover.desc.2=Chain them up like Christmas lights!
+item.tm.powerpassupgradecover.desc=Add power pass functionality to TecTech Multiblocks\nActive transformer in a can??\nChain them up like Christmas lights!
 
 item.tm.itemAstralArrayFabricator.name=Astral Array Fabricator
-item.tm.itemAstralArrayFabricator.desc0=Parallel dimensions?!
-item.tm.itemAstralArrayFabricator.desc1=Device capable of enhancing the Eye of Harmony's spatial compression,
-item.tm.itemAstralArrayFabricator.desc2=reaching into the space beyond.
-item.tm.itemAstralArrayFabricator.desc3=Allows for recipe parallelism.
+item.tm.itemAstralArrayFabricator.desc=Device capable of enhancing the Eye of Harmony's spatial compression,\nreaching into the space beyond.\nAllows for recipe parallelism.\nParallel dimensions?!
 
 item.tm.fakeItemQGP.name=Fake Item
 
@@ -271,49 +256,31 @@ gt.blockmachines.emout.desc=Elemental Output for Multiblocks
 #TODO change tier.05 to tier.04
 
 gt.blockmachines.hatch.certain.tier.07.name=Uncertainty Resolver X
-gt.blockmachines.hatch.certain.desc.0=Feeling certain, or not?
-gt.blockmachines.hatch.certain.desc.1=Schrödinger equation in a box
-gt.blockmachines.hatch.certain.desc.3=Install exactly one in a Quantum Computer
-gt.blockmachines.hatch.certain.desc.4=Click two of the 16 buttons to swap their cells
-gt.blockmachines.hatch.certain.desc.5=Succeeds when all cells symmetric about a light have similar brightness
-gt.blockmachines.hatch.certain.desc.6=Brightness fades over time
+gt.blockmachines.hatch.certain.desc=Feeling certain, or not?\nSchrödinger equation in a box\nInstall exactly one in a Quantum Computer\nClick two of the 16 buttons to swap their cells\nSucceeds when all cells symmetric about a light have similar brightness\nBrightness fades over time
 
 gt.blockmachines.hatch.datain.tier.07.name=Optical Reception Connector
-gt.blockmachines.hatch.datain.desc.0=Quantum Data Input for Multiblocks
-gt.blockmachines.hatch.datain.desc.1=High speed fiber optics connector.
-gt.blockmachines.hatch.datain.desc.2=Must be painted to work
+gt.blockmachines.hatch.datain.desc=Quantum Data Input for Multiblocks\nHigh speed fiber optics connector.\nMust be painted to work
 
 gt.blockmachines.hatch.dataout.tier.07.name=Optical Transmission Connector
-gt.blockmachines.hatch.dataout.desc.0=Quantum Data Output for Multiblocks
-gt.blockmachines.hatch.dataout.desc.1=High speed fiber optics connector.
-gt.blockmachines.hatch.dataout.desc.2=Must be painted to work
+gt.blockmachines.hatch.dataout.desc=Quantum Data Output for Multiblocks\nHigh speed fiber optics connector.\nMust be painted to work
 
 gt.blockmachines.hatch.datainass.tier.07.name=Assembly Line Reception Connector
-gt.blockmachines.hatch.datainass.desc.0=ItemStack Data Input for Multiblocks
-gt.blockmachines.hatch.datainass.desc.1=High speed fiber optics connector.
-gt.blockmachines.hatch.datainass.desc.2=Must be painted to work
+gt.blockmachines.hatch.datainass.desc=ItemStack Data Input for Multiblocks\nHigh speed fiber optics connector.\nMust be painted to work
 
-gt.blockmachines.hatch.datainasswireless.desc.0=Wireless ItemStack Data Input for Multiblocks
-gt.blockmachines.hatch.datainasswireless.desc.1=High speed internet connection
+gt.blockmachines.hatch.datainasswireless.desc=Wireless ItemStack Data Input for Multiblocks\nHigh speed internet connection
 
 gt.blockmachines.hatch.dataoutass.tier.07.name=Data Bank Transmission Connector
-gt.blockmachines.hatch.dataoutass.desc.0=ItemStack Data Output for Multiblocks
-gt.blockmachines.hatch.dataoutass.desc.1=High speed fiber optics connector.
-gt.blockmachines.hatch.dataoutass.desc.2=Must be painted to work
+gt.blockmachines.hatch.dataoutass.desc=ItemStack Data Output for Multiblocks\nHigh speed fiber optics connector.\nMust be painted to work
 
-gt.blockmachines.hatch.wirelessdataoutass.desc.0=Wireless ItemStack Data Output for Multiblocks
-gt.blockmachines.hatch.wirelessdataoutass.desc.1=High speed internet connection
+gt.blockmachines.hatch.wirelessdataoutass.desc=Wireless ItemStack Data Output for Multiblocks\nHigh speed internet connection
 
 gt.blockmachines.hatch.rack.tier.08.name=Computer Rack
-gt.blockmachines.hatch.rack.desc.0=4 Slot Rack
-gt.blockmachines.hatch.rack.desc.1=Holds Computer Components
+gt.blockmachines.hatch.rack.desc=4 Slot Rack\nHolds Computer Components
 gt.blockmachines.hatch.rack.heat=Heat: %s
 gt.blockmachines.hatch.holder.tier.09.name=Object Holder
-gt.blockmachines.hatch.holder.desc.0=For Research Station
-gt.blockmachines.hatch.holder.desc.1=Advanced Holding Mechanism!
+gt.blockmachines.hatch.holder.desc=For Research Station\nAdvanced Holding Mechanism!
 gt.blockmachines.hatch.capacitor.tier.03.name=Capacitor Hatch
-gt.blockmachines.hatch.capacitor.desc.0=For Tesla Tower
-gt.blockmachines.hatch.capacitor.desc.1=Stores 'nergy! (for a while)
+gt.blockmachines.hatch.capacitor.desc=For Tesla Tower\nStores 'nergy! (for a while)
 
 #Casings
 gt.godforgecasing.name=Machine Casing
@@ -348,55 +315,38 @@ gt.blockhintTT.desc.5=ERROR, what did you expect?
 
 gt.blockcasingsTT.name=Machine Casing
 gt.blockcasingsTT.0.name=High Power Casing
-gt.blockcasingsTT.0.desc.0=Well suited for high power applications.
-gt.blockcasingsTT.0.desc.1=The power levels are rising!
+gt.blockcasingsTT.0.desc=Well suited for high power applications.\nThe power levels are rising!
 gt.blockcasingsTT.1.name=Computer Casing
-gt.blockcasingsTT.1.desc.0=Nice and clean casing.
-gt.blockcasingsTT.1.desc.1=Dust can break it!?
+gt.blockcasingsTT.1.desc=Nice and clean casing.\nDust can break it!?
 gt.blockcasingsTT.2.name=Computer Heat Vent
-gt.blockcasingsTT.2.desc.0=Air vent with a filter.
-gt.blockcasingsTT.2.desc.1=Perfectly muffled sound!
+gt.blockcasingsTT.2.desc=Air vent with a filter.\nPerfectly muffled sound!
 gt.blockcasingsTT.3.name=Advanced Computer Casing
-gt.blockcasingsTT.3.desc.0=Contains high bandwidth bus
-gt.blockcasingsTT.3.desc.1=couple thousand qubits wide.
+gt.blockcasingsTT.3.desc=Contains high bandwidth bus\ncouple thousand qubits wide.
 gt.blockcasingsTT.4.name=Molecular Casing
-gt.blockcasingsTT.4.desc.0=Stops elemental things.
-gt.blockcasingsTT.4.desc.1=Radiation and emotions too...
+gt.blockcasingsTT.4.desc=Stops elemental things.\nRadiation and emotions too...
 gt.blockcasingsTT.5.name=Advanced Molecular Casing
-gt.blockcasingsTT.5.desc.0=Cooling and stabilization.
-gt.blockcasingsTT.5.desc.1=A comfortable machine bed.
+gt.blockcasingsTT.5.desc=Cooling and stabilization.\nA comfortable machine bed.
 gt.blockcasingsTT.6.name=Containment Field Generator
-gt.blockcasingsTT.6.desc.0=Creates a field that...
-gt.blockcasingsTT.6.desc.1=can stop even force carriers.
+gt.blockcasingsTT.6.desc=Creates a field that...\ncan stop even force carriers.
 gt.blockcasingsTT.7.name=Molecular Coil
-gt.blockcasingsTT.7.desc.0=Well it does things too...
-gt.blockcasingsTT.7.desc.1=[Use this coil!]
+gt.blockcasingsTT.7.desc=Well it does things too...\n[Use this coil!]
 gt.blockcasingsTT.8.name=Hollow Casing
-gt.blockcasingsTT.8.desc.0=Reinforced accelerator tunnel.
-gt.blockcasingsTT.8.desc.1=Most advanced pipe ever.
+gt.blockcasingsTT.8.desc=Reinforced accelerator tunnel.\nMost advanced pipe ever.
 gt.blockcasingsTT.9.name=Spacetime Altering Casing
-gt.blockcasingsTT.9.desc.0=c is no longer the limit.
-gt.blockcasingsTT.9.desc.1=Wibbly wobbly timey wimey stuff.
+gt.blockcasingsTT.9.desc=c is no longer the limit.\nWibbly wobbly timey wimey stuff.
 gt.blockcasingsTT.10.name=Teleportation Casing
-gt.blockcasingsTT.10.desc.0=Remote connection.
-gt.blockcasingsTT.10.desc.1=Better touch with a stick.
+gt.blockcasingsTT.10.desc=Remote connection.\nBetter touch with a stick.
 gt.blockcasingsTT.11.name=Dimensional Bridge Generator
-gt.blockcasingsTT.11.desc.0=Interdimensional Operations.
-gt.blockcasingsTT.11.desc.1=Around the universe and other places too.
+gt.blockcasingsTT.11.desc=Interdimensional Operations.\nAround the universe and other places too.
 gt.blockcasingsTT.12.name=Ultimate Molecular Casing
-gt.blockcasingsTT.12.desc.0=Ultimate in every way.
-gt.blockcasingsTT.12.desc.1=I don't know what it can't do.
+gt.blockcasingsTT.12.desc=Ultimate in every way.\nI don't know what it can't do.
 gt.blockcasingsTT.13.name=Ultimate Advanced Molecular Casing
-gt.blockcasingsTT.13.desc.0=More Ultimate in every way.
-gt.blockcasingsTT.13.desc.1=I don't know what I am doing!
+gt.blockcasingsTT.13.desc=More Ultimate in every way.\nI don't know what I am doing!
 gt.blockcasingsTT.14.name=Ultimate Containment Field Generator
-gt.blockcasingsTT.14.desc.0=Black Hole...
-gt.blockcasingsTT.14.desc.1=Meh...
+gt.blockcasingsTT.14.desc=Black Hole...\nMeh...
 gt.blockcasingsTT.15.name=Debug Sides
-gt.blockcasingsTT.15.desc.0=Lazy man way of determining sides.
-gt.blockcasingsTT.15.desc.1=0, 1, 2, 3, 4, 5, 6?!
-gt.blockcasingsTT.default.desc.0=Damn son where did you get that!?
-gt.blockcasingsTT.default.desc.1=From outer space... I guess...
+gt.blockcasingsTT.15.desc=Lazy man way of determining sides.\n0, 1, 2, 3, 4, 5, 6?!
+gt.blockcasingsTT.default.desc=Damn son where did you get that!?\nFrom outer space... I guess...
 
 gt.blockcasingsBA0.name=Primary Tesla Windings
 gt.blockcasingsBA0.0.name=Redstone Alloy Primary Tesla Windings
@@ -406,17 +356,13 @@ gt.blockcasingsBA0.3.name=EV Superconductor Primary Tesla Windings
 gt.blockcasingsBA0.4.name=IV Superconductor Primary Tesla Windings
 gt.blockcasingsBA0.5.name=LuV Superconductor Primary Tesla Windings
 gt.blockcasingsBA0.9.name=ZPM Superconductor Primary Tesla Windings
-gt.blockcasingsBA0.0.desc.0=Handles up to
-gt.blockcasingsBA0.0.desc.1=What one man calls God, another calls the laws of physics.
+gt.blockcasingsBA0.0.desc=Handles up to %s EU/t\nWhat one man calls God, another calls the laws of physics.
 gt.blockcasingsBA0.6.name=Tesla Base Casing
-gt.blockcasingsBA0.6.desc.0=The base of a wondrous contraption
-gt.blockcasingsBA0.6.desc.1=It's alive, IT'S ALIVE!
+gt.blockcasingsBA0.6.desc=The base of a wondrous contraption\nIt's alive, IT'S ALIVE!
 gt.blockcasingsBA0.7.name=Tesla Toroid Casing
-gt.blockcasingsBA0.7.desc.0=Made out of the finest tin foil!
-gt.blockcasingsBA0.7.desc.1=Faraday suits might come later
+gt.blockcasingsBA0.7.desc=Made out of the finest tin foil!\nFaraday suits might come later
 gt.blockcasingsBA0.8.name=Tesla Secondary Windings
-gt.blockcasingsBA0.8.desc.0=Picks up power from a primary coil
-gt.blockcasingsBA0.8.desc.1=Who wouldn't want a 32k epoxy multi?
+gt.blockcasingsBA0.8.desc=Picks up power from a primary coil\nWho wouldn't want a 32k epoxy multi?
 gt.blockcasingsBA0.10.name=Reinforced Temporal Structure Casing
 gt.blockcasingsBA0.11.name=Reinforced Spatial Structure Casing
 gt.blockcasingsBA0.12.name=Infinite Spacetime Energy Boundary Casing
@@ -579,11 +525,9 @@ achievement.gt.blockmachines.multimachine.em.eye_of_harmony=Eye of Harmony Contr
 achievement.gt.blockcasingsBA0.12=Infinite Spacetime Energy Boundary Casing
 gt.blockcasingsBA0.12.desc.0=Provides a stable bridge between spacetime regions.
 achievement.gt.blockcasingsBA0.11=Reinforced Spatial Structure Casing
-gt.blockcasingsBA0.11.desc.0=Designed to resist spatial shearing from internal volume expansion.
-gt.blockcasingsBA0.11.desc.1=Can survive at least one big bang, maybe two...
+gt.blockcasingsBA0.11.desc=Designed to resist spatial shearing from internal volume expansion.\nCan survive at least one big bang, maybe two...
 achievement.gt.blockcasingsBA0.10=Reinforced Temporal Structure Casing
-gt.blockcasingsBA0.10.desc.0=Resistant to temporal shearing from time dilation differences.
-gt.blockcasingsBA0.10.desc.1=This block can last an eternity without any decay.
+gt.blockcasingsBA0.10.desc=Resistant to temporal shearing from time dilation differences.\nThis block can last an eternity without any decay.
 eoh.rightclick.wirecutter.1=Can't retrieve Astral Array Fabricators when the machine is working!
 eoh.rightclick.wirecutter.2=Retrieved %s Astral Array Fabricators
 
@@ -767,8 +711,7 @@ fog.button.furnacemode.tooltip.02=Furnace Mode
 fog.button.magmattermode.tooltip.01=Quark-Gluon Plasma Mode
 fog.button.magmattermode.tooltip.02=Magmatter Mode
 fog.button.magmattermode.tooltip.03=Magmatter Mode locked, missing upgrade
-fog.button.battery.tooltip.01=Toggle Battery Charging
-fog.button.battery.tooltip.02=Right click to open configuration menu (if unlocked)
+fog.button.battery.tooltip=Toggle Battery Charging\nRight click to open configuration menu (if unlocked)
 fog.button.voltageconfig.tooltip.01=Open voltage config
 fog.button.voltageconfig.tooltip.02=Voltage config locked, requires The Boundless Flow (upgrade)
 fog.button.structurecheck.tooltip=Refresh module connection status
@@ -795,8 +738,7 @@ fog.text.tooltip.ocdivisor=Divisor for recipe time reduction per overclock (does
 fog.text.tooltip.processingvoltage=Base processing voltage for recipes
 fog.text.tooltip.factorpreview=Enter fuel factor to simulate calculations with
 fog.text.tooltip.applysimulationchanges=Simulate new values
-fog.text.tooltip.voltageadjustment=Because of overflow concerns, actual voltage follows this formula:
-fog.text.tooltip.voltageadjustment.1=Voltage = Min(Selected Voltage, 2^63 / Max Parallel)
+fog.text.tooltip.voltageadjustment=Because of overflow concerns, actual voltage follows this formula:\nVoltage = Min(Selected Voltage, 2^63 / Max Parallel)
 
 achievement.gt.blockmachines.multimachine.em.forge_of_gods=Forge of the Gods
 achievement.gt.blockmachines.multimachine.em.smelting_module=Helioflare Power Forge
@@ -829,12 +771,7 @@ achievement.gt.godforgecasing.7.desc=Building block of the Forge of the Gods
 gt.blockmachines.multimachine.FOG.parallel=Parallel
 gt.blockmachines.multimachine.FOG.batch=Batch Size
 gt.blockmachines.multimachine.FOG.fuelconsumption=Stellar Fuel Consumption Factor
-gt.blockmachines.multimachine.FOG.fuelinfo.0=The Stellar Fuel Consumption Factor is the main determining factor in calculating the total stellar fuel consumption per second. Each fuel type has different scaling, which is as follows:
-gt.blockmachines.multimachine.FOG.fuelinfo.1=Dimensionally Transcendent Residue: factor*300*1.15^factor
-gt.blockmachines.multimachine.FOG.fuelinfo.2=Condensed Raw Stellar Plasma Mixture: factor*2*1.08^factor
-gt.blockmachines.multimachine.FOG.fuelinfo.3=Magnetohydrodynamically Constrained Star Matter: factor/25
-gt.blockmachines.multimachine.FOG.fuelinfo.4=This factor also determines the base heat of the multiblock: Heat=log_1.5(factor)*1000+12601
-gt.blockmachines.multimachine.FOG.fuelinfo.5=Upgrades can influence these formulas, the changes are listed in the respective upgrades' descriptions.
+gt.blockmachines.multimachine.FOG.fuelinfo=The Stellar Fuel Consumption Factor is the main determining factor in calculating the total stellar fuel consumption per second. Each fuel type has different scaling, which is as follows:\nDimensionally Transcendent Residue: factor*300*1.15^factor\nCondensed Raw Stellar Plasma Mixture: factor*2*1.08^factor\nMagnetohydrodynamically Constrained Star Matter: factor/25\nThis factor also determines the base heat of the multiblock: Heat=log_1.5(factor)*1000+12601\nUpgrades can influence these formulas, the changes are listed in the respective upgrades' descriptions.
 gt.blockmachines.multimachine.FOG.fueltype=Click to Select Fuel Type
 gt.blockmachines.multimachine.FOG.fuelusage=Fuel Usage
 gt.blockmachines.multimachine.FOG.plasmamultistep=Multi-Step plasma: %s
@@ -970,8 +907,7 @@ fog.cosmetics.color.rgb_colored=§cR§aG§9B
 fog.cosmetics.color.hsv=HSV
 fog.cosmetics.color.hsv_colored=§dH§6S§bV
 fog.cosmetics.color.hex=Hex:
-fog.cosmetics.selectcolor.tooltip.1=Left click to select this Star Color
-fog.cosmetics.selectcolor.tooltip.2=Shift-Left click to edit this Star Color (must be a custom color)
+fog.cosmetics.selectcolor.tooltip=Left click to select this Star Color\nShift-Left click to edit this Star Color (must be a custom color)
 fog.cosmetics.starcolor=Custom Star Color
 fog.cosmetics.customstarcolor=Custom...
 fog.cosmetics.misc=Miscellaneous
@@ -983,10 +919,8 @@ fog.cosmetics.cyclespeed=Cycle speed between colors
 fog.cosmetics.onlyintegers=Accepts Integers
 fog.cosmetics.onlydecimals=Accepts Decimals
 fog.cosmetics.starcolorname=Star Color Name:
-fog.cosmetics.starcolorname.tooltip.1=Set the name for this Star Color (max 15 chars)
-fog.cosmetics.starcolorname.tooltip.2=Must be unique! Will have a number appended otherwise
-fog.cosmetics.colorlist.tooltip.1=Left click to select this Star Color
-fog.cosmetics.colorlist.tooltip.2=Right click to remove this Star Color from the list
+fog.cosmetics.starcolorname.tooltip=Set the name for this Star Color (max 15 chars)\nMust be unique! Will have a number appended otherwise
+fog.cosmetics.colorlist.tooltip=Left click to select this Star Color\nRight click to remove this Star Color from the list
 fog.cosmetics.applycolor=Apply
 fog.cosmetics.applycolor.tooltip=Apply color to selected Star Color
 fog.cosmetics.addcolor=Add
@@ -1043,28 +977,19 @@ gt.blockmachines.pipe.elementalmatter.desc.2=Must be painted to work
 gt.blockmachines.pipe.elementalmatter.desc.3=Do not cross, split or turn
 
 gt.blockmachines.pipe.energystream.name=Laser Vacuum Pipe
-gt.blockmachines.pipe.energystream.desc.0=Laser tunneling device.
-gt.blockmachines.pipe.energystream.desc.1=Bright Vacuum!!!
-gt.blockmachines.pipe.energystream.desc.2=Must be painted to work
-gt.blockmachines.pipe.energystream.desc.3=Do not split or turn
+gt.blockmachines.pipe.energystream.desc=Laser tunneling device.\nBright Vacuum!!!\nMust be painted to work\nDo not split or turn
 
 gt.blockmachines.pipe.energymirror.name=Laser Vacuum Mirror
-gt.blockmachines.pipe.energymirror.desc.0=Laser reflection device.
-gt.blockmachines.pipe.energymirror.desc.1=Can turn but not split
+gt.blockmachines.pipe.energymirror.desc=Laser reflection device.\nBright Vacuum!!!\nMust be painted to work\nCan turn but not split
 
 gt.blockmachines.pipe.datastream.name=Optical Fiber Cable
-gt.blockmachines.pipe.datastream.desc.0=Advanced data transmission
-gt.blockmachines.pipe.datastream.desc.1=Don't stare at the beam!
-gt.blockmachines.pipe.datastream.desc.2=Must be painted to work
-gt.blockmachines.pipe.datastream.desc.3=Do not cross or split
+gt.blockmachines.pipe.datastream.desc=Advanced data transmission\nDon't stare at the beam!\nMust be painted to work\nDo not cross or split
 
 gt.blockmachines.pipe.desc.4=Explosion proof
 
 #Single blocks
 gt.blockmachines.machine.tt.ownerdetector.name=Owner detector
-gt.blockmachines.machine.tt.ownerdetector.desc.0=Screwdrive to change mode
-gt.blockmachines.machine.tt.ownerdetector.desc.1=Looks for his pa
-gt.blockmachines.machine.tt.ownerdetector.desc.2=Emits signal when happy
+gt.blockmachines.machine.tt.ownerdetector.desc=Screwdrive to change mode\nLooks for his pa\nEmits signal when happy
 
 gt.blockmachines.machine.tt.datareader.name=Data Reader
 gt.blockmachines.machine.tt.datareader.desc.0=Reads Data Sticks and Orbs
@@ -1072,8 +997,7 @@ gt.blockmachines.machine.tt.datareader.desc.1=Power it up and
 gt.blockmachines.machine.tt.datareader.desc.2=Put the data storage in
 
 gt.blockmachines.machine.tt.buck.name=%1$s Buck Converter
-gt.blockmachines.machine.tt.buck.desc.0=Electronic voltage regulator
-gt.blockmachines.machine.tt.buck.desc.1=Adjustable step down transformer
+gt.blockmachines.machine.tt.buck.desc=Electronic voltage regulator\nAdjustable step down transformer
 gt.blockmachines.machine.tt.buck.desc.2=Switching power supply...
 
 gt.blockmachines.machine.tt.tesla.01.name=Basic Tesla Transceiver
@@ -1084,33 +1008,20 @@ gt.blockmachines.machine.tt.tesla.05.name=Insane Tesla Transceiver
 gt.blockmachines.machine.tt.tesla.small.name=Small %s
 gt.blockmachines.machine.tt.tesla.large.name=Large %s
 gt.blockmachines.machine.tt.tesla.huge.name=Huge %s
-gt.blockmachines.machine.tt.tesla.desc.0=Your Tesla I/O machine of choice
-gt.blockmachines.machine.tt.tesla.desc.1=Lightning stoves for the rich
+gt.blockmachines.machine.tt.tesla.desc=Your Tesla I/O machine of choice\nLightning stoves for the rich
 
 #Debug blocks
 gt.blockmachines.debug.tt.pollutor.name=Debug Pollution Generator
-gt.blockmachines.debug.tt.pollutor.desc.0=Shit genny broke!
-gt.blockmachines.debug.tt.pollutor.desc.1=Infinite Producer/Consumer
-gt.blockmachines.debug.tt.pollutor.desc.2=Since i wanted one?
+gt.blockmachines.debug.tt.pollutor.desc=Shit genny broke!\nInfinite Producer/Consumer\nSince i wanted one?
 gt.blockmachines.debug.tt.data.name=Debug Data Hatch
-gt.blockmachines.debug.tt.data.desc.0=Debug Computation Input
-gt.blockmachines.debug.tt.data.desc.1=Provides configurable computation to multiblocks.
-gt.blockmachines.debug.tt.data.desc.2=Right-click to configure
+gt.blockmachines.debug.tt.data.desc=Debug Computation Input\nProvides configurable computation to multiblocks.\nRight-click to configure
 gt.blockmachines.debug.tt.maintenance.name=Auto-Taping Maintenance Hatch
-gt.blockmachines.debug.tt.maintenance.desc.0=For automatically maintaining Multiblocks
-gt.blockmachines.debug.tt.maintenance.desc.1=Does fix everything but itself.
-gt.blockmachines.debug.tt.maintenance.desc.2=Fixing is for plebs!
+gt.blockmachines.debug.tt.maintenance.desc=For automatically maintaining Multiblocks\nDoes fix everything but itself.\nFixing is for plebs!
 gt.blockmachines.debug.tt.genny.name=Debug Power Generator
-gt.blockmachines.debug.tt.genny.desc.0=Power from nothing
-gt.blockmachines.debug.tt.genny.desc.1=Infinite Producer/Consumer
-gt.blockmachines.debug.tt.genny.desc.2=Since i wanted one...
-gt.blockmachines.debug.tt.genny.desc.3=Change it to Laser mode with a screwdriver.
-gt.blockmachines.debug.tt.certain.desc.0=Feeling certain, for sure
-gt.blockmachines.debug.tt.certain.desc.1=Schrödinger's cat escaped the box
+gt.blockmachines.debug.tt.genny.desc=Power from nothing\nChange it to Laser mode with a screwdriver.\nInfinite Producer/Consumer\nSince i wanted one...
+gt.blockmachines.debug.tt.certain.desc=Feeling certain, for sure\nSchrödinger's cat escaped the box
 gt.blockmachines.debug.tt.dataaccess.name=Debug Data Access Hatch
-gt.blockmachines.debug.tt.dataaccess.desc.0=Cheating in individual research is just so much work...
-gt.blockmachines.debug.tt.dataaccess.desc.1=Provides every Assembly Line recipe to the AL and AAL.
-gt.blockmachines.debug.tt.dataaccess.desc.2=For testing & Dev use. These can lag your world if used in excess.
+gt.blockmachines.debug.tt.dataaccess.desc=Cheating in individual research is just so much work...\nProvides every Assembly Line recipe to the AL and AAL.\nFor testing & Dev use. These can lag your world if used in excess.
 
 GT5U.gui.text.recipe_result.computing=§aComputing
 GT5U.gui.text.recipe_result.providing_data=§aProviding Data
@@ -1711,25 +1622,15 @@ tt.eoh.fancy_names.gallifreyan=Gallifreyan
 tt.eoh.fancy_names.unknown=Unknown
 
 tt.godforge.casings.Error.Tooltip=Error, report to GTNH team
-tt.godforge.casings.0.Tooltip.0=Shielded by the event horizon of a singularity
-tt.godforge.casings.0.Tooltip.1=Don't get too close...
-tt.godforge.casings.1.Tooltip.0=Designed to route stellar matter using spacetime distortion
-tt.godforge.casings.1.Tooltip.1=Reality Distortion
-tt.godforge.casings.2.Tooltip.0=Unaffected by gravitational forces
-tt.godforge.casings.2.Tooltip.1=Not even a black hole could tear it apart.
-tt.godforge.casings.3.Tooltip.0=Creates enormous magnetic fields capable of constraining entire stars
-tt.godforge.casings.3.Tooltip.1=It's super effective!
-tt.godforge.casings.4.Tooltip.0=Taps into streams of stellar matter to harness their heat energy
-tt.godforge.casings.4.Tooltip.1=Turn up the heat!
-tt.godforge.casings.5.Tooltip.0=Controls the flow of gravitons to manipulate gravity
-tt.godforge.casings.5.Tooltip.1=Exponential scaling past 800 Galaxies
-tt.godforge.casings.6.Tooltip.0=Controls the flow of gravitons to manipulate gravity
-tt.godforge.casings.6.Tooltip.1=Getting closer...
-tt.godforge.casings.7.Tooltip.0=Controls the flow of gravitons to manipulate gravity
-tt.godforge.casings.7.Tooltip.1=Gravity Central
-tt.godforge.casings.8.Tooltip.0=Transfers and stores extreme amounts of heat without any loss
-tt.godforge.casings.8.Tooltip.1=<<<Thermal<<<
-tt.godforge.casings.8.Tooltip.2=>>>Wave>>>
+tt.godforge.casings.0.Tooltip=Shielded by the event horizon of a singularity\nDon't get too close...
+tt.godforge.casings.1.Tooltip=Designed to route stellar matter using spacetime distortion\nReality Distortion
+tt.godforge.casings.2.Tooltip=Unaffected by gravitational forces\nNot even a black hole could tear it apart.
+tt.godforge.casings.3.Tooltip=Creates enormous magnetic fields capable of constraining entire stars\nIt's super effective!
+tt.godforge.casings.4.Tooltip=Taps into streams of stellar matter to harness their heat energy\nTurn up the heat!
+tt.godforge.casings.5.Tooltip=Controls the flow of gravitons to manipulate gravity\nExponential scaling past 800 Galaxies
+tt.godforge.casings.6.Tooltip=Controls the flow of gravitons to manipulate gravity\nGetting closer...
+tt.godforge.casings.7.Tooltip=Controls the flow of gravitons to manipulate gravity\nGravity Central
+tt.godforge.casings.8.Tooltip=Transfers and stores extreme amounts of heat without any loss\n<<<Thermal<<<\n>>>Wave>>>
 tt.godforge.star_color.preset.default=Default
 tt.godforge.star_color.preset.rainbow=Rainbow
 tt.godforge.star_color.preset.clouds_pick=Cloud's Pick
@@ -1739,8 +1640,7 @@ tt.godforge.star_color.preset.mayas_pick=Maya's Pick
 tt.eoh.stability.tooltip=§b§lIncreases stability of spacetime field.
 tt.eoh.time_dilation.standard.tooltip=§b§lTime dilation in a box.
 tt.eoh.time_dilation.error.tooltip=§c§lError, report to GTNH team
-tt.eoh.spacetime.standard.tooltip.0=Supports an internal spacetime volume of up to %d km³.
-tt.eoh.spacetime.standard.tooltip.1=§b§lCapable of running recipes up to tier %d
+tt.eoh.spacetime.standard.tooltip=Supports an internal spacetime volume of up to %s km³.\n§b§lCapable of running recipes up to tier %d
 tt.eoh.spacetime.name=%s Spacetime Compression Field Generator
 tt.eoh.stabilisation.name=%s Stabilisation Field Generator
 tt.eoh.time_dilation.name=%s Time Dilation Field Generator
