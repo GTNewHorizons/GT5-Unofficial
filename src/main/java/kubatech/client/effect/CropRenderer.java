@@ -38,6 +38,7 @@ import com.gtnewhorizon.structurelib.alignment.enumerable.ExtendedFacing;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
+import gregtech.common.render.shader.RenderState;
 
 @SideOnly(Side.CLIENT)
 public class CropRenderer extends EntityFX {
@@ -116,6 +117,9 @@ public class CropRenderer extends EntityFX {
         float p_70539_5_, float p_70539_6_, float p_70539_7_) {
         if (this.isDead) return;
 
+        final boolean cullWas = GL11.glGetBoolean(GL11.GL_CULL_FACE);
+        final boolean alphaTestWas = GL11.glGetBoolean(GL11.GL_ALPHA_TEST);
+        final boolean depthMaskWas = GL11.glGetBoolean(GL11.GL_DEPTH_WRITEMASK);
         Tessellator tessellator = Tessellator.instance;
         Minecraft.getMinecraft()
             .getTextureManager()
@@ -123,6 +127,7 @@ public class CropRenderer extends EntityFX {
         tessellator.startDrawingQuads();
         tessellator.disableColor();
         GL11.glColor4f(1.f, 1.f, 1.f, 1.f);
+        GL11.glEnable(GL11.GL_CULL_FACE);
         GL11.glEnable(GL11.GL_ALPHA_TEST);
         GL11.glDepthMask(true);
         tessellator.setBrightness(
@@ -137,6 +142,9 @@ public class CropRenderer extends EntityFX {
             renderer.renderBlockCropsImpl(Blocks.wheat, meta[idx], f11, f12, f13);
         }
         tessellator.draw();
+        RenderState.restore(GL11.GL_CULL_FACE, cullWas);
+        RenderState.restore(GL11.GL_ALPHA_TEST, alphaTestWas);
+        GL11.glDepthMask(depthMaskWas);
     }
 
     @Override
