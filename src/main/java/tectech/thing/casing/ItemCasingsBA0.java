@@ -58,7 +58,14 @@ public class ItemCasingsBA0 extends ItemCasings {
             case 9: // "ZPM Superconductor Primary Tesla Windings"
                 addWindingTooltip(tooltip, TierEU.ZPM);
                 break;
-            case 11: // Reinforced Temporal Structure Casing
+            case 10: // Reinforced Temporal Structure Casing
+                tooltip.addAll(
+                    getColoredLines(
+                        "gt.blockcasingsBA0.10.desc",
+                        EnumChatFormatting.AQUA.toString(),
+                        EnumChatFormatting.GRAY.toString()));
+                break;
+            case 11: // Reinforced Spatial Structure Casing
                 tooltip.addAll(
                     getColoredLines(
                         "gt.blockcasingsBA0.11.desc",
