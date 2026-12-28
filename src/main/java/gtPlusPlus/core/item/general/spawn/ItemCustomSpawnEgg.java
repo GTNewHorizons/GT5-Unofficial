@@ -2,7 +2,6 @@ package gtPlusPlus.core.item.general.spawn;
 
 import static gregtech.api.enums.Mods.GTPlusPlus;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
@@ -15,7 +14,6 @@ import net.minecraft.entity.EntityList;
 import net.minecraft.entity.EntityLiving;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.item.EnumRarity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemMonsterPlacer;
 import net.minecraft.item.ItemStack;
@@ -33,44 +31,15 @@ import gtPlusPlus.GTplusplus;
 
 public class ItemCustomSpawnEgg extends ItemMonsterPlacer {
 
-    private static final HashMap<Integer, IIcon> mIconMap = new HashMap<>();
-    private static int mTotalMetaItems = 0;
-
-    private static final HashMap<Integer, Integer> mMaxStackSizeMap = new HashMap<>();
-    private static final HashMap<Integer, EnumRarity> mRarityMap = new HashMap<>();
-    private static final HashMap<Integer, ArrayList<String>> mOreDictNames = new HashMap<>();
-
     private static final HashMap<Integer, Integer> mColourBaseMap = new HashMap<>();
     private static final HashMap<Integer, Integer> mColourSpotsMap = new HashMap<>();
     private static final HashMap<Integer, String> mEntityNameMap = new HashMap<>();
     private static final HashMap<Integer, String> mEntityFullNameMap = new HashMap<>();
-
     private static final HashMap<String, Integer> mReverseEntityMap = new HashMap<>();
 
     protected EntityLiving entityToSpawn = null;
-
-    public static void registerEntityForSpawnEgg(final int aMetaID, String parEntityToSpawnName, int aPrimaryColor,
-        int aSecondaryColor) {
-        registerEntityForSpawnEgg(
-            aMetaID,
-            parEntityToSpawnName,
-            aPrimaryColor,
-            aSecondaryColor,
-            EnumRarity.common,
-            new ArrayList<>());
-    }
-
-    public static void registerEntityForSpawnEgg(final int aMetaID, String parEntityToSpawnName, int aPrimaryColor,
-        int aSecondaryColor, EnumRarity aRarity, final ArrayList<String> aOreDictNames) {
-        mTotalMetaItems++;
-        mMaxStackSizeMap.put(aMetaID, 64);
-        mRarityMap.put(aMetaID, aRarity);
-        mOreDictNames.put(aMetaID, aOreDictNames);
-        mColourBaseMap.put(aMetaID, aPrimaryColor);
-        mColourSpotsMap.put(aMetaID, aSecondaryColor);
-        mReverseEntityMap.put(parEntityToSpawnName, aMetaID);
-        setEntityToSpawnName(aMetaID, parEntityToSpawnName);
-    }
+    private IIcon eggIcon;
+    private IIcon overlayIcon;
 
     public ItemCustomSpawnEgg() {
         super();
@@ -79,6 +48,15 @@ public class ItemCustomSpawnEgg extends ItemMonsterPlacer {
         this.setMaxDamage(0);
         this.setUnlocalizedName("BasicMetaSpawnEgg");
         GameRegistry.registerItem(this, this.getUnlocalizedName());
+    }
+
+    public static void registerEntityForSpawnEgg(final int aMetaID, String parEntityToSpawnName, int aPrimaryColor,
+        int aSecondaryColor) {
+        mColourBaseMap.put(aMetaID, aPrimaryColor);
+        mColourSpotsMap.put(aMetaID, aSecondaryColor);
+        mReverseEntityMap.put(parEntityToSpawnName, aMetaID);
+        mEntityNameMap.put(aMetaID, parEntityToSpawnName);
+        mEntityFullNameMap.put(aMetaID, GTPlusPlus.ID + "." + parEntityToSpawnName);
     }
 
     /**
@@ -174,10 +152,9 @@ public class ItemCustomSpawnEgg extends ItemMonsterPlacer {
      *
      * @param par1ItemStack
      */
-    public Entity spawnEntity(ItemStack par1ItemStack, World parWorld, double parX, double parY, double parZ) {
-
-        if (!parWorld.isRemote) // never spawn entity on client side
-        {
+    private Entity spawnEntity(ItemStack par1ItemStack, World parWorld, double parX, double parY, double parZ) {
+        // never spawn entity on client side
+        if (!parWorld.isRemote) {
             int aDamage = par1ItemStack.getItemDamage();
             String entityToSpawnNameFull = mEntityFullNameMap.get(aDamage);
             String entityToSpawnName = mEntityNameMap.get(aDamage);
@@ -236,14 +213,18 @@ public class ItemCustomSpawnEgg extends ItemMonsterPlacer {
     }
 
     @Override
-    public void registerIcons(final IIconRegister u) {
-        mIconMap.put(0, u.registerIcon(GTPlusPlus.ID + ":" + "spawn_egg"));
-        mIconMap.put(1, u.registerIcon(GTPlusPlus.ID + ":" + "spawn_egg_overlay"));
+    public void registerIcons(final IIconRegister register) {
+        this.eggIcon = register.registerIcon(GTPlusPlus.ID + ":" + "spawn_egg");
+        this.overlayIcon = register.registerIcon(GTPlusPlus.ID + ":" + "spawn_egg_overlay");
     }
 
     @Override
     public IIcon getIconFromDamageForRenderPass(final int damage, final int renderPass) {
-        return mIconMap.get(renderPass);
+        return switch (renderPass) {
+            case 0 -> this.eggIcon;
+            case 1 -> this.overlayIcon;
+            default -> null;
+        };
     }
 
     @Override
@@ -266,8 +247,4 @@ public class ItemCustomSpawnEgg extends ItemMonsterPlacer {
         return super.getUnlocalizedName() + "." + stack.getItemDamage();
     }
 
-    public static void setEntityToSpawnName(int aMetaID, String parEntityToSpawnName) {
-        mEntityNameMap.put(aMetaID, parEntityToSpawnName);
-        mEntityFullNameMap.put(aMetaID, GTPlusPlus.ID + "." + parEntityToSpawnName);
-    }
 }
