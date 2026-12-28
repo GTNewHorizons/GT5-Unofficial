@@ -20,6 +20,10 @@
 
 package kubatech.client.effect;
 
+import static net.minecraft.client.renderer.entity.RenderManager.renderPosX;
+import static net.minecraft.client.renderer.entity.RenderManager.renderPosY;
+import static net.minecraft.client.renderer.entity.RenderManager.renderPosZ;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.particle.EntityFX;
 import net.minecraft.client.renderer.RenderBlocks;
@@ -124,12 +128,12 @@ public class CropRenderer extends EntityFX {
         tessellator.setBrightness(
             Blocks.wheat.getMixedBrightnessForBlock(this.worldObj, (int) this.posX, (int) this.posY, (int) this.posZ));
         tessellator.setColorRGBA(255, 255, 255, 255);
-        double f12 = this.posY - interpPosY;
+        double f12 = this.posY - renderPosY;
         RenderBlocks renderer = RenderBlocks.getInstance();
 
         for (int idx = 0; idx < CROP_COUNT; idx++) {
-            double f11 = this.posX + offsets[idx * 2] - interpPosX;
-            double f13 = this.posZ + offsets[idx * 2 + 1] - interpPosZ;
+            double f11 = this.posX + offsets[idx * 2] - renderPosX;
+            double f13 = this.posZ + offsets[idx * 2 + 1] - renderPosZ;
             renderer.renderBlockCropsImpl(Blocks.wheat, meta[idx], f11, f12, f13);
         }
         tessellator.draw();
