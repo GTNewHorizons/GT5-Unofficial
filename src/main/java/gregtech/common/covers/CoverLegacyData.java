@@ -42,7 +42,7 @@ public class CoverLegacyData extends Cover {
     }
 
     @Override
-    protected void readDataFromNbt(NBTBase nbt) {
+    protected void readSettingsDataFromNbt(NBTBase nbt) {
         this.coverData = nbt instanceof NBTTagInt ? ((NBTTagInt) nbt).func_150287_d() : 0;
     }
 

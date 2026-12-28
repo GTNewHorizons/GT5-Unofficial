@@ -61,7 +61,7 @@ public class CoverMetricsTransmitter extends Cover {
     }
 
     @Override
-    protected void readDataFromNbt(NBTBase nbt) {
+    protected void readSettingsDataFromNbt(NBTBase nbt) {
         if (nbt instanceof final NBTTagCompound tag) {
             frequency = new UUID(tag.getLong(FREQUENCY_MSB_KEY), tag.getLong(FREQUENCY_LSB_KEY));
         }
