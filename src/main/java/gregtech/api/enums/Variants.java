@@ -9,6 +9,7 @@ public enum Variants {
     GardenOfGrind("GARDEN_OF_GRIND"),
     AlteredPricing("ALTERED_PRICING"),
     WirelessPower("WIRELESS"),
+    RecursionSquared("RECURSION_SQUARED"),
 
     ;
 

@@ -17,6 +17,7 @@ import static gregtech.api.enums.Mods.OpenComputers;
 import static gregtech.api.enums.Mods.Railcraft;
 import static gregtech.api.enums.Mods.TwilightForest;
 import static gregtech.api.enums.Variants.AlteredPricing;
+import static gregtech.api.enums.Variants.RecursionSquared;
 import static gregtech.api.enums.Variants.WirelessPower;
 import static gregtech.api.recipe.RecipeMaps.assemblerRecipes;
 import static gregtech.api.util.GTModHandler.getModItem;
@@ -2657,7 +2658,7 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
-            .modifiedByVariant(AlteredPricing)
+            .modifiedByVariant(AlteredPricing, RecursionSquared)
             .recipeID("assembler/ulv_casing")
             .itemInputs(GTOreDictUnificator.get(OrePrefixes.plate, Materials.CastIron, 8))
             .circuit(8)
@@ -2667,7 +2668,7 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
-            .modifiedByVariant(AlteredPricing)
+            .modifiedByVariant(AlteredPricing, RecursionSquared)
             .recipeID("assembler/lv_casing")
             .itemInputs(GTOreDictUnificator.get(OrePrefixes.plate, Materials.Steel, 8))
             .circuit(8)
@@ -2677,7 +2678,7 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
-            .modifiedByVariant(AlteredPricing)
+            .modifiedByVariant(AlteredPricing, RecursionSquared)
             .recipeID("assembler/mv_casing")
             .itemInputs(GTOreDictUnificator.get(OrePrefixes.plate, Materials.Aluminium, 8))
             .circuit(8)
@@ -2687,7 +2688,7 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
-            .modifiedByVariant(AlteredPricing)
+            .modifiedByVariant(AlteredPricing, RecursionSquared)
             .recipeID("assembler/hv_casing")
             .itemInputs(GTOreDictUnificator.get(OrePrefixes.plate, Materials.StainlessSteel, 8))
             .circuit(8)
@@ -2697,7 +2698,7 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
-            .modifiedByVariant(AlteredPricing)
+            .modifiedByVariant(AlteredPricing, RecursionSquared)
             .recipeID("assembler/ev_casing")
             .itemInputs(GTOreDictUnificator.get(OrePrefixes.plate, Materials.Titanium, 8))
             .circuit(8)
@@ -2707,7 +2708,7 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
-            .modifiedByVariant(AlteredPricing)
+            .modifiedByVariant(AlteredPricing, RecursionSquared)
             .recipeID("assembler/iv_casing")
             .itemInputs(GTOreDictUnificator.get(OrePrefixes.plate, Materials.TungstenSteel, 8))
             .circuit(8)
@@ -2717,7 +2718,7 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
-            .modifiedByVariant(AlteredPricing)
+            .modifiedByVariant(AlteredPricing, RecursionSquared)
             .recipeID("assembler/luv_casing")
             .itemInputs(
                 GTOreDictUnificator.get(OrePrefixes.plate, WerkstoffLoader.RhodiumPlatedPalladium.getGTMaterial(), 8))
@@ -2728,7 +2729,7 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
-            .modifiedByVariant(AlteredPricing)
+            .modifiedByVariant(AlteredPricing, RecursionSquared)
             .recipeID("assembler/zpm_casing")
             .itemInputs(GTOreDictUnificator.get(OrePrefixes.plate, Materials.Iridium, 8))
             .circuit(8)
@@ -2738,7 +2739,7 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
-            .modifiedByVariant(AlteredPricing)
+            .modifiedByVariant(AlteredPricing, RecursionSquared)
             .recipeID("assembler/uv_casing")
             .itemInputs(GTOreDictUnificator.get(OrePrefixes.plate, Materials.Osmium, 8))
             .circuit(8)
@@ -2748,7 +2749,7 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
-            .modifiedByVariant(AlteredPricing)
+            .modifiedByVariant(AlteredPricing, RecursionSquared)
             .recipeID("assembler/uhv_casing")
             .itemInputs(GTOreDictUnificator.get(OrePrefixes.plate, Materials.Neutronium, 8))
             .circuit(8)

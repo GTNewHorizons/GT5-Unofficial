@@ -8,6 +8,7 @@ import static gregtech.api.enums.Mods.NotEnoughItems;
 import static gregtech.api.enums.Mods.StorageDrawers;
 import static gregtech.api.enums.Mods.Thaumcraft;
 import static gregtech.api.enums.Variants.AlteredPricing;
+import static gregtech.api.enums.Variants.RecursionSquared;
 import static gregtech.api.recipe.RecipeMaps.assemblerRecipes;
 import static gregtech.api.util.GTModHandler.RecipeBits.BUFFERED;
 import static gregtech.api.util.GTModHandler.RecipeBits.NOT_REMOVABLE;
@@ -1883,20 +1884,23 @@ public class MTERecipeLoader implements Runnable {
     }
 
     private static void registerShapedCraftingRecipes() {
-        if (!Variants.checkIfActive(AlteredPricing)) {
-            GTModHandler.addCraftingRecipe(
-                ItemList.Casing_Pipe_Polytetrafluoroethylene.get(1L),
-                GTModHandler.RecipeBits.BITS | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-                new Object[] { "PIP", "IFI", "PIP", 'P', OrePrefixes.plate.get(Materials.Polytetrafluoroethylene), 'F',
-                    OrePrefixes.frameGt.get(Materials.Polytetrafluoroethylene), 'I',
-                    OrePrefixes.pipeMedium.get(Materials.Polytetrafluoroethylene) });
+        GTModHandler.addCraftingRecipe(
+            ItemList.Casing_Pipe_Polytetrafluoroethylene.get(1L),
+            GTModHandler.RecipeBits.BITS | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
+            new Object[] { "PIP", "IFI", "PIP", 'P', OrePrefixes.plate.get(Materials.Polytetrafluoroethylene), 'F',
+                OrePrefixes.frameGt.get(Materials.Polytetrafluoroethylene), 'I',
+                OrePrefixes.pipeMedium.get(Materials.Polytetrafluoroethylene) },
+            AlteredPricing);
 
-            GTModHandler.addCraftingRecipe(
-                ItemList.Casing_Pipe_Polybenzimidazole.get(1L),
-                GTModHandler.RecipeBits.BITS | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-                new Object[] { "PIP", "IFI", "PIP", 'P', OrePrefixes.plate.get(Materials.Polybenzimidazole), 'F',
-                    OrePrefixes.frameGt.get(Materials.Polybenzimidazole), 'I',
-                    OrePrefixes.pipeMedium.get(Materials.Polybenzimidazole) });
+        GTModHandler.addCraftingRecipe(
+            ItemList.Casing_Pipe_Polybenzimidazole.get(1L),
+            GTModHandler.RecipeBits.BITS | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
+            new Object[] { "PIP", "IFI", "PIP", 'P', OrePrefixes.plate.get(Materials.Polybenzimidazole), 'F',
+                OrePrefixes.frameGt.get(Materials.Polybenzimidazole), 'I',
+                OrePrefixes.pipeMedium.get(Materials.Polybenzimidazole) },
+            AlteredPricing);
+
+        if (!Variants.checkIfActive(AlteredPricing, RecursionSquared)) {
             GTModHandler.addCraftingRecipe(
                 ItemList.Casing_ULV.get(1L),
                 GTModHandler.RecipeBits.BITS | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
@@ -2173,26 +2177,33 @@ public class MTERecipeLoader implements Runnable {
             NOT_REMOVABLE | BUFFERED | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
             new Object[] { "BFB", "FwF", "BFB", 'B', ItemList.Casing_Firebricks, 'F',
                 OreDictNames.craftingBlastFurnace });
-        if (!Variants.checkIfActive(AlteredPricing)) {
-            GTModHandler.addCraftingRecipe(
-                ItemList.Hull_Bronze.get(1L),
-                GTModHandler.RecipeBits.BITS | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-                new Object[] { aTextPlate, "PhP", aTextPlate, 'P', OrePrefixes.plate.get(Materials.Bronze) });
-            GTModHandler.addCraftingRecipe(
-                ItemList.Hull_Bronze_Bricks.get(1L),
-                GTModHandler.RecipeBits.BITS | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-                new Object[] { aTextPlate, "PhP", "BBB", 'P', OrePrefixes.plate.get(Materials.Bronze), 'B',
-                    new ItemStack(Blocks.brick_block, 1) });
-            GTModHandler.addCraftingRecipe(
-                ItemList.Hull_HP.get(1L),
-                GTModHandler.RecipeBits.BITS | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-                new Object[] { aTextPlate, "PhP", aTextPlate, 'P', OrePrefixes.plate.get(Materials.Steel) });
-            GTModHandler.addCraftingRecipe(
-                ItemList.Hull_HP_Bricks.get(1L),
-                GTModHandler.RecipeBits.BITS | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-                new Object[] { aTextPlate, "PhP", "BBB", 'P', OrePrefixes.plate.get(Materials.CastIron), 'B',
-                    new ItemStack(Blocks.brick_block, 1) });
 
+        GTModHandler.addCraftingRecipe(
+            ItemList.Hull_Bronze.get(1L),
+            GTModHandler.RecipeBits.BITS | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
+            new Object[] { aTextPlate, "PhP", aTextPlate, 'P', OrePrefixes.plate.get(Materials.Bronze) },
+            AlteredPricing);
+        GTModHandler.addCraftingRecipe(
+            ItemList.Hull_Bronze_Bricks.get(1L),
+            GTModHandler.RecipeBits.BITS | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
+            new Object[] { aTextPlate, "PhP", "BBB", 'P', OrePrefixes.plate.get(Materials.Bronze), 'B',
+                new ItemStack(Blocks.brick_block, 1) },
+            AlteredPricing,
+            RecursionSquared);
+        GTModHandler.addCraftingRecipe(
+            ItemList.Hull_HP.get(1L),
+            GTModHandler.RecipeBits.BITS | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
+            new Object[] { aTextPlate, "PhP", aTextPlate, 'P', OrePrefixes.plate.get(Materials.Steel) },
+            AlteredPricing,
+            RecursionSquared);
+        GTModHandler.addCraftingRecipe(
+            ItemList.Hull_HP_Bricks.get(1L),
+            GTModHandler.RecipeBits.BITS | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
+            new Object[] { aTextPlate, "PhP", "BBB", 'P', OrePrefixes.plate.get(Materials.CastIron), 'B',
+                new ItemStack(Blocks.brick_block, 1) },
+            AlteredPricing,
+            RecursionSquared);
+        if (!Variants.checkIfActive(AlteredPricing)) {
             // hull crafting recipes. (They can't be used for recycling as that would create an exploit loop with the
             // assembler recipes.)
             GTModHandler.addCraftingRecipe(
