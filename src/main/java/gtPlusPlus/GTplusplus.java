@@ -2,7 +2,6 @@ package gtPlusPlus;
 
 import static gregtech.api.enums.Mods.Thaumcraft;
 
-import gtPlusPlus.xmod.gregtech.common.tileentities.automation.TesseractRegistry;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
@@ -36,6 +35,7 @@ import gtPlusPlus.core.lib.GTPPCore;
 import gtPlusPlus.core.material.Material;
 import gtPlusPlus.core.util.data.LocaleUtils;
 import gtPlusPlus.xmod.gregtech.common.MetaGTProxy;
+import gtPlusPlus.xmod.gregtech.common.tileentities.automation.TesseractRegistry;
 import gtPlusPlus.xmod.gregtech.loaders.RecipeGenBlastSmelterGTNH;
 import gtPlusPlus.xmod.gregtech.loaders.RecipeGenMultisUsingFluidInsteadOfCells;
 import gtPlusPlus.xmod.thaumcraft.commands.CommandDumpAspects;

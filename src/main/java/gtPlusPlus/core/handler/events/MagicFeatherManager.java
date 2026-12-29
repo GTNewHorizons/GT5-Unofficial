@@ -20,7 +20,6 @@ import cpw.mods.fml.common.gameevent.PlayerEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
 import cpw.mods.fml.common.gameevent.TickEvent.Phase;
 import cpw.mods.fml.relauncher.Side;
-import gtPlusPlus.GTplusplus;
 import gtPlusPlus.core.item.general.ItemMagicFeather;
 
 /** Server-side flight state of the players carrying an {@link ItemMagicFeather}. */
@@ -36,15 +35,22 @@ public class MagicFeatherManager {
         }
         final EntityPlayer player = event.player;
         final UUID playerId = player.getUniqueID();
+        if (!hasItem(player)) {
+            // Landing can take several ticks, so the player stays tracked until flight is really gone
+            if (playerData.containsKey(playerId) && revokeFlight(player)) {
+                removePlayer(player);
+            }
+            return;
+        }
         final Set<TileEntityBeacon> beacons = beaconsInRange.get(playerId);
         if (beacons != null) {
-            beacons.removeIf(beacon -> beacon.getWorldObj() != player.worldObj || !isInRange(player, beacon));
+            beacons.removeIf(
+                beacon -> beacon.isInvalid() || beacon.getWorldObj() != player.worldObj || !isInRange(player, beacon));
         }
-        if (!hasItem(player)) {
-            playerData.remove(playerId);
-        }
-        playerData.computeIfAbsent(playerId, k -> new MagicFeatherData(player))
-            .onTick(player);
+        final MagicFeatherData data = playerData.computeIfAbsent(playerId, k -> new MagicFeatherData());
+        // Override other flight methods since you are literally holding this item in your own inventory.
+        // You have sent your consent.
+        setMayFly(player, player.capabilities.isCreativeMode || data.checkBeaconInRange(player));
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
@@ -56,7 +62,13 @@ public class MagicFeatherManager {
 
     @SubscribeEvent
     public void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
-        removePlayer(event.player);
+        final EntityPlayer player = event.player;
+        // The abilities are saved right after this event, so a player still landing would log back in able to fly
+        if (playerData.containsKey(player.getUniqueID()) && !hasItem(player) && !player.capabilities.isCreativeMode) {
+            player.capabilities.isFlying = false;
+            player.capabilities.allowFlying = false;
+        }
+        removePlayer(player);
     }
 
     public void clear() {
@@ -110,6 +122,15 @@ public class MagicFeatherManager {
         return Math.abs(player.posX - beacon.xCoord) <= radius && Math.abs(player.posZ - beacon.zCoord) <= radius;
     }
 
+    /** @return true once the player can no longer fly because of the feather */
+    private static boolean revokeFlight(EntityPlayer player) {
+        if (player.capabilities.isCreativeMode) {
+            return true;
+        }
+        setMayFly(player, false);
+        return !player.capabilities.allowFlying;
+    }
+
     private static void setMayFly(EntityPlayer player, boolean mayFly) {
         if (player.capabilities.allowFlying == mayFly) {
             return;
@@ -140,51 +161,8 @@ public class MagicFeatherManager {
 
     private class MagicFeatherData {
 
-        private boolean hasItem = false;
         private int checkTick = 0;
         private boolean beaconInRangeCache;
-
-        private MagicFeatherData(EntityPlayer player) {
-            this.beaconInRangeCache = player.capabilities.allowFlying;
-        }
-
-        private void onTick(EntityPlayer player) {
-            try {
-                final boolean hasItem = hasItem(player);
-                if (hasItem != this.hasItem) {
-                    if (hasItem) {
-                        onAdd(player);
-                    } else {
-                        onRemove(player);
-                    }
-                    this.hasItem = hasItem;
-                    return;
-                }
-            } catch (Exception t) {
-                GTplusplus.logger.error(t);
-            }
-
-            if (hasItem) {
-                // only modify if hasItem. Override other flight methods since you are literally holding this item in
-                // your own inventory. You have sent your consent.
-                final boolean mayFly = player.capabilities.isCreativeMode || checkBeaconInRange(player);
-                setMayFly(player, mayFly);
-            }
-        }
-
-        private void onAdd(EntityPlayer player) {
-            if (!isInBeaconRange(player)) {
-                return;
-            }
-            setMayFly(player, true);
-        }
-
-        private void onRemove(EntityPlayer player) {
-            if (player.capabilities.isCreativeMode) {
-                return;
-            }
-            setMayFly(player, false);
-        }
 
         private boolean checkBeaconInRange(EntityPlayer player) {
             if (checkTick++ % 40 != 0) {

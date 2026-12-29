@@ -9,6 +9,7 @@ import net.minecraftforge.common.MinecraftForge;
 
 import org.apache.commons.lang3.tuple.Pair;
 
+import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.IFuelHandler;
 import cpw.mods.fml.common.event.FMLInitializationEvent;
 import cpw.mods.fml.common.event.FMLLoadCompleteEvent;
@@ -68,6 +69,9 @@ public class CommonProxy implements IFuelHandler {
         MinecraftForge.EVENT_BUS.register(new EnderDragonDeathHandler());
         MinecraftForge.EVENT_BUS.register(new EntityDeathHandler());
         MinecraftForge.EVENT_BUS.register(magicFeatherManager);
+        FMLCommonHandler.instance()
+            .bus()
+            .register(magicFeatherManager);
         if (Mods.Baubles.isModLoaded()) {
             MinecraftForge.EVENT_BUS.register(new PlayerAttackEventHandler());
         }
