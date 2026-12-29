@@ -136,9 +136,6 @@ public class GTItemIterator implements Runnable {
             .eut(1)
             .addTo(cannerRecipes);
         addMetaItemCanningRecipes();
-        addIC2CanConversion(ItemList.IC2_Food_Can_Empty, ItemList.TinCan_Empty);
-        addIC2CanConversion(ItemList.IC2_Food_Can_Filled, ItemList.TinCan_Filled);
-        addIC2CanConversion(ItemList.IC2_Food_Can_Spoiled, ItemList.TinCan_Spoiled);
 
         GT_FML_LOGGER.debug("GTMod: Scanning ItemList.");
 
@@ -309,12 +306,5 @@ public class GTItemIterator implements Runnable {
                     .addTo(cannerRecipes);
             });
         }
-    }
-
-    private static void addIC2CanConversion(ItemList ic2Can, ItemList tinCan) {
-        ItemStack oldCan = ic2Can.hasBeenSet() ? ic2Can.get(1) : null;
-        if (oldCan == null) return;
-        GTModHandler
-            .addShapelessCraftingRecipe(tinCan.get(1), GTModHandler.RecipeBits.NOT_REMOVABLE, new Object[] { oldCan });
     }
 }
