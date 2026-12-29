@@ -14,7 +14,6 @@ import org.apache.commons.lang3.tuple.Pair;
 
 import gregtech.GT_Version;
 import gregtech.api.objects.XSTR;
-import gtPlusPlus.xmod.gregtech.common.tileentities.automation.TesseractRegistry;
 
 public class GTPPCore {
 
@@ -39,7 +38,4 @@ public class GTPPCore {
     // BookMap
     public static final Map<String, ItemStack> sBookList = new ConcurrentHashMap<>();
 
-    public static void onServerStop() {
-        TesseractRegistry.clear();
-    }
 }

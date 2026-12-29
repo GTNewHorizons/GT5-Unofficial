@@ -2,10 +2,10 @@ package gtPlusPlus;
 
 import static gregtech.api.enums.Mods.Thaumcraft;
 
+import gtPlusPlus.xmod.gregtech.common.tileentities.automation.TesseractRegistry;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
-import net.minecraft.launchwrapper.Launch;
 import net.minecraftforge.oredict.OreDictionary;
 
 import org.apache.logging.log4j.LogManager;
@@ -119,7 +119,8 @@ public class GTplusplus {
 
     @EventHandler
     public void serverStopped(final FMLServerStoppedEvent event) {
-        GTPPCore.onServerStop();
+        proxy.onServerStopped();
+        TesseractRegistry.clear();
     }
 
     /**
