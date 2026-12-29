@@ -62,8 +62,6 @@ import cpw.mods.fml.common.gameevent.PlayerEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
 import cpw.mods.fml.common.gameevent.TickEvent.ClientTickEvent;
 import cpw.mods.fml.common.network.FMLNetworkEvent;
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.GTMod;
 import gregtech.api.GregTechAPI;
 import gregtech.api.covers.CoverRegistry;
@@ -175,9 +173,7 @@ public class GTClient extends GTProxy {
     private boolean mFirstTick = false;
     private int mReloadCount;
     private float renderTickTime;
-
-    @SideOnly(Side.CLIENT)
-    private static MovementInput manualInputCheck;
+    private MovementInput manualInputCheck;
 
     public GTClient() {
         mAnimationTick = 0L;
@@ -331,8 +327,7 @@ public class GTClient extends GTProxy {
         Textures.BlockIcons.cleanup();
     }
 
-    @SideOnly(Side.CLIENT)
-    private static void speedupPlayer(TickEvent.PlayerTickEvent event) {
+    private void speedupPlayer(TickEvent.PlayerTickEvent event) {
         EntityPlayerSP player = (EntityPlayerSP) event.player;
         Block below = player.worldObj.getBlock(
             MathHelper.floor_double(player.posX),
@@ -377,7 +372,6 @@ public class GTClient extends GTProxy {
     }
 
     @SubscribeEvent
-    @SideOnly(Side.CLIENT)
     public void onPlayerTickEventClient(TickEvent.PlayerTickEvent event) {
         if (!event.side.isClient()) return;
         if (event.phase == TickEvent.Phase.START && event.player.onGround && event.player instanceof EntityPlayerSP) {
