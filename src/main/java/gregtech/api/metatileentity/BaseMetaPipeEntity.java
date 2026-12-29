@@ -189,6 +189,12 @@ public class BaseMetaPipeEntity extends CommonBaseMetaTileEntity
         }
     }
 
+    private void unscheduleManagedCableTick() {
+        if (worldObj != null && !worldObj.isRemote) {
+            cableManager.remove(this);
+        }
+    }
+
     @VisibleForTesting
     boolean tickManagedCable() {
         if (worldObj == null || worldObj.isRemote
@@ -346,7 +352,7 @@ public class BaseMetaPipeEntity extends CommonBaseMetaTileEntity
 
     @Override
     public void onUnload() {
-        cableManager.remove(this);
+        unscheduleManagedCableTick();
         if (canAccessData()) {
             onCoverUnload();
             mMetaTileEntity.onUnload();
@@ -577,7 +583,7 @@ public class BaseMetaPipeEntity extends CommonBaseMetaTileEntity
 
     @Override
     public void invalidate() {
-        cableManager.remove(this);
+        unscheduleManagedCableTick();
         tileEntityInvalid = false;
         final boolean validMetaTileEntity = hasValidMetaTileEntity();
         if (validMetaTileEntity) {
