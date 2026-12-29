@@ -11,14 +11,17 @@ import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 import gregtech.api.graphs.consumers.ConsumerNode;
 import gregtech.api.interfaces.tileentity.IEnergyConnected;
 import gregtech.api.metatileentity.BaseMetaPipeEntity;
+import gregtech.api.metatileentity.ManagedCableExtension;
 import gregtech.api.metatileentity.implementations.MTECable;
 
+@ExtendWith(ManagedCableExtension.class)
 class EnergyGraphInvalidationTest {
 
     @ParameterizedTest

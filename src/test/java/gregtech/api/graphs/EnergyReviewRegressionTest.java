@@ -12,6 +12,7 @@ import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -21,17 +22,18 @@ import gregtech.api.graphs.consumers.ConsumerNode;
 import gregtech.api.graphs.paths.PowerNodePath;
 import gregtech.api.interfaces.tileentity.IEnergyConnected;
 import gregtech.api.metatileentity.BaseMetaPipeEntity;
+import gregtech.api.metatileentity.ManagedCableExtension;
 import gregtech.api.metatileentity.MetaPipeEntity;
 import gregtech.api.metatileentity.implementations.MTECable;
 import gregtech.common.covers.Cover;
 import ic2.api.energy.tile.IEnergySink;
 
+@ExtendWith(ManagedCableExtension.class)
 class EnergyReviewRegressionTest {
 
     @ParameterizedTest
     @CsvSource({ "false, false", "false, true", "true, false", "true, true" })
     void removingOrReplacingBlockingCoverUnlocksExistingGraph(boolean compressed, boolean replace) {
-        BaseMetaPipeEntity.clearManagedCables();
         // attachCover queries Mods.LiquidLogged, which needs FML's Loader.
         try (var servers = mockStatic(MinecraftServer.class); var loader = mockStatic(Loader.class)) {
             servers.when(MinecraftServer::getServer)
@@ -79,8 +81,6 @@ class EnergyReviewRegressionTest {
 
             covered.attachCover(blocker);
             assertEquals(0, source.transferElectricity(ForgeDirection.UNKNOWN, 32, 1, null));
-        } finally {
-            BaseMetaPipeEntity.clearManagedCables();
         }
     }
 

@@ -13,9 +13,11 @@ import net.minecraft.world.chunk.IChunkProvider;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import gregtech.GTMod;
 import gregtech.api.GregTechAPI;
 import gregtech.api.covers.CoverRegistry;
 import gregtech.api.enums.HarvestTool;
@@ -25,11 +27,11 @@ import gregtech.api.metatileentity.implementations.MTECable;
 import gregtech.common.covers.Cover;
 import io.netty.buffer.Unpooled;
 
+@ExtendWith(ManagedCableExtension.class)
 class BaseMetaPipeEntityTest {
 
     @Test
     void gt5CableDiscoversNeighborLoadedWithoutBlockNotification() {
-        BaseMetaPipeEntity.clearManagedCables();
         try (var servers = mockStatic(MinecraftServer.class); var api = mockStatic(GregTechAPI.class)) {
             servers.when(MinecraftServer::getServer)
                 .thenReturn(mock(MinecraftServer.class));
@@ -52,7 +54,8 @@ class BaseMetaPipeEntityTest {
             doReturn(false).when(cable)
                 .canConnect(any(), isNull());
             cable.setBaseMetaTileEntity(base);
-            BaseMetaPipeEntity.tickManagedCables();
+            GTMod.proxy.getCableManager()
+                .tick();
             assertFalse(cable.isConnectedAtSide(ForgeDirection.EAST));
 
             TileEntity receiver = mock(TileEntity.class, withSettings().extraInterfaces(IEnergyConnected.class));
@@ -61,11 +64,10 @@ class BaseMetaPipeEntityTest {
             when(world.getTileEntity(16, 0, 0)).thenReturn(receiver);
             for (long tick = 1; tick <= 20; tick++) {
                 when(world.getTotalWorldTime()).thenReturn(tick);
-                BaseMetaPipeEntity.tickManagedCables();
+                GTMod.proxy.getCableManager()
+                    .tick();
                 assertEquals(tick == 20, cable.isConnectedAtSide(ForgeDirection.EAST));
             }
-        } finally {
-            BaseMetaPipeEntity.clearManagedCables();
         }
     }
 
@@ -152,23 +154,21 @@ class BaseMetaPipeEntityTest {
         TrackingCable cable = new TrackingCable();
         cable.setWorldObj(world);
 
-        BaseMetaPipeEntity.clearManagedCables();
-        try {
-            cable.validate();
-            BaseMetaPipeEntity.unloadManagedCables(world);
-            assertEquals(1, cable.unloads);
-            assertTrue(cable.isDead);
+        cable.validate();
+        GTMod.proxy.getCableManager()
+            .unloadWorld(world);
+        assertEquals(1, cable.unloads);
+        assertTrue(cable.isDead);
 
-            cable.onChunkLoad();
-            assertFalse(cable.isDead);
-            BaseMetaPipeEntity.unloadManagedCables(world);
-            assertEquals(2, cable.unloads);
+        cable.onChunkLoad();
+        assertFalse(cable.isDead);
+        GTMod.proxy.getCableManager()
+            .unloadWorld(world);
+        assertEquals(2, cable.unloads);
 
-            BaseMetaPipeEntity.unloadManagedCables(world);
-            assertEquals(2, cable.unloads);
-        } finally {
-            BaseMetaPipeEntity.clearManagedCables();
-        }
+        GTMod.proxy.getCableManager()
+            .unloadWorld(world);
+        assertEquals(2, cable.unloads);
     }
 
     private static final class TrackingCable extends BaseMetaPipeEntity {

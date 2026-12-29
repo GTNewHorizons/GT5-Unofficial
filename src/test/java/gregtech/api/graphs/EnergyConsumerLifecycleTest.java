@@ -23,6 +23,7 @@ import gregtech.api.graphs.consumers.NodeEnergyConnected;
 import gregtech.api.interfaces.tileentity.IEnergyConnected;
 import gregtech.api.metatileentity.BaseMetaPipeEntity;
 import gregtech.api.metatileentity.BaseMetaTileEntity;
+import gregtech.api.metatileentity.CableManager;
 import gregtech.api.metatileentity.implementations.MTECable;
 import gregtech.api.threads.RunnableUpdateManager;
 import gregtech.common.GTProxy;
@@ -36,15 +37,14 @@ class EnergyConsumerLifecycleTest {
 
     @BeforeEach
     void setup() {
-        BaseMetaPipeEntity.clearManagedCables();
         previousProxy = GTMod.proxy;
         GTMod.proxy = mock(GTProxy.class);
         when(GTMod.proxy.getRunnableUpdateManager()).thenReturn(updateManager);
+        when(GTMod.proxy.getCableManager()).thenReturn(new CableManager());
     }
 
     @AfterEach
     void cleanup() {
-        BaseMetaPipeEntity.clearManagedCables();
         GTMod.proxy = previousProxy;
     }
 
@@ -124,7 +124,8 @@ class EnergyConsumerLifecycleTest {
                 ((MTECable) root.getMetaTileEntity()).transferElectricity(ForgeDirection.UNKNOWN, 32, 4, null));
             verify((IEnergyConnected) receiver, never()).injectEnergyUnits(any(), anyLong(), anyLong());
 
-            BaseMetaPipeEntity.clearManagedCables();
+            GTMod.proxy.getCableManager()
+                .clear();
             BaseMetaPipeEntity reloaded = reuseTiles ? middle
                 : pipe(world, 16, ForgeDirection.WEST, ForgeDirection.EAST);
             MTECable reloadedCable = spy((MTECable) reloaded.getMetaTileEntity());
@@ -140,7 +141,8 @@ class EnergyConsumerLifecycleTest {
             when(server.getTickCounter()).thenReturn(1);
             if (reuseTiles) reloaded.onChunkLoad();
             else reloaded.validate();
-            BaseMetaPipeEntity.tickManagedCables();
+            GTMod.proxy.getCableManager()
+                .tick();
             updateManager.endCableTick();
             assertNull(root.getNode());
             assertEquals(
@@ -149,7 +151,8 @@ class EnergyConsumerLifecycleTest {
             assertNotNull(reloaded.getNodePath());
             if (reuseTiles) {
                 Node restored = root.getNode();
-                BaseMetaPipeEntity.tickManagedCables();
+                GTMod.proxy.getCableManager()
+                    .tick();
                 updateManager.endCableTick();
                 assertSame(restored, root.getNode());
             }

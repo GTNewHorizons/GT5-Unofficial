@@ -119,6 +119,7 @@ import gregtech.api.items.MetaGeneratedTool;
 import gregtech.api.items.armor.ArmorActionManager;
 import gregtech.api.items.armor.ArmorEventHandlers;
 import gregtech.api.metatileentity.BaseMetaPipeEntity;
+import gregtech.api.metatileentity.CableManager;
 import gregtech.api.net.GTPacketMusicSystemData;
 import gregtech.api.objects.GTChunkManager;
 import gregtech.api.objects.GTUODimensionList;
@@ -350,6 +351,7 @@ public class GTProxy implements IFuelHandler {
     private static final Map<String, Integer> oreDictBurnTimes = new Object2IntOpenHashMap<>();
 
     private final RunnableUpdateManager runnableUpdateManager = new RunnableUpdateManager();
+    private final CableManager cableManager = new CableManager();
     private final ConcurrentMap<UUID, GTClientPreference> mClientPrefernces = new ConcurrentHashMap<>();
     public final Int2ObjectOpenHashMap<Pollution> dimensionWisePollution = new Int2ObjectOpenHashMap<>(16);
     /** A fast lookup for players. */
@@ -909,7 +911,7 @@ public class GTProxy implements IFuelHandler {
     }
 
     public void onServerStopped(FMLServerStoppedEvent event) {
-        BaseMetaPipeEntity.clearManagedCables();
+        cableManager.clear();
         runnableUpdateManager.clear();
         // spotless:off
         if (wirelessChargerManager != null) {
@@ -1157,7 +1159,7 @@ public class GTProxy implements IFuelHandler {
     public void onServerTickEvent(TickEvent.ServerTickEvent aEvent) {
         if (aEvent.phase == TickEvent.Phase.END) {
             runnableUpdateManager.endTick();
-            BaseMetaPipeEntity.tickManagedCables();
+            cableManager.tick();
             runnableUpdateManager.endCableTick();
             GTMusicSystem.ServerSystem.tick();
         }
@@ -1241,7 +1243,7 @@ public class GTProxy implements IFuelHandler {
                 tileEntity.onChunkUnload();
             }
         }
-        BaseMetaPipeEntity.unloadManagedCables(event.world);
+        cableManager.unloadWorld(event.world);
     }
 
     @SubscribeEvent
@@ -1699,6 +1701,10 @@ public class GTProxy implements IFuelHandler {
 
     public RunnableUpdateManager getRunnableUpdateManager() {
         return runnableUpdateManager;
+    }
+
+    public CableManager getCableManager() {
+        return cableManager;
     }
 
 }
