@@ -1256,7 +1256,7 @@ public class GTProxy implements IFuelHandler {
                 tileEntity.onChunkUnload();
             }
         }
-²        if (!event.world.isRemote) {
+        if (!event.world.isRemote) {
             cableManager.unloadWorld(event.world);
         }
     }
