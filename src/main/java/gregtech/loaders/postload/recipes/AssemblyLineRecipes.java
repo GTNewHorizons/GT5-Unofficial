@@ -618,6 +618,8 @@ public class AssemblyLineRecipes implements Runnable {
         {
             // LuV Energy Hatch
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing, RecursionSquared)
+                .recipeID("assemblyLine/luv_energy_hatch")
                 .metadata(RESEARCH_ITEM, ItemList.Hatch_Energy_IV.get(1))
                 .metadata(SCANNING, new Scanning(1 * MINUTES, TierEU.RECIPE_IV))
                 .itemInputs(
@@ -639,6 +641,8 @@ public class AssemblyLineRecipes implements Runnable {
 
             // ZPM Energy Hatch
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing, RecursionSquared)
+                .recipeID("assemblyLine/zpm_energy_hatch")
                 .metadata(RESEARCH_ITEM, ItemList.Hatch_Energy_LuV.get(1))
                 .metadata(SCANNING, new Scanning(1 * MINUTES, TierEU.RECIPE_LuV))
                 .itemInputs(
@@ -660,6 +664,8 @@ public class AssemblyLineRecipes implements Runnable {
 
             // UV Energy Hatch
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing, RecursionSquared)
+                .recipeID("assemblyLine/uv_energy_hatch")
                 .metadata(RESEARCH_ITEM, ItemList.Hatch_Energy_ZPM.get(1))
                 .metadata(SCANNING, new Scanning(1 * MINUTES, TierEU.RECIPE_ZPM))
                 .itemInputs(
@@ -688,6 +694,8 @@ public class AssemblyLineRecipes implements Runnable {
         {
             // LuV Dynamo Hatch
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing, RecursionSquared)
+                .recipeID("assemblyLine/luv_dynamo_hatch")
                 .metadata(RESEARCH_ITEM, ItemList.Hatch_Dynamo_IV.get(1))
                 .metadata(SCANNING, new Scanning(1 * MINUTES, TierEU.RECIPE_IV))
                 .itemInputs(
@@ -709,6 +717,8 @@ public class AssemblyLineRecipes implements Runnable {
 
             // ZPM Dynamo Hatch
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing, RecursionSquared)
+                .recipeID("assemblyLine/zpm_dynamo_hatch")
                 .metadata(RESEARCH_ITEM, ItemList.Hatch_Dynamo_LuV.get(1))
                 .metadata(SCANNING, new Scanning(1 * MINUTES, TierEU.RECIPE_LuV))
                 .itemInputs(
@@ -730,6 +740,8 @@ public class AssemblyLineRecipes implements Runnable {
 
             // UV Dynamo Hatch
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(AlteredPricing, RecursionSquared)
+                .recipeID("assemblyLine/uv_dynamo_hatch")
                 .metadata(RESEARCH_ITEM, ItemList.Hatch_Dynamo_ZPM.get(1))
                 .metadata(SCANNING, new Scanning(1 * MINUTES, TierEU.RECIPE_ZPM))
                 .itemInputs(

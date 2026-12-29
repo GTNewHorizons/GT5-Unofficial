@@ -224,7 +224,9 @@ public class ResearchStationAssemblyLine implements Runnable {
                         MaterialsAlloy.INDALLOY_140.getFluidStack(40 * INGOTS) },
                     ItemList.Hatch_Energy_UHV.get(1L),
                     1000,
-                    (int) TierEU.RECIPE_UHV);
+                    (int) TierEU.RECIPE_UHV,
+                    "assemblyLine/uhv_energy_hatch",
+                    RecursionSquared);
 
                 // Energy Hatch UEV
                 TTRecipeAdder.addResearchableAssemblylineRecipe(
@@ -243,7 +245,9 @@ public class ResearchStationAssemblyLine implements Runnable {
                         Materials.UUMatter.getFluid(8_000) },
                     ItemList.Hatch_Energy_UEV.get(1L),
                     1000,
-                    (int) TierEU.RECIPE_UEV);
+                    (int) TierEU.RECIPE_UEV,
+                    "assemblyLine/uev_energy_hatch",
+                    RecursionSquared);
 
                 // Energy Hatch UIV
                 TTRecipeAdder.addResearchableAssemblylineRecipe(
@@ -263,7 +267,9 @@ public class ResearchStationAssemblyLine implements Runnable {
                         Materials.UUMatter.getFluid(16_000) },
                     ItemList.Hatch_Energy_UIV.get(1L),
                     1000,
-                    (int) TierEU.RECIPE_UIV);
+                    (int) TierEU.RECIPE_UIV,
+                    "assemblyLine/uiv_energy_hatch",
+                    RecursionSquared);
 
                 // Energy Hatch UMV
                 TTRecipeAdder.addResearchableAssemblylineRecipe(
@@ -284,7 +290,9 @@ public class ResearchStationAssemblyLine implements Runnable {
                         Materials.UUMatter.getFluid(32_000) },
                     ItemList.Hatch_Energy_UMV.get(1L),
                     1000,
-                    (int) TierEU.RECIPE_UMV);
+                    (int) TierEU.RECIPE_UMV,
+                    "assemblyLine/umv_energy_hatch",
+                    RecursionSquared);
 
                 // Energy Hatch UXV
                 TTRecipeAdder.addResearchableAssemblylineRecipe(
@@ -306,7 +314,9 @@ public class ResearchStationAssemblyLine implements Runnable {
                         Materials.UUMatter.getFluid(64_000) },
                     ItemList.Hatch_Energy_UXV.get(1L),
                     1000,
-                    (int) TierEU.RECIPE_UXV);
+                    (int) TierEU.RECIPE_UXV,
+                    "assemblyLine/uxv_energy_hatch",
+                    RecursionSquared);
             }
 
             // Dynamo Hatch
@@ -343,7 +353,9 @@ public class ResearchStationAssemblyLine implements Runnable {
                         MaterialsAlloy.INDALLOY_140.getFluidStack(40 * INGOTS) },
                     ItemList.Hatch_Dynamo_UHV.get(1L),
                     1000,
-                    (int) TierEU.RECIPE_UHV);
+                    (int) TierEU.RECIPE_UHV,
+                    "assemblyLine/uhv_dynamo_hatch",
+                    RecursionSquared);
 
                 // Dynamo Hatch UEV
                 TTRecipeAdder.addResearchableAssemblylineRecipe(
@@ -362,7 +374,9 @@ public class ResearchStationAssemblyLine implements Runnable {
                         Materials.UUMatter.getFluid(8_000) },
                     ItemList.Hatch_Dynamo_UEV.get(1L),
                     1000,
-                    (int) TierEU.RECIPE_UEV);
+                    (int) TierEU.RECIPE_UEV,
+                    "assemblyLine/uev_dynamo_hatch",
+                    RecursionSquared);
 
                 // Dynamo Hatch UIV
                 TTRecipeAdder.addResearchableAssemblylineRecipe(
@@ -382,7 +396,9 @@ public class ResearchStationAssemblyLine implements Runnable {
                         Materials.UUMatter.getFluid(16_000L) },
                     ItemList.Hatch_Dynamo_UIV.get(1L),
                     1000,
-                    (int) TierEU.RECIPE_UIV);
+                    (int) TierEU.RECIPE_UIV,
+                    "assemblyLine/uiv_dynamo_hatch",
+                    RecursionSquared);
 
                 // Dynamo Hatch UMV
                 TTRecipeAdder.addResearchableAssemblylineRecipe(
@@ -403,7 +419,9 @@ public class ResearchStationAssemblyLine implements Runnable {
                         Materials.UUMatter.getFluid(32_000) },
                     ItemList.Hatch_Dynamo_UMV.get(1L),
                     1000,
-                    (int) TierEU.RECIPE_UMV);
+                    (int) TierEU.RECIPE_UMV,
+                    "assemblyLine/umv_dynamo_hatch",
+                    RecursionSquared);
 
                 // Dynamo Hatch UXV
                 TTRecipeAdder.addResearchableAssemblylineRecipe(
@@ -425,7 +443,9 @@ public class ResearchStationAssemblyLine implements Runnable {
                         Materials.UUMatter.getFluid(64_000) },
                     ItemList.Hatch_Dynamo_UXV.get(1L),
                     1000,
-                    (int) TierEU.RECIPE_UXV);
+                    (int) TierEU.RECIPE_UXV,
+                    "assemblyLine/uxv_dynamo_hatch",
+                    RecursionSquared);
             }
         }
 

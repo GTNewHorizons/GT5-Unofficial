@@ -1034,6 +1034,8 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(RecursionSquared)
+            .recipeID("assembler/hv_energy_hatch_helium")
             .itemInputs(
                 ItemList.Hull_HV.get(1L),
                 GTOreDictUnificator.get(OrePrefixes.cableGt01, Materials.Gold, 1L),
@@ -1047,6 +1049,8 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(RecursionSquared)
+            .recipeID("assembler/ev_energy_hatch_helium")
             .itemInputs(
                 ItemList.Hull_EV.get(1L),
                 GTOreDictUnificator.get(OrePrefixes.cableGt01, Materials.Aluminium, 1L),
@@ -1060,6 +1064,8 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(RecursionSquared)
+            .recipeID("assembler/iv_energy_hatch_helium")
             .itemInputs(
                 ItemList.Hull_IV.get(1L),
                 GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SuperconductorIV, 1L),
@@ -1073,6 +1079,8 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(RecursionSquared)
+            .recipeID("assembler/hv_energy_hatch_nak")
             .itemInputs(
                 ItemList.Hull_HV.get(1L),
                 GTOreDictUnificator.get(OrePrefixes.cableGt01, Materials.Gold, 1L),
@@ -1086,6 +1094,8 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(RecursionSquared)
+            .recipeID("assembler/ev_energy_hatch_nak")
             .itemInputs(
                 ItemList.Hull_EV.get(1L),
                 GTOreDictUnificator.get(OrePrefixes.cableGt01, Materials.Aluminium, 1L),
@@ -1099,6 +1109,8 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(RecursionSquared)
+            .recipeID("assembler/iv_energy_hatch_nak")
             .itemInputs(
                 ItemList.Hull_IV.get(1L),
                 GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SuperconductorIV, 1L),
@@ -1112,6 +1124,8 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(RecursionSquared)
+            .recipeID("assembler/hv_dynamo_hatch_helium")
             .itemInputs(
                 ItemList.Hull_HV.get(1L),
                 GTOreDictUnificator.get(OrePrefixes.spring, Materials.Gold, 1L),
@@ -1125,6 +1139,8 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(RecursionSquared)
+            .recipeID("assembler/ev_dynamo_hatch_helium")
             .itemInputs(
                 ItemList.Hull_EV.get(1L),
                 GTOreDictUnificator.get(OrePrefixes.spring, Materials.Aluminium, 1L),
@@ -1138,6 +1154,8 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(RecursionSquared)
+            .recipeID("assembler/iv_dynamo_hatch_helium")
             .itemInputs(
                 ItemList.Hull_IV.get(1L),
                 GTOreDictUnificator.get(OrePrefixes.spring, Materials.SuperconductorIVBase, 1L),
@@ -1151,6 +1169,8 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(RecursionSquared)
+            .recipeID("assembler/hv_dynamo_hatch_nak")
             .itemInputs(
                 ItemList.Hull_HV.get(1L),
                 GTOreDictUnificator.get(OrePrefixes.spring, Materials.Gold, 1L),
@@ -1164,6 +1184,8 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(RecursionSquared)
+            .recipeID("assembler/ev_dynamo_hatch_nak")
             .itemInputs(
                 ItemList.Hull_EV.get(1L),
                 GTOreDictUnificator.get(OrePrefixes.spring, Materials.Aluminium, 1L),
@@ -1177,6 +1199,8 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(RecursionSquared)
+            .recipeID("assembler/iv_dynamo_hatch_nak")
             .itemInputs(
                 ItemList.Hull_IV.get(1L),
                 GTOreDictUnificator.get(OrePrefixes.spring, Materials.SuperconductorIVBase, 1L),
