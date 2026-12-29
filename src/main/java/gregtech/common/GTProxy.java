@@ -29,7 +29,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
-import java.util.concurrent.locks.ReentrantLock;
 
 import javax.annotation.Nullable;
 
@@ -349,9 +348,6 @@ public class GTProxy implements IFuelHandler {
     public Set<Item> toolboxBans = ImmutableSet.of();
 
     private static final Map<String, Integer> oreDictBurnTimes = new Object2IntOpenHashMap<>();
-
-    // Locking
-    public final ReentrantLock TICK_LOCK = new ReentrantLock();
 
     private final RunnableUpdateManager runnableUpdateManager = new RunnableUpdateManager();
     private final ConcurrentMap<UUID, GTClientPreference> mClientPrefernces = new ConcurrentHashMap<>();
@@ -1159,16 +1155,11 @@ public class GTProxy implements IFuelHandler {
 
     @SubscribeEvent
     public void onServerTickEvent(TickEvent.ServerTickEvent aEvent) {
-        if (aEvent.side.isServer()) {
-            if (aEvent.phase == TickEvent.Phase.START) {
-                TICK_LOCK.lock();
-            } else {
-                TICK_LOCK.unlock();
-                runnableUpdateManager.endTick();
-                BaseMetaPipeEntity.tickManagedCables();
-                runnableUpdateManager.endCableTick();
-                GTMusicSystem.ServerSystem.tick();
-            }
+        if (aEvent.phase == TickEvent.Phase.END) {
+            runnableUpdateManager.endTick();
+            BaseMetaPipeEntity.tickManagedCables();
+            runnableUpdateManager.endCableTick();
+            GTMusicSystem.ServerSystem.tick();
         }
     }
 
