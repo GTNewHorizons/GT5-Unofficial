@@ -678,6 +678,7 @@ public class GTClient extends GTProxy {
         if (event.world.isRemote) {
             VacuumConveyorPipeClientStateManager.INSTANCE.clear();
             blockUpdateHandler.clear();
+            cameraViewportManager.stopObserving();
         }
     }
 
