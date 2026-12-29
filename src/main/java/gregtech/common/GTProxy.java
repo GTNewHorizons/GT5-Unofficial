@@ -125,6 +125,7 @@ import gregtech.api.objects.GTChunkManager;
 import gregtech.api.objects.GTUODimensionList;
 import gregtech.api.objects.ItemData;
 import gregtech.api.recipe.RecipeMaps;
+import gregtech.api.task.CooperativeScheduler;
 import gregtech.api.threads.RunnableUpdateManager;
 import gregtech.api.util.GTBlockMap;
 import gregtech.api.util.GTChunkAssociatedData;
@@ -355,6 +356,7 @@ public class GTProxy implements IFuelHandler {
     private final CableManager cableManager = new CableManager();
     private final MagicalEnergyAbsorberManager magicalEnergyAbsorberManager = new MagicalEnergyAbsorberManager();
     private final NetworkAnalyzerPlayerTracker networkAnalyzerPlayerTracker = new NetworkAnalyzerPlayerTracker();
+    private final CooperativeScheduler cooperativeScheduler = new CooperativeScheduler();
     private final ConcurrentMap<UUID, GTClientPreference> mClientPrefernces = new ConcurrentHashMap<>();
     public final Int2ObjectOpenHashMap<Pollution> dimensionWisePollution = new Int2ObjectOpenHashMap<>(16);
     /** A fast lookup for players. */
@@ -714,6 +716,9 @@ public class GTProxy implements IFuelHandler {
         FMLCommonHandler.instance()
             .bus()
             .register(networkAnalyzerPlayerTracker);
+        FMLCommonHandler.instance()
+            .bus()
+            .register(cooperativeScheduler);
         TOOL_MODE_SWITCH_KEYBIND = SyncedKeybind
             .createConfigurable("key.gt.tool_mode_switch", "Gregtech", Keyboard.KEY_PERIOD)
             .registerGlobalListener(MetaGeneratedTool::switchCurrentToolMode)
@@ -919,6 +924,7 @@ public class GTProxy implements IFuelHandler {
         cableManager.clear();
         magicalEnergyAbsorberManager.clear();
         networkAnalyzerPlayerTracker.clear();
+        cooperativeScheduler.clear();
         runnableUpdateManager.clear();
         // spotless:off
         if (wirelessChargerManager != null) {
@@ -1720,6 +1726,10 @@ public class GTProxy implements IFuelHandler {
 
     public NetworkAnalyzerPlayerTracker getNetworkAnalyzerPlayerTracker() {
         return networkAnalyzerPlayerTracker;
+    }
+
+    public CooperativeScheduler getCooperativeScheduler() {
+        return cooperativeScheduler;
     }
 
 }
