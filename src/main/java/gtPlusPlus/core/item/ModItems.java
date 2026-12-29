@@ -115,18 +115,6 @@ public final class ModItems {
         GregtechItemList.HalfCompleteCasing_III.set(new ItemStack(halfCompleteCasings, 1, 2));
         GregtechItemList.HalfCompleteCasing_IV.set(new ItemStack(halfCompleteCasings, 1, 3));
 
-        // LFTR Control Circuit
-        GregtechItemList.LFTRControlCircuit.set(
-            new CoreItem(
-                "itemCircuitLFTR",
-                AddToCreativeTab.tabMisc,
-                1,
-                0,
-                new String[] { "Keeps Multiblocks Stable" },
-                EnumRarity.epic,
-                false,
-                null));
-
         // Scrubber Turbines
         Item basicTurbine = new ItemBasicScrubberTurbine();
         GregtechItemList.BasicIronTurbine.set(new ItemStack(basicTurbine));
