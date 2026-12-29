@@ -167,13 +167,7 @@ public class AchievementHandler {
         if (special) {
             achievement.setSpecial();
         }
-
         achievement.registerStat();
-        if (GTPPCore.DEVENV) {
-            GT_FML_LOGGER.debug("achievement.{}=", textId);
-            GT_FML_LOGGER.debug("achievement.{}.desc=", textId);
-        }
-
         this.achievementList.put(textId, achievement);
         return achievement;
     }

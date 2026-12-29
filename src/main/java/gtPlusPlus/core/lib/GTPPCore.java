@@ -22,8 +22,6 @@ public class GTPPCore {
     public static final float PI = (float) Math.PI;
     public static final Random RANDOM = new XSTR();
 
-    public static boolean DEVENV = false;
-
     // Mod Variables
     public static final String name = "GT++";
     public static final String VERSION = GT_Version.VERSION;

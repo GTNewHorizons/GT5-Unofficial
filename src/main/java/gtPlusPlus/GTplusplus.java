@@ -85,13 +85,8 @@ public class GTplusplus {
     @EventHandler
     public void preInit(final FMLPreInitializationEvent event) {
         PacketHandler.init();
-
         // Give this a go mate.
         setupMaterialBlacklist();
-
-        // Check for Dev
-        GTPPCore.DEVENV = (Boolean) Launch.blackboard.get("fml.deobfuscatedEnvironment");
-
         proxy.preInit(event);
         MetaGTProxy.preInit();
         fixVanillaOreDict();
