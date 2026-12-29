@@ -556,7 +556,7 @@ public class MTEMagicalEnergyAbsorber extends MTEBasicGenerator {
     private class MagicalEnergyBB {
 
         private final int mDefaultTier;
-        private int mTier;
+        private int mRangeTier;
         private final int mMaxTier;
         private final List<UUID> mLivingCrystalIDs = new ArrayList<>();
         private List<Aspect> mAvailableAspects;
@@ -568,12 +568,12 @@ public class MTEMagicalEnergyAbsorber extends MTEBasicGenerator {
         MagicalEnergyBB(int aDefaultTier, int aMaxTier) {
             mMaxTier = Math.max(Math.max(aMaxTier, 0), Math.max(aDefaultTier, 0));
             mDefaultTier = Math.min(aDefaultTier, mMaxTier);
-            mTier = mDefaultTier;
+            mRangeTier = mDefaultTier;
             if (Thaumcraft.isModLoaded()) mAvailableAspects = new ArrayList<>(Aspect.aspects.size());
         }
 
         int getTier() {
-            return mTier;
+            return mRangeTier;
         }
 
         /**
@@ -584,15 +584,15 @@ public class MTEMagicalEnergyAbsorber extends MTEBasicGenerator {
          */
         int setTier(int aTier) {
             if (aTier >= 0) {
-                mTier = Math.min(aTier, mMaxTier);
+                mRangeTier = Math.min(aTier, mMaxTier);
             } else {
-                mTier = 0;
+                mRangeTier = 0;
             }
-            return mTier;
+            return mRangeTier;
         }
 
         int getRange() {
-            return getRange(mTier);
+            return getRange(mRangeTier);
         }
 
         int getRange(int aTier) {
@@ -698,7 +698,7 @@ public class MTEMagicalEnergyAbsorber extends MTEBasicGenerator {
          */
         void offsetTier(int aOffset) {
             int tNumTiers = mMaxTier + 1;
-            int tTier = (mTier + aOffset + tNumTiers) % tNumTiers;
+            int tTier = (mRangeTier + aOffset + tNumTiers) % tNumTiers;
             int tTrueTier = setTier(tTier);
             if (tTier != tTrueTier) {
                 GT_FML_LOGGER.debug("Absorber's BB Tier set to {} was capped to {}", tTier, tTrueTier);
