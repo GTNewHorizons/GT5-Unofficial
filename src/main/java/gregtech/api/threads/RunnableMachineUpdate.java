@@ -1,6 +1,5 @@
 package gregtech.api.threads;
 
-import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -25,14 +24,14 @@ import it.unimi.dsi.fastutil.longs.LongSet;
 public class RunnableMachineUpdate implements Runnable {
 
     // used by runner thread
+    protected final RunnableUpdateManager manager;
     protected final int initialX, initialY, initialZ;
     protected final World world;
     protected final LongSet visited = new LongOpenHashSet();
     protected final LongArrayFIFOQueue tQueue = new LongArrayFIFOQueue();
-    private final static HashMap<World, RunnableMachineUpdate> perWorldHandler = new HashMap<>();
 
-    // This class should never be initiated outside of this class!
-    protected RunnableMachineUpdate(World aWorld, int posX, int posY, int posZ) {
+    RunnableMachineUpdate(RunnableUpdateManager manager, World aWorld, int posX, int posY, int posZ) {
+        this.manager = manager;
         this.world = aWorld;
         this.initialX = posX;
         this.initialY = posY;
@@ -40,52 +39,6 @@ public class RunnableMachineUpdate implements Runnable {
         final long coords = CoordinatePacker.pack(posX, posY, posZ);
         visited.add(coords);
         tQueue.enqueue(coords);
-    }
-
-    public static boolean isEnabled() {
-        return isEnabled;
-    }
-
-    public static void setEnabled() {
-        RunnableMachineUpdate.isEnabled = true;
-    }
-
-    public static void setDisabled() {
-        RunnableMachineUpdate.isEnabled = false;
-    }
-
-    public static void setEnabled(boolean isEnabled) {
-        RunnableMachineUpdate.isEnabled = isEnabled;
-    }
-
-    public static boolean isCurrentThreadEnabled() {
-        return perThreadEnable.get();
-    }
-
-    public static void setCurrentThreadEnabled(boolean perThreadEnable) {
-        RunnableMachineUpdate.perThreadEnable.set(perThreadEnable);
-    }
-
-    protected static boolean isEnabled = true;
-    protected static final ThreadLocal<Boolean> perThreadEnable = ThreadLocal.withInitial(() -> true);
-
-    public static void setMachineUpdateValues(World aWorld, int posX, int posY, int posZ) {
-        if (isEnabled() && isCurrentThreadEnabled()) {
-            RunnableMachineUpdate handler = perWorldHandler.get(aWorld);
-            if (handler == null) {
-                handler = new RunnableMachineUpdate(aWorld, posX, posY, posZ);
-                perWorldHandler.put(aWorld, handler);
-            } else {
-                final long coords = CoordinatePacker.pack(posX, posY, posZ);
-                handler.tQueue.enqueue(coords);
-                handler.visited.add(coords);
-            }
-        }
-    }
-
-    public static void endTick() {
-        for (RunnableMachineUpdate handler : perWorldHandler.values()) handler.run();
-        perWorldHandler.clear();
     }
 
     @Override
@@ -157,7 +110,7 @@ public class RunnableMachineUpdate implements Runnable {
                         .pack(cable.x + side.offsetX, cable.y + side.offsetY, cable.z + side.offsetZ);
                     if (adjacentCableKeys.contains(targetCoords)) continue;
                     if (visited.contains(targetCoords)) {
-                        RunnableCableUpdate.setCableUpdateValues(world, cable.x, cable.y, cable.z);
+                        manager.setCableUpdateValues(world, cable.x, cable.y, cable.z);
                     }
                 }
             }

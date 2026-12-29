@@ -870,7 +870,7 @@ public class RecipesMachinesMulti {
             ItemList.AdvancedImplosionCompressor.get(1),
             GTModHandler.RecipeBits.BUFFERED | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
             new Object[] { "GCG", "FHR", "IXI", 'G', MaterialsAlloy.LEAGRISIUM.getGear(1), 'C', "circuitMaster", 'F',
-                ItemList.Field_Generator_IV, 'H', ItemList.Hull_ZPM, 'R', ItemList.Robot_Arm_IV, 'I',
+                ItemList.Field_Generator_IV, 'H', ItemList.Casing_RobustTungstenSteel, 'R', ItemList.Robot_Arm_IV, 'I',
                 "plateAlloyIridium", 'X', GregtechItemList.Gregtech_Computer_Cube });
     }
 
@@ -1016,7 +1016,7 @@ public class RecipesMachinesMulti {
         GTValues.RA.stdBuilder()
             .itemInputs(
                 GregtechItemList.Casing_Refinery_Structural.get(4),
-                GregtechItemList.LFTRControlCircuit.get(1),
+                GTOreDictUnificator.get(OrePrefixes.circuit, Materials.LuV, 1),
                 GTOreDictUnificator.get(OrePrefixes.cableGt08, Materials.Platinum, 16),
                 ItemList.Sensor_IV.get(4),
                 ItemList.Emitter_IV.get(4),

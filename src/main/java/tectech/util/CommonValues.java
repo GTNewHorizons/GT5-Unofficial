@@ -1,6 +1,9 @@
 package tectech.util;
 
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.StatCollector;
 
 /**
@@ -8,18 +11,6 @@ import net.minecraft.util.StatCollector;
  */
 @SuppressWarnings("SpellCheckingInspection")
 public final class CommonValues {
-
-    public static final String TEC_MARK_SHORT = EnumChatFormatting.BLUE + "Tec" + EnumChatFormatting.DARK_BLUE + "Tech";
-    public static final String TEC_MARK_GENERAL = TEC_MARK_SHORT + EnumChatFormatting.BLUE
-        + StatCollector.translateToLocal("tt.tooltip.mark_general");
-    public static final String TEC_MARK_EM = TEC_MARK_SHORT + EnumChatFormatting.BLUE
-        + StatCollector.translateToLocal("tt.tooltip.mark_em");
-    public static final String THETA_MOVEMENT = TEC_MARK_SHORT + EnumChatFormatting.BLUE
-        + StatCollector.translateToLocal("tt.tooltip.theta_movement");
-    public static final String COSMIC_MARK = TEC_MARK_SHORT + EnumChatFormatting.BLUE
-        + StatCollector.translateToLocal("tt.tooltip.cosmic_mark");
-    public static final String GODFORGE_MARK = TEC_MARK_SHORT + EnumChatFormatting.BLUE
-        + StatCollector.translateToLocal("tt.tooltip.godforge_mark");
 
     public static final byte MOVE_AT = 4; // move stuff around
     public static final byte RECIPE_AT = 6; // move stuff around
@@ -46,6 +37,18 @@ public final class CommonValues {
             }
         }
         return EOH_TIER_FANCY_NAMES[tier];
+    }
+
+    /** The tier's fancy name as a component the reader's client translates. */
+    public static IChatComponent getEohTierFancyNameComponent(int tier) {
+        if (tier < 0 || tier >= EOH_TIER_FANCY_NAMES.length) {
+            return new ChatComponentTranslation("tt.eoh.fancy_names.unknown");
+        }
+        String name = EOH_TIER_FANCY_NAMES[tier];
+        boolean bold = name.contains(EnumChatFormatting.BOLD.toString());
+        return new ChatComponentTranslation(
+            "tt.eoh.fancy_names." + name.replace(EnumChatFormatting.BOLD.toString(), "")
+                .toLowerCase()).setChatStyle(new ChatStyle().setBold(bold));
     }
 
     private CommonValues() {}

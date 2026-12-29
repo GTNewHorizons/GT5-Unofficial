@@ -8,6 +8,7 @@ import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.IIcon;
+import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 import net.minecraftforge.oredict.OreDictionary;
 
@@ -30,6 +31,7 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.util.GTUtility;
+import gregtech.api.util.LightingHelper;
 import gregtech.api.util.client.DynamicLangManager;
 import gregtech.common.render.GTRendererBlock;
 import it.unimi.dsi.fastutil.ints.Int2ObjectFunction;
@@ -92,6 +94,24 @@ public class BlockSheetMetal extends BlockStorage implements IBlockWithTextures,
     @Override
     public int getRenderType() {
         return GTRendererBlock.RENDER_ID;
+    }
+
+    /**
+     * The material color, which our renderer takes from {@link #getTextures(int)}. Reported for renderers that draw the
+     * plain icon from {@link #getIcon(int, int)}, like slopes of other mods.
+     */
+    @Override
+    @SideOnly(Side.CLIENT)
+    public int getRenderColor(int meta) {
+        IOreMaterial material = materials.get(meta);
+        if (material == null) return super.getRenderColor(meta);
+        return LightingHelper.getColor(material.getRGBA());
+    }
+
+    @Override
+    @SideOnly(Side.CLIENT)
+    public int colorMultiplier(IBlockAccess world, int x, int y, int z) {
+        return getRenderColor(world.getBlockMetadata(x, y, z));
     }
 
     /**

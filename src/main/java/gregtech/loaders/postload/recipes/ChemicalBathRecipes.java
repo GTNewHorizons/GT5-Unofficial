@@ -54,14 +54,6 @@ public class ChemicalBathRecipes implements Runnable {
             .addTo(chemicalBathRecipes);
 
         GTValues.RA.stdBuilder()
-            .itemInputs(GTModHandler.getIC2Item("dynamite", 1))
-            .itemOutputs(GTModHandler.getIC2Item("stickyDynamite", 1))
-            .fluidInputs(Materials.Glue.getFluid(10))
-            .duration(16 * TICKS)
-            .eut(4)
-            .addTo(chemicalBathRecipes);
-
-        GTValues.RA.stdBuilder()
             .itemInputs(GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.Steel, 1))
             .itemOutputs(ItemList.Block_ReinforcedConcrete.get(1L))
             .fluidInputs(Materials.Concrete.getMolten(1 * INGOTS))
@@ -511,7 +503,7 @@ public class ChemicalBathRecipes implements Runnable {
             .itemInputs(GTOreDictUnificator.get(prefix, Materials.Creon, multiplier))
             .itemOutputs(GTOreDictUnificator.get(prefix, Materials.HotProtoHalkonite, multiplier))
             .fluidInputs(Materials.MoltenProtoHalkoniteBase.getFluid((long) partFraction * multiplier / 2L))
-            .duration((int) (multiplier * (2 * SECONDS * partFraction / (float) INGOTS)))
+            .duration((int) (multiplier * (1 * SECONDS * partFraction / (float) INGOTS)))
             .eut(TierEU.RECIPE_UIV)
             .addTo(chemicalBathRecipes);
 
@@ -519,7 +511,7 @@ public class ChemicalBathRecipes implements Runnable {
             .itemInputs(GTOreDictUnificator.get(prefix, Materials.Mellion, multiplier))
             .itemOutputs(GTOreDictUnificator.get(prefix, Materials.HotProtoHalkonite, multiplier))
             .fluidInputs(Materials.MoltenProtoHalkoniteBase.getFluid((long) partFraction * multiplier / 2L))
-            .duration((int) (multiplier * (2 * SECONDS * partFraction / (float) INGOTS)))
+            .duration((int) (multiplier * (1 * SECONDS * partFraction / (float) INGOTS)))
             .eut(TierEU.RECIPE_UIV)
             .addTo(chemicalBathRecipes);
     }

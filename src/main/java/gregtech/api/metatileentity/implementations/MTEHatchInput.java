@@ -1,6 +1,6 @@
 package gregtech.api.metatileentity.implementations;
 
-import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatFluid;
 import static gregtech.api.enums.Textures.BlockIcons.FLUID_IN_SIGN;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_PIPE_COLORS;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_PIPE_IN;
@@ -22,6 +22,7 @@ import com.cleanroommc.modularui.screen.ModularPanel;
 import com.cleanroommc.modularui.screen.UISettings;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
 
+import appeng.api.crafting.IPatternTargetKey;
 import gregtech.GTMod;
 import gregtech.api.enums.GTValues;
 import gregtech.api.interfaces.ITexture;
@@ -78,6 +79,11 @@ public class MTEHatchInput extends MTEHatch implements ISmartInputHatch {
     public String getLocalName() {
         if (!hasOwnLocalName()) return super.getLocalName();
         return StatCollector.translateToLocalFormatted("gt.blockmachines.hatch.input.name", GTValues.VN[mTier]);
+    }
+
+    @Override
+    public IPatternTargetKey getTargetKey() {
+        return getOwnerPatternTargetKey();
     }
 
     @Override
@@ -222,7 +228,7 @@ public class MTEHatchInput extends MTEHatch implements ISmartInputHatch {
 
     @Override
     public String[] getDescription() {
-        return GTSplit.splitLocalizedFormatted("gt.blockmachines.input_hatch.desc", formatNumber(getCapacity()));
+        return GTSplit.splitLocalizedFormatted("gt.blockmachines.input_hatch.desc", formatFluid(getCapacity()));
     }
 
     @Override

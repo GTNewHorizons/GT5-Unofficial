@@ -13,6 +13,7 @@ import static gregtech.api.enums.Mods.EternalSingularity;
 import static gregtech.api.enums.Mods.OpenComputers;
 import static gregtech.api.enums.Mods.SuperSolarPanels;
 import static gregtech.api.enums.Mods.UniversalSingularities;
+import static gregtech.api.enums.Variants.AlteredPricing;
 import static gregtech.api.util.GTModHandler.getModItem;
 import static gregtech.api.util.GTRecipeBuilder.HALF_INGOTS;
 import static gregtech.api.util.GTRecipeBuilder.INGOTS;
@@ -125,6 +126,9 @@ public class ElectricImplosionCompressorRecipes implements Runnable {
     }
 
     private void addMagnetohydrodynamicallyConstrainedStarMatterPartRecipes() {
+        if (!SuperSolarPanels.isModLoaded() && !OpenComputers.isModLoaded()) {
+            return;
+        }
 
         this.addWhiteDwarfMagnetoEICRecipe(OrePrefixes.frameGt, 1, 1);
         this.addWhiteDwarfMagnetoEICRecipe(OrePrefixes.nugget, 9, 1);
@@ -154,6 +158,8 @@ public class ElectricImplosionCompressorRecipes implements Runnable {
         final int partFraction = (int) (part.getMaterialAmount() * INGOTS / M);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("EIC/mhdcsm_" + part.getName())
             .itemInputs(
                 new Object[] { OrePrefixes.circuit.get(Materials.UHV), circuitMultiplier },
                 getModItem(SuperSolarPanels.ID, "solarsplitter", 1, 0),

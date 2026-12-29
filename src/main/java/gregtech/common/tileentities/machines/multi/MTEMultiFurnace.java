@@ -1,6 +1,5 @@
 package gregtech.common.tileentities.machines.multi;
 
-import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.transpose;
 import static gregtech.api.enums.GTValues.VN;
 import static gregtech.api.enums.GTValues.VP;
@@ -24,10 +23,18 @@ import java.util.HashMap;
 import java.util.List;
 
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
+import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
+import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import org.jetbrains.annotations.NotNull;
 
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -35,12 +42,12 @@ import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 
 import gregtech.GTMod;
 import gregtech.api.GregTechAPI;
+import gregtech.api.casing.Casings;
 import gregtech.api.enums.HeatingCoilLevel;
 import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatchEnergy;
 import gregtech.api.recipe.RecipeMap;
@@ -54,9 +61,9 @@ import gregtech.api.util.GTUtility;
 import gregtech.api.util.ItemEjectionHelper;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.OverclockCalculator;
-import gregtech.api.util.tooltip.TooltipTier;
 import gregtech.common.misc.GTStructureChannels;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class MTEMultiFurnace extends MTEAbstractMultiFurnace<MTEMultiFurnace>
     implements ISurvivalConstructable, ICasingTextureProvider {
 
@@ -106,20 +113,19 @@ public class MTEMultiFurnace extends MTEAbstractMultiFurnace<MTEMultiFurnace>
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType("Furnace")
-            .addStaticParallelInfo(4)
-            .addDynamicMultiplicativeParallelInfo(2, TooltipTier.COIL)
+        tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.furnace"))
+            .addMarkdown(new ResourceLocation("gregtech", "multi-furnace"))
             .addPollutionAmount(getPollutionPerSecond(null))
             .beginStructureBlock(3, 3, 3, true)
-            .addController("Front bottom center")
-            .addCasing("8-12", "Heat Proof Machine Casing", false)
-            .addCasing("8", "Heating Coil", true)
-            .addEnergyHatch("1", "Any bottom casing", 1)
-            .addMaintenanceHatch("1", "Any bottom casing", 1)
-            .addMufflerHatch("1", "Top center casing", 2)
-            .addInputBus("1+", "Any bottom casing", 1)
-            .addOutputBus("1+", "Any bottom casing", 1)
-            .addAir("Interior of the structure")
+            .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_bottom_center"))
+            .addCasing("8-12", Casings.HeatProofMachineCasing.getLocalizedName(), false)
+            .addCasing("8", StatCollector.translateToLocal("GT5U.structure.heating_coil"), true)
+            .addEnergyHatch("1", StatCollector.translateToLocal("gt.mbtt.structure.any_bottom_casing"), 1)
+            .addMaintenanceHatch("1", StatCollector.translateToLocal("gt.mbtt.structure.any_bottom_casing"), 1)
+            .addMufflerHatch("1", StatCollector.translateToLocal("gt.mbtt.structure.top_center_casing"), 2)
+            .addInputBus("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_bottom_casing"), 1)
+            .addOutputBus("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_bottom_casing"), 1)
+            .addAir(StatCollector.translateToLocal("gt.mbtt.structure.interior"))
             .addStructureInfo("")
             .addSubChannel(GTStructureChannels.HEATING_COIL)
             .toolTipFinisher();
@@ -222,7 +228,7 @@ public class MTEMultiFurnace extends MTEAbstractMultiFurnace<MTEMultiFurnace>
 
         int finalParallel = (int) (batchMultiplierMax * currentParallelBeforeBatchMode);
 
-        ItemEjectionHelper ejectionHelper = new ItemEjectionHelper(this);
+        ItemEjectionHelper ejectionHelper = new ItemEjectionHelper(getOutputBusses(), protectsExcessItem(), true);
 
         // Consume items and generate outputs
         HashMap<GTUtility.ItemId, ItemStack> smeltedOutputs = new HashMap<>();
@@ -297,7 +303,7 @@ public class MTEMultiFurnace extends MTEAbstractMultiFurnace<MTEMultiFurnace>
     }
 
     @Override
-    public String[] getInfoData() {
+    public void getInfoData(List<IChatComponent> info) {
         long storedEnergy = 0;
         long maxEnergy = 0;
         for (final MTEHatchEnergy tHatch : validMTEList(mEnergyHatches)) {
@@ -307,25 +313,54 @@ public class MTEMultiFurnace extends MTEAbstractMultiFurnace<MTEMultiFurnace>
                 .getEUCapacity();
         }
 
-        return new String[] {
-            IGregTechDeviceInformation.encode(
+        info.add(
+            new ChatComponentTranslation(
                 "GT5U.multiblock.Progress.fmt.s",
-                formatNumber(mProgresstime / 20),
-                formatNumber(mMaxProgresstime / 20)),
-            IGregTechDeviceInformation
-                .encode("GT5U.multiblock.energy.fmt", formatNumber(storedEnergy), formatNumber(maxEnergy)),
-            IGregTechDeviceInformation.encode("GT5U.multiblock.usage.fmt", formatNumber(-lEUt)),
-            IGregTechDeviceInformation.encode(
+                new ChatComponentNumber(mProgresstime / 20)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
+                new ChatComponentNumber(mMaxProgresstime / 20)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.multiblock.energy.fmt",
+                new ChatComponentNumber(storedEnergy).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
+                new ChatComponentNumber(maxEnergy).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.multiblock.usage.fmt",
+                new ChatComponentNumber(-lEUt).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED))));
+        info.add(
+            new ChatComponentTranslation(
                 "GT5U.multiblock.mei.fmt.2A",
-                formatNumber(getMaxInputVoltage()),
-                VN[GTUtility.getTier(getMaxInputVoltage())]),
-            IGregTechDeviceInformation.encode(
+                new ChatComponentNumber(getMaxInputVoltage())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)),
+                new ChatComponentText(VN[GTUtility.getTier(getMaxInputVoltage())])
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        info.add(
+            new ChatComponentTranslation(
                 "GT5U.multiblock.problems.efficiency.fmt",
-                getIdealStatus() - getRepairStatus(),
-                mEfficiency / 100.0F + " %"),
-            IGregTechDeviceInformation.encode("GT5U.infodata.ms.multismelting", mLevel),
-            IGregTechDeviceInformation.encode("GT5U.multiblock.pollution.fmt", getAveragePollutionPercentage()),
-            IGregTechDeviceInformation.encode("GT5U.multiblock.recipesDone.fmt", formatNumber(recipesDone)) };
+                new ChatComponentNumber(getIdealStatus() - getRepairStatus())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED)),
+                new ChatComponentNumber(mEfficiency / 100.0F).appendText(" %")
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.infodata.ms.multismelting",
+                new ChatComponentNumber(mLevel).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.multiblock.pollution.fmt",
+                new ChatComponentNumber(getAveragePollutionPercentage())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.multiblock.recipesDone.fmt",
+                new ChatComponentNumber(recipesDone).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
+    }
+
+    @Override
+    public int getMaxParallelRecipes() {
+        return mLevel;
     }
 
     @Override

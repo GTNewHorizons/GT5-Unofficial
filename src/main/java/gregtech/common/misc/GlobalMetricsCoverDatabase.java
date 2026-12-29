@@ -1,6 +1,5 @@
 package gregtech.common.misc;
 
-import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static net.minecraftforge.common.util.Constants.NBT.TAG_BYTE_ARRAY;
 
 import java.nio.ByteBuffer;
@@ -22,7 +21,11 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagByteArray;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
-import net.minecraft.util.StatCollector;
+import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
+import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.world.WorldSavedData;
 import net.minecraft.world.storage.MapStorage;
 import net.minecraftforge.common.ForgeHooks;
@@ -248,10 +251,10 @@ public class GlobalMetricsCoverDatabase extends WorldSavedData {
      *
      * @param frequency   Maps to a unique deployed cover.
      * @param state       The new cover state.
-     * @param payload     A list of strings to display on the information panel, if the card is slotted properly.
+     * @param payload     A list of lines to display on the information panel, if the card is slotted properly.
      * @param coordinates Coordinates of the active machine (including dimension.)
      */
-    private static void store(@NotNull UUID frequency, @NotNull State state, @Nullable List<String> payload,
+    private static void store(@NotNull UUID frequency, @NotNull State state, @Nullable List<IChatComponent> payload,
         @Nullable Coordinates coordinates) {
         final Data newData = new Data(state, payload, coordinates);
         final Data oldData = DATABASE.put(frequency, newData);
@@ -315,7 +318,7 @@ public class GlobalMetricsCoverDatabase extends WorldSavedData {
         @NotNull
         private final State state;
         @Nullable
-        private final List<String> payload;
+        private final List<IChatComponent> payload;
         @Nullable
         private final Coordinates coordinates;
 
@@ -325,13 +328,13 @@ public class GlobalMetricsCoverDatabase extends WorldSavedData {
             this.coordinates = null;
         }
 
-        public Data(@NotNull State state, @Nullable List<String> payload) {
+        public Data(@NotNull State state, @Nullable List<IChatComponent> payload) {
             this.state = state;
             this.payload = payload;
             this.coordinates = null;
         }
 
-        public Data(@NotNull State state, @Nullable List<String> payload, @Nullable Coordinates coordinates) {
+        public Data(@NotNull State state, @Nullable List<IChatComponent> payload, @Nullable Coordinates coordinates) {
             this.state = state;
             this.payload = payload;
             this.coordinates = coordinates;
@@ -346,7 +349,7 @@ public class GlobalMetricsCoverDatabase extends WorldSavedData {
          * @return The data if present, or an empty Optional otherwise.
          */
         @NotNull
-        public Optional<List<String>> getPayload() {
+        public Optional<List<IChatComponent>> getPayload() {
             return Optional.ofNullable(payload);
         }
 
@@ -417,12 +420,16 @@ public class GlobalMetricsCoverDatabase extends WorldSavedData {
             return dimension;
         }
 
-        public String getLocalizedCoordinates() {
-            return StatCollector.translateToLocalFormatted(
+        public IChatComponent getCoordinatesComponent() {
+            // Coordinates aren't quantities, so they stay as plain unformatted numbers.
+            return new ChatComponentTranslation(
                 "gt.db.metrics_cover.coords",
-                formatNumber(x),
-                formatNumber(y),
-                formatNumber(z));
+                new ChatComponentText(Integer.toString(x))
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
+                new ChatComponentText(Integer.toString(y))
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
+                new ChatComponentText(Integer.toString(z))
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)));
         }
 
         @Override

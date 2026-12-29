@@ -27,7 +27,6 @@ import gregtech.api.util.GTUtility;
 import gregtech.api.util.scanner.ScannerHelper;
 import tectech.Reference;
 import tectech.TecTech;
-import tectech.util.CommonValues;
 
 public class ItemEuMeterGT extends Item {
 
@@ -50,25 +49,15 @@ public class ItemEuMeterGT extends Item {
         }
         if (aPlayer instanceof EntityPlayerMP && !aPlayer.isSneaking() && tTileEntity instanceof IGregTechTileEntity) {
             if (tTileEntity instanceof BaseMetaTileEntity) {
-                GTUtility.sendChatToPlayer(
+                GTUtility.sendChatComp(
                     aPlayer,
-                    EnumChatFormatting.AQUA.toString() + EnumChatFormatting.STRIKETHROUGH
-                        + "-----"
-                        + EnumChatFormatting.RESET
-                        + EnumChatFormatting.AQUA
-                        + " X:"
-                        + aX
-                        + " Y:"
-                        + aY
-                        + " Z:"
-                        + aZ
-                        + " D:"
-                        + aWorld.provider.dimensionId
-                        + " S:"
-                        + ordinalSide
-                        + " "
-                        + EnumChatFormatting.STRIKETHROUGH
-                        + "-----");
+                    new ChatComponentTranslation(
+                        "GT5U.chat.behaviour.cover_tool.position",
+                        aX,
+                        aY,
+                        aZ,
+                        aWorld.provider.dimensionId).appendText(" ")
+                            .appendSibling(new ChatComponentTranslation("GT5U.chat.side", ordinalSide)));
                 GTUtility.sendChatComp(
                     aPlayer,
                     new ChatComponentTranslation("tt.keyphrase.Stored_energy").appendText(
@@ -153,7 +142,6 @@ public class ItemEuMeterGT extends Item {
 
     @Override
     public void addInformation(ItemStack aStack, EntityPlayer ep, List<String> aList, boolean boo) {
-        aList.add(CommonValues.TEC_MARK_GENERAL);
         aList.add(translateToLocal("item.em.EuMeterGT.desc.0")); // Measures basic EU related stuff
         aList.add(EnumChatFormatting.BLUE + translateToLocal("item.em.EuMeterGT.desc.1")); // Just right click on
                                                                                            // blocks.

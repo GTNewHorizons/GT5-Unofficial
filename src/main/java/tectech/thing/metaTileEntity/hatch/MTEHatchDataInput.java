@@ -14,6 +14,7 @@ import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import gregtech.api.interfaces.ITexture;
+import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.common.tileentities.machines.ISmartInputHatch;
@@ -21,11 +22,11 @@ import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
 import tectech.mechanics.dataTransport.QuantumDataPacket;
 import tectech.mechanics.pipe.IConnectsToDataPipe;
-import tectech.util.CommonValues;
 
 /**
  * Created by danie_000 on 27.10.2016.
  */
+@IMetaTileEntity.SkipGenerateDescription
 public class MTEHatchDataInput extends MTEHatchDataConnector<QuantumDataPacket> implements ISmartInputHatch {
 
     private boolean delDelay = true;
@@ -42,7 +43,7 @@ public class MTEHatchDataInput extends MTEHatchDataConnector<QuantumDataPacket> 
             aName,
             aNameRegional,
             aTier,
-            new String[] { CommonValues.TEC_MARK_EM, translateToLocal("gt.blockmachines.hatch.datain.desc.0"),
+            new String[] { translateToLocal("gt.blockmachines.hatch.datain.desc.0"),
                 translateToLocal("gt.blockmachines.hatch.datain.desc.1"),
                 EnumChatFormatting.AQUA + translateToLocal("gt.blockmachines.hatch.datain.desc.2") });
     }

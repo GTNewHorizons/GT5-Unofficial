@@ -13,7 +13,7 @@ import gregtech.api.util.GTUtility;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.ByteBufOutputStream;
 
-public class GTPacketSound extends GTPacket {
+public class GTPacketSound extends GTPacket implements IClientboundPacket {
 
     private double mX, mY, mZ;
     private String mSoundName;

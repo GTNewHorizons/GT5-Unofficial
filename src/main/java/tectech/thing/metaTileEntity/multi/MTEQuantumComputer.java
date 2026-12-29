@@ -13,7 +13,6 @@ import static net.minecraft.util.StatCollector.translateToLocal;
 import static net.minecraft.util.StatCollector.translateToLocalFormatted;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
@@ -24,6 +23,8 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
@@ -32,6 +33,7 @@ import net.minecraftforge.common.util.ForgeDirection;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IItemSource;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -45,7 +47,6 @@ import gregtech.api.interfaces.IHatchElement;
 import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatch;
@@ -59,6 +60,8 @@ import gregtech.api.util.IGTHatchAdder;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.shutdown.ShutDownReason;
 import gregtech.common.WirelessComputationPacket;
+import gregtech.common.gui.modularui.multiblock.MTEQuantumComputerGui;
+import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
 import tectech.mechanics.dataTransport.QuantumDataPacket;
@@ -73,6 +76,9 @@ import tectech.thing.metaTileEntity.multi.base.IStatusFunction;
 import tectech.thing.metaTileEntity.multi.base.LedStatus;
 import tectech.thing.metaTileEntity.multi.base.Parameters;
 import tectech.thing.metaTileEntity.multi.base.TTMultiblockBase;
+import tectech.thing.metaTileEntity.multi.base.parameter.DoubleParameter;
+import tectech.thing.metaTileEntity.multi.base.parameter.IParametrized;
+import tectech.thing.metaTileEntity.multi.base.parameter.Parameter;
 import tectech.thing.metaTileEntity.multi.base.render.TTRenderedExtendedFacingTexture;
 import tectech.util.CommonValues;
 
@@ -80,7 +86,7 @@ import tectech.util.CommonValues;
  * Created by danie_000 on 17.12.2016.
  */
 @IMetaTileEntity.SkipGenerateDescription
-public class MTEQuantumComputer extends TTMultiblockBase implements ISurvivalConstructable {
+public class MTEQuantumComputer extends TTMultiblockBase implements ISurvivalConstructable, IParametrized {
 
     // region variables
     private final ArrayList<MTEHatchRack> eRacks = new ArrayList<>();
@@ -121,6 +127,8 @@ public class MTEQuantumComputer extends TTMultiblockBase implements ISurvivalCon
     // endregion
 
     // region parameters
+
+    // TODO remove after 2.10
     protected Parameters.Group.ParameterIn overclock, overvolt;
     protected Parameters.Group.ParameterOut maxCurrentTemp, availableData;
 
@@ -149,6 +157,9 @@ public class MTEQuantumComputer extends TTMultiblockBase implements ISurvivalCon
         }
         return LedStatus.STATUS_OK;
     };
+
+    private DoubleParameter overclockParameter, overvoltParameter;
+    private double maxHeat;
     // endregion
 
     public MTEQuantumComputer(int aID, String aName, String aNameRegional) {
@@ -161,6 +172,14 @@ public class MTEQuantumComputer extends TTMultiblockBase implements ISurvivalCon
         super(aName);
         eCertainMode = 5;
         eCertainStatus = -128; // no-brain value
+    }
+
+    public long getAvailableData() {
+        return eAvailableData;
+    }
+
+    public double getMaxHeat() {
+        return maxHeat;
     }
 
     @Override
@@ -222,7 +241,6 @@ public class MTEQuantumComputer extends TTMultiblockBase implements ISurvivalCon
     @Override
     public void saveNBTData(NBTTagCompound aNBT) {
         super.saveNBTData(aNBT);
-        aNBT.setDouble("computation", availableData.get());
         if (pendingPacket != null) {
             aNBT.setTag("pendingPacket", pendingPacket.toNbt());
         }
@@ -231,10 +249,6 @@ public class MTEQuantumComputer extends TTMultiblockBase implements ISurvivalCon
     @Override
     public void loadNBTData(NBTTagCompound aNBT) {
         super.loadNBTData(aNBT);
-        if (availableData != null) {
-            availableData.set(aNBT.getDouble("computation"));
-            eAvailableData = (long) availableData.get();
-        }
         WirelessComputationPacket.enableWirelessNetWork(getBaseMetaTileEntity());
         if (aNBT.getTag("pendingPacket") instanceof NBTTagCompound pkt) {
             pendingPacket = new QuantumDataPacket(pkt);
@@ -268,7 +282,7 @@ public class MTEQuantumComputer extends TTMultiblockBase implements ISurvivalCon
                     maxTemp = rack.getHeat();
                 }
             }
-            maxCurrentTemp.set(maxTemp);
+            maxHeat = maxTemp;
         }
     }
 
@@ -282,71 +296,66 @@ public class MTEQuantumComputer extends TTMultiblockBase implements ISurvivalCon
             return SimpleCheckRecipeResult.ofFailure("no_routing");
         }
         double maxTemp = 0;
-        double overClockRatio = overclock.get();
-        double overVoltageRatio = overvolt.get();
+        double overClockRatio = overclockParameter.getValue();
+        double overVoltageRatio = overvoltParameter.getValue();
         if (Double.isNaN(overClockRatio) || Double.isNaN(overVoltageRatio)) {
             return SimpleCheckRecipeResult.ofFailure("no_computing");
         }
-        if (overclock.getStatus(true).isOk && overvolt.getStatus(true).isOk) {
-            float eut = Math.max(V[6], V[7] * (float) overClockRatio * (float) overVoltageRatio);
-            if (eut < Integer.MAX_VALUE - 7) {
-                mEUt = -(int) eut;
-            } else {
-                mEUt = -(int) V[7];
-                return CheckRecipeResultRegistry.POWER_OVERFLOW;
-            }
-            short thingsActive = 0;
-            int rackComputation;
+        float eut = Math.max(V[6], V[7] * (float) overClockRatio * (float) overVoltageRatio);
+        if (eut < Integer.MAX_VALUE - 7) {
+            mEUt = -(int) eut;
+        } else {
+            mEUt = -(int) V[7];
+            return CheckRecipeResultRegistry.POWER_OVERFLOW;
+        }
+        short thingsActive = 0;
+        int rackComputation;
 
-            for (MTEHatchRack rack : validMTEList(eRacks)) {
-                if (rack.getHeat() > maxTemp) {
-                    maxTemp = rack.getHeat();
-                }
-                rackComputation = rack.tickComponents((float) overClockRatio, (float) overVoltageRatio);
-                if (rackComputation > 0) {
-                    eAvailableData += rackComputation;
-                    thingsActive += 4;
-                }
-                rack.getBaseMetaTileEntity()
-                    .setActive(true);
+        for (MTEHatchRack rack : validMTEList(eRacks)) {
+            rackComputation = rack.tickComponents((float) overClockRatio, (float) overVoltageRatio);
+            if (rack.getHeat() > maxTemp) {
+                maxTemp = rack.getHeat();
             }
-
-            for (MTEHatchDataInput di : eInputData) {
-                if (di.q != null) // ok for power losses
-                {
-                    thingsActive++;
-                    if (di.q.contains(getPos())) {
-                        return SimpleCheckRecipeResult.ofFailure("no_routing");
-                    }
-                    pendingPacket = pendingPacket.unifyPacketWith(di.q);
-                    if (pendingPacket == null) {
-                        return SimpleCheckRecipeResult.ofFailure("no_routing");
-                    }
-                    di.setContents(null);
-                }
+            if (rackComputation > 0) {
+                eAvailableData += rackComputation;
+                thingsActive += 4;
             }
+            rack.getBaseMetaTileEntity()
+                .setActive(true);
+        }
 
-            if (thingsActive > 0 && eCertainStatus == 0) {
-                thingsActive += eOutputData.size();
-                eAmpereFlow = 1 + (thingsActive >> 2);
-                mMaxProgresstime = 20;
-                mEfficiencyIncrease = 10000;
-                maxCurrentTemp.set(maxTemp);
-                availableData.set(eAvailableData);
-                return SimpleCheckRecipeResult.ofSuccess("computing");
-            } else {
-                pendingPacket = null;
-                eAvailableData = 0;
-                mEUt = -(int) V[7];
-                eAmpereFlow = 1;
-                mMaxProgresstime = 20;
-                mEfficiencyIncrease = 10000;
-                maxCurrentTemp.set(maxTemp);
-                availableData.set(eAvailableData);
-                return SimpleCheckRecipeResult.ofSuccess("no_computing");
+        for (MTEHatchDataInput di : eInputData) {
+            if (di.q != null) // ok for power losses
+            {
+                thingsActive++;
+                if (di.q.contains(getPos())) {
+                    return SimpleCheckRecipeResult.ofFailure("no_routing");
+                }
+                pendingPacket = pendingPacket.unifyPacketWith(di.q);
+                if (pendingPacket == null) {
+                    return SimpleCheckRecipeResult.ofFailure("no_routing");
+                }
+                di.setContents(null);
             }
         }
-        return SimpleCheckRecipeResult.ofFailure("no_computing");
+
+        if (thingsActive > 0 && eCertainStatus == 0) {
+            thingsActive += eOutputData.size();
+            eAmpereFlow = 1 + (thingsActive >> 2);
+            mMaxProgresstime = 20;
+            mEfficiencyIncrease = 10000;
+            maxHeat = maxTemp;
+            return SimpleCheckRecipeResult.ofSuccess("computing");
+        } else {
+            pendingPacket = null;
+            eAvailableData = 0;
+            mEUt = -(int) V[7];
+            eAmpereFlow = 1;
+            mMaxProgresstime = 20;
+            mEfficiencyIncrease = 10000;
+            maxHeat = maxTemp;
+            return SimpleCheckRecipeResult.ofSuccess("no_computing");
+        }
     }
 
     @Override
@@ -538,20 +547,63 @@ public class MTEQuantumComputer extends TTMultiblockBase implements ISurvivalCon
     }
 
     @Override
-    public String[] getInfoData() {
-        ArrayList<String> data = new ArrayList<>(Arrays.asList(super.getInfoData()));
+    public void getInfoData(List<IChatComponent> data) {
+        super.getInfoData(data);
         WirelessComputationPacket wirelessComputationPacket = WirelessComputationPacket
             .getPacketByUserId(getBaseMetaTileEntity().getOwnerUuid());
         data.add(
-            IGregTechDeviceInformation.encode(
+            new ChatComponentTranslation(
                 "tt.infodata.qc.total_wireless_computation",
-                wirelessComputationPacket.getAvailableComputationStored()));
-        return data.toArray(new String[] {});
+                new ChatComponentNumber(wirelessComputationPacket.getAvailableComputationStored())));
     }
 
     @Override
     public boolean supportsSingleRecipeLocking() {
         return false;
+    }
+
+    @Override
+    public void initParameters() {
+        overclockParameter = new DoubleParameter(
+            1.,
+            "gt.blockmachines.multimachine.em.computer.cfgi.0",
+            "overclock",
+            () -> 0.,
+            () -> 5.);
+
+        overvoltParameter = new DoubleParameter(
+            1.,
+            "gt.blockmachines.multimachine.em.computer.cfgi.1",
+            "overvolt",
+            () -> 0.,
+            () -> 5.);
+    }
+
+    @Override
+    public void loadLegacyParameters(NBTTagCompound nbt) {
+        NBTTagCompound oldParams = nbt.getCompoundTag("eParamsInD");
+        overclockParameter.setValue(oldParams.getDouble(String.valueOf(0)));
+        overvoltParameter.setValue(oldParams.getDouble(String.valueOf(10)));
+    }
+
+    @Override
+    public List<Parameter<?, ?>> getParameters() {
+        return List.of(overclockParameter, overvoltParameter);
+    }
+
+    @Override
+    public boolean showRecipeTextInGUI() {
+        return false;
+    }
+
+    @Override
+    protected boolean useMui2() {
+        return true;
+    }
+
+    @Override
+    protected @NotNull MTEMultiBlockBaseGui<?> getGui() {
+        return new MTEQuantumComputerGui(this);
     }
 
     private enum RackHatchElement implements IHatchElement<MTEQuantumComputer> {

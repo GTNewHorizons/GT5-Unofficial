@@ -16,7 +16,6 @@ import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTUtility.validMTEList;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -25,7 +24,10 @@ import net.minecraft.block.Block;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
@@ -36,15 +38,11 @@ import org.apache.commons.lang3.tuple.Pair;
 import org.jetbrains.annotations.NotNull;
 
 import com.google.common.collect.ImmutableList;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
-import com.gtnewhorizons.modularui.api.math.Alignment;
-import com.gtnewhorizons.modularui.common.widget.DynamicPositionedColumn;
-import com.gtnewhorizons.modularui.common.widget.FakeSyncWidget;
-import com.gtnewhorizons.modularui.common.widget.SlotWidget;
-import com.gtnewhorizons.modularui.common.widget.TextWidget;
 
 import goodgenerator.loader.Loaders;
 import gregtech.GTMod;
@@ -53,7 +51,6 @@ import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatchMuffler;
 import gregtech.api.objects.XSTR;
@@ -68,6 +65,8 @@ import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.shutdown.ShutDownReason;
+import gregtech.common.gui.modularui.multiblock.MTELargeEssentiaSmelteryGui;
+import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.pollution.Pollution;
 import tectech.thing.metaTileEntity.multi.base.TTMultiblockBase;
@@ -262,16 +261,18 @@ public class MTELargeEssentiaSmeltery extends TTMultiblockBase implements ISurvi
     }
 
     @Override
-    public String[] getInfoData() {
-        String[] origData = super.getInfoData();
-        String[] info = Arrays.copyOf(origData, origData.length + 1);
-        info[origData.length] = IGregTechDeviceInformation.encode(
-            "gg.infodata.les.stats",
-            Math.round(this.mParallel),
-            this.nodePower,
-            this.nodePurificationEfficiency,
-            this.nodeIncrease);
-        return info;
+    public void getInfoData(List<IChatComponent> info) {
+        super.getInfoData(info);
+        info.add(
+            new ChatComponentTranslation(
+                "gg.infodata.les.stats",
+                new ChatComponentNumber(Math.round(this.mParallel))
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)),
+                new ChatComponentNumber(this.nodePower).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED)),
+                new ChatComponentNumber(this.nodePurificationEfficiency)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.AQUA)),
+                new ChatComponentNumber(this.nodeIncrease)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GRAY))));
     }
 
     @Override
@@ -307,21 +308,6 @@ public class MTELargeEssentiaSmeltery extends TTMultiblockBase implements ISurvi
     protected void runMachine(IGregTechTileEntity aBaseMetaTileEntity, long aTick) {
         if (!this.isFullPower()) return;
         super.runMachine(aBaseMetaTileEntity, aTick);
-    }
-
-    @Override
-    protected void drawTexts(DynamicPositionedColumn screenElements, SlotWidget inventorySlot) {
-        super.drawTexts(screenElements, inventorySlot);
-
-        screenElements
-            .widget(
-                new TextWidget()
-                    .setStringSupplier(
-                        () -> EnumChatFormatting.WHITE + StatCollector.translateToLocalFormatted(
-                            "gg.gui.text.large_essentia_smeltery.requires",
-                            numberFormat.format(nodePowerDisplay)))
-                    .setTextAlignment((Alignment.CenterLeft)))
-            .widget(new FakeSyncWidget.IntegerSyncer(this::expectedPower, val -> nodePowerDisplay = val));
     }
 
     @Override
@@ -369,7 +355,7 @@ public class MTELargeEssentiaSmeltery extends TTMultiblockBase implements ISurvi
                 break;
             } else {
                 this.mOutputAspects.add(getEssentia(fluidStack, p));
-                fluidStack.amount -= p;
+                fluidStack.amount -= p * 1000;
                 break;
             }
         }
@@ -436,7 +422,7 @@ public class MTELargeEssentiaSmeltery extends TTMultiblockBase implements ISurvi
         this.mOutputAspects.aspects.clear();
     }
 
-    private int expectedPower() {
+    public int expectedPower() {
         int maxEnergyInputTier_EM = this.getMaxEnergyInputTier_EM();
         return (int) (maxEnergyInputTier_EM * maxEnergyInputTier_EM * NODE_COST_MULTIPLIER);
     }
@@ -629,5 +615,20 @@ public class MTELargeEssentiaSmeltery extends TTMultiblockBase implements ISurvi
     @Override
     public boolean supportsSingleRecipeLocking() {
         return false;
+    }
+
+    @Override
+    protected boolean useMui2() {
+        return true;
+    }
+
+    @Override
+    public boolean supportsPowerPanel() {
+        return false;
+    }
+
+    @Override
+    protected @NotNull MTEMultiBlockBaseGui<?> getGui() {
+        return new MTELargeEssentiaSmelteryGui(this);
     }
 }

@@ -50,7 +50,6 @@ public class RecipesMachinesCustom {
         quantumForceTransformer();
         treeGrowthSimulator();
         lftr();
-        cyclotron();
         powerSubstation();
         zhuhai();
         milling();
@@ -188,9 +187,9 @@ public class RecipesMachinesCustom {
         GTValues.RA.stdBuilder()
             .itemInputs(
                 ItemList.PlasmaTurbine.get(1),
-                MaterialsAlloy.PIKYONIUM.getPlate(8),
-                MaterialsAlloy.PIKYONIUM.getScrew(16),
-                MaterialsAlloy.PIKYONIUM.getGear(4),
+                GTOreDictUnificator.get(OrePrefixes.plate, Materials.NaquadahAlloy, 8),
+                GTOreDictUnificator.get(OrePrefixes.screw, Materials.NaquadahAlloy, 16),
+                GTOreDictUnificator.get(OrePrefixes.gearGt, Materials.NaquadahAlloy, 4),
                 GTOreDictUnificator.get(OrePrefixes.circuit, Materials.ZPM, 8))
             .circuit(18)
             .itemOutputs(ItemList.PlasmaTurbineXL.get(1))
@@ -293,7 +292,7 @@ public class RecipesMachinesCustom {
                 ItemList.Electric_Motor_HV.get(2),
                 GTOreDictUnificator.get(OrePrefixes.circuit, Materials.HV, 4))
             .circuit(17)
-            .itemOutputs(GregtechItemList.Solar_Tower_Reflector.get(1))
+            .itemOutputs(GregtechItemList.SolarTower_Reflector.get(1))
             .fluidInputs(Materials.Titanium.getMolten(4 * INGOTS))
             .duration(60 * SECONDS)
             .eut(TierEU.RECIPE_HV)
@@ -488,7 +487,7 @@ public class RecipesMachinesCustom {
         GTModHandler.addCraftingRecipe(
             GregtechItemList.ThoriumReactor.get(1),
             GTModHandler.RecipeBits.BUFFERED | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "ABA", "CDC", "EFE", 'A', GregtechItemList.LFTRControlCircuit, 'B',
+            new Object[] { "ABA", "CDC", "EFE", 'A', "circuitMaster", 'B',
                 OrePrefixes.cableGt12.get(Materials.Naquadah), 'C', MaterialsAlloy.HASTELLOY_N.getPlateDouble(1), 'D',
                 GregtechItemList.Gregtech_Computer_Cube, 'E', MaterialsElements.getInstance().THORIUM232.getPlate(1),
                 'F', ItemList.Hull_IV });
@@ -517,16 +516,6 @@ public class RecipesMachinesCustom {
             new Object[] { "PIP", "IFI", "PIP", 'P', MaterialsAlloy.HASTELLOY_N.getPlateDouble(1), 'I',
                 getModItem(Mods.IndustrialCraft2.ID, "reactorPlatingHeat", 1), 'F',
                 MaterialsAlloy.HASTELLOY_C276.getFrameBox(1) });
-
-        // LFTR Control Circuit
-        GTValues.RA.stdBuilder()
-            .itemInputs(
-                GTOreDictUnificator.get(OrePrefixes.circuit, Materials.LuV, 1),
-                ItemList.Field_Generator_HV.get(1))
-            .itemOutputs(GregtechItemList.LFTRControlCircuit.get(1))
-            .duration(4 * MINUTES)
-            .eut(TierEU.RECIPE_HV)
-            .addTo(assemblerRecipes);
 
         // Reactor Fuel Processing Plant
         GTModHandler.addCraftingRecipe(
@@ -610,39 +599,6 @@ public class RecipesMachinesCustom {
                 "circuitUltimate", 'E', GregtechItemList.ColdTrap_IV });
     }
 
-    private static void cyclotron() {
-        // Cyclotron Outer Casing
-        GTValues.RA.stdBuilder()
-            .itemInputs(
-                ItemList.Casing_FrostProof.get(1),
-                GregtechItemList.DehydratorCoilWireEV.get(4),
-                MaterialsAlloy.INCOLOY_DS.getPlate(8),
-                MaterialsAlloy.INCONEL_690.getScrew(16),
-                MaterialsAlloy.EGLIN_STEEL.getLongRod(4),
-                ItemList.Electric_Piston_HV.get(2))
-            .itemOutputs(GregtechItemList.Casing_Cyclotron_External.get(1))
-            .fluidInputs(MaterialsAlloy.ZIRCONIUM_CARBIDE.getFluidStack(8 * INGOTS))
-            .duration(60 * SECONDS)
-            .eut(TierEU.RECIPE_EV)
-            .addTo(assemblerRecipes);
-
-        // Cyclotron Coil
-        GTValues.RA.stdBuilder()
-            .itemInputs(
-                ItemList.Casing_Coil_Nichrome.get(1),
-                GregtechItemList.DehydratorCoilWireIV.get(8),
-                MaterialsAlloy.INCOLOY_MA956.getPlate(8),
-                MaterialsAlloy.TANTALLOY_61.getBolt(16),
-                MaterialsAlloy.INCOLOY_020.getScrew(32),
-                ItemList.Field_Generator_EV.get(1))
-            .itemOutputs(GregtechItemList.Casing_Cyclotron_Coil.get(1))
-            .fluidInputs(MaterialsAlloy.HG1223.getFluidStack(5 * INGOTS))
-            .duration(2 * MINUTES)
-            .eut(TierEU.RECIPE_IV)
-            .addTo(assemblerRecipes);
-
-    }
-
     private static void powerSubstation() {
         // Sub-Station External Casing
         GTModHandler.addCraftingRecipe(
@@ -655,9 +611,9 @@ public class RecipesMachinesCustom {
         GTModHandler.addCraftingRecipe(
             GregtechItemList.PowerSubStation.get(1),
             GTModHandler.RecipeBits.BUFFERED | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-            new Object[] { "ABA", "CDC", "EAE", 'A', MaterialsAlloy.INCOLOY_MA956.getPlate(1), 'B',
-                GregtechItemList.LFTRControlCircuit, 'C', GregtechItemList.Casing_Power_SubStation, 'D',
-                GregtechItemList.Casing_Vanadium_Redox, 'E', MaterialsAlloy.INCOLOY_020.getPlate(1) });
+            new Object[] { "ABA", "CDC", "EAE", 'A', MaterialsAlloy.INCOLOY_MA956.getPlate(1), 'B', "circuitMaster",
+                'C', GregtechItemList.Casing_Power_SubStation, 'D', GregtechItemList.Casing_Vanadium_Redox, 'E',
+                MaterialsAlloy.INCOLOY_020.getPlate(1) });
 
         // Vanadium Redox Power Cell (EV)
         GTValues.RA.stdBuilder()

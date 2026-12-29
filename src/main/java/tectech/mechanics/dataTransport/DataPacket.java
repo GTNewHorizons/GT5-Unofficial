@@ -5,7 +5,10 @@ import java.util.LinkedHashSet;
 import java.util.Set;
 
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.IChatComponent;
 
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.util.Vec3Impl;
 
 /**
@@ -96,6 +99,12 @@ public abstract class DataPacket<T> {
 
     public String getContentString() {
         return content.toString();
+    }
+
+    /** The content for scanner lines, as a component the reader's client formats. */
+    public IChatComponent getContentComponent() {
+        return content instanceof Number number ? new ChatComponentNumber(number)
+            : new ChatComponentText(getContentString());
     }
 
     public final int getTraceSize() {

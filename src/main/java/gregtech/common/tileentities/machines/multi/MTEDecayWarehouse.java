@@ -1,8 +1,5 @@
 package gregtech.common.tileentities.machines.multi;
 
-import static com.gtnewhorizon.gtnhlib.util.AnimatedTooltipHandler.BLUE;
-import static com.gtnewhorizon.gtnhlib.util.AnimatedTooltipHandler.GREEN;
-import static com.gtnewhorizon.gtnhlib.util.AnimatedTooltipHandler.YELLOW;
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static gregtech.api.casing.Casings.RadiationProofMachineCasing;
 import static gregtech.api.enums.HatchElement.Energy;
@@ -20,6 +17,10 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
+import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.MathHelper;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
@@ -30,6 +31,8 @@ import net.minecraftforge.oredict.OreDictionary;
 import org.jetbrains.annotations.NotNull;
 
 import com.google.common.collect.ImmutableMap;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentItemName;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.gtnhlib.util.data.BlockMeta;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -46,13 +49,13 @@ import gregtech.api.casing.ICasingGroup;
 import gregtech.api.enums.SoundResource;
 import gregtech.api.enums.Textures;
 import gregtech.api.enums.VoidingMode;
-import gregtech.api.gui.modularui.GTUITextures;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.items.MetaGeneratedTool;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
+import gregtech.api.modularui2.GTGuiTextures;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.recipe.check.CheckRecipeResult;
@@ -69,6 +72,7 @@ import gregtech.api.util.GTStructureUtility;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.ItemEjectionHelper;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.tileentities.storage.MTEDigitalChestBase;
 
@@ -220,10 +224,10 @@ public class MTEDecayWarehouse extends MTEExtendedPowerMultiBlockBase<MTEDecayWa
             .addCasing("48-52", Casings.RadiationProofMachineCasing.getLocalizedName(), false)
             .addCasing("17", StatCollector.translateToLocal("tile.water.name"), false)
             .addCasing("1", StatCollector.translateToLocal("GT5U.MBTT.SuperChest"), true)
-            .addEnergyHatch("1", anyCasingText(), 1)
+            .addEnergyHatch("1+", anyCasingText(), 1)
             .addMaintenanceHatch("1", anyCasingText(), 1)
-            .addInputBus("1", anyCasingText(), 1)
-            .addOutputBus("1", anyCasingText(), 1)
+            .addInputBus("1+", anyCasingText(), 1)
+            .addOutputBus("1+", anyCasingText(), 1)
             .addStructureInfo("")
             .addStructureFooter(StatCollector.translateToLocal("gt.mbtt.structure.decay_water_place_manually"))
             .addStructureFooter(StatCollector.translateToLocal("gt.mbtt.structure.decay_no_isotopes_in_chest"))
@@ -275,12 +279,6 @@ public class MTEDecayWarehouse extends MTEExtendedPowerMultiBlockBase<MTEDecayWa
     @Override
     public boolean supportsMachineModeSwitch() {
         return true;
-    }
-
-    @Override
-    public void setMachineModeIcons() {
-        machineModeIcons.add(GTUITextures.OVERLAY_BUTTON_MACHINEMODE_PACKAGER);
-        machineModeIcons.add(GTUITextures.OVERLAY_BUTTON_MACHINEMODE_UNPACKAGER);
     }
 
     @Override
@@ -400,6 +398,14 @@ public class MTEDecayWarehouse extends MTEExtendedPowerMultiBlockBase<MTEDecayWa
         return super.onRightclick(base, player, side, aX, aY, aZ);
     }
 
+    @Override
+    public void onScrewdriverRightClick(ForgeDirection side, EntityPlayer aPlayer, float aX, float aY, float aZ,
+        ItemStack aTool) {
+        setMachineMode(nextMachineMode());
+        GTUtility
+            .sendChatTrans(aPlayer, "GT5U.MULTI_MACHINE_CHANGE", new ChatComponentTranslation(getMachineModeKey()));
+    }
+
     private int getWarehouseCapacity() {
         return superChest == null ? 0 : (superChest.getItemCapacity() / CAPACITY_DIVISOR);
     }
@@ -424,7 +430,7 @@ public class MTEDecayWarehouse extends MTEExtendedPowerMultiBlockBase<MTEDecayWa
 
         int productAmount = MathHelper.floor_double(storedProduct + EPSILON);
 
-        ItemEjectionHelper ejectionHelper = new ItemEjectionHelper(this);
+        ItemEjectionHelper ejectionHelper = new ItemEjectionHelper(getOutputBusses(), protectsExcessItem(), true);
 
         // eject any stored product dusts
         if (productAmount > 0 && remainingIOQuota > 0) {
@@ -610,16 +616,46 @@ public class MTEDecayWarehouse extends MTEExtendedPowerMultiBlockBase<MTEDecayWa
     }
 
     @Override
-    public String[] getInfoData() {
-        List<String> info = new ArrayList<>(Arrays.asList(super.getInfoData()));
+    public void getInfoData(List<IChatComponent> info) {
+        super.getInfoData(info);
 
-        info.add("Isotope: " + GREEN + (isotope == null ? "None" : isotope.getDisplayName()));
-        info.add("Product: " + YELLOW + (product == null ? "None" : product.getDisplayName()));
-        info.add("Isotope Amount: " + GREEN + storedIsotope);
-        info.add("Product Amount: " + YELLOW + storedProduct);
-        info.add("Decay Rate: " + BLUE + decayRate);
-        info.add("Capacity: " + BLUE + getWarehouseCapacity());
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.infodata.decay_warehouse.isotope",
+                (isotope == null ? new ChatComponentTranslation("GT5U.infodata.none")
+                    : new ChatComponentItemName(isotope))
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.infodata.decay_warehouse.product",
+                (product == null ? new ChatComponentTranslation("GT5U.infodata.none")
+                    : new ChatComponentItemName(product))
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.infodata.decay_warehouse.isotope_amount",
+                new ChatComponentNumber(storedIsotope)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.infodata.decay_warehouse.product_amount",
+                new ChatComponentNumber(storedProduct)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.infodata.decay_warehouse.decay_rate",
+                new ChatComponentNumber(decayRate).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.BLUE))));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.infodata.decay_warehouse.capacity",
+                new ChatComponentNumber(getWarehouseCapacity())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.BLUE))));
+    }
 
-        return info.toArray(new String[0]);
+    @Override
+    protected @NotNull MTEMultiBlockBaseGui<?> getGui() {
+        return super.getGui().withMachineModeIcons(
+            GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_PACKAGER,
+            GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_UNPACKAGER);
     }
 }

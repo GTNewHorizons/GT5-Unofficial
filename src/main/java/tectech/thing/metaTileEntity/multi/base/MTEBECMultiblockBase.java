@@ -13,6 +13,8 @@ import java.util.List;
 import java.util.Set;
 
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
 
@@ -149,6 +151,8 @@ public abstract class MTEBECMultiblockBase<TSelf extends MTEBECMultiblockBase<TS
 
         mPreviousBECHatches = new ArrayList<>(mBECHatches);
 
+        // BEC hatches register outside addIfSmartInput, so they need their crafting icon dropped here.
+        clearCraftingIcons(mBECHatches);
         mBECHatches.forEach(h -> h.removeController(this));
         mBECHatches.clear();
     }
@@ -277,14 +281,16 @@ public abstract class MTEBECMultiblockBase<TSelf extends MTEBECMultiblockBase<TS
     }
 
     @Override
-    public String[] getInfoData() {
-        List<String> data = new ArrayList<>(Arrays.asList(super.getInfoData()));
+    public void getInfoData(List<IChatComponent> data) {
+        super.getInfoData(data);
 
         if (connectsToNetwork()) {
-            data.add("BEC Network: " + (network == null ? "None" : network.id));
+            data.add(
+                new ChatComponentTranslation(
+                    "tt.infodata.bec.network",
+                    network == null ? new ChatComponentTranslation("GT5U.infodata.none") : network.id));
         }
 
-        return data.toArray(new String[0]);
     }
 
     public enum BECHatches implements IHatchElement<MTEBECMultiblockBase<?>> {
@@ -329,7 +335,7 @@ public abstract class MTEBECMultiblockBase<TSelf extends MTEBECMultiblockBase<TS
 
                 if (imte instanceof MTEHatchBEC hatch) {
                     hatch.updateTexture(id);
-                    hatch.updateCraftingIcon(self.getMachineCraftingIcon());
+                    hatch.updateCraftingIcon(self.getMachineCraftingIcon(), self.getBaseMetaTileEntity());
                     self.mBECHatches.add(hatch);
                     hatch.addController(self);
                     return true;

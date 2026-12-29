@@ -8,7 +8,6 @@
 {aqua:反物质}与{gold:物质}的数量不平衡{red:会降低效率！}
 效率公式：Min({aqua:反物质量}/{gold:物质量}，{gold:物质量}/{aqua:反物质量})
 产生的多余EU将会{red:湮灭！}
-每个周期最多产出{green:{var:max_output}} EU
 {gray:{hr}}
 能量产出公式：{green:{bold:{underline:A}}} * ({aqua:反物质} ^ {gold:{bold:{underline:E}}}) EU/周期
 {green:反物质基础发电量}({green:{bold:{underline:A}}})：{green:{var:fuel_value}} EU/L

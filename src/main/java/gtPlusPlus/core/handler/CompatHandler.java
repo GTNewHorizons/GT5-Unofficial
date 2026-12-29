@@ -10,18 +10,17 @@ import java.util.Set;
 import net.minecraft.item.ItemStack;
 
 import gregtech.api.enums.GTValues;
+import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Mods;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.util.GTOreDictUnificator;
 import gtPlusPlus.core.handler.Recipes.RegistrationHandler;
-import gtPlusPlus.core.item.chemistry.IonParticles;
 import gtPlusPlus.core.item.chemistry.RecipeLoaderAgriculturalChem;
 import gtPlusPlus.core.item.chemistry.RecipeLoaderCoalTar;
 import gtPlusPlus.core.item.chemistry.RecipeLoaderGenericChem;
 import gtPlusPlus.core.item.chemistry.RecipeLoaderMilling;
 import gtPlusPlus.core.item.chemistry.RecipeLoaderRocketFuels;
 import gtPlusPlus.core.material.MaterialGenerator;
-import gtPlusPlus.core.material.Particle;
 import gtPlusPlus.core.recipe.RecipesGregTech;
 import gtPlusPlus.core.recipe.RecipesLaserEngraver;
 import gtPlusPlus.xmod.gregtech.api.enums.GregtechItemList;
@@ -35,43 +34,22 @@ import gtPlusPlus.xmod.gregtech.loaders.recipe.RecipeLoaderNuclear;
 import gtPlusPlus.xmod.gregtech.registration.gregtech.Gregtech4Content;
 import gtPlusPlus.xmod.gregtech.registration.gregtech.GregtechAdvancedBoilers;
 import gtPlusPlus.xmod.gregtech.registration.gregtech.GregtechAlgaeContent;
-import gtPlusPlus.xmod.gregtech.registration.gregtech.GregtechAmazonWarehouse;
-import gtPlusPlus.xmod.gregtech.registration.gregtech.GregtechBufferDynamos;
 import gtPlusPlus.xmod.gregtech.registration.gregtech.GregtechCustomHatches;
-import gtPlusPlus.xmod.gregtech.registration.gregtech.GregtechCyclotron;
 import gtPlusPlus.xmod.gregtech.registration.gregtech.GregtechDehydrator;
 import gtPlusPlus.xmod.gregtech.registration.gregtech.GregtechEnergyBuffer;
 import gtPlusPlus.xmod.gregtech.registration.gregtech.GregtechFactoryGradeReplacementMultis;
 import gtPlusPlus.xmod.gregtech.registration.gregtech.GregtechGeothermalThermalGenerator;
 import gtPlusPlus.xmod.gregtech.registration.gregtech.GregtechHiAmpTransformer;
 import gtPlusPlus.xmod.gregtech.registration.gregtech.GregtechIndustrialAlloySmelter;
-import gtPlusPlus.xmod.gregtech.registration.gregtech.GregtechIndustrialArcFurnace;
 import gtPlusPlus.xmod.gregtech.registration.gregtech.GregtechIndustrialBlastSmelter;
-import gtPlusPlus.xmod.gregtech.registration.gregtech.GregtechIndustrialCentrifuge;
 import gtPlusPlus.xmod.gregtech.registration.gregtech.GregtechIndustrialChisel;
-import gtPlusPlus.xmod.gregtech.registration.gregtech.GregtechIndustrialCokeOven;
-import gtPlusPlus.xmod.gregtech.registration.gregtech.GregtechIndustrialCuttingFactory;
-import gtPlusPlus.xmod.gregtech.registration.gregtech.GregtechIndustrialElectrolyzer;
 import gtPlusPlus.xmod.gregtech.registration.gregtech.GregtechIndustrialElementDuplicator;
-import gtPlusPlus.xmod.gregtech.registration.gregtech.GregtechIndustrialExtruder;
-import gtPlusPlus.xmod.gregtech.registration.gregtech.GregtechIndustrialFishPond;
 import gtPlusPlus.xmod.gregtech.registration.gregtech.GregtechIndustrialFluidHeater;
-import gtPlusPlus.xmod.gregtech.registration.gregtech.GregtechIndustrialForgeHammer;
 import gtPlusPlus.xmod.gregtech.registration.gregtech.GregtechIndustrialFuelRefinery;
-import gtPlusPlus.xmod.gregtech.registration.gregtech.GregtechIndustrialMacerator;
 import gtPlusPlus.xmod.gregtech.registration.gregtech.GregtechIndustrialMassFabricator;
-import gtPlusPlus.xmod.gregtech.registration.gregtech.GregtechIndustrialMixer;
-import gtPlusPlus.xmod.gregtech.registration.gregtech.GregtechIndustrialPlatePress;
-import gtPlusPlus.xmod.gregtech.registration.gregtech.GregtechIndustrialRockBreaker;
-import gtPlusPlus.xmod.gregtech.registration.gregtech.GregtechIndustrialSifter;
-import gtPlusPlus.xmod.gregtech.registration.gregtech.GregtechIndustrialThermalCentrifuge;
-import gtPlusPlus.xmod.gregtech.registration.gregtech.GregtechIndustrialTreeFarm;
-import gtPlusPlus.xmod.gregtech.registration.gregtech.GregtechIndustrialWashPlant;
-import gtPlusPlus.xmod.gregtech.registration.gregtech.GregtechIndustrialWiremill;
 import gtPlusPlus.xmod.gregtech.registration.gregtech.GregtechIsaMill;
 import gtPlusPlus.xmod.gregtech.registration.gregtech.GregtechLFTR;
 import gtPlusPlus.xmod.gregtech.registration.gregtech.GregtechLargeTurbinesAndHeatExchanger;
-import gtPlusPlus.xmod.gregtech.registration.gregtech.GregtechMolecularTransformer;
 import gtPlusPlus.xmod.gregtech.registration.gregtech.GregtechNuclearSaltProcessingPlant;
 import gtPlusPlus.xmod.gregtech.registration.gregtech.GregtechPollutionDevices;
 import gtPlusPlus.xmod.gregtech.registration.gregtech.GregtechPowerSubStation;
@@ -84,7 +62,6 @@ import gtPlusPlus.xmod.gregtech.registration.gregtech.GregtechSimpleWasher;
 import gtPlusPlus.xmod.gregtech.registration.gregtech.GregtechSolarTower;
 import gtPlusPlus.xmod.gregtech.registration.gregtech.GregtechSteamMultis;
 import gtPlusPlus.xmod.gregtech.registration.gregtech.GregtechThaumcraftDevices;
-import gtPlusPlus.xmod.gregtech.registration.gregtech.GregtechThreadedBuffers;
 import gtPlusPlus.xmod.gregtech.registration.gregtech.GregtechTieredFluidTanks;
 import gtPlusPlus.xmod.gregtech.registration.gregtech.GregtechWaterPump;
 import gtPlusPlus.xmod.gregtech.registration.gregtech.GregtechWirelessChargers;
@@ -105,14 +82,7 @@ public class CompatHandler {
             GTOreDictUnificator.registerOre("bufferCore_" + GTValues.VN[i - 1], bufferCores[i]);
         }
 
-        for (Particle i : Particle.aMap) {
-            GTOreDictUnificator
-                .registerOre(OrePrefixes.particle + i.mParticleName.replace(" ", ""), Particle.getBaseParticle(i));
-        }
-
-        for (String i : IonParticles.ions) {
-            GTOreDictUnificator.registerOre(OrePrefixes.particle + i, Particle.getIon(i, 0));
-        }
+        GTOreDictUnificator.registerOre(OrePrefixes.particle + "Unknown", ItemList.UnknownParticle.get(1));
     }
 
     public static void registerGregtechMachines() {
@@ -125,13 +95,7 @@ public class CompatHandler {
         GregtechEnergyBuffer.run();
         GregtechLFTR.run();
         GregtechNuclearSaltProcessingPlant.run();
-        GregtechIndustrialCentrifuge.run();
-        GregtechIndustrialCokeOven.run();
-        GregtechIndustrialPlatePress.run();
         GregtechRocketFuelGenerator.run();
-        GregtechIndustrialElectrolyzer.run();
-        GregtechIndustrialMacerator.run();
-        GregtechIndustrialWiremill.run();
         GregtechIndustrialMassFabricator.run();
         GregtechWaterPump.run();
         GregtechIndustrialBlastSmelter.run();
@@ -144,37 +108,21 @@ public class CompatHandler {
         GregtechGeothermalThermalGenerator.run();
         Gregtech4Content.run();
         GregtechIndustrialFuelRefinery.run();
-        GregtechIndustrialTreeFarm.run();
-        GregtechIndustrialSifter.run();
         GregtechSimpleWasher.run();
         GregtechRTG.run();
-        GregtechCyclotron.run();
         GregtechHiAmpTransformer.run();
-        GregtechIndustrialThermalCentrifuge.run();
-        GregtechIndustrialWashPlant.run();
         GregtechSemiFluidgenerators.run();
         GregtechWirelessChargers.run();
-        GregtechIndustrialCuttingFactory.run();
-        GregtechIndustrialFishPond.run();
-        GregtechIndustrialExtruder.run();
-        GregtechBufferDynamos.run();
-        GregtechAmazonWarehouse.run();
         GregtechFactoryGradeReplacementMultis.run();
         GregtechThaumcraftDevices.run();
-        GregtechThreadedBuffers.run();
-        GregtechIndustrialMixer.run();
         GregtechCustomHatches.run();
-        GregtechIndustrialArcFurnace.run();
         GregtechSolarTower.run();
         GregtechLargeTurbinesAndHeatExchanger.run();
         GregtechAlgaeContent.run();
         GregtechIndustrialAlloySmelter.run();
         GregtechIsaMill.run();
         GregtechSteamMultis.run();
-        GregtechIndustrialForgeHammer.run();
-        GregtechMolecularTransformer.run();
         GregtechIndustrialElementDuplicator.run();
-        GregtechIndustrialRockBreaker.run();
         GregtechIndustrialChisel.run();
         GregtechIndustrialFluidHeater.run();
         GregtechRedstoneLamp.run();

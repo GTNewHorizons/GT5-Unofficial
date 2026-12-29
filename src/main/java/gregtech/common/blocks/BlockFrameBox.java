@@ -19,6 +19,8 @@ import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
+import com.gtnewhorizon.gtnhlib.api.IBlockClimbableFromSide;
+
 import cpw.mods.fml.common.registry.GameRegistry;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -38,9 +40,11 @@ import gregtech.api.metatileentity.BaseMetaTileEntity;
 import gregtech.api.metatileentity.BaseTileEntity;
 import gregtech.api.metatileentity.CoverableTileEntity;
 import gregtech.api.render.TextureFactory;
+import gregtech.api.util.LightingHelper;
+import gregtech.common.config.Gregtech;
 import gregtech.common.render.GTRendererBlock;
 
-public class BlockFrameBox extends BlockContainer implements IBlockWithTextures {
+public class BlockFrameBox extends BlockContainer implements IBlockWithTextures, IBlockClimbableFromSide {
 
     public static final int MATERIAL_MASK = 0xFFF;
     public static final int MTE_BIT = 0x1000;
@@ -159,6 +163,24 @@ public class BlockFrameBox extends BlockContainer implements IBlockWithTextures 
         return GTRendererBlock.RENDER_ID;
     }
 
+    /**
+     * The material color, which our renderer takes from {@link #getTextures(int)}. Reported for renderers that draw the
+     * plain icon from {@link #getIcon(int, int)}, like slopes of other mods.
+     */
+    @Override
+    @SideOnly(Side.CLIENT)
+    public int getRenderColor(int meta) {
+        Materials material = getMaterial(meta);
+        if (material == null) return super.getRenderColor(meta);
+        return LightingHelper.getColor(material.mRGBa);
+    }
+
+    @Override
+    @SideOnly(Side.CLIENT)
+    public int colorMultiplier(IBlockAccess world, int x, int y, int z) {
+        return getRenderColor(world.getBlockMetadata(x, y, z));
+    }
+
     @Override
     public boolean isOpaqueCube() {
         return false;
@@ -253,6 +275,13 @@ public class BlockFrameBox extends BlockContainer implements IBlockWithTextures 
             return;
         }
         super.onEntityCollidedWithBlock(aWorld, aX, aY, aZ, collider);
+    }
+
+    @Override
+    public boolean isClimbableSide(IBlockAccess world, int x, int y, int z, ForgeDirection side,
+        EntityPlayer entityPlayer) {
+        return Gregtech.general.climbableFrameBox
+            && !(world.getTileEntity(x, y, z) instanceof ICoverable coverable && coverable.hasCoverAtSide(side));
     }
 
     @Override

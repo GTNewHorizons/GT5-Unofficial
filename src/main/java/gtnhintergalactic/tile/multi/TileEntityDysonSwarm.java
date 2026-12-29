@@ -22,13 +22,22 @@ import java.util.Map;
 
 import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
+import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
+import net.minecraft.world.World;
 import net.minecraft.world.WorldProvider;
 import net.minecraftforge.common.util.ForgeDirection;
 
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -42,7 +51,6 @@ import gregtech.api.enums.Mods;
 import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatchDynamo;
 import gregtech.api.metatileentity.implementations.MTEHatchInputBus;
@@ -57,6 +65,8 @@ import gregtech.common.items.MetaGeneratedTool01;
 import gtnhintergalactic.client.IGTextures;
 import gtnhintergalactic.client.TooltipUtil;
 import gtnhintergalactic.config.IGConfig;
+import mcp.mobius.waila.api.IWailaConfigHandler;
+import mcp.mobius.waila.api.IWailaDataAccessor;
 import micdoodle8.mods.galacticraft.api.world.IOrbitDimension;
 import tectech.thing.metaTileEntity.hatch.MTEHatchDynamoMulti;
 import tectech.thing.metaTileEntity.multi.base.TTMultiblockBase;
@@ -197,6 +207,7 @@ public class TileEntityDysonSwarm extends TTMultiblockBase implements ISurvivalC
     private long euPerTick = 0;
     private double powerFactor = 0.0;
     private int moduleCount = 0;
+    private int modulesConsumedThisCycle = 0;
 
     public TileEntityDysonSwarm(int aID, String aName, String aNameRegional) {
         super(aID, aName, aNameRegional);
@@ -278,7 +289,9 @@ public class TileEntityDysonSwarm extends TTMultiblockBase implements ISurvivalC
         if (moduleCount > 0 && depleteInput(IGConfig.dysonSwarm.getCoolantStack())) {
             // With a certain chance (configurable), the size of the ItemStack(s) is reduced.
             // This has the effect that the player must constantly replace "broken" Modules.
+            final int modulesBeforeDestruction = moduleCount;
             destroyModules();
+            modulesConsumedThisCycle = modulesBeforeDestruction - moduleCount;
             mEfficiencyIncrease = 10000;
             mMaxProgresstime = 72000;
             return true;
@@ -487,20 +500,77 @@ public class TileEntityDysonSwarm extends TTMultiblockBase implements ISurvivalC
         return tt;
     }
 
+    private long getCurrentOutput() {
+        return mMaxProgresstime > 0 ? euPerTick : 0;
+    }
+
     @Override
-    public String[] getInfoData() {
-        return new String[] { "ig.infodata.hdr.operational_data",
-            IGregTechDeviceInformation.encode("ig.infodata.dyson_swarm.modules.fmt", formatNumber(moduleCount)),
-            IGregTechDeviceInformation.encode(
+    public void getInfoData(List<IChatComponent> info) {
+        info.add(new ChatComponentTranslation("ig.infodata.hdr.operational_data"));
+        info.add(
+            new ChatComponentTranslation(
+                "ig.infodata.dyson_swarm.modules.fmt",
+                new ChatComponentNumber(moduleCount)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        info.add(
+            new ChatComponentTranslation(
                 "ig.infodata.dyson_swarm.power_factor.fmt",
-                (powerFactor < 1.0f ? RED : GREEN) + formatNumber(powerFactor * 100.0) + "%" + RESET),
-            IGregTechDeviceInformation.encode(
+                new ChatComponentNumber(powerFactor * 100.0)
+                    .setChatStyle(new ChatStyle().setColor(powerFactor < 1.0f ? RED : GREEN))
+                    .appendText("%")));
+        info.add(
+            new ChatComponentTranslation(
                 "ig.infodata.dyson_swarm.theoretical_output.fmt",
-                formatNumber((long) moduleCount * IGConfig.dysonSwarm.euPerModule * powerFactor)),
-            IGregTechDeviceInformation.encode("ig.infodata.dyson_swarm.current_output.fmt", formatNumber(euPerTick)),
-            IGregTechDeviceInformation.encode("ig.infodata.dyson_swarm.computation.fmt", formatNumber(eRequiredData)),
-            IGregTechDeviceInformation.encode("GT5U.multiblock.recipesDone.fmt", formatNumber(recipesDone)),
-            "---------------------------------------------" };
+                new ChatComponentNumber(
+                    (long) (moduleCount + (mMaxProgresstime > 0 ? modulesConsumedThisCycle : 0))
+                        * IGConfig.dysonSwarm.euPerModule
+                        * powerFactor).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        info.add(
+            new ChatComponentTranslation(
+                "ig.infodata.dyson_swarm.current_output.fmt",
+                new ChatComponentNumber(getCurrentOutput())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        info.add(
+            new ChatComponentTranslation(
+                "ig.infodata.dyson_swarm.modules_lost.fmt",
+                new ChatComponentNumber(modulesConsumedThisCycle)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        info.add(
+            new ChatComponentTranslation(
+                "ig.infodata.dyson_swarm.computation.fmt",
+                new ChatComponentNumber(eRequiredData)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.multiblock.recipesDone.fmt",
+                new ChatComponentNumber(recipesDone).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
+        info.add(new ChatComponentText("---------------------------------------------"));
+    }
+
+    @Override
+    public void getWailaNBTData(EntityPlayerMP player, TileEntity tile, NBTTagCompound tag, World world, int x, int y,
+        int z) {
+        super.getWailaNBTData(player, tile, tag, world, x, y, z);
+        tag.setLong("euPerTick", getCurrentOutput());
+        tag.setInteger("modulesLost", modulesConsumedThisCycle);
+    }
+
+    @Override
+    public void getWailaBody(ItemStack itemStack, List<String> currenttip, IWailaDataAccessor accessor,
+        IWailaConfigHandler config) {
+        super.getWailaBody(itemStack, currenttip, accessor, config);
+        currenttip.add(
+            StatCollector.translateToLocalFormatted(
+                "ig.infodata.dyson_swarm.current_output.fmt",
+                formatNumber(
+                    accessor.getNBTData()
+                        .getLong("euPerTick"))));
+        currenttip.add(
+            StatCollector.translateToLocalFormatted(
+                "ig.infodata.dyson_swarm.modules_lost.fmt",
+                formatNumber(
+                    accessor.getNBTData()
+                        .getInteger("modulesLost"))));
     }
 
     /******************
@@ -545,6 +615,7 @@ public class TileEntityDysonSwarm extends TTMultiblockBase implements ISurvivalC
         super.loadNBTData(aNBT);
         moduleCount = aNBT.getInteger("moduleCount");
         euPerTick = aNBT.getLong("euPerTick");
+        modulesConsumedThisCycle = aNBT.getInteger("modulesConsumedThisCycle");
     }
 
     @Override
@@ -552,6 +623,7 @@ public class TileEntityDysonSwarm extends TTMultiblockBase implements ISurvivalC
         super.saveNBTData(aNBT);
         aNBT.setInteger("moduleCount", moduleCount);
         aNBT.setLong("euPerTick", euPerTick);
+        aNBT.setInteger("modulesConsumedThisCycle", modulesConsumedThisCycle);
     }
 
     @Override

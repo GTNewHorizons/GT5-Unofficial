@@ -50,7 +50,6 @@ import com.cleanroommc.modularui.widgets.layout.Flow;
 import com.cleanroommc.modularui.widgets.textfield.TextFieldWidget;
 
 import cpw.mods.fml.relauncher.Side;
-import gregtech.api.enums.GTAuthors;
 import gregtech.api.modularui2.GTGuiTextures;
 import gregtech.api.util.GTUtility;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
@@ -230,6 +229,7 @@ public class MTENanochipAssemblyComplexGui extends MTEMultiBlockBaseGui<MTENanoc
         TextWidget<?> moduleBasicsBody4 = createTextEntry("GT5U.gui.text.nac.info.module_basics.body.4");
         TextWidget<?> moduleBasicsBody5 = createTextEntry("GT5U.gui.text.nac.info.module_basics.body.5");
         TextWidget<?> moduleBasicsBody6 = createTextEntry("GT5U.gui.text.nac.info.module_basics.body.6");
+        TextWidget<?> moduleBasicsBody7 = createTextEntry("GT5U.gui.text.nac.info.module_basics.body.7");
 
         TextWidget<?> calibrationHeader = createHeader("GT5U.gui.text.nac.info.calibration.header");
         ButtonWidget<?> calibrationToC = createToCEntry(
@@ -344,6 +344,7 @@ public class MTENanochipAssemblyComplexGui extends MTEMultiBlockBaseGui<MTENanoc
         infoTextList.child(moduleBasicsBody4);
         infoTextList.child(moduleBasicsBody5);
         infoTextList.child(moduleBasicsBody6);
+        infoTextList.child(moduleBasicsBody7);
         infoTextList.child(calibrationHeader);
         infoTextList.child(calibrationBody1);
         infoTextList.child(calibrationBody2);
@@ -460,6 +461,10 @@ public class MTENanochipAssemblyComplexGui extends MTEMultiBlockBaseGui<MTENanoc
             });
     }
 
+    private static final String AUTHOR_NOT_A_PENGUIN = EnumChatFormatting.WHITE + "Not"
+        + EnumChatFormatting.AQUA
+        + "APenguin";
+
     private ModularPanel openContributorsPanel(ModularPanel parent) {
         ModularPanel panel = new ModularPanel("contributorsPanel").relative(parent)
             .size(getBasePanelWidth(), getBasePanelHeight() + 20)
@@ -486,14 +491,14 @@ public class MTENanochipAssemblyComplexGui extends MTEMultiBlockBaseGui<MTENanoc
         contributorColumn.child(
             createContributorSection(
                 "GT5U.gui.text.contributors.projectlead",
-                createContributorEntry(GTAuthors.AuthorNotAPenguin, -1)));
+                createContributorEntry(AUTHOR_NOT_A_PENGUIN, -1)));
 
         contributorColumn.child(
             createContributorSection(
                 "GT5U.gui.text.contributors.programming",
                 createContributorEntry("JurreJelle", Color.INDIGO.brighterSafe(2)),
                 createContributorEntry("FourIsTheNumber", Color.PURPLE.brighterSafe(1)),
-                createContributorEntry(GTAuthors.AuthorNotAPenguin, -1),
+                createContributorEntry(AUTHOR_NOT_A_PENGUIN, -1),
                 createContributorEntry("TheEpicGamer274", 0xFF2BCAD9),
                 createContributorEntry("Nockyx", Color.YELLOW.brighterSafe(1)),
                 createContributorEntry("Serenibyss", 0xFFFFA3FB),
@@ -1028,7 +1033,7 @@ public class MTENanochipAssemblyComplexGui extends MTEMultiBlockBaseGui<MTENanoc
                     case 2 -> "A rolling golem gathers no rust.";
                     case 3 -> "He was destroyed!";
                     case 4 -> "A literal line... of asses...";
-                    case 5 -> "I miss when waterline was bad";
+                    case 5 -> "to this day the waterline is the worst gregtech multi, i genuinely dont get why penguin isnt fired, that guy is crap";
                     case 6 -> "Waiter! Waiter! More lineslop please!";
                     case 7 -> "Don't even joke, lad.";
                     case 8 -> "Waiting for power.";

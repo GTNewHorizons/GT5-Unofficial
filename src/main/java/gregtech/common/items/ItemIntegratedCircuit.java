@@ -16,7 +16,6 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
-import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.IIcon;
 import net.minecraft.util.StatCollector;
@@ -198,7 +197,21 @@ public class ItemIntegratedCircuit extends GTGenericItem
     }
 
     private static String getConfigurationString(int aMetaData) {
-        return getModeString(aMetaData) + " " + (byte) (aMetaData & 0xFF);
+        return StatCollector.translateToLocalFormatted(
+            "gt.integrated_circuit.configuration",
+            getModeString(aMetaData),
+            (byte) (aMetaData & 0xFF));
+    }
+
+    @Override
+    public String getItemStackDisplayName(ItemStack aStack) {
+        int configuration = getDamage(aStack);
+        String suffix = (configuration & 0xFF00) == 0 ? Integer.toString(configuration & 0xFF)
+            : getConfigurationString(configuration);
+        return StatCollector.translateToLocalFormatted(
+            "gt.integrated_circuit.configured.name",
+            super.getItemStackDisplayName(aStack),
+            suffix);
     }
 
     @Override
@@ -263,7 +276,7 @@ public class ItemIntegratedCircuit extends GTGenericItem
                 findConfiguratorInInv(player, true); // damage the tool
             } catch (IllegalStateException e) {
                 player.addChatComponentMessage(
-                    new ChatComponentText("Error while trying to configure circuit: " + e.getMessage()));
+                    new ChatComponentTranslation("GT5U.chat.circuit.configure_error", e.getMessage()));
                 return true;
             }
         }
@@ -283,9 +296,10 @@ public class ItemIntegratedCircuit extends GTGenericItem
                         .parseInt(StatCollector.translateToLocal("GT5U.item.programmed_circuit.no_screwdriver.count"));
                 } catch (NumberFormatException e) {
                     player.addChatComponentMessage(
-                        new ChatComponentText(
-                            "Error in translation GT5U.item.programmed_circuit.no_screwdriver.count: "
-                                + e.getMessage()));
+                        new ChatComponentTranslation(
+                            "GT5U.chat.circuit.translation_error",
+                            "GT5U.item.programmed_circuit.no_screwdriver.count",
+                            e.getMessage()));
                     count = 1;
                 }
                 player.addChatComponentMessage(

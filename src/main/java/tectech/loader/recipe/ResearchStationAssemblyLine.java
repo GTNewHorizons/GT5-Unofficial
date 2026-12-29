@@ -3,6 +3,7 @@ package tectech.loader.recipe;
 import static goodgenerator.loader.Loaders.NeutronAccelerators;
 import static goodgenerator.loader.Loaders.compactFusionCoil;
 import static gregtech.api.enums.Mods.Avaritia;
+import static gregtech.api.enums.Mods.AvaritiaAddons;
 import static gregtech.api.enums.Mods.BloodMagic;
 import static gregtech.api.enums.Mods.DraconicEvolution;
 import static gregtech.api.enums.Mods.EtFuturumRequiem;
@@ -13,6 +14,8 @@ import static gregtech.api.enums.Mods.IndustrialCraft2;
 import static gregtech.api.enums.Mods.NewHorizonsCoreMod;
 import static gregtech.api.enums.Mods.Railcraft;
 import static gregtech.api.enums.Mods.Thaumcraft;
+import static gregtech.api.enums.Variants.AlteredPricing;
+import static gregtech.api.enums.Variants.WirelessPower;
 import static gregtech.api.util.GTModHandler.getModItem;
 import static gregtech.api.util.GTRecipeBuilder.INGOTS;
 import static gregtech.api.util.GTRecipeBuilder.MINUTES;
@@ -49,6 +52,7 @@ import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.TierEU;
+import gregtech.api.enums.Variants;
 import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTOreDictUnificator;
 import gregtech.api.util.GTUtility;
@@ -75,6 +79,7 @@ public class ResearchStationAssemblyLine implements Runnable {
         addWirelessEnergyRecipes();
         addGodforgeRecipes();
         addBeamcraftingRecipes();
+        addCompressedQuantumBusRecipes();
 
         if (NewHorizonsCoreMod.isModLoaded() && Railcraft.isModLoaded()) {
             // Here instead of CoreMod to coincide with the non-AAL BEC Recipes
@@ -114,7 +119,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { Materials.DraconiumAwakened.getMolten(576), },
             ItemList.Casing_Coil_Infinity.get(1),
             60 * 20,
-            (int) TierEU.RECIPE_UEV);
+            (int) TierEU.RECIPE_UEV,
+            "assemblyLine/infinity_coil",
+            AlteredPricing);
 
         // Hypogen Coil
         TTRecipeAdder.addResearchableAssemblylineRecipe(
@@ -129,7 +136,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { Materials.Infinity.getMolten(576), },
             ItemList.Casing_Coil_Hypogen.get(1),
             60 * 20,
-            (int) TierEU.RECIPE_UIV);
+            (int) TierEU.RECIPE_UIV,
+            "assemblyLine/hypogen_coil",
+            AlteredPricing);
 
         // Eternal coil
         TTRecipeAdder.addResearchableAssemblylineRecipe(
@@ -146,7 +155,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { new FluidStack(FluidRegistry.getFluid("molten.hypogen"), 576), },
             ItemList.Casing_Coil_Eternal.get(1),
             60 * 20,
-            (int) TierEU.RECIPE_UMV);
+            (int) TierEU.RECIPE_UMV,
+            "assemblyLine/eternal_coil",
+            AlteredPricing);
 
         // EOH Controller Recipe.
         TTRecipeAdder.addResearchableAssemblylineRecipe(
@@ -187,7 +198,7 @@ public class ResearchStationAssemblyLine implements Runnable {
                     16,
                     50000,
                     2,
-                    new Object[] { ItemList.Hull_MAX.get(1L),
+                    new Object[] { ItemList.Hull_UHV.get(1L),
                         GTOreDictUnificator.get(OrePrefixes.wireGt04, Materials.SuperconductorUHV, 2L),
                         ItemList.Circuit_Chip_QPIC.get(2L), new Object[] { OrePrefixes.circuit.get(Materials.UHV), 2L },
                         ItemList.UHV_Coil.get(2L),
@@ -306,7 +317,7 @@ public class ResearchStationAssemblyLine implements Runnable {
                     32,
                     100000,
                     4,
-                    new Object[] { ItemList.Hull_MAX.get(1L),
+                    new Object[] { ItemList.Hull_UHV.get(1L),
                         GTOreDictUnificator.get(OrePrefixes.spring, Materials.SuperconductorUHVBase, 8L),
                         ItemList.Circuit_Chip_QPIC.get(2L), new Object[] { OrePrefixes.circuit.get(Materials.UHV), 2L },
                         ItemList.UHV_Coil.get(2L),
@@ -447,7 +458,9 @@ public class ResearchStationAssemblyLine implements Runnable {
                 GTModHandler.getIC2Coolant(10_000), Materials.Radon.getGas(2_500), },
             ItemList.Circuit_Wetwaremainframe.get(1L),
             2000,
-            300000);
+            300000,
+            "assemblyLine/wetware_mainframe",
+            AlteredPricing);
 
         // Bioware SuperComputer
         TTRecipeAdder.addResearchableAssemblylineRecipe(
@@ -471,7 +484,9 @@ public class ResearchStationAssemblyLine implements Runnable {
                 Materials.BioMediumSterilized.getFluid(10 * INGOTS), Materials.SuperCoolant.getFluid(10_000), },
             ItemList.Circuit_Biowaresupercomputer.get(1L),
             4000,
-            (int) TierEU.RECIPE_UV);
+            (int) TierEU.RECIPE_UV,
+            "assemblyLine/bio_computer",
+            AlteredPricing);
 
         // Bio Mainframe
         TTRecipeAdder.addResearchableAssemblylineRecipe(
@@ -502,7 +517,9 @@ public class ResearchStationAssemblyLine implements Runnable {
                 Materials.BioMediumSterilized.getFluid(20 * INGOTS), Materials.SuperCoolant.getFluid(20_000L), },
             ItemList.Circuit_Biomainframe.get(1L),
             6000,
-            (int) TierEU.RECIPE_UHV);
+            (int) TierEU.RECIPE_UHV,
+            "assemblyLine/bio_mainframe",
+            AlteredPricing);
 
         // Optical Assembly
         TTRecipeAdder.addResearchableAssemblylineRecipe(
@@ -511,7 +528,7 @@ public class ResearchStationAssemblyLine implements Runnable {
             256,
             (int) TierEU.RECIPE_UHV,
             16,
-            new Object[] { ItemList.Circuit_Board_Optical.get(1L), ItemList.Circuit_OpticalProcessor.get(4L),
+            new Object[] { ItemList.Circuit_Board_Optical.get(1L), ItemList.Circuit_OpticalProcessor.get(2L),
                 ItemList.Circuit_Parts_InductorXSMD.get(16L), ItemList.Circuit_Parts_CapacitorXSMD.get(20L),
                 ItemList.Circuit_Parts_ResistorXSMD.get(20L), ItemList.Circuit_Chip_NOR.get(32L),
                 ItemList.Circuit_Chip_Ram.get(64L),
@@ -524,7 +541,9 @@ public class ResearchStationAssemblyLine implements Runnable {
                 new FluidStack(FluidRegistry.getFluid("oganesson"), 500) },
             ItemList.Circuit_OpticalAssembly.get(1L),
             20 * 20,
-            (int) TierEU.RECIPE_UHV);
+            (int) TierEU.RECIPE_UHV,
+            "assemblyLine/optical_assembly",
+            AlteredPricing);
 
         // Optical Computer
         TTRecipeAdder.addResearchableAssemblylineRecipe(
@@ -533,7 +552,7 @@ public class ResearchStationAssemblyLine implements Runnable {
             512,
             4_000_000,
             32,
-            new Object[] { ItemList.Circuit_Board_Optical.get(2L), ItemList.Circuit_OpticalAssembly.get(4L),
+            new Object[] { ItemList.Circuit_Board_Optical.get(2L), ItemList.Circuit_OpticalAssembly.get(2L),
                 ItemList.Circuit_Parts_TransistorXSMD.get(24L), ItemList.Circuit_Parts_ResistorXSMD.get(24L),
                 ItemList.Circuit_Parts_CapacitorXSMD.get(24L), ItemList.Circuit_Parts_DiodeXSMD.get(24L),
                 ItemList.Circuit_Chip_NOR.get(64L), ItemList.Circuit_Chip_SoC2.get(32L),
@@ -547,7 +566,9 @@ public class ResearchStationAssemblyLine implements Runnable {
                 new FluidStack(FluidRegistry.getFluid("oganesson"), 1_000) },
             ItemList.Circuit_OpticalComputer.get(1L),
             200 * 20,
-            (int) TierEU.RECIPE_UHV);
+            (int) TierEU.RECIPE_UHV,
+            "assemblyLine/optical_computer",
+            AlteredPricing);
 
         // Optical Mainframe
         TTRecipeAdder.addResearchableAssemblylineRecipe(
@@ -557,7 +578,7 @@ public class ResearchStationAssemblyLine implements Runnable {
             (int) TierEU.RECIPE_UEV,
             64,
             new Object[] { GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.Tritanium, 8),
-                ItemList.Circuit_OpticalComputer.get(4L), ItemList.Circuit_Parts_InductorXSMD.get(32L),
+                ItemList.Circuit_OpticalComputer.get(2L), ItemList.Circuit_Parts_InductorXSMD.get(32L),
                 ItemList.Circuit_Parts_TransistorXSMD.get(32L), ItemList.Circuit_Parts_ResistorXSMD.get(32L),
                 ItemList.Circuit_Parts_CapacitorXSMD.get(32L), ItemList.Circuit_Parts_DiodeXSMD.get(32L),
                 ItemList.Circuit_Chip_SoC2.get(64L),
@@ -573,7 +594,9 @@ public class ResearchStationAssemblyLine implements Runnable {
                 new FluidStack(FluidRegistry.getFluid("oganesson"), 2_000) },
             ItemList.Circuit_OpticalMainframe.get(1L),
             300 * 20,
-            (int) TierEU.RECIPE_UEV);
+            (int) TierEU.RECIPE_UIV,
+            "assemblyLine/optical_mainframe",
+            AlteredPricing);
 
         // Laser Vacuum Mirror
         TTRecipeAdder.addResearchableAssemblylineRecipe(
@@ -1157,7 +1180,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { fluid_0, fluid_1, fluid_2 },
             ItemList.Electric_Motor_UHV.get(1L),
             crafting_time_in_ticks,
-            crafting_eu_per_tick);
+            crafting_eu_per_tick,
+            "assemblyLine/uhv_motor",
+            AlteredPricing);
 
         // -------------------------------------------------------------
 
@@ -1179,7 +1204,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { fluid_0, fluid_1, fluid_2 },
             ItemList.Electric_Pump_UHV.get(1),
             crafting_time_in_ticks,
-            crafting_eu_per_tick);
+            crafting_eu_per_tick,
+            "assemblyLine/uhv_pump",
+            AlteredPricing);
 
         // -------------------------------------------------------------
 
@@ -1200,7 +1227,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { fluid_0, fluid_1, fluid_2 },
             ItemList.Conveyor_Module_UHV.get(1),
             crafting_time_in_ticks,
-            crafting_eu_per_tick);
+            crafting_eu_per_tick,
+            "assemblyLine/uhv_conveyor",
+            AlteredPricing);
 
         // -------------------------------------------------------------
 
@@ -1223,7 +1252,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { fluid_0, fluid_1, fluid_2 },
             ItemList.Robot_Arm_UHV.get(1L),
             crafting_time_in_ticks,
-            crafting_eu_per_tick);
+            crafting_eu_per_tick,
+            "assemblyLine/uhv_robot_arm",
+            AlteredPricing);
 
         // -------------------------------------------------------------
 
@@ -1245,7 +1276,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { fluid_0, fluid_1, fluid_2 },
             ItemList.Electric_Piston_UHV.get(1),
             crafting_time_in_ticks,
-            crafting_eu_per_tick);
+            crafting_eu_per_tick,
+            "assemblyLine/uhv_piston",
+            AlteredPricing);
 
         // -------------------------------------------------------------
 
@@ -1269,7 +1302,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { fluid_0, fluid_1 },
             ItemList.Emitter_UHV.get(1L),
             crafting_time_in_ticks,
-            crafting_eu_per_tick);
+            crafting_eu_per_tick,
+            "assemblyLine/uhv_emitter",
+            AlteredPricing);
 
         // -------------------------------------------------------------
 
@@ -1293,7 +1328,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { fluid_0, fluid_1 },
             ItemList.Sensor_UHV.get(1L),
             crafting_time_in_ticks,
-            crafting_eu_per_tick);
+            crafting_eu_per_tick,
+            "assemblyLine/uhv_sensor",
+            AlteredPricing);
 
         // ---------------------------------------------------------------------
 
@@ -1320,7 +1357,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { fluid_0, fluid_1 },
             ItemList.Field_Generator_UHV.get(1L),
             crafting_time_in_ticks,
-            crafting_eu_per_tick);
+            crafting_eu_per_tick,
+            "assemblyLine/uhv_field_gen",
+            AlteredPricing);
     }
 
     private void itemPartsUEVAsslineRecipes() {
@@ -1367,7 +1406,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { fluid_0, fluid_1, fluid_2 },
             ItemList.Electric_Motor_UEV.get(1L),
             crafting_time_in_ticks,
-            crafting_eu_per_tick);
+            crafting_eu_per_tick,
+            "assemblyLine/uev_motor",
+            AlteredPricing);
 
         // -------------------------------------------------------------
 
@@ -1389,7 +1430,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { fluid_0, fluid_1, fluid_2 },
             ItemList.Electric_Pump_UEV.get(1),
             crafting_time_in_ticks,
-            crafting_eu_per_tick);
+            crafting_eu_per_tick,
+            "assemblyLine/uev_pump",
+            AlteredPricing);
 
         // -------------------------------------------------------------
 
@@ -1411,7 +1454,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { fluid_0, fluid_1, fluid_2 },
             ItemList.Conveyor_Module_UEV.get(1),
             crafting_time_in_ticks,
-            crafting_eu_per_tick);
+            crafting_eu_per_tick,
+            "assemblyLine/uev_conveyor",
+            AlteredPricing);
 
         // -------------------------------------------------------------
 
@@ -1434,7 +1479,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { fluid_0, fluid_1, fluid_2 },
             ItemList.Robot_Arm_UEV.get(1L),
             crafting_time_in_ticks,
-            crafting_eu_per_tick);
+            crafting_eu_per_tick,
+            "assemblyLine/uev_robot_arm",
+            AlteredPricing);
 
         // -------------------------------------------------------------
 
@@ -1456,7 +1503,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { fluid_0, fluid_1, fluid_2 },
             ItemList.Electric_Piston_UEV.get(1),
             crafting_time_in_ticks,
-            crafting_eu_per_tick);
+            crafting_eu_per_tick,
+            "assemblyLine/uev_piston",
+            AlteredPricing);
 
         // -------------------------------------------------------------
 
@@ -1480,7 +1529,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { fluid_0, fluid_1 },
             ItemList.Emitter_UEV.get(1L),
             crafting_time_in_ticks,
-            crafting_eu_per_tick);
+            crafting_eu_per_tick,
+            "assemblyLine/uev_emitter",
+            AlteredPricing);
 
         // -------------------------------------------------------------
 
@@ -1503,7 +1554,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { fluid_0, fluid_1 },
             ItemList.Sensor_UEV.get(1L),
             crafting_time_in_ticks,
-            crafting_eu_per_tick);
+            crafting_eu_per_tick,
+            "assemblyLine/uev_sensor",
+            AlteredPricing);
 
         // ---------------------------------------------------------------------
 
@@ -1530,7 +1583,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { fluid_0, fluid_1 },
             ItemList.Field_Generator_UEV.get(1L),
             crafting_time_in_ticks,
-            crafting_eu_per_tick);
+            crafting_eu_per_tick,
+            "assemblyLine/uev_field_gen",
+            AlteredPricing);
     }
 
     private void itemPartsUIVAsslineRecipes() {
@@ -1577,7 +1632,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { fluid_0, fluid_1, fluid_2 },
             ItemList.Electric_Motor_UIV.get(1L),
             crafting_time_in_ticks,
-            crafting_eu_per_tick);
+            crafting_eu_per_tick,
+            "assemblyLine/uiv_motor",
+            AlteredPricing);
 
         // -------------------------------------------------------------
 
@@ -1599,7 +1656,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { fluid_0, fluid_1, fluid_2 },
             ItemList.Electric_Pump_UIV.get(1),
             crafting_time_in_ticks,
-            crafting_eu_per_tick);
+            crafting_eu_per_tick,
+            "assemblyLine/uiv_pump",
+            AlteredPricing);
 
         // -------------------------------------------------------------
 
@@ -1621,7 +1680,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { fluid_0, fluid_1, fluid_2 },
             ItemList.Conveyor_Module_UIV.get(1),
             crafting_time_in_ticks,
-            crafting_eu_per_tick);
+            crafting_eu_per_tick,
+            "assemblyLine/uiv_conveyor",
+            AlteredPricing);
 
         // -------------------------------------------------------------
 
@@ -1644,7 +1705,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { fluid_0, fluid_1, fluid_2 },
             ItemList.Robot_Arm_UIV.get(1L),
             crafting_time_in_ticks,
-            crafting_eu_per_tick);
+            crafting_eu_per_tick,
+            "assemblyLine/uiv_robot_arm",
+            AlteredPricing);
 
         // -------------------------------------------------------------
 
@@ -1667,7 +1730,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { fluid_0, fluid_1, fluid_2 },
             ItemList.Electric_Piston_UIV.get(1),
             crafting_time_in_ticks,
-            crafting_eu_per_tick);
+            crafting_eu_per_tick,
+            "assemblyLine/uiv_piston",
+            AlteredPricing);
 
         // -------------------------------------------------------------
 
@@ -1688,7 +1753,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { fluid_0, fluid_1 },
             ItemList.Emitter_UIV.get(1L),
             crafting_time_in_ticks,
-            crafting_eu_per_tick);
+            crafting_eu_per_tick,
+            "assemblyLine/uiv_emitter",
+            AlteredPricing);
 
         // -------------------------------------------------------------
 
@@ -1709,7 +1776,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { fluid_0, fluid_1 },
             ItemList.Sensor_UIV.get(1L),
             crafting_time_in_ticks,
-            crafting_eu_per_tick);
+            crafting_eu_per_tick,
+            "assemblyLine/uiv_sensor",
+            AlteredPricing);
 
         // ---------------------------------------------------------------------
 
@@ -1737,7 +1806,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { fluid_0, fluid_1 },
             ItemList.Field_Generator_UIV.get(1L),
             crafting_time_in_ticks,
-            crafting_eu_per_tick);
+            crafting_eu_per_tick,
+            "assemblyLine/uiv_field_gen",
+            AlteredPricing);
 
         // ---------------------------------------------------------------------
 
@@ -1782,7 +1853,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { fluid_0, fluid_1, fluid_2, fluid_3 },
             ItemList.Electric_Motor_UMV.get(1L),
             crafting_time_in_ticks,
-            crafting_eu_per_tick);
+            crafting_eu_per_tick,
+            "assemblyLine/umv_motor",
+            AlteredPricing);
 
         // -------------------------------------------------------------
 
@@ -1804,7 +1877,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { fluid_0, fluid_1, fluid_2, fluid_3 },
             ItemList.Electric_Pump_UMV.get(1),
             crafting_time_in_ticks,
-            crafting_eu_per_tick);
+            crafting_eu_per_tick,
+            "assemblyLine/umv_pump",
+            AlteredPricing);
 
         // -------------------------------------------------------------
 
@@ -1826,7 +1901,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { fluid_0, fluid_1, fluid_2, fluid_3 },
             ItemList.Conveyor_Module_UMV.get(1),
             crafting_time_in_ticks,
-            crafting_eu_per_tick);
+            crafting_eu_per_tick,
+            "assemblyLine/umv_conveyor",
+            AlteredPricing);
 
         // -------------------------------------------------------------
 
@@ -1849,7 +1926,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { fluid_0, fluid_1, fluid_2, fluid_3 },
             ItemList.Robot_Arm_UMV.get(1L),
             crafting_time_in_ticks,
-            crafting_eu_per_tick);
+            crafting_eu_per_tick,
+            "assemblyLine/umv_robot_arm",
+            AlteredPricing);
 
         // -------------------------------------------------------------
 
@@ -1872,7 +1951,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { fluid_0, fluid_1, fluid_2, fluid_3 },
             ItemList.Electric_Piston_UMV.get(1),
             crafting_time_in_ticks,
-            crafting_eu_per_tick);
+            crafting_eu_per_tick,
+            "assemblyLine/umv_piston",
+            AlteredPricing);
 
         // -------------------------------------------------------------
 
@@ -1894,7 +1975,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { fluid_0, fluid_1, fluid_2 },
             ItemList.Emitter_UMV.get(1L),
             crafting_time_in_ticks,
-            crafting_eu_per_tick);
+            crafting_eu_per_tick,
+            "assemblyLine/umv_emitter",
+            AlteredPricing);
 
         // -------------------------------------------------------------
 
@@ -1915,7 +1998,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { fluid_0, fluid_1, fluid_2 },
             ItemList.Sensor_UMV.get(1L),
             crafting_time_in_ticks,
-            crafting_eu_per_tick);
+            crafting_eu_per_tick,
+            "assemblyLine/umv_sensor",
+            AlteredPricing);
 
         // ---------------------------------------------------------------------
 
@@ -1936,7 +2021,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { fluid_0, fluid_1, fluid_2 },
             ItemList.Field_Generator_UMV.get(1L),
             crafting_time_in_ticks,
-            crafting_eu_per_tick);
+            crafting_eu_per_tick,
+            "assemblyLine/umv_field_gen",
+            AlteredPricing);
 
         // ---------------------------------------------------------------------
 
@@ -1995,7 +2082,9 @@ public class ResearchStationAssemblyLine implements Runnable {
                 dimensionallyShiftedSuperfluid8000 },
             ItemList.Electric_Motor_UXV.get(1L),
             craftingTimeInTicks,
-            craftingEuPerTick);
+            craftingEuPerTick,
+            "assemblyLine/uxv_motor",
+            AlteredPricing);
 
         // -------------------------------------------------------------
 
@@ -2021,7 +2110,9 @@ public class ResearchStationAssemblyLine implements Runnable {
                 dimensionallyShiftedSuperfluid8000 },
             ItemList.Electric_Pump_UXV.get(1),
             craftingTimeInTicks,
-            craftingEuPerTick);
+            craftingEuPerTick,
+            "assemblyLine/uxv_pump",
+            AlteredPricing);
 
         // -------------------------------------------------------------
 
@@ -2044,7 +2135,9 @@ public class ResearchStationAssemblyLine implements Runnable {
                 dimensionallyShiftedSuperfluid8000 },
             ItemList.Conveyor_Module_UXV.get(1),
             craftingTimeInTicks,
-            craftingEuPerTick);
+            craftingEuPerTick,
+            "assemblyLine/uxv_conveyor",
+            AlteredPricing);
 
         // -------------------------------------------------------------
 
@@ -2071,7 +2164,9 @@ public class ResearchStationAssemblyLine implements Runnable {
                 dimensionallyShiftedSuperfluid8000 },
             ItemList.Robot_Arm_UXV.get(1L),
             craftingTimeInTicks,
-            craftingEuPerTick);
+            craftingEuPerTick,
+            "assemblyLine/uxv_robot_arm",
+            AlteredPricing);
 
         // -------------------------------------------------------------
 
@@ -2098,7 +2193,9 @@ public class ResearchStationAssemblyLine implements Runnable {
                 dimensionallyShiftedSuperfluid8000 },
             ItemList.Electric_Piston_UXV.get(1),
             craftingTimeInTicks,
-            craftingEuPerTick);
+            craftingEuPerTick,
+            "assemblyLine/uxv_piston",
+            AlteredPricing);
 
         // -------------------------------------------------------------
 
@@ -2124,7 +2221,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { moltenMHDCSM_576, moltenSpaceTime_576, moltenUniversium_576, solderingAlloy_14_400 },
             ItemList.Emitter_UXV.get(1L),
             craftingTimeInTicks,
-            craftingEuPerTick);
+            craftingEuPerTick,
+            "assemblyLine/uxv_emitter",
+            AlteredPricing);
 
         // -------------------------------------------------------------
 
@@ -2148,7 +2247,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { moltenMHDCSM_576, moltenSpaceTime_576, moltenUniversium_576, solderingAlloy_14_400 },
             ItemList.Sensor_UXV.get(1L),
             craftingTimeInTicks,
-            craftingEuPerTick);
+            craftingEuPerTick,
+            "assemblyLine/uxv_sensor",
+            AlteredPricing);
 
         // ---------------------------------------------------------------------
 
@@ -2178,7 +2279,9 @@ public class ResearchStationAssemblyLine implements Runnable {
             new FluidStack[] { moltenMHDCSM_576, moltenSpaceTime_576, moltenUniversium_576, solderingAlloy_14_400 },
             ItemList.Field_Generator_UXV.get(1L),
             craftingTimeInTicks,
-            craftingEuPerTick);
+            craftingEuPerTick,
+            "assemblyLine/uxv_field_gen",
+            AlteredPricing);
 
         // ---------------------------------------------------------------------
 
@@ -2655,6 +2758,10 @@ public class ResearchStationAssemblyLine implements Runnable {
             (int) TierEU.RECIPE_UMV);
     }
 
+    /**
+     * UHV+ wireless energy hatches
+     * {@link gregtech.loaders.postload.recipes.AssemblerRecipes#loadWirelessEnergyRecipes()} for <UHV
+     */
     private void addWirelessEnergyRecipes() {
         int recipeDurationTicks = 20 * 20;
         int recipeEuPerTick = (int) TierEU.RECIPE_UMV;
@@ -2664,32 +2771,20 @@ public class ResearchStationAssemblyLine implements Runnable {
         int compPerSecond = 2000;
         int totalComputation = 500_000;
 
-        ItemStack[] energyHatches = { ItemList.Hatch_Energy_ULV.get(1), ItemList.Hatch_Energy_LV.get(1),
-            ItemList.Hatch_Energy_MV.get(1), ItemList.Hatch_Energy_HV.get(1), ItemList.Hatch_Energy_EV.get(1),
-            ItemList.Hatch_Energy_IV.get(1), ItemList.Hatch_Energy_LuV.get(1), ItemList.Hatch_Energy_ZPM.get(1),
-            ItemList.Hatch_Energy_UV.get(1), ItemList.Hatch_Energy_UHV.get(1), ItemList.Hatch_Energy_UEV.get(1L),
+        ItemStack[] energyHatches = { ItemList.Hatch_Energy_UHV.get(1), ItemList.Hatch_Energy_UEV.get(1L),
             ItemList.Hatch_Energy_UIV.get(1L), ItemList.Hatch_Energy_UMV.get(1L), ItemList.Hatch_Energy_UXV.get(1L) };
 
-        ItemStack[] energyHatches_4A = { CustomItemList.eM_energyMulti4_EV.get(1),
-            CustomItemList.eM_energyMulti4_IV.get(1), CustomItemList.eM_energyMulti4_LuV.get(1),
-            CustomItemList.eM_energyMulti4_ZPM.get(1), CustomItemList.eM_energyMulti4_UV.get(1),
-            CustomItemList.eM_energyMulti4_UHV.get(1), CustomItemList.eM_energyMulti4_UEV.get(1),
-            CustomItemList.eM_energyMulti4_UIV.get(1), CustomItemList.eM_energyMulti4_UMV.get(1),
-            CustomItemList.eM_energyMulti4_UXV.get(1) };
+        ItemStack[] energyHatches_4A = { CustomItemList.eM_energyMulti4_UHV.get(1),
+            CustomItemList.eM_energyMulti4_UEV.get(1), CustomItemList.eM_energyMulti4_UIV.get(1),
+            CustomItemList.eM_energyMulti4_UMV.get(1), CustomItemList.eM_energyMulti4_UXV.get(1) };
 
-        ItemStack[] energyHatches_16A = { CustomItemList.eM_energyMulti16_EV.get(1),
-            CustomItemList.eM_energyMulti16_IV.get(1), CustomItemList.eM_energyMulti16_LuV.get(1),
-            CustomItemList.eM_energyMulti16_ZPM.get(1), CustomItemList.eM_energyMulti16_UV.get(1),
-            CustomItemList.eM_energyMulti16_UHV.get(1), CustomItemList.eM_energyMulti16_UEV.get(1),
-            CustomItemList.eM_energyMulti16_UIV.get(1), CustomItemList.eM_energyMulti16_UMV.get(1),
-            CustomItemList.eM_energyMulti16_UXV.get(1) };
+        ItemStack[] energyHatches_16A = { CustomItemList.eM_energyMulti16_UHV.get(1),
+            CustomItemList.eM_energyMulti16_UEV.get(1), CustomItemList.eM_energyMulti16_UIV.get(1),
+            CustomItemList.eM_energyMulti16_UMV.get(1), CustomItemList.eM_energyMulti16_UXV.get(1) };
 
-        ItemStack[] energyHatches_64A = { CustomItemList.eM_energyMulti64_EV.get(1),
-            CustomItemList.eM_energyMulti64_IV.get(1), CustomItemList.eM_energyMulti64_LuV.get(1),
-            CustomItemList.eM_energyMulti64_ZPM.get(1), CustomItemList.eM_energyMulti64_UV.get(1),
-            CustomItemList.eM_energyMulti64_UHV.get(1), CustomItemList.eM_energyMulti64_UEV.get(1),
-            CustomItemList.eM_energyMulti64_UIV.get(1), CustomItemList.eM_energyMulti64_UMV.get(1),
-            CustomItemList.eM_energyMulti64_UXV.get(1) };
+        ItemStack[] energyHatches_64A = { CustomItemList.eM_energyMulti64_UHV.get(1),
+            CustomItemList.eM_energyMulti64_UEV.get(1), CustomItemList.eM_energyMulti64_UIV.get(1),
+            CustomItemList.eM_energyMulti64_UMV.get(1), CustomItemList.eM_energyMulti64_UXV.get(1) };
 
         ItemStack[] laserTargets_UXV = { CustomItemList.eM_energyTunnel1_UXV.get(1),
             CustomItemList.eM_energyTunnel2_UXV.get(1), CustomItemList.eM_energyTunnel3_UXV.get(1),
@@ -2697,50 +2792,27 @@ public class ResearchStationAssemblyLine implements Runnable {
             CustomItemList.eM_energyTunnel6_UXV.get(1), CustomItemList.eM_energyTunnel7_UXV.get(1),
             CustomItemList.eM_energyTunnel8_UXV.get(1), CustomItemList.eM_energyTunnel9_UXV.get(1) };
 
-        Object[] circuitsTierPlusOne = { new Object[] { OrePrefixes.circuit.get(Materials.LV), 4L },
-            new Object[] { OrePrefixes.circuit.get(Materials.MV), 4L },
-            new Object[] { OrePrefixes.circuit.get(Materials.HV), 4L },
-            new Object[] { OrePrefixes.circuit.get(Materials.EV), 4L },
-            new Object[] { OrePrefixes.circuit.get(Materials.IV), 4L },
-            new Object[] { OrePrefixes.circuit.get(Materials.LuV), 4L },
-            new Object[] { OrePrefixes.circuit.get(Materials.ZPM), 4L },
-            new Object[] { OrePrefixes.circuit.get(Materials.UV), 4L },
-            new Object[] { OrePrefixes.circuit.get(Materials.UHV), 4L },
-            new Object[] { OrePrefixes.circuit.get(Materials.UEV), 4L },
+        Object[] circuitsTierPlusOne = { new Object[] { OrePrefixes.circuit.get(Materials.UEV), 4L },
             new Object[] { OrePrefixes.circuit.get(Materials.UIV), 4L },
             new Object[] { OrePrefixes.circuit.get(Materials.UMV), 4L },
             new Object[] { OrePrefixes.circuit.get(Materials.UXV), 4L },
             new Object[] { OrePrefixes.circuit.get(Materials.MAX), 4L } };
 
-        ItemStack[] wirelessHatches = { ItemList.Wireless_Hatch_Energy_ULV.get(1),
-            ItemList.Wireless_Hatch_Energy_LV.get(1), ItemList.Wireless_Hatch_Energy_MV.get(1),
-            ItemList.Wireless_Hatch_Energy_HV.get(1), ItemList.Wireless_Hatch_Energy_EV.get(1),
-            ItemList.Wireless_Hatch_Energy_IV.get(1), ItemList.Wireless_Hatch_Energy_LuV.get(1),
-            ItemList.Wireless_Hatch_Energy_ZPM.get(1), ItemList.Wireless_Hatch_Energy_UV.get(1),
-            ItemList.Wireless_Hatch_Energy_UHV.get(1), ItemList.Wireless_Hatch_Energy_UEV.get(1),
-            ItemList.Wireless_Hatch_Energy_UIV.get(1), ItemList.Wireless_Hatch_Energy_UMV.get(1),
-            ItemList.Wireless_Hatch_Energy_UXV.get(1) };
+        ItemStack[] wirelessHatches = { ItemList.Wireless_Hatch_Energy_UHV.get(1),
+            ItemList.Wireless_Hatch_Energy_UEV.get(1), ItemList.Wireless_Hatch_Energy_UIV.get(1),
+            ItemList.Wireless_Hatch_Energy_UMV.get(1), ItemList.Wireless_Hatch_Energy_UXV.get(1) };
 
-        ItemStack[] wirelessHatches_4A = { CustomItemList.eM_energyWirelessMulti4_EV.get(1),
-            CustomItemList.eM_energyWirelessMulti4_IV.get(1), CustomItemList.eM_energyWirelessMulti4_LuV.get(1),
-            CustomItemList.eM_energyWirelessMulti4_ZPM.get(1), CustomItemList.eM_energyWirelessMulti4_UV.get(1),
-            CustomItemList.eM_energyWirelessMulti4_UHV.get(1), CustomItemList.eM_energyWirelessMulti4_UEV.get(1),
-            CustomItemList.eM_energyWirelessMulti4_UIV.get(1), CustomItemList.eM_energyWirelessMulti4_UMV.get(1),
-            CustomItemList.eM_energyWirelessMulti4_UXV.get(1) };
+        ItemStack[] wirelessHatches_4A = { CustomItemList.eM_energyWirelessMulti4_UHV.get(1),
+            CustomItemList.eM_energyWirelessMulti4_UEV.get(1), CustomItemList.eM_energyWirelessMulti4_UIV.get(1),
+            CustomItemList.eM_energyWirelessMulti4_UMV.get(1), CustomItemList.eM_energyWirelessMulti4_UXV.get(1) };
 
-        ItemStack[] wirelessHatches_16A = { CustomItemList.eM_energyWirelessMulti16_EV.get(1),
-            CustomItemList.eM_energyWirelessMulti16_IV.get(1), CustomItemList.eM_energyWirelessMulti16_LuV.get(1),
-            CustomItemList.eM_energyWirelessMulti16_ZPM.get(1), CustomItemList.eM_energyWirelessMulti16_UV.get(1),
-            CustomItemList.eM_energyWirelessMulti16_UHV.get(1), CustomItemList.eM_energyWirelessMulti16_UEV.get(1),
-            CustomItemList.eM_energyWirelessMulti16_UIV.get(1), CustomItemList.eM_energyWirelessMulti16_UMV.get(1),
-            CustomItemList.eM_energyWirelessMulti16_UXV.get(1) };
+        ItemStack[] wirelessHatches_16A = { CustomItemList.eM_energyWirelessMulti16_UHV.get(1),
+            CustomItemList.eM_energyWirelessMulti16_UEV.get(1), CustomItemList.eM_energyWirelessMulti16_UIV.get(1),
+            CustomItemList.eM_energyWirelessMulti16_UMV.get(1), CustomItemList.eM_energyWirelessMulti16_UXV.get(1) };
 
-        ItemStack[] wirelessHatches_64A = { CustomItemList.eM_energyWirelessMulti64_EV.get(1),
-            CustomItemList.eM_energyWirelessMulti64_IV.get(1), CustomItemList.eM_energyWirelessMulti64_LuV.get(1),
-            CustomItemList.eM_energyWirelessMulti64_ZPM.get(1), CustomItemList.eM_energyWirelessMulti64_UV.get(1),
-            CustomItemList.eM_energyWirelessMulti64_UHV.get(1), CustomItemList.eM_energyWirelessMulti64_UEV.get(1),
-            CustomItemList.eM_energyWirelessMulti64_UIV.get(1), CustomItemList.eM_energyWirelessMulti64_UMV.get(1),
-            CustomItemList.eM_energyWirelessMulti64_UXV.get(1) };
+        ItemStack[] wirelessHatches_64A = { CustomItemList.eM_energyWirelessMulti64_UHV.get(1),
+            CustomItemList.eM_energyWirelessMulti64_UEV.get(1), CustomItemList.eM_energyWirelessMulti64_UIV.get(1),
+            CustomItemList.eM_energyWirelessMulti64_UMV.get(1), CustomItemList.eM_energyWirelessMulti64_UXV.get(1) };
 
         ItemStack[] wirelessLasers = { CustomItemList.eM_energyWirelessTunnel1_UXV.get(1),
             CustomItemList.eM_energyWirelessTunnel2_UXV.get(1), CustomItemList.eM_energyWirelessTunnel3_UXV.get(1),
@@ -2749,98 +2821,99 @@ public class ResearchStationAssemblyLine implements Runnable {
             CustomItemList.eM_energyWirelessTunnel8_UXV.get(1), CustomItemList.eM_energyWirelessTunnel9_UXV.get(1) };
 
         // ------------------------ Wireless EU hatches ------------------------
+        if (!Variants.checkIfActive(WirelessPower)) {
+            for (int i = 0; i < wirelessHatches.length; i++) {
 
-        for (int i = 0; i < wirelessHatches.length; i++) {
+                TTRecipeAdder.addResearchableAssemblylineRecipe(
+                    (i == 0) ? ItemList.Wireless_Hatch_Energy_UV.get(1) : wirelessHatches[i - 1],
+                    totalComputation,
+                    compPerSecond,
+                    researchEuPerTick,
+                    researchAmperage,
+                    new Object[] { energyHatches[i], new ItemStack(compactFusionCoil, 1),
+                        ItemList.Casing_Coil_Superconductor.get(1), CustomItemList.Machine_Multi_Transformer.get(1),
+                        CustomItemList.eM_Power.get(2),
+                        GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SpaceTime, 2),
+                        GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.Infinity, 1), circuitsTierPlusOne[i],
+                        ItemList.EnergisedTesseract.get(1) },
+                    new FluidStack[] { MaterialMisc.MUTATED_LIVING_SOLDER.getFluidStack(9 * INGOTS),
+                        Materials.ExcitedDTEC.getFluid(500) },
+                    wirelessHatches[i],
+                    recipeDurationTicks,
+                    recipeEuPerTick);
+            }
 
-            TTRecipeAdder.addResearchableAssemblylineRecipe(
-                (i == 0) ? ItemList.Tesseract.get(1) : wirelessHatches[i - 1],
-                totalComputation,
-                compPerSecond,
-                researchEuPerTick,
-                researchAmperage,
-                new Object[] { energyHatches[i], new ItemStack(compactFusionCoil, 1),
-                    ItemList.Casing_Coil_Superconductor.get(1), CustomItemList.Machine_Multi_Transformer.get(1),
-                    CustomItemList.eM_Power.get(2),
-                    GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SpaceTime, 2),
-                    GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.Infinity, 1), circuitsTierPlusOne[i],
-                    ItemList.EnergisedTesseract.get(1) },
-                new FluidStack[] { MaterialMisc.MUTATED_LIVING_SOLDER.getFluidStack(9 * INGOTS),
-                    Materials.ExcitedDTEC.getFluid(500) },
-                wirelessHatches[i],
-                recipeDurationTicks,
-                recipeEuPerTick);
-        }
+            // ------------------------ 4A Wireless EU hatches ------------------------
 
-        // ------------------------ 4A Wireless EU hatches ------------------------
+            for (int i = 0; i < wirelessHatches_4A.length; i++) {
 
-        for (int i = 0; i < wirelessHatches_4A.length; i++) {
+                TTRecipeAdder.addResearchableAssemblylineRecipe(
+                    energyHatches_4A[i],
+                    totalComputation * 4,
+                    compPerSecond * 4,
+                    researchEuPerTick,
+                    researchAmperage * 2,
+                    new Object[] { energyHatches_4A[i], new ItemStack(compactFusionCoil, 1, 1),
+                        ItemList.Casing_Coil_Superconductor.get(1), CustomItemList.Machine_Multi_Transformer.get(1),
+                        CustomItemList.eM_Power.get(4),
+                        GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SpaceTime, 4),
+                        GTOreDictUnificator.get("plateTripleShirabon", 4L),
+                        GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.Flerovium, 4), circuitsTierPlusOne[i],
+                        ItemList.EnergisedTesseract.get(1) },
+                    new FluidStack[] { MaterialMisc.MUTATED_LIVING_SOLDER.getFluidStack(36 * INGOTS),
+                        Materials.ExcitedDTEC.getFluid(2_000) },
+                    wirelessHatches_4A[i],
+                    recipeDurationTicks,
+                    recipeEuPerTick);
+            }
 
-            TTRecipeAdder.addResearchableAssemblylineRecipe(
-                energyHatches_4A[i],
-                totalComputation * 4,
-                compPerSecond * 4,
-                researchEuPerTick,
-                researchAmperage * 2,
-                new Object[] { energyHatches_4A[i], new ItemStack(compactFusionCoil, 1, 1),
-                    ItemList.Casing_Coil_Superconductor.get(1), CustomItemList.Machine_Multi_Transformer.get(1),
-                    CustomItemList.eM_Power.get(4),
-                    GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SpaceTime, 4),
-                    GTOreDictUnificator.get("plateTripleShirabon", 4L),
-                    GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.Flerovium, 4), circuitsTierPlusOne[i + 4],
-                    ItemList.EnergisedTesseract.get(1) },
-                new FluidStack[] { MaterialMisc.MUTATED_LIVING_SOLDER.getFluidStack(36 * INGOTS),
-                    Materials.ExcitedDTEC.getFluid(2_000) },
-                wirelessHatches_4A[i],
-                recipeDurationTicks,
-                recipeEuPerTick);
-        }
+            // ------------------------ 16A Wireless EU hatches ------------------------
 
-        // ------------------------ 16A Wireless EU hatches ------------------------
+            for (int i = 0; i < wirelessHatches_16A.length; i++) {
 
-        for (int i = 0; i < wirelessHatches_16A.length; i++) {
+                TTRecipeAdder.addResearchableAssemblylineRecipe(
+                    energyHatches_16A[i],
+                    totalComputation * 16,
+                    compPerSecond * 16,
+                    researchEuPerTick,
+                    researchAmperage * 4,
+                    new Object[] { energyHatches_16A[i], new ItemStack(compactFusionCoil, 1, 2),
+                        ItemList.Casing_Coil_Superconductor.get(1), CustomItemList.Machine_Multi_Transformer.get(1),
+                        CustomItemList.eM_Power.get(16),
+                        GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SpaceTime, 16),
+                        GTOreDictUnificator.get("plateTripleShirabon", 16L),
+                        GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.TranscendentMetal, 4),
+                        circuitsTierPlusOne[i], ItemList.EnergisedTesseract.get(1) },
+                    new FluidStack[] { MaterialMisc.MUTATED_LIVING_SOLDER.getFluidStack(2 * STACKS + 16 * INGOTS),
+                        Materials.ExcitedDTEC.getFluid(8_000) },
+                    wirelessHatches_16A[i],
+                    recipeDurationTicks,
+                    recipeEuPerTick);
+            }
 
-            TTRecipeAdder.addResearchableAssemblylineRecipe(
-                energyHatches_16A[i],
-                totalComputation * 16,
-                compPerSecond * 16,
-                researchEuPerTick,
-                researchAmperage * 4,
-                new Object[] { energyHatches_16A[i], new ItemStack(compactFusionCoil, 1, 2),
-                    ItemList.Casing_Coil_Superconductor.get(1), CustomItemList.Machine_Multi_Transformer.get(1),
-                    CustomItemList.eM_Power.get(16),
-                    GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SpaceTime, 16),
-                    GTOreDictUnificator.get("plateTripleShirabon", 16L),
-                    GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.TranscendentMetal, 4),
-                    circuitsTierPlusOne[i + 4], ItemList.EnergisedTesseract.get(1) },
-                new FluidStack[] { MaterialMisc.MUTATED_LIVING_SOLDER.getFluidStack(2 * STACKS + 16 * INGOTS),
-                    Materials.ExcitedDTEC.getFluid(8_000) },
-                wirelessHatches_16A[i],
-                recipeDurationTicks,
-                recipeEuPerTick);
-        }
+            // ------------------------ 64A Wireless EU hatches ------------------------
 
-        // ------------------------ 64A Wireless EU hatches ------------------------
+            for (int i = 0; i < wirelessHatches_64A.length; i++) {
 
-        for (int i = 0; i < wirelessHatches_64A.length; i++) {
-
-            TTRecipeAdder.addResearchableAssemblylineRecipe(
-                energyHatches_64A[i],
-                totalComputation * 64,
-                compPerSecond * 64,
-                researchEuPerTick,
-                researchAmperage * 8,
-                new Object[] { energyHatches_64A[i], new ItemStack(compactFusionCoil, 1, 3),
-                    ItemList.Casing_Coil_Superconductor.get(1), CustomItemList.Machine_Multi_Transformer.get(1),
-                    CustomItemList.eM_Power.get(64),
-                    GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SpaceTime, 64),
-                    GTOreDictUnificator.get("plateTripleShirabon", 64L),
-                    GTOreDictUnificator.get("plateDenseMetastableOganesson", 4), circuitsTierPlusOne[i + 4],
-                    ItemList.EnergisedTesseract.get(1) },
-                new FluidStack[] { MaterialMisc.MUTATED_LIVING_SOLDER.getFluidStack(9 * STACKS),
-                    Materials.ExcitedDTEC.getFluid(32_000) },
-                wirelessHatches_64A[i],
-                recipeDurationTicks,
-                recipeEuPerTick);
+                TTRecipeAdder.addResearchableAssemblylineRecipe(
+                    energyHatches_64A[i],
+                    totalComputation * 64,
+                    compPerSecond * 64,
+                    researchEuPerTick,
+                    researchAmperage * 8,
+                    new Object[] { energyHatches_64A[i], new ItemStack(compactFusionCoil, 1, 3),
+                        ItemList.Casing_Coil_Superconductor.get(1), CustomItemList.Machine_Multi_Transformer.get(1),
+                        CustomItemList.eM_Power.get(64),
+                        GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SpaceTime, 64),
+                        GTOreDictUnificator.get("plateTripleShirabon", 64L),
+                        GTOreDictUnificator.get("plateDenseMetastableOganesson", 4), circuitsTierPlusOne[i],
+                        ItemList.EnergisedTesseract.get(1) },
+                    new FluidStack[] { MaterialMisc.MUTATED_LIVING_SOLDER.getFluidStack(9 * STACKS),
+                        Materials.ExcitedDTEC.getFluid(32_000) },
+                    wirelessHatches_64A[i],
+                    recipeDurationTicks,
+                    recipeEuPerTick);
+            }
         }
 
         // ------------------------ Wireless UXV Lasers ------------------------
@@ -2993,6 +3066,187 @@ public class ResearchStationAssemblyLine implements Runnable {
             30 * SECONDS,
             (int) TierEU.RECIPE_UMV);
 
+    }
+
+    private void addCompressedQuantumBusRecipes() {
+        if (!AvaritiaAddons.isModLoaded() && !DraconicEvolution.isModLoaded()) {
+            return;
+        }
+        // Input
+        {
+            // UHV Tier
+            TTRecipeAdder.addResearchableAssemblylineRecipe(
+                ItemList.Hatch_Input_Bus_MAX.get(1),
+                240_000,
+                24_000,
+                (int) TierEU.RECIPE_UV,
+                4,
+                new Object[] { ItemList.Hatch_Input_Bus_MAX.get(1), ItemList.Electric_Piston_UHV.get(2),
+                    ItemList.Quantum_Chest_HV.get(6), new Object[] { OrePrefixes.circuit.get(Materials.UEV), 1 },
+                    GTOreDictUnificator.get(OrePrefixes.plateSuperdense, Materials.Neutronium, 1),
+                    ItemList.Field_Generator_UV.get(4) },
+                new FluidStack[] { Materials.Polybenzimidazole.getMolten(128 * INGOTS) },
+                ItemList.CompressedInputBusUHV.get(1),
+                25 * SECONDS,
+                (int) TierEU.UHV);
+
+            // UEV Tier
+            TTRecipeAdder.addResearchableAssemblylineRecipe(
+                ItemList.Casing_UEV.get(1),
+                300_000,
+                30_000,
+                (int) TierEU.RECIPE_UHV,
+                4,
+                new Object[] { ItemList.Hull_UEV.get(1), getModItem(AvaritiaAddons.ID, "CompressedChest", 8),
+                    ItemList.Electric_Piston_UEV.get(2), ItemList.Quantum_Chest_EV.get(8),
+                    new Object[] { OrePrefixes.circuit.get(Materials.UIV), 1 },
+                    MaterialsElements.STANDALONE.HYPOGEN.getPlateSuperdense(1), ItemList.Field_Generator_UHV.get(8) },
+                new FluidStack[] { Materials.Polybenzimidazole.getMolten(32 * INGOTS) },
+                ItemList.CompressedInputBusUEV.get(1),
+                25 * SECONDS,
+                (int) TierEU.UEV);
+
+            // UIV Tier
+            TTRecipeAdder.addResearchableAssemblylineRecipe(
+                ItemList.Casing_UIV.get(1),
+                600_000,
+                60_000,
+                (int) TierEU.RECIPE_UEV,
+                4,
+                new Object[] { ItemList.Hull_UIV.get(1), getModItem(DraconicEvolution.ID, "draconiumChest", 4, 0),
+                    ItemList.Electric_Piston_UIV.get(2), ItemList.Quantum_Chest_IV.get(4),
+                    new Object[] { OrePrefixes.circuit.get(Materials.UMV), 1 },
+                    MaterialsElements.STANDALONE.CELESTIAL_TUNGSTEN.getPlateSuperdense(1),
+                    ItemList.Field_Generator_UEV.get(16) },
+                new FluidStack[] { Materials.RadoxPolymer.getMolten(64 * INGOTS) },
+                ItemList.CompressedInputBusUIV.get(1),
+                25 * SECONDS,
+                (int) TierEU.UIV);
+
+            // UMV Tier
+            TTRecipeAdder.addResearchableAssemblylineRecipe(
+                ItemList.Casing_UMV.get(1),
+                1_200_000,
+                120_000,
+                (int) TierEU.RECIPE_UIV,
+                1024,
+                new Object[] { ItemList.Hull_UMV.get(1), getModItem(DraconicEvolution.ID, "draconiumChest", 6, 0),
+                    ItemList.Electric_Piston_UMV.get(2), ItemList.Quantum_Chest_IV.get(6),
+                    new Object[] { OrePrefixes.circuit.get(Materials.UXV), 1 },
+                    GTOreDictUnificator.get(OrePrefixes.plateSuperdense, Materials.SpaceTime, 1),
+                    ItemList.Field_Generator_UIV.get(32) },
+                new FluidStack[] { Materials.RadoxPolymer.getMolten(128 * INGOTS) },
+                ItemList.CompressedInputBusUMV.get(1),
+                25 * SECONDS,
+                (int) TierEU.UMV);
+
+            // UXV Tier
+            TTRecipeAdder.addResearchableAssemblylineRecipe(
+                ItemList.Casing_UXV.get(1),
+                2_400_000,
+                240_000,
+                (int) TierEU.RECIPE_UXV,
+                4096,
+                new Object[] { ItemList.Hull_UXV.get(1), getModItem(DraconicEvolution.ID, "draconiumChest", 8, 0),
+                    ItemList.Electric_Piston_UXV.get(2), ItemList.Quantum_Chest_IV.get(8),
+                    new Object[] { OrePrefixes.circuit.get(Materials.MAX), 1 },
+                    GTOreDictUnificator.get(OrePrefixes.plateSuperdense, Materials.WhiteDwarfMatter, 16),
+                    GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.MHDCSM, 4),
+                    GTOreDictUnificator.get(OrePrefixes.plateSuperdense, Materials.BlackDwarfMatter, 16),
+                    ItemList.Field_Generator_UMV.get(64) },
+                new FluidStack[] { Materials.RadoxPolymer.getMolten(256 * INGOTS) },
+                ItemList.CompressedInputBusUXV.get(1),
+                25 * SECONDS,
+                (int) TierEU.UXV);
+        }
+
+        // Output
+        {
+            // UHV Tier
+            TTRecipeAdder.addResearchableAssemblylineRecipe(
+                ItemList.Hatch_Output_Bus_MAX.get(1),
+                240_000,
+                24_000,
+                (int) TierEU.RECIPE_UV,
+                4,
+                new Object[] { ItemList.Hatch_Output_Bus_MAX.get(1), ItemList.Electric_Piston_UHV.get(2),
+                    ItemList.Quantum_Chest_HV.get(6), new Object[] { OrePrefixes.circuit.get(Materials.UEV), 1 },
+                    GTOreDictUnificator.get(OrePrefixes.plateSuperdense, Materials.Neutronium, 1),
+                    ItemList.Field_Generator_UV.get(4) },
+                new FluidStack[] { Materials.Polybenzimidazole.getMolten(128 * INGOTS) },
+                ItemList.CompressedOutputBusUHV.get(1),
+                25 * SECONDS,
+                (int) TierEU.UHV);
+
+            // UEV Tier
+            TTRecipeAdder.addResearchableAssemblylineRecipe(
+                ItemList.Hull_UEV.get(1),
+                300_000,
+                30_000,
+                (int) TierEU.RECIPE_UHV,
+                4,
+                new Object[] { ItemList.Hull_UEV.get(1), getModItem(AvaritiaAddons.ID, "CompressedChest", 8),
+                    ItemList.Electric_Piston_UEV.get(2), ItemList.Quantum_Chest_EV.get(8),
+                    new Object[] { OrePrefixes.circuit.get(Materials.UIV), 1 },
+                    MaterialsElements.STANDALONE.HYPOGEN.getPlateSuperdense(1), ItemList.Field_Generator_UHV.get(8) },
+                new FluidStack[] { Materials.Polybenzimidazole.getMolten(32 * INGOTS) },
+                ItemList.CompressedOutputBusUEV.get(1),
+                25 * SECONDS,
+                (int) TierEU.UEV);
+
+            // UIV Tier
+            TTRecipeAdder.addResearchableAssemblylineRecipe(
+                ItemList.Hull_UIV.get(1),
+                600_000,
+                60_000,
+                (int) TierEU.RECIPE_UEV,
+                4,
+                new Object[] { ItemList.Hull_UIV.get(1), getModItem(DraconicEvolution.ID, "draconiumChest", 4, 0),
+                    ItemList.Electric_Piston_UIV.get(2), ItemList.Quantum_Chest_IV.get(4),
+                    new Object[] { OrePrefixes.circuit.get(Materials.UMV), 1 },
+                    MaterialsElements.STANDALONE.CELESTIAL_TUNGSTEN.getPlateSuperdense(1),
+                    ItemList.Field_Generator_UEV.get(16) },
+                new FluidStack[] { Materials.RadoxPolymer.getMolten(64 * INGOTS) },
+                ItemList.CompressedOutputBusUIV.get(1),
+                25 * SECONDS,
+                (int) TierEU.UIV);
+
+            // UMV Tier
+            TTRecipeAdder.addResearchableAssemblylineRecipe(
+                ItemList.Hull_UMV.get(1),
+                1_200_000,
+                120_000,
+                (int) TierEU.RECIPE_UIV,
+                1024,
+                new Object[] { ItemList.Hull_UMV.get(1), getModItem(DraconicEvolution.ID, "draconiumChest", 6, 0),
+                    ItemList.Electric_Piston_UMV.get(2), ItemList.Quantum_Chest_IV.get(6),
+                    new Object[] { OrePrefixes.circuit.get(Materials.UXV), 1 },
+                    GTOreDictUnificator.get(OrePrefixes.plateSuperdense, Materials.SpaceTime, 1),
+                    ItemList.Field_Generator_UIV.get(32) },
+                new FluidStack[] { Materials.RadoxPolymer.getMolten(128 * INGOTS) },
+                ItemList.CompressedOutputBusUMV.get(1),
+                25 * SECONDS,
+                (int) TierEU.UMV);
+
+            // UXV Tier
+            TTRecipeAdder.addResearchableAssemblylineRecipe(
+                ItemList.Hull_UXV.get(1),
+                2_400_000,
+                240_000,
+                (int) TierEU.RECIPE_UXV,
+                4096,
+                new Object[] { ItemList.Hull_UXV.get(1), getModItem(DraconicEvolution.ID, "draconiumChest", 8, 0),
+                    ItemList.Electric_Piston_UXV.get(2), ItemList.Quantum_Chest_IV.get(8),
+                    new Object[] { OrePrefixes.circuit.get(Materials.MAX), 1 },
+                    GTOreDictUnificator.get(OrePrefixes.plateSuperdense, Materials.WhiteDwarfMatter, 16),
+                    GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.MHDCSM, 4),
+                    GTOreDictUnificator.get(OrePrefixes.plateSuperdense, Materials.BlackDwarfMatter, 16),
+                    ItemList.Field_Generator_UMV.get(64) },
+                new FluidStack[] { Materials.RadoxPolymer.getMolten(256 * INGOTS) },
+                ItemList.CompressedOutputBusUXV.get(1),
+                25 * SECONDS,
+                (int) TierEU.UXV);
+        }
     }
 
     public void runLateRecipes() {

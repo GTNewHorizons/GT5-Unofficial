@@ -496,7 +496,7 @@ public class MixerRecipes implements Runnable {
             .itemInputs(
                 new ItemStack(Items.rotten_flesh, 1, 0),
                 new ItemStack(Items.fermented_spider_eye, 1, 0),
-                ItemList.IC2_Scrap.get(1),
+                ItemList.Scrap.get(1),
                 GTOreDictUnificator.get(OrePrefixes.dust, Materials.MeatRaw, 1))
             .itemOutputs(ItemList.Food_Chum.get(4))
             .fluidInputs(getFluidStack("potion.purpledrink", 750))
@@ -1735,7 +1735,7 @@ public class MixerRecipes implements Runnable {
                     Materials.DTEC.getFluid(1_000),
                     Materials.Lead.getPlasma(1_000),
                     Materials.Thorium.getPlasma(1_000),
-                    Materials.Naquadria.getPlasma(100L),
+                    Materials.Orikalkum.getPlasma(100L),
                     Materials.RawStarMatter.getFluid(25L))
                 .fluidOutputs(Materials.DTSC.getFluid(1_000))
                 .duration(41 * MINUTES + 40 * SECONDS)

@@ -1,6 +1,8 @@
 name: Forbidden source usage
 
 on:
+  merge_group:
+    types: [checks_requested]
   pull_request:
     branches: [ master, main, release/** ]
   push:

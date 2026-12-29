@@ -2,7 +2,6 @@ package gregtech.common.items;
 
 import static gregtech.api.enums.GTValues.M;
 import static gregtech.api.enums.OrePrefixes.cellMolten;
-import static gregtech.api.enums.OrePrefixes.material;
 
 import java.util.BitSet;
 import java.util.List;
@@ -24,6 +23,7 @@ import gregtech.api.enums.SubTag;
 import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.items.MetaGeneratedItem;
 import gregtech.api.util.GTOreDictUnificator;
+import gregtech.api.util.GTUtility;
 
 public class MetaGeneratedItem99 extends MetaGeneratedItem {
 
@@ -151,7 +151,7 @@ public class MetaGeneratedItem99 extends MetaGeneratedItem {
     public ItemStack getContainerItem(ItemStack aStack) {
         OrePrefixes prefix = getOrePrefix(aStack.getItemDamage());
         if (prefix != null) {
-            return prefix.mContainerItem;
+            return GTUtility.copyAmount(1, prefix.mContainerItem);
         }
         return null;
     }

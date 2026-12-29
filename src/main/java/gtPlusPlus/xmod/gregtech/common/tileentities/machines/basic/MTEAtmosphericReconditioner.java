@@ -3,11 +3,13 @@ package gtPlusPlus.xmod.gregtech.common.tileentities.machines.basic;
 import static gregtech.api.enums.GTValues.V;
 
 import java.util.ArrayList;
-import java.util.Arrays;
+import java.util.List;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.Chunk;
@@ -18,6 +20,7 @@ import com.cleanroommc.modularui.factory.PosGuiData;
 import com.cleanroommc.modularui.screen.ModularPanel;
 import com.cleanroommc.modularui.screen.UISettings;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
@@ -25,7 +28,6 @@ import gregtech.api.enums.SoundResource;
 import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.items.MetaGeneratedTool;
 import gregtech.api.metatileentity.MetaTileEntity;
@@ -642,8 +644,8 @@ public class MTEAtmosphericReconditioner extends MTEBasicMachine {
     }
 
     @Override
-    public String[] getInfoData() {
-        ArrayList<String> aTooltipSuper = new ArrayList<>(Arrays.asList(super.getInfoData()));
+    public void getInfoData(List<IChatComponent> aTooltipSuper) {
+        super.getInfoData(aTooltipSuper);
         int mAirSides = getFreeSpaces();
         int reduction = 0;
 
@@ -656,23 +658,19 @@ public class MTEAtmosphericReconditioner extends MTEBasicMachine {
             reduction = MathUtils.safeInt(((long) reduction / 100) * this.mOptimalAirFlow);
 
             aTooltipSuper.add(
-                IGregTechDeviceInformation
-                    .encode("gtpp.infodata.atmospheric_reconditioner.maximum_pollution_removed", reduction));
+                new ChatComponentTranslation(
+                    "gtpp.infodata.atmospheric_reconditioner.maximum_pollution_removed",
+                    new ChatComponentNumber(reduction)));
         } catch (Exception t) {
             aTooltipSuper.add(
-                IGregTechDeviceInformation
-                    .encode("gtpp.infodata.atmospheric_reconditioner.maximum_pollution_removed", mPollutionReduction));
+                new ChatComponentTranslation(
+                    "gtpp.infodata.atmospheric_reconditioner.maximum_pollution_removed",
+                    new ChatComponentNumber(mPollutionReduction)));
         }
-        aTooltipSuper
-            .add(IGregTechDeviceInformation.encode("gtpp.infodata.atmospheric_reconditioner.air_sides", mAirSides));
-
-        String[] mBuiltOutput = new String[aTooltipSuper.size()];
-        int aIndex = 0;
-        for (String i : aTooltipSuper) {
-            mBuiltOutput[aIndex++] = i;
-        }
-
-        return mBuiltOutput;
+        aTooltipSuper.add(
+            new ChatComponentTranslation(
+                "gtpp.infodata.atmospheric_reconditioner.air_sides",
+                new ChatComponentNumber(mAirSides)));
     }
 
     @Override

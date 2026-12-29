@@ -15,6 +15,7 @@ import com.cleanroommc.modularui.api.IGuiHolder;
 import com.cleanroommc.modularui.factory.AbstractUIFactory;
 import com.cleanroommc.modularui.factory.GuiManager;
 
+import gregtech.api.covers.CoverRegistry;
 import gregtech.api.interfaces.tileentity.ICoverable;
 import gregtech.common.covers.Cover;
 
@@ -63,8 +64,10 @@ public class CoverUIFactory extends AbstractUIFactory<CoverGuiData> {
                     tile.yCoord,
                     tile.zCoord));
         }
+        // The client may not have received the cover from the server yet.
+        if (data.isClient()) CoverRegistry.cover(coverable, data.getSide(), data.getCoverID());
         Cover cover = coverable.getCoverAtSide(data.getSide());
-        if (!(cover.getCoverID() == data.getCoverID())) {
+        if (!cover.isValid() || cover.getCoverID() != data.getCoverID()) {
             throw new RuntimeException(
                 String.format(
                     "Cover at %s, %s, %s on side %s is not the expected kind! Expected %s, got %s",

@@ -3,6 +3,8 @@ package tectech.thing.cover;
 import static ic2.api.info.Info.DMG_ELECTRIC;
 
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
 
@@ -59,6 +61,11 @@ public class CoverTeslaCoil extends Cover {
     @Override
     public String getDescription() {
         return StatCollector.translateToLocal("gt.interact.desc.ban_screwdriver");
+    }
+
+    @Override
+    public IChatComponent getDescriptionComponent() {
+        return new ChatComponentTranslation("gt.interact.desc.ban_screwdriver");
     }
 
     @Override

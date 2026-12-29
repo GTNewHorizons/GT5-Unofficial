@@ -1,18 +1,24 @@
 package gtPlusPlus.xmod.gregtech.common.tileentities.machines.basic;
 
+import java.util.List;
+
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.IChatComponent;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import org.apache.commons.lang3.ArrayUtils;
+
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentItemName;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 
 import gregtech.GTMod;
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTETieredMachineBlock;
 import gregtech.api.render.TextureFactory;
@@ -213,10 +219,10 @@ public class MTEPollutionDetector extends MTETieredMachineBlock {
 
     private void showPollution(final EntityPlayer playerIn) {
         if (!GTMod.proxy.mPollution) {
-            GTUtility.sendChatToPlayer(playerIn, "This block is useless, Pollution is disabled.");
+            GTUtility.sendChatTrans(playerIn, "GT5U.chat.pollution.disabled");
         } else {
-            GTUtility.sendChatToPlayer(playerIn, "This chunk contains " + getCurrentChunkPollution() + " pollution.");
-            GTUtility.sendChatToPlayer(playerIn, "Emit Redstone at pollution level: " + this.mRedstoneLevel);
+            GTUtility.sendChatTrans(playerIn, "GT5U.chat.pollution.chunk", getCurrentChunkPollution());
+            GTUtility.sendChatTrans(playerIn, "gtpp.infodata.pollution_detector.redstone_level", this.mRedstoneLevel);
         }
     }
 
@@ -241,11 +247,20 @@ public class MTEPollutionDetector extends MTETieredMachineBlock {
     }
 
     @Override
-    public String[] getInfoData() {
-        return new String[] { this.getLocalName(),
-            IGregTechDeviceInformation.encode("gtpp.infodata.pollution_creator.pollution", this.mCurrentPollution),
-            IGregTechDeviceInformation.encode("gtpp.infodata.pollution_detector.pollution.avg", this.mAveragePollution),
-            IGregTechDeviceInformation.encode("gtpp.infodata.pollution_detector.redstone_level", this.mRedstoneLevel) };
+    public void getInfoData(List<IChatComponent> info) {
+        info.add(new ChatComponentItemName(this.getStackForm(1)));
+        info.add(
+            new ChatComponentTranslation(
+                "gtpp.infodata.pollution_creator.pollution",
+                new ChatComponentNumber(this.mCurrentPollution)));
+        info.add(
+            new ChatComponentTranslation(
+                "gtpp.infodata.pollution_detector.pollution.avg",
+                new ChatComponentNumber(this.mAveragePollution)));
+        info.add(
+            new ChatComponentTranslation(
+                "gtpp.infodata.pollution_detector.redstone_level",
+                new ChatComponentNumber(this.mRedstoneLevel)));
     }
 
     @Override
@@ -365,7 +380,7 @@ public class MTEPollutionDetector extends MTETieredMachineBlock {
                 case 3 -> this.mRedstoneLevel += 50000;
             }
             this.markDirty();
-            GTUtility.sendChatToPlayer(aPlayer, "Emit Redstone at Pollution Level: " + this.mRedstoneLevel);
+            GTUtility.sendChatTrans(aPlayer, "gtpp.infodata.pollution_detector.redstone_level", this.mRedstoneLevel);
         }
 
         super.onScrewdriverRightClick(side, aPlayer, aX, aY, aZ, aTool);
