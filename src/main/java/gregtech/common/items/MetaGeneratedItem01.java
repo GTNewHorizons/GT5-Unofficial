@@ -38,6 +38,7 @@ import static gregtech.api.enums.Textures.BlockIcons.SOLARPANEL_MV;
 import static gregtech.api.enums.Textures.BlockIcons.SOLARPANEL_UV;
 import static gregtech.api.enums.Textures.BlockIcons.SOLARPANEL_ZPM;
 import static gregtech.api.enums.Variants.AlteredPricing;
+import static gregtech.api.enums.Variants.RecursionSquared;
 import static gregtech.client.GTTooltipHandler.Tier.ERV;
 import static gregtech.client.GTTooltipHandler.Tier.EV;
 import static gregtech.client.GTTooltipHandler.Tier.HV;
@@ -4517,7 +4518,7 @@ public class MetaGeneratedItem01 extends MetaGeneratedItemX32 implements IItemFi
             new Object[] { "Cf ", "Ph ", "Ps ", 'P', OrePrefixes.plate.get(Materials.BatteryAlloy), 'C',
                 OreDictNames.craftingWireTin });
 
-        if (!Variants.checkIfActive(AlteredPricing)) {
+        if (!Variants.checkIfActive(AlteredPricing, RecursionSquared)) {
             GTModHandler.addCraftingRecipe(
                 ItemList.Electric_Motor_LV.get(1L),
                 GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE,

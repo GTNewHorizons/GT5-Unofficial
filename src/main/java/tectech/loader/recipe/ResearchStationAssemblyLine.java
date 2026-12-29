@@ -15,6 +15,7 @@ import static gregtech.api.enums.Mods.NewHorizonsCoreMod;
 import static gregtech.api.enums.Mods.Railcraft;
 import static gregtech.api.enums.Mods.Thaumcraft;
 import static gregtech.api.enums.Variants.AlteredPricing;
+import static gregtech.api.enums.Variants.RecursionSquared;
 import static gregtech.api.enums.Variants.WirelessPower;
 import static gregtech.api.util.GTModHandler.getModItem;
 import static gregtech.api.util.GTRecipeBuilder.INGOTS;
@@ -1182,7 +1183,8 @@ public class ResearchStationAssemblyLine implements Runnable {
             crafting_time_in_ticks,
             crafting_eu_per_tick,
             "assemblyLine/uhv_motor",
-            AlteredPricing);
+            AlteredPricing,
+            RecursionSquared);
 
         // -------------------------------------------------------------
 
@@ -1206,7 +1208,8 @@ public class ResearchStationAssemblyLine implements Runnable {
             crafting_time_in_ticks,
             crafting_eu_per_tick,
             "assemblyLine/uhv_pump",
-            AlteredPricing);
+            AlteredPricing,
+            RecursionSquared);
 
         // -------------------------------------------------------------
 
@@ -1229,7 +1232,8 @@ public class ResearchStationAssemblyLine implements Runnable {
             crafting_time_in_ticks,
             crafting_eu_per_tick,
             "assemblyLine/uhv_conveyor",
-            AlteredPricing);
+            AlteredPricing,
+            RecursionSquared);
 
         // -------------------------------------------------------------
 
@@ -1254,7 +1258,8 @@ public class ResearchStationAssemblyLine implements Runnable {
             crafting_time_in_ticks,
             crafting_eu_per_tick,
             "assemblyLine/uhv_robot_arm",
-            AlteredPricing);
+            AlteredPricing,
+            RecursionSquared);
 
         // -------------------------------------------------------------
 
@@ -1278,7 +1283,8 @@ public class ResearchStationAssemblyLine implements Runnable {
             crafting_time_in_ticks,
             crafting_eu_per_tick,
             "assemblyLine/uhv_piston",
-            AlteredPricing);
+            AlteredPricing,
+            RecursionSquared);
 
         // -------------------------------------------------------------
 
@@ -1304,7 +1310,8 @@ public class ResearchStationAssemblyLine implements Runnable {
             crafting_time_in_ticks,
             crafting_eu_per_tick,
             "assemblyLine/uhv_emitter",
-            AlteredPricing);
+            AlteredPricing,
+            RecursionSquared);
 
         // -------------------------------------------------------------
 
@@ -1330,7 +1337,8 @@ public class ResearchStationAssemblyLine implements Runnable {
             crafting_time_in_ticks,
             crafting_eu_per_tick,
             "assemblyLine/uhv_sensor",
-            AlteredPricing);
+            AlteredPricing,
+            RecursionSquared);
 
         // ---------------------------------------------------------------------
 
@@ -1359,7 +1367,8 @@ public class ResearchStationAssemblyLine implements Runnable {
             crafting_time_in_ticks,
             crafting_eu_per_tick,
             "assemblyLine/uhv_field_gen",
-            AlteredPricing);
+            AlteredPricing,
+            RecursionSquared);
     }
 
     private void itemPartsUEVAsslineRecipes() {
@@ -1408,7 +1417,8 @@ public class ResearchStationAssemblyLine implements Runnable {
             crafting_time_in_ticks,
             crafting_eu_per_tick,
             "assemblyLine/uev_motor",
-            AlteredPricing);
+            AlteredPricing,
+            RecursionSquared);
 
         // -------------------------------------------------------------
 
@@ -1432,7 +1442,8 @@ public class ResearchStationAssemblyLine implements Runnable {
             crafting_time_in_ticks,
             crafting_eu_per_tick,
             "assemblyLine/uev_pump",
-            AlteredPricing);
+            AlteredPricing,
+            RecursionSquared);
 
         // -------------------------------------------------------------
 
@@ -1456,7 +1467,8 @@ public class ResearchStationAssemblyLine implements Runnable {
             crafting_time_in_ticks,
             crafting_eu_per_tick,
             "assemblyLine/uev_conveyor",
-            AlteredPricing);
+            AlteredPricing,
+            RecursionSquared);
 
         // -------------------------------------------------------------
 
@@ -1481,7 +1493,8 @@ public class ResearchStationAssemblyLine implements Runnable {
             crafting_time_in_ticks,
             crafting_eu_per_tick,
             "assemblyLine/uev_robot_arm",
-            AlteredPricing);
+            AlteredPricing,
+            RecursionSquared);
 
         // -------------------------------------------------------------
 
@@ -1505,7 +1518,8 @@ public class ResearchStationAssemblyLine implements Runnable {
             crafting_time_in_ticks,
             crafting_eu_per_tick,
             "assemblyLine/uev_piston",
-            AlteredPricing);
+            AlteredPricing,
+            RecursionSquared);
 
         // -------------------------------------------------------------
 
@@ -1531,7 +1545,8 @@ public class ResearchStationAssemblyLine implements Runnable {
             crafting_time_in_ticks,
             crafting_eu_per_tick,
             "assemblyLine/uev_emitter",
-            AlteredPricing);
+            AlteredPricing,
+            RecursionSquared);
 
         // -------------------------------------------------------------
 
@@ -1556,7 +1571,8 @@ public class ResearchStationAssemblyLine implements Runnable {
             crafting_time_in_ticks,
             crafting_eu_per_tick,
             "assemblyLine/uev_sensor",
-            AlteredPricing);
+            AlteredPricing,
+            RecursionSquared);
 
         // ---------------------------------------------------------------------
 
@@ -1585,7 +1601,8 @@ public class ResearchStationAssemblyLine implements Runnable {
             crafting_time_in_ticks,
             crafting_eu_per_tick,
             "assemblyLine/uev_field_gen",
-            AlteredPricing);
+            AlteredPricing,
+            RecursionSquared);
     }
 
     private void itemPartsUIVAsslineRecipes() {
@@ -1634,7 +1651,8 @@ public class ResearchStationAssemblyLine implements Runnable {
             crafting_time_in_ticks,
             crafting_eu_per_tick,
             "assemblyLine/uiv_motor",
-            AlteredPricing);
+            AlteredPricing,
+            RecursionSquared);
 
         // -------------------------------------------------------------
 
@@ -1658,7 +1676,8 @@ public class ResearchStationAssemblyLine implements Runnable {
             crafting_time_in_ticks,
             crafting_eu_per_tick,
             "assemblyLine/uiv_pump",
-            AlteredPricing);
+            AlteredPricing,
+            RecursionSquared);
 
         // -------------------------------------------------------------
 
@@ -1682,7 +1701,8 @@ public class ResearchStationAssemblyLine implements Runnable {
             crafting_time_in_ticks,
             crafting_eu_per_tick,
             "assemblyLine/uiv_conveyor",
-            AlteredPricing);
+            AlteredPricing,
+            RecursionSquared);
 
         // -------------------------------------------------------------
 
@@ -1707,7 +1727,8 @@ public class ResearchStationAssemblyLine implements Runnable {
             crafting_time_in_ticks,
             crafting_eu_per_tick,
             "assemblyLine/uiv_robot_arm",
-            AlteredPricing);
+            AlteredPricing,
+            RecursionSquared);
 
         // -------------------------------------------------------------
 
@@ -1732,7 +1753,8 @@ public class ResearchStationAssemblyLine implements Runnable {
             crafting_time_in_ticks,
             crafting_eu_per_tick,
             "assemblyLine/uiv_piston",
-            AlteredPricing);
+            AlteredPricing,
+            RecursionSquared);
 
         // -------------------------------------------------------------
 
@@ -1755,7 +1777,8 @@ public class ResearchStationAssemblyLine implements Runnable {
             crafting_time_in_ticks,
             crafting_eu_per_tick,
             "assemblyLine/uiv_emitter",
-            AlteredPricing);
+            AlteredPricing,
+            RecursionSquared);
 
         // -------------------------------------------------------------
 
@@ -1778,7 +1801,8 @@ public class ResearchStationAssemblyLine implements Runnable {
             crafting_time_in_ticks,
             crafting_eu_per_tick,
             "assemblyLine/uiv_sensor",
-            AlteredPricing);
+            AlteredPricing,
+            RecursionSquared);
 
         // ---------------------------------------------------------------------
 
@@ -1808,7 +1832,8 @@ public class ResearchStationAssemblyLine implements Runnable {
             crafting_time_in_ticks,
             crafting_eu_per_tick,
             "assemblyLine/uiv_field_gen",
-            AlteredPricing);
+            AlteredPricing,
+            RecursionSquared);
 
         // ---------------------------------------------------------------------
 
@@ -1855,7 +1880,8 @@ public class ResearchStationAssemblyLine implements Runnable {
             crafting_time_in_ticks,
             crafting_eu_per_tick,
             "assemblyLine/umv_motor",
-            AlteredPricing);
+            AlteredPricing,
+            RecursionSquared);
 
         // -------------------------------------------------------------
 
@@ -1879,7 +1905,8 @@ public class ResearchStationAssemblyLine implements Runnable {
             crafting_time_in_ticks,
             crafting_eu_per_tick,
             "assemblyLine/umv_pump",
-            AlteredPricing);
+            AlteredPricing,
+            RecursionSquared);
 
         // -------------------------------------------------------------
 
@@ -1903,7 +1930,8 @@ public class ResearchStationAssemblyLine implements Runnable {
             crafting_time_in_ticks,
             crafting_eu_per_tick,
             "assemblyLine/umv_conveyor",
-            AlteredPricing);
+            AlteredPricing,
+            RecursionSquared);
 
         // -------------------------------------------------------------
 
@@ -1928,7 +1956,8 @@ public class ResearchStationAssemblyLine implements Runnable {
             crafting_time_in_ticks,
             crafting_eu_per_tick,
             "assemblyLine/umv_robot_arm",
-            AlteredPricing);
+            AlteredPricing,
+            RecursionSquared);
 
         // -------------------------------------------------------------
 
@@ -1953,7 +1982,8 @@ public class ResearchStationAssemblyLine implements Runnable {
             crafting_time_in_ticks,
             crafting_eu_per_tick,
             "assemblyLine/umv_piston",
-            AlteredPricing);
+            AlteredPricing,
+            RecursionSquared);
 
         // -------------------------------------------------------------
 
@@ -1977,7 +2007,8 @@ public class ResearchStationAssemblyLine implements Runnable {
             crafting_time_in_ticks,
             crafting_eu_per_tick,
             "assemblyLine/umv_emitter",
-            AlteredPricing);
+            AlteredPricing,
+            RecursionSquared);
 
         // -------------------------------------------------------------
 
@@ -2000,7 +2031,8 @@ public class ResearchStationAssemblyLine implements Runnable {
             crafting_time_in_ticks,
             crafting_eu_per_tick,
             "assemblyLine/umv_sensor",
-            AlteredPricing);
+            AlteredPricing,
+            RecursionSquared);
 
         // ---------------------------------------------------------------------
 
@@ -2023,7 +2055,8 @@ public class ResearchStationAssemblyLine implements Runnable {
             crafting_time_in_ticks,
             crafting_eu_per_tick,
             "assemblyLine/umv_field_gen",
-            AlteredPricing);
+            AlteredPricing,
+            RecursionSquared);
 
         // ---------------------------------------------------------------------
 
@@ -2084,7 +2117,8 @@ public class ResearchStationAssemblyLine implements Runnable {
             craftingTimeInTicks,
             craftingEuPerTick,
             "assemblyLine/uxv_motor",
-            AlteredPricing);
+            AlteredPricing,
+            RecursionSquared);
 
         // -------------------------------------------------------------
 
@@ -2112,7 +2146,8 @@ public class ResearchStationAssemblyLine implements Runnable {
             craftingTimeInTicks,
             craftingEuPerTick,
             "assemblyLine/uxv_pump",
-            AlteredPricing);
+            AlteredPricing,
+            RecursionSquared);
 
         // -------------------------------------------------------------
 
@@ -2137,7 +2172,8 @@ public class ResearchStationAssemblyLine implements Runnable {
             craftingTimeInTicks,
             craftingEuPerTick,
             "assemblyLine/uxv_conveyor",
-            AlteredPricing);
+            AlteredPricing,
+            RecursionSquared);
 
         // -------------------------------------------------------------
 
@@ -2166,7 +2202,8 @@ public class ResearchStationAssemblyLine implements Runnable {
             craftingTimeInTicks,
             craftingEuPerTick,
             "assemblyLine/uxv_robot_arm",
-            AlteredPricing);
+            AlteredPricing,
+            RecursionSquared);
 
         // -------------------------------------------------------------
 
@@ -2195,7 +2232,8 @@ public class ResearchStationAssemblyLine implements Runnable {
             craftingTimeInTicks,
             craftingEuPerTick,
             "assemblyLine/uxv_piston",
-            AlteredPricing);
+            AlteredPricing,
+            RecursionSquared);
 
         // -------------------------------------------------------------
 
@@ -2223,7 +2261,8 @@ public class ResearchStationAssemblyLine implements Runnable {
             craftingTimeInTicks,
             craftingEuPerTick,
             "assemblyLine/uxv_emitter",
-            AlteredPricing);
+            AlteredPricing,
+            RecursionSquared);
 
         // -------------------------------------------------------------
 
@@ -2249,7 +2288,8 @@ public class ResearchStationAssemblyLine implements Runnable {
             craftingTimeInTicks,
             craftingEuPerTick,
             "assemblyLine/uxv_sensor",
-            AlteredPricing);
+            AlteredPricing,
+            RecursionSquared);
 
         // ---------------------------------------------------------------------
 
@@ -2281,7 +2321,8 @@ public class ResearchStationAssemblyLine implements Runnable {
             craftingTimeInTicks,
             craftingEuPerTick,
             "assemblyLine/uxv_field_gen",
-            AlteredPricing);
+            AlteredPricing,
+            RecursionSquared);
 
         // ---------------------------------------------------------------------
 
