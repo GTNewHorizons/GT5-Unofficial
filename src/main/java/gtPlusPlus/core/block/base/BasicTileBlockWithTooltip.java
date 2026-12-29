@@ -127,15 +127,6 @@ public abstract class BasicTileBlockWithTooltip extends BlockContainer implement
         return StringUtils.sanitizeString(getTileEntityName().replace(" ", ""));
     }
 
-    /**
-     * An array of CubicObjects, one for each meta, else just a single cell array. Expected to be null regularly, as the
-     * default texture handling should suffice. Handy if re-using textures or using a non-standard structure for them.
-     * FULL texture path must be used, inclusive of the MOD ID and a colon.
-     */
-    public CubicObject<String>[] getCustomTextureDirectoryObject() {
-        return null;
-    }
-
     @Override
     @SideOnly(Side.CLIENT)
     public IIcon getIcon(final int ordinalSide, final int aMeta) {
@@ -166,52 +157,42 @@ public abstract class BasicTileBlockWithTooltip extends BlockContainer implement
         String aStringFront;
         String aStringLeft;
         String aStringRight;
-        // Do we provide a matrix of custom data to be used for texture processing instead?
-        if (getCustomTextureDirectoryObject() != null) {
-            // Get custom provided texture data.
-            CubicObject<String>[] aDataMap = getCustomTextureDirectoryObject();
-            // Map each meta string data to the main map.
-            for (int i = 0; i < aDataMap.length; i++) {
-                sidedTexturePathArray.add(aDataMap[i]);
-            }
-        } else {
-            // Iterate once for each meta
-            for (int i = 0; i < (1 + getMetaCount()); i++) {
+        // Iterate once for each meta
+        for (int i = 0; i < (1 + getMetaCount()); i++) {
 
-                // File Name Suffixes, without meta tags
-                aStringBot = "Bottom";
-                aStringTop = "Top";
-                aStringBack = "Back";
-                aStringFront = "Front";
-                aStringLeft = "Left";
-                aStringRight = "Right";
+            // File Name Suffixes, without meta tags
+            aStringBot = "Bottom";
+            aStringTop = "Top";
+            aStringBack = "Back";
+            aStringFront = "Front";
+            aStringLeft = "Left";
+            aStringRight = "Right";
 
-                // Add tails if we have meta
-                if (hasMeta()) {
-                    aStringBot = aStringBot + "_" + i;
-                    aStringTop = aStringTop + "_" + i;
-                    aStringBack = aStringBack + "_" + i;
-                    aStringFront = aStringFront + "_" + i;
-                    aStringLeft = aStringLeft + "_" + i;
-                    aStringRight = aStringRight + "_" + i;
-                }
-                // Append the full path
-                aStringBot = aTexPathBuilt + aStringBot;
-                aStringTop = aTexPathBuilt + aStringTop;
-                aStringBack = aTexPathBuilt + aStringBack;
-                aStringFront = aTexPathBuilt + aStringFront;
-                aStringLeft = aTexPathBuilt + aStringLeft;
-                aStringRight = aTexPathBuilt + aStringRight;
-                // Convenience Blob
-                CubicObject<String> aMetaBlob = new CubicObject<>(
-                    aStringBot,
-                    aStringTop,
-                    aStringBack,
-                    aStringFront,
-                    aStringLeft,
-                    aStringRight);
-                sidedTexturePathArray.add(aMetaBlob);
+            // Add tails if we have meta
+            if (hasMeta()) {
+                aStringBot = aStringBot + "_" + i;
+                aStringTop = aStringTop + "_" + i;
+                aStringBack = aStringBack + "_" + i;
+                aStringFront = aStringFront + "_" + i;
+                aStringLeft = aStringLeft + "_" + i;
+                aStringRight = aStringRight + "_" + i;
             }
+            // Append the full path
+            aStringBot = aTexPathBuilt + aStringBot;
+            aStringTop = aTexPathBuilt + aStringTop;
+            aStringBack = aTexPathBuilt + aStringBack;
+            aStringFront = aTexPathBuilt + aStringFront;
+            aStringLeft = aTexPathBuilt + aStringLeft;
+            aStringRight = aTexPathBuilt + aStringRight;
+            // Convenience Blob
+            CubicObject<String> aMetaBlob = new CubicObject<>(
+                aStringBot,
+                aStringTop,
+                aStringBack,
+                aStringFront,
+                aStringLeft,
+                aStringRight);
+            sidedTexturePathArray.add(aMetaBlob);
         }
         // Iterate each CubicObject, holding the six texture paths for each meta.
         for (CubicObject<String> aMetaBlob : sidedTexturePathArray) {
