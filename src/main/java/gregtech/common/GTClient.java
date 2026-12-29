@@ -677,8 +677,13 @@ public class GTClient extends GTProxy {
 
     @SubscribeEvent
     public void onClientDisconnect(FMLNetworkEvent.ClientDisconnectionFromServerEvent event) {
-        VacuumFactoryGrid.clearAll();
-        BECFactoryGrid.clearAll();
+        // event fired from the network thread
+        // func_152344_a = queue task on client thread
+        Minecraft.getMinecraft()
+            .func_152344_a(() -> {
+                VacuumFactoryGrid.clearAll();
+                BECFactoryGrid.clearAll();
+            });
     }
 
     @SubscribeEvent

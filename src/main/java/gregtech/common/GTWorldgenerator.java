@@ -13,6 +13,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Random;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.world.World;
@@ -326,8 +327,13 @@ public class GTWorldgenerator implements IWorldGenerator {
         public void onClientDisconnect(FMLNetworkEvent.ClientDisconnectionFromServerEvent event) {
             // The integrated server may still be generating chunks until its shutdown finishes.
             if (event.manager.isLocalChannel()) return;
-            oregenPattern = DEFAULT_PATTERN;
-            patternSource = PatternSource.DEFAULT;
+            // event fired from the network thread
+            // func_152344_a = queue task on client thread
+            Minecraft.getMinecraft()
+                .func_152344_a(() -> {
+                    oregenPattern = DEFAULT_PATTERN;
+                    patternSource = PatternSource.DEFAULT;
+                });
         }
 
         @SubscribeEvent
