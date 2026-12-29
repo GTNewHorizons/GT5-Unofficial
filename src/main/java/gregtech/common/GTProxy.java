@@ -158,6 +158,7 @@ import gregtech.common.pollution.Pollution;
 import gregtech.common.powergoggles.PowerGogglesWorldSavedData;
 import gregtech.common.powergoggles.handlers.PowerGogglesEventHandler;
 import gregtech.common.recipes.CALImprintRecipe;
+import gregtech.common.tileentities.generators.MagicalEnergyAbsorberManager;
 import gregtech.common.tileentities.machines.multi.drone.MTEDroneCentre;
 import gregtech.common.tileentities.machines.multi.nanochip.factory.VacuumFactoryGrid;
 import gregtech.common.worldgen.HEEIslandScanner;
@@ -352,6 +353,7 @@ public class GTProxy implements IFuelHandler {
 
     private final RunnableUpdateManager runnableUpdateManager = new RunnableUpdateManager();
     private final CableManager cableManager = new CableManager();
+    private final MagicalEnergyAbsorberManager magicalEnergyAbsorberManager = new MagicalEnergyAbsorberManager();
     private final ConcurrentMap<UUID, GTClientPreference> mClientPrefernces = new ConcurrentHashMap<>();
     public final Int2ObjectOpenHashMap<Pollution> dimensionWisePollution = new Int2ObjectOpenHashMap<>(16);
     /** A fast lookup for players. */
@@ -912,6 +914,7 @@ public class GTProxy implements IFuelHandler {
 
     public void onServerStopped(FMLServerStoppedEvent event) {
         cableManager.clear();
+        magicalEnergyAbsorberManager.clear();
         runnableUpdateManager.clear();
         // spotless:off
         if (wirelessChargerManager != null) {
@@ -1705,6 +1708,10 @@ public class GTProxy implements IFuelHandler {
 
     public CableManager getCableManager() {
         return cableManager;
+    }
+
+    public MagicalEnergyAbsorberManager getMagicalEnergyAbsorberManager() {
+        return magicalEnergyAbsorberManager;
     }
 
 }
