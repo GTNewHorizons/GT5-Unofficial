@@ -45,7 +45,7 @@ tile.kekztech_tfftstoragefield_block.8.name=TFFT Блок хранения жи�
 tile.kekztech_tfftstoragefield_block.9.name=TFFT Блок хранения жидкостей T9
 tile.kekztech_tfftstoragefield_block.10.name=TFFT Блок хранения жидкостей T10
 tile.kekztech_tfftstoragefield_block.desc=Это не резервуар для жидкости.
-tile.kekztech_tfftstoragefield_block.hint=Подсказка 1 точка: TFFT Корпус\nПодсказка 2 точки: TFFT Корпус, Люк техобслуживания, TFFT Мульти I/O шлюз, Входной/Выходной шлюз, Энерговвод\nПодсказка 3 точки: EV+ тировое стекло, TFFT Мульти I/O шлюз, Входной/Выходной шлюз
+tile.kekztech_tfftstoragefield_block.hint=Подсказка 1 точка: TFFT Корпус, Энерговвод, Люк техобслуживания\nПодсказка 2 точки: TFFT Корпус, Энерговвод, Люк техобслуживания, TFFT Мульти I/O шлюз, Входной/Выходной шлюз\nПодсказка 3 точки: стекло EV+ тира, TFFT Мульти I/O шлюз, Входной/Выходной шлюз
 tile.kekztech_tfftstoragefield_block.hint.4=Подсказка 4 точки: EV+ тировое стекло
 
 # -------- Lapotronic Super Capacitor: Structure Blocks
@@ -171,7 +171,7 @@ kekztech.multiblock.TankTFFT.machine_type=Жидкостный резервуа�
 kekztech.multiblock.TankTFFT.multi_io_hatch=T.F.F.T Мульти I/O шлюз
 kekztech.multiblock.TankTFFT.any_casing_glass_adjacent=Любой блок корпуса/стекла, соприкасающийся с блоком хранения жидкости
 kekztech.multiblock.TankTFFT.field_storage_block=Блок хранения жидкостей
-kekztech.multiblock.TankTFFT.footer=Воздушные зазоры не допускаются\nРазместите жидкостную шину хранения на Мульти I/O шлюзе, чтобы работать со всеми жидкостями одновременно
+kekztech.multiblock.TankTFFT.footer=Воздушные зазоры не допускаются\nУстановите жидкостную шину хранения на мульти I/O шлюз для прямого взаимодействия со всеми жидкостями
 
 # Multiblocks
 gt.blockmachines.multimachine.fuelcellmk1.name=Твердооксидная топливная ячейка Mk-I

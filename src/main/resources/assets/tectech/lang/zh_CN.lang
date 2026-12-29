@@ -954,7 +954,7 @@ gt.blockmachines.multimachine.em.smelting_module.name=太阳烈焰能量锻炉
 gt.blockmachines.multimachine.tm.teslacoil.name=特斯拉电塔
 fog.button.battery.tooltip=切换电池充能\n右键以打开配置菜单(如果已经解锁的话)
 fog.text.tooltip.voltageadjustment=由于存在溢出风险，实际电压遵循以下公式：\n电压 = Min(所选电压, 2^63 / 最大并行)
-gt.blockmachines.multimachine.FOG.fuelinfo=星辉燃料消耗系数是计算每秒星辉燃料消耗的主要决定因素。 每种星辉燃料有不同的调整倍率，如下所示：\n超维度残留: 系数*300*1.15^系数\n浓缩原始恒星等离子体混合物: 系数*2*1.08^系数\n磁流体约束恒星物质: 系数/25\n多方块升级可能会影响这些公式，具体变化会列在相应升级的描述中。\n多方块升级可能会影响这些公式，具体变化会列在相应升级的描述中。
+gt.blockmachines.multimachine.FOG.fuelinfo=星辉燃料消耗系数是计算每秒星辉燃料消耗的主要决定因素。 每种星辉燃料有不同的调整倍率，如下所示：\n超维度残留: 系数*300*1.15^系数\n浓缩原始恒星等离子体混合物: 系数*2*1.08^系数\n磁流体约束恒星物质: 系数/25\n该系数还决定多方块结构的基础热量：热量=log_1.5(系数)*1000+12601\n多方块升级可能会影响这些公式，具体变化会列在相应升级的描述中。
 fog.cosmetics.selectcolor.tooltip=左键选择这个星色\nShift-左键编辑这个星色（必须是自定义色）
 fog.cosmetics.starcolorname.tooltip=为星色设置名称(最多15字符)\n必须唯一!这会附加一个数字
 fog.cosmetics.colorlist.tooltip=左键选择这个星色\n右键从列表中移除该星色

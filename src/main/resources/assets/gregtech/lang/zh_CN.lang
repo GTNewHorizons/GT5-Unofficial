@@ -1178,6 +1178,7 @@ GTPP.battpack.tooltip=在Baubles的腰带栏内使用\n消耗 %s 给穿着的盔
 
 # Tooltips for the Personal Healing Bauble
 GTPP.nanohealer.tooltip=在Baubles的项链栏内使用\n消耗 %s EU 每次操作\n可恢复HP,饥饿值,和饱和度.\n不会阻止死亡.
+GTPP.nanohealer.tooltip.6=Shift+右键来切换信息.
 GTPP.nanohealer.hidden=隐藏信息?
 
 # 10/4/19

@@ -55,7 +55,7 @@ item.itemStaballoyAxe.name=Вальщик деревьев
 item.itemSandstoneHammer.name=Разрушитель булыжника
 
 # Tooltips
-GTPP.machines.chisel_slot.tooltip=Слот для образца\n§7Поместите сюда §6Chisel§7еный блок для выбора выходного продукта
+GTPP.machines.chisel_slot.tooltip=Слот для образца\n§7Поместите сюда обработанный резцом предмет, чтобы задать результат.
 GTPP.core.GT_Tooltip=§c[GT++]
 GTPP.core.GT_Tooltip_Radioactive=§7Внимание: §aРадиоактивно!
 GTPP.core.GT_Tooltip_Toxic=§7Внимание: §2Токсично!
@@ -1594,7 +1594,7 @@ item.itemDustSmallCookedZrCl4.name=Маленькая кучка пыли про
 item.itemDustTinyCookedZrCl4.name=Крошечная кучка пыли прокалённого тетрахлорида циркония
 item.itemCustomMetaCover.miscutils.GtMachineCasings=%s Machine Plate Cover
 item.itemCustomMetaCover.miscutils.GtMachineCasings.name=Machine Plate Cover
-item.itemGregtechPump.tooltip=Cannot drain any other standard fluid container block\nCannot be emptied via RMB, use inside a tank with GUI\nThis is technically just a fancy fluid cell
+item.itemGregtechPump.tooltip=Нельзя выкачивать из других стандартных жидкостных контейнеров\nНельзя опустошить через ПКМ, используйте внутри резервуара с GUI\nТехнически это просто красивая жидкостная капсула
 item.itemGregtechPump.tooltip.3=Не содержит жидкость
 item.itemBaseEuItem.tooltip.0=§eЭлектрический
 item.itemBaseEuItem.tooltip.1=Содержит %s EU   Тир: %s
@@ -1844,7 +1844,7 @@ item.rfEUBattery.tooltip.3=§cRF Информация§7
 item.rfEUBattery.tooltip.4=§7Extraction Rate: [§%d§7Rf/t] Insert Rate: [§c%d§7Rf/t]
 item.rfEUBattery.tooltip.5=§7Текущий заряд: [§c%d§7Rf / %dRf] §c%.2f%%§7
 item.personalCloakingDevice.name=§9Личное маскировочное устройство§7
-item.personalCloakingDevice.tooltip.summary=§aНосится как пояс в Baubles.§7\n§aРасходует 10,000EU/t для обеспечения невидимости.§7
+item.personalCloakingDevice.tooltip.summary=§aНосится как пояс в Baubles.§7\n§aРасходует 10,000 EU/t для обеспечения невидимости.§7
 item.personalCloakingDevice.tooltip.power=§6IC2/EU Информация§7\n§7Тир: [§e%s§7] Лимит ввода: [§e%s§7EU/t]\n§7Текущая энергия: [§e%s§7EU] [§e%.2f%%§7]\n§7Осталось времени: [§e%s§7 секунд]
 item.personalHealingDevice.name=§9Персональный Наноускоритель исцеления§r
 item.SlowBuildingRing.name=§eКольцо медленного строительства§7
@@ -3873,12 +3873,12 @@ gtpp.tooltip.meta_casing.energy_storage=Хранилище энергии: %s
 gtpp.tooltip.cover_item.connection.allow=Разрешает соединения: да
 gtpp.tooltip.cover_item.connection.deny=Разрешает соединения: нет
 gtpp.tooltip.cover_item.change_state=Shift Rmb to change state before applying
-gtpp.tooltip.dark_world_portal.frame=Use this to access the Toxic Everglades.\nAssembled in the same shape as the Nether Portal.
+gtpp.tooltip.dark_world_portal.frame=Используйте для доступа к Токсичным болотам.\nРамка имеет ту же форму, что и портал в Нижний мир.
 gtpp.tooltip.dark_world_portal.0=Разместите это, если вам лень создавать структуру портала, бездельник.
 gtpp.tooltip.dark_world.ground=Если случится возгорание, сгорит очень быстро.
 gtpp.tooltip.dark_world.polluted_dirt=Может быть, вы можете что-то с этим сделать?
 gtpp.tooltip.dark_world.polluted_dirt.1=Это пахнет хуже, чем пердеж бобов...
-gtpp.tooltip.alkalus_disk=Shines the way, towards the far away Everglades.\nЭтот предмет создает такую температуру, что вам бы не хотелось использовать его неправильно.
+gtpp.tooltip.alkalus_disk=Освещает путь к далёким Токсичным болотам.\nЭтот предмет создает такую температуру, что вам бы не хотелось использовать его неправильно.
 gtpp.tooltip.tool.durability=Прочность:
 gtpp.tooltip.tool.turbine_efficiency=Эффективность турбины:
 gtpp.tooltip.tool.optimal_gas_flow=Оптимальный поток газа (EU значение горения за тик):
@@ -3886,7 +3886,7 @@ gtpp.tooltip.tool.optimal_plasma_flow=Оптимальный поток плаз
 gtpp.tooltip.tool.attack_damage=Урон:
 gtpp.tooltip.tool.mining_speed=Скорость добычи:
 
-gtpp.tooltip.wireless_charger=Можно заблокировать владельца ЛКМ+Shift отвёрткой\nИспользуйте отвёртку для смены режима.\n§aДальний диапазон§7: Может обеспечивать питание 1А для одного игрока на расстоянии до %s м.\n§aЛокальный§7: Может подавать 2A каждому игроку в пределах %s м.\n§aСмешанный режим§7: Может подавать 1A на расстоянии до %s м и более 1A в пределах %s м.
+gtpp.tooltip.wireless_charger=Чтобы ограничить доступ владельцем, используйте отвёртку, удерживая Shift.\nИспользуйте отвёртку для смены режима.\n§aДальний режим§7: подаёт 1 А каждому игроку в радиусе %s м.\n§aЛокальный режим§7: подаёт 2 А каждому игроку в радиусе %s м.\n§aСмешанный режим§7: подаёт 1 А в радиусе %s м и ещё 1 А в радиусе %s м.
 
 #gtpp info data
 gtpp.infodata.tesseract_generator.name=Тессеракт генератор
