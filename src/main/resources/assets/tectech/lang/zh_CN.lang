@@ -169,7 +169,6 @@ gt.blockmachines.hatch.param.tier.10.name=参数仪 tXt
 gt.blockmachines.hatch.param.desc.0=多方块机器的参数化
 gt.blockmachines.hatch.param.desc.1=E=mine*craft²
 
-gt.blockmachines.hatch.certain.tier.05.name=未定元解析器
 gt.blockmachines.hatch.certain.tier.07.name=未定元解析器 X
 gt.blockmachines.hatch.certain.desc.0=你真的很确定吗？
 gt.blockmachines.hatch.certain.desc.1=盒子里的薛定谔方程
@@ -592,7 +591,7 @@ tt.keyphrase.Energy_Hatches=能源仓
 tt.keyphrase.Probably_uses=可能用到
 tt.keyphrase.Probably_makes=可能制作
 tt.keyphrase.Tier_Rating=等级
-tt.keyphrase.Amp_Rating=电流 §a%s A
+tt.keyphrase.Amp_Rating=电流 §a%s§a A
 tt.keyphrase.Computation_Available=可用算力
 tt.keyphrase.Computation_Remaining=剩余算力
 tt.keyphrase.Content_Stack_Count=内含：堆数

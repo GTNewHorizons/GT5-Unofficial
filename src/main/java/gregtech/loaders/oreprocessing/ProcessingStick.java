@@ -52,7 +52,7 @@ public class ProcessingStick implements gregtech.api.interfaces.IOreRecipeRegist
                     .itemOutputs(
                         GTOreDictUnificator.get(OrePrefixes.stick, aMaterial, 1L),
                         GTOreDictUnificator.get(OrePrefixes.dustSmall, aMaterial.mMacerateInto, 2L))
-                    .duration(((int) Math.max(aMaterial.getMass() * 5L, 1L)) * TICKS)
+                    .duration(Math.max(aMaterial.getMass() * 5L, 1L) * TICKS)
                     .eut(calculateRecipeEU(aMaterial, 16))
                     .addTo(latheRecipes);
             }
@@ -68,10 +68,10 @@ public class ProcessingStick implements gregtech.api.interfaces.IOreRecipeRegist
                                 4,
                                 Math.min(
                                     1000,
-                                    2 * ((int) Math.max(aMaterial.getMass() * 2L, 1L))
+                                    2 * Math.max(aMaterial.getMass() * 2L, 1L)
                                         * calculateRecipeEU(aMaterial, 4)
                                         / 320))))
-                    .duration(2 * ((int) Math.max(aMaterial.getMass() * 2L, 1L)) * TICKS)
+                    .duration(2 * Math.max(aMaterial.getMass() * 2L, 1L) * TICKS)
                     .eut(calculateRecipeEU(aMaterial, 4))
                     .addTo(cutterRecipes);
 
@@ -84,10 +84,10 @@ public class ProcessingStick implements gregtech.api.interfaces.IOreRecipeRegist
                                 3,
                                 Math.min(
                                     750,
-                                    2 * ((int) Math.max(aMaterial.getMass() * 2L, 1L))
+                                    2 * Math.max(aMaterial.getMass() * 2L, 1L)
                                         * calculateRecipeEU(aMaterial, 4)
                                         / 426))))
-                    .duration(2 * ((int) Math.max(aMaterial.getMass() * 2L, 1L)) * TICKS)
+                    .duration(2 * Math.max(aMaterial.getMass() * 2L, 1L) * TICKS)
                     .eut(calculateRecipeEU(aMaterial, 4))
                     .addTo(cutterRecipes);
 
@@ -100,9 +100,8 @@ public class ProcessingStick implements gregtech.api.interfaces.IOreRecipeRegist
                                 1,
                                 Math.min(
                                     250,
-                                    ((int) Math.max(aMaterial.getMass() * 2L, 1L)) * calculateRecipeEU(aMaterial, 4)
-                                        / 1280))))
-                    .duration(((int) Math.max(aMaterial.getMass() * 2L, 1L)) * TICKS)
+                                    Math.max(aMaterial.getMass() * 2L, 1L) * calculateRecipeEU(aMaterial, 4) / 1280))))
+                    .duration(Math.max(aMaterial.getMass() * 2L, 1L) * TICKS)
                     .eut(calculateRecipeEU(aMaterial, 4))
                     .addTo(cutterRecipes);
 
@@ -115,9 +114,8 @@ public class ProcessingStick implements gregtech.api.interfaces.IOreRecipeRegist
                                 1,
                                 Math.min(
                                     10,
-                                    ((int) Math.max(aMaterial.getMass() * 2L, 1L)) * calculateRecipeEU(aMaterial, 4)
-                                        / 4000))))
-                    .duration(((int) Math.max(aMaterial.getMass() * 2L / 2.5, 1L)) * TICKS)
+                                    Math.max(aMaterial.getMass() * 2L, 1L) * calculateRecipeEU(aMaterial, 4) / 4000))))
+                    .duration((int) (Math.max(aMaterial.getMass() * 2L / 2.5, 1L) * TICKS))
                     .eut(calculateRecipeEU(aMaterial, 4))
                     .addTo(cutterRecipes);
             }

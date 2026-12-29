@@ -126,7 +126,7 @@ public class TileEntityModuleManager extends TileEntityModuleBase {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gt.blockmachines.module.name"))
-            .addMarkdown(new ResourceLocation("gregtech", "space-project-manager"))
+            .addMarkdown(new ResourceLocation("gregtech", "space/project-manager"))
             .beginStructureBlock(1, 5, 2, false)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_4th_layer"))
             .addCasing("0-9", StatCollector.translateToLocal("gt.blockcasings.ig.0.name"), false)
@@ -349,7 +349,7 @@ public class TileEntityModuleManager extends TileEntityModuleBase {
                 ret.add(IG_UITextures.OVERLAY_BUTTON_PROJECTS);
                 return ret.toArray(new IDrawable[0]);
             })
-            .setPos(174, doesBindPlayerInventory() ? 132 : 156)
+            .setPos(getSafeVoidButtonPos())
             .setSize(16, 16);
         button.addTooltip(StatCollector.translateToLocal("ig.button.projects"))
             .setTooltipShowUpDelay(TOOLTIP_DELAY);

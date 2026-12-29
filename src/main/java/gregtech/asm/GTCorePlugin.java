@@ -4,7 +4,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import com.gtnewhorizon.gtnhlib.config.ConfigException;
 import com.gtnewhorizon.gtnhlib.config.ConfigurationManager;
 import com.gtnewhorizon.gtnhmixins.IEarlyMixinLoader;
 import com.gtnewhorizon.gtnhmixins.builders.IMixins;
@@ -16,18 +15,13 @@ import gregtech.common.pollution.PollutionConfig;
 import gregtech.mixin.Mixin;
 
 @IFMLLoadingPlugin.MCVersion("1.7.10")
-@IFMLLoadingPlugin.TransformerExclusions({ "gregtech.asm" })
 @IFMLLoadingPlugin.Name("GregTech 5 Unofficial core plugin")
 public class GTCorePlugin implements IFMLLoadingPlugin, IEarlyMixinLoader {
 
-    static {
-        try {
-            ConfigurationManager.registerConfig(Configuration.class);
-            ConfigurationManager.registerConfig(PollutionConfig.class);
-            ConfigurationManager.registerConfig(ScannerConfig.class);
-        } catch (ConfigException e) {
-            throw new RuntimeException(e);
-        }
+    public GTCorePlugin() {
+        ConfigurationManager.registerConfig(Configuration.class);
+        ConfigurationManager.registerConfig(PollutionConfig.class);
+        ConfigurationManager.registerConfig(ScannerConfig.class);
     }
 
     @Override

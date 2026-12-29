@@ -13,9 +13,11 @@
 
 package bartworks.common.tileentities.classic;
 
-import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatFluid;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Optional;
 
 import net.minecraft.client.renderer.texture.IIconRegister;
@@ -41,22 +43,21 @@ import com.gtnewhorizons.modularui.api.forge.InvWrapper;
 import com.gtnewhorizons.modularui.api.screen.ITileWithModularUI;
 import com.gtnewhorizons.modularui.api.screen.ModularWindow;
 import com.gtnewhorizons.modularui.api.screen.UIBuildContext;
+import com.gtnewhorizons.modularui.common.widget.FakeSyncWidget;
 import com.gtnewhorizons.modularui.common.widget.ProgressBar;
 import com.gtnewhorizons.modularui.common.widget.SlotWidget;
 
-import bartworks.API.ITileAddsInformation;
 import bartworks.API.ITileDropsContent;
 import bartworks.API.ITileHasDifferentTextureSides;
 import bartworks.API.modularUI.BWUITextures;
 import bartworks.MainMod;
 import bartworks.common.configs.Configuration;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.util.GTUtility;
 import gregtech.common.pollution.Pollution;
 import gregtech.common.pollution.PollutionConfig;
 
-public class TileEntityHeatedWaterPump extends TileEntity implements ITileDropsContent, IFluidHandler, IFluidTank,
-    ITileWithModularUI, ITileAddsInformation, ITileHasDifferentTextureSides {
+public class TileEntityHeatedWaterPump extends TileEntity
+    implements ITileDropsContent, IFluidHandler, IFluidTank, ITileWithModularUI, ITileHasDifferentTextureSides {
 
     public static final int FUELSLOT = 0;
     public static final Fluid WATER = FluidRegistry.WATER;
@@ -89,9 +90,10 @@ public class TileEntityHeatedWaterPump extends TileEntity implements ITileDropsC
         this.fuel = compound.getInteger("fuel");
         this.maxfuel = compound.getInteger("maxfuel");
         this.outputstack = FluidStack.loadFluidStackFromNBT(compound.getCompoundTag("FluidStack"));
-        if (!compound.getCompoundTag("ItemStack")
-            .equals(new NBTTagCompound()))
-            this.fuelstack = ItemStack.loadItemStackFromNBT(compound.getCompoundTag("ItemStack"));
+        this.fuelstack = Optional.of(compound.getCompoundTag("ItemStack"))
+            .map(ItemStack::loadItemStackFromNBT)
+            .filter(is -> is.stackSize > 0)
+            .orElse(null);
         super.readFromNBT(compound);
     }
 
@@ -146,7 +148,6 @@ public class TileEntityHeatedWaterPump extends TileEntity implements ITileDropsC
         if (this.worldObj.isRemote) return;
 
         this.pushWaterToAdjacentTiles();
-        this.fakestack.setStackDisplayName(this.outputstack.amount + "L Water");
         if (this.checkPreUpdate()) return;
 
         this.fixUnderlflow();
@@ -221,11 +222,13 @@ public class TileEntityHeatedWaterPump extends TileEntity implements ITileDropsC
     }
 
     @Override
-    public ItemStack decrStackSize(int slot, int ammount) {
-        if (slot != TileEntityHeatedWaterPump.FUELSLOT || this.fuelstack == null || ammount > this.fuelstack.stackSize)
+    public ItemStack decrStackSize(int slot, int amount) {
+        if (slot != TileEntityHeatedWaterPump.FUELSLOT || this.fuelstack == null || amount > this.fuelstack.stackSize)
             return null;
 
-        return this.fuelstack.splitStack(ammount);
+        ItemStack result = this.fuelstack.splitStack(amount);
+        if (this.fuelstack.stackSize <= 0) this.fuelstack = null;
+        return result;
     }
 
     @Override
@@ -267,7 +270,7 @@ public class TileEntityHeatedWaterPump extends TileEntity implements ITileDropsC
 
     @Override
     public boolean isItemValidForSlot(int index, ItemStack stack) {
-        return TileEntityFurnace.getItemBurnTime(stack) > 0 && index == TileEntityHeatedWaterPump.FUELSLOT;
+        return index == TileEntityHeatedWaterPump.FUELSLOT && TileEntityFurnace.getItemBurnTime(stack) > 0;
     }
 
     @Override
@@ -349,14 +352,6 @@ public class TileEntityHeatedWaterPump extends TileEntity implements ITileDropsC
     }
 
     @Override
-    public String[] getInfoData() {
-        return new String[] { IGregTechDeviceInformation.encode(
-            "tooltip.tile.waterpump.fmt",
-            formatNumber(Configuration.singleBlocks.mbWaterperSec),
-            PollutionConfig.pollutionHeatedWaterPumpSecond), "tooltip.tile.waterpump.2.name" };
-    }
-
-    @Override
     public void registerBlockIcons(IIconRegister par1IconRegister) {
         ITileHasDifferentTextureSides.texture[ForgeDirection.UP.ordinal()] = par1IconRegister
             .registerIcon(MainMod.MOD_ID + ":heatedWaterPumpTop");
@@ -381,7 +376,20 @@ public class TileEntityHeatedWaterPump extends TileEntity implements ITileDropsC
             .widget(
                 SlotWidget.phantom(invWrapper, 1)
                     .disableInteraction()
+                    // The amount is synced raw below and formatted here on the client
+                    .setOverwriteItemStackTooltip(tooltip -> {
+                        List<String> lines = new ArrayList<>(tooltip);
+                        String amount = formatFluid(this.outputstack.amount) + " "
+                            + this.outputstack.getLocalizedName();
+                        if (lines.isEmpty()) lines.add(amount);
+                        else lines.set(0, amount);
+                        return lines;
+                    })
                     .setPos(85, 32))
+            .widget(
+                new FakeSyncWidget.IntegerSyncer(
+                    () -> this.outputstack.amount,
+                    amount -> this.outputstack.amount = amount))
             .widget(
                 new ProgressBar().setProgress(() -> (float) this.fuel / this.maxfuel)
                     .setTexture(BWUITextures.PROGRESSBAR_FUEL, 14)

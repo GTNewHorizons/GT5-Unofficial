@@ -1,6 +1,9 @@
 package tectech.util;
 
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.StatCollector;
 
 /**
@@ -34,6 +37,18 @@ public final class CommonValues {
             }
         }
         return EOH_TIER_FANCY_NAMES[tier];
+    }
+
+    /** The tier's fancy name as a component the reader's client translates. */
+    public static IChatComponent getEohTierFancyNameComponent(int tier) {
+        if (tier < 0 || tier >= EOH_TIER_FANCY_NAMES.length) {
+            return new ChatComponentTranslation("tt.eoh.fancy_names.unknown");
+        }
+        String name = EOH_TIER_FANCY_NAMES[tier];
+        boolean bold = name.contains(EnumChatFormatting.BOLD.toString());
+        return new ChatComponentTranslation(
+            "tt.eoh.fancy_names." + name.replace(EnumChatFormatting.BOLD.toString(), "")
+                .toLowerCase()).setChatStyle(new ChatStyle().setBold(bold));
     }
 
     private CommonValues() {}

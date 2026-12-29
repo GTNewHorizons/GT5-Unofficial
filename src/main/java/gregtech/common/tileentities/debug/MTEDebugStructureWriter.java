@@ -4,6 +4,7 @@ import static gregtech.GTLoggers.GT_FML_LOGGER;
 import static net.minecraft.util.StatCollector.translateToLocal;
 
 import java.util.HashMap;
+import java.util.List;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.Tessellator;
@@ -11,7 +12,9 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.IChatComponent;
 import net.minecraftforge.client.event.RenderWorldLastEvent;
 import net.minecraftforge.common.util.ForgeDirection;
 
@@ -237,8 +240,8 @@ public class MTEDebugStructureWriter extends MTETieredMachineBlock {
     }
 
     @Override
-    public String[] getInfoData() {
-        return result;
+    public void getInfoData(List<IChatComponent> info) {
+        for (String codeLine : result) info.add(new ChatComponentText(codeLine));
     }
 
     @Override

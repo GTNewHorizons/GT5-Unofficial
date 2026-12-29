@@ -2,11 +2,18 @@ package tectech.thing.metaTileEntity.hatch;
 
 import static net.minecraft.util.StatCollector.translateToLocal;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.FluidStack;
 
@@ -22,7 +29,6 @@ import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.modularui2.GTGuiTheme;
@@ -150,8 +156,12 @@ public class MTEHatchUncertainty extends MTEHatch implements ISmartInputHatch {
     }
 
     @Override
-    public String[] getInfoData() {
-        return new String[] { IGregTechDeviceInformation.encode("tt.infodata.uncertainty.status", status) };
+    public void getInfoData(List<IChatComponent> info) {
+        info.add(
+            new ChatComponentTranslation(
+                "tt.infodata.uncertainty.status",
+                new ChatComponentText(String.valueOf(status))
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GOLD))));
     }
 
     @Override
@@ -227,14 +237,16 @@ public class MTEHatchUncertainty extends MTEHatch implements ISmartInputHatch {
 
     @Override
     public String[] getDescription() {
-        String[] description = new String[mTier < 6 ? 3 : 2];
-        description[0] = translateToLocal("gt.blockmachines.hatch.certain.desc.0");
-        description[1] = EnumChatFormatting.AQUA.toString() + EnumChatFormatting.BOLD
-            + translateToLocal("gt.blockmachines.hatch.certain.desc.1");
-        if (mTier < 6) {
-            description[2] = EnumChatFormatting.DARK_RED + translateToLocal("gt.blockmachines.hatch.certain.desc.2");
-        }
-        return description;
+        List<String> description = new ArrayList<>();
+        description.add(translateToLocal("gt.blockmachines.hatch.certain.desc.0"));
+        description.add(
+            EnumChatFormatting.AQUA.toString() + EnumChatFormatting.BOLD
+                + translateToLocal("gt.blockmachines.hatch.certain.desc.1"));
+        description.add(translateToLocal("gt.blockmachines.hatch.certain.desc.3"));
+        description.add(translateToLocal("gt.blockmachines.hatch.certain.desc.4"));
+        description.add(translateToLocal("gt.blockmachines.hatch.certain.desc.5"));
+        description.add(translateToLocal("gt.blockmachines.hatch.certain.desc.6"));
+        return description.toArray(new String[0]);
     }
 
     private boolean balanceCheck(int sideLenY, short... masses) {

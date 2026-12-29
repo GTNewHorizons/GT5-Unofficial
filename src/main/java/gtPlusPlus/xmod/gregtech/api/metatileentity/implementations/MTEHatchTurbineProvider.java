@@ -136,7 +136,9 @@ public class MTEHatchTurbineProvider extends MTEHatchInputBus {
         return isItemStackTurbine(aStack);
     }
 
-    private int mRefreshTime = 1200;
+    private static final int MAX_REFRESH_TIME = 1200;
+
+    private int mRefreshTime = MAX_REFRESH_TIME;
     private boolean mDescending = true;
 
     @Override
@@ -149,8 +151,10 @@ public class MTEHatchTurbineProvider extends MTEHatchInputBus {
     @Override
     public void loadNBTData(NBTTagCompound aNBT) {
         super.loadNBTData(aNBT);
+        // The NBT of a placed item has no settings, and old worlds may have saved an interval of 0.
         mRefreshTime = aNBT.getInteger("mRefreshTime");
-        mDescending = aNBT.getBoolean("mDescending");
+        if (mRefreshTime <= 0) mRefreshTime = MAX_REFRESH_TIME;
+        mDescending = !aNBT.hasKey("mDescending") || aNBT.getBoolean("mDescending");
     }
 
     @Override
@@ -159,7 +163,9 @@ public class MTEHatchTurbineProvider extends MTEHatchInputBus {
         if (aPlayer != null) {
             if (GTMod.proxy.CTRL_KEYBIND.isKeyDown(aPlayer)) {
                 mDescending = !mDescending;
-                GTUtility.sendChatToPlayer(aPlayer, "Direction: " + (mDescending ? "DOWN" : "UP"));
+                GTUtility.sendChatTrans(
+                    aPlayer,
+                    mDescending ? "GT5U.chat.turbine.direction.down" : "GT5U.chat.turbine.direction.up");
             } else {
                 int aAmount = 0;
                 if (aPlayer.isSneaking()) {
@@ -169,16 +175,16 @@ public class MTEHatchTurbineProvider extends MTEHatchInputBus {
                 }
                 if (mDescending) {
                     mRefreshTime -= aAmount;
-                    if (mRefreshTime < 0) {
-                        mRefreshTime = 1200;
+                    if (mRefreshTime <= 0) {
+                        mRefreshTime = MAX_REFRESH_TIME;
                     }
                 } else {
                     mRefreshTime += aAmount;
-                    if (mRefreshTime > 1200) {
-                        mRefreshTime = 0;
+                    if (mRefreshTime > MAX_REFRESH_TIME) {
+                        mRefreshTime = aAmount;
                     }
                 }
-                GTUtility.sendChatToPlayer(aPlayer, "Set check time to be every " + mRefreshTime + " ticks.");
+                GTUtility.sendChatTrans(aPlayer, "GT5U.chat.turbine.check_interval.set", mRefreshTime);
             }
         }
     }
@@ -190,8 +196,8 @@ public class MTEHatchTurbineProvider extends MTEHatchInputBus {
             if (aPlayer.getHeldItem() != null) {
                 if (isItemStackScrewdriver(aPlayer.getHeldItem())) {
                     aDidScrewdriver = true;
-                    mRefreshTime = 1200;
-                    GTUtility.sendChatToPlayer(aPlayer, "Reset check time to " + mRefreshTime + " ticks.");
+                    mRefreshTime = MAX_REFRESH_TIME;
+                    GTUtility.sendChatTrans(aPlayer, "GT5U.chat.turbine.check_interval.reset", mRefreshTime);
                 }
             }
         }

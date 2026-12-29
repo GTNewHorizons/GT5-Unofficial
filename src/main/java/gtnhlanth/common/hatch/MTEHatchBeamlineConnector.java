@@ -2,16 +2,19 @@ package gtnhlanth.common.hatch;
 
 import static tectech.util.CommonValues.MOVE_AT;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraftforge.fluids.FluidStack;
 
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
+
 import gregtech.api.interfaces.ITexture;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.mixin.interfaces.accessors.EntityPlayerMPAccessor;
@@ -96,30 +99,45 @@ public abstract class MTEHatchBeamlineConnector extends MTEHatch implements ICon
     }
 
     @Override
-    public String[] getInfoData() {
-        List<String> lines = new ArrayList<>();
-
+    public void getInfoData(List<IChatComponent> lines) {
         if (this.dataPacket != null) {
             BeamInformation content = this.dataPacket.getContent();
-            lines.add(IGregTechDeviceInformation.encode("tt.keyword.Content.fmt", " "));
+            lines.add(new ChatComponentTranslation("tt.keyword.Content.fmt", " "));
             lines.add(
-                IGregTechDeviceInformation
-                    .encode("beamline.energy.keV.fmt", Math.floor(content.getEnergy() * 1000) / 1000));
+                new ChatComponentTranslation(
+                    "beamline.energy.keV.fmt",
+                    new ChatComponentNumber(Math.floor(content.getEnergy() * 1000) / 1000)
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.DARK_RED))));
             lines.add(
                 content.getParticle()
-                    .encodeInfoData());
-            lines.add(IGregTechDeviceInformation.encode("beamline.amount.fmt", content.getRate()));
-            lines
-                .add(IGregTechDeviceInformation.encode("beamline.focus.fmt", Math.floor(content.getFocus() * 10) / 10));
+                    .getInfoComponent());
+            lines.add(
+                new ChatComponentTranslation(
+                    "beamline.amount.fmt",
+                    new ChatComponentNumber(content.getRate())
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.LIGHT_PURPLE))));
+            lines.add(
+                new ChatComponentTranslation(
+                    "beamline.focus.fmt",
+                    new ChatComponentNumber(Math.floor(content.getFocus() * 10) / 10)
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.BLUE))));
 
-            lines
-                .add(IGregTechDeviceInformation.encode("tt.keyword.PacketHistory.fmt", this.dataPacket.getTraceSize()));
+            lines.add(
+                new ChatComponentTranslation(
+                    "tt.keyword.PacketHistory.fmt",
+                    new ChatComponentNumber(this.dataPacket.getTraceSize())
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED))));
         } else {
-            lines.add(IGregTechDeviceInformation.encode("tt.keyword.Content.fmt", 0));
-            lines.add(IGregTechDeviceInformation.encode("tt.keyword.PacketHistory.fmt", 0));
+            lines.add(
+                new ChatComponentTranslation(
+                    "tt.keyword.Content.fmt",
+                    new ChatComponentNumber(0).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.AQUA))));
+            lines.add(
+                new ChatComponentTranslation(
+                    "tt.keyword.PacketHistory.fmt",
+                    new ChatComponentNumber(0).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED))));
         }
 
-        return lines.toArray(String[]::new);
     }
 
     @Override

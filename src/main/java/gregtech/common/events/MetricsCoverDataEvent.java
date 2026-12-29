@@ -3,6 +3,8 @@ package gregtech.common.events;
 import java.util.List;
 import java.util.UUID;
 
+import net.minecraft.util.IChatComponent;
+
 import org.jetbrains.annotations.NotNull;
 
 import gregtech.common.misc.GlobalMetricsCoverDatabase;
@@ -13,12 +15,12 @@ import gregtech.common.misc.GlobalMetricsCoverDatabase;
 public class MetricsCoverDataEvent extends BaseMetricsCoverEvent {
 
     @NotNull
-    private final List<String> payload;
+    private final List<IChatComponent> payload;
 
     @NotNull
     private final GlobalMetricsCoverDatabase.Coordinates coordinates;
 
-    public MetricsCoverDataEvent(@NotNull UUID frequency, @NotNull List<String> payload,
+    public MetricsCoverDataEvent(@NotNull UUID frequency, @NotNull List<IChatComponent> payload,
         @NotNull GlobalMetricsCoverDatabase.Coordinates coordinates) {
         super(frequency);
         this.payload = payload;
@@ -26,7 +28,7 @@ public class MetricsCoverDataEvent extends BaseMetricsCoverEvent {
     }
 
     @NotNull
-    public List<String> getPayload() {
+    public List<IChatComponent> getPayload() {
         return payload;
     }
 

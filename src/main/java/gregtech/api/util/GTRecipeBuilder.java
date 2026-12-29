@@ -7,6 +7,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 import javax.annotation.Nonnull;
@@ -19,11 +20,10 @@ import net.minecraftforge.oredict.OreDictionary;
 
 import org.jetbrains.annotations.Contract;
 
-import com.LazyFlesh.variablehorizons.variants.VariantNames;
-
 import gregtech.GTMod;
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.Mods;
+import gregtech.api.enums.Variants;
 import gregtech.api.interfaces.IRecipeMap;
 import gregtech.api.objects.OreDictItemStack;
 import gregtech.api.objects.SubstituteFluidStack;
@@ -32,6 +32,7 @@ import gregtech.api.recipe.RecipeMetadataKey;
 import gregtech.api.recipe.metadata.IRecipeMetadataStorage;
 import gregtech.api.recipe.metadata.RecipeMetadataStorage;
 import gregtech.api.util.extensions.ArrayExt;
+import gregtech.crossmod.variablehorizons.VariantRecipeHook;
 
 @SuppressWarnings({ "unused", "UnusedReturnValue" })
 public class GTRecipeBuilder {
@@ -116,6 +117,10 @@ public class GTRecipeBuilder {
     protected boolean checkForCollision = true;
     @Nullable
     protected ItemStack pendingIntegratedCircuit;
+    @Nullable
+    protected Variants[] modifyingVariants;
+    @Nullable
+    protected String recipeId;
     /**
      * If recipe addition should be skipped.
      */
@@ -756,21 +761,25 @@ public class GTRecipeBuilder {
     }
 
     /**
-     * Specifies whether a variant modifies this recipe. If any of the listed variants are loaded, all the operations
-     * for this builder will be ignored. If Variable Horizons is not loaded, this does nothing.
+     * Specifies whether a variant modifies this recipe. If any of the listed variants are loaded, the recipe will be
+     * added to the Variable Horizons recipe framework instead of the standard gt one.
+     * If Variable Horizons is not loaded, this does nothing.
      *
-     * @param variantNames Variant(s) modifying this recipe.
+     * @param variants Variant(s) modifying this recipe.
      */
-    public GTRecipeBuilder modifiedByVariant(String... variantNames) {
+    public GTRecipeBuilder modifiedByVariant(Variants... variants) {
         if (!Mods.VariableHorizons.isModLoaded()) {
             return this;
         }
-        for (final String name : variantNames) {
-            if (VariantNames.activeContains(name)) {
-                skip = true;
-                return this;
-            }
-        }
+        this.modifyingVariants = variants;
+        return this;
+    }
+
+    /**
+     * ID of this recipe in the variant system. Must be unique. Only used together with {@link #modifiedByVariant}.
+     */
+    public GTRecipeBuilder recipeID(String id) {
+        this.recipeId = id;
         return this;
     }
 
@@ -1202,6 +1211,9 @@ public class GTRecipeBuilder {
         if (skip) {
             return Collections.emptyList();
         }
+        if (divertedByVariants(recipeMap)) {
+            return Collections.emptyList();
+        }
         return recipeMap.doAdd(this);
     }
 
@@ -1209,11 +1221,34 @@ public class GTRecipeBuilder {
         if (skip) {
             return Collections.emptyList();
         }
+        if (divertedByVariants(recipeMaps)) {
+            return Collections.emptyList();
+        }
 
         Collection<GTRecipe> addedRecipes = new ArrayList<>();
         for (IRecipeMap recipeMap : recipeMaps) addedRecipes.addAll(recipeMap.doAdd(this));
 
         return addedRecipes;
+    }
+
+    /**
+     * @return true if this builder should not be added to the recipe maps like usual. It was either handed to the
+     *         variant system, or dropped because an active variant adds its own version.
+     */
+    private boolean divertedByVariants(IRecipeMap... recipeMaps) {
+        if (modifyingVariants == null || !Variants.checkIfActive(modifyingVariants)) {
+            return false;
+        }
+        if (recipeId == null) {
+            return true;
+        }
+        if (!valid) {
+            handleInvalidRecipe();
+            return true;
+        }
+        Objects.requireNonNull(VariantRecipeHook.get())
+            .define(recipeId, this.copy(), recipeMaps);
+        return true;
     }
 
     public GTRecipeBuilder reset() {
@@ -1244,6 +1279,8 @@ public class GTRecipeBuilder {
         skip = false;
         valid = true;
         pendingIntegratedCircuit = null;
+        modifyingVariants = null;
+        recipeId = null;
         return this;
     }
 }

@@ -19,6 +19,10 @@ import java.util.List;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
+import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -27,6 +31,7 @@ import net.minecraftforge.fluids.FluidStack;
 import org.jetbrains.annotations.NotNull;
 
 import com.google.common.collect.ImmutableMap;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -35,11 +40,11 @@ import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 import gregtech.GTMod;
 import gregtech.api.casing.Casings;
 import gregtech.api.enums.Materials;
+import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchDynamo;
@@ -53,6 +58,7 @@ import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.api.util.scanner.ChatComponentFluidUnit;
 
 @IMetaTileEntity.SkipGenerateDescription
 public class MTELargeCombustionEngine extends MTEExtendedPowerMultiBlockBase<MTELargeCombustionEngine>
@@ -127,6 +133,7 @@ public class MTELargeCombustionEngine extends MTEExtendedPowerMultiBlockBase<MTE
                 new ResourceLocation("gregtech", "large-combustion-engine"),
                 ImmutableMap.<String, Object>builder()
                     .put("lubricant", formatNumber(LUBRICANT_PER_HOUR))
+                    .put("lubricant_boosted", formatNumber(LUBRICANT_PER_HOUR * 2))
                     .put("oxygen", formatNumber(OXYGEN_RATE))
                     .put("default_output", formatNumber(DEFAULT_OUTPUT_EU))
                     .put("default_eff", formatNumber(DEFAULT_EFFICIENCY_PERCENT))
@@ -135,20 +142,20 @@ public class MTELargeCombustionEngine extends MTEExtendedPowerMultiBlockBase<MTE
                     .put("wait_power", formatNumber(WAIT_POWER_PERCENT))
                     .build())
             .addPollutionAmount(getPollutionPerSecond(null))
+            .addSupport4A()
             .beginStructureBlock(8, 3, 3, false)
-            .addController("Front left, 2nd layer")
-            .addCasing("21", "PTFE Frame Box", false)
-            .addCasing("19", "Chemically Inert Machine Casing", false)
-            .addCasing("10-15", StatCollector.translateToLocal("gt.blockcasings4.2.name"), false)
-            .addCasing("8", StatCollector.translateToLocal("gt.blockcasings4.13.name"), false)
-            .addCasing("4", StatCollector.translateToLocal("gt.blockcasings2.4.name"), false)
-            .addDynamoHatch("1", "Right center casing", 3)
-            .addMaintenanceHatch("1", "Any titanium machine casing NOT next to a gearbox", 2)
-            .addMufflerHatch("1", "Any titanium machine casing NOT next to a gearbox", 2)
-            .addInputHatch("1+", "Any titanium machine casing next to a gearbox", 1)
-            .addAir("4x2 area in front of the engine intake casings")
+            .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_left_2nd_layer"))
+            .addCasing("21", OrePrefixes.frameGt.getLocalizedNameForItem(Materials.Polytetrafluoroethylene), false)
+            .addCasing("19", Casings.ChemicallyInertMachineCasing.getLocalizedName(), false)
+            .addCasing("10-15", Casings.StableTitaniumMachineCasing.getLocalizedName(), false)
+            .addCasing("8", Casings.EngineIntakeCasing.getLocalizedName(), false)
+            .addCasing("4", Casings.TitaniumGearBoxCasing.getLocalizedName(), false)
+            .addDynamoHatch("1", StatCollector.translateToLocal("gt.mbtt.structure.right_center_casing"), 3)
+            .addMaintenanceHatch("1", StatCollector.translateToLocal("gt.mbtt.structure.any_titanium_casing_not_next_to_gearbox"), 2)
+            .addMufflerHatch("1", StatCollector.translateToLocal("gt.mbtt.structure.any_titanium_casing_not_next_to_gearbox"), 2)
+            .addInputHatch("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_titanium_casing_next_to_gearbox"), 1)
+            .addAir(StatCollector.translateToLocal("gt.mbtt.structure.area_in_front_of_engine_intakes"))
             .addStructureInfo("")
-            .addStructureFooter(StatCollector.translateToLocal("GT5U.MBTT.Structure.DynamoLimit"))
             .toolTipFinisher();
         // spotless:on
         return tt;
@@ -342,7 +349,7 @@ public class MTELargeCombustionEngine extends MTEExtendedPowerMultiBlockBase<MTE
     }
 
     @Override
-    public String[] getInfoData() {
+    public void getInfoData(List<IChatComponent> info) {
         long storedEnergy = 0;
         long maxEnergy = 0;
         for (MTEHatchDynamo tHatch : validMTEList(mDynamoHatches)) {
@@ -352,18 +359,47 @@ public class MTELargeCombustionEngine extends MTEExtendedPowerMultiBlockBase<MTE
                 .getEUCapacity();
         }
 
-        return new String[] { "GT5U.infodata.engine.diesel_title",
-            IGregTechDeviceInformation
-                .encode("GT5U.multiblock.energy.fmt", formatNumber(storedEnergy), formatNumber(maxEnergy)),
-            getIdealStatus() == getRepairStatus() ? "GT5U.infodata.engine.maintenance.ok"
-                : "GT5U.infodata.engine.maintenance.needed",
-            IGregTechDeviceInformation.encode("GT5U.infodata.engine.output", formatNumber(lEUt * mEfficiency / 10000)),
-            IGregTechDeviceInformation.encode("GT5U.infodata.engine.consumption", formatNumber(fuelConsumption)),
-            IGregTechDeviceInformation.encode("GT5U.infodata.engine.value", formatNumber(fuelValue)),
-            IGregTechDeviceInformation.encode("GT5U.infodata.engine.fuel_remaining", formatNumber(fuelRemaining)),
-            IGregTechDeviceInformation.encode("GT5U.infodata.engine.efficiency", mEfficiency / 100F),
-            IGregTechDeviceInformation.encode("GT5U.multiblock.pollution.fmt", getAveragePollutionPercentage()),
-            IGregTechDeviceInformation.encode("GT5U.multiblock.recipesDone.fmt", formatNumber(recipesDone)) };
+        info.add(new ChatComponentTranslation("GT5U.infodata.engine.diesel_title"));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.multiblock.energy.fmt",
+                new ChatComponentNumber(storedEnergy).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
+                new ChatComponentNumber(maxEnergy).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        info.add(
+            getIdealStatus() == getRepairStatus() ? new ChatComponentTranslation("GT5U.infodata.engine.maintenance.ok")
+                : new ChatComponentTranslation("GT5U.infodata.engine.maintenance.needed"));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.infodata.engine.output",
+                new ChatComponentNumber(lEUt * mEfficiency / 10000)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED))));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.infodata.engine.consumption",
+                ChatComponentFluidUnit.amount(fuelConsumption, EnumChatFormatting.YELLOW)));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.infodata.engine.value",
+                new ChatComponentNumber(fuelValue).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)),
+                new ChatComponentFluidUnit()));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.infodata.engine.fuel_remaining",
+                ChatComponentFluidUnit.amount(fuelRemaining, EnumChatFormatting.GOLD)));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.infodata.engine.efficiency",
+                new ChatComponentNumber(mEfficiency / 100F)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.multiblock.pollution.fmt",
+                new ChatComponentNumber(getAveragePollutionPercentage())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
+        info.add(
+            new ChatComponentTranslation(
+                "GT5U.multiblock.recipesDone.fmt",
+                new ChatComponentNumber(recipesDone).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
     }
 
     @Override

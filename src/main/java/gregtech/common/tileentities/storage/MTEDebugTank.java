@@ -14,10 +14,12 @@ import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.IFluidHandler;
 
 import gregtech.api.interfaces.ITexture;
+import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.render.TextureFactory;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class MTEDebugTank extends MTEQuantumTank {
 
     public MTEDebugTank(int aID, String aName, String aNameRegional, int aTier) {
@@ -64,7 +66,9 @@ public class MTEDebugTank extends MTEQuantumTank {
     public ITexture[] getTexture(IGregTechTileEntity baseMetaTileEntity, ForgeDirection sideDirection,
         ForgeDirection facingDirection, int colorIndex, boolean active, boolean redstoneLevel) {
         if (sideDirection != ForgeDirection.UP) {
-            if (sideDirection == baseMetaTileEntity.getFrontFacing()) {
+            ForgeDirection outputSide = baseMetaTileEntity == null ? facingDirection
+                : baseMetaTileEntity.getFrontFacing();
+            if (sideDirection == outputSide) {
                 return new ITexture[] { MACHINE_CASINGS[14][colorIndex + 1], TextureFactory.of(OVERLAY_PIPE) };
             } else return new ITexture[] { MACHINE_CASINGS[14][colorIndex + 1] };
         }

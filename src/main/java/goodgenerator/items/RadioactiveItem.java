@@ -9,7 +9,7 @@ import net.minecraft.potion.PotionEffect;
 import net.minecraft.world.World;
 
 import gregtech.api.hazards.HazardProtection;
-import ic2.core.IC2Potion;
+import gregtech.api.hazards.Radiation;
 
 public class RadioactiveItem extends GGItem {
 
@@ -35,6 +35,6 @@ public class RadioactiveItem extends GGItem {
         super.onUpdate(aStack, aWorld, aPlayer, aTimer, aIsInHand);
         EntityLivingBase tPlayer = (EntityPlayer) aPlayer;
         if (!HazardProtection.isWearingFullRadioHazmat(tPlayer))
-            tPlayer.addPotionEffect(new PotionEffect(IC2Potion.radiation.id, mRadio, 4));
+            tPlayer.addPotionEffect(new PotionEffect(Radiation.INSTANCE.id, mRadio, 4));
     }
 }

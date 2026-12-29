@@ -8,6 +8,9 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
+
+import javax.annotation.Nullable;
 
 import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
@@ -15,10 +18,12 @@ import net.minecraftforge.fluids.FluidStack;
 
 import cpw.mods.fml.common.registry.GameRegistry;
 import gregtech.api.enums.GTValues;
+import gregtech.api.enums.Variants;
 import gregtech.api.util.GTOreDictUnificator;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.common.RecipeAdder;
+import gregtech.crossmod.variablehorizons.VariantRecipeHook;
 import tectech.TecTech;
 import tectech.thing.CustomItemList;
 
@@ -28,6 +33,100 @@ public class TTRecipeAdder extends RecipeAdder {
     public static boolean addResearchableAssemblylineRecipe(ItemStack aResearchItem, int totalComputationRequired,
         int computationRequiredPerSec, int researchEUt, int researchAmperage, ItemStack[] aInputs,
         FluidStack[] aFluidInputs, ItemStack aOutput, int assDuration, int assEUt) {
+        return addResearchableAssemblylineRecipeLong(
+            aResearchItem,
+            totalComputationRequired,
+            computationRequiredPerSec,
+            researchEUt,
+            researchAmperage,
+            aInputs,
+            aFluidInputs,
+            aOutput,
+            assDuration,
+            assEUt);
+    }
+
+    @Deprecated
+    public static boolean addResearchableAssemblylineRecipe(ItemStack aResearchItem, int totalComputationRequired,
+        int computationRequiredPerSec, int researchEUt, int researchAmperage, ItemStack[] aInputs,
+        FluidStack[] aFluidInputs, ItemStack aOutput, int assDuration, int assEUt, Variants... variants) {
+        if (Variants.checkIfActive(variants)) {
+            return false;
+        }
+        return addResearchableAssemblylineRecipeLong(
+            aResearchItem,
+            totalComputationRequired,
+            computationRequiredPerSec,
+            researchEUt,
+            researchAmperage,
+            aInputs,
+            aFluidInputs,
+            aOutput,
+            assDuration,
+            assEUt);
+    }
+
+    public static boolean addResearchableAssemblylineRecipe(ItemStack aResearchItem, int totalComputationRequired,
+        int computationRequiredPerSec, int researchEUt, int researchAmperage, ItemStack[] aInputs,
+        FluidStack[] aFluidInputs, ItemStack aOutput, int assDuration, int assEUt, String recipeId,
+        Variants... variants) {
+        return addResearchableAssemblylineRecipeLong(
+            aResearchItem,
+            totalComputationRequired,
+            computationRequiredPerSec,
+            researchEUt,
+            researchAmperage,
+            aInputs,
+            aFluidInputs,
+            aOutput,
+            assDuration,
+            assEUt,
+            recipeId,
+            variants);
+    }
+
+    public static boolean addResearchableAssemblylineRecipe(ItemStack aResearchItem, int totalComputationRequired,
+        int computationRequiredPerSec, int researchEUt, int researchAmperage, Object[] aInputs,
+        FluidStack[] aFluidInputs, ItemStack aOutput, int assDuration, int assEUt, String recipeId,
+        Variants... variants) {
+        return addResearchableAssemblylineRecipeLong(
+            aResearchItem,
+            totalComputationRequired,
+            computationRequiredPerSec,
+            researchEUt,
+            researchAmperage,
+            aInputs,
+            aFluidInputs,
+            aOutput,
+            assDuration,
+            assEUt,
+            recipeId,
+            variants);
+    }
+
+    public static boolean addResearchableAssemblylineRecipeLong(ItemStack aResearchItem, long totalComputationRequired,
+        long computationRequiredPerSec, int researchEUt, int researchAmperage, Object[] aInputs,
+        FluidStack[] aFluidInputs, ItemStack aOutput, int assDuration, int assEUt, String recipeId,
+        Variants... variants) {
+        if (Variants.checkIfActive(variants)) {
+            if (recipeId == null) {
+                return false;
+            }
+            Objects.requireNonNull(VariantRecipeHook.get())
+                .defineAssline(
+                    recipeId,
+                    aResearchItem.copy(),
+                    totalComputationRequired,
+                    computationRequiredPerSec,
+                    researchEUt,
+                    researchAmperage,
+                    copyInputs(aInputs),
+                    copyFluids(aFluidInputs),
+                    aOutput.copy(),
+                    assDuration,
+                    assEUt);
+            return true;
+        }
         return addResearchableAssemblylineRecipeLong(
             aResearchItem,
             totalComputationRequired,
@@ -117,6 +216,26 @@ public class TTRecipeAdder extends RecipeAdder {
     public static boolean addResearchableAssemblylineRecipe(ItemStack aResearchItem, int totalComputationRequired,
         int computationRequiredPerSec, int researchEUt, int researchAmperage, Object[] aInputs,
         FluidStack[] aFluidInputs, ItemStack aOutput, int assDuration, int assEUt) {
+        return addResearchableAssemblylineRecipeLong(
+            aResearchItem,
+            totalComputationRequired,
+            computationRequiredPerSec,
+            researchEUt,
+            researchAmperage,
+            aInputs,
+            aFluidInputs,
+            aOutput,
+            assDuration,
+            assEUt);
+    }
+
+    @Deprecated
+    public static boolean addResearchableAssemblylineRecipe(ItemStack aResearchItem, int totalComputationRequired,
+        int computationRequiredPerSec, int researchEUt, int researchAmperage, Object[] aInputs,
+        FluidStack[] aFluidInputs, ItemStack aOutput, int assDuration, int assEUt, Variants... variants) {
+        if (Variants.checkIfActive(variants)) {
+            return false;
+        }
         return addResearchableAssemblylineRecipeLong(
             aResearchItem,
             totalComputationRequired,
@@ -274,5 +393,39 @@ public class TTRecipeAdder extends RecipeAdder {
             null,
             false);
         return true;
+    }
+
+    private static Object[] copyInputs(@Nullable Object[] aInputs) {
+        if (aInputs == null) {
+            return new Object[0];
+        }
+        Object[] copy = new Object[aInputs.length];
+        for (int i = 0; i < aInputs.length; i++) {
+            Object entry = aInputs[i];
+            switch (entry) {
+                case ItemStack stack -> copy[i] = stack.copy();
+                case ItemStack[] alts -> {
+                    ItemStack[] altsCopy = new ItemStack[alts.length];
+                    for (int j = 0; j < alts.length; j++) {
+                        altsCopy[j] = alts[j] != null ? alts[j].copy() : null;
+                    }
+                    copy[i] = altsCopy;
+                }
+                case Object[] arr -> copy[i] = arr.clone();
+                case null, default -> copy[i] = entry;
+            }
+        }
+        return copy;
+    }
+
+    private static FluidStack[] copyFluids(@Nullable FluidStack[] aFluidInputs) {
+        if (aFluidInputs == null || aFluidInputs.length == 0) {
+            return GTValues.emptyFluidStackArray;
+        }
+        FluidStack[] copy = new FluidStack[aFluidInputs.length];
+        for (int i = 0; i < aFluidInputs.length; i++) {
+            copy[i] = aFluidInputs[i] != null ? aFluidInputs[i].copy() : null;
+        }
+        return copy;
     }
 }

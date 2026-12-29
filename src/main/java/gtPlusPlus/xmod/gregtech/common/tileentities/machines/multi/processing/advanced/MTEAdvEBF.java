@@ -1,7 +1,6 @@
 package gtPlusPlus.xmod.gregtech.common.tileentities.machines.multi.processing.advanced;
 
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
-import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofChain;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.onElementPass;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.transpose;
@@ -45,11 +44,13 @@ import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.api.casing.Casings;
 import gregtech.api.enums.HeatingCoilLevel;
 import gregtech.api.enums.SoundResource;
-import gregtech.api.enums.TAE;
-import gregtech.api.interfaces.IIconContainer;
+import gregtech.api.enums.Textures;
+import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
+import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
@@ -63,9 +64,8 @@ import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.shutdown.ShutDownReasonRegistry;
 import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.pollution.PollutionConfig;
-import gtPlusPlus.core.block.ModBlocks;
+import gregtech.crossmod.ae2.PatternTargetKey.MaxSpecialValue;
 import gtPlusPlus.xmod.gregtech.api.enums.GregtechItemList;
-import gtPlusPlus.xmod.gregtech.api.metatileentity.implementations.base.GTPPMultiBlockBase;
 import gtPlusPlus.xmod.gregtech.api.metatileentity.implementations.base.MTEHatchCustomFluidBase;
 import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
 import gtPlusPlus.xmod.thermalfoundation.fluid.TFFluids;
@@ -73,33 +73,35 @@ import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
 
 @IMetaTileEntity.SkipGenerateDescription
-public class MTEAdvEBF extends GTPPMultiBlockBase<MTEAdvEBF> implements ISurvivalConstructable {
+public class MTEAdvEBF extends MTEExtendedPowerMultiBlockBase<MTEAdvEBF>
+    implements ISurvivalConstructable, ICasingTextureProvider {
 
-    public static int CASING_TEXTURE_ID;
     /** Pyrotheum drained every second while running */
     private static final int PYROTHEUM_PER_SECOND = 10;
+
     private static IStructureDefinition<MTEAdvEBF> STRUCTURE_DEFINITION = null;
-    private int mCasing;
+    // spotless:off
+    private static final String[][] structure = {
+        { "CCC", "CCC", "CCC" },
+        { "HHH", "H-H", "HHH" },
+        { "HHH", "H-H", "HHH" },
+        { "C~C", "CCC", "CCC" }, };
+    // spotless:on
+    private static final String STRUCTURE_PIECE_MAIN = "main";
+    private int casingAmount;
 
-    private HeatingCoilLevel mHeatingCapacity = HeatingCoilLevel.None;
+    private HeatingCoilLevel coilLevel = HeatingCoilLevel.None;
 
-    public MTEAdvEBF(int aID, String aName, String aNameRegional) {
-        super(aID, aName, aNameRegional);
-        CASING_TEXTURE_ID = TAE.getIndexFromPage(2, 11);
+    public MTEAdvEBF(int id, String langKey, String regionalName) {
+        super(id, langKey, regionalName);
     }
 
-    public MTEAdvEBF(String aName) {
-        super(aName);
-        CASING_TEXTURE_ID = TAE.getIndexFromPage(2, 11);
+    public MTEAdvEBF(String langKey) {
+        super(langKey);
     }
 
     @Override
-    public String getMachineType() {
-        return StatCollector.translateToLocal("gt.mbtt.machine_type.blast_furnace_volcanus");
-    }
-
-    @Override
-    public IMetaTileEntity newMetaEntity(IGregTechTileEntity aTileEntity) {
+    public IMetaTileEntity newMetaEntity(IGregTechTileEntity igte) {
         return new MTEAdvEBF(this.mName);
     }
 
@@ -107,7 +109,7 @@ public class MTEAdvEBF extends GTPPMultiBlockBase<MTEAdvEBF> implements ISurviva
     protected MultiblockTooltipBuilder createTooltip() {
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         // spotless:off
-        tt.addMachineType(getMachineType())
+        tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.blast_furnace_volcanus"))
             .addStaticParallelInfo(8)
             .addStaticSpeedInfo(2.2f)
             .addStaticEuEffInfo(0.9f)
@@ -140,11 +142,7 @@ public class MTEAdvEBF extends GTPPMultiBlockBase<MTEAdvEBF> implements ISurviva
     public IStructureDefinition<MTEAdvEBF> getStructureDefinition() {
         if (STRUCTURE_DEFINITION == null) {
             STRUCTURE_DEFINITION = StructureDefinition.<MTEAdvEBF>builder()
-                .addShape(
-                    mName,
-                    transpose(
-                        new String[][] { { "CCC", "CCC", "CCC" }, { "HHH", "H-H", "HHH" }, { "HHH", "H-H", "HHH" },
-                            { "C~C", "CCC", "CCC" }, }))
+                .addShape(STRUCTURE_PIECE_MAIN, transpose(structure))
                 .addElement(
                     'C',
                     ofChain(
@@ -158,10 +156,10 @@ public class MTEAdvEBF extends GTPPMultiBlockBase<MTEAdvEBF> implements ISurviva
                                 Muffler,
                                 InputHatch,
                                 OutputHatch)
-                            .casingIndex(CASING_TEXTURE_ID)
+                            .casingIndex(Casings.VolcanusCasing.textureId)
                             .hint(1)
                             .build(),
-                        onElementPass(x -> ++x.mCasing, ofBlock(ModBlocks.blockCasings3Misc, 11))))
+                        onElementPass(x -> ++x.casingAmount, Casings.VolcanusCasing.asElement())))
                 .addElement(
                     'H',
                     GTStructureChannels.HEATING_COIL
@@ -173,21 +171,21 @@ public class MTEAdvEBF extends GTPPMultiBlockBase<MTEAdvEBF> implements ISurviva
 
     @Override
     public void construct(ItemStack stackSize, boolean hintsOnly) {
-        buildPiece(mName, stackSize, hintsOnly, 1, 3, 0);
+        buildPiece(STRUCTURE_PIECE_MAIN, stackSize, hintsOnly, 1, 3, 0);
     }
 
     @Override
     public int survivalConstruct(ItemStack stackSize, int elementBudget, ISurvivalBuildEnvironment env) {
         if (mMachine) return -1;
-        return survivalBuildPiece(mName, stackSize, 1, 3, 0, elementBudget, env, false, true);
+        return survivalBuildPiece(STRUCTURE_PIECE_MAIN, stackSize, 1, 3, 0, elementBudget, env, false, true);
     }
 
     @Override
-    public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
-        mCasing = 0;
+    public void checkMachine(IGregTechTileEntity igte, ItemStack stack, List<StructureError> errors) {
+        casingAmount = 0;
         setCoilLevel(HeatingCoilLevel.None);
-        if (!checkPiece(mName, 1, 3, 0, errors)) return;
-        checkCasingMin(errors, mCasing, 6);
+        if (!checkPiece(STRUCTURE_PIECE_MAIN, 1, 3, 0, errors)) return;
+        checkCasingMin(errors, casingAmount, 6);
 
         if (getCoilLevel() == HeatingCoilLevel.None) {
             errors.add(StructureErrorRegistry.COIL_LEVEL_NOT_ENOUGH);
@@ -203,28 +201,22 @@ public class MTEAdvEBF extends GTPPMultiBlockBase<MTEAdvEBF> implements ISurviva
     }
 
     @Override
-    protected IIconContainer getActiveOverlay() {
-        return TexturesGtBlock.oMCAAdvancedEBFActive;
+    public ITexture[] getTexture(IGregTechTileEntity baseMetaTileEntity, ForgeDirection side, ForgeDirection facing,
+        int colorIndex, boolean active, boolean redstoneLevel) {
+        return Textures.BlockIcons.createTextureWithCasing(
+            this,
+            side,
+            facing,
+            active,
+            TexturesGtBlock.oMCAAdvancedEBF,
+            TexturesGtBlock.oMCAAdvancedEBFGlow,
+            TexturesGtBlock.oMCAAdvancedEBFActive,
+            TexturesGtBlock.oMCAAdvancedEBFActiveGlow);
     }
 
     @Override
-    protected IIconContainer getActiveGlowOverlay() {
-        return TexturesGtBlock.oMCAAdvancedEBFActiveGlow;
-    }
-
-    @Override
-    protected IIconContainer getInactiveOverlay() {
-        return TexturesGtBlock.oMCAAdvancedEBF;
-    }
-
-    @Override
-    protected IIconContainer getInactiveGlowOverlay() {
-        return TexturesGtBlock.oMCAAdvancedEBFGlow;
-    }
-
-    @Override
-    protected int getCasingTextureId() {
-        return CASING_TEXTURE_ID;
+    public ITexture getCasingTexture() {
+        return Casings.VolcanusCasing.getCasingTexture();
     }
 
     @Override
@@ -238,13 +230,18 @@ public class MTEAdvEBF extends GTPPMultiBlockBase<MTEAdvEBF> implements ISurviva
     }
 
     @Override
+    protected MaxSpecialValue getPatternRecipeFilter() {
+        return new MaxSpecialValue(getCoilLevel().getHeat());
+    }
+
+    @Override
     protected ProcessingLogic createProcessingLogic() {
         return new ProcessingLogic() {
 
             @NotNull
             @Override
             protected CheckRecipeResult validateRecipe(@NotNull GTRecipe recipe) {
-                return recipe.mSpecialValue <= getCoilLevel().getHeat() ? CheckRecipeResultRegistry.SUCCESSFUL
+                return getPatternRecipeFilter().test(recipe) ? CheckRecipeResultRegistry.SUCCESSFUL
                     : CheckRecipeResultRegistry.insufficientHeat(recipe.mSpecialValue);
             }
 
@@ -262,20 +259,20 @@ public class MTEAdvEBF extends GTPPMultiBlockBase<MTEAdvEBF> implements ISurviva
     }
 
     @Override
-    public int getPollutionPerSecond(ItemStack aStack) {
+    public int getPollutionPerSecond(ItemStack stack) {
         return PollutionConfig.pollutionPerSecondMultiAdvEBF;
     }
 
     @Override
-    public void onPostTick(IGregTechTileEntity aBaseMetaTileEntity, long aTick) {
-        super.onPostTick(aBaseMetaTileEntity, aTick);
+    public void onPostTick(IGregTechTileEntity igte, long tick) {
+        super.onPostTick(igte, tick);
         // Try dry Pyrotheum after all other logic
         if (this.mStartUpCheck < 0) {
             if (this.mMaxProgresstime > 0 && this.mProgresstime != 0 || this.getBaseMetaTileEntity()
                 .hasWorkJustBeenEnabled()) {
-                if (aTick % 20 == 0 || this.getBaseMetaTileEntity()
+                if (tick % 20 == 0 || this.getBaseMetaTileEntity()
                     .hasWorkJustBeenEnabled()) {
-                    if (!drainPyrotheum(PYROTHEUM_PER_SECOND)) {
+                    if (!drainPyrotheum()) {
                         this.causeMaintenanceIssue();
                         this.stopMachine(
                             ShutDownReasonRegistry
@@ -286,13 +283,13 @@ public class MTEAdvEBF extends GTPPMultiBlockBase<MTEAdvEBF> implements ISurviva
         }
     }
 
-    private boolean drainPyrotheum(int amount) {
-        FluidStack toDrain = new FluidStack(TFFluids.fluidPyrotheum, amount);
+    private boolean drainPyrotheum() {
+        FluidStack toDrain = new FluidStack(TFFluids.fluidPyrotheum, PYROTHEUM_PER_SECOND);
         for (MTEHatch hatch : validMTEList(mPyrotheumHatches)) {
             if (!(hatch instanceof MTEHatchCustomFluidBase pyroHatch)) continue;
             if (pyroHatch.getBaseMetaTileEntity() == null) continue;
             FluidStack drained = pyroHatch.drain(ForgeDirection.UNKNOWN, toDrain, true);
-            if (drained != null && drained.amount >= amount) {
+            if (drained != null && drained.amount >= PYROTHEUM_PER_SECOND) {
                 return true;
             }
         }
@@ -305,31 +302,42 @@ public class MTEAdvEBF extends GTPPMultiBlockBase<MTEAdvEBF> implements ISurviva
     }
 
     @Override
-    public void onModeChangeByScrewdriver(ForgeDirection side, EntityPlayer aPlayer, float aX, float aY, float aZ) {
+    public void onScrewdriverRightClick(ForgeDirection side, EntityPlayer player, float X, float Y, float Z,
+        ItemStack screwdriver) {
         inputSeparation = !inputSeparation;
-        aPlayer.addChatMessage(
+        player.addChatMessage(
             new ChatComponentTranslation(
                 inputSeparation ? "interaction.separateBuses.enabled" : "interaction.separateBuses.disabled"));
     }
 
     @Override
-    public void loadNBTData(NBTTagCompound aNBT) {
-        super.loadNBTData(aNBT);
-        if (!aNBT.hasKey(INPUT_SEPARATION_NBT_KEY)) {
-            inputSeparation = aNBT.getBoolean("isBussesSeparate");
+    public void loadNBTData(NBTTagCompound nbt) {
+        super.loadNBTData(nbt);
+        if (!nbt.hasKey(INPUT_SEPARATION_NBT_KEY)) {
+            inputSeparation = nbt.getBoolean("isBussesSeparate");
         }
     }
 
     public HeatingCoilLevel getCoilLevel() {
-        return mHeatingCapacity;
+        return coilLevel;
     }
 
-    public void setCoilLevel(HeatingCoilLevel aCoilLevel) {
-        mHeatingCapacity = aCoilLevel;
+    public void setCoilLevel(HeatingCoilLevel coilLevel) {
+        this.coilLevel = coilLevel;
     }
 
     @Override
     public boolean supportsInputSeparation() {
+        return true;
+    }
+
+    @Override
+    public boolean supportsVoidProtection() {
+        return true;
+    }
+
+    @Override
+    public boolean supportsBatchMode() {
         return true;
     }
 
@@ -342,7 +350,7 @@ public class MTEAdvEBF extends GTPPMultiBlockBase<MTEAdvEBF> implements ISurviva
     @Override
     public void getExtraWailaNBT(EntityPlayerMP player, TileEntity tile, NBTTagCompound tag, World world, int x, int y,
         int z) {
-        tag.setInteger("heatingCapacity", (int) mHeatingCapacity.getHeat());
+        tag.setInteger("heatingCapacity", (int) coilLevel.getHeat());
     }
 
     @Override

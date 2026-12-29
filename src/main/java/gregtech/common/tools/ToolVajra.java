@@ -11,6 +11,7 @@ import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemStack;
@@ -21,6 +22,7 @@ import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.player.PlayerDestroyItemEvent;
+import net.minecraftforge.event.world.BlockEvent;
 
 import com.cleanroommc.modularui.api.IGuiHolder;
 import com.cleanroommc.modularui.factory.GuiFactories;
@@ -40,6 +42,7 @@ import gregtech.common.gui.modularui.item.VajraGui;
 import gregtech.crossmod.backhand.Backhand;
 import ic2.api.item.ElectricItem;
 import ic2.api.item.IElectricItem;
+import thaumcraft.common.config.ConfigBlocks;
 import thaumcraft.common.tiles.TileOwned;
 import xonin.backhand.api.core.BackhandUtils;
 
@@ -229,7 +232,8 @@ public class ToolVajra extends ItemTool implements IElectricItem, IGuiHolder<Pla
         TileEntity tileEntity = world.getTileEntity(x, y, z);
         int metaData = world.getBlockMetadata(x, y, z);
 
-        if (target.blockHardness < 0) return super.onItemUse(stack, player, world, x, y, z, side, hitX, hitY, hitZ);
+        if (target.getBlockHardness(world, x, y, z) < 0 && !isWardedGlassWithOwnerData(target, metaData, tileEntity))
+            return super.onItemUse(stack, player, world, x, y, z, side, hitX, hitY, hitZ);
         if (!ElectricItem.manager.canUse(stack, baseCost))
             return super.onItemUse(stack, player, world, x, y, z, side, hitX, hitY, hitZ);
         if (blockThaumcraftHarvest(tileEntity, player))
@@ -239,11 +243,12 @@ public class ToolVajra extends ItemTool implements IElectricItem, IGuiHolder<Pla
             Minecraft.getMinecraft().playerController.onPlayerDestroyBlock(x, y, z, side);
             player.swingItem();
         } else {
-            target.onBlockHarvested(world, x, y, z, metaData, player);
-            if (target.removedByPlayer(world, player, x, y, z, true)) {
-                target.onBlockDestroyedByPlayer(world, x, y, z, metaData);
-                target.harvestBlock(world, player, x, y, z, metaData);
-            }
+            // Breaking is not a placement
+            boolean capturing = world.captureBlockSnapshots;
+            world.captureBlockSnapshots = false;
+            boolean allowed = breakBlock(world, player, x, y, z);
+            world.captureBlockSnapshots = capturing;
+            if (!allowed) return false;
         }
         // FMP & Backhand interaction: don't place if removal doesn't actually succeed
         if (Mods.Backhand.isModLoaded() && world.isAirBlock(x, y, z)) {
@@ -270,10 +275,48 @@ public class ToolVajra extends ItemTool implements IElectricItem, IGuiHolder<Pla
         return true;
     }
 
+    /**
+     * @return false if the break event was canceled
+     */
+    private static boolean breakBlock(World world, EntityPlayer player, int x, int y, int z) {
+        BlockEvent.BreakEvent event = new BlockEvent.BreakEvent(
+            x,
+            y,
+            z,
+            world,
+            world.getBlock(x, y, z),
+            world.getBlockMetadata(x, y, z),
+            player);
+        if (MinecraftForge.EVENT_BUS.post(event)) {
+            // Undo what the client predicted
+            world.markBlockForUpdate(x, y, z);
+            if (player instanceof EntityPlayerMP playerMP && playerMP.playerNetServerHandler != null) {
+                playerMP.sendContainerToPlayer(playerMP.inventoryContainer);
+            }
+            return false;
+        }
+
+        Block block = world.getBlock(x, y, z);
+        int metadata = world.getBlockMetadata(x, y, z);
+        block.onBlockHarvested(world, x, y, z, metadata, player);
+        if (block.removedByPlayer(world, player, x, y, z, true)) {
+            block.onBlockDestroyedByPlayer(world, x, y, z, metadata);
+            block.harvestBlock(world, player, x, y, z, metadata);
+        }
+        return true;
+    }
+
+    private boolean isWardedGlassWithOwnerData(Block block, int metadata, TileEntity tileEntity) {
+        return Mods.Thaumcraft.isModLoaded() && block == ConfigBlocks.blockCosmeticOpaque
+            && metadata == 2
+            && tileEntity instanceof TileOwned;
+    }
+
     private boolean blockThaumcraftHarvest(TileEntity tileEntity, EntityPlayer player) {
         if (!Mods.Thaumcraft.isModLoaded()) return false;
         if (!(tileEntity instanceof TileOwned owned)) return false;
-        return !owned.owner.equals(player.getDisplayName());
+        return !player.getCommandSenderName()
+            .equals(owned.owner);
     }
 
     @Override

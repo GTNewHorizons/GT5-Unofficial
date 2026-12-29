@@ -58,7 +58,7 @@ public class GTPacketListCapes extends GTPacket {
         if (len == -1) {
             return new GTPacketListCapes();
         }
-        Collection<String> capes = new HashSet<>(len);
+        Collection<String> capes = new HashSet<>();
         for (int i = 0; i < len; i++) {
             capes.add(readUTF8String(buffer));
         }
@@ -67,7 +67,7 @@ public class GTPacketListCapes extends GTPacket {
 
     @Override
     public void process(IBlockAccess world) {
-        if (this.capes == null) {
+        if (this.player != null) {
             this.capes = GTCapesLoader.getAvailableCapes(this.player);
             GTValues.NW.sendToPlayer(this, this.player);
             return;

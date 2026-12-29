@@ -24,6 +24,7 @@ import gregtech.api.enums.Mods;
 import gregtech.api.enums.Textures;
 import gregtech.api.enums.VoltageIndex;
 import gregtech.api.interfaces.ITexture;
+import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.modularui2.GTGuiTheme;
@@ -35,6 +36,7 @@ import tectech.mechanics.boseEinsteinCondensate.BECInventory;
 import tectech.thing.metaTileEntity.hatch.MTEHatchConfigurableBase;
 import tectech.thing.metaTileEntity.multi.bec.MTEBECStorage;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class MTEHatchCondensateDetector extends MTEHatchConfigurableBase {
 
     private Fluid condensateFilter;
@@ -137,7 +139,7 @@ public class MTEHatchCondensateDetector extends MTEHatchConfigurableBase {
         if (tooltip == null) {
             tooltip = new Lazy<>(
                 () -> MarkdownTooltipLoader.STANDARD.loadStandardPath(
-                    new ResourceLocation(Mods.ModIDs.GREG_TECH, "condensate-detector-hatch"),
+                    new ResourceLocation(Mods.ModIDs.GREG_TECH, "bec/condensate-detector-hatch"),
                     new HashMap<>()));
         }
         return ArrayUtils.addAll(
