@@ -20,7 +20,7 @@ public class GTPPCore {
 
     // Math Related
     public static final float PI = (float) Math.PI;
-    public static volatile Random RANDOM = new XSTR();
+    public static final Random RANDOM = new XSTR();
 
     public static boolean DEVENV = false;
 
