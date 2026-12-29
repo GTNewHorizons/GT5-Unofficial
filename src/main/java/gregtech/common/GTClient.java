@@ -89,6 +89,7 @@ import gregtech.api.metatileentity.MetaPipeEntity;
 import gregtech.api.net.GTPacketClientPreference;
 import gregtech.api.net.GTPacketRequestOregenPattern;
 import gregtech.api.net.cape.GTPacketSetCape;
+import gregtech.api.objects.blockupdate.BlockUpdateHandler;
 import gregtech.api.render.RenderOverlay;
 import gregtech.api.util.ColorsMetadataSection;
 import gregtech.api.util.ColorsMetadataSectionSerializer;
@@ -174,6 +175,7 @@ public class GTClient extends GTProxy {
     private int mReloadCount;
     private float renderTickTime;
     private MovementInput manualInputCheck;
+    private final BlockUpdateHandler blockUpdateHandler = new BlockUpdateHandler();
 
     public GTClient() {
         mAnimationTick = 0L;
@@ -288,6 +290,9 @@ public class GTClient extends GTProxy {
         FMLCommonHandler.instance()
             .bus()
             .register(new CondensateAnimationTickHandler());
+        FMLCommonHandler.instance()
+            .bus()
+            .register(blockUpdateHandler);
 
         RenderManager.instance.entityRenderMap.put(EntityPowderBarrelPrimed.class, new RenderPowderBarrel());
         RenderManager.instance.entityRenderMap.put(EntityDrone.class, new RenderDrone());
@@ -672,6 +677,7 @@ public class GTClient extends GTProxy {
         RenderOverlay.onWorldUnload(event.world);
         if (event.world.isRemote) {
             VacuumConveyorPipeClientStateManager.INSTANCE.clear();
+            blockUpdateHandler.clear();
         }
     }
 
@@ -692,5 +698,9 @@ public class GTClient extends GTProxy {
             event.world,
             event.getChunk()
                 .getChunkCoordIntPair());
+    }
+
+    public BlockUpdateHandler getBlockUpdateHandler() {
+        return blockUpdateHandler;
     }
 }
