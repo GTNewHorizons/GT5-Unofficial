@@ -61,6 +61,14 @@ public class MagicFeatherManager {
     }
 
     @SubscribeEvent
+    public void onPlayerChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
+        // The client recreates its player with default abilities, while the server player keeps its own
+        if (playerData.containsKey(event.player.getUniqueID())) {
+            event.player.sendPlayerAbilities();
+        }
+    }
+
+    @SubscribeEvent
     public void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
         final EntityPlayer player = event.player;
         // The abilities are saved right after this event, so a player still landing would log back in able to fly
@@ -91,8 +99,8 @@ public class MagicFeatherManager {
             .computeIfAbsent(player.getUniqueID(), k -> new HashSet<>());
         final int chunkXlo = (int) (player.posX - 50) >> 4, chunkXhi = (int) (player.posX + 50) >> 4,
             chunkZlo = (int) (player.posZ - 50) >> 4, chunkZhi = (int) (player.posZ + 50) >> 4;
-        for (int chunkX = chunkXlo; chunkX < chunkXhi; chunkX++) {
-            for (int chunkZ = chunkZlo; chunkZ < chunkZhi; chunkZ++) {
+        for (int chunkX = chunkXlo; chunkX <= chunkXhi; chunkX++) {
+            for (int chunkZ = chunkZlo; chunkZ <= chunkZhi; chunkZ++) {
                 if (!world.getChunkProvider()
                     .chunkExists(chunkX, chunkZ)) continue;
                 findSuitableBeacon(
