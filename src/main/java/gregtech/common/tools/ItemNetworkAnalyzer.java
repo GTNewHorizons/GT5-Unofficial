@@ -19,6 +19,7 @@ import net.minecraftforge.common.util.ForgeDirection;
 import com.gtnewhorizon.gtnhlib.item.ItemStackNBT;
 
 import appeng.api.util.DimensionalCoord;
+import gregtech.GTMod;
 import gregtech.api.enums.GTValues;
 import gregtech.api.graphs.Node;
 import gregtech.api.graphs.PowerNode;
@@ -34,7 +35,6 @@ import gregtech.api.metatileentity.implementations.MTEMultiBlockBase;
 import gregtech.api.util.GTUtility;
 import gregtech.common.networkanalyzer.NetworkAnalyzerData;
 import gregtech.common.networkanalyzer.NetworkAnalyzerData.AnalyzerModes;
-import gregtech.common.networkanalyzer.events.NetworkAnalyzerPlayerTracker;
 import gregtech.common.networkanalyzer.net.GTPacketNetworkAnalyzer;
 import gregtech.common.networkanalyzer.net.GTPacketNetworkAnalyzerMode;
 import gregtech.common.networkanalyzer.network.PowerNetworkBuilder;
@@ -133,7 +133,8 @@ public class ItemNetworkAnalyzer extends ItemTool {
         final DimensionalCoord coord = getLocation(stack);
 
         if (coord != null && coord.getDimension() == world.provider.dimensionId
-            && NetworkAnalyzerPlayerTracker.needToUpdate(player, coord)) {
+            && GTMod.proxy.getNetworkAnalyzerPlayerTracker()
+                .needToUpdate(player, coord)) {
             final TileEntity tile = world.getTileEntity(coord.x, coord.y, coord.z);
 
             if (tile instanceof BaseMetaPipeEntity aTileEntity) {
@@ -157,7 +158,8 @@ public class ItemNetworkAnalyzer extends ItemTool {
                     GTValues.NW.sendToPlayer(new GTPacketNetworkAnalyzer(builder.getData(getMode(stack))), player);
                 } else {
                     ItemStackNBT.removeTag(stack, "dim");
-                    NetworkAnalyzerPlayerTracker.reset(player);
+                    GTMod.proxy.getNetworkAnalyzerPlayerTracker()
+                        .reset(player);
                     GTValues.NW.sendToPlayer(new GTPacketNetworkAnalyzer(new NetworkAnalyzerData()), player);
                     GTUtility.sendChatTrans(player, "gt.NetworkAnalyzer.target_lost");
                 }

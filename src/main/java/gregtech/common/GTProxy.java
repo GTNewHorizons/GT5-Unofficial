@@ -354,6 +354,7 @@ public class GTProxy implements IFuelHandler {
     private final RunnableUpdateManager runnableUpdateManager = new RunnableUpdateManager();
     private final CableManager cableManager = new CableManager();
     private final MagicalEnergyAbsorberManager magicalEnergyAbsorberManager = new MagicalEnergyAbsorberManager();
+    private final NetworkAnalyzerPlayerTracker networkAnalyzerPlayerTracker = new NetworkAnalyzerPlayerTracker();
     private final ConcurrentMap<UUID, GTClientPreference> mClientPrefernces = new ConcurrentHashMap<>();
     public final Int2ObjectOpenHashMap<Pollution> dimensionWisePollution = new Int2ObjectOpenHashMap<>(16);
     /** A fast lookup for players. */
@@ -710,7 +711,9 @@ public class GTProxy implements IFuelHandler {
             .register(PowerGogglesEventHandler.getInstance());
         MinecraftForge.EVENT_BUS.register(PowerGogglesEventHandler.getInstance());
         MinecraftForge.EVENT_BUS.register(new OffhandToolFunctionalityHandler());
-        NetworkAnalyzerPlayerTracker.init();
+        FMLCommonHandler.instance()
+            .bus()
+            .register(networkAnalyzerPlayerTracker);
         TOOL_MODE_SWITCH_KEYBIND = SyncedKeybind
             .createConfigurable("key.gt.tool_mode_switch", "Gregtech", Keyboard.KEY_PERIOD)
             .registerGlobalListener(MetaGeneratedTool::switchCurrentToolMode)
@@ -915,6 +918,7 @@ public class GTProxy implements IFuelHandler {
     public void onServerStopped(FMLServerStoppedEvent event) {
         cableManager.clear();
         magicalEnergyAbsorberManager.clear();
+        networkAnalyzerPlayerTracker.clear();
         runnableUpdateManager.clear();
         // spotless:off
         if (wirelessChargerManager != null) {
@@ -1712,6 +1716,10 @@ public class GTProxy implements IFuelHandler {
 
     public MagicalEnergyAbsorberManager getMagicalEnergyAbsorberManager() {
         return magicalEnergyAbsorberManager;
+    }
+
+    public NetworkAnalyzerPlayerTracker getNetworkAnalyzerPlayerTracker() {
+        return networkAnalyzerPlayerTracker;
     }
 
 }
