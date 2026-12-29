@@ -207,8 +207,7 @@ public class MTEEvolutionChamber extends MTEExtendedPowerMultiBlockBase<MTEEvolu
     public static final int MAINTENANCE_OK = 0;
     public static final int MAINTENANCE_NO_POWER = 1;
     public static final int MAINTENANCE_NO_NUTRIENTS = 2;
-    public static final int MAINTENANCE_DISABLED = 3;
-    public static final int MAINTENANCE_IDLE = 4;
+    public static final int MAINTENANCE_IDLE = 3;
 
     public ArtificialOrganism currentSpecies = new ArtificialOrganism();
 
@@ -546,7 +545,7 @@ public class MTEEvolutionChamber extends MTEExtendedPowerMultiBlockBase<MTEEvolu
         }
 
         if (!aBaseMetaTileEntity.isAllowedToWork()) {
-            maintenanceStatus = MAINTENANCE_DISABLED;
+            maintenanceStatus = MAINTENANCE_IDLE;
             aBaseMetaTileEntity.setActive(false);
             return;
         }

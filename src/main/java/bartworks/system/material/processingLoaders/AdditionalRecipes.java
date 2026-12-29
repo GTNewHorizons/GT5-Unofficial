@@ -223,7 +223,7 @@ public class AdditionalRecipes {
             .fluidInputs(new FluidStack(FluidLoader.ProtectedMononucleotides, 1_000))
             .itemOutputs(primer, ItemList.Cell_Empty.get(2))
             .duration(25 * SECONDS)
-            .eut(GTValues.VP[gene.tier])
+            .eut(GTValues.VP[gene.tier + 1])
             .special(BioItemList.mBioLabParts[0])
             .ignoreCollision()
             .fake()

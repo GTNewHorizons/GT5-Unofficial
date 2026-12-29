@@ -69,7 +69,7 @@ public final class BioLabModuleRecipe {
         ItemStack primer = ItemList.Primer.get(1);
         primer.setTagCompound(BioData.getNBTTagFromBioData(gene));
         return new Match(
-            gene.getTier(),
+            1 + gene.getTier(),
             new int[] { slots[1], slots[2], slots[3] },
             new FluidStack(FluidLoader.ProtectedMononucleotides, 1_000),
             new ItemStack[] { primer, ItemList.Cell_Empty.get(2) },

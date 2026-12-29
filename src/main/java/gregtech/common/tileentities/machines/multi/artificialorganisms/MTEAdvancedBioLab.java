@@ -58,19 +58,22 @@ import gregtech.api.objects.ArtificialOrganism;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
-import gregtech.api.recipe.check.SimpleCheckRecipeResult;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.ParallelHelper;
+import gregtech.api.util.shutdown.SimpleShutDownReason;
 import gtnhlanth.common.register.LanthItemList;
 
 public class MTEAdvancedBioLab extends MTEAOUnitBase<MTEAdvancedBioLab> implements ISurvivalConstructable {
 
     private static final String STRUCTURE_PIECE_MAIN = "main";
     private static final int CHANCE_MULTIPLIER = 3;
+    private static final int AO_PER_SECOND = 500;
+    private static final int AO_PER_TICK = AO_PER_SECOND / 20;
+    private boolean consumingAO;
     private static final IStructureDefinition<MTEAdvancedBioLab> STRUCTURE_DEFINITION = StructureDefinition
         .<MTEAdvancedBioLab>builder()
         .addShape(
@@ -128,7 +131,7 @@ public class MTEAdvancedBioLab extends MTEAOUnitBase<MTEAdvancedBioLab> implemen
                 "DL  LLL  LD",
                 "DL  LLL  LD",
                 "DL  LLL  LD",
-                "DIIIIBIIIID",
+                "DDDDDBDDDDD",
                 "KGEEHHHEEGK"
             },{
                 " K EE EE K ",
@@ -201,7 +204,6 @@ public class MTEAdvancedBioLab extends MTEAOUnitBase<MTEAdvancedBioLab> implemen
         .addElement('F', Casings.AdvancedFilterCasing.asElement())
         .addElement('G', Casings.SlickSterileFlocculationCasing.asElement())
         .addElement('H', Casings.NaquadriaReinforcedWaterPlantCasing.asElement())
-        .addElement('I', Casings.DynamicBioRegulationCasing.asElement())
         .addElement('J', ofFrame(Materials.Adamantium))
         .addElement('K', ofFrame(Materials.BlackPlutonium))
         .addElement('L', Casings.ChemicalGradeGlass.asElement())
@@ -211,7 +213,15 @@ public class MTEAdvancedBioLab extends MTEAOUnitBase<MTEAdvancedBioLab> implemen
 
     @Override
     public boolean onRunningTick(ItemStack aStack) {
-        return super.onRunningTick(aStack);
+        if (!super.onRunningTick(aStack)) return false;
+        if (consumingAO && mMaxProgresstime > 0) {
+            ArtificialOrganism organism = getAO();
+            if (organism == null || organism.consumeAOs(AO_PER_TICK) < 0) {
+                stopMachine(SimpleShutDownReason.ofCritical("insufficient_ao"));
+                return false;
+            }
+        }
+        return true;
     }
 
     public MTEAdvancedBioLab(final int aID, final String aName, final String aNameRegional) {
@@ -284,15 +294,20 @@ public class MTEAdvancedBioLab extends MTEAOUnitBase<MTEAdvancedBioLab> implemen
                 "Insert a " + coloredText("Bio Lab Module", MISC_COLOR)
                     + " into the controller slot to run module recipes")
             .addSeparator()
-            .addInfo("Requires an " + coloredText("AO Receiver Hatch", MISC_COLOR) + " connected to an AO network")
-            .addInfo("Consumes " + coloredText("500 AOs", AMOUNT_COLOR) + " per recipe")
-            .addInfo("Speed: " + coloredText("100% + 10% x AO Strength", SPEED_COLOR))
+            .addInfo(
+                "Optionally uses an " + coloredText("AO Receiver Hatch", MISC_COLOR)
+                    + " connected to an AO network to speed up processing")
+            .addInfo("Consumes " + coloredText("500 AOs", AMOUNT_COLOR) + " per second while running")
+            .addInfo(
+                "Speed: " + coloredText("100% + 10% x AO Strength", SPEED_COLOR)
+                    + " when consuming AOs, otherwise "
+                    + coloredText("100%", SPEED_COLOR))
             .addInfo(coloredText("3x", SPEED_COLOR) + " chanced output than single-block version, capped to 100%")
             .addInfo("Uses " + coloredText("1A", AMP_COLOR) + " at the input voltage")
             .addSeparator()
             .beginStructureBlock(11, 8, 11, true)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_4th_layer"))
-            .addCasing("123", "Hazard-Shielded Casing", false)
+            .addCasing("131", "Hazard-Shielded Casing", false)
             .addCasing("75", "Adamantium Frame", false)
             .addCasing("57", "Slick Sterile Flocculation Casing", false)
             .addCasing("55", "Radiant Naquadah Alloy Casing", false)
@@ -303,7 +318,6 @@ public class MTEAdvancedBioLab extends MTEAOUnitBase<MTEAdvancedBioLab> implemen
             .addCasing("13", "Naquadria Reinforced Water Plant Casing", false)
             .addCasing("12", "Processor Machine Casing", false)
             .addCasing("12", "Tinted Glass", false)
-            .addCasing("8", "Dynamic Bio Regulation Casing", false)
             .addCasing("3", "Mysterious Crystal Sheetmetal", false)
             .addCasing("1", "Electrode Casing", false)
             .addInputBus("Any Hazard-Shielded Casing", 1)
@@ -428,12 +442,9 @@ public class MTEAdvancedBioLab extends MTEAOUnitBase<MTEAdvancedBioLab> implemen
 
             private CheckRecipeResult validateAO() {
                 ArtificialOrganism currentOrganism = getAO();
-                if (currentOrganism == null) return SimpleCheckRecipeResult.ofFailure("missing_ao");
-                if (currentOrganism.getCount() <= 500) return SimpleCheckRecipeResult.ofFailure("insufficient_ao");
-
-                setSpeedBonus(currentOrganism.calculateSpeedBonus());
-
-                currentOrganism.consumeAOs(500);
+                boolean useAO = currentOrganism != null && (currentOrganism.immortal || currentOrganism.getCount() > 0);
+                consumingAO = useAO;
+                setSpeedBonus(useAO ? currentOrganism.calculateSpeedBonus() : 1.0);
                 return CheckRecipeResultRegistry.SUCCESSFUL;
             }
 

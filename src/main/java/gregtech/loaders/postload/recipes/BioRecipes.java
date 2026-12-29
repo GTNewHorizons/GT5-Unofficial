@@ -15,6 +15,7 @@ import static gregtech.api.util.GTRecipeBuilder.SECONDS;
 import static gregtech.api.util.GTRecipeConstants.AO_DATA;
 import static gregtech.api.util.GTRecipeConstants.PRECISE_ASSEMBLER_CASING_TIER;
 
+import net.minecraft.item.ItemStack;
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 
@@ -29,18 +30,9 @@ import gregtech.api.util.recipe.AORecipeData;
 import gtPlusPlus.core.material.MaterialMisc;
 import gtPlusPlus.core.material.MaterialsAlloy;
 import gtPlusPlus.core.material.MaterialsElements;
+import tectech.recipe.TTRecipeAdder;
 
-public class BioSynthesizerRecipes implements Runnable {
-
-    // All AO-related recipes will temporarily live here before I finalize the branch and move things over to coremod.
-
-    /**
-     * This is an AO Unit - all recipes should use .metadata(AO_DATA, new AORecipeData(x, y)) or the multiblock
-     * will not use AOs in its logic.
-     * AORecipeData constructors, in order:
-     * - requiredIntelligence: AO population intelligence required to run this recipe.
-     * - requiredCount: Number of AOs permanently consumed by this recipe.
-     */
+public class BioRecipes implements Runnable {
 
     @Override
     public void run() {
@@ -49,6 +41,14 @@ public class BioSynthesizerRecipes implements Runnable {
             .itemInputs(Materials.Osmium.getDust(1))
             .fluidInputs(Materials.Oil.getFluid(1_000))
             .fluidOutputs(Materials.XenoxeneMedium.getFluid(1_000))
+            .duration(20 * SECONDS)
+            .eut(RECIPE_HV)
+            .addTo(mixerRecipes);
+
+        GTValues.RA.stdBuilder()
+            .itemInputs(Materials.Osmium.getDust(1))
+            .fluidInputs(Materials.OilExtraHeavy.getFluid(1_000))
+            .fluidOutputs(Materials.XenoxeneMedium.getFluid(2_000))
             .duration(20 * SECONDS)
             .eut(RECIPE_HV)
             .addTo(mixerRecipes);
@@ -70,6 +70,100 @@ public class BioSynthesizerRecipes implements Runnable {
             .duration(20 * SECONDS)
             .eut(RECIPE_UEV)
             .addTo(multiblockChemicalReactorRecipes);
+
+        // Hazard-Shielded Casing
+        GTValues.RA.stdBuilder()
+            .itemInputs(
+                ItemList.Casing_CleanStainlessSteel.get(64),
+                ItemList.Electric_Pump_UV.get(1),
+                GTOreDictUnificator.get(OrePrefixes.gearGt, Materials.Neutronium, 4),
+                GTOreDictUnificator.get(OrePrefixes.plate, Materials.SuperconductorUVBase, 16))
+            .fluidInputs(
+                Materials.GrowthMediumSterilized.getFluid(2_000),
+                MaterialsAlloy.INDALLOY_140.getFluidStack(2_304))
+            .itemOutputs(ItemList.Casing_Vat_T1.get(16))
+            .duration(60 * SECONDS)
+            .eut(RECIPE_UV)
+            .metadata(PRECISE_ASSEMBLER_CASING_TIER, 2)
+            .addTo(GoodGeneratorRecipeMaps.preciseAssemblerRecipes);
+
+        // Dynamic Bio-Regulation Casing
+        GTValues.RA.stdBuilder()
+            .itemInputs(
+                ItemList.Casing_Vat_T1.get(16),
+                ItemList.Electric_Pump_UHV.get(1),
+                GTOreDictUnificator.get(OrePrefixes.gearGt, Materials.CosmicNeutronium, 4),
+                GTOreDictUnificator.get(OrePrefixes.plate, Materials.SuperconductorUHVBase, 16))
+            .fluidInputs(
+                Materials.GrowthMediumSterilized.getFluid(8_000),
+                MaterialsAlloy.INDALLOY_140.getFluidStack(9_216))
+            .itemOutputs(ItemList.Casing_Vat_T2.get(16))
+            .duration(60 * SECONDS)
+            .eut(RECIPE_UHV)
+            .metadata(PRECISE_ASSEMBLER_CASING_TIER, 3)
+            .addTo(GoodGeneratorRecipeMaps.preciseAssemblerRecipes);
+
+        // Symbiotic Vat Casing
+        GTValues.RA.stdBuilder()
+            .itemInputs(
+                ItemList.Casing_Vat_T2.get(16),
+                ItemList.Electric_Pump_UEV.get(1),
+                MaterialsAlloy.QUANTUM.getGear(4),
+                GTOreDictUnificator.get(OrePrefixes.plate, Materials.SuperconductorUEVBase, 16))
+            .fluidInputs(
+                Materials.PsycofluxSubstrate.getFluid(8_000),
+                MaterialMisc.MUTATED_LIVING_SOLDER.getFluidStack(9_216))
+            .itemOutputs(ItemList.Casing_Vat_T3.get(16))
+            .duration(60 * SECONDS)
+            .eut(RECIPE_UEV)
+            .metadata(PRECISE_ASSEMBLER_CASING_TIER, 4)
+            .addTo(GoodGeneratorRecipeMaps.preciseAssemblerRecipes);
+
+        // Sterile Bio Pipe
+        GTValues.RA.stdBuilder()
+            .itemInputs(
+                ItemList.Naquarite_Universal_Insulator_Foil.get(4),
+                GTOreDictUnificator.get(OrePrefixes.foil, Materials.Naquadria, 16),
+                GTOreDictUnificator.get(OrePrefixes.pipeMedium, Materials.MysteriousCrystal, 1))
+            .fluidInputs(Materials.GrowthMediumSterilized.getFluid(250))
+            .itemOutputs(ItemList.Bio_Pipe.get(1))
+            .duration(5 * SECONDS)
+            .eut(RECIPE_UV)
+            .addTo(assemblerRecipes);
+
+        // Artificial Organism Receiver
+        GTValues.RA.stdBuilder()
+            .itemInputs(ItemList.Hatch_Input_UV.get(1), ItemList.Bio_Pipe.get(4), ItemList.Sensor_UV.get(1))
+            .fluidInputs(Materials.GrowthMediumSterilized.getFluid(1_000))
+            .itemOutputs(ItemList.Bio_Hatch_Input.get(1))
+            .duration(10 * SECONDS)
+            .eut(RECIPE_UV)
+            .addTo(assemblerRecipes);
+
+        // Artificial Organism Transmission
+        GTValues.RA.stdBuilder()
+            .itemInputs(ItemList.Hatch_Output_UV.get(1), ItemList.Bio_Pipe.get(4), ItemList.Emitter_UV.get(1))
+            .fluidInputs(Materials.GrowthMediumSterilized.getFluid(1_000))
+            .itemOutputs(ItemList.Bio_Hatch_Output.get(1))
+            .duration(10 * SECONDS)
+            .eut(RECIPE_UV)
+            .addTo(assemblerRecipes);
+
+        // Wireless Artificial Organism Receiver
+        TTRecipeAdder.addResearchableAssemblylineRecipe(
+            ItemList.Bio_Hatch_Input.get(1),
+            4_194_304,
+            512,
+            (int) RECIPE_UEV,
+            1,
+            new ItemStack[] { ItemList.Bio_Hatch_Input.get(4), ItemList.Hatch_CraftingInput_Bus_Slave.get(1),
+                ItemList.Sensor_UEV.get(4), ItemList.Infinite_Evolution_Matrix.get(4),
+                GTOreDictUnificator.get(OrePrefixes.wireGt02, Materials.Infinity, 16), ItemList.Bio_Pipe.get(64) },
+            new FluidStack[] { Materials.PsycofluxSubstrate.getFluid(32_000),
+                MaterialMisc.MUTATED_LIVING_SOLDER.getFluidStack(9_216) },
+            ItemList.Bio_Hatch_Wireless_Input.get(1),
+            100 * SECONDS,
+            (int) RECIPE_UIV);
 
         // MIXER
 
@@ -148,7 +242,8 @@ public class BioSynthesizerRecipes implements Runnable {
             .itemInputs(
                 ItemList.Circuit_Board_Wetware_Extreme.get(4),
                 ItemList.Circuit_Chip_Stemcell.get(64),
-                getModItem(NewHorizonsCoreMod.ID, "ReinforcedGlassPlate", 8L, 0),
+                getModItem(NewHorizonsCoreMod.ID, "ReinforcedGlassPlate", 32L, 0),
+                GTOreDictUnificator.get(OrePrefixes.plate, Materials.NaquadahEnriched, 8),
                 GTOreDictUnificator.get(OrePrefixes.stick, Materials.VanadiumGallium, 8))
             .fluidInputs(
                 Materials.GrowthMediumSterilized.getFluid(1000),

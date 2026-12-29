@@ -81,7 +81,7 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
     private static final String STRUCTURE_TIER_1 = "t1";
     private static final String STRUCTURE_TIER_2 = "t2";
 
-    private static final int NUTRIENT_CAPACITY = 50_000;
+    private static final int NUTRIENT_CAPACITY = 100_000;
     private static final int NUTRIENT_PER_CELL = 20;
     private static final int DIFFERENTIATION_RATE_SCALE = NUTRIENT_CAPACITY / 100;
     private static final int NUTRIENT_PER_AGENT_AT_CAP = NUTRIENT_CAPACITY / 10;
@@ -322,7 +322,7 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
             seconds++;
             {
                 int room = capacity - stemCells - differentiatedCells;
-                double growthRate = nutrientType == 0 ? GROWTH_RATE_STERILE : GROWTH_RATE_PSYCOFLUX;
+                double growthRate = nutrientType == 1 ? GROWTH_RATE_PSYCOFLUX : GROWTH_RATE_STERILE;
                 int next = (int) Math.round(capacity * Math.pow((double) stemCells / capacity, 1 - growthRate));
                 if (next <= stemCells) next = stemCells + 1;
                 stemCells += Math.min(next - stemCells, room);
@@ -369,13 +369,7 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
         int room = capacity - storedStemCells - storedDifferentiatedCells;
         if (room <= 0) return;
 
-        double growthRate;
-        int nutrientType = getStoredNutrientType();
-        if (nutrientType == 1) {
-            growthRate = GROWTH_RATE_STERILE;
-        } else {
-            growthRate = GROWTH_RATE_PSYCOFLUX;
-        }
+        double growthRate = getStoredNutrientType() == 2 ? GROWTH_RATE_PSYCOFLUX : GROWTH_RATE_STERILE;
         int next = (int) Math.round(capacity * Math.pow((double) storedStemCells / capacity, 1 - growthRate));
         if (next <= storedStemCells) next = storedStemCells + 1;
         storedStemCells += Math.min(next - storedStemCells, room);
@@ -708,7 +702,7 @@ public class MTEBioSynthesizer extends MTEAOUnitBase<MTEBioSynthesizer> implemen
             .addInfo(
                 coloredText("Xenoxene Medium", MISC_COLOR) + " grows "
                     + coloredText("Xenoxene Stemcells", NAME_COLOR)
-                    + " at the same speed as Psycoflux Regenerative Substrate")
+                    + " at the same speed as Growth Medium")
             .addSeparator()
             .addInfo(
                 "Tier 2 annex and AO Receiver Hatch are required for " + coloredText("differentiation", MECHANIC_COLOR))

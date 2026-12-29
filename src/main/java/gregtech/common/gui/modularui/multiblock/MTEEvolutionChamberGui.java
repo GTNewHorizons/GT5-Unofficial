@@ -289,9 +289,6 @@ public class MTEEvolutionChamberGui extends MTEMultiBlockBaseGui<MTEEvolutionCha
                 case MTEEvolutionChamber.MAINTENANCE_NO_NUTRIENTS:
                     return EnumChatFormatting.RED
                         + StatCollector.translateToLocal("GT5U.artificialorganisms.status.no_nutrients");
-                case MTEEvolutionChamber.MAINTENANCE_DISABLED:
-                    return EnumChatFormatting.GRAY
-                        + StatCollector.translateToLocal("GT5U.artificialorganisms.status.disabled");
                 case MTEEvolutionChamber.MAINTENANCE_IDLE:
                     return EnumChatFormatting.GRAY
                         + StatCollector.translateToLocal("GT5U.artificialorganisms.status.idle");
@@ -583,6 +580,7 @@ public class MTEEvolutionChamberGui extends MTEMultiBlockBaseGui<MTEEvolutionCha
             createContributorSection(
                 "GT5U.gui.text.contributors.textures",
                 createContributorEntry("Junie", 0xFF6A1B6A),
+                createContributorEntry("Dreamyao", 0xFF6A1B6A),
                 createContributorEntry("BlueHero", 0xFF6A1B6A),
                 createContributorEntry("qiuu_qiuu", 0xFF6A1B6A),
                 createContributorEntry("observerJun", 0xFF6A1B6A)));

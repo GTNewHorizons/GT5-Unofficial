@@ -12,7 +12,7 @@ import gregtech.loaders.postload.recipes.AutoclaveRecipes;
 import gregtech.loaders.postload.recipes.BECMetaMaterialRecipes;
 import gregtech.loaders.postload.recipes.BECRecipes;
 import gregtech.loaders.postload.recipes.BenderRecipes;
-import gregtech.loaders.postload.recipes.BioSynthesizerRecipes;
+import gregtech.loaders.postload.recipes.BioRecipes;
 import gregtech.loaders.postload.recipes.BlastFurnaceRecipes;
 import gregtech.loaders.postload.recipes.BreweryRecipes;
 import gregtech.loaders.postload.recipes.CannerRecipes;
@@ -74,7 +74,7 @@ public class MachineRecipeLoader implements Runnable {
         new AutoclaveRecipes().run();
         new BeamCrafterRecipes().run();
         new BenderRecipes().run();
-        new BioSynthesizerRecipes().run();
+        new BioRecipes().run();
         new BlastFurnaceRecipes().run();
         new BreweryRecipes().run();
         new CannerRecipes().run();
