@@ -16,9 +16,11 @@ import gtneioreplugin.GTNEIOrePlugin;
 import gtneioreplugin.util.GT5OreLayerHelper.OreLayerWrapper;
 
 // todo: yeet any opencsv usage.
-public class CSVMaker implements Runnable {
+public final class CSVMaker {
 
-    public void runSmallOres() {
+    private CSVMaker() {}
+
+    public static void runSmallOres() {
         try {
             Iterator<Map.Entry<String, GT5OreSmallHelper.OreSmallWrapper>> it = GT5OreSmallHelper.SMALL_ORES_BY_NAME
                 .entrySet()
@@ -60,13 +62,12 @@ public class CSVMaker implements Runnable {
         }
     }
 
-    @Override
-    public void run() {
+    public static void load() {
         runVeins();
         runSmallOres();
     }
 
-    public void runVeins() {
+    public static void runVeins() {
         try {
             Iterator<Map.Entry<String, OreLayerWrapper>> it = GT5OreLayerHelper.getOreVeinsByName()
                 .entrySet()

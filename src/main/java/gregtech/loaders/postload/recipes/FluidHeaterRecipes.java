@@ -10,10 +10,11 @@ import gregtech.api.enums.TierEU;
 import gregtech.api.util.GTModHandler;
 
 @SuppressWarnings({ "PointlessArithmeticExpression" })
-public class FluidHeaterRecipes implements Runnable {
+public final class FluidHeaterRecipes {
 
-    @Override
-    public void run() {
+    private FluidHeaterRecipes() {}
+
+    public static void load() {
 
         GTValues.RA.stdBuilder()
             .fluidInputs(Materials.GrowthMediumRaw.getFluid(1_000))

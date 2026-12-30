@@ -12,11 +12,12 @@ import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.TierEU;
 import gregtech.api.util.GTOreDictUnificator;
 
-public class Electrolyzer implements Runnable {
+public final class Electrolyzer {
+
+    private Electrolyzer() {}
 
     // TODO: fix the chemical balance issues there are below
-    @Override
-    public void run() {
+    public static void load() {
 
         GTValues.RA.stdBuilder()
             .itemInputs(WerkstoffLoader.Forsterit.get(OrePrefixes.dust, 7))

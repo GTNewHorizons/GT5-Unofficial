@@ -44,10 +44,11 @@ import gtPlusPlus.core.material.MaterialsElements;
 import gtPlusPlus.xmod.gregtech.api.enums.GregtechItemList;
 
 @SuppressWarnings({ "PointlessArithmeticExpression" })
-public class ChemicalRecipes implements Runnable {
+public final class ChemicalRecipes {
 
-    @Override
-    public void run() {
+    private ChemicalRecipes() {}
+
+    public static void load() {
         singleBlockOnly();
         multiblockOnly();
         registerBoth();
@@ -70,7 +71,7 @@ public class ChemicalRecipes implements Runnable {
         }
     }
 
-    public void registerBoth() {
+    public static void registerBoth() {
         GTValues.RA.stdBuilder()
             .itemInputs(new ItemStack(Items.paper, 1), new ItemStack(Items.string, 1))
             .itemOutputs(ItemList.Dynamite.get(1))
@@ -3937,7 +3938,7 @@ public class ChemicalRecipes implements Runnable {
         }
     }
 
-    public void addDefaultPolymerizationRecipes(Fluid aBasicMaterial, Fluid aPolymer) {
+    public static void addDefaultPolymerizationRecipes(Fluid aBasicMaterial, Fluid aPolymer) {
         // Oxygen/Titaniumtetrafluoride -> +50% Output each
         GTValues.RA.stdBuilder()
             .itemInputs(ItemList.Cell_Air.get(1))
@@ -4003,7 +4004,7 @@ public class ChemicalRecipes implements Runnable {
 
     }
 
-    public void polymerizationRecipes() {
+    public static void polymerizationRecipes() {
         addDefaultPolymerizationRecipes(Materials.VinylAcetate.mFluid, Materials.PolyvinylAcetate.mFluid);
 
         addDefaultPolymerizationRecipes(Materials.Ethylene.mGas, Materials.Polyethylene.mStandardMoltenFluid);
@@ -4017,7 +4018,7 @@ public class ChemicalRecipes implements Runnable {
         addDefaultPolymerizationRecipes(Materials.Styrene.mFluid, Materials.Polystyrene.mStandardMoltenFluid);
     }
 
-    public void singleBlockOnly() {
+    public static void singleBlockOnly() {
 
         GTValues.RA.stdBuilder()
             .itemInputs(Materials.GasolineRaw.getCells(10), Materials.Toluene.getCells(1))
@@ -4635,7 +4636,7 @@ public class ChemicalRecipes implements Runnable {
             .addTo(chemicalReactorRecipes);
     }
 
-    public void multiblockOnly() {
+    public static void multiblockOnly() {
 
         GTValues.RA.stdBuilder()
             .circuit(22)

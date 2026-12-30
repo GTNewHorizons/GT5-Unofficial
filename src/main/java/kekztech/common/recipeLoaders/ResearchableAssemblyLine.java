@@ -20,10 +20,11 @@ import gtPlusPlus.core.material.MaterialsElements;
 import kekztech.common.Blocks;
 import tectech.recipe.TTRecipeAdder;
 
-public class ResearchableAssemblyLine implements Runnable {
+public final class ResearchableAssemblyLine {
 
-    @Override
-    public void run() {
+    private ResearchableAssemblyLine() {}
+
+    public static void load() {
         // Ultimate Capacitor (UHV)
         TTRecipeAdder.addResearchableAssemblylineRecipe(
             new ItemStack(Blocks.lscLapotronicEnergyUnit, 1, 4),

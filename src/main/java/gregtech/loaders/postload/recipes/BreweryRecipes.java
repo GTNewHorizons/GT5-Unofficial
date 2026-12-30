@@ -24,10 +24,11 @@ import gregtech.api.objects.OreDictItemStack;
 import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTOreDictUnificator;
 
-public class BreweryRecipes implements Runnable {
+public final class BreweryRecipes {
 
-    @Override
-    public void run() {
+    private BreweryRecipes() {}
+
+    public static void load() {
         ItemStack[] brewingItems = new ItemStack[] { GTOreDictUnificator.get(OrePrefixes.dust, Materials.Talc, 1L),
             GTOreDictUnificator.get(OrePrefixes.dust, Materials.Soapstone, 1L),
             GTOreDictUnificator.get(OrePrefixes.dust, Materials.Redstone, 1L) };
@@ -485,15 +486,15 @@ public class BreweryRecipes implements Runnable {
 
         // potion brewing 2
         {
-            this.addPotionRecipes("waterbreathing", new ItemStack(Items.fish, 1, 3));
-            this.addPotionRecipes("fireresistance", new ItemStack(Items.magma_cream, 1, 0));
-            this.addPotionRecipes("nightvision", new ItemStack(Items.golden_carrot, 1, 0));
-            this.addPotionRecipes("weakness", new ItemStack(Items.fermented_spider_eye, 1, 0));
-            this.addPotionRecipes("poison", new ItemStack(Items.spider_eye, 1, 0));
-            this.addPotionRecipes("health", new ItemStack(Items.speckled_melon, 1, 0));
-            this.addPotionRecipes("regen", new ItemStack(Items.ghast_tear, 1, 0));
-            this.addPotionRecipes("speed", GTOreDictUnificator.get(OrePrefixes.dust, Materials.Sugar, 1L));
-            this.addPotionRecipes("strength", GTOreDictUnificator.get(OrePrefixes.dust, Materials.Blaze, 1L));
+            addPotionRecipes("waterbreathing", new ItemStack(Items.fish, 1, 3));
+            addPotionRecipes("fireresistance", new ItemStack(Items.magma_cream, 1, 0));
+            addPotionRecipes("nightvision", new ItemStack(Items.golden_carrot, 1, 0));
+            addPotionRecipes("weakness", new ItemStack(Items.fermented_spider_eye, 1, 0));
+            addPotionRecipes("poison", new ItemStack(Items.spider_eye, 1, 0));
+            addPotionRecipes("health", new ItemStack(Items.speckled_melon, 1, 0));
+            addPotionRecipes("regen", new ItemStack(Items.ghast_tear, 1, 0));
+            addPotionRecipes("speed", GTOreDictUnificator.get(OrePrefixes.dust, Materials.Sugar, 1L));
+            addPotionRecipes("strength", GTOreDictUnificator.get(OrePrefixes.dust, Materials.Blaze, 1L));
         }
 
         // From ProcessingCrop - cropLemon brewery
@@ -506,7 +507,7 @@ public class BreweryRecipes implements Runnable {
             .addTo(brewingRecipes);
     }
 
-    public void addPotionRecipes(String aName, ItemStack aItem) {
+    public static void addPotionRecipes(String aName, ItemStack aItem) {
         // normal
         GTValues.RA.stdBuilder()
             .itemInputs(aItem)

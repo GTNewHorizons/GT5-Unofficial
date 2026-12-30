@@ -71,6 +71,6 @@ public class StaticRecipeChangeLoaders {
 
     public static void addElectricImplosionCompressorRecipes() {
         // Custom EIC recipes.
-        new ElectricImplosionCompressorRecipes().run();
+        ElectricImplosionCompressorRecipes.load();
     }
 }

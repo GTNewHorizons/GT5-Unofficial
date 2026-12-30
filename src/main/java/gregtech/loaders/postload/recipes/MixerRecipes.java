@@ -42,10 +42,11 @@ import gtPlusPlus.core.material.MaterialsElements;
 import mods.railcraft.common.blocks.aesthetics.cube.EnumCube;
 
 @SuppressWarnings({ "PointlessArithmeticExpression" })
-public class MixerRecipes implements Runnable {
+public final class MixerRecipes {
 
-    @Override
-    public void run() {
+    private MixerRecipes() {}
+
+    public static void load() {
 
         registerSingleBlockAndMulti();
 
@@ -1639,7 +1640,7 @@ public class MixerRecipes implements Runnable {
             .addTo(mixerRecipes);
     }
 
-    public void registerSingleBlockAndMulti() {
+    public static void registerSingleBlockAndMulti() {
         GTValues.RA.stdBuilder()
             .itemInputs(Materials.NaquadahEnriched.getDust(4), Materials.Holmium.getDust(1))
             .circuit(4)

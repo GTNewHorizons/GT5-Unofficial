@@ -8,10 +8,11 @@ import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.TierEU;
 
-public class MatterAmplifierRecipes implements Runnable {
+public final class MatterAmplifierRecipes {
 
-    @Override
-    public void run() {
+    private MatterAmplifierRecipes() {}
+
+    public static void load() {
         GTValues.RA.stdBuilder()
             .itemInputs(ItemList.Scrap.get(9L))
             .fluidOutputs(Materials.UUAmplifier.getFluid(1))

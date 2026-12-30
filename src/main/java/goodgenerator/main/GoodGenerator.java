@@ -37,8 +37,6 @@ public final class GoodGenerator {
     @SidedProxy(clientSide = "goodgenerator.client.ClientProxy", serverSide = "goodgenerator.common.CommonProxy")
     public static CommonProxy proxy;
 
-    static {}
-
     @Mod.Instance(Mods.ModIDs.GOOD_GENERATOR)
     public static GoodGenerator instance;
 

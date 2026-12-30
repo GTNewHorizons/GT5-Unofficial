@@ -21,10 +21,11 @@ import gregtech.api.util.GTUtility;
 import ic2.api.recipe.ILiquidHeatExchangerManager;
 import ic2.api.recipe.Recipes;
 
-public class RecipeRemover implements Runnable {
+public final class RecipeRemover {
 
-    @Override
-    public void run() {
+    private RecipeRemover() {}
+
+    public static void load() {
         GTModHandler.removeRecipeByOutput(GTModHandler.getIC2Item("fertilizer", 1L));
         removeCrafting();
         removeSmelting();
@@ -32,12 +33,12 @@ public class RecipeRemover implements Runnable {
         removeAdvSolarPanelRecipes();
     }
 
-    public void removeCrafting() {
+    public static void removeCrafting() {
         GTModHandler.removeRecipe(new ItemStack(Items.lava_bucket), GTModHandler.getIC2Item("cell", 1L));
         GTModHandler.removeRecipe(new ItemStack(Items.water_bucket), GTModHandler.getIC2Item("cell", 1L));
     }
 
-    public void removeIC2Recipes() {
+    public static void removeIC2Recipes() {
 
         try {
             GTUtility.removeSimpleIC2MachineRecipe(
@@ -140,13 +141,13 @@ public class RecipeRemover implements Runnable {
 
     }
 
-    public void removeAdvSolarPanelRecipes() {
+    public static void removeAdvSolarPanelRecipes() {
         if (Mods.AdvancedSolarPanel.isModLoaded()) {
             GTModHandler.removeRecipeByOutputDelayed(new ItemStack(AdvancedSolarPanel.blockMolecularTransformer));
         }
     }
 
-    public void removeSmelting() {
+    public static void removeSmelting() {
         GTModHandler.removeFurnaceSmelting(GTOreDictUnificator.get(OrePrefixes.ore, Materials.Graphite, 1L));
         GTModHandler
             .removeFurnaceSmelting(GTOreDictUnificator.get(OrePrefixes.oreBlackgranite, Materials.Graphite, 1L));

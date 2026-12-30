@@ -34,10 +34,11 @@ import gregtech.api.util.GTUtility;
 import gregtech.common.tools.ToolScoop;
 import mods.railcraft.api.core.items.IToolCrowbar;
 
-public class GTItemIterator implements Runnable {
+public final class GTItemIterator {
 
-    @Override
-    public void run() {
+    private GTItemIterator() {}
+
+    public static void load() {
         GT_FML_LOGGER.debug("GTMod: Scanning for certain kinds of compatible Machineblocks.");
         ItemStack tStack2 = GTOreDictUnificator.get(OrePrefixes.ingot, Materials.Bronze, 1L);
         ItemStack tStack = GTModHandler

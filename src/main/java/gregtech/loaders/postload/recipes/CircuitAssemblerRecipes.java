@@ -19,16 +19,17 @@ import gregtech.api.enums.TierEU;
 import gregtech.api.objects.SubstituteFluidStack;
 import gregtech.api.util.GTOreDictUnificator;
 
-public class CircuitAssemblerRecipes implements Runnable {
+public final class CircuitAssemblerRecipes {
 
-    @Override
-    public void run() {
+    private CircuitAssemblerRecipes() {}
+
+    public static void load() {
         registerRailcraftRecipes();
         registerForestryRecipes();
 
     }
 
-    public void registerRailcraftRecipes() {
+    public static void registerRailcraftRecipes() {
         if (!Railcraft.isModLoaded()) {
             return;
         }
@@ -135,7 +136,7 @@ public class CircuitAssemblerRecipes implements Runnable {
             .addTo(circuitAssemblerRecipes);
     }
 
-    public void registerForestryRecipes() {
+    public static void registerForestryRecipes() {
         if (!Forestry.isModLoaded()) {
             return;
         }

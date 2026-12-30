@@ -20,10 +20,11 @@ import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.TierEU;
 
 @SuppressWarnings({ "PointlessArithmeticExpression" })
-public class Centrifuge implements Runnable {
+public final class Centrifuge {
 
-    @Override
-    public void run() {
+    private Centrifuge() {}
+
+    public static void load() {
         GTValues.RA.stdBuilder()
             .itemInputs(Materials.Thorium.getDust(1))
             .itemOutputs(

@@ -12,10 +12,11 @@ import gregtech.api.enums.OrePrefixes;
 import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTOreDictUnificator;
 
-public class ScrapboxDropLoader implements Runnable {
+public final class ScrapboxDropLoader {
 
-    @Override
-    public void run() {
+    private ScrapboxDropLoader() {}
+
+    public static void load() {
         GT_FML_LOGGER.debug("GTMod: adding Scrapbox Drops.");
 
         GTModHandler.addScrapboxDrop(200.0F, ItemList.Scrap.get(1L));

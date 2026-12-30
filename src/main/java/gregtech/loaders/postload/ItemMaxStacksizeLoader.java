@@ -10,10 +10,11 @@ import gregtech.GTMod;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.OrePrefixes;
 
-public class ItemMaxStacksizeLoader implements Runnable {
+public final class ItemMaxStacksizeLoader {
 
-    @Override
-    public void run() {
+    private ItemMaxStacksizeLoader() {}
+
+    public static void load() {
         GT_FML_LOGGER.debug("GTMod: Changing maximum Stacksizes if configured.");
 
         ItemList.Upgrade_Overclocker.getItem()

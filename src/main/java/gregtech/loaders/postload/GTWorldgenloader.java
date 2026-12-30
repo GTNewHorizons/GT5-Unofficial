@@ -8,10 +8,11 @@ import gregtech.api.enums.OreMixes;
 import gregtech.api.enums.SmallOres;
 import gregtech.common.GTWorldgenerator;
 
-public class GTWorldgenloader implements Runnable {
+public final class GTWorldgenloader {
 
-    @Override
-    public void run() {
+    private GTWorldgenloader() {}
+
+    public static void load() {
         new GTWorldgenerator();
         new WorldGeneratorSpace();
 

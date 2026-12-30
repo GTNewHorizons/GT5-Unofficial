@@ -7,10 +7,11 @@ import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.util.GTOreDictUnificator;
 
-public class OreDictUnification implements Runnable {
+public final class OreDictUnification {
 
-    @Override
-    public void run() {
+    private OreDictUnification() {}
+
+    public static void load() {
         if (HardcoreEnderExpansion.isModLoaded()) {
             GTOreDictUnificator.set(
                 OrePrefixes.ingot,

@@ -11,10 +11,11 @@ import gregtech.api.render.TextureFactory;
 import gregtech.api.util.GTModHandler;
 import gregtech.common.covers.CoverVent;
 
-public class CoverLoader implements Runnable {
+public final class CoverLoader {
 
-    @Override
-    public void run() {
+    private CoverLoader() {}
+
+    public static void load() {
         for (byte i = 0; i < 16; i = (byte) (i + 1)) {
             CoverRegistry
                 .registerDecorativeCover(new ItemStack(Blocks.carpet, 1, i), TextureFactory.of(Blocks.wool, i));

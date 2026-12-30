@@ -22,10 +22,11 @@ import gregtech.api.util.GTOreDictUnificator;
 import gregtech.api.util.GTRecipeBuilder;
 
 @SuppressWarnings({ "PointlessArithmeticExpression" })
-public class DistilleryRecipes implements Runnable {
+public final class DistilleryRecipes {
 
-    @Override
-    public void run() {
+    private DistilleryRecipes() {}
+
+    public static void load() {
 
         distillationTowerRecipes();
         universalDistillationTowerRecipes();
@@ -346,7 +347,7 @@ public class DistilleryRecipes implements Runnable {
         }
     }
 
-    public void distillationTowerRecipes() {
+    public static void distillationTowerRecipes() {
         GTValues.RA.stdBuilder()
             .circuit(2)
             .fluidInputs(Materials.Creosote.getFluid(1_000))
@@ -612,7 +613,7 @@ public class DistilleryRecipes implements Runnable {
             .addTo(distillationTowerRecipes);
     }
 
-    public void universalDistillationTowerRecipes() {
+    public static void universalDistillationTowerRecipes() {
         addUniversalDistillationRecipewithCircuit(
             Materials.CharcoalByproducts.getGas(1_000),
             1,
@@ -1198,7 +1199,7 @@ public class DistilleryRecipes implements Runnable {
             120);
     }
 
-    public void addUniversalDistillationRecipewithCircuit(FluidStack aInput, int aCircuit, FluidStack[] aOutputs,
+    public static void addUniversalDistillationRecipewithCircuit(FluidStack aInput, int aCircuit, FluidStack[] aOutputs,
         ItemStack aOutput2, int aDuration, int aEUt) {
         GTRecipeBuilder buildDT = GTValues.RA.stdBuilder()
             .circuit(aCircuit);
@@ -1234,7 +1235,7 @@ public class DistilleryRecipes implements Runnable {
         }
     }
 
-    public void addUniversalDistillationRecipe(FluidStack aInput, FluidStack[] aOutputs, ItemStack aOutput2,
+    public static void addUniversalDistillationRecipe(FluidStack aInput, FluidStack[] aOutputs, ItemStack aOutput2,
         int aDuration, int aEUt) {
         GTRecipeBuilder buildDT = GTValues.RA.stdBuilder();
         if (aOutput2 != GTValues.NI) {

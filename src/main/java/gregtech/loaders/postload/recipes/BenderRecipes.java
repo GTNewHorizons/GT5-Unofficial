@@ -17,10 +17,11 @@ import gregtech.api.objects.OreDictItemStack;
 import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTOreDictUnificator;
 
-public class BenderRecipes implements Runnable {
+public final class BenderRecipes {
 
-    @Override
-    public void run() {
+    private BenderRecipes() {}
+
+    public static void load() {
         GTValues.RA.stdBuilder()
             .itemInputs(GTOreDictUnificator.get(OrePrefixes.stick, Materials.Aluminium, 20L))
             .circuit(10)
