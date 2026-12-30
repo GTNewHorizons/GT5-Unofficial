@@ -23,6 +23,7 @@ import com.gtnewhorizons.horizonqa.api.gt.Multiblock;
 
 import gregtech.api.GregTechAPI;
 import gregtech.api.enums.GTValues;
+import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Mods;
 import gregtech.api.enums.TierEU;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
@@ -346,9 +347,22 @@ public class ElectricBlastFurnaceFormationTests {
 
     @GameTest(template = "valid", timeoutTicks = 300, batch = "gt5.environments")
     public static void environmentBlocksInputsAndRetriesWhenSatisfied(GameTestHelper helper) {
-        Multiblock ebf = formedEbf(helper);
+        TestPos secondBus = at(2, 0, 1);
+        helper.setBlock(secondBus, GregTechAPI.sBlockMachines, 0);
+        helper.assertTileEntityPresent(BaseMetaTileEntity.class, secondBus)
+            .setInitialValuesAsNBT(
+                null,
+                (short) ItemList.Hatch_Input_Bus_LV.get(1)
+                    .getItemDamage());
+        Multiblock ebf = formedEbfAfterMutation(helper);
+        MTEMultiBlockBase controller = helper.gtnh()
+            .multiBlockController(CONTROLLER);
+        controller.setInputSeparation(true);
         ItemStack input = stack(Blocks.dirt);
         ItemStack output = stack(Blocks.cobblestone);
+        ItemStack hotInput = stack(Blocks.bedrock);
+        int requiredHeat = EV_CUPRONICKEL_HEAT + 1;
+        addItemRecipe(helper, ebf, hotInput, stack(Blocks.glass), requiredHeat, 20, TierEU.RECIPE_MV);
         helper.gtnh()
             .withTestRecipe(
                 ebf,
@@ -357,16 +371,20 @@ public class ElectricBlastFurnaceFormationTests {
                     .requiresEnvironment(ADMISSION_ENVIRONMENT));
         ebf.inputBus(0)
             .insert(input);
+        ebf.inputBus(1)
+            .insert(hotInput);
         ebf.energyHatch(0)
             .supply(TierEU.EV, 1, 250);
 
         ADMISSION_ENVIRONMENT.available = false;
         try {
-            helper.gtnh()
-                .multiBlockController(CONTROLLER)
-                .enableWorking();
+            controller.enableWorking();
             helper.gtnh()
                 .fastForwardTicks(100);
+            helper.assertTrue(
+                CheckRecipeResultRegistry.insufficientHeat(requiredHeat)
+                    .equals(controller.getCheckRecipeResult()),
+                "The second bus should report insufficient heat");
             ebf.inputBus(0)
                 .assertContains(input);
             ebf.outputs()
@@ -375,6 +393,8 @@ public class ElectricBlastFurnaceFormationTests {
             ADMISSION_ENVIRONMENT.available = true;
             helper.gtnh()
                 .fastForwardTicks(120);
+            ebf.inputBus(1)
+                .assertContains(hotInput);
             ebf.inputBus(0)
                 .assertEmpty();
             ebf.outputBus(0)

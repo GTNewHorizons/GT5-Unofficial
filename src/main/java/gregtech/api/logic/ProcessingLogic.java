@@ -18,6 +18,7 @@ import gregtech.api.enums.GTValues;
 import gregtech.api.interfaces.tileentity.IRecipeLockable;
 import gregtech.api.interfaces.tileentity.IVoidable;
 import gregtech.api.metatileentity.MetaTileEntity;
+import gregtech.api.metatileentity.implementations.MTEMultiBlockBase;
 import gregtech.api.objects.GTDualInputPattern;
 import gregtech.api.recipe.RecipeEnvironmentRequirements;
 import gregtech.api.recipe.RecipeMap;
@@ -463,6 +464,7 @@ public class ProcessingLogic {
         RecipeEnvironmentRequirements requirements = recipe.getEnvironmentRequirements();
         if (!requirements.isEmpty()
             && (!(machine instanceof MetaTileEntity controller) || !requirements.matches(controller, false))) {
+            if (machine instanceof MTEMultiBlockBase multiblock) multiblock.requestEnvironmentRetry();
             return CalculationResult.ofFailure(CheckRecipeResultRegistry.MISSING_ENVIRONMENT);
         }
 

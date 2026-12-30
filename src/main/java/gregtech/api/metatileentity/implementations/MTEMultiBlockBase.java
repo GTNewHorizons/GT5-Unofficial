@@ -224,6 +224,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
      * A pending THROTTLED recipe-check push (ME restock, power trickle); deferred while the fail cooldown is active.
      */
     protected boolean recipeCheckThrottled = false;
+    private boolean waitingForRecipeEnvironment;
     /**
      * While {@code mTotalRunTime < this}, THROTTLED rechecks are deferred (the push flag is kept until it expires).
      * Set after a failed check to {@code now + MachineStats.machines.recipeCheckFailCooldown}; 0 means no cooldown.
@@ -767,6 +768,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
      * @return If successfully found recipe and/or started processing
      */
     protected final boolean checkRecipe() {
+        waitingForRecipeEnvironment = false;
         startRecipeProcessing();
         CheckRecipeResult result = checkProcessing();
         if (!CheckRecipeResultRegistry.isRegistered(result.getID())) {
@@ -783,12 +785,19 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
         // trickle). IMMEDIATE pushes ignore it, so only machines with throttleable sources are affected, and the
         // default of 0 keeps everything instant.
         if (success) {
+            waitingForRecipeEnvironment = false;
             recipeCheckCooldownUntil = 0;
         } else {
             int cooldown = MachineStats.machines.recipeCheckFailCooldown;
             recipeCheckCooldownUntil = cooldown > 0 ? mTotalRunTime + cooldown : 0;
         }
         return success;
+    }
+
+    // A later recipe or input bus can replace the displayed error during the same search
+    @ApiStatus.Internal
+    public final void requestEnvironmentRetry() {
+        waitingForRecipeEnvironment = true;
     }
 
     @Override
@@ -821,8 +830,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
             recipeCheckThrottled = false;
             return true;
         }
-        if (doPeriodicChecks || (CheckRecipeResultRegistry.MISSING_ENVIRONMENT.equals(checkRecipeResult)
-            && mTotalRunTime >= recipeCheckCooldownUntil)) {
+        if (doPeriodicChecks || (waitingForRecipeEnvironment && mTotalRunTime >= recipeCheckCooldownUntil)) {
             // Perform more frequent recipe change after the machine just shuts down.
             long timeElapsed = mTotalRunTime - mLastWorkingTick;
 
