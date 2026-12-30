@@ -1,6 +1,7 @@
 package gregtech.common.tileentities.machines.multi.purification;
 
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
+import static gregtech.common.tileentities.machines.multi.purification.MTEPurificationPlant.CYCLE_TIME_TICKS;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -34,6 +35,8 @@ import gregtech.api.enums.Materials;
 import gregtech.api.enums.VoidingMode;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
 import gregtech.api.recipe.RecipeMap;
@@ -55,6 +58,8 @@ import mcp.mobius.waila.api.IWailaDataAccessor;
  */
 public abstract class MTEPurificationUnitBase<T extends MTEExtendedPowerMultiBlockBase<T>>
     extends MTEExtendedPowerMultiBlockBase<T> {
+
+    private static final Knob<Integer> PARALLEL = Knob.ofInt("gregtech:purification_parallel", 1, Integer.MAX_VALUE);
 
     /**
      * Ratio of output fluid that needs to be inserted back as input to trigger a "water boost". Must be in [0, 1].
@@ -120,6 +125,19 @@ public abstract class MTEPurificationUnitBase<T extends MTEExtendedPowerMultiBlo
     protected int effectiveParallel = 1;
 
     protected ArrayList<FluidStack> storedFluids = null;
+
+    public static final MachineSpec<?> SPEC = MachineSpec
+        .<MTEPurificationUnitBase<?>>machineBuilder(MTEPurificationUnitBase.class)
+        .withoutEnergyHatches()
+        .knob(PARALLEL, machine -> machine.maxParallel)
+        .voltage((machine, knobs) -> machine.getBasePowerUsage())
+        .noOverclocks()
+        .parallels((machine, knobs) -> knobs.get(PARALLEL))
+        .recipeRule(
+            "gt.spec.purification.cycle",
+            (machine, knobs, calculator, recipe) -> calculator.setRecipeEUt(machine.getBasePowerUsage())
+                .setDuration(CYCLE_TIME_TICKS))
+        .build();
 
     protected MTEPurificationUnitBase(int aID, String aName, String aNameRegional) {
         super(aID, aName, aNameRegional);
@@ -208,6 +226,8 @@ public abstract class MTEPurificationUnitBase<T extends MTEExtendedPowerMultiBlo
         return CheckRecipeResultRegistry.SUCCESSFUL;
     }
 
+    // the plant fixes the cycle time, and the unit's power doesn't depend on the recipe
+
     /**
      * By default, only checks fluid input.
      *
@@ -232,7 +252,8 @@ public abstract class MTEPurificationUnitBase<T extends MTEExtendedPowerMultiBlo
             }
 
             // Determine effective parallel
-            effectiveParallel = (int) Math.min(maxParallel, Math.floorDiv(amountAvailable, waterInput.amount));
+            final int parallelLimit = createCalculator(readKnobs()).getParallel();
+            effectiveParallel = (int) Math.min(parallelLimit, Math.floorDiv(amountAvailable, waterInput.amount));
             // This should not happen, throw an error
             if (effectiveParallel == 0) return CheckRecipeResultRegistry.INTERNAL_ERROR;
         }

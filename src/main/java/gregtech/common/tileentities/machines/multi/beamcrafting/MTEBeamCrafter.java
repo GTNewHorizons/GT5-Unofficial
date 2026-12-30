@@ -36,6 +36,8 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.StructureKnobs;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.recipe.check.CheckRecipeResult;
@@ -47,7 +49,6 @@ import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.ParallelHelper;
 import gregtech.common.gui.modularui.multiblock.MTEBeamCrafterGui;
-import gregtech.common.misc.GTStructureChannels;
 import gregtech.loaders.postload.recipes.beamcrafter.BeamCrafterMetadata;
 import gtnhlanth.common.beamline.BeamInformation;
 import gtnhlanth.common.beamline.Particle;
@@ -77,6 +78,19 @@ public class MTEBeamCrafter extends MTEBeamMultiBase<MTEBeamCrafter> implements 
     private boolean bufferMapInitialized = false;
 
     private GTRecipe lastRecipe;
+
+    public static final MachineSpec<MTEBeamCrafter> SPEC = MachineSpec.machineBuilder(MTEBeamCrafter.class)
+        .noOverclocks()
+        // the parallel helper doesn't limit parallels by power when the EU/t is 0, and `applyRecipe()` sets the EU/t
+        .hidden(stats -> stats.euUsage(0.0))
+        .parallels(MAX_PARALLEL)
+        .unlimitedTierSkips()
+        .requires(
+            "gt.spec.beam_crafter.recipe_eut",
+            (machine, knobs, recipe) -> knobs.voltage() * knobs.amperage() >= recipe.mEUt
+                ? CheckRecipeResultRegistry.SUCCESSFUL
+                : CheckRecipeResultRegistry.insufficientPower(recipe.mEUt))
+        .build();
 
     public void saveNBTData(NBTTagCompound aNBT) {
         super.saveNBTData(aNBT);
@@ -278,7 +292,7 @@ public class MTEBeamCrafter extends MTEBeamMultiBase<MTEBeamCrafter> implements 
         String anyAcceleratorCasing = StatCollector.translateToLocal("gt.mbtt.structure.any_accelerator_casing");
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.beam_crafter"))
-            .addMarkdown(new ResourceLocation("gregtech", "beam/crafter"), ImmutableMap.of("max_buffer", formatNumber(MAX_BUFFER), "parallel", formatNumber(MAX_PARALLEL)))
+            .addMarkdown(new ResourceLocation("gregtech", "beam/crafter"), ImmutableMap.of("max_buffer", formatNumber(MAX_BUFFER)))
             .addSeparator()
             .addSupportAny()
             .beginStructureBlock(17, 5, 11, true)
@@ -292,7 +306,7 @@ public class MTEBeamCrafter extends MTEBeamMultiBase<MTEBeamCrafter> implements 
             .addOutputBus("1+", anyAcceleratorCasing, 1)
             .addOutputHatch("0+", anyAcceleratorCasing, 1)
             .addStructureInfo("")
-            .addSubChannel(GTStructureChannels.BOROGLASS)
+            .addSubChannel(StructureKnobs.GLASS)
             .toolTipFinisher();
         // spotless:on
         return tt;
@@ -361,22 +375,15 @@ public class MTEBeamCrafter extends MTEBeamMultiBase<MTEBeamCrafter> implements 
         mProgresstime += consumeA + consumeB;
     }
 
+    // `powerPanelMaxParallel` doesn't apply to the beam crafter
+    @Override
+    protected int getPowerPanelParallelLimit() {
+        return Integer.MAX_VALUE;
+    }
+
     @Override
     protected ProcessingLogic createProcessingLogic() {
         return new ProcessingLogic() {
-
-            @Override
-            protected @NotNull CheckRecipeResult validateRecipe(@NotNull GTRecipe recipe) {
-                if (availableAmperage * availableVoltage < recipe.mEUt) {
-                    return CheckRecipeResultRegistry.insufficientPower(recipe.mEUt);
-                }
-                return super.validateRecipe(recipe);
-            }
-
-            @Override
-            protected @NotNull OverclockCalculator createOverclockCalculator(@NotNull GTRecipe recipe) {
-                return super.createOverclockCalculator(recipe).setNoOverclock(true);
-            }
 
             @Override
             protected @NotNull ParallelHelper createParallelHelper(@NotNull GTRecipe recipe1) {
@@ -424,9 +431,7 @@ public class MTEBeamCrafter extends MTEBeamMultiBase<MTEBeamCrafter> implements 
                 }
                 return result;
             }
-        }.setEuModifier(0.0D) // Set eu/t to 0 for parallel calculation
-            .setMaxParallel(MAX_PARALLEL)
-            .setUnlimitedTierSkips();
+        };
     }
 
     @Override
@@ -445,11 +450,6 @@ public class MTEBeamCrafter extends MTEBeamMultiBase<MTEBeamCrafter> implements 
 
     public void setBufferToZeroForParticle(int id) {
         bufferMap.put(id, 0);
-    }
-
-    @Override
-    public int getMaxParallelRecipes() {
-        return MAX_PARALLEL;
     }
 
     public int getCurrentRecipeParticleIDA() {

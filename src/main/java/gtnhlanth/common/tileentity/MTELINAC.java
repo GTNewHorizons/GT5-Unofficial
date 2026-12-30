@@ -13,7 +13,6 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_OIL_CRACKER_A
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_OIL_CRACKER_ACTIVE_GLOW;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_OIL_CRACKER_GLOW;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
-import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
 import static gregtech.common.tileentities.machines.multi.beamcrafting.MTEBeamMultiBase.BeamHatchElement.BeamlineInput;
 import static gregtech.common.tileentities.machines.multi.beamcrafting.MTEBeamMultiBase.BeamHatchElement.BeamlineOutput;
 
@@ -49,6 +48,7 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.knob.StructureKnobs;
 import gregtech.api.metatileentity.implementations.MTEHatchEnergy;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
@@ -58,7 +58,6 @@ import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.shutdown.ShutDownReason;
 import gregtech.api.util.shutdown.SimpleShutDownReason;
-import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.tileentities.machines.multi.beamcrafting.MTEBeamMultiBase;
 import gtnhlanth.common.beamline.BeamInformation;
 import gtnhlanth.common.beamline.BeamLinePacket;
@@ -80,7 +79,6 @@ public class MTELINAC extends MTEBeamMultiBase<MTELINAC> implements ISurvivalCon
 
     private static final int ShieldedAccCasingTextureID = Casings.ShieldedAcceleratorCasing.getTextureId();
 
-    private int glassTier = -1;
     private int machineTemp = 0;
     private int length;
 
@@ -121,10 +119,10 @@ public class MTELINAC extends MTEBeamMultiBase<MTELINAC> implements ISurvivalCon
                     { "ccccccc", "cvvvvvc", "kvvvvvk", "kvv-vvk", "kvvvvvk", "cvvvvvc", "ccccccc" },
                     { "ccccccc", "ccccccc", "ccccccc", "ccc-ccc", "ccccccc", "ccccccc", "ccccccc" },
                     { "ccccccc", "cbbbbbc", "cbbbbbc", "cbbobbc", "cbbbbbc", "cbbbbbc", "ccccccc" } })
-            .addChannel(GTStructureChannels.STRUCTURE_LENGTH.get(), 19, 83)
+            .addChannel(StructureKnobs.LENGTH.channel(), 19, 83)
             .addElement('c', Casings.ShieldedAcceleratorCasing.asElement())
             .addElement('g', Casings.GrateMachineCasing.asElement())
-            .addElement('b', chainAllGlasses(-1, (te, t) -> te.glassTier = t, te -> te.glassTier))
+            .addElement('b', StructureKnobs.GLASS.element())
             .addElement(
                 'i',
                 buildHatchAdder(MTELINAC.class).atLeast(BeamlineInput)
@@ -197,8 +195,8 @@ public class MTELINAC extends MTEBeamMultiBase<MTELINAC> implements ISurvivalCon
             .addOutputHatch("1", StatCollector.translateToLocal("gtnhlanth.tt.linac.structure.output_hatch_pos"), 2)
             .addAir(StatCollector.translateToLocal("gt.mbtt.structure.interior"))
             .addStructureInfo("")
-            .addSubChannel(GTStructureChannels.STRUCTURE_LENGTH)
-            .addSubChannel(GTStructureChannels.BOROGLASS)
+            .addSubChannel(StructureKnobs.LENGTH)
+            .addSubChannel(StructureKnobs.GLASS)
             .toolTipFinisher();
         // spotless:on
         return tt;
@@ -314,8 +312,6 @@ public class MTELINAC extends MTEBeamMultiBase<MTELINAC> implements ISurvivalCon
         this.outputParticleID = 0;
         this.outputFocus = 0;
 
-        this.glassTier = -1;
-
         length = 8; // Base piece length
 
         if (!checkPiece(STRUCTURE_PIECE_BASE, 3, 6, 0, errors)) return;
@@ -336,7 +332,7 @@ public class MTELINAC extends MTEBeamMultiBase<MTELINAC> implements ISurvivalCon
         checkHatchMax(errors, Energy, 2);
         checkHasMaintenanceHatch(errors);
 
-        if (glassTier < VoltageIndex.LuV) {
+        if (getKnob(StructureKnobs.GLASS, -1) < VoltageIndex.LuV) {
             errors.add(StructureErrors.glassTierNotEnough(VoltageIndex.LuV));
         }
     }
@@ -345,7 +341,7 @@ public class MTELINAC extends MTEBeamMultiBase<MTELINAC> implements ISurvivalCon
     public void construct(ItemStack stackSize, boolean hintsOnly) {
         buildPiece(STRUCTURE_PIECE_BASE, stackSize, hintsOnly, 3, 6, 0);
 
-        int channelValue = GTStructureChannels.STRUCTURE_LENGTH.getValueClamped(stackSize, 1, 83);
+        int channelValue = StructureKnobs.LENGTH.getValueClamped(stackSize, 1, 83);
         int totalLength = (channelValue <= 19) ? 19 : channelValue;
         if ((totalLength & 1) == 0) {
             totalLength++; // Otherwise you get gaps at the end
@@ -368,7 +364,7 @@ public class MTELINAC extends MTEBeamMultiBase<MTELINAC> implements ISurvivalCon
         int build = survivalBuildPiece(STRUCTURE_PIECE_BASE, stackSize, 3, 6, 0, elementBudget, env, false, true);
         if (build >= 0) return build; // Incomplete
 
-        int channelValue = GTStructureChannels.STRUCTURE_LENGTH.getValueClamped(stackSize, 1, 83);
+        int channelValue = StructureKnobs.LENGTH.getValueClamped(stackSize, 1, 83);
         int totalLength = (channelValue <= 19) ? 19 : channelValue;
         if ((totalLength & 1) == 0) {
             totalLength++; // Otherwise you get gaps at the end
