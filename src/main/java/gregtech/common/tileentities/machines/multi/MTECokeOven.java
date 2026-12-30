@@ -48,6 +48,7 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEEnhancedMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchCokeOven;
 import gregtech.api.modularui2.GTGuiTheme;
@@ -59,6 +60,7 @@ import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.IGTHatchAdder;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.WorldSpawnedEventBuilder;
 import gregtech.common.gui.modularui.multiblock.MTECokeOvenGui;
 import gregtech.common.pollution.Pollution;
@@ -124,6 +126,11 @@ public class MTECokeOven extends MTEEnhancedMultiBlockBase<MTECokeOven>
                 .casingIndex(GTUtility.getCasingTextureIndex(GregTechAPI.sBlockCasings12, 0))
                 .hint(1)
                 .buildAndChain(ofBlock(GregTechAPI.sBlockCasings12, 0)))
+        .build();
+
+    public static final MachineSpec<MTECokeOven> SPEC = MachineSpec.machineBuilder(MTECokeOven.class)
+        .withoutEnergyHatches()
+        .noOverclocks()
         .build();
 
     @Override
@@ -421,7 +428,9 @@ public class MTECokeOven extends MTEEnhancedMultiBlockBase<MTECokeOven>
                 }
                 hatch.markDirty();
             }
-            mMaxProgresstime = recipe.mDuration;
+            final OverclockCalculator calculator = createCalculator(readKnobs()).forRecipe(recipe)
+                .calculate();
+            mMaxProgresstime = calculator.getDuration();
             mOutputItems = recipe.mOutputs;
             mOutputFluids = recipe.mFluidOutputs;
             markDirty();

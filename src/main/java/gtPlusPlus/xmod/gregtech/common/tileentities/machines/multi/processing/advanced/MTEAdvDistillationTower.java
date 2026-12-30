@@ -15,25 +15,16 @@ import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.ofHatchAdder;
 
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collection;
 import java.util.List;
 
-import javax.annotation.Nonnull;
-
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
-import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.FluidStack;
-
-import org.jetbrains.annotations.NotNull;
 
 import com.gtnewhorizon.structurelib.alignment.IAlignmentLimits;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
@@ -49,19 +40,19 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.MachineMode;
+import gregtech.api.logic.knob.StructureKnob;
+import gregtech.api.logic.knob.StructureKnobs;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchOutput;
 import gregtech.api.modularui2.GTGuiTextures;
-import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrorRegistry;
 import gregtech.api.structure.error.StructureErrors;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
-import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.pollution.PollutionConfig;
 
 @IMetaTileEntity.SkipGenerateDescription
@@ -74,13 +65,39 @@ public class MTEAdvDistillationTower extends MTEExtendedPowerMultiBlockBase<MTEA
     protected static final String STRUCTURE_PIECE_TOP_HINT = "topHint";
     protected static final int DT_MODE_MAX_PARALLELS = 12;
 
-    private static final int MACHINEMODE_TOWER = 0;
-    private static final int MACHINEMODE_DISTILLERY = 1;
+    private static final MachineMode TOWER = new MachineMode(
+        RecipeMaps.distillationTowerRecipes,
+        "GT5U.GTPP_MULTI_ADV_DISTILLATION_TOWER.mode.0",
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_DISTILLATION_TOWER);
+    private static final MachineMode DISTILLERY = new MachineMode(
+        RecipeMaps.distilleryRecipes,
+        "GT5U.GTPP_MULTI_ADV_DISTILLATION_TOWER.mode.1",
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_DISTILLING);
 
     protected final List<List<MTEHatchOutput>> outputHatchesByLayer = new ArrayList<>();
     protected int casingAmount;
     protected int height;
     protected boolean topLayerFound;
+
+    private static final StructureKnob<Integer> TOWER_HEIGHT = StructureKnobs.HEIGHT.range(2, 11)
+        .withChannelValue(height -> height + 1);
+    public static final MachineSpec<MTEAdvDistillationTower> SPEC = MachineSpec
+        .machineBuilder(MTEAdvDistillationTower.class)
+        .modes(TOWER, DISTILLERY)
+        .knob(TOWER_HEIGHT, machine -> machine.height)
+        .mode(
+            TOWER,
+            stats -> stats.speed(3)
+                .euUsage(1)
+                .parallels(DT_MODE_MAX_PARALLELS))
+        .mode(
+            DISTILLERY,
+            stats -> stats.speed(2)
+                .euUsage(0.15)
+                .parallels(
+                    (machine, knobs) -> 2 * Math.floor((knobs.get(TOWER_HEIGHT) + 1) / 3f)
+                        * GTUtility.getTier(knobs.maxInputVoltage())))
+        .build();
 
     private static IStructureDefinition<MTEAdvDistillationTower> STRUCTURE_DEFINITION = null;
 
@@ -108,7 +125,7 @@ public class MTEAdvDistillationTower extends MTEExtendedPowerMultiBlockBase<MTEA
                 .addShape(STRUCTURE_PIECE_LAYER, transpose(new String[][] { { "lll", "lcl", "lll" }, }))
                 .addShape(STRUCTURE_PIECE_LAYER_HINT, transpose(new String[][] { { "lll", "l-l", "lll" }, }))
                 .addShape(STRUCTURE_PIECE_TOP_HINT, transpose(new String[][] { { "ttt", "ttt", "ttt" }, }))
-                .addChannel(GTStructureChannels.STRUCTURE_HEIGHT.get(), 3, 12)
+                .addChannel(StructureKnobs.HEIGHT.channel(), 3, 12)
                 .addElement(
                     'b',
                     ofChain(
@@ -197,12 +214,7 @@ public class MTEAdvDistillationTower extends MTEExtendedPowerMultiBlockBase<MTEA
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.distillery"))
             .addMarkdown(new ResourceLocation("gregtech", "advanced-distillation-tower-distillery"))
-            .addStaticSpeedInfo(2f)
-            .addStaticEuEffInfo(0.15f)
             .addMarkdown(new ResourceLocation("gregtech", "advanced-distillation-tower-tower"))
-            .addStaticParallelInfo(DT_MODE_MAX_PARALLELS)
-            .addStaticSpeedInfo(3f)
-            .addStaticEuEffInfo(1f)
             .addPollutionAmount(getPollutionPerSecond(null))
             .beginVariableStructureBlock(3, 3, 3, 12, 3, 3, true)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_bottom_center"))
@@ -216,7 +228,6 @@ public class MTEAdvDistillationTower extends MTEExtendedPowerMultiBlockBase<MTEA
             .addOutputHatch("2-11", StatCollector.translateToLocal("gt.mbtt.structure.one_per_layer_except_bottom"), 2)
             .addAir(StatCollector.translateToLocal("gt.mbtt.structure.interior"))
             .addStructureInfo("")
-            .addSubChannel(GTStructureChannels.STRUCTURE_HEIGHT)
             .toolTipFinisher();
         return tt;
     }
@@ -225,7 +236,7 @@ public class MTEAdvDistillationTower extends MTEExtendedPowerMultiBlockBase<MTEA
     public void construct(ItemStack stackSize, boolean hintsOnly) {
         buildPiece(STRUCTURE_PIECE_BASE, stackSize, hintsOnly, 1, 0, 0);
         // min 2 output layer, so at least 1 + 2 height
-        int totalHeight = GTStructureChannels.STRUCTURE_HEIGHT.getValueLimited(stackSize, 3, 12);
+        int totalHeight = StructureKnobs.HEIGHT.getValueLimited(stackSize, 3, 12);
         for (int verticalOffset = 1; verticalOffset < totalHeight - 1; verticalOffset++) {
             buildPiece(STRUCTURE_PIECE_LAYER_HINT, stackSize, hintsOnly, 1, verticalOffset, 0);
         }
@@ -238,7 +249,7 @@ public class MTEAdvDistillationTower extends MTEExtendedPowerMultiBlockBase<MTEA
         int built = survivalBuildPiece(STRUCTURE_PIECE_BASE, stackSize, 1, 0, 0, elementBudget, env, false, true);
         if (built >= 0) return built;
         // min 2 output layer, so at least 1 + 2 height
-        int totalHeight = GTStructureChannels.STRUCTURE_HEIGHT.getValueLimited(stackSize, 3, 12);
+        int totalHeight = StructureKnobs.HEIGHT.getValueLimited(stackSize, 3, 12);
         for (int verticalOffset = 1; verticalOffset < totalHeight - 1; verticalOffset++) {
             height = verticalOffset;
             built = survivalBuildPiece(
@@ -316,17 +327,6 @@ public class MTEAdvDistillationTower extends MTEExtendedPowerMultiBlockBase<MTEA
     }
 
     @Override
-    public RecipeMap<?> getRecipeMap() {
-        return (machineMode == MACHINEMODE_TOWER) ? RecipeMaps.distillationTowerRecipes : RecipeMaps.distilleryRecipes;
-    }
-
-    @Nonnull
-    @Override
-    public Collection<RecipeMap<?>> getAvailableRecipeMaps() {
-        return Arrays.asList(RecipeMaps.distilleryRecipes, RecipeMaps.distillationTowerRecipes);
-    }
-
-    @Override
     protected IAlignmentLimits getInitialAlignmentLimits() {
         // don't rotate a freaking tower, it won't work
         return (d, r, f) -> d.offsetY == 0 && r.isNotRotated() && !f.isVerticallyFliped();
@@ -334,7 +334,7 @@ public class MTEAdvDistillationTower extends MTEExtendedPowerMultiBlockBase<MTEA
 
     @Override
     public int getPollutionPerSecond(ItemStack aStack) {
-        if (machineMode == MACHINEMODE_DISTILLERY)
+        if (getCurrentMachineMode() == DISTILLERY)
             return PollutionConfig.pollutionPerSecondMultiAdvDistillationTower_ModeDistillery;
         return PollutionConfig.pollutionPerSecondMultiAdvDistillationTower_ModeDT;
     }
@@ -369,7 +369,7 @@ public class MTEAdvDistillationTower extends MTEExtendedPowerMultiBlockBase<MTEA
     @Override
     protected boolean addFluidOutputs(FluidStack[] outputFluids) {
         boolean succeed = true;
-        if (machineMode == MACHINEMODE_TOWER) {
+        if (getCurrentMachineMode() == TOWER) {
             // dt mode
             for (int i = 0; i < outputFluids.length && i < outputHatchesByLayer.size(); i++) {
                 FluidStack stack = outputFluids[i].copy();
@@ -392,24 +392,6 @@ public class MTEAdvDistillationTower extends MTEExtendedPowerMultiBlockBase<MTEA
     @Override
     public List<IOutputHatch> getOutputHatches(FluidStack[] toOutput) {
         return getOutputHatchesByLayers(toOutput, outputHatchesByLayer);
-    }
-
-    @Override
-    protected ProcessingLogic createProcessingLogic() {
-        return new ProcessingLogic().setMaxParallelSupplier(this::getTrueParallel);
-    }
-
-    @Override
-    protected void setupProcessingLogic(ProcessingLogic logic) {
-        super.setupProcessingLogic(logic);
-        logic.setEuModifier(machineMode == MACHINEMODE_DISTILLERY ? 0.15D : 1.0D);
-        logic.setSpeedBonus(machineMode == MACHINEMODE_DISTILLERY ? 1.0D / 2.0D : 1.0D / 3.0D);
-    }
-
-    @Override
-    public int getMaxParallelRecipes() {
-        return machineMode == MACHINEMODE_TOWER ? DT_MODE_MAX_PARALLELS
-            : (int) (2 * Math.floor((height + 1) / 3f)) * GTUtility.getTier(this.getMaxInputVoltage());
     }
 
     @Override
@@ -437,22 +419,6 @@ public class MTEAdvDistillationTower extends MTEExtendedPowerMultiBlockBase<MTEA
     }
 
     @Override
-    public void getExtraWailaNBT(EntityPlayerMP player, TileEntity tile, NBTTagCompound tag, World world, int x, int y,
-        int z) {
-        tag.setString("mode", getMachineModeName());
-    }
-
-    @Override
-    public String getMachineModeKey() {
-        return "GT5U.GTPP_MULTI_ADV_DISTILLATION_TOWER.mode." + machineMode;
-    }
-
-    @Override
-    public boolean supportsMachineModeSwitch() {
-        return true;
-    }
-
-    @Override
     public boolean supportsVoidProtection() {
         return true;
     }
@@ -460,12 +426,5 @@ public class MTEAdvDistillationTower extends MTEExtendedPowerMultiBlockBase<MTEA
     @Override
     public boolean supportsBatchMode() {
         return true;
-    }
-
-    @Override
-    protected @NotNull MTEMultiBlockBaseGui<?> getGui() {
-        return new MTEMultiBlockBaseGui<>(this).withMachineModeIcons(
-            GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_DISTILLATION_TOWER,
-            GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_DISTILLING);
     }
 }
