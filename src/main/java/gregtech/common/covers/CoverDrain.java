@@ -44,7 +44,11 @@ public class CoverDrain extends CoverLegacyData {
             if ((this.coverData < 3) && ((coverable instanceof IFluidHandler))) {
                 if ((coverSide == ForgeDirection.UP) && (coverable.getWorld()
                     .isRaining())
-                    && !WeatherShieldField.protects(coverable.getWorld(), coverable.getXCoord(), coverable.getZCoord())
+                    && !WeatherShieldField.protects(
+                        coverable.getWorld(),
+                        coverable.getXCoord(),
+                        coverable.getYCoord(),
+                        coverable.getZCoord())
                     && (coverable.getWorld()
                         .getPrecipitationHeight(coverable.getXCoord(), coverable.getZCoord()) - 2
                         < coverable.getYCoord())) {

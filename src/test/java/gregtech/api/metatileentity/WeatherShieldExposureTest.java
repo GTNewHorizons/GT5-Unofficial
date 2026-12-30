@@ -24,14 +24,14 @@ class WeatherShieldExposureTest {
 
     private final BaseMetaTileEntity machine = mock(BaseMetaTileEntity.class);
     private final World world = mock(World.class);
-    private final WeatherShieldField field = new WeatherShieldField(0, 0, 1, false);
+    private final WeatherShieldField field = new WeatherShieldField(0, 0, 0, 1, false);
 
     @BeforeEach
     void prepare() {
         doCallRealMethod().when(machine)
             .setWorldObj(world);
         machine.setWorldObj(world);
-        machine.yCoord = 250;
+        machine.yCoord = -250;
         machine.mMetaTileEntity = mock(MetaTileEntity.class);
         when(machine.mMetaTileEntity.willExplodeInRain()).thenReturn(true);
         when(machine.getEUCapacity()).thenReturn(4800L);

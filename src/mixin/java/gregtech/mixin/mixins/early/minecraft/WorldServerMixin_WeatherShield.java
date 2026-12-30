@@ -21,13 +21,13 @@ public abstract class WorldServerMixin_WeatherShield {
         at = @At(value = "INVOKE", target = "Lnet/minecraft/world/WorldServer;func_147478_e(IIIZ)Z"))
     private boolean gt5u$allowSnow(WorldServer world, int x, int y, int z, boolean checkLight,
         Operation<Boolean> original) {
-        return !WeatherShieldField.protects(world, x, z) && original.call(world, x, y, z, checkLight);
+        return !WeatherShieldField.protects(world, x, y, z) && original.call(world, x, y, z, checkLight);
     }
 
     @WrapWithCondition(
         method = "func_147456_g",
         at = @At(value = "INVOKE", target = "Lnet/minecraft/block/Block;fillWithRain(Lnet/minecraft/world/World;III)V"))
     private boolean gt5u$allowRainCollection(Block block, World world, int x, int y, int z) {
-        return !WeatherShieldField.protects(world, x, z);
+        return !WeatherShieldField.protects(world, x, y, z);
     }
 }

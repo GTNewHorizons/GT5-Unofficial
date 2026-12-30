@@ -34,12 +34,17 @@ public final class ClientWeatherShields {
         return current.world.get() == world ? current.areas : List.of();
     }
 
-    public static boolean protects(World world, int x, int z) {
-        State current = state;
-        if (current.world.get() != world) return false;
-        for (Area area : current.areas) {
-            if (area.contains(x, z)) return true;
-        }
-        return false;
+    public static int rainFloor(World world, int x, int z, int terrain) {
+        int floor = terrain;
+        for (Area area : areas(world)) floor = Math.max(floor, area.rainFloor(x, z));
+        return floor;
+    }
+
+    public static boolean protects(World world, int x, int y, int z) {
+        return y < rainFloor(world, x, z, Integer.MIN_VALUE);
+    }
+
+    public static int splashHeight(World world, int x, int z, int terrain) {
+        return protects(world, x, terrain - 1, z) ? Integer.MAX_VALUE : terrain;
     }
 }

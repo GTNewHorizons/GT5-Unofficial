@@ -48,21 +48,21 @@ class MTEWeatherShieldTest {
         doReturn(tile).when(shield)
             .getBaseMetaTileEntity();
         shield.onPreTick(tile, 1);
-        assertTrue(WeatherShieldField.protects(world, 16, 0));
+        assertTrue(WeatherShieldField.protects(world, 16, 0, 0));
         when(tile.getRedstone()).thenReturn(true);
         when(tile.isActive()).thenReturn(true);
         shield.onPreTick(tile, 2);
-        assertFalse(WeatherShieldField.protects(world, 0, 0));
+        assertFalse(WeatherShieldField.protects(world, 0, 0, 0));
         verify(tile).setActive(false);
         verify(tile, never()).disableWorking();
         verify(tile, never()).decreaseStoredEnergyUnits(anyLong(), anyBoolean());
         when(tile.getRedstone()).thenReturn(false);
         shield.onPreTick(tile, 3);
-        assertTrue(WeatherShieldField.protects(world, 16, 0));
+        assertTrue(WeatherShieldField.protects(world, 16, 0, 0));
         when(tile.isAllowedToWork()).thenReturn(false);
         shield.onDisableWorking();
         shield.onPreTick(tile, 4);
-        assertFalse(WeatherShieldField.protects(world, 0, 0));
+        assertFalse(WeatherShieldField.protects(world, 0, 0, 0));
         verify(tile, never()).enableWorking();
     }
 
@@ -77,21 +77,21 @@ class MTEWeatherShieldTest {
         doReturn(tile).when(shield)
             .getBaseMetaTileEntity();
         shield.onPreTick(tile, 1);
-        assertTrue(WeatherShieldField.protects(world, 0, 0));
+        assertTrue(WeatherShieldField.protects(world, 0, 0, 0));
         when(tile.isAllowedToWork()).thenReturn(false);
         shield.onDisableWorking();
         shield.onPreTick(tile, 2);
-        assertFalse(WeatherShieldField.protects(world, 0, 0));
+        assertFalse(WeatherShieldField.protects(world, 0, 0, 0));
         assertFalse(shield.willExplodeInRain());
         when(tile.isAllowedToWork()).thenReturn(true);
         when(tile.getStoredEU()).thenReturn(200L);
         shield.onPreTick(tile, 3);
-        assertTrue(WeatherShieldField.protects(world, 16, 0));
+        assertTrue(WeatherShieldField.protects(world, 16, 0, 0));
         var tag = new NBTTagCompound();
         shield.setShowWorkArea(true);
         shield.saveNBTData(tag);
         shield.onUnload();
-        assertFalse(WeatherShieldField.protects(world, 0, 0));
+        assertFalse(WeatherShieldField.protects(world, 0, 0, 0));
         var restored = mock(MTEWeatherShield.class, CALLS_REAL_METHODS);
         doReturn(tile).when(restored)
             .getBaseMetaTileEntity();
@@ -99,8 +99,8 @@ class MTEWeatherShieldTest {
         assertTrue(restored.isShowWorkArea());
         when(tile.getStoredEU()).thenReturn(1L);
         restored.onPreTick(tile, 1);
-        assertTrue(WeatherShieldField.protects(world, 16, 0));
+        assertTrue(WeatherShieldField.protects(world, 16, 0, 0));
         restored.onRemoval();
-        assertFalse(WeatherShieldField.protects(world, 0, 0));
+        assertFalse(WeatherShieldField.protects(world, 0, 0, 0));
     }
 }

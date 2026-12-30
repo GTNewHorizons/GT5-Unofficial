@@ -20,18 +20,21 @@ public abstract class WeatherColumnsMixin {
     @Shadow
     private int[] keyZ;
 
+    @Shadow
+    public abstract int heightAt(int x, int z);
+
     @ModifyReturnValue(method = "revision", at = @At("RETURN"))
     private int gt5u$includeShieldChanges(int revision) {
         return revision + ClientWeatherShields.revision();
     }
 
-    @ModifyReturnValue(method = "precipitatesAtSlot", at = @At("RETURN"))
-    private boolean gt5u$showPrecipitation(boolean visible, int slot) {
-        return visible && !ClientWeatherShields.protects(Minecraft.getMinecraft().theWorld, keyX[slot], keyZ[slot]);
+    @ModifyReturnValue(method = "heightAtSlot", at = @At("RETURN"))
+    private int gt5u$rainFloor(int terrain, int slot) {
+        return ClientWeatherShields.rainFloor(Minecraft.getMinecraft().theWorld, keyX[slot], keyZ[slot], terrain);
     }
 
     @ModifyReturnValue(method = "strikesLightning", at = @At("RETURN"))
     private boolean gt5u$allowSplash(boolean eligible, int x, int z) {
-        return eligible && !ClientWeatherShields.protects(Minecraft.getMinecraft().theWorld, x, z);
+        return eligible && !ClientWeatherShields.protects(Minecraft.getMinecraft().theWorld, x, heightAt(x, z) - 1, z);
     }
 }

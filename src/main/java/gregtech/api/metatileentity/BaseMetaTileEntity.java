@@ -524,7 +524,8 @@ public class BaseMetaTileEntity extends CommonBaseMetaTileEntity implements IAct
         if (!GregTechAPI.sMachineRainExplosions || !mMetaTileEntity.willExplodeInRain()) {
             return true;
         }
-        if (getRandomNumber(1000) != 0 || !isRainPossible() || WeatherShieldField.protects(worldObj, xCoord, zCoord)) {
+        if (getRandomNumber(1000) != 0 || !isRainPossible()
+            || WeatherShieldField.protects(worldObj, xCoord, yCoord, zCoord)) {
             return true;
         }
         // Short-circuit so world.isRaining() check happens before isRainExposed, saving TPS since rain exposed check

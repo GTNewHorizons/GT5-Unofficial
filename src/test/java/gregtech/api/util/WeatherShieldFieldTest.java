@@ -24,11 +24,11 @@ class WeatherShieldFieldTest {
     void runsForOneMinute(int tier, int base, int radius, long cost, long energy, long threshold) {
         when(world.getBiomeGenForCoords(0, 0)).thenReturn(BiomeGenBase.plains);
         when(world.blockExists(0, 0, 0)).thenReturn(true);
-        var field = new WeatherShieldField(0, 0, tier, false);
+        var field = new WeatherShieldField(0, 0, 0, tier, false);
         field.register(world);
         assertEquals(0, field.tick(world, threshold - 1, true));
-        assertTrue(WeatherShieldField.protects(world, base, 0));
-        assertFalse(WeatherShieldField.protects(world, base + 1, 0));
+        assertTrue(WeatherShieldField.protects(world, base, 0, 0));
+        assertFalse(WeatherShieldField.protects(world, base + 1, 0, 0));
         for (int i = 0; i < 1200; i++) {
             assertEquals(cost, field.tick(world, energy, true));
             energy -= cost;
@@ -36,8 +36,8 @@ class WeatherShieldFieldTest {
         }
         assertEquals(0, energy);
         assertFalse(field.canResume());
-        assertTrue(WeatherShieldField.protects(world, 0, -radius));
-        assertFalse(WeatherShieldField.protects(world, 0, -radius - 1));
+        assertTrue(WeatherShieldField.protects(world, 0, 0, -radius));
+        assertFalse(WeatherShieldField.protects(world, 0, 0, -radius - 1));
         assertEquals(0, field.tick(world, threshold - 1, true));
         assertFalse(field.isExpanded());
         assertEquals(cost, field.tick(world, threshold, true));
@@ -47,24 +47,24 @@ class WeatherShieldFieldTest {
 
     @Test
     void includesTouchedCornersAndKeepsOverlappingFieldsIndependent() {
-        var a = new WeatherShieldField(-10, 0, 1, false);
-        var b = new WeatherShieldField(10, 0, 1, false);
+        var a = new WeatherShieldField(-10, 0, 0, 1, false);
+        var b = new WeatherShieldField(10, 0, 0, 1, false);
         a.register(world);
-        assertTrue(WeatherShieldField.protects(world, 6, 4));
-        assertFalse(WeatherShieldField.protects(world, 6, 5));
-        assertTrue(WeatherShieldField.protects(world, 1, 11));
-        assertFalse(WeatherShieldField.protects(world, 2, 12));
+        assertTrue(WeatherShieldField.protects(world, 6, 0, 4));
+        assertFalse(WeatherShieldField.protects(world, 6, 0, 5));
+        assertTrue(WeatherShieldField.protects(world, 1, 0, 11));
+        assertFalse(WeatherShieldField.protects(world, 2, 0, 12));
         b.register(world);
-        assertFalse(WeatherShieldField.protects(mock(World.class), 0, 0));
+        assertFalse(WeatherShieldField.protects(mock(World.class), 0, 0, 0));
         a.remove(world);
-        assertTrue(WeatherShieldField.protects(world, 0, 0));
+        assertTrue(WeatherShieldField.protects(world, 0, 0, 0));
         b.remove(world);
-        assertFalse(WeatherShieldField.protects(world, 0, 0));
+        assertFalse(WeatherShieldField.protects(world, 0, 0, 0));
     }
 
     @Test
     void onlyLoadedSnowInsideTheCircleCostsEnergy() {
-        var field = new WeatherShieldField(0, 0, 1, false);
+        var field = new WeatherShieldField(0, 0, 0, 1, false);
         when(world.getBiomeGenForCoords(anyInt(), anyInt())).thenReturn(BiomeGenBase.desert);
         when(world.getBiomeGenForCoords(64, 0)).thenReturn(BiomeGenBase.icePlains);
         when(world.getBiomeGenForCoords(65, 0)).thenReturn(BiomeGenBase.plains);

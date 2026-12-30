@@ -15,7 +15,7 @@ import gregtech.api.util.ClientWeatherShields;
 public abstract class EntityRendererMixin_WeatherShield {
 
     @WrapOperation(
-        method = { "renderRainSnow", "addRainParticles" },
+        method = "renderRainSnow",
         at = @At(
             value = "INVOKE",
             target = "Lnet/minecraft/client/multiplayer/WorldClient;getPrecipitationHeight(II)I",
@@ -23,6 +23,18 @@ public abstract class EntityRendererMixin_WeatherShield {
             remap = true),
         require = 0)
     private int gt5u$shieldHeight(WorldClient world, int x, int z, Operation<Integer> original) {
-        return ClientWeatherShields.protects(world, x, z) ? Integer.MAX_VALUE : original.call(world, x, z);
+        return ClientWeatherShields.rainFloor(world, x, z, original.call(world, x, z));
+    }
+
+    @WrapOperation(
+        method = "addRainParticles",
+        at = @At(
+            value = "INVOKE",
+            target = "Lnet/minecraft/client/multiplayer/WorldClient;getPrecipitationHeight(II)I",
+            ordinal = 0,
+            remap = true),
+        require = 0)
+    private int gt5u$splashHeight(WorldClient world, int x, int z, Operation<Integer> original) {
+        return ClientWeatherShields.splashHeight(world, x, z, original.call(world, x, z));
     }
 }

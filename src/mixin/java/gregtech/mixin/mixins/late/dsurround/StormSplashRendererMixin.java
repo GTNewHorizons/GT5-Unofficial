@@ -16,6 +16,6 @@ public abstract class StormSplashRendererMixin {
 
     @ModifyReturnValue(method = "getPrecipitationHeight", at = @At("RETURN"))
     private int gt5u$shieldHeight(int height, World world, int range, int x, int z) {
-        return ClientWeatherShields.protects(world, x, z) ? Integer.MAX_VALUE : height;
+        return ClientWeatherShields.splashHeight(world, x, z, height);
     }
 }

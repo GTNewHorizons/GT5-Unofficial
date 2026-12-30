@@ -29,6 +29,6 @@ public abstract class FarmHydrationManagerMixin_WeatherShield {
     private boolean gt5u$localRain(boolean raining, World world, BiomeGenBase biome) {
         if (!raining || !(climatised instanceof FarmController farm)) return raining;
         var pos = farm.getCoordinates();
-        return !WeatherShieldField.protects(world, pos.posX, pos.posZ);
+        return !WeatherShieldField.protects(world, pos.posX, pos.posY, pos.posZ);
     }
 }

@@ -128,7 +128,7 @@ public class MTEWeatherShield extends MTETieredMachineBlock {
             return;
         }
         if (field == null) {
-            field = new WeatherShieldField(tile.getXCoord(), tile.getZCoord(), mTier, resumeExpanded);
+            field = new WeatherShieldField(tile.getXCoord(), tile.getYCoord(), tile.getZCoord(), mTier, resumeExpanded);
             field.register(tile.getWorld());
         }
         field.setDisplayState(enabled, showWorkArea);

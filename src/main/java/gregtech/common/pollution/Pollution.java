@@ -321,7 +321,7 @@ public class Pollution {
         }
 
         if (sourRain && world.isRaining()
-            && !WeatherShieldField.protects(world, x, z)
+            && !WeatherShieldField.protects(world, x, y, z)
             && (tBlock == Blocks.gravel || tBlock == Blocks.cobblestone)
             && world.getBlock(x, y + 1, z) == Blocks.air
             && world.canBlockSeeTheSky(x, y, z)) {

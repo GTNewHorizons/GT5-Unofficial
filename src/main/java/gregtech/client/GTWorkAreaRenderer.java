@@ -78,9 +78,9 @@ public class GTWorkAreaRenderer {
         for (var area : ClientWeatherShields.areas(mc.theWorld)) {
             if (area.previewBase() == 0) continue;
             GL11.glPushMatrix();
-            GL11.glTranslated(area.x() + 0.5, 0, area.z() + 0.5);
-            drawShieldGrid(area.previewBase(), mc.theWorld.getHeight(), 0x43EF73);
-            drawShieldGrid(area.previewBase() * 4, mc.theWorld.getHeight(), 0x42CBFF);
+            GL11.glTranslated(area.x() + 0.5, area.y() + 0.5, area.z() + 0.5);
+            drawShieldGrid(area.previewBase(), 0x43EF73);
+            drawShieldGrid(area.previewBase() * 4, 0x42CBFF);
             GL11.glPopMatrix();
         }
 
@@ -144,27 +144,27 @@ public class GTWorkAreaRenderer {
         }
     }
 
-    private static void drawShieldGrid(int radius, int height, int color) {
+    private static void drawShieldGrid(int radius, int color) {
         int segments = Math.max(32, radius);
+        int rings = segments / 4;
         Tessellator lines = Tessellator.instance;
         lines.startDrawing(GL11.GL_LINES);
         lines.setColorRGBA_I(color, 115);
-        double x = radius;
-        double z = 0;
-        for (int i = 1; i <= segments; i++) {
+        for (int i = 0; i < segments; i++) {
             double angle = 2 * Math.PI * i / segments;
-            double nextX = radius * Math.cos(angle);
-            double nextZ = radius * Math.sin(angle);
-            lines.addVertex(x, 0, z);
-            lines.addVertex(x, height, z);
-            for (int y = 0; y < height; y += 8) {
-                lines.addVertex(x, y, z);
-                lines.addVertex(nextX, y, nextZ);
+            double next = 2 * Math.PI * (i + 1) / segments;
+            double cos = Math.cos(angle), sin = Math.sin(angle);
+            double nextCos = Math.cos(next), nextSin = Math.sin(next);
+            double r = radius, y = 0;
+            for (int j = 1; j <= rings; j++) {
+                lines.addVertex(r * cos, y, r * sin);
+                lines.addVertex(r * nextCos, y, r * nextSin);
+                lines.addVertex(r * cos, y, r * sin);
+                double elevation = Math.PI * j / (2 * rings);
+                r = radius * Math.cos(elevation);
+                y = radius * Math.sin(elevation);
+                lines.addVertex(r * cos, y, r * sin);
             }
-            lines.addVertex(x, height, z);
-            lines.addVertex(nextX, height, nextZ);
-            x = nextX;
-            z = nextZ;
         }
         lines.draw();
     }

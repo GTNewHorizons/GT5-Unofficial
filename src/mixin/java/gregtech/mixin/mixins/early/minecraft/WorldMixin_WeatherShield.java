@@ -15,6 +15,6 @@ public abstract class WorldMixin_WeatherShield {
     @ModifyReturnValue(method = "canLightningStrikeAt", at = @At("RETURN"))
     private boolean gt5u$checkWeatherShield(boolean exposed, int x, int y, int z) {
         World world = (World) (Object) this;
-        return exposed && !WeatherShieldField.protects(world, x, z);
+        return exposed && !WeatherShieldField.protects(world, x, y, z);
     }
 }

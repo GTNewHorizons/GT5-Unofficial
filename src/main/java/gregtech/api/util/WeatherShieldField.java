@@ -16,7 +16,7 @@ public final class WeatherShieldField {
 
     private static final Map<World, Set<WeatherShieldField>> fields = new WeakHashMap<>();
 
-    private final int x, z;
+    private final int x, y, z;
     private final int baseRadius;
     private final int expandedRadius;
     private final long cost;
@@ -28,8 +28,9 @@ public final class WeatherShieldField {
     private boolean foundWetBlock;
     private int dryTicks;
 
-    public WeatherShieldField(int x, int z, int tier, boolean expanded) {
+    public WeatherShieldField(int x, int y, int z, int tier, boolean expanded) {
         this.x = x;
+        this.y = y;
         this.z = z;
         baseRadius = baseRadius(tier);
         expandedRadius = baseRadius * 4;
@@ -56,12 +57,12 @@ public final class WeatherShieldField {
         if (active != null) active.remove(this);
     }
 
-    public static boolean protects(World world, int x, int z) {
-        if (world.isRemote) return ClientWeatherShields.protects(world, x, z);
+    public static boolean protects(World world, int x, int y, int z) {
+        if (world.isRemote) return ClientWeatherShields.protects(world, x, y, z);
         Set<WeatherShieldField> active = fields.get(world);
         if (active == null) return false;
         for (WeatherShieldField field : active) {
-            if (field.enabled && field.contains(x, z, field.radius())) return true;
+            if (y < rainFloor(field.x, field.y, field.z, x, z, field.radius())) return true;
         }
         return false;
     }
@@ -75,14 +76,14 @@ public final class WeatherShieldField {
         this.preview = preview;
     }
 
-    public record Area(int x, int z, int radius, int previewBase) {
+    public record Area(int x, int y, int z, int radius, int previewBase) {
 
-        public Area(int x, int z, int radius) {
-            this(x, z, radius, 0);
+        public Area(int x, int y, int z, int radius) {
+            this(x, y, z, radius, 0);
         }
 
-        public boolean contains(int blockX, int blockZ) {
-            return radius > 0 && intersects(x, z, blockX, blockZ, radius);
+        public int rainFloor(int blockX, int blockZ) {
+            return WeatherShieldField.rainFloor(x, y, z, blockX, blockZ, radius);
         }
     }
 
@@ -93,20 +94,26 @@ public final class WeatherShieldField {
         for (WeatherShieldField field : active) {
             int reach = field.preview ? field.expandedRadius + 256 : field.radius() + 64;
             if (field.contains(playerX, playerZ, reach)) {
-                areas.add(new Area(field.x, field.z, field.radius(), field.preview ? field.baseRadius : 0));
+                areas.add(new Area(field.x, field.y, field.z, field.radius(), field.preview ? field.baseRadius : 0));
             }
         }
         return areas;
     }
 
     boolean contains(int blockX, int blockZ, int radius) {
-        return intersects(x, z, blockX, blockZ, radius);
+        return distanceSquared(x, z, blockX, blockZ) <= radius * radius;
     }
 
-    private static boolean intersects(int x, int z, int blockX, int blockZ, int radius) {
+    private static int rainFloor(int x, int y, int z, int blockX, int blockZ, int radius) {
+        double remaining = radius * radius - distanceSquared(x, z, blockX, blockZ);
+        if (radius == 0 || remaining < 0) return Integer.MIN_VALUE;
+        return y + 1 + (int) Math.floor(0.5 + Math.sqrt(remaining));
+    }
+
+    private static double distanceSquared(int x, int z, int blockX, int blockZ) {
         double dx = Math.max(0, Math.abs((double) blockX - x) - 0.5);
         double dz = Math.max(0, Math.abs((double) blockZ - z) - 0.5);
-        return dx * dx + dz * dz <= radius * radius;
+        return dx * dx + dz * dz;
     }
 
     public boolean isExpanded() {

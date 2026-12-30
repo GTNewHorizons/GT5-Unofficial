@@ -31,7 +31,7 @@ class WeatherShieldDrainTest {
         when(tank.getBiome()).thenReturn(BiomeGenBase.desert);
         when(world.isRaining()).thenReturn(true);
         var drain = new CoverDrain(new CoverContext(null, ForgeDirection.UP, tank), null);
-        var field = new WeatherShieldField(32, -40, 1, false);
+        var field = new WeatherShieldField(32, 0, -40, 1, false);
         field.register(world);
         drain.doCoverThings((byte) 0, 1);
         verify(tank, never()).getBiome();

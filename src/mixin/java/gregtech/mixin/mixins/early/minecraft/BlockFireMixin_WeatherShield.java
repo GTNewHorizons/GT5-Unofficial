@@ -19,6 +19,6 @@ public abstract class BlockFireMixin_WeatherShield {
         method = "updateTick",
         at = @At(value = "INVOKE", target = "Lnet/minecraft/world/World;isRaining()Z", ordinal = 0))
     private boolean gt5u$allowRainExtinguishing(boolean raining, World world, int x, int y, int z, Random random) {
-        return raining && !WeatherShieldField.protects(world, x, z);
+        return raining && !WeatherShieldField.protects(world, x, y, z);
     }
 }

@@ -108,7 +108,7 @@ public class BlockHellFire extends BlockFire {
             }
 
             if (!flag && world.isRaining()
-                && !WeatherShieldField.protects(world, x, z)
+                && !WeatherShieldField.protects(world, x, y, z)
                 && (world.canLightningStrikeAt(x, y, z) || world.canLightningStrikeAt(x - 1, y, z)
                     || world.canLightningStrikeAt(x + 1, y, z)
                     || world.canLightningStrikeAt(x, y, z - 1)

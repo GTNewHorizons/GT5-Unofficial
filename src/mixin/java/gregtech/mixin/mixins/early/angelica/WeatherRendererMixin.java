@@ -24,6 +24,6 @@ public abstract class WeatherRendererMixin {
             remap = true),
         require = 0)
     private static int gt5u$shieldHeight(WorldClient world, int x, int z, Operation<Integer> original) {
-        return ClientWeatherShields.protects(world, x, z) ? Integer.MAX_VALUE : original.call(world, x, z);
+        return ClientWeatherShields.splashHeight(world, x, z, original.call(world, x, z));
     }
 }
