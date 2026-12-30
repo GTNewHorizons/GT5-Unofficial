@@ -2,7 +2,6 @@ package goodgenerator.main;
 
 import net.minecraft.creativetab.CreativeTabs;
 
-import bartworks.API.WerkstoffAdderRegistry;
 import cpw.mods.fml.common.Mod;
 import cpw.mods.fml.common.SidedProxy;
 import cpw.mods.fml.common.event.FMLInitializationEvent;
@@ -43,8 +42,7 @@ public final class GoodGenerator {
     @Mod.EventHandler
     public static void preInit(FMLPreInitializationEvent event) {
         GGConfigLoader.run();
-        WerkstoffAdderRegistry.addWerkstoffAdder(new GGMaterial());
-        // WerkstoffAdderRegistry.addWerkstoffAdder(new IsotopeMaterialLoader());
+        GGMaterial.init();
         Loaders.preInitLoad();
         proxy.preInit(event);
     }
