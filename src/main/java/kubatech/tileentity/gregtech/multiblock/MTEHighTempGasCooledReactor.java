@@ -84,6 +84,7 @@ import gregtech.api.structure.error.StructureErrors;
 import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.IGTHatchAdder;
+import gregtech.api.util.ItemEjectionHelper;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.scanner.SyncedChatText;
 import gregtech.common.blocks.BlockCasings10;
@@ -610,27 +611,23 @@ public class MTEHighTempGasCooledReactor extends KubaTechGTMultiBlockBase<MTEHig
         }
         this.fuelsupply = Math.max(0d, this.fuelsupply - toReduce);
 
-        ArrayList<ItemStack> toOutput = new ArrayList<>();
-
+        // Simulate all fuel types together to avoid counting the same output slot twice
+        ItemEjectionHelper outputs = new ItemEjectionHelper(getOutputBusses(), protectsExcessItem(), true);
+        List<ItemStack> toOutput = new ArrayList<>();
         for (Map.Entry<Materials, Double> entry : mStoredBurnedFuels.entrySet()) {
-            if (entry.getValue() >= 1.d) {
-                Materials m = entry.getKey();
-                double output = Math.floor(entry.getValue());
-                ItemStack stack = HTGRItem.createBurnedTRISOFuel(m);
-                stack.stackSize = (int) output;
-                toOutput.add(stack);
-            }
-        }
+            int available = entry.getValue()
+                .intValue();
+            if (available <= 0) continue;
 
-        if (this.canOutputAll(toOutput.toArray(new ItemStack[0]))) {
-            for (ItemStack itemStack : toOutput) {
-                Materials m = HTGRItem.getItemMaterial(itemStack);
-                if (m != null) {
-                    mStoredBurnedFuels.merge(m, (double) -itemStack.stackSize, Double::sum);
-                }
-            }
-            this.mOutputItems = toOutput.toArray(new ItemStack[0]);
+            ItemStack stack = HTGRItem.createBurnedTRISOFuel(entry.getKey());
+            int accepted = outputs.ejectItems(Collections.singletonList(stack), available);
+            if (accepted == 0) continue;
+
+            entry.setValue(entry.getValue() - accepted);
+            stack.stackSize = accepted;
+            toOutput.add(stack);
         }
+        this.mOutputItems = toOutput.toArray(new ItemStack[0]);
 
         /*
          * each fuel ball has 3 values:
@@ -666,6 +663,25 @@ public class MTEHighTempGasCooledReactor extends KubaTechGTMultiBlockBase<MTEHig
 
         this.mMaxProgresstime = (int) (timeMultiplier * (BASE_PROCESSING_TIME + (SCALING_PROCESSING_TIME * eff)));
         return CheckRecipeResultRegistry.SUCCESSFUL;
+    }
+
+    @Override
+    public boolean addItemOutputs(@NotNull ItemStack[] outputItems) {
+        // Output space can change between the recipe check and the end of the burn
+        boolean complete = true;
+        for (ItemStack stack : outputItems) {
+            if (GTUtility.isStackInvalid(stack)) continue;
+            ItemStack remaining = stack.copy();
+            addOutputPartial(remaining);
+            if (remaining.stackSize == 0) continue;
+
+            complete = false;
+            if (remaining.getItem() == HTGRItem.BURNED_TRISO) {
+                Materials material = HTGRItem.getItemMaterial(remaining);
+                if (material != null) mStoredBurnedFuels.merge(material, (double) remaining.stackSize, Double::sum);
+            }
+        }
+        return complete;
     }
 
     @Override
