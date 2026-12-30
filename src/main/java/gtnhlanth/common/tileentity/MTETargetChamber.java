@@ -323,14 +323,15 @@ public class MTETargetChamber extends MTEBeamMultiBase<MTETargetChamber>
         return new ProcessingLogic() {
 
             private TargetChamberMetadata metadata;
-            private float progressTime;
+            private long beamCost;
             private int beamRate;
 
             @Override
             protected @NotNull CheckRecipeResult validateRecipe(@NotNull GTRecipe recipe) {
                 metadata = recipe.getMetadata(TARGET_CHAMBER_METADATA);
                 BeamInformation beam = getInputInformation();
-                if (metadata == null || beam == null
+                if (metadata == null || metadata.amount <= 0
+                    || beam == null
                     || beam.getRate() <= 0
                     || beam.getParticleId() != metadata.particleID
                     || beam.getFocus() < metadata.minFocus) return CheckRecipeResultRegistry.NO_RECIPE;
@@ -338,31 +339,33 @@ public class MTETargetChamber extends MTEBeamMultiBase<MTETargetChamber>
                 if (beam.getEnergy() > metadata.maxEnergy) return CheckRecipeResultRegistry.HIGH_ENERGY;
 
                 beamRate = beam.getRate();
-                progressTime = calculateProgressTime(metadata.amount, beamRate);
-                if (progressTime >= Integer.MAX_VALUE) return CheckRecipeResultRegistry.DURATION_OVERFLOW;
+                beamCost = (long) metadata.amount * 5 * TickTime.SECOND;
+                if (beamCost / beamRate >= Integer.MAX_VALUE) return CheckRecipeResultRegistry.DURATION_OVERFLOW;
                 return CheckRecipeResultRegistry.SUCCESSFUL;
             }
 
             @Override
             protected @NotNull ParallelHelper createParallelHelper(@NotNull GTRecipe recipe) {
                 // The chamber draws fixed power at its input tier regardless of beam throughput
-                ParallelHelper helper = super.createParallelHelper(recipe).setEUtModifier(0);
-                if (progressTime >= 1) return helper.enableBatchMode(1);
+                ParallelHelper helper = super.createParallelHelper(recipe).setEUtModifier(0)
+                    .enableBatchMode(1);
+                if (beamCost >= beamRate) return helper;
 
-                return helper.setMaxParallel((int) Math.round(1.0 / progressTime))
-                    .enableBatchMode(getMaxBatchSize())
-                    .setMaxParallelCalculator((candidate, limit, fluids, items) -> {
-                        int available = (int) candidate.maxParallelCalculatedByInputs(limit, fluids, items);
-                        // Process only whole extra ticks because ProcessingLogic truncates fractional durations
-                        int firstTick = helper.getCurrentParallel();
-                        return firstTick == 0 ? available : available - available % firstTick;
-                    });
+                // Budget the full batch before checking inputs and output space
+                return helper.setMaxParallel(GTUtility.longToInt((long) beamRate * getMaxBatchSize() / beamCost));
+            }
+
+            @Override
+            protected double calculateDuration(@NotNull GTRecipe recipe, @NotNull ParallelHelper helper,
+                @NotNull OverclockCalculator calculator) {
+                if (beamCost >= beamRate) return calculator.getDuration();
+                return GTUtility.ceilDiv(beamCost * helper.getCurrentParallel(), beamRate);
             }
 
             @Override
             protected @NotNull OverclockCalculator createOverclockCalculator(@NotNull GTRecipe recipe) {
                 return super.createOverclockCalculator(recipe).setNoOverclock(true)
-                    .setDuration(Math.max(1, (int) progressTime));
+                    .setDuration(Math.max(1, (int) (beamCost / beamRate)));
             }
 
             @Override
@@ -391,10 +394,6 @@ public class MTETargetChamber extends MTEBeamMultiBase<MTETargetChamber>
         masks.addAll(targets);
         return processingLogic.setInputItems(masks)
             .process();
-    }
-
-    private static float calculateProgressTime(int particleAmount, int particleRate) {
-        return (float) particleAmount / particleRate * 5 * TickTime.SECOND;
     }
 
     @Nullable
