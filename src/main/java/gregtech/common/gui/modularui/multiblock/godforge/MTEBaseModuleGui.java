@@ -23,6 +23,7 @@ import com.cleanroommc.modularui.value.sync.BooleanSyncValue;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
 import com.cleanroommc.modularui.widget.Widget;
 import com.cleanroommc.modularui.widgets.ButtonWidget;
+import com.cleanroommc.modularui.widgets.CycleButtonWidget;
 import com.cleanroommc.modularui.widgets.ToggleButton;
 import com.cleanroommc.modularui.widgets.layout.Flow;
 import com.cleanroommc.modularui.widgets.slot.ItemSlot;
@@ -224,6 +225,12 @@ public abstract class MTEBaseModuleGui<T extends MTEBaseModule> extends TTMultib
         return super.createLockToSingleRecipeButton(syncManager).size(16)
             .overlay(false, GTGuiTextures.TT_OVERLAY_BUTTON_RECIPE_UNLOCKED)
             .overlay(true, GTGuiTextures.TT_OVERLAY_BUTTON_RECIPE_LOCKED);
+    }
+
+    @Override
+    protected CycleButtonWidget createModeSwitchButton(PanelSyncManager syncManager) {
+        return super.createModeSwitchButton(syncManager).size(16)
+            .clickSound(ForgeOfGodsGuiUtil.getButtonSound());
     }
 
     protected IWidget createConnectionStatus() {

@@ -438,7 +438,7 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
                     && moduleHatches.size() <= maxModuleCount) {
                     for (MTEBaseModule module : moduleHatches) {
                         if (allowModuleConnection(module, data)) {
-                            module.connect();
+                            module.connect(data);
                             calculateMaxHeatForModules(module, data);
                             // parallel depend on heat
                             calculateMaxParallelForModules(module, data);

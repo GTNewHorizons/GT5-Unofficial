@@ -34,6 +34,7 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEEnhancedMultiBlockBase;
 import gregtech.api.net.GTPacketNodeInfo;
 import gregtech.api.recipe.check.CheckRecipeResult;
@@ -102,6 +103,11 @@ public class MTEResearchCompleter extends MTEEnhancedMultiBlockBase<MTEResearchC
                 isAir(), // Forgive me
                 notAir()))
         .addElement('g', ofBlock(ConfigBlocks.blockCosmeticOpaque, 2)) // Warded glass
+        .build();
+
+    public static final MachineSpec<MTEResearchCompleter> SPEC = MachineSpec.machineBuilder(MTEResearchCompleter.class)
+        .voltage((machine, knobs) -> knobs.maxInputVoltage())
+        .singleAmperage()
         .build();
 
     public MTEResearchCompleter(int aID, String aName, String aNameRegional) {
@@ -259,8 +265,7 @@ public class MTEResearchCompleter extends MTEEnhancedMultiBlockBase<MTEResearchC
 
                     this.mEfficiency = 10000 - (this.getIdealStatus() - this.getRepairStatus()) * 1000;
                     this.mEfficiencyIncrease = 10000;
-                    OverclockCalculator calculator = new OverclockCalculator().setRecipeEUt(RECIPE_EUT)
-                        .setEUt(getMaxInputVoltage())
+                    final OverclockCalculator calculator = createCalculator(readKnobs()).setRecipeEUt(RECIPE_EUT)
                         .setDuration(RECIPE_LENGTH)
                         .calculate();
                     this.mEUt = (int) calculator.getConsumption();

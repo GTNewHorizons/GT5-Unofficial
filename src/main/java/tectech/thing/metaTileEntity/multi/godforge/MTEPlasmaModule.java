@@ -26,6 +26,7 @@ import org.jetbrains.annotations.NotNull;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
@@ -33,7 +34,6 @@ import gregtech.api.recipe.check.SimpleCheckRecipeResult;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.shutdown.ShutDownReasonRegistry;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import gregtech.common.gui.modularui.multiblock.godforge.MTEPlasmaModuleGui;
@@ -46,6 +46,18 @@ public class MTEPlasmaModule extends MTEBaseModule {
     private long EUt = 0;
     private int currentParallel = 0;
     private int inputMaxParallel = 0;
+
+    public static final MachineSpec<MTEPlasmaModule> SPEC = MachineSpec
+        .machineBuilder(MTEPlasmaModule.class, MTEBaseModule.SPEC)
+        .requires("gt.spec.godforge.plasma_upgrades", (machine, knobs, recipe) -> {
+            final MTEBaseModule module = machine.createModule(knobs);
+            final boolean hasPlasmaTier = module.getPlasmaTier() >= recipe.getMetadataOrDefault(FOG_PLASMA_TIER, 0);
+            final boolean canRunSteps = module.isMultiStepPlasma()
+                || !recipe.getMetadataOrDefault(FOG_PLASMA_MULTISTEP, false);
+            return hasPlasmaTier && canRunSteps ? CheckRecipeResultRegistry.SUCCESSFUL
+                : SimpleCheckRecipeResult.ofFailure("missing_upgrades");
+        })
+        .build();
 
     public MTEPlasmaModule(int aID, String aName, String aNameRegional) {
         super(aID, aName, aNameRegional);
@@ -71,10 +83,6 @@ public class MTEPlasmaModule extends MTEBaseModule {
                 if (getUserEU(userUUID).compareTo(powerForRecipe) < 0) {
                     return CheckRecipeResultRegistry.insufficientStartupPower(powerForRecipe);
                 }
-                if (recipe.getMetadataOrDefault(FOG_PLASMA_TIER, 0) > getPlasmaTier()
-                    || (recipe.getMetadataOrDefault(FOG_PLASMA_MULTISTEP, false) && !isMultiStepPlasmaCapable)) {
-                    return SimpleCheckRecipeResult.ofFailure("missing_upgrades");
-                }
                 return CheckRecipeResultRegistry.SUCCESSFUL;
             }
 
@@ -94,25 +102,7 @@ public class MTEPlasmaModule extends MTEBaseModule {
                 overwriteCalculatedEut(0);
                 return CheckRecipeResultRegistry.SUCCESSFUL;
             }
-
-            @NotNull
-            @Override
-            protected OverclockCalculator createOverclockCalculator(@NotNull GTRecipe recipe) {
-                return super.createOverclockCalculator(recipe).setEUt(getSafeProcessingVoltage())
-                    .setDurationDecreasePerOC(getOverclockTimeFactor());
-            }
         };
-    }
-
-    @Override
-    protected void setProcessingLogicPower(ProcessingLogic logic) {
-        logic.setAvailableVoltage(Long.MAX_VALUE);
-        logic.setAvailableAmperage(Integer.MAX_VALUE);
-        logic.setAmperageOC(false);
-        logic.setUnlimitedTierSkips();
-        logic.setMaxParallel(getActualParallel());
-        logic.setSpeedBonus(getSpeedBonus());
-        logic.setEuModifier(getEnergyDiscount());
     }
 
     public int getInputMaxParallel() {

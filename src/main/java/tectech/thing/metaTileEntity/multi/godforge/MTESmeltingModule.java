@@ -15,8 +15,6 @@ import static net.minecraft.util.EnumChatFormatting.YELLOW;
 
 import java.math.BigInteger;
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collection;
 
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.ResourceLocation;
@@ -27,7 +25,10 @@ import org.jetbrains.annotations.NotNull;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.MachineMode;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.spec.MachineSpec;
+import gregtech.api.modularui2.GTGuiTextures;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.recipe.check.CheckRecipeResult;
@@ -44,7 +45,20 @@ public class MTESmeltingModule extends MTEBaseModule {
 
     private long EUt = 0;
     private long currentParallel = 0;
-    private boolean furnaceMode = false;
+
+    private static final MachineMode BLAST = new MachineMode(
+        RecipeMaps.blastFurnaceRecipes,
+        "gt.recipe.blastfurnace",
+        GTGuiTextures.TT_OVERLAY_BUTTON_FURNACE_MODE_OFF);
+    private static final MachineMode FURNACE = new MachineMode(
+        RecipeMaps.furnaceRecipes,
+        "gt.recipe.furnace",
+        GTGuiTextures.TT_OVERLAY_BUTTON_FURNACE_MODE);
+    public static final MachineSpec<MTESmeltingModule> SPEC = MachineSpec
+        .machineBuilder(MTESmeltingModule.class, MTEBaseModule.SPEC)
+        .modes(BLAST, FURNACE)
+        .requires("gt.spec.godforge.heat_and_voltage", MTESmeltingModule::validateHeatAndVoltage)
+        .build();
 
     public MTESmeltingModule(int aID, String aName, String aNameRegional) {
         super(aID, aName, aNameRegional);
@@ -59,20 +73,25 @@ public class MTESmeltingModule extends MTEBaseModule {
         return new MTESmeltingModule(mName);
     }
 
+    // `MTEBaseModule` returns the blast furnace recipes
     @Override
     public RecipeMap<?> getRecipeMap() {
-        return furnaceMode ? RecipeMaps.furnaceRecipes : RecipeMaps.blastFurnaceRecipes;
-    }
-
-    @NotNull
-    @Override
-    public Collection<RecipeMap<?>> getAvailableRecipeMaps() {
-        return Arrays.asList(RecipeMaps.blastFurnaceRecipes, RecipeMaps.furnaceRecipes);
+        return getCurrentMachineMode().recipeMap();
     }
 
     @Override
     public int getRecipeCatalystPriority() {
         return -10;
+    }
+
+    @Override
+    protected OverclockCalculator createModuleCalculator() {
+        return super.createModuleCalculator().setHeatOC(true)
+            .setHeatDiscount(true)
+            .setHeatDiscountMultiplier(getHeatEnergyDiscount())
+            .setRecipeRule(
+                (calculator, recipe) -> calculator.setRecipeHeat(recipe.mSpecialValue)
+                    .setMachineHeat(Math.max(recipe.mSpecialValue, getHeatForOC())));
     }
 
     @Override
@@ -82,15 +101,6 @@ public class MTESmeltingModule extends MTEBaseModule {
             @NotNull
             @Override
             protected CheckRecipeResult validateRecipe(@NotNull GTRecipe recipe) {
-
-                if (recipe.mSpecialValue > getHeat()) {
-                    return CheckRecipeResultRegistry.insufficientHeat(recipe.mSpecialValue);
-                }
-
-                if (recipe.mEUt > getProcessingVoltage()) {
-                    return CheckRecipeResultRegistry.insufficientPower(recipe.mEUt);
-                }
-
                 BigInteger powerForRecipe = predictDrainedEnergy(recipe);
                 if (getUserEU(userUUID).compareTo(powerForRecipe) < 0) {
                     return CheckRecipeResultRegistry.insufficientStartupPower(powerForRecipe);
@@ -108,7 +118,7 @@ public class MTESmeltingModule extends MTEBaseModule {
                     return CheckRecipeResultRegistry.insufficientStartupPower(powerForRecipe);
                 }
                 addToPowerTally(powerForRecipe);
-                if (!furnaceMode) {
+                if (getCurrentMachineMode() == BLAST) {
                     addToRecipeTally(calculatedParallels);
                 }
                 currentParallel = calculatedParallels;
@@ -117,30 +127,7 @@ public class MTESmeltingModule extends MTEBaseModule {
                 setCurrentRecipeHeat(recipe.mSpecialValue);
                 return CheckRecipeResultRegistry.SUCCESSFUL;
             }
-
-            @NotNull
-            @Override
-            protected OverclockCalculator createOverclockCalculator(@NotNull GTRecipe recipe) {
-                return super.createOverclockCalculator(recipe).setEUt(getSafeProcessingVoltage())
-                    .setRecipeHeat(recipe.mSpecialValue)
-                    .setHeatOC(true)
-                    .setHeatDiscount(true)
-                    .setMachineHeat(Math.max(recipe.mSpecialValue, getHeatForOC()))
-                    .setHeatDiscountMultiplier(getHeatEnergyDiscount())
-                    .setDurationDecreasePerOC(getOverclockTimeFactor());
-            }
         };
-    }
-
-    @Override
-    protected void setProcessingLogicPower(ProcessingLogic logic) {
-        logic.setAvailableVoltage(Long.MAX_VALUE);
-        logic.setAvailableAmperage(Integer.MAX_VALUE);
-        logic.setAmperageOC(false);
-        logic.setUnlimitedTierSkips();
-        logic.setMaxParallel(getActualParallel());
-        logic.setSpeedBonus(getSpeedBonus());
-        logic.setEuModifier(getEnergyDiscount());
     }
 
     @Override
@@ -148,28 +135,12 @@ public class MTESmeltingModule extends MTEBaseModule {
         return new MTESmeltingModuleGui(this);
     }
 
-    public boolean isFurnaceModeOn() {
-        return furnaceMode;
-    }
-
-    public void setFurnaceMode(boolean enabled) {
-        // TODO: Replace with machineMode
-        furnaceMode = enabled;
-        // The machine is using a different recipemap now
-        // Clear the cached recipe
-        setSingleRecipeCheck(null);
-    }
-
+    // TODO remove after 2.10
     @Override
-    public void saveNBTData(NBTTagCompound NBT) {
-        NBT.setBoolean("furnaceMode", furnaceMode);
-        super.saveNBTData(NBT);
-    }
-
-    @Override
-    public void loadNBTData(final NBTTagCompound NBT) {
-        furnaceMode = NBT.getBoolean("furnaceMode");
-        super.loadNBTData(NBT);
+    protected void migrateMachineModeNBT(NBTTagCompound aNBT) {
+        if (!aNBT.hasKey("furnaceMode")) return;
+        aNBT.setInteger("machineMode", aNBT.getBoolean("furnaceMode") ? 1 : 0);
+        aNBT.removeTag("furnaceMode");
     }
 
     @Override

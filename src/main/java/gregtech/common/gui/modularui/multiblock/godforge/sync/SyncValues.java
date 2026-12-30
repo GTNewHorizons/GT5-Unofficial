@@ -21,7 +21,6 @@ import gregtech.common.gui.modularui.multiblock.godforge.sync.SyncValue.ModuleSy
 import tectech.thing.metaTileEntity.multi.godforge.MTEBaseModule;
 import tectech.thing.metaTileEntity.multi.godforge.MTEExoticModule;
 import tectech.thing.metaTileEntity.multi.godforge.MTEPlasmaModule;
-import tectech.thing.metaTileEntity.multi.godforge.MTESmeltingModule;
 import tectech.thing.metaTileEntity.multi.godforge.color.ForgeOfGodsStarColor;
 import tectech.thing.metaTileEntity.multi.godforge.upgrade.ForgeOfGodsUpgrade;
 
@@ -236,10 +235,6 @@ public class SyncValues {
     public static final ModuleSyncValue<BooleanSyncValue, MTEBaseModule> CONNECTION_STATUS = new ModuleSyncValue<>(
         "fog.sync.connection_status",
         module -> new BooleanSyncValue(module::isConnected, module::setConnected));
-
-    public static final ModuleSyncValue<BooleanSyncValue, MTESmeltingModule> SMELTING_MODE = new ModuleSyncValue<>(
-        "fog.sync.smelting_mode",
-        module -> new BooleanSyncValue(module::isFurnaceModeOn, module::setFurnaceMode));
 
     public static final ModuleSyncValue<IntSyncValue, MTEPlasmaModule> DEBUG_PLASMA_PARALLEL = new ModuleSyncValue<>(
         "fog.sync.debug_plasma_parallel",
