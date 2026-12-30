@@ -28,6 +28,8 @@ import gregtech.common.misc.workarea.WorkAreaProviderRegistry;
 @SideOnly(Side.CLIENT)
 public class GTWorkAreaRenderer {
 
+    private final WeatherShieldPulse.Renderer shields = new WeatherShieldPulse.Renderer();
+
     private static final int WORK_AREA_MINED_CHUNK_COLOR = 0x808080;
     private static final int WORK_AREA_CURRENT_CHUNK_COLOR = 0x00FF00;
     private static final int WORK_AREA_PENDING_CHUNK_COLOR = 0xFFD700;
@@ -75,7 +77,8 @@ public class GTWorkAreaRenderer {
 
         GL11.glLineWidth(2.0F);
 
-        var areas = ClientWeatherShields.areas(mc.theWorld);
+        var areas = ClientWeatherShields.get()
+            .areas(mc.theWorld);
         if (!areas.isEmpty()) {
             float rain = mc.theWorld.provider.hasNoSky ? 0 : mc.theWorld.getRainStrength(event.partialTicks);
             double phase = (mc.theWorld.getTotalWorldTime() % 60 + event.partialTicks) / 60.0;
@@ -89,12 +92,13 @@ public class GTWorkAreaRenderer {
                 GL11.glPushMatrix();
                 GL11.glTranslated(x, y, z);
                 if (area.previewBase() > 0) {
-                    WeatherShieldPulse.drawPreview(area.previewBase(), phase);
+                    shields.drawPreview(area.previewBase(), phase);
                 } else {
-                    WeatherShieldPulse.draw(area, areas, cameraX - x, cameraY - y, cameraZ - z, phase, rain);
+                    shields.draw(area, areas, cameraX - x, cameraY - y, cameraZ - z, phase, rain);
                 }
                 GL11.glPopMatrix();
             }
+            if (rain > 0) WeatherShieldRain.drawBelow(mc, areas, cameraX, cameraY, cameraZ, event.partialTicks, rain);
             GL11.glPopAttrib();
         }
 
@@ -154,6 +158,7 @@ public class GTWorkAreaRenderer {
     @SubscribeEvent
     public void onWorldUnload(WorldEvent.@NotNull Unload event) {
         if (event.world.isRemote) {
+            shields.clear();
             WorkAreaProviderRegistry.clear();
         }
     }

@@ -45,7 +45,6 @@ import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.net.GTPacketPollution;
 import gregtech.api.util.GTChunkAssociatedData;
 import gregtech.api.util.GTUtility;
-import gregtech.api.util.WeatherShieldField;
 
 // TODO this whole thing should be reworked,
 // the global pollution manager should be a
@@ -321,7 +320,6 @@ public class Pollution {
         }
 
         if (sourRain && world.isRaining()
-            && !WeatherShieldField.protects(world, x, y, z)
             && (tBlock == Blocks.gravel || tBlock == Blocks.cobblestone)
             && world.getBlock(x, y + 1, z) == Blocks.air
             && world.canBlockSeeTheSky(x, y, z)) {

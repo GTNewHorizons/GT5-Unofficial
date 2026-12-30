@@ -21,7 +21,8 @@ public abstract class EntityRendererMixin_WeatherShield {
         require = 0,
         expect = 0)
     private int gt5u$worldShieldHeight(World world, int x, int z, Operation<Integer> original) {
-        return ClientWeatherShields.rainFloor(world, x, z, original.call(world, x, z));
+        return ClientWeatherShields.get()
+            .rainFloor(world, x, z, original.call(world, x, z));
     }
 
     @WrapOperation(
@@ -30,7 +31,8 @@ public abstract class EntityRendererMixin_WeatherShield {
         require = 0,
         expect = 0)
     private int gt5u$worldSplashHeight(World world, int x, int z, Operation<Integer> original) {
-        return ClientWeatherShields.splashHeight(world, x, z, original.call(world, x, z));
+        return ClientWeatherShields.get()
+            .splashHeight(world, x, z, original.call(world, x, z));
     }
 
     @WrapOperation(
@@ -43,7 +45,8 @@ public abstract class EntityRendererMixin_WeatherShield {
         require = 0,
         expect = 0)
     private int gt5u$shieldHeight(WorldClient world, int x, int z, Operation<Integer> original) {
-        return ClientWeatherShields.rainFloor(world, x, z, original.call(world, x, z));
+        return ClientWeatherShields.get()
+            .rainFloor(world, x, z, original.call(world, x, z));
     }
 
     @WrapOperation(
@@ -56,6 +59,7 @@ public abstract class EntityRendererMixin_WeatherShield {
         require = 0,
         expect = 0)
     private int gt5u$splashHeight(WorldClient world, int x, int z, Operation<Integer> original) {
-        return ClientWeatherShields.splashHeight(world, x, z, original.call(world, x, z));
+        return ClientWeatherShields.get()
+            .splashHeight(world, x, z, original.call(world, x, z));
     }
 }

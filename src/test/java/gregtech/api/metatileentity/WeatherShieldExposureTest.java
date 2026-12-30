@@ -20,10 +20,10 @@ import org.junit.jupiter.params.provider.CsvSource;
 import gregtech.api.util.GTLog;
 import gregtech.api.util.WeatherShieldField;
 
-class WeatherShieldExposureTest {
+class WeatherShieldExposureTest extends gregtech.WeatherShieldTestBase {
 
     private final BaseMetaTileEntity machine = mock(BaseMetaTileEntity.class);
-    private final World world = mock(World.class);
+    private final World world = serverWorld(0);
     private final WeatherShieldField field = new WeatherShieldField(0, 0, 0, 1, false);
 
     @BeforeEach
@@ -31,7 +31,7 @@ class WeatherShieldExposureTest {
         doCallRealMethod().when(machine)
             .setWorldObj(world);
         machine.setWorldObj(world);
-        machine.yCoord = -250;
+        machine.yCoord = -15;
         machine.mMetaTileEntity = mock(MetaTileEntity.class);
         when(machine.mMetaTileEntity.willExplodeInRain()).thenReturn(true);
         when(machine.getEUCapacity()).thenReturn(4800L);
@@ -52,7 +52,7 @@ class WeatherShieldExposureTest {
             machine.handleEnvironmentalEffects();
             verify(machine, never()).setOnFire();
             verify(machine, never()).doEnergyExplosion();
-            machine.xCoord = 17;
+            machine.yCoord = -16;
             machine.handleEnvironmentalEffects();
             if (roll == 1) verify(machine).setOnFire();
             else verify(machine).doEnergyExplosion();

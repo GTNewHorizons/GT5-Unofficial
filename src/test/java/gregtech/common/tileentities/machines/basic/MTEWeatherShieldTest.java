@@ -12,7 +12,6 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.world.World;
 
 import org.junit.jupiter.api.Test;
 
@@ -21,11 +20,11 @@ import gregtech.api.metatileentity.BaseMetaTileEntity;
 import gregtech.api.util.WeatherShieldField;
 import gregtech.common.blocks.BlockMachines;
 
-class MTEWeatherShieldTest {
+class MTEWeatherShieldTest extends gregtech.WeatherShieldTestBase {
 
     @Test
     void dustConnectsToBareShield() {
-        var world = mock(World.class);
+        var world = serverWorld(0);
         var tile = mock(BaseMetaTileEntity.class);
         var block = mock(BlockMachines.class, CALLS_REAL_METHODS);
         when(world.getTileEntity(1, 2, 3)).thenReturn(tile);
@@ -38,7 +37,7 @@ class MTEWeatherShieldTest {
 
     @Test
     void directSignalSuspendsFieldWithoutChangingManualControl() {
-        var world = mock(World.class);
+        var world = serverWorld(0);
         var tile = mock(IGregTechTileEntity.class);
         when(tile.getWorld()).thenReturn(world);
         when(tile.isServerSide()).thenReturn(true);
@@ -48,7 +47,7 @@ class MTEWeatherShieldTest {
         doReturn(tile).when(shield)
             .getBaseMetaTileEntity();
         shield.onPreTick(tile, 1);
-        assertTrue(WeatherShieldField.protects(world, 16, 0, 0));
+        assertTrue(WeatherShieldField.protects(world, 15, 0, 0));
         when(tile.getRedstone()).thenReturn(true);
         when(tile.isActive()).thenReturn(true);
         shield.onPreTick(tile, 2);
@@ -58,7 +57,7 @@ class MTEWeatherShieldTest {
         verify(tile, never()).decreaseStoredEnergyUnits(anyLong(), anyBoolean());
         when(tile.getRedstone()).thenReturn(false);
         shield.onPreTick(tile, 3);
-        assertTrue(WeatherShieldField.protects(world, 16, 0, 0));
+        assertTrue(WeatherShieldField.protects(world, 15, 0, 0));
         when(tile.isAllowedToWork()).thenReturn(false);
         shield.onDisableWorking();
         shield.onPreTick(tile, 4);
@@ -68,7 +67,7 @@ class MTEWeatherShieldTest {
 
     @Test
     void controlAndChunkLifecycle() {
-        var world = mock(World.class);
+        var world = serverWorld(0);
         var tile = mock(IGregTechTileEntity.class);
         when(tile.getWorld()).thenReturn(world);
         when(tile.isServerSide()).thenReturn(true);
@@ -86,7 +85,7 @@ class MTEWeatherShieldTest {
         when(tile.isAllowedToWork()).thenReturn(true);
         when(tile.getStoredEU()).thenReturn(200L);
         shield.onPreTick(tile, 3);
-        assertTrue(WeatherShieldField.protects(world, 16, 0, 0));
+        assertTrue(WeatherShieldField.protects(world, 15, 0, 0));
         var tag = new NBTTagCompound();
         shield.setShowWorkArea(true);
         shield.saveNBTData(tag);
@@ -99,7 +98,7 @@ class MTEWeatherShieldTest {
         assertTrue(restored.isShowWorkArea());
         when(tile.getStoredEU()).thenReturn(1L);
         restored.onPreTick(tile, 1);
-        assertTrue(WeatherShieldField.protects(world, 16, 0, 0));
+        assertTrue(WeatherShieldField.protects(world, 15, 0, 0));
         restored.onRemoval();
         assertFalse(WeatherShieldField.protects(world, 0, 0, 0));
     }

@@ -22,7 +22,7 @@ import gregtech.api.util.WeatherShieldField.Area;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 
-class GTPacketWeatherShieldsTest {
+class GTPacketWeatherShieldsTest extends gregtech.WeatherShieldTestBase {
 
     private static World client(int dimension) {
         WorldProvider provider = mock(WorldProvider.class);
@@ -48,93 +48,132 @@ class GTPacketWeatherShieldsTest {
     }
 
     @Test
-    void rainStopsAtHighestDomeAndNeverResumesBelowIt() {
-        World server = mock(World.class);
+    void protectsOnlyInsideEachSphere() {
+        World server = serverWorld(0);
         World client = client(-5);
         var low = new WeatherShieldField(0, 64, 0, 1, false);
         var high = new WeatherShieldField(0, 99, 0, 1, false);
         low.register(server);
         high.register(server);
-        send(client, WeatherShieldField.nearby(server, 0, 0));
+        send(client, manager.nearby(0, 0, 0));
         for (World world : List.of(server, client)) {
-            assertTrue(WeatherShieldField.protects(world, 0, 115, 0));
-            assertFalse(WeatherShieldField.protects(world, 0, 116, 0));
+            assertTrue(WeatherShieldField.protects(world, 0, 114, 0));
+            assertFalse(WeatherShieldField.protects(world, 0, 115, 0));
             assertFalse(WeatherShieldField.protects(world, 16, 115, 0));
-            assertTrue(WeatherShieldField.protects(world, 16, -500, 0));
+            assertTrue(WeatherShieldField.protects(world, 0, 84, 0));
+            assertFalse(WeatherShieldField.protects(world, 0, 83, 0));
+            assertFalse(WeatherShieldField.protects(world, 0, 80, 0));
+            assertTrue(WeatherShieldField.protects(world, 0, 79, 0));
+            assertFalse(WeatherShieldField.protects(world, 0, 48, 0));
             assertFalse(WeatherShieldField.protects(world, 17, -500, 0));
         }
-        assertEquals(116, ClientWeatherShields.rainFloor(client, 0, 0, 20));
-        assertEquals(140, ClientWeatherShields.rainFloor(client, 0, 0, 140));
-        assertEquals(140, ClientWeatherShields.splashHeight(client, 0, 0, 140));
-        assertEquals(Integer.MAX_VALUE, ClientWeatherShields.splashHeight(client, 0, 0, 20));
-        high.remove(server);
-        send(client, WeatherShieldField.nearby(server, 0, 0));
-        assertEquals(81, ClientWeatherShields.rainFloor(client, 0, 0, 20));
-        ClientWeatherShields.clear(client);
+        assertEquals(
+            116,
+            ClientWeatherShields.get()
+                .rainFloor(client, 0, 0, 20));
+        assertEquals(
+            140,
+            ClientWeatherShields.get()
+                .rainFloor(client, 0, 0, 140));
+        assertEquals(
+            140,
+            ClientWeatherShields.get()
+                .splashHeight(client, 0, 0, 140));
+        assertEquals(
+            20,
+            ClientWeatherShields.get()
+                .splashHeight(client, 0, 0, 20));
+        assertEquals(
+            Integer.MAX_VALUE,
+            ClientWeatherShields.get()
+                .splashHeight(client, 0, 0, 65));
+        high.remove();
+        send(client, manager.nearby(0, 0, 0));
+        assertEquals(
+            81,
+            ClientWeatherShields.get()
+                .rainFloor(client, 0, 0, 20));
+        ClientWeatherShields.get()
+            .clear(client);
     }
 
     @Test
     void synchronizesDistantShieldAndInvalidatesStationaryCamera() {
-        World server = mock(World.class);
+        World server = serverWorld(0);
         World client = client(-5);
         var field = new WeatherShieldField(-256, 0, 30, 5, true);
         field.register(server);
         assertTrue(
-            WeatherShieldField.nearby(server, 500, 30)
+            manager.nearby(0, 500, 30)
                 .isEmpty());
-        List<Area> areas = WeatherShieldField.nearby(server, 0, 30);
+        List<Area> areas = manager.nearby(0, 0, 30);
         assertEquals(List.of(new Area(-256, 0, 30, 256)), areas);
         send(client, areas);
-        int revision = ClientWeatherShields.revision();
-        assertTrue(WeatherShieldField.protects(client, 0, 0, 30));
-        assertFalse(WeatherShieldField.protects(client, 1, 0, 30));
-        send(client, areas);
-        assertEquals(revision, ClientWeatherShields.revision());
-        field.tick(server, 0, false);
-        send(client, WeatherShieldField.nearby(server, -250, 30));
-        assertEquals(revision + 1, ClientWeatherShields.revision());
+        int revision = ClientWeatherShields.get()
+            .revision();
+        assertTrue(WeatherShieldField.protects(client, -1, 0, 30));
         assertFalse(WeatherShieldField.protects(client, 0, 0, 30));
+        send(client, areas);
+        assertEquals(
+            revision,
+            ClientWeatherShields.get()
+                .revision());
+        field.tick(server, 0, false);
+        send(client, manager.nearby(0, -250, 30));
+        assertEquals(
+            revision + 1,
+            ClientWeatherShields.get()
+                .revision());
+        assertFalse(WeatherShieldField.protects(client, -1, 0, 30));
         assertTrue(WeatherShieldField.protects(client, -256, 0, 30));
-        field.remove(server);
-        send(client, WeatherShieldField.nearby(server, -250, 30));
+        field.remove();
+        send(client, manager.nearby(0, -250, 30));
         assertFalse(WeatherShieldField.protects(client, -256, 0, 30));
-        ClientWeatherShields.clear(client);
+        ClientWeatherShields.get()
+            .clear(client);
     }
 
     @Test
     void disabledPreviewShowsBothLimitsWithoutProtectingTheCenter() {
-        World server = mock(World.class);
+        World server = serverWorld(0);
         World client = client(-5);
         var field = new WeatherShieldField(3, 0, -9, 5, false);
         field.register(server);
         field.setDisplayState(false, true);
-        send(client, WeatherShieldField.nearby(server, 259, -9));
-        assertEquals(List.of(new Area(3, 0, -9, 0, 64)), ClientWeatherShields.areas(client));
+        send(client, manager.nearby(0, 259, -9));
+        assertEquals(
+            List.of(new Area(3, 0, -9, 0, 64)),
+            ClientWeatherShields.get()
+                .areas(client));
         assertFalse(WeatherShieldField.protects(server, 3, 0, -9));
         assertFalse(WeatherShieldField.protects(client, 3, 0, -9));
         field.setDisplayState(true, false);
-        send(client, WeatherShieldField.nearby(server, 3, -9));
-        assertEquals(List.of(new Area(3, 0, -9, 64)), ClientWeatherShields.areas(client));
+        send(client, manager.nearby(0, 3, -9));
+        assertEquals(
+            List.of(new Area(3, 0, -9, 64)),
+            ClientWeatherShields.get()
+                .areas(client));
         assertTrue(WeatherShieldField.protects(client, 3, 0, -9));
-        ClientWeatherShields.clear(client);
+        ClientWeatherShields.get()
+            .clear(client);
     }
 
     @Test
     void observersOnOppositeEdgesReceiveIndependentSnapshots() {
-        World server = mock(World.class);
+        World server = serverWorld(0);
         var shared = new WeatherShieldField(0, 0, 0, 5, true);
         var west = new WeatherShieldField(-256, 0, 0, 1, false);
         shared.register(server);
         west.register(server);
-        List<Area> left = WeatherShieldField.nearby(server, -256, 0);
-        List<Area> right = WeatherShieldField.nearby(server, 256, 0);
+        List<Area> left = manager.nearby(0, -256, 0);
+        List<Area> right = manager.nearby(0, 256, 0);
         assertEquals(2, left.size());
         assertTrue(left.containsAll(right));
         assertEquals(List.of(new Area(0, 0, 0, 256)), right);
         shared.tick(server, 0, false);
-        assertEquals(List.of(new Area(-256, 0, 0, 16)), WeatherShieldField.nearby(server, -256, 0));
+        assertEquals(List.of(new Area(-256, 0, 0, 16)), manager.nearby(0, -256, 0));
         assertTrue(
-            WeatherShieldField.nearby(server, 256, 0)
+            manager.nearby(0, 256, 0)
                 .isEmpty());
         assertEquals(
             256,
@@ -150,9 +189,11 @@ class GTPacketWeatherShieldsTest {
         send(client, areas);
         send(other, areas);
         assertFalse(WeatherShieldField.protects(other, 3, 0, -9));
-        ClientWeatherShields.clear(other);
+        ClientWeatherShields.get()
+            .clear(other);
         assertTrue(WeatherShieldField.protects(client, 3, 0, -9));
-        ClientWeatherShields.clear(client);
+        ClientWeatherShields.get()
+            .clear(client);
         assertFalse(WeatherShieldField.protects(client, 3, 0, -9));
     }
 }

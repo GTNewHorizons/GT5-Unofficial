@@ -24,6 +24,7 @@ public abstract class WeatherRendererMixin {
             remap = true),
         require = 0)
     private static int gt5u$shieldHeight(WorldClient world, int x, int z, Operation<Integer> original) {
-        return ClientWeatherShields.splashHeight(world, x, z, original.call(world, x, z));
+        return ClientWeatherShields.get()
+            .splashHeight(world, x, z, original.call(world, x, z));
     }
 }

@@ -25,16 +25,19 @@ public abstract class WeatherColumnsMixin {
 
     @ModifyReturnValue(method = "revision", at = @At("RETURN"))
     private int gt5u$includeShieldChanges(int revision) {
-        return revision + ClientWeatherShields.revision();
+        return revision + ClientWeatherShields.get()
+            .revision();
     }
 
     @ModifyReturnValue(method = "heightAtSlot", at = @At("RETURN"))
     private int gt5u$rainFloor(int terrain, int slot) {
-        return ClientWeatherShields.rainFloor(Minecraft.getMinecraft().theWorld, keyX[slot], keyZ[slot], terrain);
+        return ClientWeatherShields.get()
+            .rainFloor(Minecraft.getMinecraft().theWorld, keyX[slot], keyZ[slot], terrain);
     }
 
     @ModifyReturnValue(method = "strikesLightning", at = @At("RETURN"))
     private boolean gt5u$allowSplash(boolean eligible, int x, int z) {
-        return eligible && !ClientWeatherShields.protects(Minecraft.getMinecraft().theWorld, x, heightAt(x, z) - 1, z);
+        return eligible && !ClientWeatherShields.get()
+            .protects(Minecraft.getMinecraft().theWorld, x, heightAt(x, z) - 1, z);
     }
 }

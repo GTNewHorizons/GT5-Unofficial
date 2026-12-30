@@ -167,6 +167,13 @@ import tectech.mechanics.boseEinsteinCondensate.BECFactoryGrid;
 
 public class GTClient extends GTProxy {
 
+    private final ClientWeatherShields clientWeatherShields = new ClientWeatherShields();
+
+    @Override
+    public ClientWeatherShields clientWeatherShields() {
+        return clientWeatherShields;
+    }
+
     public final PollutionRenderer mPollutionRenderer = new PollutionRenderer();
     public final MetaGeneratedItemRenderer metaItemRenderer = new MetaGeneratedItemRenderer();
     public GTPowerfailRenderer powerfailRenderer;
@@ -687,7 +694,7 @@ public class GTClient extends GTProxy {
         super.onWorldUnload(event);
         RenderOverlay.onWorldUnload(event.world);
         if (event.world.isRemote) {
-            ClientWeatherShields.clear(event.world);
+            clientWeatherShields.clear(event.world);
             VacuumConveyorPipeClientStateManager.INSTANCE.clear();
         }
     }

@@ -159,7 +159,7 @@ public class MTEWeatherShield extends MTETieredMachineBlock {
     public void onUnload() {
         usage = 0;
         if (field != null) {
-            field.remove(getBaseMetaTileEntity().getWorld());
+            field.remove();
             field = null;
         }
     }

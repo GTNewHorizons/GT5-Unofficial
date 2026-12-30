@@ -1,14 +1,9 @@
 package gregtech.api.util;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.WeakHashMap;
-
 import net.minecraft.world.World;
 import net.minecraft.world.biome.BiomeGenBase;
+
+import gregtech.GTMod;
 
 public final class WeatherShieldField {
 
@@ -16,8 +11,8 @@ public final class WeatherShieldField {
     private static final int DRY_CHECK_INTERVAL = 20;
     private static final int DRY_CHUNK_BUCKETS = 10;
 
-    private static final Map<World, Set<WeatherShieldField>> fields = new WeakHashMap<>();
-
+    private WeatherShieldManager manager;
+    private int dimension;
     private final int x, y, z;
     private final int baseRadius;
     private final int expandedRadius;
@@ -52,23 +47,30 @@ public final class WeatherShieldField {
     }
 
     public void register(World world) {
-        fields.computeIfAbsent(world, ignored -> Collections.newSetFromMap(new WeakHashMap<>()))
-            .add(this);
+        if (manager != null) remove();
+        dimension = world.provider.dimensionId;
+        manager = GTMod.proxy.weatherShields();
+        manager.register(dimension, this);
     }
 
-    public void remove(World world) {
-        Set<WeatherShieldField> active = fields.get(world);
-        if (active != null) active.remove(this);
+    public void remove() {
+        if (manager != null) manager.remove(dimension, this);
+        manager = null;
     }
 
     public static boolean protects(World world, int x, int y, int z) {
-        if (world.isRemote) return ClientWeatherShields.protects(world, x, y, z);
-        Set<WeatherShieldField> active = fields.get(world);
-        if (active == null) return false;
-        for (WeatherShieldField field : active) {
-            if (y < rainFloor(field.x, field.y, field.z, x, z, field.radius())) return true;
-        }
-        return false;
+        if (world.isRemote) return ClientWeatherShields.get()
+            .protects(world, x, y, z);
+        return GTMod.proxy.weatherShields()
+            .protects(world.provider.dimensionId, x, y, z);
+    }
+
+    Area area() {
+        return new Area(x, y, z, radius(), preview ? baseRadius : 0);
+    }
+
+    boolean nearby(int playerX, int playerZ) {
+        return contains(playerX, playerZ, preview ? expandedRadius + 256 : radius() + 64);
     }
 
     public int radius() {
@@ -76,8 +78,10 @@ public final class WeatherShieldField {
     }
 
     public void setDisplayState(boolean enabled, boolean preview) {
+        int previous = radius();
         this.enabled = enabled;
         this.preview = preview;
+        refresh(previous);
     }
 
     public record Area(int x, int y, int z, int radius, int previewBase) {
@@ -86,32 +90,23 @@ public final class WeatherShieldField {
             this(x, y, z, radius, 0);
         }
 
-        public int rainFloor(int blockX, int blockZ) {
-            return WeatherShieldField.rainFloor(x, y, z, blockX, blockZ, radius);
+        public double halfHeight(int blockX, int blockZ) {
+            double dx = (double) blockX - x, dz = (double) blockZ - z;
+            return Math.sqrt(Math.max(0, radius * radius - dx * dx - dz * dz));
+        }
+
+        public boolean contains(int blockX, int blockY, int blockZ) {
+            double dx = (double) blockX - x, dy = (double) blockY - y, dz = (double) blockZ - z;
+            return dx * dx + dy * dy + dz * dz < radius * radius;
         }
     }
 
-    public static List<Area> nearby(World world, int playerX, int playerZ) {
-        Set<WeatherShieldField> active = fields.get(world);
-        if (active == null || active.isEmpty()) return Collections.emptyList();
-        List<Area> areas = new ArrayList<>();
-        for (WeatherShieldField field : active) {
-            int reach = field.preview ? field.expandedRadius + 256 : field.radius() + 64;
-            if (field.contains(playerX, playerZ, reach)) {
-                areas.add(new Area(field.x, field.y, field.z, field.radius(), field.preview ? field.baseRadius : 0));
-            }
-        }
-        return areas;
+    private void refresh(int previous) {
+        if (manager != null && previous != radius()) manager.refresh(dimension, this);
     }
 
     boolean contains(int blockX, int blockZ, int radius) {
         return distanceSquared(x, z, blockX, blockZ) <= radius * radius;
-    }
-
-    private static int rainFloor(int x, int y, int z, int blockX, int blockZ, int radius) {
-        double remaining = radius * radius - distanceSquared(x, z, blockX, blockZ);
-        if (radius == 0 || remaining < 0) return Integer.MIN_VALUE;
-        return y + 1 + (int) Math.floor(0.5 + Math.sqrt(remaining));
     }
 
     private static double distanceSquared(int x, int z, int blockX, int blockZ) {
@@ -129,7 +124,9 @@ public final class WeatherShieldField {
     }
 
     public long tick(World world, long energy, boolean raining) {
+        int previous = radius();
         expanded = energy >= (canResume ? cost : STARTUP_TICKS * cost);
+        refresh(previous);
         long usage = expanded && raining && hasPrecipitation(world) ? cost : 0;
         canResume = expanded && energy - usage >= cost;
         if (!raining || !expanded) dryTicks = 0;

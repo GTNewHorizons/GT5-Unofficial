@@ -16,14 +16,14 @@ import gregtech.api.covers.CoverContext;
 import gregtech.api.interfaces.tileentity.ICoverable;
 import gregtech.api.util.WeatherShieldField;
 
-class WeatherShieldDrainTest {
+class WeatherShieldDrainTest extends gregtech.WeatherShieldTestBase {
 
     private interface Tank extends ICoverable, IFluidHandler {
     }
 
     @Test
     void skipsRainCollectionUntilShieldIsRemoved() {
-        World world = mock(World.class);
+        World world = serverWorld(0);
         Tank tank = mock(Tank.class);
         when(tank.getWorld()).thenReturn(world);
         when(tank.getXCoord()).thenReturn(32);
@@ -35,7 +35,7 @@ class WeatherShieldDrainTest {
         field.register(world);
         drain.doCoverThings((byte) 0, 1);
         verify(tank, never()).getBiome();
-        field.remove(world);
+        field.remove();
         drain.doCoverThings((byte) 0, 2);
         verify(tank).getBiome();
     }
