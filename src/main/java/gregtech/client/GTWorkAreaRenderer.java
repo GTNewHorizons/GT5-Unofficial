@@ -20,6 +20,7 @@ import org.lwjgl.opengl.GL11;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
+import gregtech.api.util.ClientWeatherShields;
 import gregtech.common.misc.WorkAreaChunk;
 import gregtech.common.misc.workarea.IWorkAreaProvider;
 import gregtech.common.misc.workarea.WorkAreaProviderRegistry;
@@ -73,6 +74,15 @@ public class GTWorkAreaRenderer {
         GL11.glDepthMask(false);
 
         GL11.glLineWidth(2.0F);
+
+        for (var area : ClientWeatherShields.areas(mc.theWorld)) {
+            if (area.previewBase() == 0) continue;
+            GL11.glPushMatrix();
+            GL11.glTranslated(area.x() + 0.5, 0, area.z() + 0.5);
+            drawShieldGrid(area.previewBase(), mc.theWorld.getHeight(), 0x43EF73);
+            drawShieldGrid(area.previewBase() * 4, mc.theWorld.getHeight(), 0x42CBFF);
+            GL11.glPopMatrix();
+        }
 
         final List<IWorkAreaProvider> providers = WorkAreaProviderRegistry.getActiveProvidersSnapshot();
         for (int p = 0; p < providers.size(); p++) {
@@ -132,6 +142,31 @@ public class GTWorkAreaRenderer {
         if (event.world.isRemote) {
             WorkAreaProviderRegistry.clear();
         }
+    }
+
+    private static void drawShieldGrid(int radius, int height, int color) {
+        int segments = Math.max(32, radius);
+        Tessellator lines = Tessellator.instance;
+        lines.startDrawing(GL11.GL_LINES);
+        lines.setColorRGBA_I(color, 115);
+        double x = radius;
+        double z = 0;
+        for (int i = 1; i <= segments; i++) {
+            double angle = 2 * Math.PI * i / segments;
+            double nextX = radius * Math.cos(angle);
+            double nextZ = radius * Math.sin(angle);
+            lines.addVertex(x, 0, z);
+            lines.addVertex(x, height, z);
+            for (int y = 0; y < height; y += 8) {
+                lines.addVertex(x, y, z);
+                lines.addVertex(nextX, y, nextZ);
+            }
+            lines.addVertex(x, height, z);
+            lines.addVertex(nextX, height, nextZ);
+            x = nextX;
+            z = nextZ;
+        }
+        lines.draw();
     }
 
     private void drawWorkAreaFaces(@NotNull AxisAlignedBB box) {

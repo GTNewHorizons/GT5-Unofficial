@@ -53,7 +53,8 @@ public final class GTPacketWeatherShields extends GTPacket implements IClientbou
             .writeInt(areas.size());
         for (Area area : areas) out.writeInt(area.x())
             .writeInt(area.z())
-            .writeShort(area.radius());
+            .writeShort(area.radius())
+            .writeByte(area.previewBase());
     }
 
     @Override
@@ -61,7 +62,8 @@ public final class GTPacketWeatherShields extends GTPacket implements IClientbou
         int dimension = in.readInt();
         int count = in.readInt();
         List<Area> areas = new ArrayList<>();
-        for (int i = 0; i < count; i++) areas.add(new Area(in.readInt(), in.readInt(), in.readUnsignedShort()));
+        for (int i = 0; i < count; i++)
+            areas.add(new Area(in.readInt(), in.readInt(), in.readUnsignedShort(), in.readUnsignedByte()));
         return new GTPacketWeatherShields(dimension, areas);
     }
 

@@ -21,6 +21,8 @@ public final class WeatherShieldField {
     private final int expandedRadius;
     private final long cost;
     private boolean expanded;
+    private boolean enabled = true;
+    private boolean preview;
     private boolean canResume;
     private int wetX, wetZ;
     private boolean foundWetBlock;
@@ -59,16 +61,25 @@ public final class WeatherShieldField {
         Set<WeatherShieldField> active = fields.get(world);
         if (active == null) return false;
         for (WeatherShieldField field : active) {
-            if (field.contains(x, z, field.radius())) return true;
+            if (field.enabled && field.contains(x, z, field.radius())) return true;
         }
         return false;
     }
 
     public int radius() {
-        return expanded ? expandedRadius : baseRadius;
+        return enabled ? (expanded ? expandedRadius : baseRadius) : 0;
     }
 
-    public record Area(int x, int z, int radius) {
+    public void setDisplayState(boolean enabled, boolean preview) {
+        this.enabled = enabled;
+        this.preview = preview;
+    }
+
+    public record Area(int x, int z, int radius, int previewBase) {
+
+        public Area(int x, int z, int radius) {
+            this(x, z, radius, 0);
+        }
 
         public boolean contains(int blockX, int blockZ) {
             return radius > 0 && intersects(x, z, blockX, blockZ, radius);
@@ -80,9 +91,9 @@ public final class WeatherShieldField {
         if (active == null || active.isEmpty()) return Collections.emptyList();
         List<Area> areas = new ArrayList<>();
         for (WeatherShieldField field : active) {
-            int reach = field.radius() + 64;
+            int reach = field.preview ? field.expandedRadius + 256 : field.radius() + 64;
             if (field.contains(playerX, playerZ, reach)) {
-                areas.add(new Area(field.x, field.z, field.radius()));
+                areas.add(new Area(field.x, field.z, field.radius(), field.preview ? field.baseRadius : 0));
             }
         }
         return areas;

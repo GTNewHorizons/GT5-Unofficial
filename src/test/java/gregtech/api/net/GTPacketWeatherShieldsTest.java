@@ -76,6 +76,24 @@ class GTPacketWeatherShieldsTest {
     }
 
     @Test
+    void disabledPreviewShowsBothLimitsWithoutProtectingTheCenter() {
+        World server = mock(World.class);
+        World client = client(-5);
+        var field = new WeatherShieldField(3, -9, 5, false);
+        field.register(server);
+        field.setDisplayState(false, true);
+        send(client, WeatherShieldField.nearby(server, 259, -9));
+        assertEquals(List.of(new Area(3, -9, 0, 64)), ClientWeatherShields.areas(client));
+        assertFalse(WeatherShieldField.protects(server, 3, -9));
+        assertFalse(WeatherShieldField.protects(client, 3, -9));
+        field.setDisplayState(true, false);
+        send(client, WeatherShieldField.nearby(server, 3, -9));
+        assertEquals(List.of(new Area(3, -9, 64)), ClientWeatherShields.areas(client));
+        assertTrue(WeatherShieldField.protects(client, 3, -9));
+        ClientWeatherShields.clear(client);
+    }
+
+    @Test
     void observersOnOppositeEdgesReceiveIndependentSnapshots() {
         World server = mock(World.class);
         var shared = new WeatherShieldField(0, 0, 5, true);

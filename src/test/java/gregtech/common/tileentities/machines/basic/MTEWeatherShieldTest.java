@@ -88,6 +88,7 @@ class MTEWeatherShieldTest {
         shield.onPreTick(tile, 3);
         assertTrue(WeatherShieldField.protects(world, 16, 0));
         var tag = new NBTTagCompound();
+        shield.setShowWorkArea(true);
         shield.saveNBTData(tag);
         shield.onUnload();
         assertFalse(WeatherShieldField.protects(world, 0, 0));
@@ -95,6 +96,7 @@ class MTEWeatherShieldTest {
         doReturn(tile).when(restored)
             .getBaseMetaTileEntity();
         restored.loadNBTData(tag);
+        assertTrue(restored.isShowWorkArea());
         when(tile.getStoredEU()).thenReturn(1L);
         restored.onPreTick(tile, 1);
         assertTrue(WeatherShieldField.protects(world, 16, 0));
