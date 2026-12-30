@@ -9,7 +9,6 @@ import static net.minecraft.util.StatCollector.translateToLocalFormatted;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collection;
 import java.util.List;
 
 import javax.annotation.Nonnull;
@@ -17,15 +16,11 @@ import javax.annotation.Nullable;
 
 import net.minecraft.block.Block;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ChatComponentTranslation;
-import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.StatCollector;
-import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.FluidStack;
 
@@ -47,15 +42,13 @@ import gregtech.api.casing.Casings;
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.SoundResource;
 import gregtech.api.enums.Textures;
-import gregtech.api.gui.modularui.GTUITextures;
 import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.StructureKnobs;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEHatch;
-import gregtech.api.modularui2.GTGuiTextures;
-import gregtech.api.recipe.RecipeMap;
-import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.recipe.check.SimpleCheckRecipeResult;
@@ -64,16 +57,15 @@ import gregtech.api.structure.error.StructureErrorRegistry;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.OverclockCalculator;
-import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
-import gregtech.common.gui.modularui.multiblock.base.MTESteamMultiBlockBaseGui;
-import gregtech.common.misc.GTStructureChannels;
+import gregtech.common.tileentities.machines.multi.MTEOreWashingPlant;
 import gtPlusPlus.xmod.gregtech.api.metatileentity.implementations.base.MTESteamMultiBlockBase;
-import mcp.mobius.waila.api.IWailaConfigHandler;
-import mcp.mobius.waila.api.IWailaDataAccessor;
 
 @IMetaTileEntity.SkipGenerateDescription
 public class MTESteamWasher extends MTESteamMultiBlockBase<MTESteamWasher> implements ISurvivalConstructable {
+
+    public static final MachineSpec<MTESteamWasher> SPEC = MachineSpec.machineBuilder(MTESteamWasher.class, TIERED_SPEC)
+        .modes(MTEOreWashingPlant.ORE_WASH, MTEOreWashingPlant.SIMPLE_WASH)
+        .build();
 
     public MTESteamWasher(String aName) {
         super(aName);
@@ -108,9 +100,6 @@ public class MTESteamWasher extends MTESteamMultiBlockBase<MTESteamWasher> imple
     private static final int HORIZONTAL_OFF_SET = 1;
     private static final int VERTICAL_OFF_SET = 4;
     private static final int DEPTH_OFF_SET = 1;
-
-    private static final int MACHINEMODE_OREWASH = 0;
-    private static final int MACHINEMODE_SIMPLEWASH = 1;
 
     private boolean isBroken = true;
 
@@ -288,25 +277,6 @@ public class MTESteamWasher extends MTESteamMultiBlockBase<MTESteamWasher> imple
     }
 
     @Override
-    public int getMaxParallelRecipes() {
-        return 8;
-    }
-
-    @Override
-    public RecipeMap<?> getRecipeMap() {
-        if (machineMode == MACHINEMODE_SIMPLEWASH) {
-            return RecipeMaps.simpleWasherRecipes;
-        }
-        return RecipeMaps.oreWasherRecipes;
-    }
-
-    @NotNull
-    @Override
-    public Collection<RecipeMap<?>> getAvailableRecipeMaps() {
-        return Arrays.asList(RecipeMaps.simpleWasherRecipes, RecipeMaps.oreWasherRecipes);
-    }
-
-    @Override
     protected ProcessingLogic createProcessingLogic() {
 
         return new ProcessingLogic() {
@@ -317,21 +287,10 @@ public class MTESteamWasher extends MTESteamMultiBlockBase<MTESteamWasher> imple
                 if (isBroken) {
                     checkForWater();
                     isBroken = false;
-                } else if (availableVoltage < recipe.mEUt) {
-                    return CheckRecipeResultRegistry.insufficientPower(recipe.mEUt);
                 } else return CheckRecipeResultRegistry.SUCCESSFUL;
                 return SimpleCheckRecipeResult.ofFailure("no_water");
             }
-
-            @Override
-            @Nonnull
-            protected OverclockCalculator createOverclockCalculator(@NotNull GTRecipe recipe) {
-                return OverclockCalculator.ofNoOverclock(recipe)
-                    .setEUtDiscount(1.25 * tierMachine)
-                    .setDurationModifier(1.6 / tierMachine);
-            }
-        }.noRecipeCaching()
-            .setMaxParallelSupplier(this::getTrueParallel);
+        }.noRecipeCaching();
     }
 
     @Override
@@ -345,7 +304,6 @@ public class MTESteamWasher extends MTESteamMultiBlockBase<MTESteamWasher> imple
         String anyTieredGlass = StatCollector.translateToLocal("gt.mbtt.structure.any_tiered_glass");
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(getMachineType())
-            .addSteamBulkMachineInfo(8, 1.25f, 0.625f)
             .addInfo(StatCollector.translateToLocal("GT5U.MBTT.Steam.HighPressure"))
             .addInfo(StatCollector.translateToLocal("GT5U.MBTT.Steam.ScrewdriverMode"))
             .beginStructureBlock(9, 6, 5, false)
@@ -368,7 +326,7 @@ public class MTESteamWasher extends MTESteamMultiBlockBase<MTESteamWasher> imple
             .addCasing("8", Casings.SteelGearBoxCasing.getLocalizedName(), false)
             .addStructureInfo("")
             .addMasterChannel(StatCollector.translateToLocal("channels.gregtech.master.structuretier"))
-            .addSubChannel(GTStructureChannels.BOROGLASS)
+            .addSubChannel(StructureKnobs.GLASS)
             .toolTipFinisher();
         return tt;
     }
@@ -382,38 +340,9 @@ public class MTESteamWasher extends MTESteamMultiBlockBase<MTESteamWasher> imple
     }
 
     @Override
-    public void getExtraWailaBody(ItemStack itemStack, List<String> list, NBTTagCompound tag,
-        IWailaDataAccessor accessor, IWailaConfigHandler config) {
-        list.add(
-            StatCollector.translateToLocal("GT5U.multiblock.runningMode") + " "
-                + EnumChatFormatting.WHITE
-                + tag.getString("mode")
-                + EnumChatFormatting.RESET);
-        list.add(
-            StatCollector.translateToLocal("GTPP.machines.tier") + ": "
-                + EnumChatFormatting.YELLOW
-                + getSteamTierTextForWaila(tag)
-                + EnumChatFormatting.RESET);
-        list.add(
-            StatCollector.translateToLocal("GT5U.multiblock.curparallelism") + ": "
-                + EnumChatFormatting.BLUE
-                + tag.getInteger("parallel")
-                + EnumChatFormatting.RESET);
-    }
-
-    @Override
-    public void getExtraWailaNBT(EntityPlayerMP player, TileEntity tile, NBTTagCompound tag, World world, int x, int y,
-        int z) {
-        tag.setInteger("tierMachine", tierMachine);
-        tag.setInteger("parallel", getTrueParallel());
-        tag.setString("mode", getMachineModeName());
-    }
-
-    @Override
     public void saveNBTData(NBTTagCompound aNBT) {
         super.saveNBTData(aNBT);
         aNBT.setInteger("tierMachine", tierMachine);
-        aNBT.setInteger("mMode", machineMode);
         aNBT.setInteger("tierMachineCasing", tierMachineCasing);
     }
 
@@ -421,8 +350,15 @@ public class MTESteamWasher extends MTESteamMultiBlockBase<MTESteamWasher> imple
     public void loadNBTData(final NBTTagCompound aNBT) {
         super.loadNBTData(aNBT);
         tierMachine = aNBT.getInteger("tierMachine");
-        machineMode = aNBT.getInteger("mMode");
         tierMachineCasing = aNBT.getInteger("tierMachineCasing");
+    }
+
+    // TODO remove after 2.10
+    @Override
+    protected void migrateMachineModeNBT(NBTTagCompound aNBT) {
+        if (!aNBT.hasKey("mMode")) return;
+        aNBT.setInteger("machineMode", aNBT.getInteger("mMode"));
+        aNBT.removeTag("mMode");
     }
 
     @Override
@@ -444,28 +380,6 @@ public class MTESteamWasher extends MTESteamMultiBlockBase<MTESteamWasher> imple
     @Override
     protected SoundResource getActivitySoundLoop() {
         return SoundResource.GT_MACHINES_STEAM_WASHER_LOOP;
-    }
-
-    @Override
-    public boolean supportsMachineModeSwitch() {
-        return true;
-    }
-
-    @Override
-    public int nextMachineMode() {
-        if (machineMode == MACHINEMODE_OREWASH) return MACHINEMODE_SIMPLEWASH;
-        else return MACHINEMODE_OREWASH;
-    }
-
-    @Override
-    public void setMachineModeIcons() {
-        machineModeIcons.add(GTUITextures.OVERLAY_BUTTON_MACHINEMODE_WASHPLANT);
-        machineModeIcons.add(GTUITextures.OVERLAY_BUTTON_MACHINEMODE_SIMPLEWASHER);
-    }
-
-    @Override
-    public String getMachineModeKey() {
-        return "GT5U.GTPP_MULTI_WASH_PLANT.mode." + machineMode;
     }
 
     @Override
@@ -545,12 +459,4 @@ public class MTESteamWasher extends MTESteamMultiBlockBase<MTESteamWasher> imple
         }
         return false;
     }
-
-    @Override
-    protected @NotNull MTEMultiBlockBaseGui<?> getGui() {
-        return new MTESteamMultiBlockBaseGui(this).withMachineModeIcons(
-            GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_WASHPLANT,
-            GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_SIMPLEWASHER);
-    }
-
 }

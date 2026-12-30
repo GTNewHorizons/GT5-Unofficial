@@ -45,6 +45,7 @@ import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.structure.error.StructureError;
@@ -58,6 +59,11 @@ import mcp.mobius.waila.api.IWailaDataAccessor;
 
 @IMetaTileEntity.SkipGenerateDescription
 public class MTESteamWaterPump extends MTESteamMultiBlockBase<MTESteamWaterPump> implements ISurvivalConstructable {
+
+    public static final MachineSpec<MTESteamWaterPump> SPEC = MachineSpec
+        .machineBuilder(MTESteamWaterPump.class, MTESteamMultiBlockBase.SPEC)
+        .parallels(1)
+        .build();
 
     public MTESteamWaterPump(String aName) {
         super(aName);
@@ -290,6 +296,8 @@ public class MTESteamWaterPump extends MTESteamMultiBlockBase<MTESteamWaterPump>
     public int getTierRecipes() {
         return 0;
     }
+
+    // the pump doesn't run recipes
 
     @Override
     protected boolean isHighPressure() {

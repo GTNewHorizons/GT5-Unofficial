@@ -10,32 +10,24 @@ import static gregtech.api.enums.Mods.EtFuturumRequiem;
 import static gregtech.api.enums.Mods.Railcraft;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
-import static net.minecraft.util.StatCollector.translateToLocal;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collection;
 import java.util.List;
 import java.util.Random;
 
-import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import net.minecraft.block.Block;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ChatComponentTranslation;
-import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
-import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import org.apache.commons.lang3.tuple.Pair;
-import org.jetbrains.annotations.NotNull;
 
 import com.google.common.collect.ImmutableList;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
@@ -48,31 +40,45 @@ import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.api.casing.Casings;
 import gregtech.api.enums.SoundResource;
 import gregtech.api.enums.Textures;
-import gregtech.api.gui.modularui.GTUITextures;
 import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.MachineMode;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.modularui2.GTGuiTextures;
-import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
-import gregtech.api.recipe.check.CheckRecipeResult;
-import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrorRegistry;
-import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.OverclockCalculator;
-import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import gtPlusPlus.xmod.gregtech.api.metatileentity.implementations.base.MTESteamMultiBlockBase;
-import mcp.mobius.waila.api.IWailaConfigHandler;
-import mcp.mobius.waila.api.IWailaDataAccessor;
 
 @IMetaTileEntity.SkipGenerateDescription
 public class MTESteamFurnaceMulti extends MTESteamMultiBlockBase<MTESteamFurnaceMulti>
     implements ISurvivalConstructable {
+
+    private static final MachineMode FURNACE = new MachineMode(
+        RecipeMaps.furnaceRecipes,
+        "GT5U.GTPP_MULTI_STEAM_FURNACE.mode.0",
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_LPF_FLUID);
+    private static final MachineMode BLASTING = new MachineMode(
+        RecipeMaps.efrBlastingRecipes,
+        "GT5U.GTPP_MULTI_STEAM_FURNACE.mode.1",
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_LPF_METAL);
+    private static final MachineMode SMOKER = new MachineMode(
+        RecipeMaps.efrSmokingRecipes,
+        "GT5U.GTPP_MULTI_STEAM_FURNACE.mode.2",
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_STEAM);
+    private static final List<MachineMode> MODES = EtFuturumRequiem.isModLoaded() ? List.of(FURNACE, BLASTING, SMOKER)
+        : List.of(FURNACE);
+
+    public static final MachineSpec<MTESteamFurnaceMulti> SPEC = MachineSpec
+        .machineBuilder(MTESteamFurnaceMulti.class, TIERED_SPEC)
+        .modes(MODES)
+        .mode(BLASTING, stats -> stats.euUsage(2))
+        .mode(SMOKER, stats -> stats.euUsage(2))
+        .build();
 
     public MTESteamFurnaceMulti(String aName) {
         super(aName);
@@ -100,9 +106,6 @@ public class MTESteamFurnaceMulti extends MTESteamMultiBlockBase<MTESteamFurnace
     private int tierGearboxCasing = -1;
     private int tierFireboxCasing = -1;
 
-    private static final int MACHINEMODE_FURNACE = 0;
-    private static final int MACHINEMODE_BLASTING = 1;
-    private static final int MACHINEMODE_SMOKER = 2;
     private static final SoundResource startSound = Railcraft.isModLoaded() ? SoundResource.RAILCRAFT_STEAM_BURST
         : null;
 
@@ -181,8 +184,7 @@ public class MTESteamFurnaceMulti extends MTESteamMultiBlockBase<MTESteamFurnace
     protected MultiblockTooltipBuilder createTooltip() {
         String anyNormalCasing = StatCollector.translateToLocal("gt.mbtt.structure.any_normal_casing");
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(getMachineType())
-            .addSteamBulkMachineInfo(8, 1.25f, 0.625f);
+        tt.addMachineType(getMachineType());
         if (EtFuturumRequiem.isModLoaded()) {
             tt.addMarkdown(new ResourceLocation("gregtech", "steam-furnace-modes"))
                 .addSeparator();
@@ -331,80 +333,8 @@ public class MTESteamFurnaceMulti extends MTESteamMultiBlockBase<MTESteamFurnace
     }
 
     @Override
-    public int getMaxParallelRecipes() {
-        return 8;
-    }
-
-    @Override
-    public boolean supportsMachineModeSwitch() {
-        return EtFuturumRequiem.isModLoaded();
-    }
-
-    @Override
-    public void setMachineModeIcons() {
-        machineModeIcons.add(GTUITextures.OVERLAY_BUTTON_MACHINEMODE_LPF_FLUID);
-        machineModeIcons.add(GTUITextures.OVERLAY_BUTTON_MACHINEMODE_LPF_METAL);
-        machineModeIcons.add(GTUITextures.OVERLAY_BUTTON_MACHINEMODE_STEAM);
-    }
-
-    @Override
-    public int nextMachineMode() {
-        if (machineMode == MACHINEMODE_FURNACE) return MACHINEMODE_BLASTING;
-        else if (machineMode == MACHINEMODE_BLASTING) return MACHINEMODE_SMOKER;
-        else return MACHINEMODE_FURNACE;
-    }
-
-    @Nonnull
-    @Override
-    public Collection<RecipeMap<?>> getAvailableRecipeMaps() {
-        if (!EtFuturumRequiem.isModLoaded()) return Arrays.asList(RecipeMaps.furnaceRecipes);
-
-        return Arrays.asList(RecipeMaps.furnaceRecipes, RecipeMaps.efrBlastingRecipes, RecipeMaps.efrSmokingRecipes);
-    }
-
-    @Override
-    public RecipeMap<?> getRecipeMap() {
-        if (!EtFuturumRequiem.isModLoaded()) return RecipeMaps.furnaceRecipes;
-        return switch (machineMode) {
-            case MACHINEMODE_SMOKER -> RecipeMaps.efrSmokingRecipes;
-            case MACHINEMODE_BLASTING -> RecipeMaps.efrBlastingRecipes;
-            default -> RecipeMaps.furnaceRecipes;
-        };
-
-    }
-
-    @Override
-    public String getMachineModeKey() {
-        return "GT5U.GTPP_MULTI_STEAM_FURNACE.mode." + machineMode;
-    }
-
-    @Override
     protected SoundResource getProcessStartSound() {
         return startSound;
-    }
-
-    // note that a basic steam machine has .setEUtDiscount(2F).setSpeedBoost(2F). So these are bonuses.
-    @Override
-    protected ProcessingLogic createProcessingLogic() {
-        return new ProcessingLogic() {
-
-            @Nonnull
-            @Override
-            protected CheckRecipeResult validateRecipe(@Nonnull GTRecipe recipe) {
-                if (availableVoltage < recipe.mEUt) {
-                    return CheckRecipeResultRegistry.insufficientPower(recipe.mEUt);
-                }
-                return CheckRecipeResultRegistry.SUCCESSFUL;
-            }
-
-            @Override
-            @Nonnull
-            protected OverclockCalculator createOverclockCalculator(@Nonnull GTRecipe recipe) {
-                return OverclockCalculator.ofNoOverclock(recipe)
-                    .setEUtDiscount(1.25 * tierMachine * (machineMode == MACHINEMODE_FURNACE ? 1 : 2))
-                    .setDurationModifier(1.6 / tierMachine);
-            }
-        }.setMaxParallelSupplier(this::getTrueParallel);
     }
 
     @Override
@@ -419,34 +349,6 @@ public class MTESteamFurnaceMulti extends MTESteamMultiBlockBase<MTESteamFurnace
         info.add(
             StatCollector.translateToLocalFormatted("gtpp.infodata.multi.steam.parallel", getMaxParallelRecipes()));
         return info.toArray(new String[0]);
-    }
-
-    @Override
-    public void getExtraWailaBody(ItemStack itemStack, List<String> list, NBTTagCompound tag,
-        IWailaDataAccessor accessor, IWailaConfigHandler config) {
-        list.add(
-            StatCollector.translateToLocal("GT5U.multiblock.runningMode") + " "
-                + EnumChatFormatting.WHITE
-                + tag.getString("mode")
-                + EnumChatFormatting.RESET);
-        list.add(
-            translateToLocal("GTPP.machines.tier") + ": "
-                + EnumChatFormatting.YELLOW
-                + getSteamTierTextForWaila(tag)
-                + EnumChatFormatting.RESET);
-        list.add(
-            translateToLocal("GT5U.multiblock.curparallelism") + ": "
-                + EnumChatFormatting.BLUE
-                + tag.getInteger("parallel")
-                + EnumChatFormatting.RESET);
-    }
-
-    @Override
-    public void getExtraWailaNBT(EntityPlayerMP player, TileEntity tile, NBTTagCompound tag, World world, int x, int y,
-        int z) {
-        tag.setInteger("tierMachine", tierMachine);
-        tag.setInteger("parallel", getTrueParallel());
-        tag.setString("mode", getMachineModeName());
     }
 
     @Override
@@ -496,16 +398,6 @@ public class MTESteamFurnaceMulti extends MTESteamMultiBlockBase<MTESteamFurnace
         setMachineMode(nextMachineMode());
         GTUtility
             .sendChatTrans(aPlayer, "GT5U.MULTI_MACHINE_CHANGE", new ChatComponentTranslation(getMachineModeKey()));
-    }
-
-    @Override
-    protected @NotNull MTEMultiBlockBaseGui<?> getGui() {
-        MTEMultiBlockBaseGui<?> gui = super.getGui();
-        if (EtFuturumRequiem.isModLoaded()) gui.withMachineModeIcons(
-            GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_LPF_FLUID,
-            GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_LPF_METAL,
-            GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_STEAM);
-        return gui;
     }
 
     @SideOnly(Side.CLIENT)
