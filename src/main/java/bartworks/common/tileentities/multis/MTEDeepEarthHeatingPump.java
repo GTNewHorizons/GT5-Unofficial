@@ -29,34 +29,61 @@ import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 
-import org.jetbrains.annotations.NotNull;
-
 import com.google.common.collect.ImmutableMap;
-import com.gtnewhorizons.modularui.api.math.Pos2d;
 
-import bartworks.MainMod;
 import gregtech.api.casing.Casings;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.TierEU;
-import gregtech.api.gui.modularui.GTUITextures;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.MachineMode;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
 import gregtech.api.modularui2.GTGuiTextures;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.GTModHandler;
+import gregtech.api.util.GTRecipe;
+import gregtech.api.util.GTRecipeBuilder;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.common.gui.modularui.multiblock.MTEDrillerBaseGui;
-import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
+import gregtech.api.util.OverclockCalculator;
 import gregtech.common.tileentities.machines.multi.MTEDrillerBase;
 
 @IMetaTileEntity.SkipGenerateDescription
 public class MTEDeepEarthHeatingPump extends MTEDrillerBase {
 
+    private static final MachineMode STEAM = new MachineMode(
+        null,
+        "GT5U.DEHP.mode.0",
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_STEAM);
+    private static final MachineMode COOLANT = new MachineMode(
+        null,
+        "GT5U.DEHP.mode.1",
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_LPF_FLUID);
+
     private byte mMode;
+
+    private static final int STEAM_PER_TICK = 25_600;
+    private static final int STEAM_PER_WATER = 160;
+    private static final int COOLANT_PER_TICK = 192;
+    private static final GTRecipe PUMP_RUN = GTRecipeBuilder.empty()
+        .eut(TierEU.RECIPE_HV)
+        .duration(1)
+        .build()
+        .orElseThrow();
+    private static final GTRecipe PIPE_PICKING_RUN = GTRecipeBuilder.empty()
+        .eut(60)
+        .duration(1)
+        .build()
+        .orElseThrow();
+
+    public static final MachineSpec<MTEDeepEarthHeatingPump> SPEC = MachineSpec
+        .machineBuilder(MTEDeepEarthHeatingPump.class)
+        .modes(STEAM, COOLANT)
+        .noOverclocks()
+        .build();
 
     public MTEDeepEarthHeatingPump(int aID, String aName, String aNameRegional) {
         super(aID, aName, aNameRegional);
@@ -97,10 +124,10 @@ public class MTEDeepEarthHeatingPump extends MTEDrillerBase {
             .addMarkdown(
                 new ResourceLocation("gregtech", "deep-earth-heating-pump"),
                 ImmutableMap.of(
-                    "eu_usage", formatNumber(TierEU.RECIPE_HV),
-                    "water_rate", formatNumber(161),
-                    "steam_rate", formatNumber(25600),
-                    "coolant_rate", formatNumber(192)))
+                    "eu_usage", formatNumber(PUMP_RUN.mEUt),
+                    "water_rate", formatNumber(STEAM_PER_TICK / STEAM_PER_WATER + 1),
+                    "steam_rate", formatNumber(STEAM_PER_TICK),
+                    "coolant_rate", formatNumber(COOLANT_PER_TICK)))
             .beginStructureBlock(3, 7, 3, false)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_bottom_center"))
             .addCasing("15", OrePrefixes.frameGt.getLocalizedNameForItem(Materials.Tungsten), false)
@@ -129,27 +156,6 @@ public class MTEDeepEarthHeatingPump extends MTEDrillerBase {
     @Override
     protected int getCasingTextureIndex() {
         return 11;
-    }
-
-    @Override
-    public boolean supportsMachineModeSwitch() {
-        return true;
-    }
-
-    @Override
-    public Pos2d getMachineModeSwitchButtonPos() {
-        return new Pos2d(98, 91);
-    }
-
-    @Override
-    public void setMachineModeIcons() {
-        machineModeIcons.add(GTUITextures.OVERLAY_BUTTON_MACHINEMODE_STEAM);
-        machineModeIcons.add(GTUITextures.OVERLAY_BUTTON_MACHINEMODE_LPF_FLUID);
-    }
-
-    @Override
-    public String getMachineModeKey() {
-        return "GT5U.DEHP.mode." + machineMode;
     }
 
     @Override
@@ -220,9 +226,9 @@ public class MTEDeepEarthHeatingPump extends MTEDrillerBase {
             workState = WorkState.DOWNWARD;
             return true;
         }
-        if (this.machineMode == 0) {
-            long steamProduced = 25600L * this.mEfficiency / 10000L;
-            long waterConsume = (steamProduced + 160) / 160;
+        if (getCurrentMachineMode() == STEAM) {
+            long steamProduced = (long) STEAM_PER_TICK * this.mEfficiency / 10000L;
+            long waterConsume = (steamProduced + STEAM_PER_WATER) / STEAM_PER_WATER;
 
             if (this.getWaterFromHatches(true) - waterConsume > 0) {
                 this.consumeFluid(
@@ -234,8 +240,8 @@ public class MTEDeepEarthHeatingPump extends MTEDrillerBase {
                 this.explodeMultiblock();
                 return false;
             }
-        } else if (this.machineMode == 1) {
-            long coolantConverted = 192L * this.mEfficiency / 10_000L;
+        } else if (getCurrentMachineMode() == COOLANT) {
+            long coolantConverted = (long) COOLANT_PER_TICK * this.mEfficiency / 10_000L;
             if (this.getFluidFromHatches(
                 GTModHandler.getIC2Coolant(0)
                     .getFluid())
@@ -293,14 +299,12 @@ public class MTEDeepEarthHeatingPump extends MTEDrillerBase {
 
     @Override
     protected void setElectricityStats() {
-        try {
-            this.mEUt = this.isPickingPipes ? -60 : -((int) TierEU.RECIPE_HV);
-        } catch (ArithmeticException e) {
-            MainMod.LOGGER.error(e);
-            this.mEUt = Integer.MAX_VALUE - 7;
-        }
+        final GTRecipe run = this.isPickingPipes ? PIPE_PICKING_RUN : PUMP_RUN;
+        final OverclockCalculator calculator = createCalculator(readKnobs()).forRecipe(run)
+            .calculate();
+        this.mEUt = -(int) calculator.getConsumption();
         this.mProgresstime = 0;
-        this.mMaxProgresstime = calculateMaxProgressTime(0);
+        this.mMaxProgresstime = calculator.getDuration();
         this.mEfficiency = this.getCurrentEfficiency(null);
         this.mEfficiencyIncrease = 10000;
     }
@@ -308,12 +312,5 @@ public class MTEDeepEarthHeatingPump extends MTEDrillerBase {
     @Override
     public int calculateMaxProgressTime(int tier, boolean simulateWorking) {
         return 1;
-    }
-
-    @Override
-    protected @NotNull MTEMultiBlockBaseGui<?> getGui() {
-        return new MTEDrillerBaseGui<>(this).withMachineModeIcons(
-            GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_STEAM,
-            GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_LPF_FLUID);
     }
 }

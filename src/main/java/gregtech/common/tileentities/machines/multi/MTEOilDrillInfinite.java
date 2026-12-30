@@ -29,11 +29,11 @@ import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.knob.StructureKnobs;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrors;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.common.misc.GTStructureChannels;
 
 @IMetaTileEntity.SkipGenerateDescription
 public class MTEOilDrillInfinite extends MTEOilDrillBase {
@@ -122,7 +122,7 @@ public class MTEOilDrillInfinite extends MTEOilDrillBase {
             .addInputBus("0-1", StatCollector.translateToLocal("gt.mbtt.structure.any_mining_casing"), 1)
             .addOutputHatch("1", StatCollector.translateToLocal("gt.mbtt.structure.any_mining_casing"), 1)
             .addStructureInfo("")
-            .addSubChannel(GTStructureChannels.BOROGLASS)
+            .addSubChannel(StructureKnobs.GLASS)
             .addStructureFooter(StatCollector.translateToLocal("GT5U.MBTT.Structure.Rain"))
             .toolTipFinisher();
         // spotless:on

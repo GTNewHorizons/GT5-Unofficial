@@ -29,10 +29,13 @@ import gregtech.api.enums.OrePrefixes;
 import gregtech.api.interfaces.IHatchElement;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.knob.Knobs;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.shutdown.ShutDownReasonRegistry;
 import gregtech.common.gui.modularui.multiblock.MTEConcreteBackfillerBaseGui;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
@@ -44,6 +47,10 @@ public abstract class MTEConcreteBackfillerBase extends MTEDrillerBase {
     private int clientYHead;
     private boolean mLiquidEnabled = true;
     private static final int CONCRETE_PER_BLOCK = 144;
+    // 6/8 amp at LV
+    private static final int CYCLE_EUT = 24;
+    private static final int FILLING_CYCLE_TICKS = 120;
+    private static final int PIPE_CYCLE_TICKS = 40;
 
     public boolean isLiquidEnabled() {
         return mLiquidEnabled;
@@ -143,16 +150,24 @@ public abstract class MTEConcreteBackfillerBase extends MTEDrillerBase {
     protected void setElectricityStats() {
         this.mEfficiency = getCurrentEfficiency(null);
         this.mEfficiencyIncrease = 10000;
-        int tier = Math.max(1, GTUtility.getTier(getMaxInputVoltage()));
-        this.mEUt = -6 * (1 << (tier << 1));
-        this.mMaxProgresstime = calculateMaxProgressTime(tier);
-        this.mMaxProgresstime = Math.max(1, this.mMaxProgresstime);
+        final OverclockCalculator cycle = createCalculator(readKnobs()).setRecipeEUt(CYCLE_EUT)
+            .setDuration(readCycleTicks(false))
+            .calculate();
+        this.mEUt = -(int) cycle.getConsumption();
+        this.mMaxProgresstime = cycle.getDuration();
     }
 
     @Override
     public int calculateMaxProgressTime(int tier, boolean simulateWorking) {
-        return (int) Math
-            .max(1, (workState == WorkState.UPWARD || simulateWorking ? 240 : 80) / GTUtility.powInt(2, tier));
+        final KnobValues knobs = Knobs.withEnergyHatches(readKnobs(), tier, 1);
+        return createCalculator(knobs).setRecipeEUt(CYCLE_EUT)
+            .setDuration(readCycleTicks(simulateWorking))
+            .calculate()
+            .getDuration();
+    }
+
+    private int readCycleTicks(boolean simulateWorking) {
+        return workState == WorkState.UPWARD || simulateWorking ? FILLING_CYCLE_TICKS : PIPE_CYCLE_TICKS;
     }
 
     @Override

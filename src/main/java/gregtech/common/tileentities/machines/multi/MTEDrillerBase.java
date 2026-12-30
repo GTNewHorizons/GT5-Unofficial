@@ -45,9 +45,11 @@ import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 
+import gregtech.api.enums.GTValues;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.Textures;
+import gregtech.api.enums.VoltageIndex;
 import gregtech.api.interfaces.IChunkLoader;
 import gregtech.api.interfaces.IHatchElement;
 import gregtech.api.interfaces.ITexture;
@@ -55,6 +57,7 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEEnhancedMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.metatileentity.implementations.MTEHatchDataAccess;
@@ -117,6 +120,13 @@ public abstract class MTEDrillerBase extends MTEEnhancedMultiBlockBase<MTEDrille
                 .build();
         }
     };
+
+    // a drill runs at 1 amp of the tier of the summed hatch voltages, rounded up. The voltage of MAX is below 4 times
+    // the voltage of UXV, so the drill voltage is 8 << 2 * tier
+    public static final MachineSpec<MTEDrillerBase> SPEC = MachineSpec.machineBuilder(MTEDrillerBase.class)
+        .voltage((machine, knobs) -> GTValues.V[VoltageIndex.ULV] << 2 * GTUtility.getTier(knobs.maxInputVoltage()))
+        .singleAmperage()
+        .build();
 
     protected int casingTextureIndex;
     protected boolean isPickingPipes;
@@ -687,10 +697,6 @@ public abstract class MTEDrillerBase extends MTEEnhancedMultiBlockBase<MTEDrille
     protected abstract void checkHatches(List<StructureError> errors);
 
     protected abstract void setElectricityStats();
-
-    public int calculateMaxProgressTime(int tier) {
-        return calculateMaxProgressTime(tier, false);
-    }
 
     public abstract int calculateMaxProgressTime(int tier, boolean simulateWorking);
 

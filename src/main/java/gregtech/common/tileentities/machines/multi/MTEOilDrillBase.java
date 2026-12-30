@@ -59,12 +59,15 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.metatileentity.IMetricsExporter;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.knob.Knobs;
 import gregtech.api.objects.GTChunkManager;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.ValidationResult;
 import gregtech.api.util.ValidationType;
 import gregtech.common.gui.modularui.multiblock.MTEOilDrillBaseGui;
@@ -76,6 +79,10 @@ import io.netty.buffer.ByteBuf;
 
 @IMetaTileEntity.SkipGenerateDescription
 public abstract class MTEOilDrillBase extends MTEDrillerBase implements IMetricsExporter, IWorkAreaProvider {
+
+    // 7/8 amp at LV
+    private static final int CYCLE_EUT = 28;
+    private static final int PIPE_CYCLE_TICKS = 60;
 
     protected int batchMultiplier = 1;
     protected static final NumberFormatMUI numberFormat = new NumberFormatMUI();
@@ -119,19 +126,25 @@ public abstract class MTEOilDrillBase extends MTEDrillerBase implements IMetrics
         batchMultiplier = (batchMode && (!requiresMiningPipes() || reachingVoidOrBedrock())) ? 128 : 1;
         this.mEfficiency = getCurrentEfficiency(null);
         this.mEfficiencyIncrease = 10000;
-        int tier = Math.max(0, GTUtility.getTier(getMaxInputVoltage()));
-        this.mEUt = -7 << (tier << 1); // (1/4) A of current tier when at bottom (7/8) A of current tier while mining
-        this.mMaxProgresstime = calculateMaxProgressTime(tier);
+        final OverclockCalculator cycle = createCalculator(readKnobs()).setRecipeEUt(CYCLE_EUT)
+            .setDuration(readCycleTicks(false))
+            .calculate();
+        this.mEUt = -(int) cycle.getConsumption();
+        this.mMaxProgresstime = cycle.getDuration() * batchMultiplier;
     }
 
     @Override
     public int calculateMaxProgressTime(int tier, boolean simulateWorking) {
-        return (int) Math.max(
-            1,
-            (workState == WorkState.AT_BOTTOM || simulateWorking
-                ? (64 * (chunkRangeConfig * chunkRangeConfig)) >> (getMinTier() - 1)
-                : 120) / GTUtility.powInt(2, tier))
-            * batchMultiplier;
+        final KnobValues knobs = Knobs.withEnergyHatches(readKnobs(), tier, 1);
+        final OverclockCalculator cycle = createCalculator(knobs).setRecipeEUt(CYCLE_EUT)
+            .setDuration(readCycleTicks(simulateWorking))
+            .calculate();
+        return cycle.getDuration() * batchMultiplier;
+    }
+
+    private int readCycleTicks(boolean simulateWorking) {
+        if (workState != WorkState.AT_BOTTOM && !simulateWorking) return PIPE_CYCLE_TICKS;
+        return (64 * (chunkRangeConfig * chunkRangeConfig)) >> getMinTier();
     }
 
     @Override

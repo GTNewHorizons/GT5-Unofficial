@@ -60,6 +60,8 @@ import gregtech.api.interfaces.IDataCopyable;
 import gregtech.api.interfaces.IHatchElement;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEEnhancedMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
@@ -70,6 +72,7 @@ import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.DataStickDisplay;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.shutdown.ShutDownReasonRegistry;
 import gregtech.common.gui.modularui.multiblock.MTEVoidMinerBaseGui;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
@@ -90,6 +93,20 @@ public abstract class MTEVoidMinerBase<T extends MTEVoidMinerBase<T>> extends MT
     private static final int XENON_BOOST = 16;
     private static final int OGANESSON_BOOST = 64;
     private static final int NOBLE_GAS_CONSUMPTION_PER_TIER = 2;
+    private static final int NO_GAS = 0;
+
+    // the knob value of gas i of `VoidMinerUtility.NOBLE_GASSES` is i + 1
+    private static final Knob<Integer> BOOST_GAS = Knob
+        .ofInt("bartworks:void_miner_gas", NO_GAS, 4, MTEVoidMinerBase::readGasName);
+    public static final MachineSpec<?> SPEC = MachineSpec.<MTEVoidMinerBase<?>>machineBuilder(MTEVoidMinerBase.class)
+        .knob(BOOST_GAS, machine -> machine.boostGas)
+        .noOverclocks()
+        .when(BOOST_GAS, NO_GAS, stats -> stats.parallels((machine, knobs) -> machine.TIER_MULTIPLIER))
+        .when(BOOST_GAS, 1, stats -> stats.parallels((machine, knobs) -> machine.TIER_MULTIPLIER * NEON_BOOST))
+        .when(BOOST_GAS, 2, stats -> stats.parallels((machine, knobs) -> machine.TIER_MULTIPLIER * KRYPTON_BOOST))
+        .when(BOOST_GAS, 3, stats -> stats.parallels((machine, knobs) -> machine.TIER_MULTIPLIER * XENON_BOOST))
+        .when(BOOST_GAS, 4, stats -> stats.parallels((machine, knobs) -> machine.TIER_MULTIPLIER * OGANESSON_BOOST))
+        .build();
 
     private ModDimensionDef dimensionDef;
     private boolean canVoidMine = true;
@@ -99,6 +116,7 @@ public abstract class MTEVoidMinerBase<T extends MTEVoidMinerBase<T>> extends MT
     private float totalWeight;
 
     private int multiplier = 1;
+    private int boostGas = NO_GAS;
     protected final byte TIER_MULTIPLIER;
 
     public ItemStackHandler selected = new ItemStackHandler();
@@ -132,8 +150,6 @@ public abstract class MTEVoidMinerBase<T extends MTEVoidMinerBase<T>> extends MT
     @Override
     @NotNull
     public CheckRecipeResult checkProcessing() {
-        setElectricityStats();
-
         if (!canVoidMine) {
             this.stopMachine(ShutDownReasonRegistry.NONE);
             return SimpleCheckRecipeResult.ofFailurePersistOnShutdown("void_miner_wrong_dim");
@@ -144,7 +160,9 @@ public abstract class MTEVoidMinerBase<T extends MTEVoidMinerBase<T>> extends MT
             return SimpleCheckRecipeResult.ofFailurePersistOnShutdown("void_miner_no_ores");
         }
 
+        batchMultiplier = batchMode ? BATCH_MULTIPLIER : 1;
         this.handleFluidConsumption();
+        setElectricityStats();
         // Multiblock base already includes 1 parallel
         recipesDone += batchMultiplier - 1;
         return SimpleCheckRecipeResult.ofSuccess("drill_extracting_ores");
@@ -157,14 +175,20 @@ public abstract class MTEVoidMinerBase<T extends MTEVoidMinerBase<T>> extends MT
     int batchMultiplier = 1;
 
     protected void setElectricityStats() {
-        batchMultiplier = batchMode ? BATCH_MULTIPLIER : 1;
-        this.mEUt = -Math.abs(Math.toIntExact(GTValues.VP[this.getMinTier()]));
+        final OverclockCalculator calculator = createCalculator(readKnobs());
+        this.multiplier = calculator.getParallel();
+        // the EU/t doesn't grow with the noble gas
+        calculator.setRecipeEUt(GTValues.VP[this.getMinTier()])
+            .setDuration(RECIPE_DURATION_TICKS * batchMultiplier)
+            .setCurrentParallel(1)
+            .calculate();
+
+        this.mEUt = -Math.toIntExact(calculator.getConsumption());
         this.mOutputItems = GTValues.emptyItemStackArray;
         this.mProgresstime = 0;
-        this.mMaxProgresstime = RECIPE_DURATION_TICKS * batchMultiplier;
+        this.mMaxProgresstime = calculator.getDuration();
         this.mEfficiency = this.getCurrentEfficiency(null);
         this.mEfficiencyIncrease = 10000;
-        this.mEUt = this.mEUt > 0 ? -this.mEUt : this.mEUt;
     }
 
     @Override
@@ -182,10 +206,6 @@ public abstract class MTEVoidMinerBase<T extends MTEVoidMinerBase<T>> extends MT
                 ImmutableMap.<String, Object>builder()
                     .put("power", formatNumber(GTValues.VP[this.getMinTier()]))
                     .put("gas_rate", NOBLE_GAS_CONSUMPTION_PER_TIER)
-                    .put("neon_boost", NEON_BOOST)
-                    .put("krypton_boost", KRYPTON_BOOST)
-                    .put("xenon_boost", XENON_BOOST)
-                    .put("oganesson_boost", OGANESSON_BOOST)
                     .put("ores_per_second", BASE_ORE_OUTPUT_PER_SECOND * this.TIER_MULTIPLIER)
                     .build());
         // spotless:on
@@ -218,22 +238,19 @@ public abstract class MTEVoidMinerBase<T extends MTEVoidMinerBase<T>> extends MT
             .getItemStack();
     }
 
-    /**
-     * Method used to check the current gat and its corresponding multiplier
-     *
-     * @return the noble gas in the hatch. returns null if there is no noble gas found.
-     */
-    private FluidStack getNobleGasInputAndSetMultiplier() {
+    /** Returns the {@link #BOOST_GAS} value of the first noble gas in the hatches. */
+    private int findNobleGas() {
         for (FluidStack s : this.getStoredFluids()) {
             for (int i = 0; i < VoidMinerUtility.NOBLE_GASSES.length; i++) {
-                FluidStack ng = VoidMinerUtility.NOBLE_GASSES[i];
-                if (ng.isFluidEqual(s)) {
-                    this.multiplier = this.TIER_MULTIPLIER * VoidMinerUtility.NOBLE_GASSES_MULTIPLIER[i];
-                    return s;
-                }
+                if (VoidMinerUtility.NOBLE_GASSES[i].isFluidEqual(s)) return i + 1;
             }
         }
-        return null;
+        return NO_GAS;
+    }
+
+    private static String readGasName(int gas) {
+        if (gas == NO_GAS) return StatCollector.translateToLocal("gt.knob.bartworks.void_miner_gas.none");
+        return VoidMinerUtility.NOBLE_GASSES[gas - 1].getLocalizedName();
     }
 
     /**
@@ -257,8 +274,9 @@ public abstract class MTEVoidMinerBase<T extends MTEVoidMinerBase<T>> extends MT
      * handler for the fluid consumption
      */
     private void handleFluidConsumption() {
-        FluidStack storedNobleGas = this.getNobleGasInputAndSetMultiplier();
-        if (storedNobleGas == null || !this.consumeNobleGas(storedNobleGas)) this.multiplier = this.TIER_MULTIPLIER;
+        final int gas = findNobleGas();
+        final boolean isConsumed = gas != NO_GAS && consumeNobleGas(VoidMinerUtility.NOBLE_GASSES[gas - 1]);
+        this.boostGas = isConsumed ? gas : NO_GAS;
     }
 
     @Override

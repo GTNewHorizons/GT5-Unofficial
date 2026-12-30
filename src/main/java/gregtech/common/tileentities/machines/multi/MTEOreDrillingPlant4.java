@@ -50,6 +50,6 @@ public class MTEOreDrillingPlant4 extends MTEOreDrillingPlantBase {
 
     @Override
     protected int getBaseProgressTime() {
-        return 480;
+        return 240;
     }
 }

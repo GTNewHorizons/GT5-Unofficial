@@ -46,6 +46,8 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.metatileentity.IMetricsExporter;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.knob.Knobs;
 import gregtech.api.objects.GTChunkManager;
 import gregtech.api.objects.ItemData;
 import gregtech.api.objects.XSTR;
@@ -56,6 +58,7 @@ import gregtech.api.util.GTOreDictUnificator;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.api.util.OverclockCalculator;
 import gregtech.common.gui.modularui.multiblock.MTEOreDrillingPlantBaseGui;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import gregtech.common.misc.WorkAreaChunk;
@@ -77,6 +80,9 @@ public abstract class MTEOreDrillingPlantBase extends MTEDrillerBase implements 
 
     private static final int FORTUNE_VALUE = 3;
     private static final int ORE_MULTIPLIER = 3;
+    // 3/8 amp at LV
+    private static final int CYCLE_EUT = 12;
+    private static final int PIPE_CYCLE_TICKS = 40;
 
     private static final String NBT_VEIN_NAME = "veinName";
     private static final String NBT_REPLACE_WITH_COBBLESTONE = "replaceWithCobblestone";
@@ -131,11 +137,16 @@ public abstract class MTEOreDrillingPlantBase extends MTEDrillerBase implements 
 
     @Override
     public int calculateMaxProgressTime(int tier, boolean simulateWorking) {
-        return (int) Math.max(
-            1,
-            ((workState == WorkState.DOWNWARD || workState == WorkState.AT_BOTTOM || simulateWorking)
-                ? getBaseProgressTime()
-                : 80) / GTUtility.powInt(2, tier));
+        final KnobValues knobs = Knobs.withEnergyHatches(readKnobs(), tier, 1);
+        return createCalculator(knobs).setRecipeEUt(CYCLE_EUT)
+            .setDuration(readCycleTicks(simulateWorking))
+            .calculate()
+            .getDuration();
+    }
+
+    private int readCycleTicks(boolean simulateWorking) {
+        final boolean isDrilling = workState == WorkState.DOWNWARD || workState == WorkState.AT_BOTTOM;
+        return isDrilling || simulateWorking ? getBaseProgressTime() : PIPE_CYCLE_TICKS;
     }
 
     @Override
@@ -252,18 +263,17 @@ public abstract class MTEOreDrillingPlantBase extends MTEDrillerBase implements 
     protected void setElectricityStats() {
         this.mEfficiency = getCurrentEfficiency(null);
         this.mEfficiencyIncrease = 10000;
-        int tier = Math.max(1, GTUtility.getTier(getMaxInputVoltage()));
-        int maxUsefulTier = 1;
-        int baseTime = (workState == WorkState.DOWNWARD || workState == WorkState.AT_BOTTOM) ? getBaseProgressTime()
-            : 80;
-        while ((baseTime >> maxUsefulTier) > 1) {
-            maxUsefulTier++;
-        }
-        if (tier > maxUsefulTier) {
-            tier = maxUsefulTier;
-        }
-        this.mEUt = -3 * (1 << (tier << 1));
-        this.mMaxProgresstime = calculateMaxProgressTime(tier);
+        final int cycleTicks = readCycleTicks(false);
+        // an overclock past a cycle of 1 tick only costs EU
+        int usefulOverclocks = 0;
+        while ((cycleTicks >> usefulOverclocks) > 1) usefulOverclocks++;
+
+        final OverclockCalculator cycle = createCalculator(readKnobs()).setRecipeEUt(CYCLE_EUT)
+            .setDuration(cycleTicks)
+            .setMaxOverclocks(usefulOverclocks)
+            .calculate();
+        this.mEUt = -(int) cycle.getConsumption();
+        this.mMaxProgresstime = cycle.getDuration();
     }
 
     @Override
@@ -486,6 +496,7 @@ public abstract class MTEOreDrillingPlantBase extends MTEDrillerBase implements 
      *******************************************************/
     protected abstract int getRadiusInChunks();
 
+    /** Returns the ticks of a mining cycle at LV. */
     protected abstract int getBaseProgressTime();
 
     protected MultiblockTooltipBuilder createTooltip() {
