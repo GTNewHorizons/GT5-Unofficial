@@ -13,6 +13,8 @@ import net.minecraft.world.biome.BiomeGenBase;
 public final class WeatherShieldField {
 
     public static final int STARTUP_TICKS = 200;
+    private static final int DRY_CHECK_INTERVAL = 20;
+    private static final int DRY_CHUNK_BUCKETS = 10;
 
     private static final Map<World, Set<WeatherShieldField>> fields = new WeakHashMap<>();
 
@@ -27,6 +29,8 @@ public final class WeatherShieldField {
     private int wetX, wetZ;
     private boolean foundWetBlock;
     private int dryTicks;
+    private byte[] dryChunks;
+    private byte refreshBucket;
 
     public WeatherShieldField(int x, int y, int z, int tier, boolean expanded) {
         this.x = x;
@@ -140,7 +144,7 @@ public final class WeatherShieldField {
             return false;
         }
         foundWetBlock = findWetBlock(world);
-        if (!foundWetBlock) dryTicks = 19;
+        if (!foundWetBlock) dryTicks = DRY_CHECK_INTERVAL - 1;
         return foundWetBlock;
     }
 
@@ -150,11 +154,23 @@ public final class WeatherShieldField {
             wetZ = z;
             return true;
         }
-        for (int cx = (x - expandedRadius) >> 4; cx <= (x + expandedRadius) >> 4; cx++) {
-            for (int cz = (z - expandedRadius) >> 4; cz <= (z + expandedRadius) >> 4; cz++) {
+        int minX = (x - expandedRadius) >> 4;
+        int maxX = (x + expandedRadius) >> 4;
+        int minZ = (z - expandedRadius) >> 4;
+        int maxZ = (z + expandedRadius) >> 4;
+        if (dryChunks == null) dryChunks = new byte[(maxX - minX + 1) * (maxZ - minZ + 1)];
+        refreshBucket = (byte) (refreshBucket % DRY_CHUNK_BUCKETS + 1);
+        for (int cx = minX; cx <= maxX; cx++) {
+            for (int cz = minZ; cz <= maxZ; cz++) {
+                int index = (cx - minX) * (maxZ - minZ + 1) + cz - minZ;
                 int startX = cx << 4;
                 int startZ = cz << 4;
-                if (!world.blockExists(startX, 0, startZ)) continue;
+                if (!world.blockExists(startX, 0, startZ)) {
+                    dryChunks[index] = 0;
+                    continue;
+                }
+                if (dryChunks[index] != 0 && dryChunks[index] != refreshBucket) continue;
+                dryChunks[index] = 0;
                 for (int bx = startX; bx < startX + 16; bx++) {
                     for (int bz = startZ; bz < startZ + 16; bz++) {
                         if (contains(bx, bz, expandedRadius) && canPrecipitate(world, bx, bz)) {
@@ -164,6 +180,7 @@ public final class WeatherShieldField {
                         }
                     }
                 }
+                dryChunks[index] = (byte) (index % DRY_CHUNK_BUCKETS + 1);
             }
         }
         return false;

@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import net.minecraft.world.World;
@@ -60,6 +61,20 @@ class WeatherShieldFieldTest {
         assertTrue(WeatherShieldField.protects(world, 0, 0, 0));
         b.remove(world);
         assertFalse(WeatherShieldField.protects(world, 0, 0, 0));
+    }
+
+    @Test
+    void cachesDryChunksAndRechecksEveryColumnWithinTenSeconds() {
+        var field = new WeatherShieldField(0, 0, 0, 1, false);
+        when(world.blockExists(16, 0, 0)).thenReturn(true);
+        when(world.getBiomeGenForCoords(anyInt(), anyInt())).thenReturn(BiomeGenBase.desert);
+        for (int i = 0; i <= 20; i++) assertEquals(0, field.tick(world, 800, true));
+        verify(world).getBiomeGenForCoords(23, 7);
+        when(world.getBiomeGenForCoords(23, 7)).thenReturn(BiomeGenBase.plains);
+        for (int i = 0; i < 200; i++) {
+            if (field.tick(world, 800, true) == 4) return;
+        }
+        org.junit.jupiter.api.Assertions.fail("Changed biome was not detected");
     }
 
     @Test
