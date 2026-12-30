@@ -5,6 +5,7 @@ import static gregtech.api.util.tooltip.TooltipHelper.percentageFormat;
 import static net.minecraft.util.StatCollector.translateToLocal;
 import static net.minecraft.util.StatCollector.translateToLocalFormatted;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
@@ -26,6 +27,8 @@ import com.gtnewhorizon.structurelib.StructureLibAPI;
 
 import gregtech.GTMod;
 import gregtech.api.enums.GTValues;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.knob.StructureKnob;
 import gregtech.api.structure.IStructureChannels;
 import gregtech.api.util.tooltip.MarkdownTooltipLoader;
 import gregtech.api.util.tooltip.TooltipHelper;
@@ -114,6 +117,8 @@ public class MultiblockTooltipBuilder {
     private SetMultimap<Integer, String> hBlocks;
 
     private int tierNoteIndex = -1;
+    private int knobChannelIndex;
+    private int specLineIndex;
 
     private boolean deprecated;
 
@@ -138,6 +143,7 @@ public class MultiblockTooltipBuilder {
      */
     public MultiblockTooltipBuilder addMachineType(String machine) {
         iLines.add(TT_machineType + COLON + EnumChatFormatting.YELLOW + machine + EnumChatFormatting.RESET);
+        specLineIndex = iLines.size();
         return this;
     }
 
@@ -1604,25 +1610,20 @@ public class MultiblockTooltipBuilder {
     }
 
     /**
-     * Use this method to add non-standard structural info:<br>
-     * (indent)Subchannel [channel] determines [channel.tooltip]
+     * Adds the line of a structure knob that isn't in the machine spec.
      *
-     * @param channel Name of subchannel
-     * @return Instance this method was called on.
+     * <pre>
+     *     Subchannel glass determines Glass Tier
+     * </pre>
      */
-    public MultiblockTooltipBuilder addSubChannel(IStructureChannels channel) {
-        sLines.add(translateToLocalFormatted("GT5U.MBTT.subchannel", channel.get(), channel.getDefaultTooltip()));
+    public MultiblockTooltipBuilder addSubChannel(StructureKnob<?> knob) {
+        sLines.add(translateToLocalFormatted("GT5U.MBTT.subchannel", knob.channel(), translateToLocal(knob.nameKey)));
         return this;
     }
 
-    /**
-     * Use this method to add non-standard structural info:<br>
-     * (indent)Subchannel [channel] determines [channel.tooltip]
-     *
-     * @param channel Name of subchannel
-     * @return Instance this method was called on.
-     */
-    public MultiblockTooltipBuilder addSubChannelUsage(IStructureChannels channel) {
+    /** @deprecated Use {@link #addSubChannel(StructureKnob)}. */
+    @Deprecated
+    public MultiblockTooltipBuilder addSubChannel(IStructureChannels channel) {
         sLines.add(translateToLocalFormatted("GT5U.MBTT.subchannel", channel.get(), channel.getDefaultTooltip()));
         return this;
     }
@@ -1700,6 +1701,7 @@ public class MultiblockTooltipBuilder {
                 + TT_todisplay);
 
         hLines.add(TT_structurehint);
+        knobChannelIndex = sLines.size();
         this.addStructureInfoSeparator(EnumChatFormatting.GRAY, 30, true);
         sLines.add(TT_projector);
         // create the final arrays
@@ -1719,6 +1721,39 @@ public class MultiblockTooltipBuilder {
         hLines = null;
         hBlocks = null;
         return this;
+    }
+
+    /**
+     * Adds the subchannel and the channel values of each knob in the structure. Call after {@link #toolTipFinisher()}.
+     */
+    public MultiblockTooltipBuilder addKnobChannels(List<Knob<?>> knobs) {
+        final List<String> channelLines = new ArrayList<>();
+        for (Knob<?> knob : knobs) {
+            if (knob instanceof StructureKnob<?>structureKnob) channelLines.add(formatKnobChannel(structureKnob));
+        }
+
+        final List<String> lines = new ArrayList<>(Arrays.asList(sArray));
+        lines.addAll(knobChannelIndex, channelLines);
+        sArray = lines.toArray(new String[0]);
+        return this;
+    }
+
+    /** Inserts {@code specLines} after the machine type line of the finished tooltip. */
+    public MultiblockTooltipBuilder addSpecLines(List<String> specLines) {
+        final List<String> lines = new ArrayList<>(Arrays.asList(iArray));
+        lines.addAll(specLineIndex, specLines);
+        iArray = lines.toArray(new String[0]);
+        return this;
+    }
+
+    private static <T> String formatKnobChannel(StructureKnob<T> knob) {
+        final List<T> values = knob.values();
+        return translateToLocalFormatted(
+            "gt.mbtt.subchannel_range",
+            knob.channel(),
+            translateToLocal(knob.nameKey),
+            knob.channelValue(values.get(0)),
+            knob.channelValue(values.get(values.size() - 1)));
     }
 
     public String[] getInformation() {

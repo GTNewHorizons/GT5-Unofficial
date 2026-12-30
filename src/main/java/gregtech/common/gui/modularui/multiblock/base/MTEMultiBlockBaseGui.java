@@ -73,6 +73,7 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.api.enums.VoidingMode;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.MachineMode;
 import gregtech.api.metatileentity.implementations.MTEMultiBlockBase;
 import gregtech.api.metatileentity.implementations.gui.ItemDisplayKey;
 import gregtech.api.modularui2.GTGuiTextures;
@@ -105,6 +106,11 @@ public class MTEMultiBlockBaseGui<T extends MTEMultiBlockBase> {
     public MTEMultiBlockBaseGui(T multiblock) {
         this.multiblock = multiblock;
         this.baseMetaTileEntity = multiblock.getBaseMetaTileEntity();
+        if (multiblock.supportsMachineModeSwitch()) {
+            for (MachineMode mode : multiblock.getMachineModes()) {
+                this.machineModeIcons.add(mode.guiIcon());
+            }
+        }
         initCustomIcons();
         initShutdownMaps();
     }
@@ -157,7 +163,6 @@ public class MTEMultiBlockBaseGui<T extends MTEMultiBlockBase> {
     }
 
     public ModularPanel build(PosGuiData guiData, PanelSyncManager syncManager, UISettings uiSettings) {
-        setMachineModeIcons();
         registerSyncValues(syncManager);
         ModularPanel panel = getBasePanel(guiData, syncManager, uiSettings);
         initPanelMap(panel, syncManager);
@@ -879,7 +884,7 @@ public class MTEMultiBlockBaseGui<T extends MTEMultiBlockBase> {
         }
     }
 
-    protected IWidget createModeSwitchButton(PanelSyncManager syncManager) {
+    protected CycleButtonWidget createModeSwitchButton(PanelSyncManager syncManager) {
         IntSyncValue machineModeSyncer = syncManager.findSyncHandler("machineMode", IntSyncValue.class);
         return new CycleButtonWidget().value(machineModeSyncer)
             .length(machineModeIcons.size())
@@ -1310,7 +1315,7 @@ public class MTEMultiBlockBaseGui<T extends MTEMultiBlockBase> {
             multiblock::setBatchMode).allowC2S();
         syncManager.syncValue("batchMode", batchModeSyncer);
 
-        IntSyncValue machineModeSyncer = new IntSyncValue(multiblock::getMachineMode, multiblock::setMachineMode)
+        IntSyncValue machineModeSyncer = new IntSyncValue(multiblock::getMachineMode, this::selectMachineMode)
             .allowC2S();
         syncManager.syncValue("machineMode", machineModeSyncer);
 
@@ -1342,7 +1347,10 @@ public class MTEMultiBlockBaseGui<T extends MTEMultiBlockBase> {
         syncManager.syncValue("mufflerSyncer", mufflerSyncer);
     }
 
-    protected void setMachineModeIcons() {}
+    private void selectMachineMode(int index) {
+        multiblock.setMachineMode(index);
+        if (multiblock.getMachineMode() != index) multiblock.setMachineMode(multiblock.nextMachineMode());
+    }
 
     // Method for registering Icons/Tooltip Text to specific ShutDownReasons. Override for custom icons/conditions.
 

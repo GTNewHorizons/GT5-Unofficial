@@ -85,7 +85,6 @@ import gregtech.api.metatileentity.implementations.MTEHatchOutputBus;
 import gregtech.api.modularui2.GTGuiTheme;
 import gregtech.api.modularui2.GTGuiThemes;
 import gregtech.api.recipe.check.CheckRecipeResult;
-import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.structure.error.ErrorType;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrorRegistry;
@@ -248,27 +247,8 @@ public abstract class TTMultiblockBase extends MTEExtendedPowerMultiBlockBase<TT
 
     // region METHODS TO OVERRIDE - general functionality, recipe check, output
 
-    /**
-     * Checks Recipes (when all machine is complete and can work)
-     * <p>
-     * can get/set Parameters here also
-     *
-     * @deprecated Use {@link #createProcessingLogic()} ()} or {@link #checkProcessing_EM()}
-     *
-     * @param itemStack item in the controller
-     * @return is recipe is valid
-     */
-    @Deprecated
-    public boolean checkRecipe_EM(ItemStack itemStack) {
-        return false;
-    }
-
     @NotNull
     protected CheckRecipeResult checkProcessing_EM() {
-        if (processingLogic == null) {
-            return checkRecipe_EM(getControllerSlot()) ? CheckRecipeResultRegistry.SUCCESSFUL
-                : CheckRecipeResultRegistry.NO_RECIPE;
-        }
         return super.checkProcessing();
     }
 
@@ -778,19 +758,6 @@ public abstract class TTMultiblockBase extends MTEExtendedPowerMultiBlockBase<TT
 
     // region internal
 
-    /**
-     * internal check recipe
-     */
-    @Override
-    public final boolean checkRecipe(ItemStack itemStack) { // do recipe checks, based on "machine content and state"
-        hatchesStatusUpdate_EM();
-        startRecipeProcessing();
-        boolean result = checkRecipe_EM(itemStack); // if had no - set default params
-        endRecipeProcessing();
-        hatchesStatusUpdate_EM();
-        return result;
-    }
-
     @Override
     protected boolean shouldCheckRecipeThisTick(long aTick) {
         // Recipe checks are purely event-driven: hatches and config changes push via scheduleRecipeCheck(reason)
@@ -999,12 +966,7 @@ public abstract class TTMultiblockBase extends MTEExtendedPowerMultiBlockBase<TT
                                         mMaxProgresstime = 0;
                                         mEfficiencyIncrease = 0;
                                         mLastWorkingTick = mTotalRunTime;
-                                        if (processingLogic != null) {
-                                            recipesDone += Math
-                                                .max(processingLogic.getCurrentParallels(), lastParallel);
-                                        } else {
-                                            recipesDone += 1;
-                                        }
+                                        recipesDone += getParallelOfLastRecipe();
                                         if (aBaseMetaTileEntity.isAllowedToWork()) {
                                             if (checkRecipe()) {
                                                 mEfficiency = Math.max(

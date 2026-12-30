@@ -26,9 +26,11 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -71,7 +73,6 @@ import com.gtnewhorizon.structurelib.structure.IStructureElement;
 import com.gtnewhorizons.modularui.api.NumberFormatMUI;
 import com.gtnewhorizons.modularui.api.drawable.FluidDrawable;
 import com.gtnewhorizons.modularui.api.drawable.ItemDrawable;
-import com.gtnewhorizons.modularui.api.drawable.UITexture;
 import com.gtnewhorizons.modularui.api.math.Alignment;
 import com.gtnewhorizons.modularui.api.math.Color;
 import com.gtnewhorizons.modularui.api.math.Pos2d;
@@ -94,6 +95,7 @@ import com.gtnewhorizons.modularui.common.widget.textfield.NumericWidget;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.GTMod;
+import gregtech.api.GregTechAPI;
 import gregtech.api.enums.HarvestTool;
 import gregtech.api.enums.SoundResource;
 import gregtech.api.enums.VoidingMode;
@@ -109,9 +111,18 @@ import gregtech.api.interfaces.modularui.IAddUIWidgets;
 import gregtech.api.interfaces.modularui.IBindPlayerInventoryUI;
 import gregtech.api.interfaces.modularui.IControllerWithOptionalFeatures;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.interfaces.tileentity.INeiRecipeViewProvider;
+import gregtech.api.logic.MachineMode;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.EnergyHatch;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.knob.KnobList;
+import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.BaseMetaTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
+import gregtech.api.recipe.NeiRecipeView;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
@@ -130,6 +141,7 @@ import gregtech.api.util.GTUtility;
 import gregtech.api.util.GTWaila;
 import gregtech.api.util.ItemEjectionHelper;
 import gregtech.api.util.OutputHatchWrapper;
+import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.ParallelHelper;
 import gregtech.api.util.VoidProtectionHelper;
 import gregtech.api.util.shutdown.ShutDownReason;
@@ -178,8 +190,8 @@ import tectech.thing.metaTileEntity.hatch.MTEHatchDynamoMulti;
 import tectech.thing.metaTileEntity.hatch.MTEHatchDynamoTunnel;
 import tectech.thing.metaTileEntity.hatch.MTEHatchEnergyMulti;
 
-public abstract class MTEMultiBlockBase extends MetaTileEntity
-    implements IControllerWithOptionalFeatures, IAddGregtechLogo, IAddUIWidgets, IBindPlayerInventoryUI, IHatchWatcher {
+public abstract class MTEMultiBlockBase extends MetaTileEntity implements IControllerWithOptionalFeatures,
+    IAddGregtechLogo, IAddUIWidgets, IBindPlayerInventoryUI, IHatchWatcher, INeiRecipeViewProvider {
 
     public static boolean disableMaintenance;
     public boolean hasMaintenanceChecks = getDefaultHasMaintenanceChecks();
@@ -199,7 +211,6 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
     public int damageFactorLow = 5;
     public float damageFactorHigh = 0.6f;
     public int machineMode = 0;
-    protected List<UITexture> machineModeIcons;
 
     public boolean mLockedToSingleRecipe = getDefaultRecipeLockingMode();
     protected boolean inputSeparation = getDefaultInputSeparationMode();
@@ -274,6 +285,9 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
      * refactor if needed).
      */
     private final List<StructureError> structureErrors = new ArrayList<>();
+    /** The structure elements of {@link Knob#element} write the values. The structure check clears the values first. */
+    private final Map<String, Object> knobState = new HashMap<>();
+    private static final String KNOB_STATE_NBT_KEY = "knobState";
 
     protected static final byte INTERRUPT_SOUND_INDEX = 8;
     protected static final byte PROCESS_START_SOUND_INDEX = 1;
@@ -390,9 +404,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
                 aNBT.setTag("mOutputFluids" + i, tNBT);
             }
         }
-        if (processingLogic != null) {
-            aNBT.setInteger("lastParallel", processingLogic.getCurrentParallels());
-        }
+        aNBT.setInteger("lastParallel", processingLogic.getCurrentParallels());
         aNBT.setBoolean("mWrench", mWrench);
         aNBT.setBoolean("mScrewdriver", mScrewdriver);
         aNBT.setBoolean("mSoftMallet", mSoftMallet);
@@ -406,6 +418,21 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
         aNBT.setString(VOIDING_MODE_NBT_KEY, voidingMode.name);
         aNBT.setBoolean("usesTurbine", usesTurbine);
         aNBT.setBoolean("canBeMuffled", canBeMuffled);
+        aNBT.setTag(KNOB_STATE_NBT_KEY, writeKnobState());
+    }
+
+    private NBTTagCompound writeKnobState() {
+        final NBTTagCompound knobTag = new NBTTagCompound();
+        knobState.forEach((id, value) -> {
+            switch (value) {
+                case Integer number -> knobTag.setInteger(id, number);
+                case Boolean isSet -> knobTag.setBoolean(id, isSet);
+                case Enum<?> constant -> knobTag.setString(id, constant.name());
+                // `checkStructure()` sets a value of another type again
+                default -> {}
+            }
+        });
+        return knobTag;
     }
 
     @Override
@@ -435,6 +462,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
             checkRecipeResult = result;
         }
 
+        migrateMachineModeNBT(aNBT);
         if (aNBT.hasKey("machineMode")) {
             machineMode = aNBT.getInteger("machineMode");
         }
@@ -471,9 +499,8 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
             for (int i = 0; i < mOutputFluids.length; i++)
                 mOutputFluids[i] = GTUtility.loadFluid(aNBT, "mOutputFluids" + i);
         }
-        if (processingLogic != null) {
-            lastParallel = aNBT.getInteger("lastParallel");
-        }
+        lastParallel = aNBT.getInteger("lastParallel");
+        readKnobState(aNBT.getCompoundTag(KNOB_STATE_NBT_KEY));
         if (shouldCheckMaintenance()) {
             mWrench = aNBT.getBoolean("mWrench");
             mScrewdriver = aNBT.getBoolean("mScrewdriver");
@@ -483,6 +510,36 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
             mCrowbar = aNBT.getBoolean("mCrowbar");
         } else fixAllIssues();
     }
+
+    private void readKnobState(NBTTagCompound knobTag) {
+        final Map<String, Knob<?>> knobsById = new HashMap<>();
+        for (Knob<?> knob : getKnobs()) knobsById.put(knob.id, knob);
+
+        for (Object rawId : knobTag.func_150296_c()) {
+            final String id = (String) rawId;
+            switch (knobTag.func_150299_b(id)) {
+                case Constants.NBT.TAG_INT -> knobState.put(id, knobTag.getInteger(id));
+                case Constants.NBT.TAG_BYTE -> knobState.put(id, knobTag.getBoolean(id));
+                case Constants.NBT.TAG_STRING -> {
+                    final Object constant = findEnumValue(knobsById.get(id), knobTag.getString(id));
+                    if (constant != null) knobState.put(id, constant);
+                }
+                default -> {}
+            }
+        }
+    }
+
+    @Nullable
+    private static Object findEnumValue(@Nullable Knob<?> knob, String name) {
+        if (knob == null) return null;
+        for (Object value : knob.values()) {
+            if (value instanceof Enum<?>constant && constant.name()
+                .equals(name)) return value;
+        }
+        return null;
+    }
+
+    protected void migrateMachineModeNBT(NBTTagCompound aNBT) {}
 
     protected SingleRecipeCheck loadSingleRecipeChecker(NBTTagCompound aNBT) {
         return SingleRecipeCheck.tryLoad(getRecipeMap(), aNBT);
@@ -589,7 +646,9 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
         if ((mStructureChanged || aForceReset)) {
             clearHatches();
             structureErrors.clear();
+            knobState.clear();
             checkMachine(aBaseMetaTileEntity, mInventory[1], structureErrors);
+            processingLogic.clearCalculatorCache();
             mMachine = structureErrors.isEmpty();
 
             onStructureCheckFinished(aBaseMetaTileEntity);
@@ -608,6 +667,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
      */
     protected final boolean checkMachine_TT(IGregTechTileEntity aBaseMetaTileEntity) {
         structureErrors.clear();
+        knobState.clear();
         checkMachine(aBaseMetaTileEntity, mInventory[1], structureErrors);
         return structureErrors.isEmpty();
     }
@@ -840,7 +900,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
 
     protected void runMachine(IGregTechTileEntity aBaseMetaTileEntity, long aTick) {
         if (mMaxProgresstime > 0 && doRandomMaintenanceDamage()) {
-            if (onRunningTick(mInventory[1])) {
+            if (onRunningTick(mInventory[1]) && drainRunningFluids(aTick)) {
                 markDirty();
                 if (!polluteEnvironment(getPollutionPerTick(mInventory[1]))) {
                     stopMachine(ShutDownReasonRegistry.POLLUTION_FAIL);
@@ -872,11 +932,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
                         mOutputItems = null;
                         mProgresstime = 0;
                         mMaxProgresstime = 0;
-                        if (processingLogic != null) {
-                            recipesDone += Math.max(processingLogic.getCurrentParallels(), lastParallel);
-                        } else {
-                            recipesDone += 1;
-                        }
+                        recipesDone += getParallelOfLastRecipe();
                         mEfficiencyIncrease = 0;
                         mLastWorkingTick = mTotalRunTime;
                         if (aBaseMetaTileEntity.isAllowedToWork()) {
@@ -900,6 +956,36 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
             }
             if (mMaxProgresstime <= 0) mEfficiency = Math.max(0, mEfficiency - efficiencyDecrease);
         }
+    }
+
+    private boolean drainRunningFluids(long tick) {
+        final MachineSpec<?> spec = MachineSpec.of(getClass());
+        if (tick % 20 != 0 || !spec.needsRunningFluids()) return true;
+
+        for (FluidStack fluid : spec.listRunningFluids(readKnobs())) {
+            if (drainRunningFluid(fluid)) continue;
+            stopMachine(ShutDownReasonRegistry.outOfFluid(fluid));
+            return false;
+        }
+        return true;
+    }
+
+    protected boolean drainRunningFluid(FluidStack fluid) {
+        return depleteInput(fluid);
+    }
+
+    /** Drains {@code fluid} from the first hatch that has the whole amount. */
+    protected static boolean drainFromHatch(List<MTEHatch> hatches, FluidStack fluid) {
+        for (MTEHatch hatch : validMTEList(hatches)) {
+            final FluidStack drained = hatch.drain(ForgeDirection.UNKNOWN, fluid, true);
+            if (drained != null && drained.amount >= fluid.amount) return true;
+        }
+        return false;
+    }
+
+    protected final int getParallelOfLastRecipe() {
+        // both parallels are 0 when `checkProcessing()` doesn't run `processingLogic`
+        return Math.max(1, Math.max(processingLogic.getCurrentParallels(), lastParallel));
     }
 
     protected void outputAfterRecipe() {
@@ -1111,26 +1197,12 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
     }
 
     /**
-     * @deprecated Use {@link #createProcessingLogic()} or {@link #checkProcessing()}
-     */
-    @Deprecated
-    public boolean checkRecipe(ItemStack aStack) {
-        return false;
-    }
-
-    /**
      * Checks recipe and setup machine if it's successful.
      * <p>
      * For generic machine working with recipemap, use {@link #createProcessingLogic()} to make use of shared codebase.
      */
     @Nonnull
     public CheckRecipeResult checkProcessing() {
-        // If no logic is found, try legacy checkRecipe
-        if (processingLogic == null) {
-            return checkRecipe(mInventory[1]) ? CheckRecipeResultRegistry.SUCCESSFUL
-                : CheckRecipeResultRegistry.NO_RECIPE;
-        }
-
         setupProcessingLogic(processingLogic);
 
         CheckRecipeResult result = doCheckRecipe();
@@ -1165,22 +1237,121 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
      */
     protected void setupProcessingLogic(ProcessingLogic logic) {
         logic.clear();
-        logic.setMachine(this);
+        final KnobValues knobs = readKnobs();
+        logic.setKnobs(this, knobs)
+            .setParallelLimit(getPowerPanelParallelLimit());
         logic.setRecipeMapSupplier(this::getRecipeMap);
         logic.setVoidProtection(protectsExcessItem(), protectsExcessFluid());
-        logic.setBatchSize(isBatchModeEnabled() ? getMaxBatchSize() : 1);
+        logic.setBatchSize(getBatchSize(knobs));
         logic.setRecipeLocking(this, isRecipeLockingEnabled());
-        setProcessingLogicPower(logic);
+    }
+
+    protected int getPowerPanelParallelLimit() {
+        return alwaysMaxParallel ? Integer.MAX_VALUE : powerPanelMaxParallel;
+    }
+
+    /** A calculator that takes the whole input EU/t of the energy hatches as one amp, without a limit on tier skips. */
+    protected final OverclockCalculator createMaxInputCalculator(KnobValues knobs) {
+        return new OverclockCalculator().setEUt(knobs.maxInputEu())
+            .setAmperage(1)
+            .setAmperageOC(true)
+            .setUnlimitedTierSkips();
+    }
+
+    public GTRecipe adjustRecipe(KnobValues knobs, GTRecipe recipe) {
+        return recipe;
+    }
+
+    @Nonnull
+    public CheckRecipeResult validateRecipe(KnobValues knobs, GTRecipe recipe) {
+        return MachineSpec.of(getClass())
+            .validateRecipe(getRegisteredMachine(), knobs, recipe);
     }
 
     /**
-     * Initializes processing logic for use, specifically for power-related parameters. Unlike
-     * {@link #createProcessingLogic}, this method is called every time checking for recipes.
+     * Returns the machine of {@link GregTechAPI#METATILEENTITIES} at the machine id. A placed machine has run-time
+     * fields, and the registered machine has the constructor values of the machine id.
      */
-    protected void setProcessingLogicPower(ProcessingLogic logic) {
-        logic.setAvailableVoltage(getAverageInputVoltage());
-        logic.setAvailableAmperage(getProcessingAmperage());
-        logic.setAmperageOC(true);
+    protected final MTEMultiBlockBase getRegisteredMachine() {
+        final IGregTechTileEntity base = getBaseMetaTileEntity();
+        if (base == null) return this;
+        return (MTEMultiBlockBase) GregTechAPI.METATILEENTITIES[base.getMetaTileID()];
+    }
+
+    @Nullable
+    @SuppressWarnings("unchecked")
+    public final <T> T getKnob(Knob<T> knob) {
+        return (T) knobState.get(knob.id);
+    }
+
+    @SuppressWarnings("unchecked")
+    public final <T> T getKnob(Knob<T> knob, T unsetValue) {
+        return (T) knobState.getOrDefault(knob.id, unsetValue);
+    }
+
+    public final <T> void setKnob(Knob<T> knob, T value) {
+        knobState.put(knob.id, value);
+    }
+
+    /** Returns the tooltip lines of the behaviours of the spec of this machine. */
+    public final List<String> describeSpec() {
+        return MachineSpec.of(getClass())
+            .describe(getRegisteredMachine());
+    }
+
+    @Nullable
+    @Override
+    public NeiRecipeView getNeiRecipeView() {
+        return MachineSpec.of(getClass())
+            .createNeiRecipeView(getRegisteredMachine());
+    }
+
+    /** Returns the knobs of the machine. The energy hatch knob has only the hatches that fit the structure. */
+    public final List<Knob<?>> getKnobs() {
+        final List<Knob<?>> knobs = new ArrayList<>();
+        for (Knob<?> knob : collectKnobs().getKnobs()) {
+            if (knob.id.equals(Knobs.ENERGY_HATCH.id))
+                knobs.add(Knobs.ENERGY_HATCH.withValues(this::listFittingHatches));
+            else knobs.add(knob);
+        }
+        return Collections.unmodifiableList(knobs);
+    }
+
+    @Nonnull
+    protected List<EnergyHatch> listFittingHatches() {
+        return Knobs.ENERGY_HATCH.values();
+    }
+
+    public final int getBatchSize(KnobValues knobs) {
+        return supportsBatchMode() && knobs.get(Knobs.BATCH_MODE) ? getMaxBatchSize() : 1;
+    }
+
+    public final KnobValues readKnobs() {
+        final KnobValues.Energy energy = new KnobValues.Energy(
+            getAverageInputVoltage(),
+            getProcessingAmperage(),
+            getMaxInputAmps(),
+            getMaxInputVoltage(),
+            getMaxInputEu());
+        return collectKnobs().readValues(energy);
+    }
+
+    private KnobList collectKnobs() {
+        final KnobList knobs = new KnobList();
+        final List<MachineMode> modes = getMachineModes();
+        if (!modes.isEmpty()) knobs.add(Knobs.mode(modes), this::getCurrentMachineMode);
+        if (supportsBatchMode()) knobs.add(Knobs.BATCH_MODE, this::isBatchModeEnabled);
+        declareKnobs(knobs);
+        return knobs;
+    }
+
+    /**
+     * Adds each knob of the machine with a getter that reads the value from the placed machine. The default adds the
+     * knobs of the {@link MachineSpec}.
+     */
+    protected void declareKnobs(KnobList knobs) {
+        MachineSpec.of(getClass())
+            .declareKnobs(this, knobs);
     }
 
     private long getProcessingAmperage() {
@@ -1188,11 +1359,32 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
             : getMaxInputAmps();
     }
 
-    private long getPatternMaxRecipeEUt() {
-        final ProcessingLogic logic = createProcessingLogic();
-        final ProcessingLogic power = logic == null ? new ProcessingLogic() : logic;
-        setProcessingLogicPower(power);
-        return power.getPatternMaxRecipeEUt();
+    @Nullable
+    public EnergyHatch getBestEnergyHatch() {
+        EnergyHatch best = null;
+        for (MTEHatch hatch : getExoticAndNormalEnergyHatchList()) {
+            best = pickBetterHatch(best, EnergyHatch.of(hatch));
+        }
+        return best;
+    }
+
+    private static EnergyHatch pickBetterHatch(@Nullable EnergyHatch best, @Nullable EnergyHatch hatch) {
+        final boolean isBetter = hatch != null && (best == null || hatch.getEUt() > best.getEUt());
+        return isBetter ? hatch : best;
+    }
+
+    public int countEnergyHatches() {
+        return getExoticAndNormalEnergyHatchList().size();
+    }
+
+    /**
+     * Returns the calculator of the machine for {@code knobs}. {@link OverclockCalculator#forRecipe} adds the numbers
+     * of each recipe. The method reads only {@code knobs}, so a planner gets the numbers of a machine that isn't
+     * placed.
+     */
+    public OverclockCalculator createCalculator(KnobValues knobs) {
+        return MachineSpec.of(getClass())
+            .createCalculator(getRegisteredMachine(), knobs);
     }
 
     /** Returns an immutable recipe filter with value equality for the current machine configuration. */
@@ -1216,7 +1408,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
         final SingleRecipeCheck lock = isRecipeLockingEnabled() ? getSingleRecipeCheck() : null;
         return PatternTargetKey.ofSets(
             maps,
-            getPatternMaxRecipeEUt(),
+            createCalculator(readKnobs()).getPatternMaxRecipeEUt(),
             getPatternItemSets(hatch, maps),
             lock == null ? null : lock.getRecipe(),
             getPatternRecipeFilter());
@@ -2316,7 +2508,48 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
 
     @Override
     public RecipeMap<?> getRecipeMap() {
-        return null;
+        MachineMode mode = getCurrentMachineMode();
+        return mode == null ? null : mode.recipeMap();
+    }
+
+    @Nullable
+    public final MachineMode getCurrentMachineMode() {
+        List<MachineMode> modes = getMachineModes();
+        if (modes.isEmpty()) return null;
+        int index = getMachineMode();
+        return modes.get(index >= 0 && index < modes.size() ? index : 0);
+    }
+
+    /** Returns the index of the mode with {@code recipeMap}, or -1 unless exactly one mode has {@code recipeMap}. */
+    public int getMachineModeFor(@Nonnull RecipeMap<?> recipeMap) {
+        List<MachineMode> modes = getMachineModes();
+        int found = -1;
+        for (int index = 0; index < modes.size(); index++) {
+            if (modes.get(index)
+                .recipeMap() != recipeMap) continue;
+            if (found != -1) return -1;
+            found = index;
+        }
+        return found;
+    }
+
+    /** The default returns the modes of the {@link MachineSpec}. An override returns a static constant. */
+    @Nonnull
+    public List<MachineMode> getMachineModes() {
+        return MachineSpec.of(getClass())
+            .modes();
+    }
+
+    @Nonnull
+    @Override
+    public Collection<RecipeMap<?>> getAvailableRecipeMaps() {
+        List<MachineMode> modes = getMachineModes();
+        if (modes.isEmpty()) return IControllerWithOptionalFeatures.super.getAvailableRecipeMaps();
+        Set<RecipeMap<?>> maps = new LinkedHashSet<>();
+        for (MachineMode mode : modes) {
+            if (mode.recipeMap() != null) maps.add(mode.recipeMap());
+        }
+        return new ArrayList<>(maps);
     }
 
     /**
@@ -2326,7 +2559,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
      */
     @ApiStatus.OverrideOnly
     protected ProcessingLogic createProcessingLogic() {
-        return null;
+        return new ProcessingLogic();
     }
 
     public void updateSlots() {
@@ -2751,9 +2984,8 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
                         .translateToLocalFormatted("GT5U.multiblock.scanner.mei", formatNumber(totalInputPower)));
             }
 
-            if (processingLogic != null) {
-                setupProcessingLogic(processingLogic);
-                long maxRecipeEUt = processingLogic.getMaxAllowedRecipeEUt();
+            if (getRecipeMap() != null) {
+                long maxRecipeEUt = createCalculator(readKnobs()).getMaxAllowedRecipeEUt();
                 byte recipeTier = GTUtility.getTier(maxRecipeEUt);
                 if (recipeTier == 15) {
                     info.add(StatCollector.translateToLocal("GT5U.multiblock.scanner.mrv_infinite"));
@@ -2971,14 +3203,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
             currentTip.add(tooltip);
         }
 
-        if (tag.hasKey("mode")) {
-            currentTip.add(
-                StatCollector.translateToLocal("GT5U.multiblock.runningMode") + " "
-                    + EnumChatFormatting.WHITE
-                    + tag.getString("mode")
-                    + EnumChatFormatting.RESET);
-        }
-
+        currentTip.addAll(describeWailaSpec(tag));
         getExtraWailaBody(itemStack, currentTip, tag, accessor, config);
 
         if (tag.getBoolean("incompleteStructure")) {
@@ -2987,6 +3212,20 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
         }
 
         super.getWailaBody(itemStack, currentTip, accessor, config);
+    }
+
+    /** Returns the WAILA lines of the mode and of the {@code showInWaila()} calls of the spec. */
+    protected final List<String> describeWailaSpec(NBTTagCompound tag) {
+        final List<String> lines = new ArrayList<>();
+        if (tag.hasKey("modeKey")) {
+            final String heading = translateToLocal("GT5U.multiblock.runningMode");
+            final String modeName = translateToLocal(tag.getString("modeKey"));
+            lines.add(translateToLocalFormatted("gt.spec.waila_mode", heading, modeName));
+        }
+        lines.addAll(
+            MachineSpec.of(getClass())
+                .describeWailaValues(tag.getCompoundTag("specValues")));
+        return lines;
     }
 
     public final void getMTEWailaBody(ItemStack itemStack, List<String> currentTip, IWailaDataAccessor accessor,
@@ -3008,6 +3247,13 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
         tag.setInteger("maxProgress", mMaxProgresstime);
         tag.setBoolean("incompleteStructure", (getErrorDisplayID() & 64) != 0);
         tag.setInteger("maxParallelRecipes", localMaxParallel);
+
+        final MachineMode mode = getCurrentMachineMode();
+        if (mode != null) tag.setString("modeKey", mode.nameKey());
+        final NBTTagCompound specValues = MachineSpec.of(getClass())
+            .writeWailaValues(getRegisteredMachine(), readKnobs());
+        tag.setTag("specValues", specValues);
+
         boolean recipeLocked = isRecipeLockingEnabled();
         tag.setBoolean("isLockedToRecipe", recipeLocked);
         SingleRecipeCheck lockedRecipe = getSingleRecipeCheck();
@@ -3448,13 +3694,8 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
         return true;
     }
 
-    /**
-     * Do not use this method as a supplier to ProcessingLogic, use getTrueParallel()
-     *
-     * @return The absolute maximum number of parallels possible right now.
-     */
-    public int getMaxParallelRecipes() {
-        return 1;
+    public final int getMaxParallelRecipes() {
+        return createCalculator(readKnobs()).getParallel();
     }
 
     /**
@@ -3499,20 +3740,9 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
         return new Pos2d(26, 91);
     }
 
-    /**
-     * Creates the icon list for this machine. Override this and add the overlays to machineModeIcons in order.
-     */
-    public void setMachineModeIcons() {
-
-    }
-
-    /**
-     * Override this if you are a multi-machine and want a GUI button. You will also want to override
-     * setMachineModeIcons(). Override nextMachineMode() if you have more than 2 modes.
-     */
     @Override
     public boolean supportsMachineModeSwitch() {
-        return false;
+        return getMachineModes().size() > 1;
     }
 
     @Override
@@ -3521,13 +3751,15 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
     }
 
     @Override
-    public UITexture getMachineModeIcon(int index) {
-        if (index > machineModeIcons.size() - 1) return null;
-        return machineModeIcons.get(index);
+    public String getMachineModeKey() {
+        MachineMode mode = getCurrentMachineMode();
+        return mode == null ? IControllerWithOptionalFeatures.super.getMachineModeKey() : mode.nameKey();
     }
 
     @Override
     public void setMachineMode(int index) {
+        List<MachineMode> modes = getMachineModes();
+        if (!modes.isEmpty() && (index < 0 || index >= modes.size() || !isMachineModeAvailable(index))) return;
         machineMode = index;
         // The machine is likely using a different recipemap now
         // Clear the cached recipe
@@ -3537,13 +3769,21 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
 
     @Override
     public int nextMachineMode() {
+        List<MachineMode> modes = getMachineModes();
+        if (!modes.isEmpty()) {
+            for (int step = 1; step < modes.size(); step++) {
+                int index = (getMachineMode() + step) % modes.size();
+                if (isMachineModeAvailable(index)) return index;
+            }
+            return getMachineMode();
+        }
         if (machineMode == 0) return 1;
         else return 0;
     }
 
-    @Override
-    public Pos2d getMachineModeSwitchButtonPos() {
-        return new Pos2d(80, 91);
+    /** {@code index} is in range of {@link #getMachineModes}. */
+    public boolean isMachineModeAvailable(int index) {
+        return true;
     }
 
     @Override
@@ -3652,15 +3892,10 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
                 .setPos(10, 7)
                 .setSize(182, 79));
 
-        if (supportsMachineModeSwitch() && machineModeIcons == null) {
-            machineModeIcons = new ArrayList<>(4);
-            setMachineModeIcons();
-        }
         builder.widget(createPowerSwitchButton(builder))
             .widget(createVoidExcessButton(builder))
             .widget(createMuffleButton(builder, this.canBeMuffled()))
             .widget(createInputSeparationButton(builder))
-            .widget(createModeSwitchButton(builder))
             .widget(createBatchModeButton(builder))
             .widget(createLockToSingleRecipeButton(builder))
             .widget(createStructureUpdateButton(builder));

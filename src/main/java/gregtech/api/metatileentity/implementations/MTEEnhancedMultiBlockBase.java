@@ -1,8 +1,16 @@
 package gregtech.api.metatileentity.implementations;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Set;
+import java.util.function.Predicate;
 
 import javax.annotation.Nonnegative;
+import javax.annotation.Nonnull;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -25,11 +33,14 @@ import com.gtnewhorizon.structurelib.alignment.constructable.IConstructable;
 import com.gtnewhorizon.structurelib.alignment.enumerable.ExtendedFacing;
 import com.gtnewhorizon.structurelib.alignment.enumerable.Flip;
 import com.gtnewhorizon.structurelib.alignment.enumerable.Rotation;
+import com.gtnewhorizon.structurelib.structure.AutoPlaceEnvironment;
 import com.gtnewhorizon.structurelib.structure.IItemSource;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.IStructureElement;
+import com.gtnewhorizon.structurelib.structure.IStructureElement.BlocksToPlace;
 import com.gtnewhorizon.structurelib.structure.IStructureWalker;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
+import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 
 import cpw.mods.fml.common.network.NetworkRegistry;
 import cpw.mods.fml.relauncher.Side;
@@ -38,10 +49,12 @@ import gregtech.api.GregTechAPI;
 import gregtech.api.enums.HatchElement;
 import gregtech.api.enums.SoundResource;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.knob.EnergyHatch;
 import gregtech.api.structure.StructureChecker;
 import gregtech.api.structure.error.ErrorType;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrors;
+import gregtech.api.util.GTCreativeHatchSource;
 import gregtech.api.util.GTUtility;
 import gregtech.client.GTSoundLoop;
 import gregtech.client.volumetric.ISoundPosition;
@@ -150,6 +163,59 @@ public abstract class MTEEnhancedMultiBlockBase<T extends MTEEnhancedMultiBlockB
      */
     @Override
     public abstract IStructureDefinition<T> getStructureDefinition();
+
+    /**
+     * Returns the energy hatches that the hatch elements of the structure accept. Returns all registered hatches when
+     * the structure doesn't have an energy hatch element.
+     */
+    @Nonnull
+    @Override
+    protected List<EnergyHatch> listFittingHatches() {
+        final List<EnergyHatch> registered = super.listFittingHatches();
+        if (!(getStructureDefinition() instanceof StructureDefinition<T>definition)) return registered;
+
+        @SuppressWarnings("unchecked")
+        final T machine = (T) this;
+        // some machines accept a hatch up to the tier of the trigger's stack size
+        final ItemStack trigger = getStackForm(64);
+        final AutoPlaceEnvironment environment = AutoPlaceEnvironment
+            .fromLegacy(GTCreativeHatchSource.instance, null, message -> {});
+        final Set<String> descriptions = new HashSet<>();
+        Predicate<ItemStack> acceptsItem = item -> false;
+        for (IStructureElement<T> element : collectElements(definition)) {
+            // `LazyStructureElement` returns a description only after a call of another method
+            final BlocksToPlace blocks = element.getBlocksToPlace(machine, null, 0, 0, 0, trigger, environment);
+            if (blocks != null) acceptsItem = acceptsItem.or(blocks.getPredicate());
+            final List<String> description = element.getDescription(machine);
+            if (description != null) descriptions.addAll(description);
+        }
+
+        final List<EnergyHatch> fitting = new ArrayList<>(selectFitting(registered, false, descriptions, acceptsItem));
+        fitting.addAll(selectFitting(registered, true, descriptions, acceptsItem));
+        fitting.sort(Comparator.comparingLong(EnergyHatch::getEUt));
+        return fitting.isEmpty() ? registered : fitting;
+    }
+
+    private static <T> Set<IStructureElement<T>> collectElements(StructureDefinition<T> definition) {
+        final Set<IStructureElement<T>> elements = Collections.newSetFromMap(new IdentityHashMap<>());
+        for (String piece : definition.getShapes()
+            .keySet()) {
+            Collections.addAll(elements, definition.getStructureFor(piece));
+        }
+        return elements;
+    }
+
+    private static List<EnergyHatch> selectFitting(List<EnergyHatch> registered, boolean isExotic,
+        Set<String> descriptions, Predicate<ItemStack> acceptsItem) {
+        final List<EnergyHatch> described = registered.stream()
+            .filter(hatch -> hatch.isExotic() == isExotic && hatch.isDescribedIn(descriptions))
+            .toList();
+        final List<EnergyHatch> accepted = described.stream()
+            .filter(hatch -> acceptsItem.test(hatch.getItem()))
+            .toList();
+        // the item filter of a hatch element can reject each hatch that the description of the element names
+        return accepted.isEmpty() ? described : accepted;
+    }
 
     @Override
     public String[] getStructureDescription(ItemStack stackSize) {

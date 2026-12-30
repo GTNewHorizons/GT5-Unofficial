@@ -63,6 +63,7 @@ public class TooltipHelper {
     public static final EnumChatFormatting EU_USAGE_COLOR = EnumChatFormatting.YELLOW;
     /** For heat values. */
     public static final EnumChatFormatting HEAT_COLOR = EnumChatFormatting.RED;
+    public static final EnumChatFormatting PERFECT_OVERCLOCK_COLOR = EnumChatFormatting.LIGHT_PURPLE;
     /** For hot things. */
     public static final EnumChatFormatting HOT_COLOR = EnumChatFormatting.RED;
     /** For values relating to electron volts like eV, KeV, MeV and GeV. */
