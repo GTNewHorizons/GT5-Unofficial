@@ -21,9 +21,11 @@ import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.interfaces.tileentity.RecipeMapWorkable;
+import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.objects.ItemData;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.maps.FuelBackend;
+import gregtech.api.util.FuelCalculator;
 import gregtech.api.util.GTOreDictUnificator;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
@@ -270,6 +272,26 @@ public abstract class MTEBasicGenerator extends MTEBasicTank implements RecipeMa
     public abstract int getPollution();
 
     public abstract int getEfficiency();
+
+    /** The method reads only {@code knobs}, so a planner gets the numbers of a generator that isn't placed. */
+    public FuelCalculator createFuelCalculator(KnobValues knobs) {
+        final long ratedEUt = V[mTier];
+        return new FuelCalculator().setOutput(ratedEUt)
+            .setFuelRule((calculator, fuel) -> {
+                final long fuelEU = computeFuelEU(fuel);
+                return calculator.setEUPerLitre(fuelEU)
+                    .setFuelUse((double) ratedEUt / fuelEU);
+            });
+    }
+
+    /** Returns the EU per litre, or the EU per item of a solid fuel. */
+    private long computeFuelEU(GTRecipe fuel) {
+        final long percentEU = (long) fuel.mSpecialValue * getEfficiency();
+        final ItemStack fuelItem = fuel.getRepresentativeInput(0);
+        final boolean isSolid = fuelItem != null && GTUtility.getFluidForFilledItem(fuelItem, true) == null;
+        // `mSpecialValue` of a solid fuel is in thousands of EU
+        return isSolid ? percentEU * 10 : percentEU / 100;
+    }
 
     public int consumedFluidPerOperation(FluidStack aLiquid) {
         return 1;

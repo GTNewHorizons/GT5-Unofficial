@@ -29,9 +29,8 @@ public class TurbineFuelDumper extends DataDumper {
     @Desugar
     private record FuelGroup(String label, List<FuelEntry> entries) {}
 
-    // Steam EU/L values are game-engine constants, not stored in RecipeMaps.
-    // Factor 0.5 comes from MTELargeTurbineSteam.fluidIntoPower() (* 0.5f).
-    // Dense variants are 1000x more energy-dense.
+    // Steam EU/L values are game-engine constants, not stored in RecipeMaps. Factor 0.5 is EU_PER_LITRE in
+    // MTELargeTurbineSteam. Dense variants are 1000x more energy-dense.
     private static final List<FuelEntry> STEAM_ENTRIES = Arrays.asList(
         new FuelEntry("Steam", 0.5, null),
         new FuelEntry("SH Steam", 1.0, null),
