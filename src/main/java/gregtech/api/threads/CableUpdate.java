@@ -11,14 +11,14 @@ import gregtech.api.interfaces.tileentity.IMachineBlockUpdateable;
 import gregtech.api.metatileentity.BaseMetaPipeEntity;
 import gregtech.api.metatileentity.implementations.MTECable;
 
-public class RunnableCableUpdate extends RunnableMachineUpdate {
+public class CableUpdate extends MachineUpdate {
 
-    RunnableCableUpdate(RunnableUpdateManager manager, World aWorld, int posX, int posY, int posZ) {
+    CableUpdate(UpdateManager manager, World aWorld, int posX, int posY, int posZ) {
         super(manager, aWorld, posX, posY, posZ);
     }
 
     @Override
-    public void run() {
+    public void processUpdates() {
         int posX, posY, posZ;
         try {
             while (!tQueue.isEmpty()) {

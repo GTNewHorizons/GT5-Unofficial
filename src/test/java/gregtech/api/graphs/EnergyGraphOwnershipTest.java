@@ -29,7 +29,7 @@ import gregtech.api.metatileentity.BaseMetaTileEntity;
 import gregtech.api.metatileentity.MetaPipeEntity;
 import gregtech.api.metatileentity.implementations.MTECable;
 import gregtech.api.metatileentity.implementations.MTETransformer;
-import gregtech.api.threads.RunnableUpdateManager;
+import gregtech.api.threads.UpdateManager;
 import gregtech.common.GTProxy;
 import ic2.api.energy.tile.IEnergySink;
 
@@ -39,7 +39,7 @@ class EnergyGraphOwnershipTest {
     private World world;
     private final Map<String, TileEntity> tiles = new HashMap<>();
     private final AtomicInteger tick = new AtomicInteger();
-    private final RunnableUpdateManager updateManager = new RunnableUpdateManager();
+    private final UpdateManager updateManager = new UpdateManager();
     private GTProxy previousProxy;
 
     @BeforeEach
@@ -47,7 +47,7 @@ class EnergyGraphOwnershipTest {
         BaseMetaPipeEntity.clearManagedCables();
         previousProxy = GTMod.proxy;
         GTMod.proxy = mock(GTProxy.class);
-        when(GTMod.proxy.getRunnableUpdateManager()).thenReturn(updateManager);
+        when(GTMod.proxy.getUpdateManager()).thenReturn(updateManager);
         servers = mockStatic(MinecraftServer.class);
         MinecraftServer server = mock(MinecraftServer.class);
         servers.when(MinecraftServer::getServer)

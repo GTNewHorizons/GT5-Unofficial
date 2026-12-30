@@ -622,9 +622,9 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
             .getWorld()
             .getTileEntity(renderPos.posX, renderPos.posY, renderPos.posZ);
 
-        boolean wasStructureCheckEnabled = GTMod.proxy.getRunnableUpdateManager()
+        boolean wasStructureCheckEnabled = GTMod.proxy.getUpdateManager()
             .isEnabled();
-        GTMod.proxy.getRunnableUpdateManager()
+        GTMod.proxy.getUpdateManager()
             .setEnabled(false);
 
         switch (data.getRingAmount()) {
@@ -640,7 +640,7 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
             default -> destroyFirstRing();
         }
 
-        GTMod.proxy.getRunnableUpdateManager()
+        GTMod.proxy.getUpdateManager()
             .setEnabled(wasStructureCheckEnabled);
 
         rendererTileEntity.setRenderRotation(getRotation(), getDirection());
@@ -656,9 +656,9 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
             .getWorld()
             .setBlock(renderPos.posX, renderPos.posY, renderPos.posZ, Blocks.air);
 
-        boolean wasStructureCheckEnabled = GTMod.proxy.getRunnableUpdateManager()
+        boolean wasStructureCheckEnabled = GTMod.proxy.getUpdateManager()
             .isEnabled();
-        GTMod.proxy.getRunnableUpdateManager()
+        GTMod.proxy.getUpdateManager()
             .setEnabled(false);
 
         switch (data.getRingAmount()) {
@@ -674,7 +674,7 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
             default -> buildFirstRing();
         }
 
-        GTMod.proxy.getRunnableUpdateManager()
+        GTMod.proxy.getUpdateManager()
             .setEnabled(wasStructureCheckEnabled);
 
         data.setRenderActive(false);
