@@ -52,9 +52,13 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.items.MetaGeneratedTool;
+import gregtech.api.logic.MachineMode;
+import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.knob.StructureKnobs;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.modularui2.GTGuiTextures;
-import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
@@ -65,20 +69,28 @@ import gregtech.api.structure.StructureWrapper;
 import gregtech.api.structure.StructureWrapperInstanceInfo;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.GTRecipe;
+import gregtech.api.util.GTRecipeBuilder;
 import gregtech.api.util.GTRecipeConstants;
 import gregtech.api.util.GTStructureUtility;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.ItemEjectionHelper;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
-import gregtech.common.misc.GTStructureChannels;
+import gregtech.api.util.OverclockCalculator;
 import gregtech.common.tileentities.storage.MTEDigitalChestBase;
 
 @IMetaTileEntity.SkipGenerateDescription
 public class MTEDecayWarehouse extends MTEExtendedPowerMultiBlockBase<MTEDecayWarehouse> implements
     ISurvivalConstructable, IStructureProvider<MTEDecayWarehouse>, ISuperChestAcceptor, ICasingTextureProvider {
 
-    private static final int MODE_NORMAL = 0, MODE_EXPORT = 1;
+    private static final MachineMode NORMAL = new MachineMode(
+        RecipeMaps.isotopeDecay,
+        "GT5U.DECAY_WAREHOUSE.mode.normal",
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_PACKAGER);
+    private static final MachineMode EXPORT = new MachineMode(
+        RecipeMaps.isotopeDecay,
+        "GT5U.DECAY_WAREHOUSE.mode.exporting",
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_UNPACKAGER);
+
     public static final double EPSILON = 0.00001;
     public static final long EU_PER_IO = 512L;
     public static final int CAPACITY_DIVISOR = 400;
@@ -93,6 +105,22 @@ public class MTEDecayWarehouse extends MTEExtendedPowerMultiBlockBase<MTEDecayWa
     private final ArrayList<ItemStack> pendingInputs = new ArrayList<>();
 
     private MTEDigitalChestBase superChest;
+
+    private static final int IO_CYCLE_TICKS = 20;
+    private static final double USABLE_POWER_FRACTION = 0.95;
+    /** The recipe moves one item into or out of the warehouse. */
+    private static final GTRecipe ITEM_TRANSFER = GTRecipeBuilder.empty()
+        .eut(EU_PER_IO)
+        .duration(IO_CYCLE_TICKS)
+        .build()
+        .orElseThrow();
+    // item quota is in the markdown tooltip
+    public static final MachineSpec<MTEDecayWarehouse> SPEC = MachineSpec.machineBuilder(MTEDecayWarehouse.class)
+        .modes(NORMAL, EXPORT)
+        .hidden(
+            hidden -> hidden.noOverclocks()
+                .parallels((machine, knobs) -> countItemQuota(knobs)))
+        .build();
 
     public MTEDecayWarehouse(int aID, String aName, String aNameRegional) {
         super(aID, aName, aNameRegional);
@@ -145,7 +173,7 @@ public class MTEDecayWarehouse extends MTEExtendedPowerMultiBlockBase<MTEDecayWa
     @Override
     public IStructureDefinition<MTEDecayWarehouse> compile(String[][] def) {
         structure.addCasing('A', Casings.SuperChest)
-            .withChannel(GTStructureChannels.SUPER_CHEST);
+            .withChannel(StructureKnobs.SUPER_CHEST);
         structure.addCasing('B', RadiationProofMachineCasing)
             .withHatches(1, 8, Arrays.asList(Maintenance, Energy, InputBus, OutputBus));
         structure.addCasing('C', ICasing.ofBlock(new BlockMeta(Blocks.water, 0)))
@@ -216,6 +244,7 @@ public class MTEDecayWarehouse extends MTEExtendedPowerMultiBlockBase<MTEDecayWa
                 ImmutableMap.<String, Object>builder()
                     .put("capacity_divisor", formatNumber(CAPACITY_DIVISOR))
                     .put("eu_per_io", formatNumber(EU_PER_IO))
+                    .put("usable_percent", formatNumber(USABLE_POWER_FRACTION * 100))
                     .build())
             .beginStructureBlock(5, 3, 5, true)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_2nd_layer"))
@@ -229,7 +258,7 @@ public class MTEDecayWarehouse extends MTEExtendedPowerMultiBlockBase<MTEDecayWa
             .addStructureInfo("")
             .addStructureFooter(StatCollector.translateToLocal("gt.mbtt.structure.decay_water_place_manually"))
             .addStructureFooter(StatCollector.translateToLocal("gt.mbtt.structure.decay_no_isotopes_in_chest"))
-            .addSubChannel(GTStructureChannels.SUPER_CHEST)
+            .addSubChannel(StructureKnobs.SUPER_CHEST)
             .toolTipFinisher();
         // spotless:on
         return tt;
@@ -275,21 +304,6 @@ public class MTEDecayWarehouse extends MTEExtendedPowerMultiBlockBase<MTEDecayWa
     }
 
     @Override
-    public boolean supportsMachineModeSwitch() {
-        return true;
-    }
-
-    @Override
-    public String getMachineModeKey() {
-        return machineMode == MODE_NORMAL ? "GT5U.DECAY_WAREHOUSE.mode.normal" : "GT5U.DECAY_WAREHOUSE.mode.exporting";
-    }
-
-    @Override
-    public RecipeMap<?> getRecipeMap() {
-        return RecipeMaps.isotopeDecay;
-    }
-
-    @Override
     public VoidingMode getDefaultVoidingMode() {
         return VoidingMode.VOID_NONE;
     }
@@ -325,7 +339,7 @@ public class MTEDecayWarehouse extends MTEExtendedPowerMultiBlockBase<MTEDecayWa
 
         decayRate = 0;
 
-        if (machineMode == MODE_NORMAL && currentRecipe != null) {
+        if (getCurrentMachineMode() == NORMAL && currentRecipe != null) {
             double halfLife = currentRecipe.getMetadataOrDefault(GTRecipeConstants.HALF_LIFE, 0d);
 
             double ratio = Math.exp(-Math.log(2) / halfLife);
@@ -337,7 +351,7 @@ public class MTEDecayWarehouse extends MTEExtendedPowerMultiBlockBase<MTEDecayWa
             storedProduct += consumed;
         }
 
-        if (machineMode == MODE_EXPORT) {
+        if (getCurrentMachineMode() == EXPORT) {
             if (storedIsotope < EPSILON) {
                 isotope = null;
                 storedIsotope = 0;
@@ -412,15 +426,21 @@ public class MTEDecayWarehouse extends MTEExtendedPowerMultiBlockBase<MTEDecayWa
         return MathHelper.floor_double(getWarehouseCapacity() - storedIsotope - storedProduct);
     }
 
+    // a single energy hatch counts at 1A
+    private static int countItemQuota(KnobValues knobs) {
+        final boolean hasOneHatch = knobs.get(Knobs.ENERGY_HATCH_COUNT) <= 1;
+        final long availableEUt = hasOneHatch ? knobs.maxInputVoltage() : knobs.maxInputEu();
+        return GTUtility.safeInt((long) (availableEUt * USABLE_POWER_FRACTION) / EU_PER_IO, 0);
+    }
+
     @Override
     public @NotNull CheckRecipeResult checkProcessing() {
-        long availableEUt = mEnergyHatches.size() > 1 ? getMaxInputPower() : getMaxInputVoltage();
+        final OverclockCalculator calculator = createCalculator(readKnobs()).forRecipe(ITEM_TRANSFER)
+            .calculate();
+        int remainingIOQuota = calculator.getParallel();
+        final long euPerItem = remainingIOQuota == 0 ? 0 : calculator.getConsumption() / remainingIOQuota;
 
-        availableEUt = (long) (availableEUt * 0.95);
-
-        int remainingIOQuota = GTUtility.safeInt(availableEUt / EU_PER_IO, 0);
-
-        mMaxProgresstime = 20;
+        mMaxProgresstime = calculator.getDuration();
         mEfficiency = 10_000;
         lEUt = 0;
 
@@ -439,14 +459,14 @@ public class MTEDecayWarehouse extends MTEExtendedPowerMultiBlockBase<MTEDecayWa
             if (ejected > 0) {
                 storedProduct -= ejected;
                 remainingIOQuota -= ejected;
-                lEUt -= EU_PER_IO * ejected;
+                lEUt -= euPerItem * ejected;
 
                 outputs.add(GTUtility.copyAmountUnsafe(ejected, product));
             }
         }
 
         // eject any isotope dusts if we're in export mode
-        if (machineMode == MODE_EXPORT && remainingIOQuota > 0 && isotope != null) {
+        if (getCurrentMachineMode() == EXPORT && remainingIOQuota > 0 && isotope != null) {
             int isotopeAmount = MathHelper.floor_double(storedIsotope + EPSILON);
 
             if (isotopeAmount > 0) {
@@ -457,7 +477,7 @@ public class MTEDecayWarehouse extends MTEExtendedPowerMultiBlockBase<MTEDecayWa
                 if (ejected > 0) {
                     storedIsotope -= ejected;
                     remainingIOQuota -= ejected;
-                    lEUt -= EU_PER_IO * ejected;
+                    lEUt -= euPerItem * ejected;
 
                     outputs.add(GTUtility.copyAmountUnsafe(ejected, isotope));
                 }
@@ -466,7 +486,7 @@ public class MTEDecayWarehouse extends MTEExtendedPowerMultiBlockBase<MTEDecayWa
 
         mOutputItems = outputs.toArray(new ItemStack[0]);
 
-        if (machineMode == MODE_NORMAL && Math.min(getAvailableCapacity(), remainingIOQuota) > 0) {
+        if (getCurrentMachineMode() == NORMAL && Math.min(getAvailableCapacity(), remainingIOQuota) > 0) {
             ArrayList<ItemStack> inputs = getStoredInputs();
 
             if (isotope == null) {
@@ -497,7 +517,7 @@ public class MTEDecayWarehouse extends MTEExtendedPowerMultiBlockBase<MTEDecayWa
                     if (depleteInput(toConsume)) {
                         pendingInputs.add(toConsume);
                         remainingIOQuota -= toConsume.stackSize;
-                        lEUt -= EU_PER_IO * toConsume.stackSize;
+                        lEUt -= euPerItem * toConsume.stackSize;
                         if (remainingIOQuota <= 0) break;
                     }
                 }
@@ -625,12 +645,5 @@ public class MTEDecayWarehouse extends MTEExtendedPowerMultiBlockBase<MTEDecayWa
         info.add("Capacity: " + BLUE + getWarehouseCapacity());
 
         return info.toArray(new String[0]);
-    }
-
-    @Override
-    protected @NotNull MTEMultiBlockBaseGui<?> getGui() {
-        return super.getGui().withMachineModeIcons(
-            GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_PACKAGER,
-            GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_UNPACKAGER);
     }
 }

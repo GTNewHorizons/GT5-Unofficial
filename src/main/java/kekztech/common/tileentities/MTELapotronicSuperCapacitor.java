@@ -59,6 +59,7 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.knob.StructureKnobs;
 import gregtech.api.metatileentity.implementations.MTEEnhancedMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.metatileentity.implementations.MTEHatchDynamo;
@@ -77,7 +78,6 @@ import gregtech.api.util.LongRunningAverage;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.common.gui.modularui.multiblock.MTELapotronicSuperCapacitorGui;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
-import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.misc.WirelessNetworkManager;
 import gregtech.common.tileentities.machines.multi.drone.MTEHatchDroneDownLink;
 import kekztech.common.Blocks;
@@ -205,7 +205,7 @@ public class MTELapotronicSuperCapacitor extends MTEEnhancedMultiBlockBase<MTELa
             buildHatchAdder(
                 MTELapotronicSuperCapacitor.class).atLeast(LSCHatchElement.Energy, LSCHatchElement.Dynamo, Maintenance)
                     .hatchItemFilterAnd(
-                        (t, h) -> GTStructureChannels.BOROGLASS.getValue(h) < 6
+                        (t, h) -> StructureKnobs.GLASS.getValue(h) < 6
                             ? filterByMTEClass(ImmutableList.of(MTEHatchEnergyTunnel.class, MTEHatchDynamoTunnel.class))
                                 .negate()
                             : s -> true)
@@ -224,7 +224,7 @@ public class MTELapotronicSuperCapacitor extends MTEEnhancedMultiBlockBase<MTELa
                 onlyIf(
                     te -> te.topState != TopState.Top,
                     onElementPass(te -> te.topState = TopState.NotTop, CellElement.INSTANCE))))
-        .addElement('C', GTStructureChannels.LSC_CAPACITOR.use(CellElement.INSTANCE))
+        .addElement('C', StructureKnobs.LSC_CAPACITOR.use(CellElement.INSTANCE))
         .build();
 
     private static final BigInteger MAX_LONG = BigInteger.valueOf(Long.MAX_VALUE);
@@ -451,9 +451,9 @@ public class MTELapotronicSuperCapacitor extends MTEEnhancedMultiBlockBase<MTELa
             .addStructureInfo("")
             .addStructureFooter(
                 StatCollector.translateToLocal("kekztech.multiblock.LapotronicSuperCapacitor.structure_footer"))
-            .addSubChannel(GTStructureChannels.STRUCTURE_HEIGHT)
-            .addSubChannel(GTStructureChannels.BOROGLASS)
-            .addSubChannel(GTStructureChannels.LSC_CAPACITOR)
+            .addSubChannel(StructureKnobs.HEIGHT)
+            .addSubChannel(StructureKnobs.GLASS)
+            .addSubChannel(StructureKnobs.LSC_CAPACITOR)
             .toolTipFinisher();
         return tt;
     }
@@ -579,7 +579,7 @@ public class MTELapotronicSuperCapacitor extends MTEEnhancedMultiBlockBase<MTELa
 
     @Override
     public void construct(ItemStack stackSize, boolean hintsOnly) {
-        int layer = GTStructureChannels.STRUCTURE_HEIGHT.getValueClamped(stackSize, 4, 50);
+        int layer = StructureKnobs.HEIGHT.getValueClamped(stackSize, 4, 50);
         buildPiece(STRUCTURE_PIECE_BASE, stackSize, hintsOnly, 2, 1, 0);
         for (int i = 2; i < layer - 1; i++) buildPiece(STRUCTURE_PIECE_MID, stackSize, hintsOnly, 2, i, 0);
         buildPiece(STRUCTURE_PIECE_TOP, stackSize, hintsOnly, 2, layer - 1, 0);
@@ -588,7 +588,7 @@ public class MTELapotronicSuperCapacitor extends MTEEnhancedMultiBlockBase<MTELa
     @Override
     public int survivalConstruct(ItemStack stackSize, int elementBudget, ISurvivalBuildEnvironment env) {
         if (mMachine) return -1;
-        int layer = GTStructureChannels.STRUCTURE_HEIGHT.getValueClamped(stackSize, 4, 50);
+        int layer = StructureKnobs.HEIGHT.getValueClamped(stackSize, 4, 50);
         int built;
         built = survivalBuildPiece(STRUCTURE_PIECE_BASE, stackSize, 2, 1, 0, elementBudget, env, false, true);
         if (built >= 0) return built;
@@ -1218,7 +1218,7 @@ public class MTELapotronicSuperCapacitor extends MTEEnhancedMultiBlockBase<MTELa
         }
 
         private int getHint(ItemStack stack) {
-            return switch (Capacitor.VALUES_BY_TIER[GTStructureChannels.LSC_CAPACITOR
+            return switch (Capacitor.VALUES_BY_TIER[StructureKnobs.LSC_CAPACITOR
                 .getValueClamped(stack, 1, Capacitor.VALUES_BY_TIER.length) - 1].getMinimalGlassTier() + 1) {
                 // This is necessary for mapping from channel number to the correct capacitor tier
                 case 2 -> 7;
@@ -1247,7 +1247,7 @@ public class MTELapotronicSuperCapacitor extends MTEEnhancedMultiBlockBase<MTELa
                 new ItemStack(
                     LSC_PART_ITEM,
                     1,
-                    GTStructureChannels.LSC_CAPACITOR.getValueClamped(trigger, 1, Capacitor.VALUES_BY_TIER.length)));
+                    StructureKnobs.LSC_CAPACITOR.getValueClamped(trigger, 1, Capacitor.VALUES_BY_TIER.length)));
         }
 
         @Override
@@ -1261,12 +1261,12 @@ public class MTELapotronicSuperCapacitor extends MTEEnhancedMultiBlockBase<MTELa
             ItemStack trigger, AutoPlaceEnvironment env) {
             if (check(t, world, x, y, z)) return PlaceResult.SKIP;
             // glass for LSC can be paired with capacitors up to 3 tiers higher
-            int glassTier = GTStructureChannels.BOROGLASS.getValue(trigger) + 2;
+            int glassTier = StructureKnobs.GLASS.getValue(trigger) + 2;
             ItemStack targetStack;
             // if user specified a capacitor tier, use it.
             // otherwise scan for any capacitor that can be used
-            if (GTStructureChannels.LSC_CAPACITOR.hasValue(trigger)) {
-                int capacitorTier = GTStructureChannels.LSC_CAPACITOR
+            if (StructureKnobs.LSC_CAPACITOR.hasValue(trigger)) {
+                int capacitorTier = StructureKnobs.LSC_CAPACITOR
                     .getValueClamped(trigger, 1, Capacitor.VALUES_BY_TIER.length);
                 if (Capacitor.VALUES_BY_TIER[capacitorTier - 1].getMinimalGlassTier() > glassTier) {
                     env.getChatter()

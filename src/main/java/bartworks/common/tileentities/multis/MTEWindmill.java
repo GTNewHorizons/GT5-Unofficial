@@ -27,8 +27,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import javax.annotation.Nonnull;
-
 import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.Item;
@@ -42,7 +40,6 @@ import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import com.gtnewhorizon.structurelib.StructureLibAPI;
 import com.gtnewhorizon.structurelib.alignment.IAlignmentLimits;
@@ -61,33 +58,30 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.interfaces.tileentity.IOverclockDescriptionProvider;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEEnhancedMultiBlockBase;
 import gregtech.api.modularui2.GTGuiTheme;
 import gregtech.api.modularui2.GTGuiThemes;
-import gregtech.api.objects.overclockdescriber.OverclockDescriber;
+import gregtech.api.recipe.EnergyLines;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrors;
-import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.shutdown.ShutDownReason;
 import gregtech.api.util.shutdown.ShutDownReasonRegistry;
 import gregtech.api.util.tooltip.MarkdownTooltipLoader;
 import gregtech.api.util.tooltip.TooltipHelper;
 import gregtech.common.gui.modularui.multiblock.MTEWindmillGui;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
-import gregtech.nei.RecipeDisplayInfo;
 
 @IMetaTileEntity.SkipGenerateDescription
-public class MTEWindmill extends MTEEnhancedMultiBlockBase<MTEWindmill>
-    implements ISurvivalConstructable, IOverclockDescriptionProvider {
+public class MTEWindmill extends MTEEnhancedMultiBlockBase<MTEWindmill> implements ISurvivalConstructable {
 
     private static final int MAX_PARALLELS = 16;
 
@@ -111,18 +105,31 @@ public class MTEWindmill extends MTEEnhancedMultiBlockBase<MTEWindmill>
     private static final int DEPTH_OFFSET = 0;
     private static final int RECIPE_DURATION_MULTI = 8;
 
-    private final OverclockDescriber overclockDescriber;
-
     private final Set<TileEntityDispenser> tileEntityDispensers = new HashSet<>();
+
+    private static final Knob<Integer> WIND_PARALLEL = Knob.ofInt("bartworks:windmill_parallel", 0, 64);
+    public static final MachineSpec<MTEWindmill> SPEC = MachineSpec.machineBuilder(MTEWindmill.class)
+        .withoutEnergyHatches()
+        .knob(WIND_PARALLEL, MTEWindmill::getParallels)
+        .voltage((machine, knobs) -> V[1])
+        .amperage((machine, knobs) -> MAX_PARALLELS)
+        .noAmperageOverclocks()
+        .noTierSkips()
+        .noOverclocks()
+        .speed(1.0 / RECIPE_DURATION_MULTI)
+        .parallelsPerUnit(WIND_PARALLEL, 1)
+        .neiRecipeView(
+            (machine, firstValues) -> firstValues.with(WIND_PARALLEL, 1),
+            machine -> StatCollector.translateToLocal("GT5U.nei.display.windmill"),
+            EnergyLines.NONE)
+        .build();
 
     public MTEWindmill(int aID, String aName, String aNameRegional) {
         super(aID, aName, aNameRegional);
-        this.overclockDescriber = createOverclockDescriber();
     }
 
     private MTEWindmill(String aName) {
         super(aName);
-        this.overclockDescriber = createOverclockDescriber();
     }
 
     private static final IStructureElement<MTEWindmill> DISPENSER_OR_CLAY = new IStructureElement<>() {
@@ -340,26 +347,15 @@ public class MTEWindmill extends MTEEnhancedMultiBlockBase<MTEWindmill>
         return processingLogic.process();
     }
 
+    // `powerPanelMaxParallel` doesn't apply to the windmill
     @Override
-    protected ProcessingLogic createProcessingLogic() {
-        return new ProcessingLogic() {
-
-            @Override
-            @Nonnull
-            protected OverclockCalculator createOverclockCalculator(@NotNull GTRecipe recipe) {
-                return OverclockCalculator.ofNoOverclock(recipe)
-                    .setDurationModifier(RECIPE_DURATION_MULTI);
-            }
-        }.noRecipeCaching()
-            .setMaxParallelSupplier(this::getParallels);
+    protected int getPowerPanelParallelLimit() {
+        return Integer.MAX_VALUE;
     }
 
     @Override
-    protected void setProcessingLogicPower(ProcessingLogic logic) {
-        logic.setAvailableVoltage(V[1]);
-        logic.setAvailableAmperage(MAX_PARALLELS);
-        logic.setAmperageOC(false);
-        logic.setMaxTierSkips(0);
+    protected ProcessingLogic createProcessingLogic() {
+        return new ProcessingLogic().noRecipeCaching();
     }
 
     @Override
@@ -370,33 +366,6 @@ public class MTEWindmill extends MTEEnhancedMultiBlockBase<MTEWindmill>
     @Override
     public int getItemOutputLimit() {
         return 1;
-    }
-
-    @Override
-    public @Nullable OverclockDescriber getOverclockDescriber() {
-        return overclockDescriber;
-    }
-
-    private static OverclockDescriber createOverclockDescriber() {
-        return new OverclockDescriber((byte) 1) {
-
-            @Override
-            public @NotNull String getTierString() {
-                return StatCollector.translateToLocal("GT5U.nei.display.windmill");
-            }
-
-            @Override
-            public @NotNull OverclockCalculator createCalculator(@NotNull OverclockCalculator template,
-                @NotNull GTRecipe recipe) {
-                return OverclockCalculator.ofNoOverclock(recipe)
-                    .setDurationModifier(RECIPE_DURATION_MULTI);
-            }
-
-            @Override
-            public void drawEnergyInfo(@NotNull RecipeDisplayInfo recipeInfo) {
-                return;
-            }
-        };
     }
 
     @Override

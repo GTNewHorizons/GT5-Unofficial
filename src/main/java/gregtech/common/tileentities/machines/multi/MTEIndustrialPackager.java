@@ -8,28 +8,21 @@ import static gregtech.api.enums.HatchElement.Muffler;
 import static gregtech.api.enums.HatchElement.OutputBus;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
-import static gregtech.api.util.GTStructureUtility.chainItemPipeCasings;
 import static gregtech.api.util.GTStructureUtility.ofFrame;
 
-import java.util.Arrays;
-import java.util.Collection;
 import java.util.List;
 import java.util.stream.Stream;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
-import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
-
-import org.jetbrains.annotations.NotNull;
 
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -42,12 +35,14 @@ import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.Textures;
-import gregtech.api.gui.modularui.GTUITextures;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.MachineMode;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.StructureKnobs;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.modularui2.GTGuiTextures;
 import gregtech.api.recipe.RecipeMap;
@@ -57,9 +52,6 @@ import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.tooltip.TooltipTier;
-import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
-import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.pollution.PollutionConfig;
 import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
 
@@ -67,18 +59,32 @@ import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
 public class MTEIndustrialPackager extends MTEExtendedPowerMultiBlockBase<MTEIndustrialPackager>
     implements ISurvivalConstructable, ICasingTextureProvider {
 
+    private static final MachineMode UNPACKAGER = new MachineMode(
+        RecipeMaps.unpackagerRecipes,
+        "GT5U.GTPP_MULTI_PACKAGER.mode.1",
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_UNPACKAGER);
+    private static final double SPEED_INCREASE_TIER = 1.0D;
+    private static final int PARALLEL_PER_TIER = 16;
+    private static final MachineMode PACKAGER = new MachineMode(
+        RecipeMaps.packagerRecipes,
+        "GT5U.GTPP_MULTI_PACKAGER.mode.0",
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_PACKAGER);
+    private static final double EU_EFFICIENCY = 0.75D;
+    public static final MachineSpec<MTEIndustrialPackager> SPEC = MachineSpec
+        .machineBuilder(MTEIndustrialPackager.class)
+        .modes(PACKAGER, UNPACKAGER)
+        .knob(StructureKnobs.ITEM_PIPE_CASING)
+        .speedPerUnit(StructureKnobs.ITEM_PIPE_CASING, SPEED_INCREASE_TIER, SPEED_INCREASE_TIER)
+        .euUsage(EU_EFFICIENCY)
+        .parallelsPerVoltageTier(PARALLEL_PER_TIER)
+        .build();
+
     private static IStructureDefinition<MTEIndustrialPackager> STRUCTURE_DEFINITION = null;
     private static final String STRUCTURE_PIECE_MAIN = "main";
-    private static final int MACHINEMODE_PACKAGER = 0;
-    private static final int MACHINEMODE_UNPACKAGER = 1;
 
     private static final int OFFSET_X = 4;
     private static final int OFFSET_Y = 1;
     private static final int OFFSET_Z = 0;
-
-    private static final int PARALLEL_PER_TIER = 16;
-    private static final double SPEED_INCREASE_TIER = 1.0D;
-    private static final double EU_EFFICIENCY = 0.75D;
 
     public MTEIndustrialPackager(final int aID, final String aName, final String aNameRegional) {
         super(aID, aName, aNameRegional);
@@ -115,12 +121,7 @@ public class MTEIndustrialPackager extends MTEExtendedPowerMultiBlockBase<MTEInd
                     }})
                 //spotless:on
                 .addElement('A', chainAllGlasses())
-                .addElement(
-                    'B',
-                    chainItemPipeCasings(
-                        -1,
-                        MTEIndustrialPackager::setItemPipeTier,
-                        MTEIndustrialPackager::getItemPipeTier))
+                .addElement('B', StructureKnobs.ITEM_PIPE_CASING.element())
                 .addElement('C', ofFrame(Materials.Iron))
                 .addElement(
                     'D',
@@ -158,9 +159,6 @@ public class MTEIndustrialPackager extends MTEExtendedPowerMultiBlockBase<MTEInd
     protected MultiblockTooltipBuilder createTooltip() {
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.packager_unpackager"))
-            .addVoltageParallelInfo(PARALLEL_PER_TIER)
-            .addDynamicSpeedBonusInfo((float) SPEED_INCREASE_TIER, TooltipTier.ITEM_PIPE_CASING)
-            .addStaticEuEffInfo((float) EU_EFFICIENCY)
             .addMarkdown(new ResourceLocation("gregtech", "industrial-packager"))
             .addPollutionAmount(getPollutionPerSecond(null))
             .beginStructureBlock(5, 3, 3, true)
@@ -175,8 +173,7 @@ public class MTEIndustrialPackager extends MTEExtendedPowerMultiBlockBase<MTEInd
             .addInputBus("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_casing"), 1)
             .addOutputBus("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_casing"), 1)
             .addStructureInfo("")
-            .addSubChannel(GTStructureChannels.ITEM_PIPE_CASING)
-            .addSubChannel(GTStructureChannels.BOROGLASS)
+            .addSubChannel(StructureKnobs.GLASS)
             .toolTipFinisher();
         return tt;
     }
@@ -193,69 +190,61 @@ public class MTEIndustrialPackager extends MTEExtendedPowerMultiBlockBase<MTEInd
                 GTRecipe schematicRecipe = findSchematicRecipe(inputItems);
                 return schematicRecipe == null ? recipes : Stream.concat(recipes, Stream.of(schematicRecipe));
             }
-        }.setMaxParallelSupplier(this::getTrueParallel)
-            .setEuModifier(EU_EFFICIENCY)
-            .setSpeedBonusSupplier(this::getSpeedBonus);
+        };
     }
 
     private static GTRecipe findSchematicRecipe(ItemStack[] inputs) {
-        ItemStack schematic = null;
-        int size = 0;
-        for (ItemStack input : inputs) {
-            if (ItemList.Schematic_1by1.isStackEqual(input)) size = 1;
-            else if (ItemList.Schematic_2by2.isStackEqual(input)) size = 2;
-            else if (ItemList.Schematic_3by3.isStackEqual(input)) size = 3;
-            else continue;
-            schematic = input;
-            break;
-        }
-        if (schematic == null) return null;
+        for (ItemStack schematic : inputs) {
+            final int width = getSchematicWidth(schematic);
+            if (width == 0) continue;
 
-        for (ItemStack input : inputs) {
-            if (GTUtility.isStackInvalid(input) || input == schematic
-                || GTUtility.getContainerItem(input, true) != null) continue;
-            ItemStack output = switch (size) {
-                case 1 -> GTModHandler.getRecipeOutput(input);
-                case 2 -> GTModHandler.getRecipeOutput(input, input, null, input, input);
-                case 3 -> GTModHandler.getRecipeOutput(input, input, input, input, input, input, input, input, input);
-                default -> null;
-            };
-            if (output == null) continue;
-            return GTValues.RA.stdBuilder()
-                .itemInputs(GTUtility.copyAmount(size * size, input), GTUtility.copyAmount(0, schematic))
-                .itemOutputs(output)
-                .duration(16 << (size - 1))
-                .eut(30)
-                .nbtSensitive()
-                .build()
-                .orElse(null);
+            for (ItemStack input : inputs) {
+                if (GTUtility.isStackInvalid(input) || input == schematic
+                    || GTUtility.getContainerItem(input, true) != null) continue;
+                final GTRecipe recipe = createSchematicRecipe(input, schematic, width);
+                if (recipe != null) return recipe;
+            }
+            return null;
         }
         return null;
     }
 
-    @Override
-    public int getMaxParallelRecipes() {
-        return (PARALLEL_PER_TIER * GTUtility.getTier(this.getMaxInputVoltage()));
+    /** Returns the width of the crafting grid of a packaging schematic, or 0 when {@code stack} isn't one. */
+    public static int getSchematicWidth(ItemStack stack) {
+        if (ItemList.Schematic_1by1.isStackEqual(stack)) return 1;
+        if (ItemList.Schematic_2by2.isStackEqual(stack)) return 2;
+        if (ItemList.Schematic_3by3.isStackEqual(stack)) return 3;
+        return 0;
     }
 
-    public double getSpeedBonus() {
-        return 1.0D / (SPEED_INCREASE_TIER * (itemPipeTier + 1));
+    /**
+     * Returns the crafting recipe that fills a square grid of {@code width} with {@code input} as a packager recipe at
+     * 30 EU/t, or {@code null} when the crafting recipe doesn't exist. The 2x2 grid leaves the third slot empty.
+     */
+    @Nullable
+    public static GTRecipe createSchematicRecipe(ItemStack input, ItemStack schematic, int width) {
+        final ItemStack output = switch (width) {
+            case 1 -> GTModHandler.getRecipeOutput(input);
+            case 2 -> GTModHandler.getRecipeOutput(input, input, null, input, input);
+            case 3 -> GTModHandler.getRecipeOutput(input, input, input, input, input, input, input, input, input);
+            default -> null;
+        };
+        if (output == null) return null;
+
+        return GTValues.RA.stdBuilder()
+            .itemInputs(GTUtility.copyAmount(width * width, input), GTUtility.copyAmount(0, schematic))
+            .itemOutputs(output)
+            .duration(16 << (width - 1))
+            .eut(30)
+            .nbtSensitive()
+            .build()
+            .orElse(null);
     }
 
     private int casingAmount;
 
     private void onCasingAdded() {
         casingAmount++;
-    }
-
-    private int itemPipeTier = -1;
-
-    private void setItemPipeTier(int tier) {
-        itemPipeTier = tier;
-    }
-
-    private int getItemPipeTier() {
-        return itemPipeTier;
     }
 
     @Override
@@ -280,7 +269,6 @@ public class MTEIndustrialPackager extends MTEExtendedPowerMultiBlockBase<MTEInd
 
     @Override
     public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
-        itemPipeTier = -1;
         casingAmount = 0;
         if (!checkPiece(STRUCTURE_PIECE_MAIN, OFFSET_X, OFFSET_Y, OFFSET_Z, errors)) return;
         checkCasingMin(errors, casingAmount, 4);
@@ -300,30 +288,8 @@ public class MTEIndustrialPackager extends MTEExtendedPowerMultiBlockBase<MTEInd
     }
 
     @Override
-    public void getExtraWailaNBT(EntityPlayerMP player, TileEntity tile, NBTTagCompound tag, World world, int x, int y,
-        int z) {
-        tag.setString("mode", getMachineModeName());
-    }
-
-    @Override
     public int getPollutionPerSecond(final ItemStack aStack) {
         return PollutionConfig.pollutionPerSecondMultiPackager;
-    }
-
-    @Override
-    public String getMachineModeKey() {
-        return "GT5U.GTPP_MULTI_PACKAGER.mode." + machineMode;
-    }
-
-    @Override
-    public RecipeMap<?> getRecipeMap() {
-        return (machineMode == MACHINEMODE_PACKAGER) ? RecipeMaps.packagerRecipes : RecipeMaps.unpackagerRecipes;
-    }
-
-    @Nonnull
-    @Override
-    public Collection<RecipeMap<?>> getAvailableRecipeMaps() {
-        return Arrays.asList(RecipeMaps.packagerRecipes, RecipeMaps.unpackagerRecipes);
     }
 
     @Override
@@ -335,25 +301,7 @@ public class MTEIndustrialPackager extends MTEExtendedPowerMultiBlockBase<MTEInd
     }
 
     @Override
-    public void setMachineModeIcons() {
-        machineModeIcons.add(GTUITextures.OVERLAY_BUTTON_MACHINEMODE_PACKAGER);
-        machineModeIcons.add(GTUITextures.OVERLAY_BUTTON_MACHINEMODE_UNPACKAGER);
-    }
-
-    @Override
-    protected @NotNull MTEMultiBlockBaseGui<?> getGui() {
-        return new MTEMultiBlockBaseGui<>(this).withMachineModeIcons(
-            GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_PACKAGER,
-            GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_UNPACKAGER);
-    }
-
-    @Override
     public boolean supportsInputSeparation() {
-        return true;
-    }
-
-    @Override
-    public boolean supportsMachineModeSwitch() {
         return true;
     }
 
