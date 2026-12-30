@@ -1,9 +1,10 @@
 package gregtech.common.tileentities.machines.basic;
 
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static gregtech.api.enums.GTValues.V;
 import static gregtech.api.enums.Textures.BlockIcons.MACHINE_CASINGS;
-import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_TELEPORTER;
-import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_TELEPORTER_ACTIVE;
+import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_WEATHER_SHIELD;
+import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_WEATHER_SHIELD_GLOW;
 
 import java.util.List;
 
@@ -31,12 +32,27 @@ import gregtech.common.gui.modularui.singleblock.MTEWeatherShieldGui;
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class MTEWeatherShield extends MTETieredMachineBlock {
 
     private WeatherShieldField field;
     private boolean resumeExpanded;
     private boolean showWorkArea;
     private long usage;
+
+    @Override
+    public String[] getDescription() {
+        int base = WeatherShieldField.baseRadius(mTier);
+        long cost = WeatherShieldField.consumption(mTier);
+        return new String[] { StatCollector.translateToLocal("GT5U.weather_shield.tooltip.protection"),
+            StatCollector.translateToLocalFormatted("GT5U.weather_shield.tooltip.radius", base, base * 4),
+            StatCollector.translateToLocalFormatted(
+                "GT5U.weather_shield.tooltip.energy",
+                formatNumber(cost),
+                formatNumber(cost * WeatherShieldField.STARTUP_TICKS)),
+            StatCollector.translateToLocal("GT5U.weather_shield.tooltip.discharge"),
+            StatCollector.translateToLocal("GT5U.weather_shield.tooltip.unload") };
+    }
 
     public boolean isShowWorkArea() {
         return showWorkArea;
@@ -220,6 +236,11 @@ public class MTEWeatherShield extends MTETieredMachineBlock {
         boolean active, boolean redstone) {
         ITexture casing = MACHINE_CASINGS[mTier][color + 1];
         if (side != ForgeDirection.UP) return new ITexture[] { casing };
-        return new ITexture[] { casing, TextureFactory.of(active ? OVERLAY_TELEPORTER_ACTIVE : OVERLAY_TELEPORTER) };
+        ITexture panel = TextureFactory.of(OVERLAY_WEATHER_SHIELD);
+        if (!active) return new ITexture[] { casing, panel };
+        return new ITexture[] { casing, panel, TextureFactory.builder()
+            .addIcon(OVERLAY_WEATHER_SHIELD_GLOW)
+            .glow()
+            .build() };
     }
 }
