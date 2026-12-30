@@ -1023,7 +1023,7 @@ public class GTProxy implements IFuelHandler {
                 .setIdentifier(SoundResource.RANDOM_BOW)
                 .setEntity(aEvent.entityPlayer)
                 .setWorld(aEvent.entityPlayer.worldObj)
-                .run();
+                .spawn();
 
             tArrowEntity.canBePickedUp = 1;
             if (!aEvent.entityPlayer.capabilities.isCreativeMode) {
