@@ -3629,6 +3629,8 @@ public class AssemblerRecipes implements Runnable {
         // LV input bus
         {
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/lv_input_bus_0")
                 .itemInputs(ItemList.Hull_LV.get(1), new ItemStack(Blocks.chest))
                 .circuit(1)
                 .itemOutputs(ItemList.Hatch_Input_Bus_LV.get(1))
@@ -3638,6 +3640,8 @@ public class AssemblerRecipes implements Runnable {
                 .addTo(assemblerRecipes);
 
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/lv_input_bus_1")
                 .itemInputs(ItemList.Hull_LV.get(1), new ItemStack(Blocks.chest))
                 .circuit(1)
                 .itemOutputs(ItemList.Hatch_Input_Bus_LV.get(1))
@@ -3647,6 +3651,8 @@ public class AssemblerRecipes implements Runnable {
                 .addTo(assemblerRecipes);
 
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/lv_input_bus_2")
                 .itemInputs(ItemList.Hull_LV.get(1), new ItemStack(Blocks.chest))
                 .circuit(1)
                 .itemOutputs(ItemList.Hatch_Input_Bus_LV.get(1))
@@ -3656,6 +3662,8 @@ public class AssemblerRecipes implements Runnable {
                 .addTo(assemblerRecipes);
 
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/lv_input_bus_3")
                 .itemInputs(ItemList.Hull_LV.get(1), new ItemStack(Blocks.chest))
                 .circuit(1)
                 .itemOutputs(ItemList.Hatch_Input_Bus_LV.get(1))
@@ -3668,6 +3676,8 @@ public class AssemblerRecipes implements Runnable {
         // MV input bus
         {
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/mv_input_bus_0")
                 .itemInputs(ItemList.Hull_MV.get(1), getModItem(IronChests.ID, "BlockIronChest", 1, 3))
                 .circuit(1)
                 .itemOutputs(ItemList.Hatch_Input_Bus_MV.get(1))
@@ -3677,6 +3687,8 @@ public class AssemblerRecipes implements Runnable {
                 .addTo(assemblerRecipes);
 
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/mv_input_bus_1")
                 .itemInputs(ItemList.Hull_MV.get(1), getModItem(IronChests.ID, "BlockIronChest", 1, 3))
                 .circuit(1)
                 .itemOutputs(ItemList.Hatch_Input_Bus_MV.get(1))
@@ -3686,6 +3698,8 @@ public class AssemblerRecipes implements Runnable {
                 .addTo(assemblerRecipes);
 
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/mv_input_bus_2")
                 .itemInputs(ItemList.Hull_MV.get(1), getModItem(IronChests.ID, "BlockIronChest", 1, 3))
                 .circuit(1)
                 .itemOutputs(ItemList.Hatch_Input_Bus_MV.get(1))
@@ -3698,6 +3712,8 @@ public class AssemblerRecipes implements Runnable {
         // HV input bus
         {
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/hv_input_bus_0")
                 .itemInputs(ItemList.Hull_HV.get(1), getModItem(IronChests.ID, "BlockIronChest", 1, 0))
                 .circuit(1)
                 .itemOutputs(ItemList.Hatch_Input_Bus_HV.get(1))
@@ -3707,6 +3723,8 @@ public class AssemblerRecipes implements Runnable {
                 .addTo(assemblerRecipes);
 
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/hv_input_bus_1")
                 .itemInputs(ItemList.Hull_HV.get(1), getModItem(IronChests.ID, "BlockIronChest", 1, 0))
                 .circuit(1)
                 .itemOutputs(ItemList.Hatch_Input_Bus_HV.get(1))
@@ -3716,6 +3734,8 @@ public class AssemblerRecipes implements Runnable {
                 .addTo(assemblerRecipes);
 
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/hv_input_bus_2")
                 .itemInputs(ItemList.Hull_HV.get(1), getModItem(IronChests.ID, "BlockIronChest", 1, 0))
                 .circuit(1)
                 .itemOutputs(ItemList.Hatch_Input_Bus_HV.get(1))
@@ -3728,6 +3748,8 @@ public class AssemblerRecipes implements Runnable {
         // EV input bus
         {
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/ev_input_bus_0")
                 .itemInputs(ItemList.Hull_EV.get(1), getModItem(IronChests.ID, "BlockIronChest", 1, 4))
                 .circuit(1)
                 .itemOutputs(ItemList.Hatch_Input_Bus_EV.get(1))
@@ -3737,6 +3759,8 @@ public class AssemblerRecipes implements Runnable {
                 .addTo(assemblerRecipes);
 
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/ev_input_bus_1")
                 .itemInputs(ItemList.Hull_EV.get(1), getModItem(IronChests.ID, "BlockIronChest", 1, 4))
                 .circuit(1)
                 .itemOutputs(ItemList.Hatch_Input_Bus_EV.get(1))
@@ -3749,6 +3773,8 @@ public class AssemblerRecipes implements Runnable {
         // IV input bus
         {
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/iv_input_bus_0")
                 .itemInputs(ItemList.Hull_IV.get(1), getModItem(IronChests.ID, "BlockIronChest", 1, 1))
                 .circuit(1)
                 .itemOutputs(ItemList.Hatch_Input_Bus_IV.get(1))
@@ -3758,6 +3784,8 @@ public class AssemblerRecipes implements Runnable {
                 .addTo(assemblerRecipes);
 
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/iv_input_bus_1")
                 .itemInputs(ItemList.Hull_IV.get(1), getModItem(IronChests.ID, "BlockIronChest", 1, 1))
                 .circuit(1)
                 .itemOutputs(ItemList.Hatch_Input_Bus_IV.get(1))
@@ -3770,6 +3798,8 @@ public class AssemblerRecipes implements Runnable {
         // LuV input bus
         {
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/luv_input_bus_0")
                 .itemInputs(ItemList.Hull_LuV.get(1), getModItem(IronChests.ID, "BlockIronChest", 1, 2))
                 .circuit(1)
                 .itemOutputs(ItemList.Hatch_Input_Bus_LuV.get(1))
@@ -3779,6 +3809,8 @@ public class AssemblerRecipes implements Runnable {
                 .addTo(assemblerRecipes);
 
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/luv_input_bus_1")
                 .itemInputs(ItemList.Hull_LuV.get(1), getModItem(IronChests.ID, "BlockIronChest", 1, 2))
                 .circuit(1)
                 .itemOutputs(ItemList.Hatch_Input_Bus_LuV.get(1))
@@ -3791,6 +3823,8 @@ public class AssemblerRecipes implements Runnable {
         // ZPM input bus
         {
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/zpm_input_bus")
                 .itemInputs(ItemList.Hull_ZPM.get(1), getModItem(IronChests.ID, "BlockIronChest", 2, 5))
                 .circuit(1)
                 .itemOutputs(ItemList.Hatch_Input_Bus_ZPM.get(1))
@@ -3803,6 +3837,8 @@ public class AssemblerRecipes implements Runnable {
         // UV input bus
         {
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/uv_input_bus")
                 .itemInputs(ItemList.Hull_UV.get(1), getModItem(IronChests.ID, "BlockIronChest", 2, 6))
                 .circuit(1)
                 .itemOutputs(ItemList.Hatch_Input_Bus_UV.get(1))
@@ -3815,6 +3851,8 @@ public class AssemblerRecipes implements Runnable {
         // UHV input bus
         {
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/uhv_input_bus")
                 .itemInputs(ItemList.Hull_UHV.get(1), getModItem(AvaritiaAddons.ID, "CompressedChest", 1))
                 .circuit(1)
                 .itemOutputs(ItemList.Hatch_Input_Bus_MAX.get(1))
@@ -3881,6 +3919,8 @@ public class AssemblerRecipes implements Runnable {
         // LV output bus
         {
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/lv_output_bus_0")
                 .itemInputs(ItemList.Hull_LV.get(1), new ItemStack(Blocks.chest))
                 .circuit(2)
                 .itemOutputs(ItemList.Hatch_Output_Bus_LV.get(1))
@@ -3890,6 +3930,8 @@ public class AssemblerRecipes implements Runnable {
                 .addTo(assemblerRecipes);
 
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/lv_output_bus_1")
                 .itemInputs(ItemList.Hull_LV.get(1), new ItemStack(Blocks.chest))
                 .circuit(2)
                 .itemOutputs(ItemList.Hatch_Output_Bus_LV.get(1))
@@ -3899,6 +3941,8 @@ public class AssemblerRecipes implements Runnable {
                 .addTo(assemblerRecipes);
 
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/lv_output_bus_2")
                 .itemInputs(ItemList.Hull_LV.get(1), new ItemStack(Blocks.chest))
                 .circuit(2)
                 .itemOutputs(ItemList.Hatch_Output_Bus_LV.get(1))
@@ -3908,6 +3952,8 @@ public class AssemblerRecipes implements Runnable {
                 .addTo(assemblerRecipes);
 
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/lv_output_bus_3")
                 .itemInputs(ItemList.Hull_LV.get(1), new ItemStack(Blocks.chest))
                 .circuit(2)
                 .itemOutputs(ItemList.Hatch_Output_Bus_LV.get(1))
@@ -3924,6 +3970,8 @@ public class AssemblerRecipes implements Runnable {
         // MV output bus
         {
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/mv_output_bus_0")
                 .itemInputs(ItemList.Hull_MV.get(1), getModItem(IronChests.ID, "BlockIronChest", 1, 3))
                 .circuit(2)
                 .itemOutputs(ItemList.Hatch_Output_Bus_MV.get(1))
@@ -3933,6 +3981,8 @@ public class AssemblerRecipes implements Runnable {
                 .addTo(assemblerRecipes);
 
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/mv_output_bus_1")
                 .itemInputs(ItemList.Hull_MV.get(1), getModItem(IronChests.ID, "BlockIronChest", 1, 3))
                 .circuit(2)
                 .itemOutputs(ItemList.Hatch_Output_Bus_MV.get(1))
@@ -3942,6 +3992,8 @@ public class AssemblerRecipes implements Runnable {
                 .addTo(assemblerRecipes);
 
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/mv_output_bus_2")
                 .itemInputs(ItemList.Hull_MV.get(1), getModItem(IronChests.ID, "BlockIronChest", 1, 3))
                 .circuit(2)
                 .itemOutputs(ItemList.Hatch_Output_Bus_MV.get(1))
@@ -3954,6 +4006,8 @@ public class AssemblerRecipes implements Runnable {
         // HV output bus
         {
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/hv_output_bus_0")
                 .itemInputs(ItemList.Hull_HV.get(1), getModItem(IronChests.ID, "BlockIronChest", 1, 0))
                 .circuit(2)
                 .itemOutputs(ItemList.Hatch_Output_Bus_HV.get(1))
@@ -3963,6 +4017,8 @@ public class AssemblerRecipes implements Runnable {
                 .addTo(assemblerRecipes);
 
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/hv_output_bus_1")
                 .itemInputs(ItemList.Hull_HV.get(1), getModItem(IronChests.ID, "BlockIronChest", 1, 0))
                 .circuit(2)
                 .itemOutputs(ItemList.Hatch_Output_Bus_HV.get(1))
@@ -3972,6 +4028,8 @@ public class AssemblerRecipes implements Runnable {
                 .addTo(assemblerRecipes);
 
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/hv_output_bus_2")
                 .itemInputs(ItemList.Hull_HV.get(1), getModItem(IronChests.ID, "BlockIronChest", 1, 0))
                 .circuit(2)
                 .itemOutputs(ItemList.Hatch_Output_Bus_HV.get(1))
@@ -3984,6 +4042,8 @@ public class AssemblerRecipes implements Runnable {
         // EV output bus
         {
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/ev_output_bus_0")
                 .itemInputs(ItemList.Hull_EV.get(1), getModItem(IronChests.ID, "BlockIronChest", 1, 4))
                 .circuit(2)
                 .itemOutputs(ItemList.Hatch_Output_Bus_EV.get(1))
@@ -3993,6 +4053,8 @@ public class AssemblerRecipes implements Runnable {
                 .addTo(assemblerRecipes);
 
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/ev_output_bus_1")
                 .itemInputs(ItemList.Hull_EV.get(1), getModItem(IronChests.ID, "BlockIronChest", 1, 4))
                 .circuit(2)
                 .itemOutputs(ItemList.Hatch_Output_Bus_EV.get(1))
@@ -4005,6 +4067,8 @@ public class AssemblerRecipes implements Runnable {
         // IV output bus
         {
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/iv_output_bus_0")
                 .itemInputs(ItemList.Hull_IV.get(1), getModItem(IronChests.ID, "BlockIronChest", 1, 1))
                 .circuit(2)
                 .itemOutputs(ItemList.Hatch_Output_Bus_IV.get(1))
@@ -4014,6 +4078,8 @@ public class AssemblerRecipes implements Runnable {
                 .addTo(assemblerRecipes);
 
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/iv_output_bus_1")
                 .itemInputs(ItemList.Hull_IV.get(1), getModItem(IronChests.ID, "BlockIronChest", 1, 1))
                 .circuit(2)
                 .itemOutputs(ItemList.Hatch_Output_Bus_IV.get(1))
@@ -4026,6 +4092,8 @@ public class AssemblerRecipes implements Runnable {
         // LuV output bus
         {
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/luv_output_bus_0")
                 .itemInputs(ItemList.Hull_LuV.get(1), getModItem(IronChests.ID, "BlockIronChest", 1, 2))
                 .circuit(2)
                 .itemOutputs(ItemList.Hatch_Output_Bus_LuV.get(1))
@@ -4035,6 +4103,8 @@ public class AssemblerRecipes implements Runnable {
                 .addTo(assemblerRecipes);
 
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/luv_output_bus_1")
                 .itemInputs(ItemList.Hull_LuV.get(1), getModItem(IronChests.ID, "BlockIronChest", 1, 2))
                 .circuit(2)
                 .itemOutputs(ItemList.Hatch_Output_Bus_LuV.get(1))
@@ -4047,6 +4117,8 @@ public class AssemblerRecipes implements Runnable {
         // ZPM output bus
         {
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/zpm_output_bus")
                 .itemInputs(ItemList.Hull_ZPM.get(1), getModItem(IronChests.ID, "BlockIronChest", 2, 5))
                 .circuit(2)
                 .itemOutputs(ItemList.Hatch_Output_Bus_ZPM.get(1))
@@ -4059,6 +4131,8 @@ public class AssemblerRecipes implements Runnable {
         // UV output bus
         {
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/uv_output_bus")
                 .itemInputs(ItemList.Hull_UV.get(1), getModItem(IronChests.ID, "BlockIronChest", 2, 6))
                 .circuit(2)
                 .itemOutputs(ItemList.Hatch_Output_Bus_UV.get(1))
@@ -4075,6 +4149,8 @@ public class AssemblerRecipes implements Runnable {
         // UHV output bus
         {
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/uhv_output_bus")
                 .itemInputs(ItemList.Hull_UHV.get(1), getModItem(AvaritiaAddons.ID, "CompressedChest", 1))
                 .circuit(2)
                 .itemOutputs(ItemList.Hatch_Output_Bus_MAX.get(1))
@@ -4205,6 +4281,8 @@ public class AssemblerRecipes implements Runnable {
         // LV input hatch
         {
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/lv_input_hatch_0")
                 .itemInputs(ItemList.Hull_LV.get(1), getModItem(BuildCraftFactory.ID, "tankBlock", 1))
                 .circuit(1)
                 .itemOutputs(ItemList.Hatch_Input_LV.get(1))
@@ -4214,6 +4292,8 @@ public class AssemblerRecipes implements Runnable {
                 .addTo(assemblerRecipes);
 
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/lv_input_hatch_1")
                 .itemInputs(ItemList.Hull_LV.get(1), getModItem(BuildCraftFactory.ID, "tankBlock", 1))
                 .circuit(1)
                 .itemOutputs(ItemList.Hatch_Input_LV.get(1))
@@ -4223,6 +4303,8 @@ public class AssemblerRecipes implements Runnable {
                 .addTo(assemblerRecipes);
 
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/lv_input_hatch_2")
                 .itemInputs(ItemList.Hull_LV.get(1), getModItem(BuildCraftFactory.ID, "tankBlock", 1))
                 .circuit(1)
                 .itemOutputs(ItemList.Hatch_Input_LV.get(1))
@@ -4232,6 +4314,8 @@ public class AssemblerRecipes implements Runnable {
                 .addTo(assemblerRecipes);
 
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/lv_input_hatch_3")
                 .itemInputs(ItemList.Hull_LV.get(1), getModItem(BuildCraftFactory.ID, "tankBlock", 1))
                 .circuit(1)
                 .itemOutputs(ItemList.Hatch_Input_LV.get(1))
@@ -4248,6 +4332,8 @@ public class AssemblerRecipes implements Runnable {
         // MV input hatch
         {
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/mv_input_hatch_0")
                 .itemInputs(ItemList.Hull_MV.get(1), getModItem(IronTanks.ID, "copperTank", 1))
                 .circuit(1)
                 .itemOutputs(ItemList.Hatch_Input_MV.get(1))
@@ -4257,6 +4343,8 @@ public class AssemblerRecipes implements Runnable {
                 .addTo(assemblerRecipes);
 
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/mv_input_hatch_1")
                 .itemInputs(ItemList.Hull_MV.get(1), getModItem(IronTanks.ID, "copperTank", 1))
                 .circuit(1)
                 .itemOutputs(ItemList.Hatch_Input_MV.get(1))
@@ -4266,6 +4354,8 @@ public class AssemblerRecipes implements Runnable {
                 .addTo(assemblerRecipes);
 
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/mv_input_hatch_2")
                 .itemInputs(ItemList.Hull_MV.get(1), getModItem(IronTanks.ID, "copperTank", 1))
                 .circuit(1)
                 .itemOutputs(ItemList.Hatch_Input_MV.get(1))
@@ -4278,6 +4368,8 @@ public class AssemblerRecipes implements Runnable {
         // HV input hatch
         {
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/hv_input_hatch_0")
                 .itemInputs(ItemList.Hull_HV.get(1), getModItem(IronTanks.ID, "ironTank", 1))
                 .circuit(1)
                 .itemOutputs(ItemList.Hatch_Input_HV.get(1))
@@ -4287,6 +4379,8 @@ public class AssemblerRecipes implements Runnable {
                 .addTo(assemblerRecipes);
 
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/hv_input_hatch_1")
                 .itemInputs(ItemList.Hull_HV.get(1), getModItem(IronTanks.ID, "ironTank", 1))
                 .circuit(1)
                 .itemOutputs(ItemList.Hatch_Input_HV.get(1))
@@ -4296,6 +4390,8 @@ public class AssemblerRecipes implements Runnable {
                 .addTo(assemblerRecipes);
 
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/hv_input_hatch_2")
                 .itemInputs(ItemList.Hull_HV.get(1), getModItem(IronTanks.ID, "ironTank", 1))
                 .circuit(1)
                 .itemOutputs(ItemList.Hatch_Input_HV.get(1))
@@ -4308,6 +4404,8 @@ public class AssemblerRecipes implements Runnable {
         // EV input hatch
         {
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/ev_input_hatch_0")
                 .itemInputs(ItemList.Hull_EV.get(1), getModItem(IronTanks.ID, "silverTank", 1))
                 .circuit(1)
                 .itemOutputs(ItemList.Hatch_Input_EV.get(1))
@@ -4317,6 +4415,8 @@ public class AssemblerRecipes implements Runnable {
                 .addTo(assemblerRecipes);
 
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/ev_input_hatch_1")
                 .itemInputs(ItemList.Hull_EV.get(1), getModItem(IronTanks.ID, "silverTank", 1))
                 .circuit(1)
                 .itemOutputs(ItemList.Hatch_Input_EV.get(1))
@@ -4329,6 +4429,8 @@ public class AssemblerRecipes implements Runnable {
         // IV input hatch
         {
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/iv_input_hatch_0")
                 .itemInputs(ItemList.Hull_IV.get(1), getModItem(IronTanks.ID, "goldTank", 1))
                 .circuit(1)
                 .itemOutputs(ItemList.Hatch_Input_IV.get(1))
@@ -4338,6 +4440,8 @@ public class AssemblerRecipes implements Runnable {
                 .addTo(assemblerRecipes);
 
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/iv_input_hatch_1")
                 .itemInputs(ItemList.Hull_IV.get(1), getModItem(IronTanks.ID, "goldTank", 1))
                 .circuit(1)
                 .itemOutputs(ItemList.Hatch_Input_IV.get(1))
@@ -4350,6 +4454,8 @@ public class AssemblerRecipes implements Runnable {
         // LuV input hatch
         {
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/luv_input_hatch_0")
                 .itemInputs(ItemList.Hull_LuV.get(1), getModItem(IronTanks.ID, "diamondTank", 1))
                 .circuit(1)
                 .itemOutputs(ItemList.Hatch_Input_LuV.get(1))
@@ -4359,6 +4465,8 @@ public class AssemblerRecipes implements Runnable {
                 .addTo(assemblerRecipes);
 
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/luv_input_hatch_1")
                 .itemInputs(ItemList.Hull_LuV.get(1), getModItem(IronTanks.ID, "diamondTank", 1))
                 .circuit(1)
                 .itemOutputs(ItemList.Hatch_Input_LuV.get(1))
@@ -4371,6 +4479,8 @@ public class AssemblerRecipes implements Runnable {
         // ZPM input hatch
         {
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/zpm_input_hatch")
                 .itemInputs(ItemList.Hull_ZPM.get(1), getModItem(IronTanks.ID, "obsidianTank", 1))
                 .circuit(1)
                 .itemOutputs(ItemList.Hatch_Input_ZPM.get(1))
@@ -4383,6 +4493,8 @@ public class AssemblerRecipes implements Runnable {
         // UV input hatch
         {
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/uv_input_hatch")
                 .itemInputs(ItemList.Hull_UV.get(1), ItemList.Super_Tank_LV.get(1))
                 .circuit(1)
                 .itemOutputs(ItemList.Hatch_Input_UV.get(1))
@@ -4395,6 +4507,8 @@ public class AssemblerRecipes implements Runnable {
         // UHV input hatch
         {
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/uhv_input_hatch")
                 .itemInputs(ItemList.Hull_UHV.get(1), ItemList.Super_Tank_MV.get(1))
                 .circuit(1)
                 .itemOutputs(ItemList.Hatch_Input_UHV.get(1))
@@ -4460,6 +4574,8 @@ public class AssemblerRecipes implements Runnable {
         // LV output hatch
         {
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/lv_output_hatch_0")
                 .itemInputs(ItemList.Hull_LV.get(1), getModItem(BuildCraftFactory.ID, "tankBlock", 1))
                 .circuit(2)
                 .itemOutputs(ItemList.Hatch_Output_LV.get(1))
@@ -4469,6 +4585,8 @@ public class AssemblerRecipes implements Runnable {
                 .addTo(assemblerRecipes);
 
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/lv_output_hatch_1")
                 .itemInputs(ItemList.Hull_LV.get(1), getModItem(BuildCraftFactory.ID, "tankBlock", 1))
                 .circuit(2)
                 .itemOutputs(ItemList.Hatch_Output_LV.get(1))
@@ -4478,6 +4596,8 @@ public class AssemblerRecipes implements Runnable {
                 .addTo(assemblerRecipes);
 
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/lv_output_hatch_2")
                 .itemInputs(ItemList.Hull_LV.get(1), getModItem(BuildCraftFactory.ID, "tankBlock", 1))
                 .circuit(2)
                 .itemOutputs(ItemList.Hatch_Output_LV.get(1))
@@ -4487,6 +4607,8 @@ public class AssemblerRecipes implements Runnable {
                 .addTo(assemblerRecipes);
 
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/lv_output_hatch_3")
                 .itemInputs(ItemList.Hull_LV.get(1), getModItem(BuildCraftFactory.ID, "tankBlock", 1))
                 .circuit(2)
                 .itemOutputs(ItemList.Hatch_Output_LV.get(1))
@@ -4503,6 +4625,8 @@ public class AssemblerRecipes implements Runnable {
         // MV output hatch
         {
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/mv_output_hatch_0")
                 .itemInputs(ItemList.Hull_MV.get(1), getModItem(IronTanks.ID, "copperTank", 1))
                 .circuit(2)
                 .itemOutputs(ItemList.Hatch_Output_MV.get(1))
@@ -4512,6 +4636,8 @@ public class AssemblerRecipes implements Runnable {
                 .addTo(assemblerRecipes);
 
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/mv_output_hatch_1")
                 .itemInputs(ItemList.Hull_MV.get(1), getModItem(IronTanks.ID, "copperTank", 1))
                 .circuit(2)
                 .itemOutputs(ItemList.Hatch_Output_MV.get(1))
@@ -4521,6 +4647,8 @@ public class AssemblerRecipes implements Runnable {
                 .addTo(assemblerRecipes);
 
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/mv_output_hatch_2")
                 .itemInputs(ItemList.Hull_MV.get(1), getModItem(IronTanks.ID, "copperTank", 1))
                 .circuit(2)
                 .itemOutputs(ItemList.Hatch_Output_MV.get(1))
@@ -4533,6 +4661,8 @@ public class AssemblerRecipes implements Runnable {
         // HV output hatch
         {
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/hv_output_hatch_0")
                 .itemInputs(ItemList.Hull_HV.get(1), getModItem(IronTanks.ID, "ironTank", 1))
                 .circuit(2)
                 .itemOutputs(ItemList.Hatch_Output_HV.get(1))
@@ -4542,6 +4672,8 @@ public class AssemblerRecipes implements Runnable {
                 .addTo(assemblerRecipes);
 
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/hv_output_hatch_1")
                 .itemInputs(ItemList.Hull_HV.get(1), getModItem(IronTanks.ID, "ironTank", 1))
                 .circuit(2)
                 .itemOutputs(ItemList.Hatch_Output_HV.get(1))
@@ -4551,6 +4683,8 @@ public class AssemblerRecipes implements Runnable {
                 .addTo(assemblerRecipes);
 
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/hv_output_hatch_2")
                 .itemInputs(ItemList.Hull_HV.get(1), getModItem(IronTanks.ID, "ironTank", 1))
                 .circuit(2)
                 .itemOutputs(ItemList.Hatch_Output_HV.get(1))
@@ -4563,6 +4697,8 @@ public class AssemblerRecipes implements Runnable {
         // EV output hatch
         {
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/ev_output_hatch_0")
                 .itemInputs(ItemList.Hull_EV.get(1), getModItem(IronTanks.ID, "silverTank", 1))
                 .circuit(2)
                 .itemOutputs(ItemList.Hatch_Output_EV.get(1))
@@ -4572,6 +4708,8 @@ public class AssemblerRecipes implements Runnable {
                 .addTo(assemblerRecipes);
 
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/ev_output_hatch_1")
                 .itemInputs(ItemList.Hull_EV.get(1), getModItem(IronTanks.ID, "silverTank", 1))
                 .circuit(2)
                 .itemOutputs(ItemList.Hatch_Output_EV.get(1))
@@ -4584,6 +4722,8 @@ public class AssemblerRecipes implements Runnable {
         // IV output hatch
         {
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/iv_output_hatch_0")
                 .itemInputs(ItemList.Hull_IV.get(1), getModItem(IronTanks.ID, "goldTank", 1))
                 .circuit(2)
                 .itemOutputs(ItemList.Hatch_Output_IV.get(1))
@@ -4593,6 +4733,8 @@ public class AssemblerRecipes implements Runnable {
                 .addTo(assemblerRecipes);
 
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/iv_output_hatch_1")
                 .itemInputs(ItemList.Hull_IV.get(1), getModItem(IronTanks.ID, "goldTank", 1))
                 .circuit(2)
                 .itemOutputs(ItemList.Hatch_Output_IV.get(1))
@@ -4605,6 +4747,8 @@ public class AssemblerRecipes implements Runnable {
         // LuV output hatch
         {
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/luv_output_hatch_0")
                 .itemInputs(ItemList.Hull_LuV.get(1), getModItem(IronTanks.ID, "diamondTank", 1))
                 .circuit(2)
                 .itemOutputs(ItemList.Hatch_Output_LuV.get(1))
@@ -4614,6 +4758,8 @@ public class AssemblerRecipes implements Runnable {
                 .addTo(assemblerRecipes);
 
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/luv_output_hatch_1")
                 .itemInputs(ItemList.Hull_LuV.get(1), getModItem(IronTanks.ID, "diamondTank", 1))
                 .circuit(2)
                 .itemOutputs(ItemList.Hatch_Output_LuV.get(1))
@@ -4626,6 +4772,8 @@ public class AssemblerRecipes implements Runnable {
         // ZPM output hatch
         {
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/zpm_output_hatch")
                 .itemInputs(ItemList.Hull_ZPM.get(1), getModItem(IronTanks.ID, "obsidianTank", 1))
                 .circuit(2)
                 .itemOutputs(ItemList.Hatch_Output_ZPM.get(1))
@@ -4638,6 +4786,8 @@ public class AssemblerRecipes implements Runnable {
         // UV output hatch
         {
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/uv_output_hatch")
                 .itemInputs(ItemList.Hull_UV.get(1), ItemList.Super_Tank_LV.get(1))
                 .circuit(2)
                 .itemOutputs(ItemList.Hatch_Output_UV.get(1))
@@ -4650,6 +4800,8 @@ public class AssemblerRecipes implements Runnable {
         // UHV output hatch
         {
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assembler/uhv_output_hatch")
                 .itemInputs(ItemList.Hull_UHV.get(1), ItemList.Super_Tank_MV.get(1))
                 .circuit(2)
                 .itemOutputs(ItemList.Hatch_Output_UHV.get(1))
