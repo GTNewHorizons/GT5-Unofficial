@@ -14,8 +14,6 @@ import static gregtech.api.enums.HatchElement.OutputHatch;
 import java.util.Arrays;
 import java.util.List;
 
-import javax.annotation.Nonnull;
-
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.ResourceLocation;
@@ -34,7 +32,9 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.StructureKnob;
+import gregtech.api.logic.knob.StructureKnobs;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
@@ -44,11 +44,8 @@ import gregtech.api.structure.IStructureProvider;
 import gregtech.api.structure.StructureWrapper;
 import gregtech.api.structure.StructureWrapperInstanceInfo;
 import gregtech.api.structure.error.StructureError;
-import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.OverclockCalculator;
-import gregtech.common.misc.GTStructureChannels;
 import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
 import io.netty.buffer.ByteBuf;
 
@@ -61,6 +58,16 @@ public class MTEEntropicProcessor extends MTEExtendedPowerMultiBlockBase<MTEEntr
 
     protected final StructureWrapper<MTEEntropicProcessor> structure;
     protected final StructureWrapperInstanceInfo<MTEEntropicProcessor> structureInstanceInfo;
+
+    private static final StructureKnob<Integer> CONSTRUCT_TIER = StructureKnobs.ALCHEMICAL_CONSTRUCT;
+    private static final StructureKnob<Integer> CASING_TIER = StructureKnobs.ALCHEMICAL_CASING;
+    public static final MachineSpec<MTEEntropicProcessor> SPEC = MachineSpec.machineBuilder(MTEEntropicProcessor.class)
+        .knob(CASING_TIER, MTEEntropicProcessor::getCasingTier)
+        .knob(CONSTRUCT_TIER, MTEEntropicProcessor::getConstructTier)
+        .perfectOverclocks((machine, knobs) -> knobs.get(CASING_TIER) + 1)
+        .when(CONSTRUCT_TIER, 0, stats -> stats.parallels(BASE_PARALLELS))
+        .when(CONSTRUCT_TIER, 1, stats -> stats.parallels(CONSTRUCT_PARALLELS))
+        .build();
 
     public MTEEntropicProcessor(int aID, String aName, String aNameRegional) {
         super(aID, aName, aNameRegional);
@@ -142,11 +149,11 @@ public class MTEEntropicProcessor extends MTEExtendedPowerMultiBlockBase<MTEEntr
 
         structure.addCasing('B', AlchemicalCasing)
             .withHatches(1, 32, Arrays.asList(InputHatch, OutputHatch, InputBus, OutputBus, Maintenance, Energy))
-            .withChannel(GTStructureChannels.ALCHEMICAL_CASING);
+            .withChannel(StructureKnobs.ALCHEMICAL_CASING);
 
         if (Mods.Thaumcraft.isModLoaded()) {
             structure.addCasing('C', AlchemicalConstructTiered)
-                .withChannel(GTStructureChannels.ALCHEMICAL_CONSTRUCT);
+                .withChannel(StructureKnobs.ALCHEMICAL_CONSTRUCT);
         } else {
             structure.addCasing('C', AlchemicalCasing);
         }
@@ -202,13 +209,9 @@ public class MTEEntropicProcessor extends MTEExtendedPowerMultiBlockBase<MTEEntr
             .addMarkdown(
                 new ResourceLocation("gregtech", "entropic-processor"),
                 ImmutableMap.<String, Object>builder()
-                    .put("base_parallels", BASE_PARALLELS)
-                    .put("advanced_parallels", CONSTRUCT_PARALLELS)
                     .build())
             .beginStructureBlock(7, 5, 7, true)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center"))
-            .addSubChannel(GTStructureChannels.ALCHEMICAL_CASING)
-            .addSubChannel(GTStructureChannels.ALCHEMICAL_CONSTRUCT)
             .toolTipFinisher();
         // spotless:on
         return tt;
@@ -265,27 +268,6 @@ public class MTEEntropicProcessor extends MTEExtendedPowerMultiBlockBase<MTEEntr
 
         return GTUtility
             .clamp(structureInstanceInfo.getCasingTier(ICasingGroup.ofCasing(AlchemicalConstructTiered), 0), 0, 1);
-    }
-
-    @Override
-    public int getMaxParallelRecipes() {
-        return getConstructTier() == 1 ? CONSTRUCT_PARALLELS : BASE_PARALLELS;
-    }
-
-    @Override
-    protected ProcessingLogic createProcessingLogic() {
-        return new ProcessingLogic() {
-
-            @Nonnull
-            @Override
-            protected OverclockCalculator createOverclockCalculator(@Nonnull GTRecipe recipe) {
-                return super.createOverclockCalculator(recipe)
-                    .setMachineHeat((getCasingTier() + 1) * OverclockCalculator.HEAT_OVERCLOCK_THRESHOLD)
-                    .setRecipeHeat(0)
-                    .setHeatOC(true)
-                    .setHeatDiscount(false);
-            }
-        }.setMaxParallelSupplier(this::getTrueParallel);
     }
 
     @Override

@@ -18,7 +18,6 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
 
-import com.google.common.collect.ImmutableMap;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -30,13 +29,12 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.structure.error.StructureError;
-import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.common.pollution.PollutionConfig;
 
@@ -46,7 +44,6 @@ public class MTENuclearSaltProcessingPlant extends MTEExtendedPowerMultiBlockBas
 
     private static final int BASE_PARALLEL = 2;
     private static final double DURATION_MULTIPLIER = 2.5D;
-    private static final double EU_MULTIPLIER = 1.0D;
 
     private int casingAmount;
     // spotless:off
@@ -58,6 +55,14 @@ public class MTENuclearSaltProcessingPlant extends MTEExtendedPowerMultiBlockBas
         { "AAA   AAA", "AEA   AEA", "AAA   AAA" } };
     // spotless:on
     private static final String STRUCTURE_PIECE_MAIN = "main";
+
+    public static final MachineSpec<MTENuclearSaltProcessingPlant> SPEC = MachineSpec
+        .machineBuilder(MTENuclearSaltProcessingPlant.class)
+        .speed(DURATION_MULTIPLIER)
+        .euUsage(1)
+        .parallelsPerVoltageTierFromLv(BASE_PARALLEL)
+        .build();
+
     private static IStructureDefinition<MTENuclearSaltProcessingPlant> STRUCTURE_DEFINITION = null;
 
     public MTENuclearSaltProcessingPlant(int aID, String aName, String aNameRegional) {
@@ -83,13 +88,7 @@ public class MTENuclearSaltProcessingPlant extends MTEExtendedPowerMultiBlockBas
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.nuclear_salt_processing_plant"))
-            .addMarkdown(
-                new ResourceLocation("gregtech", "nuclear-salt-processing-plant"),
-                ImmutableMap.<String, Object>builder()
-                    .put("parallels", BASE_PARALLEL)
-                    .put("speed", Math.round(DURATION_MULTIPLIER * 100))
-                    .put("eu_eff", Math.round(EU_MULTIPLIER * 100))
-                    .build())
+            .addMarkdown(new ResourceLocation("gregtech", "nuclear-salt-processing-plant"))
             .addPollutionAmount(getPollutionPerSecond(null))
             .beginStructureBlock(9, 5, 3, true)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_3rd_layer"))
@@ -196,17 +195,6 @@ public class MTENuclearSaltProcessingPlant extends MTEExtendedPowerMultiBlockBas
     @Override
     public RecipeMap<?> getRecipeMap() {
         return RecipeMaps.nuclearSaltProcessingPlantRecipes;
-    }
-
-    @Override
-    protected ProcessingLogic createProcessingLogic() {
-        return new ProcessingLogic().setSpeedBonus(1.0D / DURATION_MULTIPLIER)
-            .setMaxParallelSupplier(this::getTrueParallel);
-    }
-
-    @Override
-    public int getMaxParallelRecipes() {
-        return BASE_PARALLEL * (Math.max(1, GTUtility.getTier(getMaxInputVoltage())));
     }
 
     @Override

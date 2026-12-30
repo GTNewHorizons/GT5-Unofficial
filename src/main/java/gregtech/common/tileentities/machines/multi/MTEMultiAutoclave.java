@@ -1,7 +1,6 @@
 package gregtech.common.tileentities.machines.multi;
 
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
-import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlocksTiered;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.onElementPass;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.transpose;
 import static gregtech.api.enums.HatchElement.Energy;
@@ -18,29 +17,14 @@ import static gregtech.api.enums.Textures.BlockIcons.getCasingTextureForId;
 import static gregtech.api.util.GTStructureUtility.activeCoils;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
-import static gregtech.api.util.GTStructureUtility.chainFluidPipeCasings;
-import static gregtech.api.util.GTStructureUtility.ofCoil;
 import static gregtech.api.util.GTStructureUtility.ofFrame;
 
-import java.text.DecimalFormat;
 import java.util.List;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
-
-import net.minecraft.block.Block;
-import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.StatCollector;
-import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
-import org.apache.commons.lang3.tuple.Pair;
-
-import com.google.common.collect.ImmutableList;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -50,7 +34,6 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.api.GregTechAPI;
 import gregtech.api.casing.Casings;
-import gregtech.api.enums.HeatingCoilLevel;
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.SoundResource;
@@ -59,23 +42,34 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.StructureKnobs;
+import gregtech.api.logic.spec.MachineSpec;
+import gregtech.api.logic.spec.Stat;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
-import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.tooltip.TooltipTier;
 import gregtech.common.blocks.BlockCasings10;
-import gregtech.common.misc.GTStructureChannels;
-import mcp.mobius.waila.api.IWailaConfigHandler;
-import mcp.mobius.waila.api.IWailaDataAccessor;
 
 @IMetaTileEntity.SkipGenerateDescription
 public class MTEMultiAutoclave extends MTEExtendedPowerMultiBlockBase<MTEMultiAutoclave>
     implements ISurvivalConstructable, ICasingTextureProvider {
+
+    public static final MachineSpec<MTEMultiAutoclave> SPEC = MachineSpec.machineBuilder(MTEMultiAutoclave.class)
+        .knob(StructureKnobs.COIL)
+        .knob(StructureKnobs.PIPE_CASING)
+        .knob(StructureKnobs.ITEM_PIPE_CASING)
+        .euUsage((machine, knobs) -> machine.euModifier(knobs.get(StructureKnobs.PIPE_CASING)))
+        .speed(
+            (machine, knobs) -> machine.computeSpeed(
+                knobs.get(StructureKnobs.COIL)
+                    .getTier() + 1))
+        .parallelsPerUnit(StructureKnobs.ITEM_PIPE_CASING, 12)
+        .showInWaila(StructureKnobs.PIPE_CASING, StructureKnobs.ITEM_PIPE_CASING, StructureKnobs.COIL)
+        .showInWaila(Stat.EU_USAGE, Stat.SPEED)
+        .build();
 
     public MTEMultiAutoclave(final int aID, final String aName, final String aNameRegional) {
         super(aID, aName, aNameRegional);
@@ -85,48 +79,8 @@ public class MTEMultiAutoclave extends MTEExtendedPowerMultiBlockBase<MTEMultiAu
         super(aName);
     }
 
-    private HeatingCoilLevel heatLevel;
-
     private static final String STRUCTURE_PIECE_MAIN = "main";
     private static final double EU_USAGE_REDUCTION_PER_PIPE_CASING_TIER = 0.16D / 3;
-
-    protected int itemPipeTier = 0;
-    protected int fluidPipeTier = 0;
-
-    @Nullable
-    private static Integer getItemPipeTierFromMeta(Block block, Integer metaID) {
-        if (block != GregTechAPI.sBlockCasings11) return null;
-        if (metaID < 0 || metaID > 7) return null;
-        return metaID + 1;
-    }
-
-    private void setItemPipeTier(int tier) {
-        itemPipeTier = tier;
-    }
-
-    private int getItemPipeTier() {
-        return itemPipeTier;
-    }
-
-    private void setFluidPipeTier(int tier) {
-        fluidPipeTier = tier;
-    }
-
-    private int getFluidPipeTier() {
-        return fluidPipeTier;
-    }
-
-    public HeatingCoilLevel getCoilLevel() {
-        return this.heatLevel;
-    }
-
-    public void setCoilLevel(HeatingCoilLevel aCoilLevel) {
-        this.heatLevel = aCoilLevel;
-    }
-
-    public int getCoilTier() {
-        return heatLevel == null ? 0 : (int) this.heatLevel.getTier() + 1;
-    }
 
     private static final IStructureDefinition<MTEMultiAutoclave> STRUCTURE_DEFINITION = StructureDefinition
         .<MTEMultiAutoclave>builder()
@@ -158,30 +112,9 @@ public class MTEMultiAutoclave extends MTEExtendedPowerMultiBlockBase<MTEMultiAu
                     onElementPass(MTEMultiAutoclave::onCasingAdded, ofBlock(GregTechAPI.sBlockCasings10, 3))))
         .addElement('B', chainAllGlasses()) // Steel Casings
         .addElement('C', ofFrame(Materials.Polytetrafluoroethylene)) // PTFE Frame
-        .addElement(
-            'D',
-            chainFluidPipeCasings(-1, MTEMultiAutoclave::setFluidPipeTier, MTEMultiAutoclave::getFluidPipeTier))
-        .addElement(
-            'E',
-            GTStructureChannels.ITEM_PIPE_CASING.use(
-                ofBlocksTiered(
-                    MTEMultiAutoclave::getItemPipeTierFromMeta,
-                    ImmutableList.of(
-                        Pair.of(GregTechAPI.sBlockCasings11, 0),
-                        Pair.of(GregTechAPI.sBlockCasings11, 1),
-                        Pair.of(GregTechAPI.sBlockCasings11, 2),
-                        Pair.of(GregTechAPI.sBlockCasings11, 3),
-                        Pair.of(GregTechAPI.sBlockCasings11, 4),
-                        Pair.of(GregTechAPI.sBlockCasings11, 5),
-                        Pair.of(GregTechAPI.sBlockCasings11, 6),
-                        Pair.of(GregTechAPI.sBlockCasings11, 7)),
-                    -1,
-                    MTEMultiAutoclave::setItemPipeTier,
-                    MTEMultiAutoclave::getItemPipeTier)))
-        .addElement(
-            'F',
-            GTStructureChannels.HEATING_COIL
-                .use(activeCoils(ofCoil(MTEMultiAutoclave::setCoilLevel, MTEMultiAutoclave::getCoilLevel))))
+        .addElement('D', StructureKnobs.PIPE_CASING.element())
+        .addElement('E', StructureKnobs.ITEM_PIPE_CASING.element())
+        .addElement('F', activeCoils(StructureKnobs.COIL.element()))
         .build();
 
     @Override
@@ -193,9 +126,6 @@ public class MTEMultiAutoclave extends MTEExtendedPowerMultiBlockBase<MTEMultiAu
     protected MultiblockTooltipBuilder createTooltip() {
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.autoclave"))
-            .addDynamicParallelInfo(12, TooltipTier.ITEM_PIPE_CASING)
-            .addDynamicSpeedBonusInfo(0.25f, TooltipTier.COIL)
-            .addDynamicEuEffInfo((float) EU_USAGE_REDUCTION_PER_PIPE_CASING_TIER, TooltipTier.PIPE_CASING)
             .beginStructureBlock(7, 7, 9, true)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_bottom_center"))
             .addCasing("128-148", Casings.PressureContainmentCasing.getLocalizedName(), false)
@@ -209,10 +139,7 @@ public class MTEMultiAutoclave extends MTEExtendedPowerMultiBlockBase<MTEMultiAu
             .addInputAny("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_containment_casing"), 1)
             .addOutputAny("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_containment_casing"), 1)
             .addStructureInfo("")
-            .addSubChannel(GTStructureChannels.BOROGLASS)
-            .addSubChannel(GTStructureChannels.PIPE_CASING)
-            .addSubChannel(GTStructureChannels.ITEM_PIPE_CASING)
-            .addSubChannel(GTStructureChannels.HEATING_COIL)
+            .addSubChannel(StructureKnobs.GLASS)
             .toolTipFinisher();
         return tt;
     }
@@ -225,11 +152,8 @@ public class MTEMultiAutoclave extends MTEExtendedPowerMultiBlockBase<MTEMultiAu
 
     @Override
     public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
-        fluidPipeTier = -1;
-        itemPipeTier = -1;
         mCasingAmount = 0;
         mEnergyHatches.clear();
-        setCoilLevel(HeatingCoilLevel.None);
         if (!checkPiece(STRUCTURE_PIECE_MAIN, 3, 6, 0, errors)) return;
         checkCasingMin(errors, mCasingAmount, 128);
         checkHasEnergyHatch(errors);
@@ -283,65 +207,8 @@ public class MTEMultiAutoclave extends MTEExtendedPowerMultiBlockBase<MTEMultiAu
         return 1.0D - EU_USAGE_REDUCTION_PER_PIPE_CASING_TIER * fluidPipeTier;
     }
 
-    public double speedBoost(int coilTier) {
-        return 1.0D / (1.0D + 0.25D * coilTier);
-    }
-
-    @Override
-    public int getMaxParallelRecipes() {
-        return itemPipeTier * 12;
-    }
-
-    @Override
-    protected ProcessingLogic createProcessingLogic() {
-        return new ProcessingLogic() {
-
-            @Override
-            @Nonnull
-            public CheckRecipeResult process() {
-                euModifier = euModifier(fluidPipeTier);
-                speedBoost = speedBoost(getCoilTier());
-                return super.process();
-            }
-        }.setMaxParallelSupplier(this::getTrueParallel);
-    }
-
-    @Override
-    public void getExtraWailaNBT(EntityPlayerMP player, TileEntity tile, NBTTagCompound tag, World world, int x, int y,
-        int z) {
-        tag.setInteger("fluidPipeTier", getFluidPipeTier());
-        tag.setInteger("itemPipeTier", getItemPipeTier());
-        tag.setInteger("coilTier", getCoilTier());
-    }
-
-    private static final DecimalFormat dfTwo = new DecimalFormat("0.00");
-    private static final DecimalFormat dfNone = new DecimalFormat("#");
-
-    @Override
-    public void getExtraWailaBody(ItemStack itemStack, List<String> list, NBTTagCompound tag,
-        IWailaDataAccessor accessor, IWailaConfigHandler config) {
-        list.add(
-            StatCollector.translateToLocal("GT5U.multiblock.fluidPipeTier") + ": "
-                + EnumChatFormatting.WHITE
-                + Math.max(0, tag.getInteger("fluidPipeTier")));
-        list.add(
-            StatCollector.translateToLocal("GT5U.multiblock.euModifier") + ": "
-                + EnumChatFormatting.WHITE
-                + dfTwo.format(Math.max(0, euModifier(tag.getInteger("fluidPipeTier")) * 100))
-                + "%");
-        list.add(
-            StatCollector.translateToLocal("GT5U.multiblock.itemPipeTier") + ": "
-                + EnumChatFormatting.WHITE
-                + Math.max(0, tag.getInteger("itemPipeTier")));
-        list.add(
-            StatCollector.translateToLocal("GT5U.multiblock.coilLevel") + ": "
-                + EnumChatFormatting.WHITE
-                + Math.max(0, tag.getInteger("coilTier")));
-        list.add(
-            StatCollector.translateToLocal("GT5U.multiblock.speed") + ": "
-                + EnumChatFormatting.WHITE
-                + dfNone.format(Math.max(0, 100 / speedBoost(tag.getInteger("coilTier"))))
-                + "%");
+    public double computeSpeed(int coilTier) {
+        return 1.0D + 0.25D * coilTier;
     }
 
     @Override

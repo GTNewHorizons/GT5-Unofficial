@@ -17,11 +17,8 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_OIL_CRACKER_G
 import static gregtech.api.enums.Textures.BlockIcons.casingTexturePages;
 import static gregtech.api.util.GTStructureUtility.activeCoils;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
-import static gregtech.api.util.GTStructureUtility.ofCoil;
 
 import java.util.List;
-
-import javax.annotation.Nonnull;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
@@ -35,22 +32,17 @@ import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 
 import gregtech.api.GregTechAPI;
 import gregtech.api.casing.Casings;
-import gregtech.api.enums.HeatingCoilLevel;
 import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.StructureKnobs;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEEnhancedMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
-import gregtech.api.recipe.check.CheckRecipeResult;
-import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.structure.error.StructureError;
-import gregtech.api.util.GTRecipe;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.OverclockCalculator;
-import gregtech.common.misc.GTStructureChannels;
 import gtnhlanth.api.recipe.LanthanidesRecipeMaps;
 
 @IMetaTileEntity.SkipGenerateDescription
@@ -59,8 +51,6 @@ public class MTEDigester extends MTEEnhancedMultiBlockBase<MTEDigester>
 
     protected int casingAmount = 0;
     protected int height = 0;
-
-    private HeatingCoilLevel heatLevel;
 
     private final IStructureDefinition<MTEDigester> multiDefinition = StructureDefinition.<MTEDigester>builder()
         .addShape(
@@ -80,10 +70,14 @@ public class MTEDigester extends MTEEnhancedMultiBlockBase<MTEDigester>
                 .buildAndChain(onElementPass(MTEDigester::onCasingAdded, ofBlock(GregTechAPI.sBlockCasings4, 0))))
         .addElement('h', ofBlock(GregTechAPI.sBlockCasings1, 11))
         .addElement('s', ofBlock(GregTechAPI.sBlockCasings4, 1))
-        .addElement(
-            'c',
-            GTStructureChannels.HEATING_COIL
-                .use(activeCoils(ofCoil(MTEDigester::setCoilLevel, MTEDigester::getCoilLevel))))
+        .addElement('c', activeCoils(StructureKnobs.COIL.element()))
+        .build();
+
+    public static final MachineSpec<MTEDigester> SPEC = MachineSpec.machineBuilder(MTEDigester.class)
+        .knob(StructureKnobs.COIL)
+        .coilHeat(StructureKnobs.COIL)
+        .perfectOverclocks()
+        .requiresRecipeHeat()
         .build();
 
     public MTEDigester(String name) {
@@ -97,7 +91,6 @@ public class MTEDigester extends MTEEnhancedMultiBlockBase<MTEDigester>
     @Override
     public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
         casingAmount = 0;
-        heatLevel = HeatingCoilLevel.None;
         if (!checkPiece(mName, 3, 3, 0, errors)) return;
         checkCasingMin(errors, casingAmount, 40);
         checkHasEnergyHatch(errors);
@@ -111,37 +104,9 @@ public class MTEDigester extends MTEEnhancedMultiBlockBase<MTEDigester>
         casingAmount++;
     }
 
-    public HeatingCoilLevel getCoilLevel() {
-        return this.heatLevel;
-    }
-
-    public void setCoilLevel(HeatingCoilLevel level) {
-        this.heatLevel = level;
-    }
-
     @Override
     public RecipeMap<?> getRecipeMap() {
         return LanthanidesRecipeMaps.digesterRecipes;
-    }
-
-    @Override
-    protected ProcessingLogic createProcessingLogic() {
-        return new ProcessingLogic() {
-
-            @Nonnull
-            @Override
-            protected OverclockCalculator createOverclockCalculator(@Nonnull GTRecipe recipe) {
-                return super.createOverclockCalculator(recipe).enablePerfectOC();
-            }
-
-            @Override
-            protected @Nonnull CheckRecipeResult validateRecipe(@Nonnull GTRecipe recipe) {
-                return recipe.mSpecialValue <= MTEDigester.this.getCoilLevel()
-                    .getHeat() ? CheckRecipeResultRegistry.SUCCESSFUL
-                        : CheckRecipeResultRegistry.insufficientHeat(recipe.mSpecialValue);
-            }
-
-        };
     }
 
     @Override
@@ -204,7 +169,6 @@ public class MTEDigester extends MTEEnhancedMultiBlockBase<MTEDigester>
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(StatCollector.translateToLocal("gtnhlanth.tt.digester.machinetype"))
             .addMarkdown(new ResourceLocation("gregtech", "digester"))
-            .addPerfectOCInfo()
             .addPollutionAmount(getPollutionPerSecond(null))
             .beginStructureBlock(7, 4, 7, true)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_bottom_center"))
@@ -219,7 +183,6 @@ public class MTEDigester extends MTEEnhancedMultiBlockBase<MTEDigester>
             .addOutputAny("1+", StatCollector.translateToLocal("gtnhlanth.tt.digester.structure.any_casing"), 1)
             .addAir(StatCollector.translateToLocal("gtnhlanth.tt.digester.structure.air"))
             .addStructureInfo("")
-            .addSubChannel(GTStructureChannels.HEATING_COIL)
             .toolTipFinisher();
         return tt;
     }

@@ -10,8 +10,6 @@ import static gregtech.api.enums.HatchElement.MultiAmpEnergy;
 import static gregtech.api.enums.HatchElement.OutputBus;
 import static gregtech.api.enums.HatchElement.OutputHatch;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
-import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
-import static gregtech.api.util.GTStructureUtility.chainItemPipeCasings;
 import static gregtech.api.util.GTStructureUtility.ofSheetMetal;
 
 import java.util.List;
@@ -40,7 +38,8 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.StructureKnobs;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
@@ -49,13 +48,21 @@ import gregtech.api.structure.error.StructureErrorRegistry;
 import gregtech.api.structure.error.StructureErrors;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.pollution.PollutionConfig;
 import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
 
 @IMetaTileEntity.SkipGenerateDescription
 public class MTEIndustrialMixer extends MTEExtendedPowerMultiBlockBase<MTEIndustrialMixer>
     implements ISurvivalConstructable, ICasingTextureProvider {
+
+    private static final double SPEED_INCREASE_TIER = 1.0D;
+    private static final int PARALLEL_PER_TIER = 8;
+    public static final MachineSpec<MTEIndustrialMixer> SPEC = MachineSpec.machineBuilder(MTEIndustrialMixer.class)
+        .knob(StructureKnobs.ITEM_PIPE_CASING)
+        .speedPerUnit(StructureKnobs.ITEM_PIPE_CASING, SPEED_INCREASE_TIER + 1, 1)
+        .euUsage(1)
+        .parallelsPerVoltageTier(PARALLEL_PER_TIER)
+        .build();
 
     private static IStructureDefinition<MTEIndustrialMixer> STRUCTURE_DEFINITION = null;
     private static final String STRUCTURE_PIECE_MAIN = "main";
@@ -64,13 +71,8 @@ public class MTEIndustrialMixer extends MTEExtendedPowerMultiBlockBase<MTEIndust
     private static final int OFFSET_Y = 5;
     private static final int OFFSET_Z = 0;
 
-    private static final int PARALLEL_PER_TIER = 8;
-    private static final double SPEED_INCREASE_TIER = 1.0D;
     private static final double SPEED_BASIC = 1.0D;
     private static final int GLASS_TIER_FOR_MULTI_AMP = VoltageIndex.UIV;
-    private static final int EU_EFFICIENCY = 100;
-
-    private int glassTier = -1;
 
     public MTEIndustrialMixer(final int aID, final String aName, final String aNameRegional) {
         super(aID, aName, aNameRegional);
@@ -134,10 +136,8 @@ public class MTEIndustrialMixer extends MTEExtendedPowerMultiBlockBase<MTEIndust
                         " DDD "
                     }})
                 //spotless:on
-                .addElement('A', chainAllGlasses(-1, (te, t) -> te.glassTier = t, te -> te.glassTier))
-                .addElement(
-                    'B',
-                    chainItemPipeCasings(-1, MTEIndustrialMixer::setItemPipeTier, MTEIndustrialMixer::getItemPipeTier))
+                .addElement('A', StructureKnobs.GLASS.element())
+                .addElement('B', StructureKnobs.ITEM_PIPE_CASING.element())
                 .addElement('C', Casings.TitaniumTurbineCasing.asElement())
                 .addElement('D', ofSheetMetal(Materials.Tungsten))
                 .addElement(
@@ -184,12 +184,9 @@ public class MTEIndustrialMixer extends MTEExtendedPowerMultiBlockBase<MTEIndust
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.industrial_mixer"))
-            .addVoltageParallelInfo(PARALLEL_PER_TIER)
             .addMarkdown(
                 new ResourceLocation("gregtech", "industrial-mixer"),
                 ImmutableMap.<String, Object>builder()
-                    .put("speed_increase", SPEED_INCREASE_TIER * 100)
-                    .put("eu_eff", EU_EFFICIENCY)
                     .put("glass_tier_for_multiamp", GLASS_TIER_FOR_MULTI_AMP)
                     .build())
             .addPollutionAmount(getPollutionPerSecond(null))
@@ -206,41 +203,15 @@ public class MTEIndustrialMixer extends MTEExtendedPowerMultiBlockBase<MTEIndust
             .addInputAny("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_mixer_casing"), 1)
             .addOutputAny("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_mixer_casing"), 1)
             .addStructureInfo("")
-            .addSubChannel(GTStructureChannels.BOROGLASS)
-            .addSubChannel(GTStructureChannels.ITEM_PIPE_CASING)
+            .addSubChannel(StructureKnobs.GLASS)
             .toolTipFinisher();
         return tt;
-    }
-
-    @Override
-    protected ProcessingLogic createProcessingLogic() {
-        return new ProcessingLogic().setMaxParallelSupplier(this::getTrueParallel)
-            .setSpeedBonusSupplier(this::getSpeedBonus);
-    }
-
-    @Override
-    public int getMaxParallelRecipes() {
-        return (PARALLEL_PER_TIER * GTUtility.getTier(this.getMaxInputVoltage()));
-    }
-
-    public double getSpeedBonus() {
-        return 1.0D / (SPEED_INCREASE_TIER + (itemPipeTier + 1));
     }
 
     private int casingAmount;
 
     private void onCasingAdded() {
         casingAmount++;
-    }
-
-    private int itemPipeTier = -1;
-
-    private void setItemPipeTier(int tier) {
-        itemPipeTier = tier;
-    }
-
-    private int getItemPipeTier() {
-        return itemPipeTier;
     }
 
     @Override
@@ -265,15 +236,13 @@ public class MTEIndustrialMixer extends MTEExtendedPowerMultiBlockBase<MTEIndust
 
     @Override
     public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
-        itemPipeTier = -1;
-        glassTier = -1;
         casingAmount = 0;
         if (!checkPiece(STRUCTURE_PIECE_MAIN, OFFSET_X, OFFSET_Y, OFFSET_Z, errors)) return;
         checkCasingMin(errors, casingAmount, 5);
         if (!mExoticEnergyHatches.isEmpty()) {
             if (!mEnergyHatches.isEmpty()) errors.add(StructureErrorRegistry.ONE_ENERGY_HATCH_ON_MULTI_OR_LASER);
             if (mExoticEnergyHatches.size() != 1) errors.add(StructureErrorRegistry.ONE_ENERGY_HATCH_ON_MULTI_OR_LASER);
-            if (glassTier < GLASS_TIER_FOR_MULTI_AMP) {
+            if (getKnob(StructureKnobs.GLASS, -1) < GLASS_TIER_FOR_MULTI_AMP) {
                 errors.add(StructureErrors.glassTierNotEnough(GLASS_TIER_FOR_MULTI_AMP));
             }
         } else {

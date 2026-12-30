@@ -65,6 +65,9 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.StructureKnob;
+import gregtech.api.logic.knob.StructureKnobs;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.GregTechTileClientEvents;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatch;
@@ -85,7 +88,7 @@ import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.IGTHatchAdder;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.common.misc.GTStructureChannels;
+import gregtech.common.blocks.BlockCasings5;
 import gregtech.common.tileentities.machines.IDualInputHatch;
 import gregtech.crossmod.ae2.PatternTargetKey.MaxSpecialValue;
 import gtPlusPlus.core.item.chemistry.general.ItemGenericChemBase;
@@ -124,6 +127,21 @@ public class MTEChemicalPlant extends MTEExtendedPowerMultiBlockBase<MTEChemical
         { "C     C", "       ", "  PPP  ", "  PPP  ", "  PPP  ", "       ", "C     C" },
         { "C     C", " MMMMM ", " MHHHM ", " MHHHM ", " MHHHM ", " MMMMM ", "C     C" },
         { "CCC~CCC", "CMMMMMC", "CMMMMMC", "CMMMMMC", "CMMMMMC", "CMMMMMC", "CCCCCCC" }, };
+
+    private static final StructureKnob<Integer> COIL_TIER = StructureKnob
+        .ofTier("gregtech:chemical_plant_coil_tier", StructureKnobs.COIL, 0, HeatingCoilLevel.getMaxTier())
+        .withBlock(MTEChemicalPlant::getCoilBlock);
+    private static final StructureKnob<Integer> CASING_TIER = StructureKnobs.METAL_MACHINE_CASING
+        .withBlock(MTEChemicalPlant::getCasingBlock);
+    public static final MachineSpec<MTEChemicalPlant> SPEC = MachineSpec.machineBuilder(MTEChemicalPlant.class)
+        .knob(StructureKnobs.PIPE_CASING, machine -> machine.pipeCasingTier)
+        .knob(COIL_TIER, machine -> machine.coilTier)
+        .knob(CASING_TIER, machine -> machine.solidCasingTier)
+        .speed((machine, knobs) -> (1.0 + knobs.get(COIL_TIER)) / 2.0)
+        .parallelsPerUnit(StructureKnobs.PIPE_CASING, PARALLELS_PER_PIPE_TIER)
+        .requires("gt.spec.chemical_plant.casing_tier", (machine, knobs, recipe) -> recipe.mSpecialValue <= knobs.get(CASING_TIER) ? CheckRecipeResultRegistry.SUCCESSFUL : CheckRecipeResultRegistry.insufficientMachineTier(recipe.mSpecialValue + 1))
+        .build();
+
     // spotless:on
     private static IStructureDefinition<MTEChemicalPlant> STRUCTURE_DEFINITION = null;
     private static final String STRUCTURE_PIECE_MAIN = "main";
@@ -157,7 +175,7 @@ public class MTEChemicalPlant extends MTEExtendedPowerMultiBlockBase<MTEChemical
                     + " to the Chemical Plant, however this tier already contains one.");
         }
         tieredBlockRegistry.put(tier, aCasingData);
-        GTStructureChannels.METAL_MACHINE_CASING.registerAsIndicator(new ItemStack(block, 1, meta), tier + 1);
+        StructureKnobs.METAL_MACHINE_CASING.registerAsIndicator(new ItemStack(block, 1, meta), tier + 1);
     }
 
     @Override
@@ -173,8 +191,6 @@ public class MTEChemicalPlant extends MTEExtendedPowerMultiBlockBase<MTEChemical
             .addMarkdown(
                 new ResourceLocation("gregtech", "chemical-plant"),
                 ImmutableMap.<String, Object>builder()
-                    .put("parallels", PARALLELS_PER_PIPE_TIER)
-                    .put("speed", Math.round(SPEED_BONUS_PER_COIL_TIER * 100))
                     .put("catalyst_save", Math.round(CATALYST_SAVE_PER_PIPE_TIER * 100))
                     .put("max_casing", GTValues.TIER_COLORS[9] + GTValues.VN[9])
                     .build())
@@ -191,10 +207,7 @@ public class MTEChemicalPlant extends MTEExtendedPowerMultiBlockBase<MTEChemical
             .addInputAny("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_metal_machine_casing"), 1)
             .addOutputAny("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_metal_machine_casing"), 1)
             .addStructureInfo("")
-            .addSubChannel(GTStructureChannels.METAL_MACHINE_CASING)
-            .addSubChannel(GTStructureChannels.TIER_MACHINE_CASING)
-            .addSubChannel(GTStructureChannels.HEATING_COIL)
-            .addSubChannel(GTStructureChannels.PIPE_CASING)
+            .addSubChannel(StructureKnobs.MACHINE_CASING)
             .toolTipFinisher();
         // spotless:on
         return tt;
@@ -227,7 +240,7 @@ public class MTEChemicalPlant extends MTEExtendedPowerMultiBlockBase<MTEChemical
     @Override
     public IStructureDefinition<MTEChemicalPlant> getStructureDefinition() {
         if (STRUCTURE_DEFINITION == null) {
-            IStructureElement<MTEChemicalPlant> allCasingsElement = GTStructureChannels.METAL_MACHINE_CASING.use(
+            IStructureElement<MTEChemicalPlant> allCasingsElement = StructureKnobs.METAL_MACHINE_CASING.use(
                 ofChain(
                     IntStream.range(0, 8)
                         .mapToObj(MTEChemicalPlant::ofSolidCasing)
@@ -259,7 +272,7 @@ public class MTEChemicalPlant extends MTEExtendedPowerMultiBlockBase<MTEChemical
                         allCasingsElement))
                 .addElement(
                     'M',
-                    GTStructureChannels.TIER_MACHINE_CASING.use(
+                    StructureKnobs.MACHINE_CASING.use(
                         ofBlocksTiered(
                             MTEChemicalPlant::getMachineCasingTierFromMeta,
                             ImmutableList.of(
@@ -278,7 +291,7 @@ public class MTEChemicalPlant extends MTEExtendedPowerMultiBlockBase<MTEChemical
                             MTEChemicalPlant::getMachineMeta)))
                 .addElement(
                     'H',
-                    GTStructureChannels.HEATING_COIL
+                    StructureKnobs.COIL
                         .use(activeCoils(ofCoil(MTEChemicalPlant::setCoilMeta, MTEChemicalPlant::getCoilMeta))))
                 .addElement(
                     'P',
@@ -505,11 +518,6 @@ public class MTEChemicalPlant extends MTEExtendedPowerMultiBlockBase<MTEChemical
         return RecipeMaps.chemicalPlantRecipes;
     }
 
-    @Override
-    public int getMaxParallelRecipes() {
-        return PARALLELS_PER_PIPE_TIER * pipeCasingTier;
-    }
-
     private int getCasingTextureID() {
         return tieredBlockRegistry.getOrDefault(solidCasingTier, tieredBlockRegistry.get(0))
             .getRight();
@@ -583,6 +591,16 @@ public class MTEChemicalPlant extends MTEExtendedPowerMultiBlockBase<MTEChemical
         return new MaxSpecialValue(solidCasingTier);
     }
 
+    private static ItemStack getCasingBlock(int tier) {
+        final Triple<Block, Integer, Integer> casing = tieredBlockRegistry.get(tier);
+        return new ItemStack(casing.getLeft(), 1, casing.getMiddle());
+    }
+
+    private static ItemStack getCoilBlock(int tier) {
+        final HeatingCoilLevel level = HeatingCoilLevel.getFromTier((byte) tier);
+        return new ItemStack(GregTechAPI.sBlockCasings5, 1, BlockCasings5.getMetaFromCoilHeat(level));
+    }
+
     @Override
     protected ProcessingLogic createProcessingLogic() {
         return new ProcessingLogic() {
@@ -592,9 +610,6 @@ public class MTEChemicalPlant extends MTEExtendedPowerMultiBlockBase<MTEChemical
             @NotNull
             @Override
             protected CheckRecipeResult validateRecipe(@NotNull GTRecipe recipe) {
-                if (!getPatternRecipeFilter().test(recipe)) {
-                    return CheckRecipeResultRegistry.insufficientMachineTier(recipe.mSpecialValue + 1);
-                }
                 // checks if it has a catalyst
                 ItemStack catalystInRecipe = null;
                 for (ItemStack item : recipe.mInputs) {
@@ -635,14 +650,7 @@ public class MTEChemicalPlant extends MTEExtendedPowerMultiBlockBase<MTEChemical
                 return super.onRecipeStart(recipe);
             }
 
-        }.setMaxParallelSupplier(this::getTrueParallel);
-    }
-
-    @Override
-    protected void setupProcessingLogic(ProcessingLogic logic) {
-        super.setupProcessingLogic(logic);
-        // Same speed bonus as pyro oven
-        logic.setSpeedBonus(2.0D / (1.0D + (double) this.coilTier));
+        };
     }
 
     @Override
