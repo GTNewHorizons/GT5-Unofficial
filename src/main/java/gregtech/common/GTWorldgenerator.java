@@ -196,7 +196,7 @@ public class GTWorldgenerator implements IWorldGenerator {
             this.mIsGenerating = true;
 
             // Run a maximum of 5 chunks at a time through worldgen. Extra chunks get done later.
-            for (int i = 0; i < Math.min(PENDING_TASKS.size(), 5); i++) {
+            for (int i = 0; i < 5 && !PENDING_TASKS.isEmpty(); i++) {
                 WorldGenContainer task = PENDING_TASKS.removeFirst();
 
                 if (debugWorldGen) GT_FML_LOGGER.debug(
