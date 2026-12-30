@@ -13,20 +13,23 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatchEnergy;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
 import gregtech.api.metatileentity.implementations.MTEHatchOutput;
-import gregtech.api.objects.overclockdescriber.OverclockDescriber;
 import gregtech.api.render.TextureFactory;
-import gregtech.api.util.AdvancedFusionOverclockDescriber;
 import gregtech.common.tileentities.machines.multi.MTEFusionComputer;
 import gtPlusPlus.core.block.ModBlocks;
 import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
 
 @IMetaTileEntity.SkipGenerateDescription
 public class MTEAdvFusionMk5 extends MTEFusionComputer {
+
+    public static final MachineSpec<MTEAdvFusionMk5> SPEC = MachineSpec
+        .machineBuilder(MTEAdvFusionMk5.class, MTEFusionComputer.SPEC)
+        .overclockFactors(4, 4)
+        .build();
 
     public MTEAdvFusionMk5(int aID, String aName, String aNameRegional) {
         super(aID, aName, aNameRegional);
@@ -37,18 +40,13 @@ public class MTEAdvFusionMk5 extends MTEFusionComputer {
     }
 
     @Override
-    protected OverclockDescriber createOverclockDescriber() {
-        return new AdvancedFusionOverclockDescriber((byte) tier(), capableStartupCanonical());
-    }
-
-    @Override
     public int tier() {
         return 10;
     }
 
     @Override
-    public long maxEUStore() {
-        return (640010000L * 16) * (Math.min(16, this.mEnergyHatches.size())) / 8L;
+    protected long computeEUCapacity(int energyHatches) {
+        return (640010000L * 16) * Math.min(16, energyHatches) / 8L;
     }
 
     @Override
@@ -84,11 +82,6 @@ public class MTEAdvFusionMk5 extends MTEFusionComputer {
     @Override
     public int getFusionCoilMeta() {
         return 1;
-    }
-
-    @Override
-    protected ProcessingLogic createProcessingLogic() {
-        return super.createProcessingLogic().enablePerfectOverclock();
     }
 
     @Override

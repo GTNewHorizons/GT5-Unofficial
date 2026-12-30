@@ -25,8 +25,6 @@ import java.awt.Color;
 import java.math.BigInteger;
 import java.util.List;
 
-import javax.annotation.Nonnull;
-
 import net.minecraft.block.Block;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
@@ -43,6 +41,7 @@ import org.joml.Matrix4f;
 import org.lwjgl.opengl.GL20;
 
 import com.google.common.collect.ImmutableMap;
+import com.google.common.primitives.Ints;
 import com.gtnewhorizon.gtnhlib.client.model.wavefront.WavefrontVBOBuilder;
 import com.gtnewhorizon.gtnhlib.client.renderer.postprocessing.I3DGeometryRenderer;
 import com.gtnewhorizon.gtnhlib.client.renderer.postprocessing.PostProcessingManager;
@@ -68,14 +67,17 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.interfaces.tileentity.IOverclockDescriptionProvider;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.EnergyHatch;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.metatileentity.implementations.MTEHatchEnergy;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
 import gregtech.api.metatileentity.implementations.MTEHatchOutput;
-import gregtech.api.objects.overclockdescriber.FusionOverclockDescriber;
-import gregtech.api.objects.overclockdescriber.OverclockDescriber;
+import gregtech.api.recipe.EnergyLines;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.recipe.check.CheckRecipeResult;
@@ -97,6 +99,7 @@ import gregtech.common.render.shader.ShaderRecipe;
 import gregtech.common.render.shader.Uniform;
 import gregtech.common.render.shader.VertexAttribute;
 import gregtech.common.tileentities.machines.IDualInputHatch;
+import gregtech.common.tileentities.machines.multi.MTEFusionComputer;
 import gregtech.common.tileentities.machines.multi.drone.MTEHatchDroneDownLink;
 import io.netty.buffer.ByteBuf;
 import tectech.thing.metaTileEntity.hatch.MTEHatchEnergyMulti;
@@ -108,7 +111,7 @@ import tectech.thing.metaTileEntity.multi.base.Parameters;
 import tectech.thing.metaTileEntity.multi.base.TTMultiblockBase;
 
 public abstract class MTELargeFusionComputer extends TTMultiblockBase
-    implements ISurvivalConstructable, IOverclockDescriptionProvider, IMTERenderer, I3DGeometryRenderer {
+    implements ISurvivalConstructable, IMTERenderer, I3DGeometryRenderer {
 
     // TODO remove after 2.9
     public Parameters.Group.ParameterIn batchSetting;
@@ -123,9 +126,49 @@ public abstract class MTELargeFusionComputer extends TTMultiblockBase
     public static final String MAIN_NAME = "largeFusion";
     public static final int M = 1_000_000;
     private static final int MAX_ENERGY_HATCHES = 32;
+    private static final Knob<Integer> ENERGY_HATCH_COUNT = Knob
+        .ofInt(Knobs.ENERGY_HATCH_COUNT.id, 1, MAX_ENERGY_HATCHES)
+        .countOf(Knobs.ENERGY_HATCH);
     public GTRecipe lastRecipe;
     public int para;
-    protected OverclockDescriber overclockDescriber;
+    /** The parent spec of the large fusion computers. Each child spec adds the overclock factors. */
+    protected static final MachineSpec<MTELargeFusionComputer> PARENT_SPEC = MachineSpec
+        .machineBuilder(MTELargeFusionComputer.class)
+        .withoutEnergyHatches()
+        .knob(Knobs.ENERGY_HATCH, MTELargeFusionComputer::getBestEnergyHatch)
+        .knob(ENERGY_HATCH_COUNT, MTELargeFusionComputer::countEnergyHatches)
+        .knob(MTEFusionComputer.RUNNING_ON_LOAD, machine -> machine.mRunningOnLoad)
+        .voltage("gt.spec.fusion.voltage", (machine, knobs) -> GTValues.V[machine.tier()])
+        .amperage((machine, knobs) -> machine.getSingleHatchPower() * MAX_ENERGY_HATCHES / GTValues.V[machine.tier()])
+        .unlimitedTierSkips()
+        .pinParallelBudget()
+        .recipeRule("gt.spec.fusion.max_overclocks", (machine, knobs, calculator, recipe) -> {
+            // the overclock of the Mark V runs at the largest int EU/t, which is below the UEV voltage
+            final OverclockCalculator overclock = calculator.setEUt(Ints.saturatedCast(GTValues.V[machine.tier()]));
+            return MTEFusionComputer.limitOverclocksToFusionTier(machine.tier(), overclock, recipe);
+        })
+        .recipeRule(
+            "gt.spec.large_fusion.parallels",
+            (machine, knobs, calculator, recipe) -> calculator.setParallel(
+                machine.getMaxPara() * machine.extraPara(recipe.getMetadataOrDefault(FUSION_THRESHOLD, 0L))))
+        .when(
+            MTEFusionComputer.RUNNING_ON_LOAD,
+            false,
+            stats -> stats.requires("gt.spec.fusion.startup", MTELargeFusionComputer::checkStartupPower))
+        .requires(
+            "gt.spec.large_fusion.recipe_voltage",
+            (machine, knobs, recipe) -> recipe.mEUt > GTValues.V[machine.tier()]
+                ? CheckRecipeResultRegistry.insufficientPower(recipe.mEUt)
+                : CheckRecipeResultRegistry.SUCCESSFUL)
+        .neiRecipeView(
+            (machine, firstValues) -> Knobs.withEnergyHatches(firstValues, machine.tier(), MAX_ENERGY_HATCHES),
+            machine -> MTEFusionComputer.getFusionTierLabel(machine.tier()),
+            EnergyLines.EU)
+        .buildParent();
+    public static final MachineSpec<MTELargeFusionComputer> SPEC = MachineSpec
+        .machineBuilder(MTELargeFusionComputer.class, PARENT_SPEC)
+        .overclockFactors(2, 2)
+        .build();
     private static final ClassValue<IStructureDefinition<MTELargeFusionComputer>> STRUCTURE_DEFINITION = new ClassValue<>() {
 
         @Override
@@ -190,29 +233,16 @@ public abstract class MTELargeFusionComputer extends TTMultiblockBase
     public MTELargeFusionComputer(String name) {
         super(name);
         useLongPower = true;
-        this.overclockDescriber = createOverclockDescriber();
     }
 
     public MTELargeFusionComputer(int id, String name, String nameRegional) {
         super(id, name, nameRegional);
         useLongPower = true;
-        this.overclockDescriber = createOverclockDescriber();
-    }
-
-    protected OverclockDescriber createOverclockDescriber() {
-        return new FusionOverclockDescriber((byte) tier(), capableStartupCanonical());
-    }
-
-    @Nonnull
-    @Override
-    public OverclockDescriber getOverclockDescriber() {
-        return overclockDescriber;
     }
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        final FusionOverclockDescriber fod = (FusionOverclockDescriber) getOverclockDescriber();
         // spotless:off
         tt.addMachineType(translateToLocal("gt.mbtt.machine_type.fusion_reactor"))
             .addMarkdown(
@@ -221,10 +251,6 @@ public abstract class MTELargeFusionComputer extends TTMultiblockBase
                     .put("power", getSingleHatchPower())
                     .put("capacity", capableStartupCanonical() / MAX_ENERGY_HATCHES)
                     .put("tier", tier())
-                    .put("base_para", getMaxPara())
-                    .put("per_tier_para", getMaxPara())
-                    .put("eu_per_oc", fod.getEUtIncreasePerOC())
-                    .put("time_per_oc", fod.getDurationDecreasePerOC())
                     .build())
             .addSupportMultiAmp()
             .beginStructureBlock(47, 7, 47, false)
@@ -243,16 +269,23 @@ public abstract class MTELargeFusionComputer extends TTMultiblockBase
         return tt;
     }
 
-    /**
-     * Sets the tier of the fusion reactor and the required (energy) hatch tier
-     */
+    private static CheckRecipeResult checkStartupPower(MTELargeFusionComputer machine, KnobValues knobs,
+        GTRecipe recipe) {
+        final long startupPower = recipe.getMetadataOrDefault(FUSION_THRESHOLD, 0L);
+        return startupPower > machine.computeEUCapacity(knobs.get(ENERGY_HATCH_COUNT))
+            ? CheckRecipeResultRegistry.insufficientStartupPower(BigInteger.valueOf(startupPower))
+            : CheckRecipeResultRegistry.SUCCESSFUL;
+    }
+
     public abstract int tier();
 
     @Override
     public long maxEUStore() {
-        return capableStartupCanonical()
-            * (Math.min((long) MAX_ENERGY_HATCHES, this.mEnergyHatches.size() + this.eEnergyMulti.size()))
-            / ((long) MAX_ENERGY_HATCHES);
+        return computeEUCapacity(mEnergyHatches.size() + eEnergyMulti.size());
+    }
+
+    private long computeEUCapacity(int energyHatches) {
+        return capableStartupCanonical() * Math.min(MAX_ENERGY_HATCHES, energyHatches) / MAX_ENERGY_HATCHES;
     }
 
     /**
@@ -521,6 +554,12 @@ public abstract class MTELargeFusionComputer extends TTMultiblockBase
         return -2;
     }
 
+    // `powerPanelMaxParallel` doesn't apply to the fusion reactor
+    @Override
+    protected int getPowerPanelParallelLimit() {
+        return Integer.MAX_VALUE;
+    }
+
     @Override
     protected ProcessingLogic createProcessingLogic() {
         return new ProcessingLogic() {
@@ -530,28 +569,6 @@ public abstract class MTELargeFusionComputer extends TTMultiblockBase
             protected ParallelHelper createParallelHelper(@NotNull GTRecipe recipe) {
                 // When the fusion first loads and is still processing, it does the recipe check without consuming.
                 return super.createParallelHelper(recipe).setConsumption(!mRunningOnLoad);
-            }
-
-            @NotNull
-            @Override
-            protected OverclockCalculator createOverclockCalculator(@NotNull GTRecipe recipe) {
-                return overclockDescriber.createCalculator(super.createOverclockCalculator(recipe), recipe);
-            }
-
-            @NotNull
-            @Override
-            protected CheckRecipeResult validateRecipe(@NotNull GTRecipe recipe) {
-                long powerToStart = recipe.getMetadataOrDefault(FUSION_THRESHOLD, 0L);
-                if (!mRunningOnLoad) {
-                    if (powerToStart > maxEUStore()) {
-                        return CheckRecipeResultRegistry.insufficientStartupPower(BigInteger.valueOf(powerToStart));
-                    }
-                    if (recipe.mEUt > GTValues.V[tier()]) {
-                        return CheckRecipeResultRegistry.insufficientPower(recipe.mEUt);
-                    }
-                }
-                maxParallel = getMaxPara() * extraPara(powerToStart);
-                return CheckRecipeResultRegistry.SUCCESSFUL;
             }
 
             @NotNull
@@ -571,19 +588,20 @@ public abstract class MTELargeFusionComputer extends TTMultiblockBase
         };
     }
 
-    @Override
-    protected void setProcessingLogicPower(ProcessingLogic logic) {
-        logic.setAvailableVoltage(GTValues.V[tier()]);
-        logic.setAvailableAmperage(getSingleHatchPower() * MAX_ENERGY_HATCHES / GTValues.V[tier()]);
-        logic.setUnlimitedTierSkips();
-    }
-
     public int getChunkX() {
         return getBaseMetaTileEntity().getXCoord() >> 4;
     }
 
     public int getChunkZ() {
         return getBaseMetaTileEntity().getZCoord() >> 4;
+    }
+
+    @NotNull
+    @Override
+    protected List<EnergyHatch> listFittingHatches() {
+        return super.listFittingHatches().stream()
+            .filter(hatch -> hatch.tier() >= tier())
+            .toList();
     }
 
     private boolean addEnergyInjector(IGregTechTileEntity aBaseMetaTileEntity, int aBaseCasingIndex) {

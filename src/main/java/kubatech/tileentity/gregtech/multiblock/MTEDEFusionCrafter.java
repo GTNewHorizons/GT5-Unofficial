@@ -26,12 +26,10 @@ import java.util.List;
 
 import net.minecraft.block.Block;
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import org.apache.commons.lang3.tuple.Pair;
-import org.jetbrains.annotations.NotNull;
 
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -43,14 +41,13 @@ import gregtech.api.casing.Casings;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.recipe.RecipeMap;
-import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrors;
-import gregtech.api.util.GTRecipe;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.OverclockCalculator;
 import kubatech.api.implementations.KubaTechGTMultiBlockBase;
@@ -64,6 +61,24 @@ public class MTEDEFusionCrafter extends KubaTechGTMultiBlockBase<MTEDEFusionCraf
     private int mTierCasing = 0;
     private int mFusionTierCasing = 0;
     private int mCasing = 0;
+
+    private static final Knob<Integer> CASING_TIER = Knob.ofInt("kubatech:defc_casing_tier", -1, 12);
+    public static final MachineSpec<MTEDEFusionCrafter> SPEC = MachineSpec.machineBuilder(MTEDEFusionCrafter.class)
+        .knob(CASING_TIER, machine -> machine.mTierCasing)
+        .recipeRule("gt.spec.defc.overclocks", (machine, knobs, calculator, recipe) -> {
+            final int tierSurplus = knobs.get(CASING_TIER) - recipe.getMetadataOrDefault(DEFC_CASING_TIER, 1);
+            final int machineHeat = tierSurplus > 0 ? OverclockCalculator.HEAT_OVERCLOCK_THRESHOLD * tierSurplus : 1;
+            return calculator.setHeatOC(true)
+                .setHeatDiscount(false)
+                .setMachineHeat(machineHeat)
+                .setRecipeHeat(0);
+        })
+        .requires("gt.spec.defc.casing_tier", (machine, knobs, recipe) -> {
+            final int recipeTier = recipe.getMetadataOrDefault(DEFC_CASING_TIER, 1);
+            return recipeTier <= knobs.get(CASING_TIER) ? CheckRecipeResultRegistry.SUCCESSFUL
+                : CheckRecipeResultRegistry.insufficientMachineTier(recipeTier);
+        })
+        .build();
 
     @SuppressWarnings("unused")
     public MTEDEFusionCrafter(int aID, String aName, String aNameRegional) {
@@ -88,6 +103,7 @@ public class MTEDEFusionCrafter extends KubaTechGTMultiBlockBase<MTEDEFusionCraf
         Pair.of(BlockLoader.defcCasingBlock, 10),
         Pair.of(BlockLoader.defcCasingBlock, 11),
         Pair.of(BlockLoader.defcCasingBlock, 12));
+
     private static final IStructureDefinition<MTEDEFusionCrafter> STRUCTURE_DEFINITION = StructureDefinition
         .<MTEDEFusionCrafter>builder()
         .addShape(
@@ -149,7 +165,6 @@ public class MTEDEFusionCrafter extends KubaTechGTMultiBlockBase<MTEDEFusionCraf
     protected MultiblockTooltipBuilder createTooltip() {
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(StatCollector.translateToLocal("kubatech.multiblock.DEFusionCrafter.machine_type"))
-            .addMarkdown(new ResourceLocation("gregtech", "fusion-crafter-defc"))
             .beginStructureBlock(5, 10, 5, false)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_bottom_center"))
             .addCasing("19-45", StatCollector.translateToLocal("defc.casing.7.name"), false)
@@ -216,34 +231,6 @@ public class MTEDEFusionCrafter extends KubaTechGTMultiBlockBase<MTEDEFusionCraf
     @Override
     public RecipeMap<?> getRecipeMap() {
         return DEFCRecipes.fusionCraftingRecipes;
-    }
-
-    @Override
-    protected ProcessingLogic createProcessingLogic() {
-        return new ProcessingLogic() {
-
-            @NotNull
-            @Override
-            protected CheckRecipeResult validateRecipe(@NotNull GTRecipe recipe) {
-                int recipetier = recipe.getMetadataOrDefault(DEFC_CASING_TIER, 1);
-
-                return recipetier <= mTierCasing ? CheckRecipeResultRegistry.SUCCESSFUL
-                    : CheckRecipeResultRegistry.insufficientMachineTier(recipetier);
-            }
-
-            @NotNull
-            @Override
-            protected OverclockCalculator createOverclockCalculator(@NotNull GTRecipe recipe) {
-                int recipetier = recipe.getMetadataOrDefault(DEFC_CASING_TIER, 1);
-                return super.createOverclockCalculator(recipe).setMachineHeat(
-                    mTierCasing > recipetier ? OverclockCalculator.HEAT_OVERCLOCK_THRESHOLD * (mTierCasing - recipetier)
-                        : 1)
-                    .setRecipeHeat(0)
-                    .setHeatOC(true)
-                    .setHeatDiscount(false);
-            }
-
-        };
     }
 
     @Override

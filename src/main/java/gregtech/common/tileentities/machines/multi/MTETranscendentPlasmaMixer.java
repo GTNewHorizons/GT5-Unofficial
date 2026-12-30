@@ -46,6 +46,8 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEEnhancedMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
@@ -72,6 +74,20 @@ public class MTETranscendentPlasmaMixer extends MTEEnhancedMultiBlockBase<MTETra
         { " CAC ", " ABA ", " ABA ", " ABA ", " ABA ", " ABA ", " CAC " } };
 
     private static final String STRUCTURE_PIECE_MAIN = "MAIN";
+    // multiplier of the recipe EU for a recipe without `EU_MULTIPLIER`
+    private static final int DEFAULT_EU_MULTIPLIER = 10;
+    private static final Knob<Integer> PARALLEL = Knob.ofInt("gregtech:transcendent_plasma_mixer_parallel", 1, 1024);
+    public static final MachineSpec<MTETranscendentPlasmaMixer> SPEC = MachineSpec
+        .machineBuilder(MTETranscendentPlasmaMixer.class)
+        .withoutEnergyHatches()
+        .knob(PARALLEL, machine -> machine.multiplier)
+        // the voltage is only used for recipe finding
+        .voltage((machine, knobs) -> Long.MAX_VALUE)
+        .singleAmperage()
+        .noOverclocks()
+        .parallels((machine, knobs) -> knobs.get(PARALLEL))
+        .build();
+
     private static final IStructureDefinition<MTETranscendentPlasmaMixer> STRUCTURE_DEFINITION = StructureDefinition
         .<MTETranscendentPlasmaMixer>builder()
         .addShape(STRUCTURE_PIECE_MAIN, structure)
@@ -110,7 +126,9 @@ public class MTETranscendentPlasmaMixer extends MTEEnhancedMultiBlockBase<MTETra
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.transcendent_mixer"))
-            .addMarkdown(new ResourceLocation("gregtech", "transcendent-plasma-mixer"))
+            .addMarkdown(
+                new ResourceLocation("gregtech", "transcendent-plasma-mixer"),
+                ImmutableMap.of("eu_multiplier", DEFAULT_EU_MULTIPLIER))
             .beginStructureBlock(5, 7, 5, true)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_4th_layer"))
             .addCasing("48", Casings.DimensionallyTranscendentCasing.getLocalizedName(), false)
@@ -171,19 +189,28 @@ public class MTETranscendentPlasmaMixer extends MTEEnhancedMultiBlockBase<MTETra
         return new ProcessingLogic() {
 
             BigInteger recipeEU;
+            int startupPowerParallel;
+
+            @NotNull
+            @Override
+            public CheckRecipeResult process() {
+                startupPowerParallel = Integer.MAX_VALUE;
+                return super.process();
+            }
 
             @NotNull
             @Override
             protected CheckRecipeResult validateRecipe(@Nonnull GTRecipe recipe) {
                 BigInteger availableEU = getUserEU(ownerUUID);
-                long multiplier = (long) recipe.getMetadataOrDefault(GTRecipeConstants.EU_MULTIPLIER, 10);
+                long multiplier = (long) recipe
+                    .getMetadataOrDefault(GTRecipeConstants.EU_MULTIPLIER, DEFAULT_EU_MULTIPLIER);
                 recipeEU = BigInteger.valueOf(multiplier * recipe.mEUt * recipe.mDuration);
                 if (availableEU.compareTo(recipeEU) < 0) {
                     finalConsumption = BigInteger.ZERO;
                     return CheckRecipeResultRegistry.insufficientStartupPower(recipeEU);
                 }
-                maxParallel = availableEU.divide(recipeEU)
-                    .min(BigInteger.valueOf(maxParallel))
+                startupPowerParallel = availableEU.divide(recipeEU)
+                    .min(BigInteger.valueOf(startupPowerParallel))
                     .intValue();
                 return CheckRecipeResultRegistry.SUCCESSFUL;
             }
@@ -204,24 +231,11 @@ public class MTETranscendentPlasmaMixer extends MTEEnhancedMultiBlockBase<MTETra
 
             @Nonnull
             @Override
-            protected OverclockCalculator createOverclockCalculator(@Nonnull GTRecipe recipe) {
-                return OverclockCalculator.ofNoOverclock(recipe);
+            protected OverclockCalculator createCalculator(@Nonnull GTRecipe recipe) {
+                final OverclockCalculator calculator = super.createCalculator(recipe);
+                return calculator.setParallel(Math.min(calculator.getParallel(), startupPowerParallel));
             }
-        }.setMaxParallelSupplier(this::getTrueParallel);
-    }
-
-    @Override
-    public int getMaxParallelRecipes() {
-        return multiplier;
-    }
-
-    @Override
-    protected void setProcessingLogicPower(ProcessingLogic logic) {
-        // The voltage is only used for recipe finding
-        logic.setAvailableVoltage(Long.MAX_VALUE);
-        logic.setAvailableAmperage(1);
-        logic.setAmperageOC(false);
-        logic.setUnlimitedTierSkips();
+        };
     }
 
     private static final int HORIZONTAL_OFFSET = 2;
