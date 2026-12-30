@@ -36,7 +36,7 @@ public final class BlastFurnaceRecipes {
         registerPrimitiveBlastFurnaceRecipes();
     }
 
-    public static void registerBlastFurnaceRecipes() {
+    private static void registerBlastFurnaceRecipes() {
         GTValues.RA.stdBuilder()
             .itemInputs(Materials.Gypsum.getDust(8))
             .itemOutputs(Materials.Quicklime.getDust(1))
@@ -739,7 +739,7 @@ public final class BlastFurnaceRecipes {
             .addTo(blastFurnaceRecipes);
     }
 
-    public static void registerPrimitiveBlastFurnaceRecipes() {
+    private static void registerPrimitiveBlastFurnaceRecipes() {
         GTValues.RA.stdBuilder()
             .itemInputs(Materials.Iron.getIngots(1))
             .itemOutputs(Materials.Steel.getIngots(1))

@@ -2652,7 +2652,7 @@ public final class Assembler {
             .addTo(assemblerRecipes);
     }
 
-    public static void cleanroomRecipes() {
+    private static void cleanroomRecipes() {
         // Data
         GTValues.RA.stdBuilder()
             .itemInputs(

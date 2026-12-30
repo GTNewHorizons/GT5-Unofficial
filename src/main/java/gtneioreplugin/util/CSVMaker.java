@@ -20,7 +20,7 @@ public final class CSVMaker {
 
     private CSVMaker() {}
 
-    public static void runSmallOres() {
+    private static void runSmallOres() {
         try {
             Iterator<Map.Entry<String, GT5OreSmallHelper.OreSmallWrapper>> it = GT5OreSmallHelper.SMALL_ORES_BY_NAME
                 .entrySet()
@@ -67,7 +67,7 @@ public final class CSVMaker {
         runSmallOres();
     }
 
-    public static void runVeins() {
+    private static void runVeins() {
         try {
             Iterator<Map.Entry<String, OreLayerWrapper>> it = GT5OreLayerHelper.getOreVeinsByName()
                 .entrySet()

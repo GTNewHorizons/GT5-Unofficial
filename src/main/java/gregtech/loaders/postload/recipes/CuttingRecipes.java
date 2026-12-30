@@ -540,7 +540,7 @@ public final class CuttingRecipes {
 
     }
 
-    public static void recipeWithPurifiedWater(ItemStack[] inputs, ItemStack[] outputs, Materials lowTierWater,
+    private static void recipeWithPurifiedWater(ItemStack[] inputs, ItemStack[] outputs, Materials lowTierWater,
         Materials highTierWater, int duration, int boostedDuration, long eut) {
         GTValues.RA.stdBuilder()
             .itemInputs(inputs)
@@ -559,7 +559,7 @@ public final class CuttingRecipes {
             .addTo(cutterRecipes);
     }
 
-    public static void recipeWithClassicFluids(ItemStack[] inputs, ItemStack[] outputs, int duration, long eut,
+    private static void recipeWithClassicFluids(ItemStack[] inputs, ItemStack[] outputs, int duration, long eut,
         boolean cleanroomRequired) {
 
         GTValues.RA.stdBuilder()

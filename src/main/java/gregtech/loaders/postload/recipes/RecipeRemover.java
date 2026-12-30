@@ -33,12 +33,12 @@ public final class RecipeRemover {
         removeAdvSolarPanelRecipes();
     }
 
-    public static void removeCrafting() {
+    private static void removeCrafting() {
         GTModHandler.removeRecipe(new ItemStack(Items.lava_bucket), GTModHandler.getIC2Item("cell", 1L));
         GTModHandler.removeRecipe(new ItemStack(Items.water_bucket), GTModHandler.getIC2Item("cell", 1L));
     }
 
-    public static void removeIC2Recipes() {
+    private static void removeIC2Recipes() {
 
         try {
             GTUtility.removeSimpleIC2MachineRecipe(
@@ -141,13 +141,13 @@ public final class RecipeRemover {
 
     }
 
-    public static void removeAdvSolarPanelRecipes() {
+    private static void removeAdvSolarPanelRecipes() {
         if (Mods.AdvancedSolarPanel.isModLoaded()) {
             GTModHandler.removeRecipeByOutputDelayed(new ItemStack(AdvancedSolarPanel.blockMolecularTransformer));
         }
     }
 
-    public static void removeSmelting() {
+    private static void removeSmelting() {
         GTModHandler.removeFurnaceSmelting(GTOreDictUnificator.get(OrePrefixes.ore, Materials.Graphite, 1L));
         GTModHandler
             .removeFurnaceSmelting(GTOreDictUnificator.get(OrePrefixes.oreBlackgranite, Materials.Graphite, 1L));

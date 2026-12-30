@@ -347,7 +347,7 @@ public final class DistilleryRecipes {
         }
     }
 
-    public static void distillationTowerRecipes() {
+    private static void distillationTowerRecipes() {
         GTValues.RA.stdBuilder()
             .circuit(2)
             .fluidInputs(Materials.Creosote.getFluid(1_000))
@@ -613,7 +613,7 @@ public final class DistilleryRecipes {
             .addTo(distillationTowerRecipes);
     }
 
-    public static void universalDistillationTowerRecipes() {
+    private static void universalDistillationTowerRecipes() {
         addUniversalDistillationRecipewithCircuit(
             Materials.CharcoalByproducts.getGas(1_000),
             1,
@@ -1199,8 +1199,8 @@ public final class DistilleryRecipes {
             120);
     }
 
-    public static void addUniversalDistillationRecipewithCircuit(FluidStack aInput, int aCircuit, FluidStack[] aOutputs,
-        ItemStack aOutput2, int aDuration, int aEUt) {
+    private static void addUniversalDistillationRecipewithCircuit(FluidStack aInput, int aCircuit,
+        FluidStack[] aOutputs, ItemStack aOutput2, int aDuration, int aEUt) {
         GTRecipeBuilder buildDT = GTValues.RA.stdBuilder()
             .circuit(aCircuit);
         if (aOutput2 != GTValues.NI) {
@@ -1235,7 +1235,7 @@ public final class DistilleryRecipes {
         }
     }
 
-    public static void addUniversalDistillationRecipe(FluidStack aInput, FluidStack[] aOutputs, ItemStack aOutput2,
+    private static void addUniversalDistillationRecipe(FluidStack aInput, FluidStack[] aOutputs, ItemStack aOutput2,
         int aDuration, int aEUt) {
         GTRecipeBuilder buildDT = GTValues.RA.stdBuilder();
         if (aOutput2 != GTValues.NI) {

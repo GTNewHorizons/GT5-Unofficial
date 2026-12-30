@@ -203,7 +203,7 @@ public final class ExtractorRecipes {
             .addTo(extractorRecipes);
     }
 
-    public static void addExtractionRecipe(ItemStack input, ItemStack output) {
+    private static void addExtractionRecipe(ItemStack input, ItemStack output) {
         output = GTOreDictUnificator.get(true, output);
         GTValues.RA.stdBuilder()
             .itemInputs(input)

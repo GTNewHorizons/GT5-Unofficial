@@ -29,7 +29,7 @@ public final class CircuitAssemblerRecipes {
 
     }
 
-    public static void registerRailcraftRecipes() {
+    private static void registerRailcraftRecipes() {
         if (!Railcraft.isModLoaded()) {
             return;
         }
@@ -136,7 +136,7 @@ public final class CircuitAssemblerRecipes {
             .addTo(circuitAssemblerRecipes);
     }
 
-    public static void registerForestryRecipes() {
+    private static void registerForestryRecipes() {
         if (!Forestry.isModLoaded()) {
             return;
         }

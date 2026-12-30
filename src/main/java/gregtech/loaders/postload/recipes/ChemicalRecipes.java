@@ -71,7 +71,7 @@ public final class ChemicalRecipes {
         }
     }
 
-    public static void registerBoth() {
+    private static void registerBoth() {
         GTValues.RA.stdBuilder()
             .itemInputs(new ItemStack(Items.paper, 1), new ItemStack(Items.string, 1))
             .itemOutputs(ItemList.Dynamite.get(1))
@@ -3938,7 +3938,7 @@ public final class ChemicalRecipes {
         }
     }
 
-    public static void addDefaultPolymerizationRecipes(Fluid aBasicMaterial, Fluid aPolymer) {
+    private static void addDefaultPolymerizationRecipes(Fluid aBasicMaterial, Fluid aPolymer) {
         // Oxygen/Titaniumtetrafluoride -> +50% Output each
         GTValues.RA.stdBuilder()
             .itemInputs(ItemList.Cell_Air.get(1))
@@ -4004,7 +4004,7 @@ public final class ChemicalRecipes {
 
     }
 
-    public static void polymerizationRecipes() {
+    private static void polymerizationRecipes() {
         addDefaultPolymerizationRecipes(Materials.VinylAcetate.mFluid, Materials.PolyvinylAcetate.mFluid);
 
         addDefaultPolymerizationRecipes(Materials.Ethylene.mGas, Materials.Polyethylene.mStandardMoltenFluid);
@@ -4018,7 +4018,7 @@ public final class ChemicalRecipes {
         addDefaultPolymerizationRecipes(Materials.Styrene.mFluid, Materials.Polystyrene.mStandardMoltenFluid);
     }
 
-    public static void singleBlockOnly() {
+    private static void singleBlockOnly() {
 
         GTValues.RA.stdBuilder()
             .itemInputs(Materials.GasolineRaw.getCells(10), Materials.Toluene.getCells(1))
@@ -4636,7 +4636,7 @@ public final class ChemicalRecipes {
             .addTo(chemicalReactorRecipes);
     }
 
-    public static void multiblockOnly() {
+    private static void multiblockOnly() {
 
         GTValues.RA.stdBuilder()
             .circuit(22)

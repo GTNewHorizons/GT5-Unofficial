@@ -507,7 +507,7 @@ public final class BreweryRecipes {
             .addTo(brewingRecipes);
     }
 
-    public static void addPotionRecipes(String aName, ItemStack aItem) {
+    private static void addPotionRecipes(String aName, ItemStack aItem) {
         // normal
         GTValues.RA.stdBuilder()
             .itemInputs(aItem)

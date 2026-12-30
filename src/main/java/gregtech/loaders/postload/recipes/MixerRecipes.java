@@ -1640,7 +1640,7 @@ public final class MixerRecipes {
             .addTo(mixerRecipes);
     }
 
-    public static void registerSingleBlockAndMulti() {
+    private static void registerSingleBlockAndMulti() {
         GTValues.RA.stdBuilder()
             .itemInputs(Materials.NaquadahEnriched.getDust(4), Materials.Holmium.getDust(1))
             .circuit(4)
