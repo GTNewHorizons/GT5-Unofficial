@@ -51,7 +51,7 @@ public abstract class GTWorldgen {
      *         Overworld, Twilight Forest and Deep Dark)
      */
     public boolean isGenerationAllowed(String aDimName, int aDimensionType, int aAllowedDimensionType) {
-        if (aDimName.equalsIgnoreCase("Underdark")) {
+        if (aDimName.equalsIgnoreCase("The Underworld")) {
             return false;
         }
         if (!(aDimName.equalsIgnoreCase("Overworld") || aDimName.equalsIgnoreCase("Nether")
@@ -96,7 +96,7 @@ public abstract class GTWorldgen {
      */
     public boolean isGenerationAllowed(World aWorld, String[] blackListedProviders, Class... aAllowedDimensionTypes) {
         String aDimName = aWorld.provider.getDimensionName();
-        if (aDimName.equalsIgnoreCase("Underdark")) {
+        if (aDimName.equalsIgnoreCase("The Underworld")) {
             return false;
         }
         if (!(aDimName.equalsIgnoreCase("Overworld") || aDimName.equalsIgnoreCase("Nether")
