@@ -656,6 +656,10 @@ public interface IMetaTileEntity extends ISidedInventory, IFluidTank, IFluidHand
      */
     default void onBlockDestroyed() {}
 
+    default boolean canBePlacedAt(World world, int x, int y, int z) {
+        return true;
+    }
+
     /**
      * Allows to add additional data to the tooltip, which is specific to an instance of the machine
      *

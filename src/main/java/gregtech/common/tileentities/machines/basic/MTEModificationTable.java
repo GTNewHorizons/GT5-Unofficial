@@ -13,8 +13,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.AxisAlignedBB;
-import net.minecraft.util.EnumChatFormatting;
-import net.minecraft.util.StatCollector;
+import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import org.jetbrains.annotations.Nullable;
@@ -31,6 +30,7 @@ import com.cleanroommc.modularui.widgets.slot.ModularSlot;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
+import gregtech.api.GregTechAPI;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.SoundResource;
 import gregtech.api.enums.Textures;
@@ -54,6 +54,7 @@ import gregtech.api.modularui2.GTGuiTheme;
 import gregtech.api.modularui2.GTGuiThemes;
 import gregtech.api.render.ISBRWorldContext;
 import gregtech.api.render.TextureFactory;
+import gregtech.api.util.GTSplit;
 import gregtech.api.util.GTUtility;
 import gregtech.common.gui.modularui.singleblock.MTEModificationTableGui;
 import gregtech.common.items.armor.MechArmorBase;
@@ -63,6 +64,7 @@ import gregtech.common.render.IMTERenderer;
 import gregtech.common.render.ModificationTableRenderer;
 import it.unimi.dsi.fastutil.objects.ObjectIntPair;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class MTEModificationTable extends MetaTileEntity implements IMTERenderer {
 
     public static final int AUGMENT_CATEGORY_COUNT = AugmentCategory.VALUES.length;
@@ -119,11 +121,7 @@ public class MTEModificationTable extends MetaTileEntity implements IMTERenderer
 
     @Override
     public String[] getDescription() {
-        return new String[] {
-            EnumChatFormatting.AQUA + StatCollector.translateToLocal("gt.tooltip.modificationTable.0"),
-            StatCollector.translateToLocal("gt.tooltip.modificationTable.1"),
-            StatCollector.translateToLocal("gt.tooltip.modificationTable.2"),
-            StatCollector.translateToLocal("gt.tooltip.modificationTable.3") };
+        return GTSplit.splitLocalized("gt.blockmachines.modificationtable.desc");
     }
 
     @Override
@@ -190,6 +188,32 @@ public class MTEModificationTable extends MetaTileEntity implements IMTERenderer
     @Override
     public AxisAlignedBB getRenderBoundingBox(int x, int y, int z) {
         return AxisAlignedBB.getBoundingBox(x, y, z, x + 1, y + 2, z + 1);
+    }
+
+    @Override
+    public AxisAlignedBB getCollisionBoundingBoxFromPool(World world, int x, int y, int z) {
+        return AxisAlignedBB.getBoundingBox(x, y, z, x + 1, y + 2, z + 1);
+    }
+
+    @Override
+    public boolean canBePlacedAt(World world, int x, int y, int z) {
+        return isFree(world, x, y + 1, z)
+            && world.checkNoEntityCollision(AxisAlignedBB.getBoundingBox(x, y + 1, z, x + 1, y + 2, z + 1));
+    }
+
+    private static boolean isFree(World world, int x, int y, int z) {
+        return y < world.getHeight() && world.getBlock(x, y, z)
+            .isReplaceable(world, x, y, z);
+    }
+
+    @Override
+    public void onPostTick(IGregTechTileEntity base, long tick) {
+        super.onPostTick(base, tick);
+        if (!base.isServerSide() || tick % 20 != 1) return;
+        World world = base.getWorld();
+        int x = base.getXCoord(), y = base.getYCoord() + 1, z = base.getZCoord();
+        if (!isFree(world, x, y, z)) return;
+        world.setBlock(x, y, z, GregTechAPI.sBlockModificationTableTop, getTileEntityBaseType(), 3);
     }
 
     @Override

@@ -525,7 +525,7 @@ gt.blockmachines.machine.tffthatch.name=TFFT Multi I/O Hatch
 gt.blockmachines.machine.tffthatch.tooltip=All-in-one access for the TFFT
 
 gt.blockmachines.modificationtable.name=Modification Table
-gt.blockmachines.modificationtable.tooltip=§bModifies Modular Mechanisms\nCan be used to alter Mechanical Armor\nInsert armor, then frame, then energy core, then augments\nRemove all augments before removing frame or core
+gt.blockmachines.modificationtable.desc=§bModifies Modular Mechanisms\nEdits the Mechanical Armor you are wearing\nInstall a frame first, then an energy core, then augments\nRecolor armor and change its style once a frame is installed
 
 gt.blockmachines.multimachine.brickedblastfurnace.name=Bricked Blast Furnace
 
@@ -4728,10 +4728,6 @@ item.itemLeggingsMech.name=Mechanical Leggings
 item.itemBootsMech.name=Mechanical Boots
 
 gt.chat.modificationTable.in_use=%s is already using this Modification Table
-gt.tooltip.modificationTable.0=Modifies Modular Mechanisms
-gt.tooltip.modificationTable.1=Edits the Mechanical Armor you are wearing
-gt.tooltip.modificationTable.2=Install a frame first, then an energy core, then augments
-gt.tooltip.modificationTable.3=Recolor armor and change its style once a frame is installed
 gt.gui.modificationTable.label.helmet=Helmet
 gt.gui.modificationTable.label.chestplate=Chestplate
 gt.gui.modificationTable.label.leggings=Leggings

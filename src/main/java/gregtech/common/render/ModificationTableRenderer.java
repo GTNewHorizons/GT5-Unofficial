@@ -1,20 +1,13 @@
 package gregtech.common.render;
 
-import java.awt.image.BufferedImage;
-import java.io.InputStream;
-import java.util.ArrayList;
-import java.util.List;
-
-import javax.imageio.ImageIO;
-
 import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.RenderBlocks;
 import net.minecraft.client.renderer.Tessellator;
+import net.minecraft.client.renderer.texture.TextureMap;
 import net.minecraft.client.resources.IReloadableResourceManager;
 import net.minecraft.util.IIcon;
-import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -25,245 +18,125 @@ import com.gtnewhorizon.gtnhlib.color.ColorResource;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
+import gregtech.GTMod;
 import gregtech.api.enums.Textures;
 import gregtech.api.render.ISBRContext;
 import gregtech.api.util.ColorUtils;
+import gregtech.common.render.ModificationTableModel.Part;
+import gregtech.common.render.ModificationTableModel.QuadConsumer;
+import gregtech.common.render.ModificationTablePiece.Layer;
 
 @SideOnly(Side.CLIENT)
 public final class ModificationTableRenderer {
 
-    private static final int NONE = -1;
-    private static final int GLOW = 1 << 24;
+    private static final int SIZE = ModificationTablePiece.SIZE;
+    private static final float CELL = ModificationTablePiece.CELL;
+    private static final int WHITE = 0xFFFFFF;
 
-    private static final ColorResource CARBON = ColorUtils.modificationTableCarbon;
-    private static final ColorResource CARBON_WEAVE = ColorUtils.modificationTableCarbonWeave;
-    private static final ColorResource STEEL_0 = ColorUtils.modificationTableSteel0;
-    private static final ColorResource STEEL_1 = ColorUtils.modificationTableSteel1;
-    private static final ColorResource STEEL_2 = ColorUtils.modificationTableSteel2;
-    private static final ColorResource STEEL_3 = ColorUtils.modificationTableSteel3;
-    private static final ColorResource PLATE_0 = ColorUtils.modificationTablePlate0;
-    private static final ColorResource PLATE_1 = ColorUtils.modificationTablePlate1;
-    private static final ColorResource PLATE_2 = ColorUtils.modificationTablePlate2;
-    private static final ColorResource PLATE_3 = ColorUtils.modificationTablePlate3;
-    private static final ColorResource FOOT = ColorUtils.modificationTableFoot;
-    private static final ColorResource RECESS = ColorUtils.modificationTableRecess;
-    private static final ColorResource CYAN = ColorUtils.modificationTableCyan;
-    private static final ColorResource CYAN_DIM = ColorUtils.modificationTableCyanDim;
-    private static final ColorResource LASER = ColorUtils.modificationTableLaser;
-    private static final ColorResource HOT = ColorUtils.modificationTableHot;
-    private static final ColorResource SPARK = ColorUtils.modificationTableSpark;
+    private static final ColorResource[] CORES = { ColorUtils.mechArmorCore1, ColorUtils.mechArmorCore2,
+        ColorUtils.mechArmorCore3, ColorUtils.mechArmorCore4 };
+    private static final ColorResource[] PAINTS = { ColorUtils.modificationTablePaintRed,
+        ColorUtils.modificationTablePaintOrange, ColorUtils.modificationTablePaintYellow,
+        ColorUtils.modificationTablePaintGreen, ColorUtils.modificationTablePaintBlue,
+        ColorUtils.modificationTablePaintIndigo, ColorUtils.modificationTablePaintViolet };
+    private static final int[] PAINT_LIKE_CORE = { 0, 3, 4, 1 };
 
-    private static final float PLATE_TOP = 15F;
-    private static final float PLATE_HALF = 5.5F;
-    private static final float PIXEL = 11F / 16F;
-    private static final float EMITTER_Y = 18.75F;
-    private static final float RAIL_X = 6.25F;
-    private static final float PARK_X = 0F;
-    private static final float PARK_Z = 5F;
+    private static final int ITEM_INDEX = 81;
+    private static final int GRIP_ROW = 7;
+    private static final float KNUCKLE_X = 0.95F;
+    private static final float KNUCKLE_Y = -1.34F;
+    private static final float FINGERTIP_Y = -2.44F;
+    private static final float FINGER_LENGTH = 1.5F;
+    private static final float LENS_DISTANCE = 0.82F;
+    private static final float LENS_SIZE = 0.36F;
+    private static final int LIGHT_STEPS = 8;
+    private static final float LIGHT_STRENGTH = 0.5F;
+    private static final float FULL_PAINT_SHADE = 180F;
+    private static final float HOLOGRAM_STRENGTH = 0.8F;
+    private static final float CORE_GLOW_STRENGTH = 0.6F;
 
-    private static final float MOVE_TICKS = 14F;
-    private static final float ETCH_SPEED = 0.9F;
-    private static final float HOLD_TICKS = 140F;
-    private static final float WIPE_TICKS = 8F;
-    private static final float HOT_LENGTH = 16F;
-
-    private static final String[] PIECES = { "helmet", "chestplate", "leggings", "boots" };
-    private static final String[] LAYERS = { "skeleton", "frame", "core", "core_shine" };
-
-    private enum Face {
-
-        NORTH(0.86F),
-        SOUTH(0.64F),
-        EAST(0.58F),
-        WEST(0.76F),
-        UP(1F),
-        DOWN(0.45F);
-
-        final float shade;
-
-        Face(float shade) {
-            this.shade = shade;
-        }
-    }
-
-    @FunctionalInterface
-    private interface Paint {
-
-        int color(Face face, int i, int j, int width, int height);
-    }
-
-    @FunctionalInterface
-    private interface TexelColor {
-
-        boolean apply(Face face, int i, int j, int width, int height);
-    }
-
-    private static final class WorldTarget {
-
-        final IIcon icon;
-        final double x;
-        final double y;
-        final double z;
-        final float cos;
-        final float sin;
-        final int brightness;
-
-        WorldTarget(IIcon icon, double x, double y, double z, float cos, float sin, int brightness) {
-            this.icon = icon;
-            this.x = x;
-            this.y = y;
-            this.z = z;
-            this.cos = cos;
-            this.sin = sin;
-            this.brightness = brightness;
-        }
-    }
-
-    private static final class Etching {
-
-        final int[][] pixels = new int[16][16];
-        final int[] order = new int[256];
-        final List<int[]> path = new ArrayList<>();
-        float etchTicks;
-        float totalTicks;
-    }
-
-    private static final ColorResource[] PALETTE = { CARBON, CARBON_WEAVE, STEEL_0, STEEL_1, STEEL_2, STEEL_3, PLATE_0,
-        PLATE_1, PLATE_2, PLATE_3, FOOT, RECESS, CYAN, CYAN_DIM, LASER };
-
+    private static ModificationTableAnimation animation;
     private static int lists = -1;
-    private static int compiledPalette;
-    private static final ThreadLocal<WorldTarget> WORLD_TARGET = new ThreadLocal<>();
-    private static volatile Etching[] etchings;
     private static boolean reloadRegistered;
+    private static boolean outdated = true;
 
     private ModificationTableRenderer() {}
 
     public static void render(World world, int blockX, int blockY, int blockZ, double x, double y, double z,
         ForgeDirection facing, float partialTicks) {
-        compileIfNeeded();
-        Etching[] all = etchings;
-        if (all == null) all = loadEtchings();
-
-        double cycleLength = 0;
-        for (Etching etching : all) cycleLength += etching.totalTicks;
-        float time = (float) ((world.getTotalWorldTime() + (double) partialTicks) % cycleLength);
-        int index = 0;
-        while (index < all.length - 1 && time >= all[index].totalTicks) {
-            time -= all[index].totalTicks;
-            index++;
-        }
-        Etching etching = all[index];
-
-        float headX = PARK_X;
-        float headZ = PARK_Z;
-        float progress = -1;
-        float wipe = 0;
-        int lastIndex = etching.path.size() - 1;
-        if (lastIndex >= 0) {
-            if (time < MOVE_TICKS) {
-                float t = time / MOVE_TICKS;
-                float[] first = headPosition(etching.path.get(0));
-                headX = PARK_X + (first[0] - PARK_X) * t;
-                headZ = PARK_Z + (first[1] - PARK_Z) * t;
-            } else if (time < MOVE_TICKS + etching.etchTicks) {
-                progress = (time - MOVE_TICKS) * ETCH_SPEED;
-                float[] head = headPosition(etching.path.get(Math.min(lastIndex, (int) progress)));
-                headX = head[0];
-                headZ = head[1];
-            } else if (time < MOVE_TICKS * 2 + etching.etchTicks) {
-                float t = (time - MOVE_TICKS - etching.etchTicks) / MOVE_TICKS;
-                float[] last = headPosition(etching.path.get(lastIndex));
-                headX = last[0] + (PARK_X - last[0]) * t;
-                headZ = last[1] + (PARK_Z - last[1]) * t;
-                progress = lastIndex + 1 + HOT_LENGTH * t;
-            } else {
-                progress = lastIndex + 1 + HOT_LENGTH;
-                float wipeStart = etching.totalTicks - WIPE_TICKS;
-                if (time >= wipeStart) wipe = (time - wipeStart) / WIPE_TICKS;
-            }
-        }
+        prepare();
+        animation.update(
+            GTMod.clientProxy()
+                .getAnimationTicks(),
+            partialTicks);
 
         GL11.glPushMatrix();
         GL11.glTranslated(x + 0.5, y, z + 0.5);
         GL11.glRotatef(rotation(facing), 0F, 1F, 0F);
         GL11.glScalef(1F / 16F, 1F / 16F, 1F / 16F);
-
-        GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_COLOR_BUFFER_BIT | GL11.GL_LIGHTING_BIT);
-        GL11.glDisable(GL11.GL_TEXTURE_2D);
-        GL11.glDisable(GL11.GL_LIGHTING);
-        GL11.glDisable(GL11.GL_CULL_FACE);
-
+        int brightness = world.getLightBrightnessForSkyBlocks(blockX, blockY, blockZ, 0);
         float lastX = OpenGlHelper.lastBrightnessX;
         float lastY = OpenGlHelper.lastBrightnessY;
-        int brightness = world.getLightBrightnessForSkyBlocks(blockX, blockY, blockZ, 0);
         OpenGlHelper
             .setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, brightness % 65536, (float) (brightness / 65536));
-        drawParts(headX, headZ, 0, false);
-        drawEtching(etching, progress, wipe, false);
-
-        OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, 240F, 240F);
-        drawParts(headX, headZ, 1, false);
-
-        GL11.glEnable(GL11.GL_BLEND);
-        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE);
-        GL11.glDepthMask(false);
-        drawEtching(etching, progress, wipe, true);
-        if (progress >= 0 && progress <= lastIndex) drawBeam(headX, headZ);
-        GL11.glDepthMask(true);
-
+        draw(false);
         OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, lastX, lastY);
-        GL11.glPopAttrib();
         GL11.glPopMatrix();
+    }
+
+    public static void renderItem() {
+        prepare();
+        animation.showFinished(ITEM_INDEX);
+        draw(true);
     }
 
     public static void renderWorld(IBlockAccess world, int x, int y, int z, Block block, RenderBlocks renderBlocks,
         ForgeDirection facing) {
-        IIcon icon = renderBlocks.hasOverrideBlockTexture() ? renderBlocks.overrideBlockTexture
-            : Textures.BlockIcons.MODIFICATION_TABLE_BLANK.getIcon();
         double angle = Math.toRadians(rotation(facing));
-        WORLD_TARGET.set(
-            new WorldTarget(
-                icon,
-                x + 0.5,
-                y,
-                z + 0.5,
-                Math.round(Math.cos(angle)),
-                Math.round(Math.sin(angle)),
-                block.getMixedBrightnessForBlock(world, x, y, z)));
-        try {
-            Tessellator tessellator = Tessellator.instance;
-            buildPart(tessellator, 0, false);
-            buildPart(tessellator, 0, true);
-        } finally {
-            WORLD_TARGET.remove();
-        }
+        float cos = Math.round(Math.cos(angle));
+        float sin = Math.round(Math.sin(angle));
+        int brightness = block.getMixedBrightnessForBlock(world, x, y, z);
+        boolean overridden = renderBlocks.hasOverrideBlockTexture();
+        IIcon icon = overridden ? renderBlocks.overrideBlockTexture
+            : Textures.BlockIcons.MODIFICATION_TABLE_MODEL.getIcon();
+
+        emitWorld(false, x, y, z, cos, sin, brightness, icon, overridden);
+        if (overridden) return;
+        IIcon glow = Textures.BlockIcons.MODIFICATION_TABLE_MODEL_GLOW.getIcon();
+        emitWorld(true, x, y, z, cos, sin, ISBRContext.MAX_BRIGHTNESS, glow, false);
     }
 
-    public static void renderItem() {
-        compileIfNeeded();
-        GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_COLOR_BUFFER_BIT | GL11.GL_LIGHTING_BIT);
-        GL11.glDisable(GL11.GL_TEXTURE_2D);
-        GL11.glDisable(GL11.GL_LIGHTING);
-        GL11.glDisable(GL11.GL_CULL_FACE);
-        GL11.glDisable(GL11.GL_BLEND);
-        float lastX = OpenGlHelper.lastBrightnessX;
-        float lastY = OpenGlHelper.lastBrightnessY;
-        OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, 240F, 240F);
-        drawParts(PARK_X, PARK_Z, 0, true);
-        drawParts(PARK_X, PARK_Z, 1, true);
-        OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, lastX, lastY);
-        GL11.glPopAttrib();
+    private static void emitWorld(boolean glow, int x, int y, int z, float cos, float sin, int brightness, IIcon icon,
+        boolean overridden) {
+        Tessellator tessellator = Tessellator.instance;
+        Part.FRAME.emit(glow, (xs, ys, zs, us, vs, normalX, normalY, normalZ) -> {
+            float shade = glow ? 1F : shade(normalX * cos + normalZ * sin, normalY, normalZ * cos - normalX * sin);
+            tessellator.setBrightness(brightness);
+            tessellator.setColorOpaque_F(shade, shade, shade);
+            float originU = overridden ? min(us) : 0F;
+            float originV = overridden ? min(vs) : 0F;
+            float scale = overridden ? 1F : 16F / ModificationTableModel.TEXTURE_SIZE;
+            for (int i = 0; i < 4; i++) {
+                float localX = xs[i] - 8F;
+                float localZ = zs[i] - 8F;
+                tessellator.addVertexWithUV(
+                    x + 0.5 + (localX * cos + localZ * sin) / 16F,
+                    y + ys[i] / 16F,
+                    z + 0.5 + (localZ * cos - localX * sin) / 16F,
+                    icon.getInterpolatedU((us[i] - originU) * scale),
+                    icon.getInterpolatedV((vs[i] - originV) * scale));
+            }
+        });
     }
 
-    private static void drawParts(float headX, float headZ, int pass, boolean withBase) {
-        if (withBase) GL11.glCallList(lists + pass);
-        GL11.glPushMatrix();
-        GL11.glTranslatef(0F, 0F, headZ);
-        GL11.glCallList(lists + 2 + pass);
-        GL11.glTranslatef(headX, 0F, 0F);
-        GL11.glCallList(lists + 4 + pass);
-        GL11.glPopMatrix();
+    private static float shade(float normalX, float normalY, float normalZ) {
+        return Math.min(
+            1F,
+            normalX * normalX * 0.6F + normalZ * normalZ * 0.8F + normalY * normalY * (normalY > 0F ? 1F : 0.5F));
+    }
+
+    private static float min(float[] values) {
+        return Math.min(Math.min(values[0], values[1]), Math.min(values[2], values[3]));
     }
 
     private static float rotation(ForgeDirection facing) {
@@ -275,438 +148,519 @@ public final class ModificationTableRenderer {
         };
     }
 
-    private static float[] headPosition(int[] cell) {
-        return new float[] { PLATE_HALF - (cell[0] + 0.5F) * PIXEL, PLATE_HALF - (cell[1] + 0.5F) * PIXEL };
-    }
-
-    private static void drawEtching(Etching etching, float progress, float wipe, boolean glowPass) {
-        if (progress < 0) return;
-        int rows = wipe > 0 ? Math.round(16 * (1 - wipe)) : 16;
-        float y = PLATE_TOP + (glowPass ? 0.02F : 0.01F);
-        Tessellator tessellator = Tessellator.instance;
-        tessellator.startDrawingQuads();
-        for (int sy = 0; sy < rows; sy++) {
-            for (int sx = 0; sx < 16; sx++) {
-                int color = etching.pixels[sy][sx];
-                if (color == NONE) continue;
-                int step = etching.order[sy * 16 + sx];
-                if (step > progress) continue;
-                if (glowPass) {
-                    float heat = 1F - (progress - step) / HOT_LENGTH;
-                    if (heat <= 0) continue;
-                    tessellator.setColorRGBA_I(rgb(HOT), (int) (255 * heat));
-                } else {
-                    tessellator.setColorOpaque_I(color);
-                }
-                float x0 = PLATE_HALF - sx * PIXEL;
-                float z0 = PLATE_HALF - sy * PIXEL;
-                quad(tessellator, x0, y, z0, x0 - PIXEL, y, z0, x0 - PIXEL, y, z0 - PIXEL, x0, y, z0 - PIXEL);
-            }
-        }
-        tessellator.draw();
-    }
-
-    private static void drawBeam(float x, float z) {
-        Tessellator tessellator = Tessellator.instance;
-        tessellator.startDrawingQuads();
-        tessellator.setColorRGBA_I(rgb(LASER), 190);
-        beamColumn(tessellator, x, z, 0.18F);
-        tessellator.setColorRGBA_I(rgb(SPARK), 200);
-        beamColumn(tessellator, x, z, 0.06F);
-        float y = PLATE_TOP + 0.03F;
-        tessellator.setColorRGBA_I(rgb(HOT), 170);
-        quad(tessellator, x - 0.5F, y, z - 0.5F, x + 0.5F, y, z - 0.5F, x + 0.5F, y, z + 0.5F, x - 0.5F, y, z + 0.5F);
-        tessellator.setColorRGBA_I(rgb(SPARK), 230);
-        quad(tessellator, x - 0.2F, y, z - 0.2F, x + 0.2F, y, z - 0.2F, x + 0.2F, y, z + 0.2F, x - 0.2F, y, z + 0.2F);
-        tessellator.draw();
-    }
-
-    private static void beamColumn(Tessellator t, float x, float z, float r) {
-        float bottom = PLATE_TOP + 0.02F;
-        quad(t, x - r, bottom, z - r, x - r, EMITTER_Y, z - r, x + r, EMITTER_Y, z - r, x + r, bottom, z - r);
-        quad(t, x + r, bottom, z + r, x + r, EMITTER_Y, z + r, x - r, EMITTER_Y, z + r, x - r, bottom, z + r);
-        quad(t, x - r, bottom, z + r, x - r, EMITTER_Y, z + r, x - r, EMITTER_Y, z - r, x - r, bottom, z - r);
-        quad(t, x + r, bottom, z - r, x + r, EMITTER_Y, z - r, x + r, EMITTER_Y, z + r, x + r, bottom, z + r);
-    }
-
-    private static void compileIfNeeded() {
-        int palette = paletteHash();
-        if (lists >= 0 && palette == compiledPalette) return;
-        if (lists >= 0) GL11.glDeleteLists(lists, 6);
-        compiledPalette = palette;
-        compile();
-    }
-
-    private static int paletteHash() {
-        int hash = 1;
-        for (ColorResource color : PALETTE) hash = hash * 31 + color.getColor();
-        return hash;
-    }
-
-    private static int rgb(ColorResource color) {
-        return color.getColor() & 0xFFFFFF;
-    }
-
-    private static void compile() {
-        lists = GL11.glGenLists(6);
-        for (int part = 0; part < 3; part++) {
-            for (int pass = 0; pass < 2; pass++) {
-                GL11.glNewList(lists + part * 2 + pass, GL11.GL_COMPILE);
-                Tessellator tessellator = Tessellator.instance;
-                tessellator.startDrawingQuads();
-                buildPart(tessellator, part, pass == 1);
-                tessellator.draw();
-                GL11.glEndList();
-            }
-        }
-    }
-
-    private static void buildPart(Tessellator t, int part, boolean glow) {
-        switch (part) {
-            case 0 -> {
-                box(t, glow, -8, 0, -8, 8, 13, 8, ModificationTableRenderer::base);
-                box(t, glow, -7, 13, -7, 7, 14, 7, ModificationTableRenderer::deck);
-                box(t, glow, -6, 14, -6, 6, 14.5F, 6, ModificationTableRenderer::bed);
-                box(
-                    t,
-                    glow,
-                    -PLATE_HALF,
-                    14.5F,
-                    -PLATE_HALF,
-                    PLATE_HALF,
-                    PLATE_TOP,
-                    PLATE_HALF,
-                    ModificationTableRenderer::workPlate);
-                for (float cx : new float[] { -RAIL_X, RAIL_X }) {
-                    box(t, glow, cx - 0.75F, 14, -7, cx + 0.75F, 15.5F, 7, ModificationTableRenderer::railBase);
-                    box(t, glow, cx - 0.5F, 15.5F, -7, cx + 0.5F, 16, 7, ModificationTableRenderer::railCap);
-                }
-            }
-            case 1 -> {
-                for (float cx : new float[] { -RAIL_X, RAIL_X }) {
-                    box(t, glow, cx - 0.75F, 16, -1.25F, cx + 0.75F, 16.75F, 1.25F, ModificationTableRenderer::shoe);
-                    box(t, glow, cx - 0.75F, 15.5F, -1.25F, cx - 0.5F, 16, 1.25F, ModificationTableRenderer::cheek);
-                    box(t, glow, cx + 0.5F, 15.5F, -1.25F, cx + 0.75F, 16, 1.25F, ModificationTableRenderer::cheek);
-                    box(t, glow, cx - 0.5F, 16.75F, -0.75F, cx + 0.5F, 20, 0.75F, ModificationTableRenderer::leg);
-                }
-                box(t, glow, -7, 20, -0.75F, 7, 21.5F, 0.75F, ModificationTableRenderer::bridge);
-            }
-            default -> {
-                box(t, glow, -1, 19.25F, -1.25F, 1, 22, 1.25F, ModificationTableRenderer::carriage);
-                box(t, glow, -0.25F, EMITTER_Y, -0.25F, 0.25F, 19.25F, 0.25F, (face, i, j, w, h) -> rgb(LASER) | GLOW);
-            }
-        }
-    }
-
-    private static Etching[] loadEtchings() {
+    private static void prepare() {
         if (!reloadRegistered && Minecraft.getMinecraft()
             .getResourceManager() instanceof IReloadableResourceManager manager) {
-            manager.registerReloadListener(resources -> etchings = null);
             reloadRegistered = true;
+            manager.registerReloadListener(resources -> outdated = true);
         }
-        Etching[] loaded = new Etching[PIECES.length];
-        for (int p = 0; p < PIECES.length; p++) {
-            Etching etching = new Etching();
-            int[][] rgb = new int[16][16];
-            boolean[][] filled = new boolean[16][16];
-            for (String layer : LAYERS) {
-                BufferedImage image = readImage(PIECES[p], layer);
-                if (image == null) continue;
-                int size = image.getWidth();
-                for (int sy = 0; sy < 16; sy++) {
-                    for (int sx = 0; sx < 16; sx++) {
-                        int argb = image.getRGB(sx * size / 16, sy * size / 16);
-                        int alpha = argb >>> 24;
-                        if (alpha == 0) continue;
-                        rgb[sy][sx] = mix(rgb[sy][sx], argb & 0xFFFFFF, alpha / 255F);
-                        filled[sy][sx] = true;
-                    }
-                }
-            }
-            for (int sy = 0; sy < 16; sy++) {
-                for (int sx = 0; sx < 16; sx++) {
-                    if (!filled[sy][sx]) {
-                        etching.pixels[sy][sx] = NONE;
-                        continue;
-                    }
-                    int c = rgb[sy][sx];
-                    int r = (int) ((c >> 16 & 0xFF) * 0.9F);
-                    int g = (int) ((c >> 8 & 0xFF) * 0.93F);
-                    etching.pixels[sy][sx] = r << 16 | g << 8 | (c & 0xFF);
-                }
-            }
-            int row = 0;
-            for (int sy = 0; sy < 16; sy++) {
-                int min = 16, max = -1;
-                for (int sx = 0; sx < 16; sx++) {
-                    if (etching.pixels[sy][sx] == NONE) continue;
-                    min = Math.min(min, sx);
-                    max = Math.max(max, sx);
-                }
-                if (max < 0) continue;
-                for (int k = 0; k <= max - min; k++) {
-                    int sx = row % 2 == 0 ? min + k : max - k;
-                    etching.order[sy * 16 + sx] = etching.path.size();
-                    etching.path.add(new int[] { sx, sy });
-                }
-                row++;
-            }
-            etching.etchTicks = etching.path.size() / ETCH_SPEED;
-            etching.totalTicks = MOVE_TICKS * 2 + etching.etchTicks + HOLD_TICKS + WIPE_TICKS;
-            loaded[p] = etching;
-        }
-        etchings = loaded;
-        return loaded;
-    }
-
-    private static BufferedImage readImage(String piece, String layer) {
-        ResourceLocation location = new ResourceLocation(
-            "gregtech",
-            "textures/items/mech_armor/" + piece + "/" + piece + "_" + layer + ".png");
-        try (InputStream stream = Minecraft.getMinecraft()
-            .getResourceManager()
-            .getResource(location)
-            .getInputStream()) {
-            return ImageIO.read(stream);
-        } catch (Exception e) {
-            return null;
+        if (!outdated) return;
+        outdated = false;
+        animation = new ModificationTableAnimation();
+        if (lists >= 0) GL11.glDeleteLists(lists, Part.VALUES.length * 2);
+        lists = GL11.glGenLists(Part.VALUES.length * 2);
+        for (Part part : Part.VALUES) {
+            compile(part, false, Textures.BlockIcons.MODIFICATION_TABLE_MODEL.getIcon());
+            if (part.isGlowing()) compile(part, true, Textures.BlockIcons.MODIFICATION_TABLE_MODEL_GLOW.getIcon());
         }
     }
 
-    private static void box(Tessellator tessellator, boolean glowPass, float x0, float y0, float z0, float x1, float y1,
-        float z1, Paint paint) {
-        boxTexels(tessellator, x0, y0, z0, x1, y1, z1, (face, i, j, w, h) -> {
-            int color = paint.color(face, i, j, w, h);
-            if (color == NONE) return false;
-            boolean glowing = (color & GLOW) != 0;
-            if (glowing != glowPass) return false;
-            int rgb = color & 0xFFFFFF;
-            tessellator.setColorOpaque_I(glowing ? rgb : shade(rgb, face.shade));
-            WorldTarget target = WORLD_TARGET.get();
-            if (target != null) tessellator.setBrightness(glowing ? ISBRContext.MAX_BRIGHTNESS : target.brightness);
-            return true;
+    private static void compile(Part part, boolean glow, IIcon icon) {
+        Tessellator tessellator = Tessellator.instance;
+        float scale = 16F / ModificationTableModel.TEXTURE_SIZE;
+        QuadConsumer consumer = (xs, ys, zs, us, vs, normalX, normalY, normalZ) -> {
+            tessellator.setNormal(normalX, normalY, normalZ);
+            for (int i = 0; i < 4; i++) {
+                tessellator.addVertexWithUV(
+                    xs[i],
+                    ys[i],
+                    zs[i],
+                    icon.getInterpolatedU(us[i] * scale),
+                    icon.getInterpolatedV(vs[i] * scale));
+            }
+        };
+        GL11.glNewList(list(part, glow), GL11.GL_COMPILE);
+        tessellator.startDrawingQuads();
+        part.emit(glow, consumer);
+        tessellator.draw();
+        GL11.glEndList();
+    }
+
+    private static int list(Part part, boolean glow) {
+        return lists + part.ordinal() * 2 + (glow ? 1 : 0);
+    }
+
+    private static void call(Part part, boolean glow) {
+        if (!glow || part.isGlowing()) GL11.glCallList(list(part, glow));
+    }
+
+    private static void draw(boolean withBody) {
+        GL11.glPushAttrib(
+            GL11.GL_ENABLE_BIT | GL11.GL_COLOR_BUFFER_BIT
+                | GL11.GL_DEPTH_BUFFER_BIT
+                | GL11.GL_LIGHTING_BIT
+                | GL11.GL_CURRENT_BIT);
+        GL11.glPushMatrix();
+        GL11.glTranslatef(-8F, 0F, -8F);
+        GL11.glEnable(GL11.GL_NORMALIZE);
+        GL11.glEnable(GL11.GL_TEXTURE_2D);
+        GL11.glEnable(GL11.GL_ALPHA_TEST);
+        GL11.glDisable(GL11.GL_BLEND);
+        GL11.glEnable(GL11.GL_LIGHTING);
+        Minecraft.getMinecraft()
+            .getTextureManager()
+            .bindTexture(TextureMap.locationBlocksTexture);
+        color(WHITE);
+
+        if (withBody) call(Part.FRAME, false);
+        drawArm();
+        drawProjector(false);
+        GL11.glDisable(GL11.GL_TEXTURE_2D);
+        drawPieces();
+
+        float lastX = OpenGlHelper.lastBrightnessX;
+        float lastY = OpenGlHelper.lastBrightnessY;
+        OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, 240F, 240F);
+        GL11.glDisable(GL11.GL_LIGHTING);
+        GL11.glEnable(GL11.GL_TEXTURE_2D);
+        color(WHITE);
+        if (withBody) call(Part.FRAME, true);
+        drawProjector(true);
+        if (animation.projected != null || animation.coreFlash > 0F) drawLights();
+        OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, lastX, lastY);
+
+        GL11.glPopMatrix();
+        GL11.glPopAttrib();
+        color(WHITE);
+    }
+
+    private static void drawArm() {
+        GL11.glPushMatrix();
+        GL11.glTranslatef(
+            ModificationTableAnimation.CENTER_X,
+            ModificationTableAnimation.SHOULDER_Y,
+            ModificationTableAnimation.SHOULDER_Z);
+        GL11.glRotatef(animation.armPitch, 1F, 0F, 0F);
+        drawJoint(Part.SHOULDER);
+        GL11.glPushMatrix();
+        GL11.glRotatef(animation.upperArmAngle, 0F, 0F, 1F);
+        call(Part.UPPER_ARM, false);
+        GL11.glPopMatrix();
+        GL11.glTranslatef(animation.elbowX, animation.elbowY, 0F);
+        drawJoint(Part.ELBOW);
+        GL11.glRotatef(animation.forearmAngle, 0F, 0F, 1F);
+        call(Part.FOREARM, false);
+        GL11.glPopMatrix();
+
+        GL11.glPushMatrix();
+        GL11.glTranslatef(ModificationTableAnimation.CENTER_X, animation.wristY, animation.wristZ);
+        GL11.glRotatef(-animation.handAngle, 1F, 0F, 0F);
+        call(Part.HAND, false);
+        drawFinger(-1F);
+        drawFinger(1F);
+        GL11.glPopMatrix();
+    }
+
+    private static void drawJoint(Part part) {
+        GL11.glPushMatrix();
+        GL11.glRotatef(90F, 1F, 0F, 0F);
+        call(part, false);
+        GL11.glPopMatrix();
+    }
+
+    private static void drawFinger(float side) {
+        float x = animation.fingerReach - KNUCKLE_X, y = FINGERTIP_Y - KNUCKLE_Y;
+        float distance = (float) Math.sqrt(x * x + y * y);
+        float direction = (float) Math.toDegrees(Math.atan2(x, -y));
+        float bend = (float) Math.toDegrees(Math.acos(Math.min(1F, distance / 2F / FINGER_LENGTH)));
+        float upper = direction + bend, lower = direction - bend;
+
+        GL11.glPushMatrix();
+        GL11.glTranslatef(KNUCKLE_X * side, KNUCKLE_Y, 0F);
+        GL11.glPushMatrix();
+        GL11.glRotatef(upper * side, 0F, 0F, 1F);
+        call(Part.FINGER, false);
+        GL11.glPopMatrix();
+        GL11.glTranslatef(
+            ModificationTableAnimation.sin(upper) * FINGER_LENGTH * side,
+            -ModificationTableAnimation.cos(upper) * FINGER_LENGTH,
+            0F);
+        drawJoint(Part.KNUCKLE);
+        GL11.glRotatef(lower * side, 0F, 0F, 1F);
+        call(Part.FINGER_END, false);
+        GL11.glPopMatrix();
+
+        GL11.glPushMatrix();
+        GL11.glTranslatef(animation.fingerReach * side, 0F, 0F);
+        call(Part.FINGERTIP, false);
+        GL11.glPopMatrix();
+    }
+
+    private static void drawProjector(boolean glow) {
+        GL11.glPushMatrix();
+        GL11.glTranslatef(
+            ModificationTableAnimation.CENTER_X,
+            ModificationTableAnimation.PROJECTOR_Y,
+            ModificationTableAnimation.PROJECTOR_Z);
+        GL11.glRotatef(90F - animation.projectorAngle, 1F, 0F, 0F);
+        if (glow) {
+            color(
+                mix(rgb(ColorUtils.modificationTableLens), rgb(ColorUtils.modificationTableLensLit), animation.light));
+            call(Part.PROJECTOR_LENS, true);
+            color(WHITE);
+        } else {
+            call(Part.PROJECTOR, false);
+            GL11.glRotatef(90F, 0F, 0F, 1F);
+            call(Part.PROJECTOR_DRUM, false);
+        }
+        GL11.glPopMatrix();
+    }
+
+    private static void drawPieces() {
+        if (animation.onPlate != null) {
+            GL11.glPushMatrix();
+            moveToPlate(animation.onPlate);
+            drawLayer(animation.onPlate, animation.onPlateHeight, Float.POSITIVE_INFINITY);
+            GL11.glPopMatrix();
+        }
+        if (animation.held != null) {
+            GL11.glPushMatrix();
+            moveTo(animation.held, animation.handY, animation.handZ, animation.handAngle);
+            drawLayer(animation.held, Float.POSITIVE_INFINITY);
+            GL11.glPopMatrix();
+        }
+        if (animation.coreTop > 0F) {
+            GL11.glPushMatrix();
+            moveToLandedCores();
+            drawLayer(Layer.CORES, animation.coreTop, Float.POSITIVE_INFINITY);
+            GL11.glPopMatrix();
+        }
+        if (animation.projected != null && animation.solid > 0F) {
+            GL11.glPushMatrix();
+            moveToProjected();
+            drawLayer(animation.projected, solidEdge(animation.piece.outline(animation.projected)));
+            GL11.glPopMatrix();
+        }
+    }
+
+    private static void moveToProjected() {
+        if (animation.projectedOnPlate) {
+            moveToPlate(animation.projected);
+        } else {
+            moveTo(
+                animation.projected,
+                ModificationTableAnimation.FORMING_Y,
+                ModificationTableAnimation.FORMING_Z,
+                ModificationTableAnimation.FORMING_ANGLE);
+        }
+    }
+
+    private static void moveToPlate(Layer layer) {
+        moveTo(
+            layer,
+            ModificationTableAnimation.plateY(GRIP_ROW),
+            ModificationTableAnimation.plateZ(GRIP_ROW),
+            ModificationTableAnimation.PLATE_TILT);
+    }
+
+    private static void moveToLandedCores() {
+        float row = animation.piece.gripRow(Layer.CORES);
+        moveTo(
+            ModificationTablePiece.HEIGHT,
+            ModificationTableAnimation.plateY(row),
+            ModificationTableAnimation.plateZ(row),
+            ModificationTableAnimation.PLATE_TILT);
+    }
+
+    private static void moveTo(Layer layer, float y, float z, float angle) {
+        moveTo(ModificationTablePiece.gripHeight(layer), y, z, angle);
+    }
+
+    private static void moveTo(float height, float y, float z, float angle) {
+        GL11.glTranslatef(ModificationTableAnimation.CENTER_X, y, z);
+        GL11.glRotatef(-angle, 1F, 0F, 0F);
+        GL11.glTranslatef(0F, -height, 0F);
+    }
+
+    private static float solidEdge(float[] outline) {
+        return animation.solid >= 1F ? Float.POSITIVE_INFINITY
+            : ModificationTableAnimation.mix(outline[0], outline[1], animation.solid);
+    }
+
+    private static void drawLayer(Layer layer, float end) {
+        drawLayer(layer, Float.POSITIVE_INFINITY, end);
+    }
+
+    private static void drawLayer(Layer layer, float highest, float end) {
+        int core = core(), paint = paint();
+        Tessellator tessellator = Tessellator.instance;
+        tessellator.startDrawingQuads();
+        forEachCell(layer, Float.NEGATIVE_INFINITY, end, (cell, x0, z0, x1, z1, top, sides) -> {
+            tessellator.setColorOpaque_I(cellColor(layer, cell, core, paint));
+            cell(tessellator, x0, z0, x1, z1, Math.min(top, highest), sides);
         });
+        tessellator.draw();
     }
 
-    private static void boxTexels(Tessellator tessellator, float x0, float y0, float z0, float x1, float y1, float z1,
-        TexelColor colorizer) {
-        int w = Math.max(1, Math.round(x1 - x0));
-        int h = Math.max(1, Math.round(y1 - y0));
-        int d = Math.max(1, Math.round(z1 - z0));
-        float sx = (x1 - x0) / w;
-        float sy = (y1 - y0) / h;
-        float sz = (z1 - z0) / d;
-        for (Face face : Face.values()) {
-            int fw = switch (face) {
-                case NORTH, SOUTH, UP, DOWN -> w;
-                default -> d;
-            };
-            int fh = switch (face) {
-                case UP, DOWN -> d;
-                default -> h;
-            };
-            for (int j = 0; j < fh; j++) {
-                for (int i = 0; i < fw; i++) {
-                    if (!colorizer.apply(face, i, j, fw, fh)) continue;
-                    emitTexel(tessellator, face, i, j, x0, y1, z0, x1, y0, z1, sx, sy, sz);
+    private static void drawLights() {
+        GL11.glDisable(GL11.GL_TEXTURE_2D);
+        GL11.glDisable(GL11.GL_ALPHA_TEST);
+        GL11.glDisable(GL11.GL_FOG);
+        GL11.glEnable(GL11.GL_CULL_FACE);
+        GL11.glEnable(GL11.GL_BLEND);
+        GL11.glBlendFunc(GL11.GL_ONE, GL11.GL_ONE);
+        GL11.glDepthMask(false);
+        if (animation.projected != null) drawProjection();
+        if (animation.coreFlash > 0F) drawCoreFlash();
+        GL11.glDepthMask(true);
+        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+    }
+
+    private static void drawCoreFlash() {
+        GL11.glPushMatrix();
+        moveToPlate(Layer.FINISHED);
+        drawCoreGlow(Layer.FINISHED, Float.POSITIVE_INFINITY);
+        GL11.glPopMatrix();
+        GL11.glPushMatrix();
+        moveToLandedCores();
+        drawCoreGlow(Layer.CORES, animation.coreTop);
+        GL11.glPopMatrix();
+    }
+
+    private static void drawCoreGlow(Layer layer, float highest) {
+        int core = core();
+        Tessellator tessellator = Tessellator.instance;
+        tessellator.startDrawingQuads();
+        forEachCell(layer, Float.NEGATIVE_INFINITY, Float.POSITIVE_INFINITY, (cell, x0, z0, x1, z1, top, sides) -> {
+            float glow = animation.piece.coreGlow[cell] * animation.coreFlash * CORE_GLOW_STRENGTH;
+            if (glow <= 0F) return;
+            tessellator.setColorOpaque_I(shaded(core, glow));
+            cell(tessellator, x0, z0, x1, z1, Math.min(top, highest), sides);
+        });
+        tessellator.draw();
+    }
+
+    private static void drawProjection() {
+        Layer layer = animation.projected;
+        float[] outline = animation.piece.outline(layer);
+        GL11.glPushMatrix();
+        moveToProjected();
+        Tessellator tessellator = Tessellator.instance;
+        if (animation.hologram > 0F && animation.solid < 1F) {
+            int hologram = rgb(ColorUtils.modificationTableHologram);
+            int core = core(), paint = paint();
+            float strength = animation.hologram * HOLOGRAM_STRENGTH;
+            float start = animation.solid > 0F ? solidEdge(outline) : Float.NEGATIVE_INFINITY;
+            tessellator.startDrawingQuads();
+            forEachCell(layer, start, Float.POSITIVE_INFINITY, (cell, x0, z0, x1, z1, top, sides) -> {
+                float bright = 0.16F + 0.95F * brightness(cellColor(layer, cell, core, paint));
+                tessellator.setColorOpaque_I(shaded(shaded(hologram, bright), strength));
+                cell(tessellator, x0, z0, x1, z1, top, sides);
+            });
+            tessellator.draw();
+        }
+        if (animation.light > 0F) {
+            tessellator.startDrawingQuads();
+            drawLightCone(tessellator, outline, ModificationTablePiece.gripHeight(layer));
+            tessellator.draw();
+        }
+        GL11.glPopMatrix();
+    }
+
+    private static void drawLightCone(Tessellator tessellator, float[] outline, float height) {
+        boolean onPlate = animation.projectedOnPlate;
+        float angle = onPlate ? ModificationTableAnimation.PLATE_TILT : ModificationTableAnimation.FORMING_ANGLE;
+        float y = ModificationTableAnimation.PROJECTOR_Y
+            - (onPlate ? ModificationTableAnimation.plateY(GRIP_ROW) : ModificationTableAnimation.FORMING_Y);
+        float z = ModificationTableAnimation.PROJECTOR_Z
+            - (onPlate ? ModificationTableAnimation.plateZ(GRIP_ROW) : ModificationTableAnimation.FORMING_Z);
+        float sin = ModificationTableAnimation.sin(angle), cos = ModificationTableAnimation.cos(angle);
+        float lensY = y * cos - z * sin, lensZ = y * sin + z * cos;
+        float shorten = 1F - LENS_DISTANCE / (float) Math.sqrt(lensY * lensY + lensZ * lensZ);
+        float upY = lensZ * LENS_SIZE / (float) Math.sqrt(lensY * lensY + lensZ * lensZ);
+        float upZ = -lensY * LENS_SIZE / (float) Math.sqrt(lensY * lensY + lensZ * lensZ);
+        lensY = lensY * shorten + height;
+        lensZ *= shorten;
+        float[] startX = { -LENS_SIZE, LENS_SIZE, LENS_SIZE, -LENS_SIZE };
+        float[] startY = { lensY - upY, lensY - upY, lensY + upY, lensY + upY };
+        float[] startZ = { lensZ - upZ, lensZ - upZ, lensZ + upZ, lensZ + upZ };
+        float[] endX = { -outline[2], outline[2], outline[2], -outline[2] };
+        float[] endZ = { outline[0], outline[0], outline[1], outline[1] };
+        int light = rgb(ColorUtils.modificationTableLight);
+        for (int step = 0; step < LIGHT_STEPS; step++) {
+            float from = (float) step / LIGHT_STEPS, to = (step + 1F) / LIGHT_STEPS;
+            float bright = 0.08F + 0.92F * (float) Math.pow(1F - from, 1.15);
+            tessellator.setColorOpaque_I(shaded(light, bright * animation.light * LIGHT_STRENGTH));
+            for (int left = 0; left < 4; left++) {
+                int right = (left + 1) % 4;
+                lightVertex(
+                    tessellator,
+                    startX[left],
+                    startY[left],
+                    startZ[left],
+                    endX[left],
+                    height,
+                    endZ[left],
+                    from);
+                lightVertex(
+                    tessellator,
+                    startX[right],
+                    startY[right],
+                    startZ[right],
+                    endX[right],
+                    height,
+                    endZ[right],
+                    from);
+                lightVertex(
+                    tessellator,
+                    startX[right],
+                    startY[right],
+                    startZ[right],
+                    endX[right],
+                    height,
+                    endZ[right],
+                    to);
+                lightVertex(tessellator, startX[left], startY[left], startZ[left], endX[left], height, endZ[left], to);
+            }
+        }
+    }
+
+    private static void lightVertex(Tessellator tessellator, float startX, float startY, float startZ, float endX,
+        float endY, float endZ, float progress) {
+        tessellator.addVertex(
+            ModificationTableAnimation.mix(startX, endX, progress),
+            ModificationTableAnimation.mix(startY, endY, progress),
+            ModificationTableAnimation.mix(startZ, endZ, progress));
+    }
+
+    @FunctionalInterface
+    private interface CellConsumer {
+
+        void accept(int cell, float x0, float z0, float x1, float z1, float top, float[] sides);
+    }
+
+    private static void forEachCell(Layer layer, float start, float end, CellConsumer consumer) {
+        ModificationTablePiece piece = animation.piece;
+        float gripRow = piece.gripRow(layer);
+        for (int row = 0; row < SIZE; row++) {
+            for (int column = 0; column < SIZE; column++) {
+                float top = piece.height(layer, column, row);
+                if (top <= 0F) continue;
+                float[] sides = { piece.height(layer, column, row + 1), piece.height(layer, column, row - 1),
+                    piece.height(layer, column + 1, row), piece.height(layer, column - 1, row) };
+                float x = (ModificationTablePiece.CENTER - column) * CELL;
+                float z = (gripRow - row) * CELL;
+                float x0 = x - CELL / 2F;
+                float x1 = x + CELL / 2F;
+                float z0 = z - CELL / 2F;
+                float z1 = z + CELL / 2F;
+                if (z1 <= start || z0 >= end) continue;
+                if (z0 < start) {
+                    z0 = start;
+                    sides[0] = top;
                 }
+                if (z1 > end) {
+                    z1 = end;
+                    sides[1] = 0F;
+                }
+                consumer.accept(row * SIZE + column, x0, z0, x1, z1, top, sides);
             }
         }
     }
 
-    private static void emitTexel(Tessellator t, Face face, int i, int j, float x0, float y1, float z0, float x1,
-        float y0, float z1, float sx, float sy, float sz) {
-        float top = y1 - j * sy;
-        float bottom = top - sy;
-        switch (face) {
-            case NORTH -> {
-                float a = x0 + i * sx, b = a + sx;
-                quad(t, a, bottom, z0, a, top, z0, b, top, z0, b, bottom, z0);
-            }
-            case SOUTH -> {
-                float a = x1 - i * sx, b = a - sx;
-                quad(t, a, bottom, z1, a, top, z1, b, top, z1, b, bottom, z1);
-            }
-            case EAST -> {
-                float a = z0 + i * sz, b = a + sz;
-                quad(t, x1, bottom, a, x1, top, a, x1, top, b, x1, bottom, b);
-            }
-            case WEST -> {
-                float a = z1 - i * sz, b = a - sz;
-                quad(t, x0, bottom, a, x0, top, a, x0, top, b, x0, bottom, b);
-            }
-            case UP -> {
-                float a = x0 + i * sx, b = a + sx, c = z0 + j * sz, e = c + sz;
-                quad(t, a, y1, c, b, y1, c, b, y1, e, a, y1, e);
-            }
-            case DOWN -> {
-                float a = x0 + i * sx, b = a + sx, c = z0 + j * sz, e = c + sz;
-                quad(t, a, y0, c, a, y0, e, b, y0, e, b, y0, c);
-            }
-        }
+    private static int cellColor(Layer layer, int cell, int core, int paint) {
+        ModificationTablePiece piece = animation.piece;
+        if (layer == Layer.SKELETON) return piece.baseColor[cell];
+        if (layer != Layer.FRAME && piece.isCore(cell)) return coreColor(piece.coreShade[cell], core);
+        float shade = piece.shade[cell];
+        return switch (piece.pixels[cell]) {
+            case VISOR -> shaded(WHITE, shade * 0.92F / 255F);
+            default -> shaded(paint, shade / FULL_PAINT_SHADE);
+        };
     }
 
-    private static void quad(Tessellator t, float ax, float ay, float az, float bx, float by, float bz, float cx,
-        float cy, float cz, float dx, float dy, float dz) {
-        WorldTarget target = WORLD_TARGET.get();
-        if (target != null) {
-            worldQuad(
-                t,
-                target,
-                new float[] { ax, bx, cx, dx },
-                new float[] { ay, by, cy, dy },
-                new float[] { az, bz, cz, dz });
-            return;
-        }
-        t.addVertex(ax, ay, az);
-        t.addVertex(bx, by, bz);
-        t.addVertex(cx, cy, cz);
-        t.addVertex(dx, dy, dz);
+    private static int coreColor(float shade, int core) {
+        float bright = shade > 240F ? 0.5F : shade > 190F ? 0.16F : 0F;
+        return mix(core, WHITE, Math.max(bright, animation.coreFlash * 0.7F));
     }
 
-    private static void worldQuad(Tessellator t, WorldTarget target, float[] xs, float[] ys, float[] zs) {
-        boolean flatY = isFlat(ys);
-        float[] us = flatY || isFlat(zs) ? xs : zs;
-        float[] vs = flatY ? zs : ys;
-        float[] u = tileCoords(us, 8F);
-        float[] v = tileCoords(vs, flatY ? 8F : 0F);
-        for (int pass = 0; pass < 2; pass++) {
-            for (int k = 0; k < 4; k++) {
-                int i = pass == 0 ? k : 3 - k;
-                float rx = xs[i] * target.cos + zs[i] * target.sin;
-                float rz = zs[i] * target.cos - xs[i] * target.sin;
-                t.addVertexWithUV(
-                    target.x + rx / 16F,
-                    target.y + ys[i] / 16F,
-                    target.z + rz / 16F,
-                    target.icon.getInterpolatedU(u[i]),
-                    target.icon.getInterpolatedV(flatY ? v[i] : 16F - v[i]));
-            }
-        }
+    private static int core() {
+        int core = (int) Math.floorMod(animation.index + Math.floorDiv(animation.index, 4L), 4L);
+        if (PAINT_LIKE_CORE[core] == paintIndex()) core = (core + 1) % CORES.length;
+        return rgb(CORES[core]);
     }
 
-    private static boolean isFlat(float[] values) {
-        return values[0] == values[1] && values[1] == values[2] && values[2] == values[3];
+    private static int paint() {
+        return rgb(PAINTS[paintIndex()]);
     }
 
-    private static float[] tileCoords(float[] values, float offset) {
-        float min = Float.MAX_VALUE;
-        for (float value : values) min = Math.min(min, value + offset);
-        float base = (float) Math.floor(min / 16F) * 16F;
-        float[] result = new float[values.length];
-        for (int i = 0; i < values.length; i++) {
-            result[i] = Math.max(0F, Math.min(16F, values[i] + offset - base));
-        }
-        return result;
+    private static int paintIndex() {
+        return (int) Math.floorMod(animation.index, (long) PAINTS.length);
     }
 
-    private static int shade(int rgb, float factor) {
-        int r = (int) ((rgb >> 16 & 0xFF) * factor);
-        int g = (int) ((rgb >> 8 & 0xFF) * factor);
-        int b = (int) ((rgb & 0xFF) * factor);
+    private static int shaded(int color, float shade) {
+        return Math.min(255, (int) ((color >> 16 & 0xFF) * shade)) << 16
+            | Math.min(255, (int) ((color >> 8 & 0xFF) * shade)) << 8
+            | Math.min(255, (int) ((color & 0xFF) * shade));
+    }
+
+    private static int mix(int from, int to, float amount) {
+        int r = (int) ((from >> 16 & 0xFF) + ((to >> 16 & 0xFF) - (from >> 16 & 0xFF)) * amount);
+        int g = (int) ((from >> 8 & 0xFF) + ((to >> 8 & 0xFF) - (from >> 8 & 0xFF)) * amount);
+        int b = (int) ((from & 0xFF) + ((to & 0xFF) - (from & 0xFF)) * amount);
         return r << 16 | g << 8 | b;
     }
 
-    private static int mix(int a, int b, float t) {
-        int r = (int) ((a >> 16 & 0xFF) + ((b >> 16 & 0xFF) - (a >> 16 & 0xFF)) * t);
-        int g = (int) ((a >> 8 & 0xFF) + ((b >> 8 & 0xFF) - (a >> 8 & 0xFF)) * t);
-        int bl = (int) ((a & 0xFF) + ((b & 0xFF) - (a & 0xFF)) * t);
-        return r << 16 | g << 8 | bl;
+    private static float brightness(int color) {
+        return ((color >> 16 & 0xFF) + (color >> 8 & 0xFF) + (color & 0xFF)) / 765F;
     }
 
-    private static boolean isSide(Face face) {
-        return face != Face.UP && face != Face.DOWN;
+    private static int rgb(ColorResource color) {
+        return color.getColor() & WHITE;
     }
 
-    private static boolean isEdge(int i, int j, int w, int h) {
-        return i == 0 || j == 0 || i == w - 1 || j == h - 1;
+    private static void color(int rgb) {
+        GL11.glColor4f((rgb >> 16 & 0xFF) / 255F, (rgb >> 8 & 0xFF) / 255F, (rgb & 0xFF) / 255F, 1F);
     }
 
-    private static int steel(Face face, int i, int j, int w, int h) {
-        if (face == Face.UP) return isEdge(i, j, w, h) ? rgb(STEEL_3) : rgb(STEEL_2);
-        if (face == Face.DOWN) return rgb(STEEL_0);
-        if (j == 0) return rgb(STEEL_3);
-        if (j == h - 1) return rgb(STEEL_0);
-        return mix(rgb(STEEL_2), rgb(STEEL_1), j / (float) Math.max(1, h - 1));
-    }
-
-    private static int carbon(int i, int j) {
-        return (i / 2 + j / 2) % 2 == 0 && (i + j) % 2 == 0 ? rgb(CARBON_WEAVE) : rgb(CARBON);
-    }
-
-    private static int base(Face face, int i, int j, int w, int h) {
-        if (!isSide(face)) return steel(face, i, j, w, h);
-        if (j == 0) return rgb(STEEL_3);
-        if (j == h - 1) return rgb(FOOT);
-        if (j == h - 2) return rgb(STEEL_0);
-        if (j == h - 3) return mix(rgb(STEEL_2), rgb(STEEL_3), 0.3F);
-        if (i == 0 || i == w - 1) return mix(rgb(STEEL_1), rgb(STEEL_2), 0.5F);
-        if (j == 1 || i == 1 || i == w - 2) return rgb(STEEL_2);
-        int left = 2, right = w - 3, top = 2, bottom = h - 4;
-        if (j == top) return rgb(RECESS);
-        if (i == left || i == right) return mix(rgb(STEEL_0), rgb(RECESS), 0.4F);
-        if (j == bottom) return mix(rgb(STEEL_2), rgb(STEEL_3), 0.4F);
-        int ii = i - left - 1, jj = j - top - 1;
-        int width = right - left - 1;
-        if (face == Face.NORTH && jj == 1 && ii >= 3 && ii <= width - 4) {
-            return (ii >= 4 && ii <= width - 5 ? rgb(CYAN) : rgb(CYAN_DIM)) | GLOW;
+    private static void cell(Tessellator t, float x0, float z0, float x1, float z1, float top, float[] sides) {
+        t.setNormal(0F, 1F, 0F);
+        t.addVertex(x1, top, z1);
+        t.addVertex(x1, top, z0);
+        t.addVertex(x0, top, z0);
+        t.addVertex(x0, top, z1);
+        t.setNormal(0F, -1F, 0F);
+        t.addVertex(x0, 0F, z1);
+        t.addVertex(x0, 0F, z0);
+        t.addVertex(x1, 0F, z0);
+        t.addVertex(x1, 0F, z1);
+        if (sides[0] < top) {
+            t.setNormal(0F, 0F, -1F);
+            t.addVertex(x1, top, z0);
+            t.addVertex(x1, sides[0], z0);
+            t.addVertex(x0, sides[0], z0);
+            t.addVertex(x0, top, z0);
         }
-        return carbon(ii, jj);
-    }
-
-    private static int deck(Face face, int i, int j, int w, int h) {
-        if (face != Face.UP) return steel(face, i, j, w, h);
-        if (isEdge(i, j, w, h)) return rgb(STEEL_3);
-        if (i == 1 || j == 1 || i == w - 2 || j == h - 2) return rgb(STEEL_1);
-        return rgb(STEEL_2);
-    }
-
-    private static int bed(Face face, int i, int j, int w, int h) {
-        if (face == Face.UP) return isEdge(i, j, w, h) ? rgb(STEEL_3) : rgb(STEEL_1);
-        return j == 0 ? rgb(STEEL_1) : rgb(STEEL_0);
-    }
-
-    private static int workPlate(Face face, int i, int j, int w, int h) {
-        if (face == Face.UP) return isEdge(i, j, w, h) ? rgb(PLATE_3) : rgb(PLATE_2);
-        return rgb(PLATE_1);
-    }
-
-    private static int railBase(Face face, int i, int j, int w, int h) {
-        if (face == Face.UP) return rgb(STEEL_2);
-        if (face == Face.DOWN) return rgb(STEEL_0);
-        return mix(rgb(STEEL_2), rgb(STEEL_1), j / (float) Math.max(1, h - 1));
-    }
-
-    private static int railCap(Face face, int i, int j, int w, int h) {
-        if (face == Face.UP) return j == 0 || j == h - 1 ? rgb(PLATE_3) : rgb(PLATE_2);
-        if (face == Face.DOWN) return rgb(PLATE_0);
-        return rgb(PLATE_1);
-    }
-
-    private static int shoe(Face face, int i, int j, int w, int h) {
-        if (face == Face.UP) return isEdge(i, j, w, h) ? rgb(STEEL_3) : rgb(STEEL_2);
-        if (face == Face.DOWN) return rgb(STEEL_0);
-        return j == 0 ? rgb(STEEL_2) : rgb(STEEL_1);
-    }
-
-    private static int cheek(Face face, int i, int j, int w, int h) {
-        return face == Face.DOWN ? rgb(STEEL_0) : rgb(STEEL_1);
-    }
-
-    private static int leg(Face face, int i, int j, int w, int h) {
-        if (!isSide(face)) return rgb(STEEL_2);
-        return j == 0 ? rgb(STEEL_3) : mix(rgb(STEEL_2), rgb(STEEL_1), j / (float) Math.max(1, h - 1));
-    }
-
-    private static int bridge(Face face, int i, int j, int w, int h) {
-        if (face == Face.UP) return j == 0 || j == h - 1 ? rgb(STEEL_3) : rgb(STEEL_2);
-        if (face == Face.DOWN) return rgb(STEEL_0);
-        return j == 0 ? rgb(STEEL_2) : rgb(STEEL_1);
-    }
-
-    private static int carriage(Face face, int i, int j, int w, int h) {
-        if (face == Face.UP) return rgb(PLATE_3);
-        if (face == Face.DOWN) return rgb(STEEL_0);
-        return j == 0 ? rgb(PLATE_2) : rgb(PLATE_0);
+        if (sides[1] < top) {
+            t.setNormal(0F, 0F, 1F);
+            t.addVertex(x0, top, z1);
+            t.addVertex(x0, sides[1], z1);
+            t.addVertex(x1, sides[1], z1);
+            t.addVertex(x1, top, z1);
+        }
+        if (sides[2] < top) {
+            t.setNormal(-1F, 0F, 0F);
+            t.addVertex(x0, top, z0);
+            t.addVertex(x0, sides[2], z0);
+            t.addVertex(x0, sides[2], z1);
+            t.addVertex(x0, top, z1);
+        }
+        if (sides[3] < top) {
+            t.setNormal(1F, 0F, 0F);
+            t.addVertex(x1, top, z1);
+            t.addVertex(x1, sides[3], z1);
+            t.addVertex(x1, sides[3], z0);
+            t.addVertex(x1, top, z0);
+        }
     }
 }

@@ -573,6 +573,10 @@ public class GTClient extends GTProxy {
         return (short) tmp;
     }
 
+    public long getAnimationTicks() {
+        return mAnimationTick;
+    }
+
     public float getAnimationRenderTicks() {
         return mAnimationTick + renderTickTime;
     }

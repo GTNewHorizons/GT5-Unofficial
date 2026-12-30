@@ -28,10 +28,10 @@ public class ModificationTableItemRenderer implements IItemRenderer {
         if (type != ItemRenderType.ENTITY) {
             GL11.glTranslatef(0.5F, 0.5F, 0.5F);
         }
-        float scale = type == ItemRenderType.INVENTORY ? 0.88F : 0.9F;
+        float scale = type == ItemRenderType.INVENTORY ? 0.6F : 0.65F;
         GL11.glScalef(scale, scale, scale);
         GL11.glRotatef(type == ItemRenderType.EQUIPPED_FIRST_PERSON ? 90F : 180F, 0F, 1F, 0F);
-        GL11.glTranslatef(0F, -0.62F, 0F);
+        GL11.glTranslatef(0F, -1F, 0F);
         GL11.glScalef(1F / 16F, 1F / 16F, 1F / 16F);
         ModificationTableRenderer.renderItem();
         GL11.glPopMatrix();

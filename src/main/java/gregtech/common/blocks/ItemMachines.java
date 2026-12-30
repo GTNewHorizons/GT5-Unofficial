@@ -259,6 +259,9 @@ public class ItemMachines extends ItemBlock implements IFluidContainerItem {
             if (GregTechAPI.METATILEENTITIES[tDamage] == null) {
                 return false;
             }
+            if (!GregTechAPI.METATILEENTITIES[tDamage].canBePlacedAt(aWorld, aX, aY, aZ)) {
+                return false;
+            }
             final int tMetaData = GregTechAPI.METATILEENTITIES[tDamage].getTileEntityBaseType();
             if (!aWorld.setBlock(aX, aY, aZ, this.field_150939_a, tMetaData, 3)) {
                 return false;
