@@ -48,6 +48,9 @@ import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.interfaces.tileentity.IHeatProducer;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.knob.StructureKnobs;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
@@ -59,7 +62,6 @@ import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.shutdown.ShutDownReasonRegistry;
 import gregtech.common.blocks.BlockCasings10;
-import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.tileentities.machines.MTEHatchHeatSensor;
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
@@ -68,18 +70,36 @@ import mcp.mobius.waila.api.IWailaDataAccessor;
 public class MTEHIPCompressor extends MTEExtendedPowerMultiBlockBase<MTEHIPCompressor>
     implements ISurvivalConstructable, IHeatProducer, ICasingTextureProvider {
 
-    private static final double SPEED_BONUS = 1.0D / 3.5D;
+    private static final double SPEED = 3.5D;
     private static final double EU_MODIFIER = 0.75D;
-    private static final double OVERHEATED_SPEED_BONUS = 2.5D;
+    private static final double OVERHEATED_SPEED = 0.4D;
     private static final double OVERHEATED_EU_MODIFIER = 1.1D;
     private static final int PARALLELS_PER_TIER = 4;
     private static final int OVERHEATED_PARALLELS_PER_TIER = 1;
+    private static final Knob<Boolean> OVERHEATED = Knob.ofBoolean("gregtech:hip_overheated");
     private static final int HEAT_PER_SECOND = 5;
     private static final double COIL_HEAT_FACTOR = 0.9;
     private static final int BASE_COOLING_PER_SECOND = 2;
     private static final int COOLING_INCREASE_PER_SECOND = 2;
 
     private static final String STRUCTURE_PIECE_MAIN = "main";
+    public static final MachineSpec<MTEHIPCompressor> SPEC = MachineSpec.machineBuilder(MTEHIPCompressor.class)
+        .knob(OVERHEATED, machine -> machine.overheated)
+        .when(
+            OVERHEATED,
+            false,
+            stats -> stats.speed(SPEED)
+                .euUsage(EU_MODIFIER)
+                .parallelsPerVoltageTier(PARALLELS_PER_TIER))
+        .when(
+            OVERHEATED,
+            true,
+            stats -> stats.speed(OVERHEATED_SPEED)
+                .euUsage(OVERHEATED_EU_MODIFIER)
+                .parallelsPerVoltageTier(OVERHEATED_PARALLELS_PER_TIER))
+        .requiresMetadataAtMost("gt.spec.no_black_hole_recipes", COMPRESSION_TIER, 1)
+        .build();
+
     private static final IStructureDefinition<MTEHIPCompressor> STRUCTURE_DEFINITION = StructureDefinition
         .<MTEHIPCompressor>builder()
         .addShape(
@@ -110,7 +130,7 @@ public class MTEHIPCompressor extends MTEExtendedPowerMultiBlockBase<MTEHIPCompr
         .addElement('D', ofBlock(GregTechAPI.sBlockCasings10, 10))
         .addElement(
             'F',
-            GTStructureChannels.HEATING_COIL
+            StructureKnobs.COIL
                 .use(activeCoils(ofCoil(MTEHIPCompressor::setCoilLevel, MTEHIPCompressor::getCoilLevel))))
         .addElement(
             'G',
@@ -191,12 +211,6 @@ public class MTEHIPCompressor extends MTEExtendedPowerMultiBlockBase<MTEHIPCompr
                     .put("coil_factor", formatNumber(COIL_HEAT_FACTOR))
                     .put("base_cooling", BASE_COOLING_PER_SECOND)
                     .put("cooling_increase", COOLING_INCREASE_PER_SECOND)
-                    .put("speed", Math.round(100 / SPEED_BONUS))
-                    .put("overheated_speed", Math.round(100 / OVERHEATED_SPEED_BONUS))
-                    .put("eu", Math.round(EU_MODIFIER * 100))
-                    .put("overheated_eu", Math.round(OVERHEATED_EU_MODIFIER * 100))
-                    .put("parallels", PARALLELS_PER_TIER)
-                    .put("overheated_parallels", OVERHEATED_PARALLELS_PER_TIER)
                     .build())
             .beginStructureBlock(15, 10, 7, true)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_bottom_center"))
@@ -213,8 +227,8 @@ public class MTEHIPCompressor extends MTEExtendedPowerMultiBlockBase<MTEHIPCompr
             .addInputHatch("0+", StatCollector.translateToLocal("gt.mbtt.structure.any_side_pipe_casing"), 2)
             .addOutputBus("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_side_pipe_casing"), 2)
             .addStructureInfo("")
-            .addSubChannel(GTStructureChannels.HEATING_COIL)
-            .addSubChannel(GTStructureChannels.BOROGLASS)
+            .addSubChannel(StructureKnobs.COIL)
+            .addSubChannel(StructureKnobs.GLASS)
             .toolTipFinisher();
         // spotless:on
         return tt;
@@ -294,25 +308,6 @@ public class MTEHIPCompressor extends MTEExtendedPowerMultiBlockBase<MTEHIPCompr
 
             @NotNull
             @Override
-            protected CheckRecipeResult validateRecipe(@NotNull GTRecipe recipe) {
-                setSpeedBonus(SPEED_BONUS);
-                setEuModifier(EU_MODIFIER);
-
-                // Nerf when heated
-                if (overheated) {
-                    setSpeedBonus(OVERHEATED_SPEED_BONUS);
-                    setEuModifier(OVERHEATED_EU_MODIFIER);
-                }
-
-                // If Black Hole required, no recipe
-                if (recipe.getMetadataOrDefault(COMPRESSION_TIER, 0) == 2) {
-                    return CheckRecipeResultRegistry.NO_RECIPE;
-                }
-                return super.validateRecipe(recipe);
-            }
-
-            @NotNull
-            @Override
             protected CheckRecipeResult onRecipeStart(@NotNull GTRecipe recipe) {
                 // If HIP required, check for overheat and potentially crash
                 if (recipe.getMetadataOrDefault(COMPRESSION_TIER, 0) == 1) {
@@ -323,8 +318,7 @@ public class MTEHIPCompressor extends MTEExtendedPowerMultiBlockBase<MTEHIPCompr
                 }
                 return super.onRecipeStart(recipe);
             }
-        }.noRecipeCaching()
-            .setMaxParallelSupplier(this::getTrueParallel);
+        }.noRecipeCaching();
     }
 
     private int coolingTimer = 0;
@@ -363,12 +357,6 @@ public class MTEHIPCompressor extends MTEExtendedPowerMultiBlockBase<MTEHIPCompr
             hatch.updateRedstoneOutput(heat);
         }
 
-    }
-
-    @Override
-    public int getMaxParallelRecipes() {
-        return (overheated ? OVERHEATED_PARALLELS_PER_TIER : PARALLELS_PER_TIER)
-            * GTUtility.getTier(this.getMaxInputVoltage());
     }
 
     @Override

@@ -13,7 +13,6 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_IMPLOSION_COM
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_IMPLOSION_COMPRESSOR_ACTIVE_GLOW;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_IMPLOSION_COMPRESSOR_GLOW;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
-import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
 import static gregtech.api.util.GTStructureUtility.ofFrame;
 
 import java.util.List;
@@ -49,7 +48,9 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.StructureKnob;
+import gregtech.api.logic.knob.StructureKnobs;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.recipe.RecipeMap;
@@ -58,7 +59,6 @@ import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrors;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.common.misc.GTStructureChannels;
 
 @IMetaTileEntity.SkipGenerateDescription
 public class MTEElectricImplosionCompressor extends MTEExtendedPowerMultiBlockBase<MTEElectricImplosionCompressor>
@@ -70,7 +70,15 @@ public class MTEElectricImplosionCompressor extends MTEExtendedPowerMultiBlockBa
     private static final int OFFSET_Y = 5;
     private static final int OFFSET_Z = 1;
     private static final String STRUCTURE_PIECE_MAIN = "main";
-    private int glassTier = -1;
+
+    private static final StructureKnob<Integer> PISTON_TIER = StructureKnobs.PISTON_BLOCK
+        .range(1, Mods.Avaritia.isModLoaded() ? 5 : 4)
+        .withBlock(MTEElectricImplosionCompressor::getPistonBlock);
+    public static final MachineSpec<MTEElectricImplosionCompressor> SPEC = MachineSpec
+        .machineBuilder(MTEElectricImplosionCompressor.class)
+        .knob(PISTON_TIER, machine -> machine.pistonTier)
+        .parallels((machine, knobs) -> getMaxParallelRecipes(knobs.get(PISTON_TIER)))
+        .build();
 
     public MTEElectricImplosionCompressor(int aID, String aName, String aNameRegional) {
         super(aID, aName, aNameRegional);
@@ -150,8 +158,7 @@ public class MTEElectricImplosionCompressor extends MTEExtendedPowerMultiBlockBa
             .addInputAny("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_reinforced_block"), 1)
             .addOutputAny("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_reinforced_block"), 1)
             .addStructureInfo("")
-            .addSubChannel(GTStructureChannels.EIC_PISTON)
-            .addSubChannel(GTStructureChannels.BOROGLASS)
+            .addSubChannel(StructureKnobs.GLASS)
             .toolTipFinisher();
         return tt;
     }
@@ -177,13 +184,13 @@ public class MTEElectricImplosionCompressor extends MTEExtendedPowerMultiBlockBa
                             "F F   FFF   F F", "F F         F F" },
                         { "               ", "F F         F F", "F F         F F", "F F         F F", "F F         F F",
                             "F F         F F", "               " } })
-                .addElement('A', chainAllGlasses(-1, (te, t) -> te.glassTier = t, te -> te.glassTier))
+                .addElement('A', StructureKnobs.GLASS.element())
                 .addElement('B', Casings.RobustTungstenSteelMachineCasing.asElement())
                 .addElement('C', Casings.PTFEPipeCasing.asElement())
                 .addElement('D', ofFrame(Materials.Naquadah))
                 .addElement(
                     'E',
-                    GTStructureChannels.EIC_PISTON.use(
+                    StructureKnobs.PISTON_BLOCK.use(
                         StructureUtility.ofBlocksTiered(
                             MTEElectricImplosionCompressor::getTierBlock,
                             getTierBlockList(),
@@ -208,14 +215,9 @@ public class MTEElectricImplosionCompressor extends MTEExtendedPowerMultiBlockBa
         return BartWorksRecipeMaps.electricImplosionCompressorRecipes;
     }
 
-    @Override
-    protected ProcessingLogic createProcessingLogic() {
-        return new ProcessingLogic().setMaxParallelSupplier(this::getTrueParallel);
-    }
-
-    @Override
-    public int getMaxParallelRecipes() {
-        return getMaxParallelRecipes(this.pistonTier);
+    private static ItemStack getPistonBlock(int tier) {
+        final Pair<Block, Integer> piston = getTierBlockList().get(tier - 1);
+        return new ItemStack(piston.getLeft(), 1, piston.getRight());
     }
 
     public static int getMaxParallelRecipes(int pistonTier) {
@@ -228,7 +230,6 @@ public class MTEElectricImplosionCompressor extends MTEExtendedPowerMultiBlockBa
         int mMaxHatchTier = 0;
         casingAmount = 0;
         pistonTier = -1;
-        glassTier = -1;
 
         if (!checkPiece(STRUCTURE_PIECE_MAIN, OFFSET_X, OFFSET_Y, OFFSET_Z, errors)) return;
 

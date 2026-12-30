@@ -14,9 +14,6 @@ Insert a {color_key:{lang:gt.item.black_hole.collapser.name}} to close the black
 To restore stability and reset spacetime costs, close the black hole and open a new one
 {hr}
 Use circuit {color_mode:20 for Compressor} and {color_mode:21 for Neutronium Compressor}
-{color_parallel:8} Parallels per {color_tier:Voltage} Tier
-{color_speed:500%} Speed
-{color_eu_usage:70%} {EU} usage
 {color_parallel:2x/4x} Parallels when stability is below {color_amount:50/20}
 Recipes that require a black hole multiply {EU} usage by {color_eu_usage:128}
 Below {color_amount:20} stability, Parallels are {color_parallel:uncapped} for recipes that do not require a black hole

@@ -12,6 +12,3 @@
 Устройство {color_cold:охлаждается} на {color_cold:{var:base_cooling}%} базово каждую секунду, пока не работает
 Скорость охлаждения увеличивается ещё на {color_cold:{var:cooling_increase}%} за каждую секунду после работы
 {hr}
-Скорость {color_speed:{var:speed}%} от одноблочных механизмов того же вольтажа ({color_danger:{var:overheated_speed}% при перегреве})
-Использует {color_eu_usage:{var:eu}%} от требуемого {EU/t} ({color_danger:{var:overheated_eu}% при перегреве})
-{color_parallel:{var:parallels}} параллели за каждый тир {color_tier:вольтажа} ({color_danger:{var:overheated_parallels} при перегреве})

@@ -33,6 +33,7 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
@@ -52,6 +53,14 @@ public class MTEAdvImplosionCompressor extends MTEExtendedPowerMultiBlockBase<MT
     private static final int OFFSET_Z = 0;
 
     private int casingAmount;
+
+    public static final MachineSpec<MTEAdvImplosionCompressor> SPEC = MachineSpec
+        .machineBuilder(MTEAdvImplosionCompressor.class)
+        .speed(2)
+        .euUsage(1)
+        .parallels((machine, knobs) -> GTUtility.getTier(knobs.maxInputVoltage()) / 2 + 1)
+        .build();
+
     private static final IStructureDefinition<MTEAdvImplosionCompressor> STRUCTURE_DEFINITION = StructureDefinition
         .<MTEAdvImplosionCompressor>builder()
         .addShape(
@@ -98,8 +107,6 @@ public class MTEAdvImplosionCompressor extends MTEExtendedPowerMultiBlockBase<MT
         final String anyCasing = StatCollector.translateToLocal("gt.mbtt.structure.any_casing");
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.implosion_compressor_basic"))
             .addMarkdown(new ResourceLocation("gregtech", "adv-implosion-compressor"))
-            .addStaticSpeedInfo(2f)
-            .addStaticEuEffInfo(1f)
             .addPollutionAmount(getPollutionPerSecond(null))
             .beginStructureBlock(7, 9, 7, true)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_2nd_layer"))
@@ -185,9 +192,7 @@ public class MTEAdvImplosionCompressor extends MTEExtendedPowerMultiBlockBase<MT
 
     @Override
     protected ProcessingLogic createProcessingLogic() {
-        return new ProcessingLogic().noRecipeCaching()
-            .setSpeedBonus(1.0D / 2.0D)
-            .setMaxParallelSupplier(this::getTrueParallel);
+        return new ProcessingLogic().noRecipeCaching();
     }
 
     @Override
@@ -198,11 +203,6 @@ public class MTEAdvImplosionCompressor extends MTEExtendedPowerMultiBlockBase<MT
     @Override
     public int getPollutionPerSecond(ItemStack aStack) {
         return PollutionConfig.pollutionPerSecondMultiAdvImplosion;
-    }
-
-    @Override
-    public int getMaxParallelRecipes() {
-        return (GTUtility.getTier(this.getMaxInputVoltage()) / 2 + 1);
     }
 
     @Override
