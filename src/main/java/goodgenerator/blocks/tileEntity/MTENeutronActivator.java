@@ -21,6 +21,7 @@ import net.minecraftforge.common.util.ForgeDirection;
 
 import org.jetbrains.annotations.NotNull;
 
+import com.google.common.collect.ImmutableMap;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -44,20 +45,19 @@ import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.StructureKnobs;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.objects.XSTR;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrorRegistry;
 import gregtech.api.structure.error.StructureErrors;
-import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.IGTHatchAdder;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.OverclockCalculator;
 import gregtech.common.gui.modularui.multiblock.MTENeutronActivatorGui;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
-import gregtech.common.misc.GTStructureChannels;
 import tectech.thing.metaTileEntity.multi.base.INameFunction;
 import tectech.thing.metaTileEntity.multi.base.IStatusFunction;
 import tectech.thing.metaTileEntity.multi.base.LedStatus;
@@ -78,6 +78,25 @@ public class MTENeutronActivator extends TTMultiblockBase implements ISurvivalCo
         .fromLimitsInclusiveOuterBoundary(p.get(), 1, 0, 32, 128);
     protected static final int WORLD_COORDINATE_LIMIT = 30_000_000;
     protected static final int MINIMUM_STRUCTURE_HEIGHT = 4;
+    // eV gain per EU of a neutron accelerator is random, and at most twice `MIN_EV_PER_EU`
+    private static final int MIN_EV_PER_EU = 10;
+    private static final double EV_GAIN_PER_EXTRA_CASING = 0.95;
+
+    public static final MachineSpec<MTENeutronActivator> SPEC = MachineSpec.machineBuilder(MTENeutronActivator.class)
+        .withoutEnergyHatches()
+        .knob(StructureKnobs.HEIGHT.range(MINIMUM_STRUCTURE_HEIGHT, 256), machine -> machine.height)
+        // the activator doesn't take EU. The neutron accelerators take the EU
+        .voltage((machine, knobs) -> Long.MAX_VALUE)
+        .singleAmperage()
+        .unlimitedTierSkips()
+        .noOverclocks()
+        .recipeRule("gt.spec.neutron_activator.height", (machine, knobs, calculator, recipe) -> {
+            final double durationMultiplier = GTUtility.powInt(0.9f, knobs.get(StructureKnobs.HEIGHT) - 4);
+            return calculator.setDuration((int) Math.ceil(recipe.mDuration * durationMultiplier))
+                .setDurationUnderOneTickSupplier(() -> recipe.mDuration * durationMultiplier);
+        })
+        .build();
+
     protected static IStructureDefinition<MTENeutronActivator> multiDefinition = null;
     protected final ArrayList<MTENeutronAccelerator> mNeutronAccelerator = new ArrayList<>();
     protected final ArrayList<MTEHatchNeutronSensor> mNeutronSensor = new ArrayList<>();
@@ -122,14 +141,6 @@ public class MTENeutronActivator extends TTMultiblockBase implements ISurvivalCo
 
             @NotNull
             @Override
-            protected OverclockCalculator createOverclockCalculator(@NotNull GTRecipe recipe) {
-                return OverclockCalculator.ofNoOverclock(recipe)
-                    .setDuration((int) Math.ceil(recipe.mDuration * GTUtility.powInt(0.9f, height - 4)))
-                    .setDurationUnderOneTickSupplier(() -> recipe.mDuration * GTUtility.powInt(0.9f, height - 4));
-            }
-
-            @NotNull
-            @Override
             public CheckRecipeResult process() {
                 CheckRecipeResult result = super.process();
                 if (!result.wasSuccessful()) {
@@ -145,15 +156,6 @@ public class MTENeutronActivator extends TTMultiblockBase implements ISurvivalCo
                 return result;
             }
         };
-    }
-
-    @Override
-    protected void setProcessingLogicPower(ProcessingLogic logic) {
-        // NA does not use power, to prevent GT_ParallelHelper from failing we trick it into thinking
-        // we have infinite power
-        logic.setAvailableVoltage(Long.MAX_VALUE);
-        logic.setAvailableAmperage(1);
-        logic.setUnlimitedTierSkips();
     }
 
     @Override
@@ -197,7 +199,13 @@ public class MTENeutronActivator extends TTMultiblockBase implements ISurvivalCo
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.neutron_activator"))
-            .addMarkdown(new ResourceLocation("gregtech", "neutron-activator"))
+            .addMarkdown(
+                new ResourceLocation("gregtech", "neutron-activator"),
+                ImmutableMap.of(
+                    "min_height", MINIMUM_STRUCTURE_HEIGHT,
+                    "min_ev_per_eu", MIN_EV_PER_EU,
+                    "max_ev_per_eu", 2 * MIN_EV_PER_EU,
+                    "gain_per_extra_casing", EV_GAIN_PER_EXTRA_CASING))
             .beginVariableStructureBlock(5, 5, 6, 256, 5, 5, false)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_bottom_center"))
             .addMiscHatch("1+", StatCollector.translateToLocal("gt.mbtt.structure.neutron_accelerator"), StatCollector.translateToLocal("gt.mbtt.structure.any_bottom_edge_casing"), 2)
@@ -219,7 +227,7 @@ public class MTENeutronActivator extends TTMultiblockBase implements ISurvivalCo
             .addCasing("1", StatCollector.translateToLocal("speedingPipe.name"), false)
             .addStructureInfo("")
             .addMasterChannel(StatCollector.translateToLocal("channels.gregtech.master.height"))
-            .addSubChannel(GTStructureChannels.BOROGLASS)
+            .addSubChannel(StructureKnobs.GLASS)
             .toolTipFinisher();
         // spotless:on
         return tt;
@@ -232,7 +240,7 @@ public class MTENeutronActivator extends TTMultiblockBase implements ISurvivalCo
                 .addShape(NA_TOP, transpose(new String[][] { { "CCCCC", "CDDDC", "CDDDC", "CDDDC", "CCCCC" } }))
                 .addShape(NA_MID, transpose(new String[][] { { "F   F", " GGG ", " GPG ", " GGG ", "F   F" } }))
                 .addShape(NA_BOTTOM, transpose(new String[][] { { "XX~XX", "XDDDX", "XDDDX", "XDDDX", "XXXXX" } }))
-                .addChannel(GTStructureChannels.STRUCTURE_HEIGHT.get(), 4, 256)
+                .addChannel(StructureKnobs.HEIGHT.channel(), 4, 256)
                 .addElement(
                     'C',
                     ofChain(
@@ -365,8 +373,8 @@ public class MTENeutronActivator extends TTMultiblockBase implements ISurvivalCo
                 if (baseTile != null && baseTile.isActive() && this.getRepairStatus() == this.getIdealStatus()) {
                     anyWorking = true;
                     this.eV += Math.max(
-                        (R.nextInt(tHatch.getMaxEUConsume() + 1) + tHatch.getMaxEUConsume()) * 10
-                            * GTUtility.powInt(0.95, height - 4),
+                        (R.nextInt(tHatch.getMaxEUConsume() + 1) + tHatch.getMaxEUConsume()) * MIN_EV_PER_EU
+                            * GTUtility.powInt(EV_GAIN_PER_EXTRA_CASING, height - MINIMUM_STRUCTURE_HEIGHT),
                         10);
                 }
             }
@@ -406,7 +414,7 @@ public class MTENeutronActivator extends TTMultiblockBase implements ISurvivalCo
     @Override
     public void construct(ItemStack stackSize, boolean hintsOnly) {
         buildPiece(NA_BOTTOM, stackSize, hintsOnly, 2, 0, 0);
-        int heights = GTStructureChannels.STRUCTURE_HEIGHT
+        int heights = StructureKnobs.HEIGHT
             .getValueLimited(stackSize, MINIMUM_STRUCTURE_HEIGHT, getMaximumStructureHeight());
         buildPiece(NA_TOP, stackSize, hintsOnly, 2, heights + 1, 0);
         while (heights > 0) {
@@ -422,8 +430,8 @@ public class MTENeutronActivator extends TTMultiblockBase implements ISurvivalCo
         for (MTENeutronAccelerator tHatch : mNeutronAccelerator) {
             if (tHatch.getBaseMetaTileEntity()
                 .isActive()) {
-                currentNKEInput += (R.nextInt(tHatch.getMaxEUConsume() + 1) + tHatch.getMaxEUConsume()) * 10
-                    * GTUtility.powInt(0.95, height - 4);
+                currentNKEInput += (R.nextInt(tHatch.getMaxEUConsume() + 1) + tHatch.getMaxEUConsume()) * MIN_EV_PER_EU
+                    * GTUtility.powInt(EV_GAIN_PER_EXTRA_CASING, height - MINIMUM_STRUCTURE_HEIGHT);
                 anyWorking = true;
             }
         }
@@ -464,7 +472,7 @@ public class MTENeutronActivator extends TTMultiblockBase implements ISurvivalCo
 
         int built = survivalBuildPiece(NA_BOTTOM, stackSize, 2, 0, 0, elementBudget, env, false, true);
         if (built >= 0) return built;
-        int heights = GTStructureChannels.STRUCTURE_HEIGHT
+        int heights = StructureKnobs.HEIGHT
             .getValueLimited(stackSize, MINIMUM_STRUCTURE_HEIGHT, getMaximumStructureHeight());
         for (int i = 1; i <= heights; i++) {
             built = survivalBuildPiece(NA_MID, stackSize, 2, i, 0, elementBudget, env, false, true);

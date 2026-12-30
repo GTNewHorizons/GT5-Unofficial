@@ -11,8 +11,6 @@ import static gregtech.api.enums.HatchElement.OutputBus;
 import static gregtech.api.enums.HatchElement.OutputHatch;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 
-import java.util.Arrays;
-import java.util.Collection;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -20,14 +18,10 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
-import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import org.jetbrains.annotations.NotNull;
@@ -45,7 +39,10 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.MachineMode;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.modularui2.GTGuiTextures;
 import gregtech.api.recipe.RecipeMap;
@@ -58,7 +55,6 @@ import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import gregtech.common.pollution.PollutionConfig;
 import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
 
@@ -66,9 +62,20 @@ import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
 public class MTEMassFabricator extends MTEExtendedPowerMultiBlockBase<MTEMassFabricator>
     implements ISurvivalConstructable, ICasingTextureProvider {
 
-    private static final int MODE_SCRAP = 1;
+    private static final MachineMode MASS_FAB = new MachineMode(
+        RecipeMaps.multiblockMassFabricatorRecipes,
+        "GT5U.GTPP_MULTI_MASS_FABRICATOR.mode.0",
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_MASS_FABRICATING);
+    private static final MachineMode SCRAP = new MachineMode(
+        RecipeMaps.recyclerRecipes,
+        "GT5U.GTPP_MULTI_MASS_FABRICATOR.mode.1",
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_RECYCLING);
+
     private static final int SCRAP_PARALLELS = 64;
+    private static final int SCRAP_DURATION_TICKS = 40;
+    private static final int SCRAP_BASE_CHANCE = 1250;
     private static final int UU_PARALLELS_PER_TIER = 8;
+
     // Chance out of 10000, so 1000 is 10%
     private static final int SCRAP_CHANCE_PER_TIER = 1000;
 
@@ -79,6 +86,15 @@ public class MTEMassFabricator extends MTEExtendedPowerMultiBlockBase<MTEMassFab
         { "CGGGC", "G---G", "G---G", "G---G", "CGGGC" },
         { "CGGGC", "G---G", "G---G", "G---G", "CGGGC" },
         { "CC~CC", "CHHHC", "CHHHC", "CHHHC", "CCCCC" }, };
+    public static final MachineSpec<MTEMassFabricator> SPEC = MachineSpec.machineBuilder(MTEMassFabricator.class)
+        .modes(MASS_FAB, SCRAP)
+        .speed(1)
+        .euUsage(0.8)
+        .perfectOverclocks()
+        .mode(MASS_FAB, stats -> stats.parallelsPerVoltageTierFromLv(UU_PARALLELS_PER_TIER))
+        .mode(SCRAP, stats -> stats.parallels(SCRAP_PARALLELS))
+        .build();
+
     // spotless:on
     private static IStructureDefinition<MTEMassFabricator> STRUCTURE_DEFINITION = null;
     private static final String STRUCTURE_PIECE_MAIN = "main";
@@ -102,16 +118,7 @@ public class MTEMassFabricator extends MTEExtendedPowerMultiBlockBase<MTEMassFab
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.mass_fabricator"))
             .addMarkdown(
                 new ResourceLocation("gregtech", "mass-fabricator"),
-                ImmutableMap.of(
-                    "scrap_parallels",
-                    SCRAP_PARALLELS,
-                    "uu_parallels",
-                    UU_PARALLELS_PER_TIER,
-                    "scrap_chance",
-                    SCRAP_CHANCE_PER_TIER / 100))
-            .addStaticSpeedInfo(1f)
-            .addStaticEuEffInfo(0.8f)
-            .addPerfectOCInfo()
+                ImmutableMap.of("scrap_chance", SCRAP_CHANCE_PER_TIER / 100))
             .addPollutionAmount(getPollutionPerSecond(null))
             .beginStructureBlock(5, 4, 5, true)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_bottom_center"))
@@ -169,7 +176,7 @@ public class MTEMassFabricator extends MTEExtendedPowerMultiBlockBase<MTEMassFab
         checkHasMaintenanceHatch(errors);
         checkHasMufflerHatch(errors);
 
-        if (machineMode == MODE_SCRAP) {
+        if (getCurrentMachineMode() == SCRAP) {
             checkHasOutputBus(errors);
         } else {
             checkHasOutputHatch(errors);
@@ -195,18 +202,20 @@ public class MTEMassFabricator extends MTEExtendedPowerMultiBlockBase<MTEMassFab
         return Casings.MatterFabricatorCasing.getCasingTexture();
     }
 
-    /**
-     * Special Recipe Handling
-     */
     @Override
-    public RecipeMap<?> getRecipeMap() {
-        return machineMode == MODE_SCRAP ? RecipeMaps.recyclerRecipes : RecipeMaps.multiblockMassFabricatorRecipes;
-    }
+    public GTRecipe adjustRecipe(KnobValues knobs, GTRecipe recipe) {
+        if (knobs.mode() != SCRAP || recipe.mOutputs.length == 0) return recipe;
 
-    @Nonnull
-    @Override
-    public Collection<RecipeMap<?>> getAvailableRecipeMaps() {
-        return Arrays.asList(RecipeMaps.recyclerRecipes, RecipeMaps.multiblockMassFabricatorRecipes);
+        final int chance = SCRAP_BASE_CHANCE + GTUtility.getTier(knobs.maxInputVoltage()) * SCRAP_CHANCE_PER_TIER;
+        final GTRecipe adjusted = recipe.copy();
+        final ItemStack scrap = adjusted.mOutputs[0];
+        adjusted.mOutputs = new ItemStack[] { scrap, scrap };
+        adjusted.mOutputChances = new int[] { Math.min(chance, 10000), Math.max(chance - 10000, 0) };
+
+        // the recipes of `recyclerRecipes` have the duration and the EU/t of the single-block recycler
+        adjusted.mDuration = SCRAP_DURATION_TICKS;
+        adjusted.mEUt = (int) TierEU.RECIPE_LV;
+        return adjusted;
     }
 
     @Override
@@ -216,7 +225,7 @@ public class MTEMassFabricator extends MTEExtendedPowerMultiBlockBase<MTEMassFab
             @NotNull
             @Override
             protected CheckRecipeResult validateRecipe(@NotNull GTRecipe recipe) {
-                if (machineMode == MODE_SCRAP) {
+                if (getCurrentMachineMode() == SCRAP) {
                     if (recipe.mOutputs == null) {
                         return SimpleCheckRecipeResult.ofSuccess("no_scrap");
                     }
@@ -227,47 +236,33 @@ public class MTEMassFabricator extends MTEExtendedPowerMultiBlockBase<MTEMassFab
             @Nonnull
             @Override
             protected Stream<GTRecipe> findRecipeMatches(@Nullable RecipeMap<?> map) {
-                if (machineMode != MODE_SCRAP) {
+                if (getCurrentMachineMode() != SCRAP) {
                     return super.findRecipeMatches(map);
                 }
                 if (inputItems == null) {
                     return Stream.empty();
                 }
-                int baseChance = 1250 + GTUtility.getTier(getMaxInputVoltage()) * SCRAP_CHANCE_PER_TIER;
                 for (ItemStack item : inputItems) {
                     if (item == null || item.stackSize == 0) continue;
                     ItemStack aPotentialOutput = GTModHandler.getRecyclerOutput(GTUtility.copyAmount(1, item), 0);
                     GTRecipe recipe = new GTRecipe(
                         new ItemStack[] { GTUtility.copyAmount(1, item) },
-                        aPotentialOutput == null ? null : new ItemStack[] { aPotentialOutput, aPotentialOutput },
-                        null,
-                        null,
-                        new int[] { baseChance, Math.max(baseChance - 10000, 0) },
+                        aPotentialOutput == null ? null : new ItemStack[] { aPotentialOutput },
                         null,
                         null,
                         null,
                         null,
-                        40,
+                        null,
+                        null,
+                        null,
+                        SCRAP_DURATION_TICKS,
                         (int) TierEU.RECIPE_LV,
                         0);
                     return Stream.of(recipe);
                 }
                 return Stream.empty();
             }
-        }.setEuModifier(0.8D)
-            .setMaxParallelSupplier(this::getTrueParallel);
-    }
-
-    @Override
-    protected void setupProcessingLogic(ProcessingLogic logic) {
-        super.setupProcessingLogic(logic);
-        logic.enablePerfectOverclock();
-    }
-
-    @Override
-    public int getMaxParallelRecipes() {
-        return machineMode == MODE_SCRAP ? SCRAP_PARALLELS
-            : UU_PARALLELS_PER_TIER * (Math.max(1, GTUtility.getTier(getMaxInputVoltage())));
+        };
     }
 
     @Override
@@ -284,22 +279,6 @@ public class MTEMassFabricator extends MTEExtendedPowerMultiBlockBase<MTEMassFab
     }
 
     @Override
-    public void getExtraWailaNBT(EntityPlayerMP player, TileEntity tile, NBTTagCompound tag, World world, int x, int y,
-        int z) {
-        tag.setString("mode", getMachineModeName());
-    }
-
-    @Override
-    public String getMachineModeKey() {
-        return "GT5U.GTPP_MULTI_MASS_FABRICATOR.mode." + machineMode;
-    }
-
-    @Override
-    public boolean supportsMachineModeSwitch() {
-        return true;
-    }
-
-    @Override
     public boolean supportsVoidProtection() {
         return true;
     }
@@ -307,12 +286,5 @@ public class MTEMassFabricator extends MTEExtendedPowerMultiBlockBase<MTEMassFab
     @Override
     public boolean supportsBatchMode() {
         return true;
-    }
-
-    @Override
-    protected @NotNull MTEMultiBlockBaseGui<?> getGui() {
-        return new MTEMultiBlockBaseGui<>(this).withMachineModeIcons(
-            GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_MASS_FABRICATING,
-            GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_RECYCLING);
     }
 }

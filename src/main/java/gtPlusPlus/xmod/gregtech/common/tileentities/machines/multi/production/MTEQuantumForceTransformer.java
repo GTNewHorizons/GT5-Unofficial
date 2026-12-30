@@ -22,6 +22,7 @@ import java.util.Collections;
 import java.util.List;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 import net.minecraft.block.Block;
 import net.minecraft.client.renderer.Tessellator;
@@ -60,6 +61,11 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.knob.StructureKnob;
+import gregtech.api.logic.knob.StructureKnobs;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchBulkCatalystHousing;
 import gregtech.api.objects.ItemData;
@@ -76,22 +82,46 @@ import gregtech.api.util.GTUtility;
 import gregtech.api.util.IGTHatchAdder;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.ParallelHelper;
-import gregtech.common.misc.GTStructureChannels;
 import gregtech.crossmod.ae2.PatternTargetKey.MaxSpecialValue;
 import gtPlusPlus.core.block.ModBlocks;
 import gtPlusPlus.core.material.MaterialsElements;
 import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
 import io.netty.buffer.ByteBuf;
+import it.unimi.dsi.fastutil.ints.IntArrayList;
+import it.unimi.dsi.fastutil.ints.IntList;
 
 @SuppressWarnings("SpellCheckingInspection")
 @IMetaTileEntity.SkipGenerateDescription
 public class MTEQuantumForceTransformer extends MTEExtendedPowerMultiBlockBase<MTEQuantumForceTransformer>
     implements ISurvivalConstructable, ICasingTextureProvider {
 
+    private static final Knob<Integer> CATALYST_COUNT = Knob
+        .<Integer>ofInt("gregtech:quantum_force_transformer_catalyst_count", 1, Integer.MAX_VALUE)
+        .inItem("gt.knob.place.catalyst_housing", count -> null);
+    private static final StructureKnob<Integer> CRAFTING_TIER = StructureKnobs.QFT_MANIPULATOR
+        .withBlock(tier -> new ItemStack(ModBlocks.blockCasings5Misc, 1, tier + 6));
+    private static final StructureKnob<Integer> FOCUSING_TIER = StructureKnobs.QFT_SHIELDING
+        .withBlock(tier -> new ItemStack(ModBlocks.blockCasings5Misc, 1, tier + 10));
+    /** Counts the item outputs first, then the fluid outputs. 0 is a machine without a programmed circuit. */
+    private static final Knob<Integer> FOCUSED_OUTPUT = Knob
+        .ofInt("gregtech:quantum_force_transformer_focused_output", 0, 12)
+        .inItem("gt.knob.place.input_bus", circuit -> circuit == 0 ? null : GTUtility.getIntegratedCircuit(circuit));
+    private static final Knob<Boolean> NEPTUNIUM_PLASMA = Knob
+        .ofBoolean("gregtech:quantum_force_transformer_neptunium_plasma")
+        .inItem(
+            "gt.knob.place.input_hatch",
+            isPresent -> isPresent ? GTUtility.getFluidDisplayStack(MTEQuantumForceTransformer.mNeptunium) : null);
+    private static final Knob<Boolean> FERMIUM_PLASMA = Knob
+        .ofBoolean("gregtech:quantum_force_transformer_fermium_plasma")
+        .inItem(
+            "gt.knob.place.input_hatch",
+            isPresent -> isPresent ? GTUtility.getFluidDisplayStack(MTEQuantumForceTransformer.mFermium) : null);
+    private static final Knob<Boolean> FLUID_MODE = Knob.ofBoolean("gregtech:quantum_force_transformer_fluid_mode");
     private int mCasing;
     protected int mCraftingTier = 0;
     protected int mFocusingTier = 0;
     protected int mMaxParallel = 0;
+    private int focusedOutput = 0;
     private boolean mFluidMode = false, doFermium = false, doNeptunium = false;
     private boolean renderDisabled = false;
     private static final Fluid mNeptunium = MaterialsElements.getInstance().NEPTUNIUM.getPlasma();
@@ -112,6 +142,21 @@ public class MTEQuantumForceTransformer extends MTEExtendedPowerMultiBlockBase<M
         { 7, -3.5, 3 }, { 7, 0.5, 3 },
         { 3, -3.5, 7 }, { 3, 0.5, 7 }
     };
+
+    public static final MachineSpec<MTEQuantumForceTransformer> SPEC = MachineSpec.machineBuilder(MTEQuantumForceTransformer.class)
+        .knob(CATALYST_COUNT, machine -> machine.mMaxParallel)
+        .knob(CRAFTING_TIER, MTEQuantumForceTransformer::getCraftingTier)
+        .knob(FOCUSING_TIER, MTEQuantumForceTransformer::getFocusingTier)
+        .knob(FOCUSED_OUTPUT, machine -> machine.focusedOutput)
+        .knob(NEPTUNIUM_PLASMA, machine -> machine.doNeptunium)
+        .knob(FERMIUM_PLASMA, machine -> machine.doFermium)
+        .knob(FLUID_MODE, machine -> machine.mFluidMode)
+        .amperage((machine, knobs) -> knobs.maxInputAmperage())
+        .unlimitedTierSkips()
+        .parallelsPerUnit(CATALYST_COUNT, 1)
+        .requiresRecipeTierAtMost(CRAFTING_TIER, 0)
+        .build();
+
     // spotless:on
     private static final IStructureDefinition<MTEQuantumForceTransformer> STRUCTURE_DEFINITION = StructureDefinition
         .<MTEQuantumForceTransformer>builder()
@@ -137,7 +182,7 @@ public class MTEQuantumForceTransformer extends MTEExtendedPowerMultiBlockBase<M
                 // spotless:on
         .addElement(
             'A',
-            GTStructureChannels.QFT_MANIPULATOR.use(
+            StructureKnobs.QFT_MANIPULATOR.use(
                 StructureUtility.ofBlocksTiered(
                     craftingTierConverter(),
                     getAllCraftingTiers(),
@@ -146,7 +191,7 @@ public class MTEQuantumForceTransformer extends MTEExtendedPowerMultiBlockBase<M
                     MTEQuantumForceTransformer::getCraftingTier)))
         .addElement(
             'B',
-            GTStructureChannels.QFT_SHIELDING.use(
+            StructureKnobs.QFT_SHIELDING.use(
                 StructureUtility.ofBlocksTiered(
                     focusingTierConverter(),
                     getAllFocusingTiers(),
@@ -190,7 +235,6 @@ public class MTEQuantumForceTransformer extends MTEExtendedPowerMultiBlockBase<M
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.quantum_force_transformer"))
             .addMarkdown(new ResourceLocation("gregtech", "quantum-force-transformer"), ImmutableMap.of("plasma", PLASMA_PER_FOCUS_TIER))
-            .addUnlimitedTierSkips()
             .addSupportAny()
             .addPollutionAmount(getPollutionPerSecond(null))
             .beginStructureBlock(15, 21, 15, true)
@@ -205,8 +249,6 @@ public class MTEQuantumForceTransformer extends MTEExtendedPowerMultiBlockBase<M
             .addInputAny("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_bottom_casing"), 1)
             .addOutputAny("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_top_casing"), 2)
             .addStructureInfo("")
-            .addSubChannel(GTStructureChannels.QFT_MANIPULATOR)
-            .addSubChannel(GTStructureChannels.QFT_SHIELDING)
             .toolTipFinisher();
         return tt;
         //spotless:on
@@ -343,19 +385,123 @@ public class MTEQuantumForceTransformer extends MTEExtendedPowerMultiBlockBase<M
     }
 
     @Override
+    public GTRecipe adjustRecipe(KnobValues knobs, GTRecipe recipe) {
+        final int[] chances = computeOutputChances(knobs, recipe);
+        final List<ItemStack> items = new ArrayList<>();
+        final List<FluidStack> fluids = new ArrayList<>();
+        final IntList itemChances = new IntArrayList();
+        final IntList fluidChances = new IntArrayList();
+
+        for (int i = 0; i < recipe.mOutputs.length; i++) {
+            final ItemStack item = recipe.getOutput(i);
+            if (item == null) continue;
+            final FluidStack fluid = knobs.get(FLUID_MODE) ? convertToFluid(item) : null;
+            if (fluid == null) {
+                items.add(item);
+                itemChances.add(chances[i]);
+            } else {
+                fluids.add(fluid);
+                fluidChances.add(chances[i]);
+            }
+        }
+        for (int i = 0; i < recipe.mFluidOutputs.length; i++) {
+            final FluidStack fluid = recipe.getFluidOutput(i);
+            if (fluid == null) continue;
+            fluids.add(fluid);
+            fluidChances.add(chances[recipe.mOutputs.length + i]);
+        }
+
+        final GTRecipe adjusted = recipe.copy();
+        adjusted.mOutputs = items.toArray(new ItemStack[0]);
+        adjusted.mOutputChances = itemChances.toIntArray();
+        adjusted.mFluidOutputs = fluids.toArray(new FluidStack[0]);
+        adjusted.mFluidOutputChances = fluidChances.toIntArray();
+        return adjusted;
+    }
+
+    private static int[] computeOutputChances(KnobValues knobs, GTRecipe recipe) {
+        final int outputCount = recipe.mOutputs.length + recipe.mFluidOutputs.length;
+        final int baseChance = getBaseOutputChance(recipe);
+        final int[] chances = new int[outputCount];
+        Arrays.fill(chances, baseChance);
+
+        final int focusingTier = knobs.get(FOCUSING_TIER);
+        final int tiersAboveRecipe = focusingTier - recipe.mSpecialValue;
+        if (tiersAboveRecipe < 0 || !canFocus(recipe, focusingTier)) return chances;
+
+        final int focusedOutput = knobs.get(FOCUSED_OUTPUT);
+        final boolean hasFocusedOutput = focusedOutput >= 1 && focusedOutput <= outputCount;
+        if (knobs.get(NEPTUNIUM_PLASMA) && hasFocusedOutput) {
+            Arrays.fill(chances, switch (tiersAboveRecipe) {
+                case 0 -> baseChance / 2;
+                case 1 -> baseChance / 4;
+                default -> 0;
+            });
+            chances[focusedOutput - 1] = switch (tiersAboveRecipe) {
+                case 0 -> baseChance + baseChance / 2 * (outputCount - 1);
+                case 1 -> baseChance + baseChance * 3 / 4 * (outputCount - 1);
+                default -> 10000;
+            };
+        }
+
+        if (knobs.get(FERMIUM_PLASMA)) {
+            final int divisor = Math.max(4 - tiersAboveRecipe, 2);
+            Arrays.setAll(chances, i -> chances[i] + (10000 - chances[i]) / divisor);
+        }
+        return chances;
+    }
+
+    private static boolean canFocus(GTRecipe recipe, int focusingTier) {
+        return recipe.getMetadataOrDefault(GTRecipeConstants.QFT_FOCUS_TIER, 1) <= focusingTier;
+    }
+
+    @Nullable
+    private static FluidStack convertToFluid(ItemStack item) {
+        final ItemData data = getAssociation(item);
+        final Materials material = data == null ? null : data.mMaterial.mMaterial;
+        if (material == null) return null;
+
+        if (material.mStandardMoltenFluid != null) return material.getMolten(item.stackSize * INGOTS);
+        return material.mFluid == null ? null : material.getFluid(item.stackSize * 1_000L);
+    }
+
+    // `powerPanelMaxParallel` doesn't apply to the parallel of the catalyst
+    @Override
+    protected int getPowerPanelParallelLimit() {
+        return Integer.MAX_VALUE;
+    }
+
+    @Override
     protected ProcessingLogic createProcessingLogic() {
         return new ProcessingLogic() {
 
-            private int[] chances;
-            private FluidStack[] fluidModeItems;
+            private GTRecipe foundRecipe;
+
+            @NotNull
+            @Override
+            protected GTRecipe adjustRecipeForInputs(@NotNull GTRecipe recipe) {
+                foundRecipe = recipe;
+                final int circuit = findProgrammedCircuitNumber();
+                final int outputCount = recipe.mOutputs.length + recipe.mFluidOutputs.length;
+                focusedOutput = circuit <= outputCount ? circuit : 0;
+
+                // `onRunningTick()` consumes the plasmas with an effect on the recipe
+                final boolean canFocus = canFocus(recipe, getFocusingTier());
+                doNeptunium = canFocus && focusedOutput > 0 && hasInputFluid(mNeptunium);
+                doFermium = canFocus && hasInputFluid(mFermium);
+                return MTEQuantumForceTransformer.this.adjustRecipe(readInputKnobs(), recipe);
+            }
+
+            private boolean hasInputFluid(Fluid plasma) {
+                for (FluidStack fluid : inputFluids) {
+                    if (fluid.getFluid() == plasma) return true;
+                }
+                return false;
+            }
 
             @NotNull
             @Override
             protected CheckRecipeResult validateRecipe(@NotNull GTRecipe recipe) {
-                if (!getPatternRecipeFilter().test(recipe)) {
-                    return CheckRecipeResultRegistry.insufficientMachineTier(recipe.mSpecialValue);
-                }
-
                 int numberOfCatalyst = 0;
                 ItemStack requiredCatalyst = recipe.getMetadata(GTRecipeConstants.QFT_CATALYST);
                 assert requiredCatalyst != null;
@@ -379,125 +525,54 @@ public class MTEQuantumForceTransformer extends MTEExtendedPowerMultiBlockBase<M
                 }
 
                 mMaxParallel = numberOfCatalyst;
-                maxParallel = mMaxParallel;
-                doFermium = false;
-                doNeptunium = false;
-
-                // prevents neptunium plasma being consumed if there is nothing to focus
-                int circuit = findProgrammedCircuitNumber();
-                int outputCount = recipe.mOutputs.length + recipe.mFluidOutputs.length;
-                if (recipe.getMetadataOrDefault(GTRecipeConstants.QFT_FOCUS_TIER, 1) <= getFocusingTier()) {
-                    FluidStack[] fluids = inputFluids;
-                    for (FluidStack fluid : fluids) {
-                        if (fluid.getFluid()
-                            .equals(mNeptunium) && circuit >= 0
-                            && circuit < outputCount) {
-                            doNeptunium = true;
-                        }
-                        if (fluid.getFluid()
-                            .equals(mFermium)) {
-                            doFermium = true;
-                        }
-                    }
-                }
-
-                chances = getOutputChances(recipe, doNeptunium ? circuit : -1);
-
-                // Handle Fluid Mode. Add fluid that item can be turned into to fluidModeItems.
-                // null if Fluid Mode is disabled or item cannot be turned into fluid.
-                fluidModeItems = new FluidStack[recipe.mOutputs.length];
-                if (mFluidMode) {
-                    for (int i = 0; i < recipe.mOutputs.length; i++) {
-                        ItemStack item = recipe.getOutput(i);
-                        if (item == null) continue;
-                        ItemData data = getAssociation(item);
-                        Materials mat = data == null ? null : data.mMaterial.mMaterial;
-                        if (mat != null) {
-                            if (mat.mStandardMoltenFluid != null) {
-                                fluidModeItems[i] = mat.getMolten(1 * INGOTS);
-                            } else if (mat.mFluid != null) {
-                                fluidModeItems[i] = mat.getFluid(1_000);
-                            }
-                        }
-                    }
-                }
-
                 return CheckRecipeResultRegistry.SUCCESSFUL;
             }
 
             @NotNull
             @Override
+            protected KnobValues readInputKnobs() {
+                return knobs.with(CATALYST_COUNT, mMaxParallel)
+                    .with(FOCUSED_OUTPUT, focusedOutput)
+                    .with(NEPTUNIUM_PLASMA, doNeptunium)
+                    .with(FERMIUM_PLASMA, doFermium);
+            }
+
+            @NotNull
+            @Override
             public ParallelHelper createParallelHelper(@Nonnull GTRecipe recipe) {
-                return super.createParallelHelper(recipe).setCustomItemOutputCalculation(parallel -> {
-                    ArrayList<ItemStack> items = new ArrayList<>();
-
+                // void protection reserves space for the full amount of each output of the found recipe
+                return super.createParallelHelper(foundRecipe).setCustomItemOutputCalculation(parallel -> {
+                    final var items = new ArrayList<ItemStack>();
                     for (int i = 0; i < recipe.mOutputs.length; i++) {
-                        ItemStack item = recipe.getOutput(i);
-                        if (item == null || fluidModeItems[i] != null) continue;
-                        ItemStack itemToAdd = item.copy();
-                        long outputMultiplier = calculateIntegralChancedOutputMultiplier(chances[i], parallel);
-                        long itemAmount = item.stackSize * outputMultiplier;
-                        addItemsLong(items, itemToAdd, itemAmount);
+                        final ItemStack item = recipe.mOutputs[i];
+                        final int chance = recipe.getOutputChance(i);
+                        final long rolls = calculateIntegralChancedOutputMultiplier(chance, parallel);
+                        addItemsLong(items, item.copy(), item.stackSize * rolls);
                     }
-
                     return items.toArray(new ItemStack[0]);
                 })
                     .setCustomFluidOutputCalculation(parallel -> {
-                        ArrayList<FluidStack> fluids = new ArrayList<>();
-
-                        if (mFluidMode) {
-                            for (int i = 0; i < recipe.mOutputs.length; i++) {
-                                FluidStack fluid = fluidModeItems[i];
-                                if (fluid == null) continue;
-                                FluidStack fluidToAdd = fluid.copy();
-                                long outputMultiplier = calculateIntegralChancedOutputMultiplier(chances[i], parallel);
-                                int itemAmount = recipe.mOutputs[i].stackSize;
-                                long fluidAmount = fluidToAdd.amount * outputMultiplier * itemAmount;
-                                addFluidsLong(fluids, fluidToAdd, fluidAmount);
-                            }
-                        }
-
+                        final var fluids = new ArrayList<FluidStack>();
                         for (int i = 0; i < recipe.mFluidOutputs.length; i++) {
-                            FluidStack fluid = recipe.getFluidOutput(i);
-                            if (fluid == null) continue;
-                            FluidStack fluidToAdd = fluid.copy();
-                            long outputMultiplier = calculateIntegralChancedOutputMultiplier(
-                                chances[i + recipe.mOutputs.length],
-                                parallel);
-                            long fluidAmount = fluidToAdd.amount * outputMultiplier;
-                            addFluidsLong(fluids, fluidToAdd, fluidAmount);
+                            final FluidStack fluid = recipe.mFluidOutputs[i];
+                            final int chance = recipe.getFluidOutputChance(i);
+                            final long rolls = calculateIntegralChancedOutputMultiplier(chance, parallel);
+                            addFluidsLong(fluids, fluid.copy(), fluid.amount * rolls);
                         }
-
                         return fluids.toArray(new FluidStack[0]);
                     });
             }
 
             private int findProgrammedCircuitNumber() {
-                if (isInputSeparationEnabled()) {
-                    for (ItemStack stack : inputItems) {
-                        if (GTUtility.isAnyIntegratedCircuit(stack)) {
-                            return stack.getItemDamage() - 1;
-                        }
-                    }
-                    return -1;
-                } else {
-                    for (ItemStack stack : inputItems) {
-                        if (GTUtility.isAnyIntegratedCircuit(stack)) {
-                            return stack.getItemDamage() - 1;
-                        }
-                    }
-                    final ItemStack controllerStack = getControllerSlot();
-                    return GTUtility.isAnyIntegratedCircuit(controllerStack) ? controllerStack.getItemDamage() - 1 : -1;
+                for (ItemStack stack : inputItems) {
+                    if (GTUtility.isAnyIntegratedCircuit(stack)) return stack.getItemDamage();
                 }
+                if (isInputSeparationEnabled()) return 0;
+
+                final ItemStack controllerStack = getControllerSlot();
+                return GTUtility.isAnyIntegratedCircuit(controllerStack) ? controllerStack.getItemDamage() : 0;
             }
         };
-    }
-
-    @Override
-    protected void setProcessingLogicPower(ProcessingLogic logic) {
-        logic.setAvailableVoltage(getAverageInputVoltage());
-        logic.setAvailableAmperage(getMaxInputAmps());
-        logic.setUnlimitedTierSkips();
     }
 
     private byte runningTick = 0;
@@ -564,63 +639,6 @@ public class MTEQuantumForceTransformer extends MTEExtendedPowerMultiBlockBase<M
     public static int getBaseOutputChance(GTRecipe tRecipe) {
         int aOutputsAmount = tRecipe.mOutputs.length + tRecipe.mFluidOutputs.length;
         return 10000 / aOutputsAmount;
-    }
-
-    private int[] getOutputChances(GTRecipe tRecipe, int aChanceIncreased) {
-        int difference = getFocusingTier() - tRecipe.mSpecialValue;
-        int aOutputsAmount = tRecipe.mOutputs.length + tRecipe.mFluidOutputs.length;
-        int aChancePerOutput = 10000 / aOutputsAmount;
-        int[] tChances = new int[aOutputsAmount];
-        Arrays.fill(tChances, aChancePerOutput);
-
-        switch (difference) {
-            case 0 -> {
-                for (int i = 0; i < tChances.length; i++) {
-                    if (doNeptunium) {
-                        if (i == aChanceIncreased) {
-                            tChances[i] += aChancePerOutput / 2 * (aOutputsAmount - 1);
-                        } else {
-                            tChances[i] /= 2;
-                        }
-                    }
-
-                    if (doFermium) {
-                        tChances[i] += (10000 - tChances[i]) / 4;
-                    }
-                }
-            }
-            case 1 -> {
-                for (int i = 0; i < tChances.length; i++) {
-                    if (doNeptunium) {
-                        if (i == aChanceIncreased) {
-                            tChances[i] += aChancePerOutput * 3 / 4 * (aOutputsAmount - 1);
-                        } else {
-                            tChances[i] /= 4;
-                        }
-                    }
-
-                    if (doFermium) {
-                        tChances[i] += (10000 - tChances[i]) / 3;
-                    }
-                }
-            }
-            case 2, 3 -> {
-                for (int i = 0; i < tChances.length; i++) {
-                    if (doNeptunium) {
-                        if (i == aChanceIncreased) {
-                            tChances[i] = 10000;
-                        } else {
-                            tChances[i] = 0;
-                        }
-                    }
-
-                    if (doFermium) {
-                        tChances[i] += (10000 - tChances[i]) / 2;
-                    }
-                }
-            }
-        }
-        return tChances;
     }
 
     @Override

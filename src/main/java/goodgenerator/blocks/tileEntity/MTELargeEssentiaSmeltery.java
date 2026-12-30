@@ -1,7 +1,6 @@
 package goodgenerator.blocks.tileEntity;
 
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
-import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlocksTiered;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofChain;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofSpecificTileAdder;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.onElementPass;
@@ -31,10 +30,8 @@ import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.FluidStack;
 
-import org.apache.commons.lang3.tuple.Pair;
 import org.jetbrains.annotations.NotNull;
 
-import com.google.common.collect.ImmutableList;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -49,6 +46,10 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.knob.StructureKnob;
+import gregtech.api.logic.knob.StructureKnobs;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEHatchMuffler;
 import gregtech.api.objects.XSTR;
 import gregtech.api.recipe.check.CheckRecipeResult;
@@ -58,13 +59,11 @@ import gregtech.api.render.TextureFactory;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrorRegistry;
 import gregtech.api.structure.error.StructureErrors;
-import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.shutdown.ShutDownReason;
 import gregtech.common.gui.modularui.multiblock.MTELargeEssentiaSmelteryGui;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
-import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.pollution.Pollution;
 import tectech.thing.metaTileEntity.multi.base.TTMultiblockBase;
 import thaumcraft.api.aspects.Aspect;
@@ -96,9 +95,23 @@ public class MTELargeEssentiaSmeltery extends TTMultiblockBase implements ISurvi
     private static final int RECIPE_EUT = 480;
     private static final float NODE_COST_MULTIPLIER = 1.15f;
 
+    // the length counts the controller slice and the end slice too
+    private static final Knob<Integer> SMELTERY_LENGTH = Knob.ofInt("goodgenerator:essentia_smeltery_length", 5, 9);
+    // the meta of a cell block is the tier minus 1
+    private static final StructureKnob<Integer> CELL_TIER = StructureKnobs.ESSENTIA_CELL
+        .withBlock(tier -> new ItemStack(Loaders.essentiaCell, 1, tier - 1));
+    public static final MachineSpec<MTELargeEssentiaSmeltery> SPEC = MachineSpec
+        .machineBuilder(MTELargeEssentiaSmeltery.class)
+        .knob(SMELTERY_LENGTH)
+        .knob(CELL_TIER)
+        .parallels((machine, knobs) -> (knobs.get(SMELTERY_LENGTH) - 1) * (1 << (knobs.get(CELL_TIER) - 1)))
+        .voltage((machine, knobs) -> knobs.maxInputEu())
+        .singleAmperage()
+        .perfectOverclocks()
+        .build();
+
     public AspectList mOutputAspects = new AspectList();
     protected int mCasing = 0;
-    protected double mParallel = 0;
     protected int nodePower = 0;
     protected int nodePurificationEfficiency = 0;
     protected int nodeIncrease = 0;
@@ -106,7 +119,6 @@ public class MTELargeEssentiaSmeltery extends TTMultiblockBase implements ISurvi
 
     private IStructureDefinition<MTELargeEssentiaSmeltery> multiDefinition = null;
     private final ArrayList<MTEEssentiaOutputHatch> mEssentiaOutputHatches = new ArrayList<>();
-    private int pTier = 0;
     private final XSTR xstr = new XSTR();
 
     public MTELargeEssentiaSmeltery(String name) {
@@ -142,8 +154,6 @@ public class MTELargeEssentiaSmeltery extends TTMultiblockBase implements ISurvi
     public void checkMachine(IGregTechTileEntity iGregTechTileEntity, ItemStack itemStack,
         List<StructureError> errors) {
         this.mCasing = 0;
-        this.mParallel = 0;
-        this.pTier = -1;
         this.nodePower = 0;
         this.nodePurificationEfficiency = 0;
         this.nodeIncrease = 0;
@@ -171,7 +181,7 @@ public class MTELargeEssentiaSmeltery extends TTMultiblockBase implements ISurvi
             errors.add(StructureErrors.of("GT5U.gui.text.structure_error.missing_essentia_output_hatch"));
         }
         if (!errors.isEmpty()) return;
-        this.mParallel = (len + 1) * GTUtility.powInt(2, this.pTier);
+        setKnob(SMELTERY_LENGTH, len + 2);
     }
 
     @Override
@@ -194,19 +204,7 @@ public class MTELargeEssentiaSmeltery extends TTMultiblockBase implements ISurvi
                     ThaumicBases.isModLoaded()
                         ? ofBlock(Objects.requireNonNull(Block.getBlockFromName("thaumicbases:advAlchFurnace")), 0)
                         : ofBlock(ConfigBlocks.blockStoneDevice, 0))
-                .addElement(
-                    'E',
-                    GTStructureChannels.LES_ESSENTIA_CELL.use(
-                        ofBlocksTiered(
-                            (block, meta) -> block == Loaders.essentiaCell ? meta : null,
-                            ImmutableList.of(
-                                Pair.of(Loaders.essentiaCell, 0),
-                                Pair.of(Loaders.essentiaCell, 1),
-                                Pair.of(Loaders.essentiaCell, 2),
-                                Pair.of(Loaders.essentiaCell, 3)),
-                            -1,
-                            (t, meta) -> t.pTier = meta,
-                            t -> t.pTier)))
+                .addElement('E', CELL_TIER.element())
                 .addElement(
                     'A',
                     ofChain(
@@ -250,7 +248,6 @@ public class MTELargeEssentiaSmeltery extends TTMultiblockBase implements ISurvi
             .addMiscHatch("1+", StatCollector.translateToLocal("essentiaOutputHatch.0.name"), StatCollector.translateToLocal("gt.mbtt.structure.any_magic_casing"), 1)
             .addAir(StatCollector.translateToLocal("gt.mbtt.structure.interior"))
             .addStructureInfo("")
-            .addSubChannel(GTStructureChannels.LES_ESSENTIA_CELL)
             .addMasterChannel(StatCollector.translateToLocal("channels.gregtech.master.length"))
             .toolTipFinisher();
         // spotless:on
@@ -263,7 +260,7 @@ public class MTELargeEssentiaSmeltery extends TTMultiblockBase implements ISurvi
         String[] info = Arrays.copyOf(origData, origData.length + 1);
         info[origData.length] = IGregTechDeviceInformation.encode(
             "gg.infodata.les.stats",
-            Math.round(this.mParallel),
+            getMaxParallelRecipes(),
             this.nodePower,
             this.nodePurificationEfficiency,
             this.nodeIncrease);
@@ -314,7 +311,8 @@ public class MTELargeEssentiaSmeltery extends TTMultiblockBase implements ISurvi
 
         if (tItemsList.isEmpty() && tFluidsList.isEmpty()) return CheckRecipeResultRegistry.NO_RECIPE;
 
-        int p = (int) this.mParallel;
+        final OverclockCalculator calculator = createCalculator(readKnobs());
+        int p = calculator.getParallel();
         for (int i = tItemsList.size() - 1; i >= 0; i--) {
             ItemStack itemStack = tItemsList.get(i);
             int stackSize = itemStack.stackSize;
@@ -370,11 +368,11 @@ public class MTELargeEssentiaSmeltery extends TTMultiblockBase implements ISurvi
         this.drainNodePower(WORLD, x, y, z);
         this.nodePower -= expectedPower();
 
-        OverclockCalculator calculator = new OverclockCalculator().setRecipeEUt(RECIPE_EUT)
-            .setEUt(getMaxInputEu())
-            .setDuration(
-                (int) Math.ceil(this.mOutputAspects.visSize() * RECIPE_DURATION * (1 - this.nodeIncrease * 0.005)))
-            .enablePerfectOC()
+        // the parallels limit the smelted inputs, and the run takes the EU/t of one recipe
+        final double durationFactor = 1 - this.nodeIncrease * 0.005;
+        calculator.setRecipeEUt(RECIPE_EUT)
+            .setDuration((int) Math.ceil(this.mOutputAspects.visSize() * RECIPE_DURATION * durationFactor))
+            .setCurrentParallel(1)
             .calculate();
 
         useLongPower = true;
@@ -432,7 +430,6 @@ public class MTELargeEssentiaSmeltery extends TTMultiblockBase implements ISurvi
 
     @Override
     public void saveNBTData(NBTTagCompound aNBT) {
-        aNBT.setDouble("mParallel", this.mParallel);
         aNBT.setDouble("nodePower", this.nodePower);
         aNBT.setDouble("nodePurificationEfficiency", this.nodePurificationEfficiency);
         aNBT.setDouble("nodeIncrease", this.nodeIncrease);
@@ -453,7 +450,6 @@ public class MTELargeEssentiaSmeltery extends TTMultiblockBase implements ISurvi
 
     @Override
     public void loadNBTData(NBTTagCompound aNBT) {
-        this.mParallel = aNBT.getDouble("mParallel");
         this.nodePower = aNBT.getInteger("nodePower");
         this.nodePurificationEfficiency = aNBT.getInteger("nodePurificationEfficiency");
         this.nodeIncrease = aNBT.getInteger("nodeIncrease");

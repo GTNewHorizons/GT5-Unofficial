@@ -35,13 +35,13 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.structure.error.ErrorType;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrors;
-import gregtech.api.util.GTUtility;
 import gregtech.api.util.IGTHatchAdder;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.common.pollution.PollutionConfig;
@@ -63,6 +63,14 @@ public class MTEElementalDuplicator extends MTEExtendedPowerMultiBlockBase<MTEEl
         { "   CEC   ", "  E   E  ", " E     E ", "C   D   C", "E  DDD  E", "C   D   C", " E     E ", "  E   E  ", "   CEC   " },
         { "   CAC   ", "  ABFBA  ", " ABFGFBA ", "CBFGDGFBC", "AFGDDDGFA", "CBFGDGFBC", " ABFGFBA ", "  ABFBA  ", "   CAC   " },
         { "   CCC   ", "  CCCCC  ", " CCCCCCC ", "CCCCCCCCC", "CCCCCCCCC", "CCCCCCCCC", " CCCCCCC ", "  CCCCC  ", "   CCC   " }, };
+
+    public static final MachineSpec<MTEElementalDuplicator> SPEC = MachineSpec.machineBuilder(MTEElementalDuplicator.class)
+        .speed(2)
+        .euUsage(1)
+        .perfectOverclocks()
+        .parallelsPerVoltageTier(8)
+        .build();
+
     // spotless:on
     private static IStructureDefinition<MTEElementalDuplicator> STRUCTURE_DEFINITION = null;
     private static final String STRUCTURE_PIECE_MAIN = "main";
@@ -85,8 +93,6 @@ public class MTEElementalDuplicator extends MTEExtendedPowerMultiBlockBase<MTEEl
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.replicator"))
             .addMarkdown(new ResourceLocation("gregtech", "elemental-duplicator"))
-            .addBulkMachineInfo(8, 2f, 1f)
-            .addPerfectOCInfo()
             .addPollutionAmount(getPollutionPerSecond(null))
             .beginStructureBlock(9, 6, 9, true)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.top_center_6th_layer"))
@@ -207,13 +213,6 @@ public class MTEElementalDuplicator extends MTEExtendedPowerMultiBlockBase<MTEEl
     }
 
     @Override
-    protected ProcessingLogic createProcessingLogic() {
-        return new ProcessingLogic().setSpeedBonus(1.0D / 2.0D)
-            .enablePerfectOverclock()
-            .setMaxParallelSupplier(this::getTrueParallel);
-    }
-
-    @Override
     protected void setupProcessingLogic(ProcessingLogic logic) {
         super.setupProcessingLogic(logic);
         for (MTEHatchElementalDataOrbHolder hatch : validMTEList(dataOrbHatches)) {
@@ -221,11 +220,6 @@ public class MTEElementalDuplicator extends MTEExtendedPowerMultiBlockBase<MTEEl
             logic.setSpecialSlotItem(orb);
             break;
         }
-    }
-
-    @Override
-    public int getMaxParallelRecipes() {
-        return (8 * GTUtility.getTier(this.getMaxInputVoltage()));
     }
 
     @Override
