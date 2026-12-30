@@ -385,7 +385,7 @@ public class MTEUniversalChemicalFuelEngine extends TTMultiblockBase
 
     @Override
     public IMetaTileEntity newMetaEntity(IGregTechTileEntity aTileEntity) {
-        return new MTEUniversalChemicalFuelEngine(STRUCTURE_PIECE_MAIN);
+        return new MTEUniversalChemicalFuelEngine(this.mName);
     }
 
     @Override
