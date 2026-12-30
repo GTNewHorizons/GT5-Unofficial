@@ -11,6 +11,7 @@ public final class MechArmorCosmetics {
 
     public static final String COLORS_TAG = "MechArmorColors";
     public static final String HIDDEN_TAG = "MechArmorHidden";
+    public static final String LIGHTS_OFF_TAG = "MechArmorLightsOff";
     public static final int DEFAULT = -1;
     public static final float MIN_LIGHT_BRIGHTNESS = 0.35F;
 
@@ -96,11 +97,28 @@ public final class MechArmorCosmetics {
         else tag.setTag(HIDDEN_TAG, hiddenTag);
     }
 
+    public static boolean areLightsOff(ItemStack stack) {
+        NBTTagCompound tag = stack != null ? stack.getTagCompound() : null;
+        return tag != null && tag.getBoolean(LIGHTS_OFF_TAG);
+    }
+
+    public static void setLightsOff(ItemStack stack, boolean off) {
+        NBTTagCompound tag = stack.getTagCompound();
+        if (tag == null) {
+            if (!off) return;
+            tag = new NBTTagCompound();
+            stack.setTagCompound(tag);
+        }
+        if (off) tag.setBoolean(LIGHTS_OFF_TAG, true);
+        else tag.removeTag(LIGHTS_OFF_TAG);
+    }
+
     public static void clear(ItemStack stack) {
         NBTTagCompound tag = stack.getTagCompound();
         if (tag == null) return;
         tag.removeTag(COLORS_TAG);
         tag.removeTag(HIDDEN_TAG);
+        tag.removeTag(LIGHTS_OFF_TAG);
     }
 
     public static int brightenLight(int color) {

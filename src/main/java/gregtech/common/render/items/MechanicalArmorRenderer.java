@@ -87,7 +87,7 @@ public class MechanicalArmorRenderer implements IItemRenderer {
             }
 
             if (state.core != null) {
-                renderCore(type, armorItem, state.core.getTier(), ticks, state.frame != null);
+                renderCore(type, item, armorItem, state.core.getTier(), ticks, state.frame != null);
             }
 
             renderAugmentIcons(type, state, armorItem.getArmorType());
@@ -119,7 +119,7 @@ public class MechanicalArmorRenderer implements IItemRenderer {
         return priority != otherPriority ? priority > otherPriority : augment.ordinal() < other.ordinal();
     }
 
-    private static void renderCore(ItemRenderType type, MechArmorBase armorItem, int tier, float ticks,
+    private static void renderCore(ItemRenderType type, ItemStack item, MechArmorBase armorItem, int tier, float ticks,
         boolean framed) {
         int coreColor = CORE_COLORS[MathHelper.clamp_int(tier, 1, CORE_COLORS.length) - 1].getColor();
         float[] core = { (coreColor >> 16 & 0xFF) / 255F, (coreColor >> 8 & 0xFF) / 255F, (coreColor & 0xFF) / 255F };
@@ -146,8 +146,9 @@ public class MechanicalArmorRenderer implements IItemRenderer {
         if (tier != 4) GTRenderUtil.renderItem(type, armorItem.getCoreShineIcon());
 
         IIcon visor = armorItem.getVisorIcon();
-        if (visor != null && framed) {
-            int tint = ColorUtils.mechArmorVisor.getColor();
+        if (visor != null && framed && !MechArmorCosmetics.areLightsOff(item)) {
+            int light = MechArmorCosmetics.getColor(item, MechArmorCosmetics.Channel.LIGHT);
+            int tint = light != MechArmorCosmetics.DEFAULT ? light : ColorUtils.mechArmorVisor.getColor();
             GL11.glColor4f((tint >> 16 & 0xFF) / 255F, (tint >> 8 & 0xFF) / 255F, (tint & 0xFF) / 255F, 1);
             GTRenderUtil.renderItem(type, visor);
             GL11.glColor4f(1, 1, 1, 1);

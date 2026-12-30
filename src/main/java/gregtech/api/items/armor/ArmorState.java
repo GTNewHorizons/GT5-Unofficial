@@ -332,7 +332,7 @@ public class ArmorState {
     }
 
     private static final String[] KEPT_TAGS = { "display", "ench", "Lens", "LensIndex", "MechArmorHelmetStyle",
-        "MechArmorSleeveStyle", "MechArmorColors", "MechArmorHidden" };
+        "MechArmorSleeveStyle", "MechArmorColors", "MechArmorHidden", "MechArmorLightsOff", "MechArmorRemovedParts" };
 
     public static void save(ArmorContext context) {
         NBTTagCompound oldTag = context.getArmorStack()

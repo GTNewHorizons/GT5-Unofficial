@@ -4,9 +4,11 @@ import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.WeakHashMap;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
@@ -55,7 +57,10 @@ public class ModelMechArmor extends ModelBiped {
     private MechArmorPart visorPart;
     private final Predicate<MechArmorPart> customizable = this::isCustomizable;
     private final Predicate<MechArmorPart> fixedColor = part -> !isCustomizable(part);
+    private final Predicate<MechArmorPart> covered = this::isCovered;
     private boolean overlaysHidden;
+    private boolean lightsOff;
+    private Set<MechArmorStyle.Part> removedParts = Collections.emptySet();
     private float ticks;
     private float scale;
 
@@ -89,7 +94,8 @@ public class ModelMechArmor extends ModelBiped {
         attach(bipedHead, 0, 32).onlyWhen(ModelMechArmor::hasOpenFace)
             .box(-4F, -8F, -4F, 8, 8, 8, 0.55F)
             .layers(Layer.PLATES);
-        attach(bipedHead, 80, 0).onlyWhen(ModelMechArmor::hasFullFace)
+        attach(bipedHead, 80, 0).withFrame()
+            .onlyWhen(ModelMechArmor::hasFullFace)
             .box(-2.5F, -2.5F, -5.4F, 5, 2, 1)
             .layers(Layer.PLATES);
         bipedBody = biped(16, 16, 0F, 0F).box(-4F, 0F, -2F, 8, 12, 4, 0.5F)
@@ -111,40 +117,59 @@ public class ModelMechArmor extends ModelBiped {
             .box(-2F, 0F, -2F, 4, 12, 4, 0.7F)
             .layers(Layer.PLATES, Layer.GLOW)
             .renderer();
-        visorPart = attach(bipedHead, 64, 17).onlyWhen(ModelMechArmor::hasVisor)
+        visorPart = attach(bipedHead, 64, 17).withFrame()
+            .onlyWhen(ModelMechArmor::hasVisor)
             .box(-4.5F, -5F, -5.5F, 9, 2, 1)
             .scale(9.1F / 9F, 1.1375F, 1F)
             .layers(Layer.PLATES, Layer.LIGHT, Layer.SHEEN);
-        attach(bipedHead, 88, 24).box(-1F, -9.55F, -4.5F, 2, 1, 9)
+        attach(bipedHead, 88, 24).withFrame()
+            .onlyWhen(model -> model.hasPart(MechArmorStyle.Part.FIN))
+            .box(-1F, -9.55F, -4.5F, 2, 1, 9)
             .scale(1.1375F, 1F, 9.1F / 9F)
             .layers(Layer.PLATES);
-        attach(bipedHead, 112, 0).box(-5.5F, -6F, -2F, 1, 4, 4)
+        attach(bipedHead, 112, 0).withFrame()
+            .box(-5.5F, -6F, -2F, 1, 4, 4)
             .mirrored()
             .box(4.5F, -6F, -2F, 1, 4, 4)
             .layers(Layer.PLATES, Layer.CORE);
-        attach(bipedBody, 64, 3).box(-4F, 1F, -3.5F, 8, 6, 1)
+        attach(bipedBody, 64, 3).withFrame()
+            .box(-4F, 1F, -3.5F, 8, 6, 1)
             .layers(Layer.PLATES);
         attach(bipedBody, 82, 3).withCore()
             .box(-1.5F, 3F, -4F, 3, 3, 1)
             .layers(Layer.PLATES, Layer.CORE);
-        attach(bipedRightLeg, 112, 19).box(-3.36F, 7F, -2F, 1, 4, 4)
+        attach(bipedRightLeg, 112, 19).withFrame()
+            .box(-3.36F, 7F, -2F, 1, 4, 4)
             .layers(Layer.PLATES, Layer.CORE);
-        attach(bipedLeftLeg, 112, 19).mirrored()
+        attach(bipedLeftLeg, 112, 19).withFrame()
+            .mirrored()
             .box(2.4F, 7F, -2F, 1, 4, 4)
             .layers(Layer.PLATES, Layer.CORE);
         attach(bipedBody, 84, 11).named(SPINE)
-            .frameless()
+            .withFrame()
+            .onlyWhen(model -> model.hasPart(MechArmorStyle.Part.SPINE))
             .box(-1F, -0.625F, 2.5F, 2, 10, 1, -0.125F)
             .layers(Layer.PLATES, Layer.GLOW);
-        attach(bipedRightArm, 64, 22).box(-4.5F, -3F, -3F, 6, 4, 6)
+        attach(bipedRightArm, 64, 22).withFrame()
+            .box(-4.5F, -3F, -3F, 6, 4, 6)
             .layers(Layer.PLATES, Layer.GLOW);
-        attach(bipedLeftArm, 64, 22).mirrored()
+        attach(bipedLeftArm, 64, 22).withFrame()
+            .mirrored()
             .box(-1.5F, -3F, -3F, 6, 4, 6)
             .layers(Layer.PLATES, Layer.GLOW);
-        attach(bipedRightArm, 112, 12).onlyWhen(ModelMechArmor::hasSleeves)
+        attach(bipedRightArm, 0, 48).withoutFrame()
+            .onlyWhen(ModelMechArmor::hasOpenArms)
+            .box(-3F, -2F, -2F, 4, 3, 4, 0.58F);
+        attach(bipedLeftArm, 0, 48).withoutFrame()
+            .onlyWhen(ModelMechArmor::hasOpenArms)
+            .mirrored()
+            .box(-1F, -2F, -2F, 4, 3, 4, 0.58F);
+        attach(bipedRightArm, 112, 12).withFrame()
+            .onlyWhen(ModelMechArmor::hasSleeves)
             .box(-3F, 4F, -2F, 4, 3, 4, 0.85F)
             .layers(Layer.PLATES, Layer.GLOW);
-        attach(bipedLeftArm, 112, 12).onlyWhen(ModelMechArmor::hasSleeves)
+        attach(bipedLeftArm, 112, 12).withFrame()
+            .onlyWhen(ModelMechArmor::hasSleeves)
             .mirrored()
             .box(-1F, 4F, -2F, 4, 3, 4, 0.85F)
             .layers(Layer.PLATES, Layer.GLOW);
@@ -155,9 +180,13 @@ public class ModelMechArmor extends ModelBiped {
             .mirrored()
             .box(-1F, 7F, -2F, 4, 3, 4, 0.59F)
             .layers(Layer.PLATES);
-        attach(bipedRightLeg, 64, 14).box(-2.1F, 10F, -3.66F, 4, 2, 1, -0.1F)
+        attach(bipedRightLeg, 64, 14).withFrame()
+            .onlyWhen(model -> model.hasPart(MechArmorStyle.Part.TOES))
+            .box(-2.1F, 10F, -3.66F, 4, 2, 1, -0.1F)
             .layers(Layer.PLATES);
-        attach(bipedLeftLeg, 64, 14).mirrored()
+        attach(bipedLeftLeg, 64, 14).withFrame()
+            .onlyWhen(model -> model.hasPart(MechArmorStyle.Part.TOES))
+            .mirrored()
             .box(-1.9F, 10F, -3.7F, 4, 2, 1, -0.1F)
             .layers(Layer.PLATES);
     }
@@ -173,14 +202,20 @@ public class ModelMechArmor extends ModelBiped {
             .box(-2F, 0F, -2F, 4, 12, 4, 0.35F)
             .layers(Layer.PLATES, Layer.GLOW)
             .renderer();
-        attach(bipedRightLeg, 88, 0).box(-1.5F, 5F, -3F, 3, 3, 1)
-            .layers(Layer.PLATES);
-        attach(bipedLeftLeg, 88, 0).mirrored()
+        attach(bipedRightLeg, 88, 0).withFrame()
+            .onlyWhen(model -> model.hasPart(MechArmorStyle.Part.KNEES))
             .box(-1.5F, 5F, -3F, 3, 3, 1)
             .layers(Layer.PLATES);
-        attach(bipedRightLeg, 96, 0).box(-3F, 0.5F, -2F, 1, 4, 4)
+        attach(bipedLeftLeg, 88, 0).withFrame()
+            .onlyWhen(model -> model.hasPart(MechArmorStyle.Part.KNEES))
+            .mirrored()
+            .box(-1.5F, 5F, -3F, 3, 3, 1)
+            .layers(Layer.PLATES);
+        attach(bipedRightLeg, 96, 0).withFrame()
+            .box(-3F, 0.5F, -2F, 1, 4, 4)
             .layers(Layer.PLATES, Layer.CORE);
-        attach(bipedLeftLeg, 96, 0).mirrored()
+        attach(bipedLeftLeg, 96, 0).withFrame()
+            .mirrored()
             .box(2F, 0.5F, -2F, 1, 4, 4)
             .layers(Layer.PLATES, Layer.CORE);
     }
@@ -217,8 +252,7 @@ public class ModelMechArmor extends ModelBiped {
     }
 
     private MechArmorPart biped(int u, int v, float pivotX, float pivotY) {
-        MechArmorPart part = new MechArmorPart(this, null, null, 0, 0, u, v).frameless()
-            .pivot(pivotX, pivotY, 0F);
+        MechArmorPart part = new MechArmorPart(this, null, null, 0, 0, u, v).pivot(pivotX, pivotY, 0F);
         parts.add(part);
         return part;
     }
@@ -231,12 +265,14 @@ public class ModelMechArmor extends ModelBiped {
 
     public void setState(short[] color, int coreTier, Collection<Augments> augments,
         Predicate<BehaviorName> activeBehaviors, MechArmorStyle.Helmet helmetStyle, MechArmorStyle.Sleeves sleeveStyle,
-        int[] customColors) {
+        Set<MechArmorStyle.Part> removedParts, int[] customColors, boolean lightsOff) {
         this.color = color;
         this.customColors = customColors;
+        this.lightsOff = lightsOff;
         this.coreTier = isFramed() ? coreTier : 0;
-        this.helmetStyle = isFramed() ? helmetStyle : MechArmorStyle.Helmet.FULL_HELM;
-        this.sleeveStyle = isFramed() ? sleeveStyle : MechArmorStyle.Sleeves.FULL_ARMS;
+        this.helmetStyle = helmetStyle;
+        this.sleeveStyle = sleeveStyle;
+        this.removedParts = removedParts;
         this.overlaysHidden = false;
         context.setActiveBehaviors(activeBehaviors);
         Arrays.fill(activeAugments, null);
@@ -276,11 +312,19 @@ public class ModelMechArmor extends ModelBiped {
     }
 
     boolean hasVisor() {
-        return helmetStyle != MechArmorStyle.Helmet.NO_VISOR;
+        return helmetStyle != MechArmorStyle.Helmet.NO_VISOR || augmentVisorColor() != null;
+    }
+
+    boolean hasOpenArms() {
+        return sleeveStyle == MechArmorStyle.Sleeves.NO_SLEEVES;
     }
 
     boolean hasSleeves() {
         return sleeveStyle != MechArmorStyle.Sleeves.NO_SLEEVES;
+    }
+
+    boolean hasPart(MechArmorStyle.Part part) {
+        return !removedParts.contains(part);
     }
 
     boolean hasGauntlets() {
@@ -347,10 +391,10 @@ public class ModelMechArmor extends ModelBiped {
         int main = customColor(MechArmorCosmetics.Channel.MAIN);
         if (main != MechArmorCosmetics.DEFAULT) {
             glColor(main);
-            renderSectionWhere(Layer.PLATES, MechArmorTexture.PLATES_CUSTOM, customizable);
+            renderPlates(MechArmorTexture.PLATES_CUSTOM, MechArmorTexture.COVERS_CUSTOM);
         } else {
             plateTint(glow);
-            renderSectionWhere(Layer.PLATES, MechArmorTexture.PLATES, customizable);
+            renderPlates(MechArmorTexture.PLATES, MechArmorTexture.COVERS);
         }
         plateTint(frameGlow);
         renderSectionWhere(Layer.PLATES, MechArmorTexture.PLATES, fixedColor);
@@ -358,6 +402,15 @@ public class ModelMechArmor extends ModelBiped {
         if (hasCore()) {
             renderEmissive(glow, frameGlow);
         }
+    }
+
+    private void renderPlates(int plates, int covers) {
+        renderSectionWhere(Layer.PLATES, plates, customizable);
+        if (lightsOff) renderSectionWhere(Layer.PLATES, covers, covered);
+    }
+
+    private boolean isCovered(MechArmorPart part) {
+        return part.augment() == null && (part != visorPart || visorColor() == null);
     }
 
     private boolean isCustomizable(MechArmorPart part) {
@@ -377,16 +430,20 @@ public class ModelMechArmor extends ModelBiped {
         GL11.glEnable(GL11.GL_BLEND);
         GL11.glBlendFunc(GL11.GL_ONE, GL11.GL_ONE);
 
-        GL11.glColor3f(glow[0], glow[1], glow[2]);
-        renderSection(Layer.GLOW, MechArmorTexture.GLOW, null);
+        if (!lightsOff) {
+            GL11.glColor3f(glow[0], glow[1], glow[2]);
+            renderSection(Layer.GLOW, MechArmorTexture.GLOW, null);
+        }
 
         float[] visor = visorColor();
-        GL11.glColor3f(visor[0], visor[1], visor[2]);
-        renderSection(Layer.LIGHT, MechArmorTexture.LIGHT, null);
+        if (visor != null) {
+            GL11.glColor3f(visor[0], visor[1], visor[2]);
+            renderSection(Layer.LIGHT, MechArmorTexture.LIGHT, null);
 
-        float sheen = ticks % 80F;
-        if (sheen < MechArmorTexture.SHEEN_FRAMES - 1) {
-            renderFrames(Layer.SHEEN, MechArmorTexture.SHEEN, MechArmorTexture.SHEEN_FRAMES, sheen, true);
+            float sheen = ticks % 80F;
+            if (sheen < MechArmorTexture.SHEEN_FRAMES - 1) {
+                renderFrames(Layer.SHEEN, MechArmorTexture.SHEEN, MechArmorTexture.SHEEN_FRAMES, sheen, true);
+            }
         }
 
         for (AugmentModel augment : activeAugments) {
@@ -510,11 +567,17 @@ public class ModelMechArmor extends ModelBiped {
         return false;
     }
 
-    private float[] visorColor() {
+    private float[] augmentVisorColor() {
         for (AugmentModel augment : activeAugments) {
             if (augment != null && augment.visorColor() != null) return augment.visorColor();
         }
-        return rgbFloats(ColorUtils.mechArmorVisor.getColor());
+        return null;
+    }
+
+    private float[] visorColor() {
+        float[] visor = augmentVisorColor();
+        if (visor != null) return visor;
+        return lightsOff ? null : glowColor(rgbFloats(ColorUtils.mechArmorVisor.getColor()));
     }
 
     private static float[] rgbFloats(int rgb) {

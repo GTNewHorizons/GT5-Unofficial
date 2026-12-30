@@ -40,7 +40,7 @@ public class MechArmorPart {
     private final int offsetU;
     private final int offsetV;
     private final EnumSet<Layer> layers = EnumSet.of(Layer.BASE);
-    private Predicate<ModelMechArmor> condition = ModelMechArmor::isFramed;
+    private Predicate<ModelMechArmor> condition = armor -> true;
     private Predicate<ModelMechArmor> filter = armor -> true;
     private Motion motion;
     private String name;
@@ -102,8 +102,13 @@ public class MechArmorPart {
         return this;
     }
 
-    public MechArmorPart frameless() {
-        condition = armor -> true;
+    public MechArmorPart withFrame() {
+        condition = ModelMechArmor::isFramed;
+        return this;
+    }
+
+    public MechArmorPart withoutFrame() {
+        condition = armor -> !armor.isFramed();
         return this;
     }
 

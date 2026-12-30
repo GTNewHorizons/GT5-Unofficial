@@ -38,11 +38,13 @@ public class MechArmorTexture extends AbstractTexture {
     public static final int QUANTUM_FRAMES = 12;
     public static final int SINGULARITY = 29;
     public static final int SINGULARITY_FRAMES = 8;
-    public static final int AUGMENT_GLOW = 37;
+    public static final int COVERS = 37;
+    public static final int AUGMENT_GLOW = 38;
     public static final int MAX_GLOW_FRAMES = 16;
     public static final int MESH = AUGMENT_GLOW + MAX_GLOW_FRAMES;
     public static final int PLATES_CUSTOM = MESH + 1;
-    public static final int SECTIONS = PLATES_CUSTOM + 1;
+    public static final int COVERS_CUSTOM = PLATES_CUSTOM + 1;
+    public static final int SECTIONS = COVERS_CUSTOM + 1;
 
     private final ResourceLocation source;
 
@@ -97,10 +99,10 @@ public class MechArmorTexture extends AbstractTexture {
             for (int x = 0; x < AUGMENT_U; x++) {
                 int base = atlas.getRGB(x, y + BASE * SECTION_HEIGHT);
                 int plate = atlas.getRGB(x, y + PLATES * SECTION_HEIGHT);
+                int cover = atlas.getRGB(x, y + COVERS * SECTION_HEIGHT);
+                if (cover >>> 24 != 0) atlas.setRGB(x, y + COVERS_CUSTOM * SECTION_HEIGHT, grayPlate(cover));
                 if (plate >>> 24 != 0) {
-                    float lum = luminance(plate);
-                    int value = Math.min(255, Math.round(255F * (0.25F + lum / 150F) / 1.3F));
-                    atlas.setRGB(x, y + PLATES_CUSTOM * SECTION_HEIGHT, gray(plate >>> 24, value));
+                    atlas.setRGB(x, y + PLATES_CUSTOM * SECTION_HEIGHT, grayPlate(plate));
                 } else if (base >>> 24 != 0) {
                     float lum = luminance(base);
                     int value = Math.round(255F * Math.min(1F, 0.45F + 0.75F * Math.min(1F, lum / 70F)));
@@ -108,6 +110,10 @@ public class MechArmorTexture extends AbstractTexture {
                 }
             }
         }
+    }
+
+    private static int grayPlate(int argb) {
+        return gray(argb >>> 24, Math.min(255, Math.round(255F * (0.25F + luminance(argb) / 150F) / 1.3F)));
     }
 
     private static float luminance(int argb) {

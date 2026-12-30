@@ -615,10 +615,7 @@ public class MTEModificationTable extends MetaTileEntity implements IMTERenderer
         } else {
             state.frame = null;
             ItemStack armor = getArmorStack();
-            if (armor != null) {
-                MechArmorCosmetics.clear(armor);
-                MechArmorStyle.clear(armor);
-            }
+            if (armor != null) MechArmorCosmetics.clear(armor);
         }
 
         setArmorState(state);

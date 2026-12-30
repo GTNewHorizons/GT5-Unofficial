@@ -341,7 +341,9 @@ public class MechArmorBase extends ItemArmor
             state::isActive,
             MechArmorStyle.getHelmet(itemStack),
             MechArmorStyle.getSleeves(itemStack),
-            MechArmorCosmetics.getColors(itemStack));
+            MechArmorStyle.getRemovedParts(itemStack),
+            MechArmorCosmetics.getColors(itemStack),
+            MechArmorCosmetics.areLightsOff(itemStack));
 
         if (entityLiving != null) {
             model.isSneak = entityLiving.isSneaking();
