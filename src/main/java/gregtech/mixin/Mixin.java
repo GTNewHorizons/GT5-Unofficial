@@ -153,11 +153,6 @@ public enum Mixin implements IMixins {
         .setPhase(Phase.LATE)
         .setApplyIf(() -> PollutionConfig.pollution && PollutionConfig.furnacesPollute)
         .addRequiredMod(TargetedMod.TINKERSCONSTRUCT)),
-    POLLUTION_EFR_FURNACE(new MixinBuilder("Et Futurum Requiem Blast Furnace and Smoker Pollutes")
-        .addCommonMixins("efr.MixinTileEntityBlastFurnacePollution", "efr.MixinTileEntitySmokerPollution")
-        .setPhase(Phase.LATE)
-        .setApplyIf(() -> PollutionConfig.pollution && PollutionConfig.furnacesPollute)
-        .addRequiredMod(TargetedMod.EFR)),
     POLLUTION_NATURA_NETHER_FURNACE(new MixinBuilder("Natura Nether Furnace Pollutes")
         .addCommonMixins("natura.MixinNetherrackFurnacePollution")
         .setPhase(Phase.LATE)
