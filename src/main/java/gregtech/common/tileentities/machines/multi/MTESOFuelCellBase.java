@@ -24,16 +24,18 @@ import gregtech.api.enums.VoltageIndex;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.metatileentity.implementations.MTEEnhancedMultiBlockBase;
+import gregtech.api.logic.spec.MachineSpec;
+import gregtech.api.metatileentity.implementations.MTEGeneratorMultiBlockBase;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrors;
+import gregtech.api.util.FuelCalculator;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 
-public abstract class MTESOFuelCellBase<T extends MTESOFuelCellBase<T>> extends MTEEnhancedMultiBlockBase<T>
+public abstract class MTESOFuelCellBase<T extends MTESOFuelCellBase<T>> extends MTEGeneratorMultiBlockBase<T>
     implements ISurvivalConstructable, ICasingTextureProvider {
 
     private final int steamPerTick;
@@ -51,6 +53,14 @@ public abstract class MTESOFuelCellBase<T extends MTESOFuelCellBase<T>> extends 
         { "CCC", "SSS", "SSS", "SSS", "CCC" },};
     // spotless:on
 
+    public static final MachineSpec<?> SPEC = MachineSpec.generatorBuilder(MTESOFuelCellBase.class)
+        .output((machine, knobs) -> machine.euPerTick)
+        .recipeRule(
+            null,
+            (machine, knobs, calculator, fuel) -> calculator
+                .setEUPerLitre(fuel.mSpecialValue * machine.getFuelEffiencyMultiplier(fuel)))
+        .build();
+
     protected MTESOFuelCellBase(int id, String langKey, String regionalName, int steamPerTick, int oxygenPerTick,
         int aEUPerTick) {
         super(id, langKey, regionalName);
@@ -66,11 +76,6 @@ public abstract class MTESOFuelCellBase<T extends MTESOFuelCellBase<T>> extends 
         this.euPerTick = euPerTick;
     }
 
-    @Override
-    public boolean supportsPowerPanel() {
-        return false;
-    }
-
     public abstract float getFuelEffiencyMultiplier(GTRecipe fuel);
 
     public abstract FluidStack getSteamOutput(long stackSize);
@@ -79,6 +84,7 @@ public abstract class MTESOFuelCellBase<T extends MTESOFuelCellBase<T>> extends 
     @Override
     public CheckRecipeResult checkProcessing() {
         final ArrayList<FluidStack> storedFluids = super.getStoredFluids();
+        final FuelCalculator fuelCalculator = readFuelCalculator();
         Collection<GTRecipe> validFuels = RecipeMaps.gasTurbineFuels.getAllRecipes();
 
         for (FluidStack hatchFluid : storedFluids) {
@@ -87,17 +93,18 @@ public abstract class MTESOFuelCellBase<T extends MTESOFuelCellBase<T>> extends 
                 if ((liquid = GTUtility.getFluidForFilledItem(fuel.getRepresentativeInput(0), true)) != null
                     && hatchFluid.isFluidEqual(liquid)) {
 
-                    liquid.amount = (int) ((this.euPerTick) / (fuel.mSpecialValue * getFuelEffiencyMultiplier(fuel)));
+                    liquid.amount = (int) fuelCalculator.forFuel(fuel)
+                        .getFuelUse();
 
                     if (this.depleteInput(liquid)) {
 
                         if (!this.depleteInput(Materials.Oxygen.getGas(this.oxygenPerTick))) {
-                            this.mEUt = 0;
+                            this.lEUt = 0;
                             this.mEfficiency = 0;
                             return CheckRecipeResultRegistry.NO_FUEL_FOUND;
                         }
 
-                        this.mEUt = this.euPerTick;
+                        this.lEUt = this.euPerTick;
                         this.mMaxProgresstime = 1;
                         this.mEfficiencyIncrease = 10;
                         if (this.mEfficiency > 0) {
@@ -110,7 +117,7 @@ public abstract class MTESOFuelCellBase<T extends MTESOFuelCellBase<T>> extends 
             }
         }
 
-        this.mEUt = 0;
+        this.lEUt = 0;
         this.mEfficiency = 0;
         return CheckRecipeResultRegistry.NO_FUEL_FOUND;
     }

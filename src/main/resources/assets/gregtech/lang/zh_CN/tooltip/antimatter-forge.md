@@ -2,7 +2,7 @@
 将元始物质转化为反物质
 使用螺丝刀禁用渲染
 被动消耗 {var:base_consumption} + ({dark_aqua:反物质} * 1000)^(1.5 - {green:{bold:{underline:M}}}) EU/t
-当内部为空时，消耗每刻衰减0.5%
+当内部为空时，消耗每刻衰减1%
 每周期主动消耗 ({dark_aqua:反物质} * {var:active_base_mult})^(1.5 - {dark_purple:{bold:{underline:G}}}) EU以生产反物质
 {gray:{hr}}
 工作周期：1秒

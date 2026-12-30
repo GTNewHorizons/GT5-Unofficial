@@ -44,7 +44,9 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.spec.MachineSpec;
+import gregtech.api.metatileentity.implementations.MTEGeneratorMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
@@ -60,11 +62,22 @@ import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
 
 @IMetaTileEntity.SkipGenerateDescription
-public class AntimatterGenerator extends MTEExtendedPowerMultiBlockBase<AntimatterGenerator>
+public class AntimatterGenerator extends MTEGeneratorMultiBlockBase<AntimatterGenerator>
     implements ISurvivalConstructable {
 
     public static final long ANTIMATTER_FUEL_VALUE = 1_000_000_000_000L;
     public static final String MAIN_NAME = "antimatterGenerator";
+
+    private static final int CYCLE_TICKS = 100;
+    private static final List<AnnihilationCatalyst> CATALYSTS = List.of(
+        new AnnihilationCatalyst(Materials.Copper, 1.0F),
+        new AnnihilationCatalyst(Materials.SuperconductorUIVBase, 1.02F),
+        new AnnihilationCatalyst(Materials.SuperconductorUMVBase, 1.03F));
+    private static final Knob<AnnihilationCatalyst> CATALYST = Knob
+        .ofValues("goodgenerator:antimatter_catalyst", CATALYSTS, catalyst -> catalyst.material.getLocalizedName())
+        .inItem(
+            "gt.knob.place.input_hatch",
+            catalyst -> GTUtility.getFluidDisplayStack(catalyst.material.getMolten(1), false));
 
     private UUID owner_uuid;
     private boolean wirelessEnabled = false;
@@ -72,9 +85,22 @@ public class AntimatterGenerator extends MTEExtendedPowerMultiBlockBase<Antimatt
     private long euLastCycle = 0;
     private int avgEffCounter = 0;
 
+    private AnnihilationCatalyst lastCatalyst = CATALYSTS.get(0);
     private float annihilationEfficiency = 0f;
     private float avgEffCache;
     private final List<Float> avgEff = new ArrayList<>(10);
+
+    public static final MachineSpec<AntimatterGenerator> SPEC = MachineSpec.generatorBuilder(AntimatterGenerator.class)
+        .knob(CATALYST, machine -> machine.lastCatalyst)
+        .duration(CYCLE_TICKS)
+        .setting(null, (machine, knobs, calculator) -> {
+            final float exponent = knobs.get(CATALYST).exponent;
+            // equal litres of antimatter and catalyst have the highest efficiency. A cycle annihilates all antimatter
+            calculator.setFuelUse(1)
+                .setEUPerLitre(ANTIMATTER_FUEL_VALUE)
+                .setFlowCurve(antimatter -> Math.pow(antimatter, exponent - 1), Double.POSITIVE_INFINITY);
+        })
+        .build();
 
     private static final ClassValue<IStructureDefinition<AntimatterGenerator>> STRUCTURE_DEFINITION = new ClassValue<>() {
 
@@ -118,15 +144,10 @@ public class AntimatterGenerator extends MTEExtendedPowerMultiBlockBase<Antimatt
 
     @Override
     public boolean shouldCheckRecipeThisTick(long tick) {
-        if (tick - lastCycleTick >= 100) {
+        if (tick - lastCycleTick >= CYCLE_TICKS) {
             lastCycleTick = tick;
             return true;
         }
-        return false;
-    }
-
-    @Override
-    public boolean supportsPowerPanel() {
         return false;
     }
 
@@ -164,30 +185,28 @@ public class AntimatterGenerator extends MTEExtendedPowerMultiBlockBase<Antimatt
 
     // (Antimatter^(EXP) * 1e12 )/(Math.min((Antimatter/Matter),(Matter/Antimatter)))
     public void createEU(long antimatter, FluidStack catalyst) {
-        Float modifier = null;
-
-        if (catalyst.isFluidEqual(Materials.Copper.getMolten(1L))) {
-            modifier = 1.0F;
-        } else if (catalyst.isFluidEqual(Materials.SuperconductorUIVBase.getMolten(1L))) {
-            modifier = 1.02F;
-        } else if (catalyst.isFluidEqual(Materials.SuperconductorUMVBase.getMolten(1L))) {
-            modifier = 1.03F;
+        AnnihilationCatalyst foundCatalyst = null;
+        for (AnnihilationCatalyst candidate : CATALYSTS) {
+            if (catalyst.isFluidEqual(candidate.material.getMolten(1L))) foundCatalyst = candidate;
         }
+
         long catalystCount = catalyst.amount;
         long generatedEU = 0;
 
-        if (modifier != null) {
+        if (foundCatalyst != null) {
+            lastCatalyst = foundCatalyst;
             float efficiency = Math
                 .min(((float) antimatter / (float) catalystCount), ((float) catalystCount / (float) antimatter));
             updateAnnihilationEfficiency(efficiency);
-            generatedEU = (long) ((Math.pow(antimatter, modifier) * ANTIMATTER_FUEL_VALUE) * efficiency);
+            final double cycleEU = (double) readFuelCalculator().computeEUt(antimatter) * CYCLE_TICKS;
+            generatedEU = (long) (cycleEU * efficiency);
         } else { // Set stats and return if supplied antimatter with incorrect fluid.
             this.euLastCycle = 0;
             updateAnnihilationEfficiency(0f);
             return;
         }
 
-        if (wirelessEnabled && modifier >= 1.03F) {
+        if (wirelessEnabled && foundCatalyst.exponent >= 1.03F) {
             // Clamp the EU to the maximum of the hatches so wireless cannot bypass the limitations
             long euCapacity = 0;
             for (MTEHatch tHatch : getExoticDynamoHatches()) {
@@ -454,4 +473,5 @@ public class AntimatterGenerator extends MTEExtendedPowerMultiBlockBase<Antimatt
         return false;
     }
 
+    private record AnnihilationCatalyst(Materials material, float exponent) {}
 }

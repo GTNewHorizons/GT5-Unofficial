@@ -43,13 +43,11 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.interfaces.tileentity.IOverclockDescriptionProvider;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
 import gregtech.api.metatileentity.implementations.MTEHatchOutput;
 import gregtech.api.objects.GTChunkManager;
-import gregtech.api.objects.overclockdescriber.OverclockDescriber;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.render.TextureFactory;
@@ -66,8 +64,7 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectArrayMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 
 @IMetaTileEntity.SkipGenerateDescription
-public class AntimatterForge extends MTEExtendedPowerMultiBlockBase<AntimatterForge>
-    implements ISurvivalConstructable, IOverclockDescriptionProvider {
+public class AntimatterForge extends MTEExtendedPowerMultiBlockBase<AntimatterForge> implements ISurvivalConstructable {
 
     public static final String MAIN_NAME = "antimatterForge";
 
@@ -538,11 +535,6 @@ public class AntimatterForge extends MTEExtendedPowerMultiBlockBase<AntimatterFo
         }
 
         return false;
-    }
-
-    @Override
-    public OverclockDescriber getOverclockDescriber() {
-        return null;
     }
 
     @Override

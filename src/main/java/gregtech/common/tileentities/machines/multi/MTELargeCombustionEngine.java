@@ -41,7 +41,10 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
+import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.spec.EngineWarmUp;
+import gregtech.api.logic.spec.MachineSpec;
+import gregtech.api.metatileentity.implementations.MTEGeneratorMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchDynamo;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
@@ -50,12 +53,12 @@ import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.recipe.check.SimpleCheckRecipeResult;
 import gregtech.api.recipe.maps.FuelBackend;
 import gregtech.api.structure.error.StructureError;
+import gregtech.api.util.FuelCalculator;
 import gregtech.api.util.GTRecipe;
-import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
 
 @IMetaTileEntity.SkipGenerateDescription
-public class MTELargeCombustionEngine extends MTEExtendedPowerMultiBlockBase<MTELargeCombustionEngine>
+public class MTELargeCombustionEngine extends MTEGeneratorMultiBlockBase<MTELargeCombustionEngine>
     implements ISurvivalConstructable, ICasingTextureProvider {
 
     private static final int LUBRICANT_PER_HOUR = 1000;
@@ -75,6 +78,15 @@ public class MTELargeCombustionEngine extends MTEExtendedPowerMultiBlockBase<MTE
     protected int fuelValue = 0;
     protected int fuelRemaining = 0;
     protected boolean boostEu = false;
+
+    public static final MachineSpec<MTELargeCombustionEngine> SPEC = MachineSpec
+        .generatorBuilder(MTELargeCombustionEngine.class)
+        .knob(Knobs.ENGINE_BOOST, machine -> machine.boostEu)
+        .knob(Knobs.ENGINE_EFFICIENCY, machine -> machine.mEfficiency * 100 / machine.getMaxEfficiency(null))
+        .output((machine, knobs) -> machine.getNominalOutput())
+        .when(Knobs.ENGINE_BOOST, true, boosted -> boosted.add(new BoostedCombustion()))
+        .add(new EngineWarmUp())
+        .build();
 
     @Override
     public IStructureDefinition<MTELargeCombustionEngine> getStructureDefinition() {
@@ -174,11 +186,6 @@ public class MTELargeCombustionEngine extends MTEExtendedPowerMultiBlockBase<MTE
     }
 
     @Override
-    public boolean supportsPowerPanel() {
-        return false;
-    }
-
-    @Override
     public boolean isCorrectMachinePart(ItemStack aStack) {
         return getMaxEfficiency(aStack) > 0;
     }
@@ -205,14 +212,6 @@ public class MTELargeCombustionEngine extends MTEExtendedPowerMultiBlockBase<MTE
     }
 
     /**
-     * x times fuel will be consumed when boosted This will however NOT increase power output Go tweak
-     * {@link #getMaxEfficiency(ItemStack)} and {@link #getNominalOutput()} instead
-     */
-    protected int getBoostFactor() {
-        return 2;
-    }
-
-    /**
      * x times of additive will be consumed when boosted
      */
     protected int getAdditiveFactor() {
@@ -233,9 +232,7 @@ public class MTELargeCombustionEngine extends MTEExtendedPowerMultiBlockBase<MTE
 
         // fast track lookup
         if (!tFluids.isEmpty()) {
-            double boostedFuelValue = 0;
-            double boostedOutput = 0;
-            double extraFuelFraction = 0;
+            final FuelCalculator fuelCalculator = readFuelCalculator();
             for (FluidStack tFluid : tFluids) {
                 GTRecipe tRecipe = getRecipeMap().getBackend()
                     .findFuel(tFluid);
@@ -243,26 +240,10 @@ public class MTELargeCombustionEngine extends MTEExtendedPowerMultiBlockBase<MTE
                 fuelValue = tRecipe.mSpecialValue;
 
                 FluidStack tLiquid = tFluid.copy();
-                if (boostEu) {
-                    boostedFuelValue = GTUtility.safeInt((long) (fuelValue * 1.5));
-                    boostedOutput = getNominalOutput() * 3;
-
-                    fuelConsumption = tLiquid.amount = getBoostFactor() * getNominalOutput() / fuelValue;
-
-                    // HOG consumption rate is normally 1 L/t, when it's supposed to be around 1.64 L/t
-                    // This code increases fuel consumption by 1 at random, but with a weighted chance
-                    if (boostedFuelValue * 2 > boostedOutput) {
-                        extraFuelFraction = boostedOutput / boostedFuelValue;
-                        extraFuelFraction = extraFuelFraction - (int) extraFuelFraction;
-                        double rand = Math.random();
-                        if (rand < extraFuelFraction) {
-                            tLiquid.amount += 1;
-                        }
-                    }
-
-                } else {
-                    fuelConsumption = tLiquid.amount = getNominalOutput() / fuelValue;
-                }
+                final double fuelUse = fuelCalculator.forFuel(tRecipe)
+                    .getFuelUse();
+                fuelConsumption = tLiquid.amount = (int) fuelUse;
+                if (Math.random() < fuelUse - fuelConsumption) tLiquid.amount += 1;
 
                 // Deplete that amount, try next fuel if this one is insufficient
                 if (!depleteInput(tLiquid)) continue;

@@ -39,6 +39,7 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
 import gregtech.api.metatileentity.implementations.MTEHatchOutput;
@@ -74,6 +75,10 @@ public class MTEAdvHeatExchanger extends MTEExtendedPowerMultiBlockBase<MTEAdvHe
         { " F F ", "F   F", "     ", "F   F", " F F " }, };
     // spotless:on`
     private static final String STRUCTURE_PIECE_MAIN = "main";
+
+    public static final MachineSpec<MTEAdvHeatExchanger> SPEC = MachineSpec.machineBuilder(MTEAdvHeatExchanger.class)
+        .parallels(0)
+        .build();
 
     private static final IStructureDefinition<MTEAdvHeatExchanger> STRUCTURE_DEFINITION = StructureDefinition
         .<MTEAdvHeatExchanger>builder()
@@ -360,11 +365,6 @@ public class MTEAdvHeatExchanger extends MTEExtendedPowerMultiBlockBase<MTEAdvHe
         vars.put(prefix + "_threshold", threshold)
             .put(prefix + "_max_input", maxInput)
             .put(prefix + "_max_output", (int) (maxInput * BASE_STEAM_MULTIPLIER * coolant.steamMultiplier));
-    }
-
-    @Override
-    public int getMaxParallelRecipes() {
-        return 0;
     }
 
     @Override

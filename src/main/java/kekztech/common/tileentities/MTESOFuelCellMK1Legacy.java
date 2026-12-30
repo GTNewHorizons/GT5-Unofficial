@@ -43,23 +43,32 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.metatileentity.implementations.MTEEnhancedMultiBlockBase;
+import gregtech.api.logic.spec.MachineSpec;
+import gregtech.api.metatileentity.implementations.MTEGeneratorMultiBlockBase;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.structure.error.StructureError;
+import gregtech.api.util.FuelCalculator;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import kekztech.common.Blocks;
 
 @IMetaTileEntity.SkipGenerateDescription
-public class MTESOFuelCellMK1Legacy extends MTEEnhancedMultiBlockBase<MTESOFuelCellMK1Legacy>
+public class MTESOFuelCellMK1Legacy extends MTEGeneratorMultiBlockBase<MTESOFuelCellMK1Legacy>
     implements ISurvivalConstructable, ICasingTextureProvider {
 
     private final int OXYGEN_PER_SEC = 100;
-    private final int EU_PER_TICK = 2048;
+    private static final int EU_PER_TICK = 2048;
     private final int STEAM_PER_SEC = 20000;
+    private static final int DURATION = 20;
+
+    public static final MachineSpec<MTESOFuelCellMK1Legacy> SPEC = MachineSpec
+        .generatorBuilder(MTESOFuelCellMK1Legacy.class)
+        .output(EU_PER_TICK)
+        .duration(DURATION)
+        .build();
 
     public MTESOFuelCellMK1Legacy(int aID, String aName, String aNameRegional) {
         super(aID, aName, aNameRegional);
@@ -74,15 +83,11 @@ public class MTESOFuelCellMK1Legacy extends MTEEnhancedMultiBlockBase<MTESOFuelC
         return new MTESOFuelCellMK1Legacy(super.mName);
     }
 
-    @Override
-    public boolean supportsPowerPanel() {
-        return false;
-    }
-
     private int mCasing = 0;
 
     private static final int CASING_TEXTURE_ID = 49;
     private static final String STRUCTURE_PIECE_MAIN = "main";
+
     private static final IStructureDefinition<MTESOFuelCellMK1Legacy> STRUCTURE_DEFINITION = IStructureDefinition
         .<MTESOFuelCellMK1Legacy>builder()
         .addShape(
@@ -161,6 +166,7 @@ public class MTESOFuelCellMK1Legacy extends MTEEnhancedMultiBlockBase<MTESOFuelC
     @Override
     public CheckRecipeResult checkProcessing() {
         final ArrayList<FluidStack> storedFluids = super.getStoredFluids();
+        final FuelCalculator fuelCalculator = readFuelCalculator();
         Collection<GTRecipe> recipeList = RecipeMaps.gasTurbineFuels.getAllRecipes();
 
         for (FluidStack hatchFluid : storedFluids) {
@@ -169,18 +175,19 @@ public class MTESOFuelCellMK1Legacy extends MTEEnhancedMultiBlockBase<MTESOFuelC
                 if ((liquid = GTUtility.getFluidForFilledItem(aFuel.getRepresentativeInput(0), true)) != null
                     && hatchFluid.isFluidEqual(liquid)) {
 
-                    liquid.amount = (EU_PER_TICK * 20) / aFuel.mSpecialValue;
+                    liquid.amount = (int) fuelCalculator.forFuel(aFuel)
+                        .getFuelUse();
 
                     if (super.depleteInput(liquid)) {
 
                         if (!super.depleteInput(Materials.Oxygen.getGas(OXYGEN_PER_SEC))) {
-                            super.mEUt = 0;
+                            super.lEUt = 0;
                             super.mEfficiency = 0;
                             return CheckRecipeResultRegistry.NO_FUEL_FOUND;
                         }
 
-                        super.mEUt = EU_PER_TICK;
-                        super.mMaxProgresstime = 20;
+                        super.lEUt = EU_PER_TICK;
+                        super.mMaxProgresstime = DURATION;
                         super.mEfficiencyIncrease = 40;
                         if (super.mEfficiency == getMaxEfficiency(null)) {
                             super.addOutputPartial(Materials.Steam.getGas(STEAM_PER_SEC));
@@ -191,7 +198,7 @@ public class MTESOFuelCellMK1Legacy extends MTEEnhancedMultiBlockBase<MTESOFuelC
             }
         }
 
-        super.mEUt = 0;
+        super.lEUt = 0;
         super.mEfficiency = 0;
         return CheckRecipeResultRegistry.NO_FUEL_FOUND;
     }

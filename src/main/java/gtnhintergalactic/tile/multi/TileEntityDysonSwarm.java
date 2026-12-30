@@ -49,6 +49,8 @@ import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatchDynamo;
 import gregtech.api.metatileentity.implementations.MTEHatchInputBus;
+import gregtech.api.recipe.check.CheckRecipeResult;
+import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.structure.error.ErrorType;
 import gregtech.api.structure.error.StructureError;
@@ -263,7 +265,7 @@ public class TileEntityDysonSwarm extends TTMultiblockBase implements ISurvivalC
      * RECIPE *
      **********/
     @Override
-    public boolean checkRecipe_EM(ItemStack aStack) {
+    protected CheckRecipeResult checkProcessing_EM() {
         for (MTEHatchInputBus bus : filterValidMTEs(mInputBusses)) {
             for (int i = 0; i < bus.getBaseMetaTileEntity()
                 .getSizeInventory(); i++) {
@@ -289,10 +291,10 @@ public class TileEntityDysonSwarm extends TTMultiblockBase implements ISurvivalC
             modulesConsumedThisCycle = modulesBeforeDestruction - moduleCount;
             mEfficiencyIncrease = 10000;
             mMaxProgresstime = 72000;
-            return true;
+            return CheckRecipeResultRegistry.SUCCESSFUL;
         }
         mEfficiency = 0;
-        return false;
+        return CheckRecipeResultRegistry.NO_RECIPE;
     }
 
     private void destroyModules() {

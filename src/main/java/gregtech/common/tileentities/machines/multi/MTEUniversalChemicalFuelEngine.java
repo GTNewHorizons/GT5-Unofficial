@@ -49,6 +49,8 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEHatchDynamo;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
@@ -56,16 +58,16 @@ import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.recipe.maps.FuelBackend;
 import gregtech.api.structure.error.StructureError;
+import gregtech.api.util.FuelCalculator;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.shutdown.ShutDownReason;
 import gregtech.api.util.shutdown.ShutDownReasonRegistry;
-import tectech.thing.metaTileEntity.hatch.MTEHatchDynamoMulti;
-import tectech.thing.metaTileEntity.multi.base.TTMultiblockBase;
+import tectech.thing.metaTileEntity.multi.base.TTGeneratorMultiblockBase;
 
 @IMetaTileEntity.SkipGenerateDescription
-public class MTEUniversalChemicalFuelEngine extends TTMultiblockBase
+public class MTEUniversalChemicalFuelEngine extends TTGeneratorMultiblockBase
     implements ISurvivalConstructable, ICasingTextureProvider {
 
     private static final int OFFSET_X = 3;
@@ -76,15 +78,44 @@ public class MTEUniversalChemicalFuelEngine extends TTMultiblockBase
     private static final double DIESEL_EFFICIENCY_COEFFICIENT = 0.04D;
     private static final double GAS_EFFICIENCY_COEFFICIENT = 0.04D;
     private static final double ROCKET_EFFICIENCY_COEFFICIENT = 0.005D;
+    /** The engine burns the first fuel of the list that the hatches have. */
+    private static final List<FuelType> FUEL_TYPES = List.of(
+        new FuelType(RecipeMaps.dieselFuels, DIESEL_EFFICIENCY_COEFFICIENT, 1),
+        new FuelType(RecipeMaps.gasTurbineFuels, GAS_EFFICIENCY_COEFFICIENT, 1),
+        new FuelType(RecipeMaps.rocketFuels, ROCKET_EFFICIENCY_COEFFICIENT, 3));
+    /** Litres of combustion promoter that one run burns. */
+    private static final Knob<Integer> PROMOTER_AMOUNT = Knob
+        .ofInt("gregtech:promoter_amount", 0, Integer.MAX_VALUE - 1);
+
+    private static final int BURN_TICKS = 20;
     private static final double EFFICIENCY_CEILING = 1.5D;
     private static final int HEATING_TIMER = TickTime.SECOND * 10;
 
     private long tEff;
+    private double fuelEUt;
     private int heatingTicks;
     private boolean isStoppingSafe;
     private int casingAmount;
 
     private IStructureDefinition<MTEUniversalChemicalFuelEngine> STRUCTURE_DEFINITION = null;
+
+    public static final MachineSpec<MTEUniversalChemicalFuelEngine> SPEC = MachineSpec
+        .tecTechGeneratorBuilder(MTEUniversalChemicalFuelEngine.class)
+        .knob(
+            PROMOTER_AMOUNT,
+            machine -> GTUtility.safeInt(machine.findLiquidAmount(machine.getPromoter(), machine.getStoredFluids())))
+        .efficiency(EFFICIENCY_CEILING)
+        .duration(BURN_TICKS)
+        // a run burns all fuel in the hatches, and the output is highest at a flow of 1
+        .setting(
+            null,
+            (machine, knobs, calculator) -> calculator.setFlowCurve(flow -> Math.exp(-flow), Double.POSITIVE_INFINITY))
+        .recipeRule(null, (machine, knobs, calculator, fuel) -> {
+            final FuelType fuelType = FuelType.of(fuel);
+            return calculator.setEUPerLitre(fuel.mSpecialValue * fuelType.valueBonus)
+                .setFuelUse(knobs.get(PROMOTER_AMOUNT) / fuelType.efficiencyCoefficient);
+        })
+        .build();
 
     public MTEUniversalChemicalFuelEngine(String name) {
         super(name);
@@ -155,7 +186,7 @@ public class MTEUniversalChemicalFuelEngine extends TTMultiblockBase
 
     @Override
     public int getPollutionPerSecond(ItemStack aStack) {
-        return (int) Math.sqrt(this.getPowerFlow());
+        return (int) Math.sqrt(fuelEUt);
     }
 
     @Override
@@ -195,34 +226,29 @@ public class MTEUniversalChemicalFuelEngine extends TTMultiblockBase
 
         ArrayList<FluidStack> tFluids = getStoredFluids();
 
-        long PromoterAmount = findLiquidAmount(getPromoter(), tFluids);
-
-        CheckRecipeResult result;
-
-        result = processFuel(tFluids, RecipeMaps.dieselFuels, PromoterAmount, DIESEL_EFFICIENCY_COEFFICIENT, 1);
-        if (result.wasSuccessful()) return result;
-
-        result = processFuel(tFluids, RecipeMaps.gasTurbineFuels, PromoterAmount, GAS_EFFICIENCY_COEFFICIENT, 1);
-        if (result.wasSuccessful()) return result;
-
-        result = processFuel(tFluids, RecipeMaps.rocketFuels, PromoterAmount, ROCKET_EFFICIENCY_COEFFICIENT, 3);
-        if (result.wasSuccessful()) return result;
+        for (FuelType fuelType : FUEL_TYPES) {
+            final CheckRecipeResult result = processFuel(tFluids, fuelType);
+            if (result.wasSuccessful()) return result;
+        }
 
         return CheckRecipeResultRegistry.NO_FUEL_FOUND;
     }
 
-    protected CheckRecipeResult processFuel(ArrayList<FluidStack> tFluids, RecipeMap<FuelBackend> recipeMap,
-        long PromoterAmount, double efficiencyCoefficient, double FuelsValueBonus) {
-        for (GTRecipe recipe : recipeMap.getAllRecipes()) {
+    protected CheckRecipeResult processFuel(List<FluidStack> tFluids, FuelType fuelType) {
+        for (GTRecipe recipe : fuelType.recipeMap.getAllRecipes()) {
             FluidStack tFuel = findFuel(recipe);
             if (tFuel == null) continue;
             long FuelAmount = findLiquidAmount(tFuel, tFluids);
             if (FuelAmount == 0) continue;
-            calculateEfficiency(FuelAmount, PromoterAmount, efficiencyCoefficient);
+
+            final FuelCalculator calculator = readFuelCalculator().forFuel(recipe);
+            this.fuelEUt = calculator.computeFuelEUt(FuelAmount);
+            this.setPowerFlow(calculator.computeEUt(FuelAmount));
+            this.tEff = (long) (10_000 * this.getPowerFlow() / fuelEUt);
+            this.mMaxProgresstime = calculator.getDuration();
+
             consumeAllLiquid(tFuel, tFluids);
             consumeAllLiquid(getPromoter(), tFluids);
-            this.setPowerFlow((long) (FuelAmount * recipe.mSpecialValue * FuelsValueBonus / 20.0D));
-            this.mMaxProgresstime = 20;
             this.updateSlots();
             return CheckRecipeResultRegistry.GENERATING;
         }
@@ -239,9 +265,8 @@ public class MTEUniversalChemicalFuelEngine extends TTMultiblockBase
     @Override
     public boolean onRunningTick(ItemStack stack) {
         super.onRunningTick(stack);
-        // Counts ticks up to the defined timer (200 ticks, 10 seconds)
-        // The multiblock will not stop due to excess energy during this time
-        // Machine used to explode in the past, this timer was first made to prevent that
+        // Counts ticks up to the defined timer (200 ticks, 10 seconds) The multiblock will not stop due to excess
+        // energy during this time Machine used to explode in the past, this timer was first made to prevent that
         if (heatingTicks < HEATING_TIMER) {
             heatingTicks++;
             isStoppingSafe = true;
@@ -249,7 +274,9 @@ public class MTEUniversalChemicalFuelEngine extends TTMultiblockBase
 
         if (this.getBaseMetaTileEntity()
             .isServerSide()) {
-            addAutoEnergy();
+            if (!addOutputToOnlyDynamo(getPowerFlow()) && !isStoppingSafe) {
+                stopMachine(ShutDownReasonRegistry.INSUFFICIENT_DYNAMO);
+            }
         }
         return true;
     }
@@ -259,7 +286,7 @@ public class MTEUniversalChemicalFuelEngine extends TTMultiblockBase
         String[] info = super.getInfoData();
         info[4] = IGregTechDeviceInformation.encode(
             "gg.scanner.info.generator.generates",
-            EnumChatFormatting.RED + formatNumber(this.getPowerFlow() * tEff / 10000) + EnumChatFormatting.RESET);
+            EnumChatFormatting.RED + formatNumber(this.getPowerFlow()) + EnumChatFormatting.RESET);
         info[6] = IGregTechDeviceInformation.encode(
             "GT5U.multiblock.problems.efficiency.fmt",
             this.getIdealStatus() - this.getRepairStatus(),
@@ -274,46 +301,10 @@ public class MTEUniversalChemicalFuelEngine extends TTMultiblockBase
         // we produce power, so we need to apply a unary minus to the power
         // for waila to display it correctly since:
         // https://github.com/GTNewHorizons/GT5-Unofficial/blob/39af6c67/src/main/java/gregtech/api/metatileentity/implementations/GT_MetaTileEntity_MultiBlockBase.java#L1251-L1253
-        tag.setLong("energyUsage", -this.getPowerFlow() * (tEff / 10000));
+        tag.setLong("energyUsage", -this.getPowerFlow());
         tag.setFloat("efficiency", tEff / 100F);
-        if (!mDynamoHatches.isEmpty()) tag.setLong(
-            "energyTier",
-            GTUtility.getTier(
-                mDynamoHatches.get(0)
-                    .maxEUOutput()));
-        if (!eDynamoMulti.isEmpty()) tag.setLong(
-            "energyTier",
-            GTUtility.getTier(
-                eDynamoMulti.get(0)
-                    .maxEUOutput()));
-    }
-
-    void addAutoEnergy() {
-        long exEU = this.getPowerFlow() * tEff / 10000;
-        if (!mDynamoHatches.isEmpty()) {
-            MTEHatchDynamo tHatch = mDynamoHatches.get(0);
-            if (tHatch.maxEUOutput() * tHatch.maxAmperesOut() >= exEU) {
-                tHatch.setEUVar(
-                    Math.min(
-                        tHatch.maxEUStore(),
-                        tHatch.getBaseMetaTileEntity()
-                            .getStoredEU() + exEU));
-            } else if (!isStoppingSafe) {
-                stopMachine(ShutDownReasonRegistry.INSUFFICIENT_DYNAMO);
-            }
-        }
-        if (!eDynamoMulti.isEmpty()) {
-            MTEHatchDynamoMulti tHatch = eDynamoMulti.get(0);
-            if (tHatch.maxEUOutput() * tHatch.maxAmperesOut() >= exEU) {
-                tHatch.setEUVar(
-                    Math.min(
-                        tHatch.maxEUStore(),
-                        tHatch.getBaseMetaTileEntity()
-                            .getStoredEU() + exEU));
-            } else if (!isStoppingSafe) {
-                stopMachine(ShutDownReasonRegistry.INSUFFICIENT_DYNAMO);
-            }
-        }
+        final MTEHatchDynamo dynamo = getFirstDynamo();
+        if (dynamo != null) tag.setLong("energyTier", GTUtility.getTier(dynamo.maxEUOutput()));
     }
 
     public FluidStack getPromoter() {
@@ -324,14 +315,6 @@ public class MTEUniversalChemicalFuelEngine extends TTMultiblockBase
         if (aFuel.mInputs != null && aFuel.mInputs.length > 0)
             return GTUtility.getFluidForFilledItem(aFuel.mInputs[0], true);
         else return aFuel.mFluidInputs[0];
-    }
-
-    public void calculateEfficiency(long aFuel, long aPromoter, double coefficient) {
-        if (aPromoter == 0) {
-            this.tEff = 0;
-            return;
-        }
-        this.tEff = (int) (Math.exp(-coefficient * (double) aFuel / (double) aPromoter) * EFFICIENCY_CEILING * 10000);
     }
 
     public long findLiquidAmount(FluidStack liquid, List<FluidStack> input) {
@@ -404,5 +387,17 @@ public class MTEUniversalChemicalFuelEngine extends TTMultiblockBase
     @Override
     public int getRecipeCatalystPriority() {
         return -2;
+    }
+
+    private record FuelType(RecipeMap<FuelBackend> recipeMap, double efficiencyCoefficient, double valueBonus) {
+
+        /** @throws IllegalArgumentException when the engine doesn't burn {@code fuel} */
+        private static FuelType of(GTRecipe fuel) {
+            final RecipeMap<?> recipeMap = fuel.getRecipeCategory().recipeMap;
+            for (FuelType fuelType : FUEL_TYPES) {
+                if (fuelType.recipeMap == recipeMap) return fuelType;
+            }
+            throw new IllegalArgumentException("recipe map " + recipeMap.unlocalizedName + " has no engine fuels");
+        }
     }
 }

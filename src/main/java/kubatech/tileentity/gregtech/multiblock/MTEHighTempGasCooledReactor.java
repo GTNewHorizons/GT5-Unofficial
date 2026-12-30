@@ -317,6 +317,9 @@ public class MTEHighTempGasCooledReactor extends KubaTechGTMultiBlockBase<MTEHig
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
+        // the shortest run has the efficiency of `checkProcessing()` at the minimum fill
+        final double minFill = (double) MIN_CAPACITY / MAX_CAPACITY;
+        final double minEfficiency = 0.1d + (1d - GTUtility.powInt(1 - minFill, 3)) * 0.9d;
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.breeder_reactor_htgr"))
@@ -328,7 +331,7 @@ public class MTEHighTempGasCooledReactor extends KubaTechGTMultiBlockBase<MTEHig
                     .put("power_penalty", formatNumber(POWER_PENALTY_WHEN_MINIMUM_HELIUM + 1))
                     .put("helium_lost", formatNumber(HELIUM_LOST_PER_CYCLE * 100))
                     .put("min_helium", formatNumber(100 * MIN_HELIUM_NEEDED / HELIUM_NEEDED))
-                    .put("min_time", formatNumber(BASE_PROCESSING_TIME / 20))
+                    .put("min_time", formatNumber((BASE_PROCESSING_TIME + SCALING_PROCESSING_TIME * minEfficiency) / 20))
                     .put("max_time", formatNumber((BASE_PROCESSING_TIME + SCALING_PROCESSING_TIME) / 20))
                     .put("coolant_speedup", formatNumber(COOLANT_SPEEDUP * 20 * 100))
                     .put("water_speedup", formatNumber(WATER_SPEEDUP * 20 * 100))

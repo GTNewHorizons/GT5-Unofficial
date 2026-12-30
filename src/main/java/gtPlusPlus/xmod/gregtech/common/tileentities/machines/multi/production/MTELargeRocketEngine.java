@@ -40,7 +40,9 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
+import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.spec.MachineSpec;
+import gregtech.api.metatileentity.implementations.MTEGeneratorMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.recipe.check.CheckRecipeResult;
@@ -57,7 +59,7 @@ import gtPlusPlus.xmod.gregtech.api.metatileentity.implementations.MTEHatchAirIn
 import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
 
 @IMetaTileEntity.SkipGenerateDescription
-public class MTELargeRocketEngine extends MTEExtendedPowerMultiBlockBase<MTELargeRocketEngine>
+public class MTELargeRocketEngine extends MTEGeneratorMultiBlockBase<MTELargeRocketEngine>
     implements ISurvivalConstructable, ICasingTextureProvider {
 
     public static final String mLubricantName = "Carbon Dioxide";
@@ -69,6 +71,11 @@ public class MTELargeRocketEngine extends MTEExtendedPowerMultiBlockBase<MTELarg
     private static final int SOFT_CAP_1 = 49_000;
     private static final int SOFT_CAP_2 = 94_000;
     private static final int BOOST_MULTIPLIER = 3;
+    private static final int ENERGY_MULTIPLIER = 3;
+    private static final long NOMINAL_OUTPUT = GTValues.V[5] << 1;
+    private static final int BURN_TICKS = 20;
+    /** The most EU of one burn before the engine loses part of the fuel value. */
+    private static final int FULL_VALUE_ENERGY = 30_000 * BURN_TICKS;
     private static final int WARMUP_MIN_SECONDS = 60;
     private static final int WARMUP_MAX_SECONDS = 180;
     private static final int POLLUTION_PER_EUT = 1500;
@@ -87,6 +94,25 @@ public class MTELargeRocketEngine extends MTEExtendedPowerMultiBlockBase<MTELarg
         { "CTC", "CTC", "CTC", "CTC", "CTC", "CTC", "CTC", "CTC", "CTC", "CTC" },
         { "C~C", "SIS", "SIS", "SIS", "SIS", "SIS", "SIS", "SIS", "SIS", "CMC" },
         { "CCC", "CSC", "CSC", "CSC", "CSC", "CSC", "CSC", "CSC", "CSC", "CCC" }, };
+
+    public static final MachineSpec<MTELargeRocketEngine> SPEC = MachineSpec.generatorBuilder(MTELargeRocketEngine.class)
+        .knob(Knobs.ENGINE_BOOST, machine -> machine.boostEu)
+        .duration(BURN_TICKS + 1)
+        .setting(
+            null,
+            (machine, knobs, calculator) -> calculator.setFlowCurve(
+                flow -> computeEnergyEfficiency(flow * FULL_VALUE_ENERGY / BURN_TICKS),
+                Double.POSITIVE_INFINITY))
+        .recipeRule(null, (machine, knobs, calculator, fuel) -> {
+            // the engine uses a share of the hatch, so the fuel use is the fuel for `FULL_VALUE_ENERGY`
+            final double energyPerLitre = ENERGY_MULTIPLIER * fuel.mSpecialValue;
+            final int boostMultiplier = knobs.get(Knobs.ENGINE_BOOST) ? BOOST_MULTIPLIER : 1;
+            final double euPerEnergy = NOMINAL_OUTPUT / 10_000.0 * calculator.getDuration() / BURN_TICKS;
+            return calculator.setEUPerLitre(energyPerLitre * euPerEnergy)
+                .setFuelUse(boostMultiplier * FULL_VALUE_ENERGY / energyPerLitre);
+        })
+        .build();
+
     // spotless:on
     private static IStructureDefinition<MTELargeRocketEngine> STRUCTURE_DEFINITION = null;
     private static final String STRUCTURE_PIECE_MAIN = "main";
@@ -107,11 +133,6 @@ public class MTELargeRocketEngine extends MTEExtendedPowerMultiBlockBase<MTELarg
         if (airFluidStack == null) {
             airFluidStack = Materials.Air.getGas(1);
         }
-    }
-
-    @Override
-    public boolean supportsPowerPanel() {
-        return false;
     }
 
     @Override
@@ -295,7 +316,7 @@ public class MTELargeRocketEngine extends MTEExtendedPowerMultiBlockBase<MTELarg
                 if (this.freeFuelTicks != 0) {
                     this.mEfficiencyIncrease = this.euProduction / 2000;
                     this.freeFuelTicks--;
-                    this.lEUt = ((this.mEfficiency < 1000) ? 0 : GTValues.V[5] << 1);
+                    this.lEUt = ((this.mEfficiency < 1000) ? 0 : NOMINAL_OUTPUT);
                     this.mProgresstime = 1;
                     this.mMaxProgresstime = 1;
                     return CheckRecipeResultRegistry.GENERATING;
@@ -305,7 +326,7 @@ public class MTELargeRocketEngine extends MTEExtendedPowerMultiBlockBase<MTELarg
                     if (!hatchFluid.isFluidEqual(fuel) || !consumeFuel(recipe, hatchFluid.amount)) {
                         continue;
                     }
-                    this.lEUt = ((this.mEfficiency < 2000) ? 0 : GTValues.V[5] << 1);
+                    this.lEUt = ((this.mEfficiency < 2000) ? 0 : NOMINAL_OUTPUT);
                     this.mProgresstime = 1;
                     this.mMaxProgresstime = 1;
                     this.mEfficiencyIncrease = this.euProduction / 2000;
@@ -322,32 +343,28 @@ public class MTELargeRocketEngine extends MTEExtendedPowerMultiBlockBase<MTELarg
     public boolean consumeFuel(GTRecipe aFuel, int amount) {
         amount *= this.boostEu ? COOLANT_BOOST_PERCENT : 0.9;
         this.freeFuelTicks = 0;
-        int value = aFuel.mSpecialValue * 3;
-        int energy = value * amount;
         if (amount < 5) return false;
-        FluidStack tLiquid = new FluidStack(aFuel.mFluidInputs[0], (this.boostEu ? amount * BOOST_MULTIPLIER : amount));
-        if (!this.depleteInput(tLiquid)) {
+        final int litres = this.boostEu ? amount * BOOST_MULTIPLIER : amount;
+        if (!this.depleteInput(new FluidStack(aFuel.mFluidInputs[0], litres))) {
             return false;
         }
-        this.freeFuelTicks = 20;
-        setEUProduction(energy);
+        this.freeFuelTicks = BURN_TICKS;
+        final long outputEUt = readFuelCalculator().forFuel(aFuel)
+            .computeEUt(litres);
+        // computeEUt() rounds down, and a second rounding down could stop the warm-up of an engine with little fuel
+        this.euProduction = (int) Math.ceil(10_000.0 * outputEUt / NOMINAL_OUTPUT);
         return true;
     }
 
-    public void setEUProduction(int energy) {
-        energy /= 20;
-        double energyEfficiency = energy;
-        if (energy > 30000) {
-            double tDivideEnergy = Math.cbrt(energy);
-            // cbrt(30 000) /
-            energyEfficiency = (31.072325 / tDivideEnergy);
-            if (energy >= 80000)
-                // cbrt(80 000) /
-                energyEfficiency *= (43.0886938 / tDivideEnergy);
-            energyEfficiency *= energy;
-        }
-        this.euProduction = (int) (energyEfficiency);
-        if (this.boostEu) this.euProduction *= BOOST_MULTIPLIER;
+    private static double computeEnergyEfficiency(double energyPerTick) {
+        if (energyPerTick <= 30000) return 1;
+
+        final double cubeRoot = Math.cbrt(energyPerTick);
+        // cbrt(30 000) /
+        double energyEfficiency = 31.072325 / cubeRoot;
+        // cbrt(80 000) /
+        if (energyPerTick >= 80000) energyEfficiency *= 43.0886938 / cubeRoot;
+        return energyEfficiency;
     }
 
     public boolean consumeLOH() {
