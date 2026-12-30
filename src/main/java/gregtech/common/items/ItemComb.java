@@ -442,7 +442,7 @@ public class ItemComb extends Item implements IGT_ItemWithMaterialRenderer, IIte
         addCentrifugeToItemStack(
             CombType.INVERTED,
             new ItemStack[] { GTModHandler.getModItem(MagicBees.ID, "wax", 1, 0),
-                GTModHandler.getModItem(UtilitiesInExcess.ID, "inverted_ingot", 1, 1),
+                GTModHandler.getModItem(UtilitiesInExcess.ID, "inverted_nugget", 1, 0),
                 GTOreDictUnificator.get(OrePrefixes.dustTiny, Materials.Iron, 1),
                 GTOreDictUnificator.get(OrePrefixes.dustTiny, Materials.Diamond, 1) },
             new int[] { 50 * 100, 20 * 100, 10 * 100, 5 * 100 },
