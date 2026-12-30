@@ -11,6 +11,7 @@ import org.jetbrains.annotations.NotNull;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
@@ -30,6 +31,13 @@ import gtnhintergalactic.tile.multi.elevator.ElevatorUtil;
  */
 @IMetaTileEntity.SkipGenerateDescription
 public class TileEntityModuleResearch extends TileEntityModuleBase {
+
+    public static final MachineSpec<TileEntityModuleResearch> SPEC = MachineSpec
+        .machineBuilder(TileEntityModuleResearch.class)
+        .withoutEnergyHatches()
+        .voltage((machine, knobs) -> V[machine.tTier])
+        .singleAmperage()
+        .build();
 
     /** Voltage tier of this module */
     private static final int MODULE_VOLTAGE_TIER = 12;
@@ -98,17 +106,6 @@ public class TileEntityModuleResearch extends TileEntityModuleBase {
     @Override
     public RecipeMap<?> getRecipeMap() {
         return IGRecipeMaps.spaceResearchRecipes;
-    }
-
-    /**
-     * Set the power that is available to the processing logic
-     *
-     * @param logic Logic that will be configured
-     */
-    @Override
-    protected void setProcessingLogicPower(ProcessingLogic logic) {
-        logic.setAvailableVoltage(V[tTier]);
-        logic.setAvailableAmperage(1);
     }
 
     /**

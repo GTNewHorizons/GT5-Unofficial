@@ -1,5 +1,6 @@
 package gtnhintergalactic.tile.multi.elevatormodules;
 
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static gregtech.api.util.tooltip.TooltipHelper.anyCasingText;
 
 import java.util.ArrayList;
@@ -28,11 +29,15 @@ import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEHatchOutput;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.structure.error.StructureError;
+import gregtech.api.util.GTRecipe;
+import gregtech.api.util.GTRecipeBuilder;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.ParallelHelper;
 import gregtech.common.gui.modularui.multiblock.TileEntityModulePumpGui;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
@@ -54,6 +59,17 @@ public abstract class TileEntityModulePump extends TileEntityModuleBase implemen
 
     /** Energy consumption of the module (1A UHV) */
     public static final long ENERGY_CONSUMPTION = (int) GTValues.VP[9];
+    /** One parallel of one recipe slot for one batch */
+    private static final GTRecipe PUMP_RUN = GTRecipeBuilder.empty()
+        .eut(ENERGY_CONSUMPTION)
+        .duration(20)
+        .build()
+        .orElseThrow();
+    public static final MachineSpec<TileEntityModulePump> SPEC = MachineSpec.machineBuilder(TileEntityModulePump.class)
+        .withoutEnergyHatches()
+        .noOverclocks()
+        .parallels((machine, knobs) -> machine.getParallels())
+        .build();
 
     /** New MUI2 parameters */
     private IntegerParameter batchParameter;
@@ -163,13 +179,14 @@ public abstract class TileEntityModulePump extends TileEntityModuleBase implemen
      */
     @Override
     public @NotNull CheckRecipeResult checkProcessing_EM() {
-        if (ENERGY_CONSUMPTION * getParallelRecipes() * getParallels() > getEUVar()) {
+        final int maxParallels = createCalculator(readKnobs()).getParallel();
+        if (ENERGY_CONSUMPTION * getParallelRecipes() * maxParallels > getEUVar()) {
             return CheckRecipeResultRegistry
-                .insufficientPower(ENERGY_CONSUMPTION * getParallelRecipes() * getParallels());
+                .insufficientPower(ENERGY_CONSUMPTION * getParallelRecipes() * maxParallels);
         }
 
         ArrayList<FluidStack> outputs = new ArrayList<>();
-        int usedEUt = 0;
+        int usedParallels = 0;
         // We store the highest batch size as time multiplier
         int maxBatchSize = Math.clamp(batchParameter.getValue(), PUMP_BATCH_MIN, PUMP_BATCH_MAX);
         for (int i = 0; i < getParallelRecipes(); i++) {
@@ -191,7 +208,7 @@ public abstract class TileEntityModulePump extends TileEntityModuleBase implemen
                         }
                     }
                 }
-                int parallels = Math.min(parallelParameters[i].getValue(), getParallels());
+                int parallels = Math.min(parallelParameters[i].getValue(), maxParallels);
                 if (targetOutput != null) {
                     int outputSpace = targetOutput.getCapacity() - targetOutput.getFluidAmount();
                     if (outputSpace < fluid.amount) {
@@ -204,17 +221,21 @@ public abstract class TileEntityModulePump extends TileEntityModuleBase implemen
                 if (parallels > 0 && batchSize > 0) {
                     fluid = fluid.copy();
                     long fluidLong = (long) fluid.amount * parallels * batchSize;
-                    usedEUt += (int) (ENERGY_CONSUMPTION * parallels);
+                    usedParallels += parallels;
                     ParallelHelper.addFluidsLong(outputs, fluid, fluidLong);
                 }
             }
         }
 
-        lEUt = -usedEUt;
+        // the calculator parallel is the sum of the parallels of all recipe slots
+        final OverclockCalculator run = createCalculator(readKnobs()).forRecipe(PUMP_RUN)
+            .setParallel(usedParallels)
+            .calculate();
+        lEUt = -run.getConsumption();
         mOutputFluids = outputs.toArray(new FluidStack[0]);
         eAmpereFlow = 1;
         mEfficiencyIncrease = 10000;
-        mMaxProgresstime = 20 * maxBatchSize;
+        mMaxProgresstime = run.getDuration() * maxBatchSize;
 
         return !outputs.isEmpty() ? CheckRecipeResultRegistry.SUCCESSFUL : CheckRecipeResultRegistry.NO_RECIPE;
     }
@@ -336,7 +357,7 @@ public abstract class TileEntityModulePump extends TileEntityModuleBase implemen
             .put("voltageTier", this.getTier())
             .put("moduleTier", this.tModuleTier)
             .put("motorTier", this.getNeededMotorTier())
-            .put("parallels", this.getParallels());
+            .put("eu_per_parallel", formatNumber(PUMP_RUN.mEUt));
         if (this.getParallelRecipes() > 1) {
             mapBuilder.put("parallel_recipes", this.getParallelRecipes());
         }

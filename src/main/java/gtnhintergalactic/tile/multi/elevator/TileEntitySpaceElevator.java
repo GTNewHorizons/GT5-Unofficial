@@ -61,6 +61,7 @@ import gregtech.api.interfaces.INEIPreviewModifier;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.knob.StructureKnobs;
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
 import gregtech.api.recipe.check.CheckRecipeResult;
@@ -73,7 +74,6 @@ import gregtech.api.util.GTUtil;
 import gregtech.api.util.HatchElementBuilder;
 import gregtech.api.util.IGTHatchAdder;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.misc.spaceprojects.SpaceProjectManager;
 import gtnhintergalactic.GTNHIntergalactic;
 import gtnhintergalactic.client.TooltipUtil;
@@ -276,7 +276,7 @@ public class TileEntitySpaceElevator extends TTMultiblockBase
             .addElement('F', StructureUtility.ofBlock(GregTechAPI.sBlockCasingsSE, 2)) // Internal Structure
             .addElement(
                 'C',
-                GTStructureChannels.SE_MOTOR.use(StructureUtility.ofBlocksTiered(
+                StructureKnobs.SPACE_ELEVATOR_MOTOR.use(StructureUtility.ofBlocksTiered(
                     ElevatorUtil.motorTierConverter(),
                     ElevatorUtil.getMotorTiers(),
                     0,
@@ -891,7 +891,7 @@ public class TileEntitySpaceElevator extends TTMultiblockBase
             .addMiscHatch("0-24", StatCollector.translateToLocal("gt.blockmachines.module.name"), StatCollector.translateToLocal("gt.mbtt.structure.surrounding_central_column"), 2)
             .addStructureInfo("")
             .addStructureFooter(StatCollector.translateToLocal("ig.elevator.structure.SwitchToExtended"))
-            .addSubChannel(GTStructureChannels.SE_MOTOR)
+            .addSubChannel(StructureKnobs.SPACE_ELEVATOR_MOTOR)
             .toolTipFinisher();
         // spotless:on
         return tt;

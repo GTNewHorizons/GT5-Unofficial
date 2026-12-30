@@ -1,4 +1,3 @@
-{color_speed:200%} Speed {color_speed:+{var:speed}%} per {color_name:Heating Coil} Tier
 Build on a Space Station orbiting a Gas Planet
 Right-click the controller with a {color_name:Soldering Iron} to Chunkload
 {hr}

@@ -15,6 +15,7 @@ import java.util.Map;
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -37,10 +38,11 @@ import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.interfaces.tileentity.IOverclockDescriptionProvider;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEHatchInputBus;
 import gregtech.api.objects.XSTR;
-import gregtech.api.objects.overclockdescriber.OverclockDescriber;
+import gregtech.api.recipe.NeiRecipeView;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
@@ -50,6 +52,7 @@ import gregtech.api.structure.error.StructureErrorRegistry;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.ParallelHelper;
 import gregtech.common.gui.modularui.multiblock.TileEntityModuleMinerGui;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
@@ -76,8 +79,7 @@ import tectech.thing.metaTileEntity.multi.base.render.TTRenderedExtendedFacingTe
  *
  * @author minecraft7771
  */
-public abstract class TileEntityModuleMiner extends TileEntityModuleBase
-    implements IOverclockDescriptionProvider, IParametrized {
+public abstract class TileEntityModuleMiner extends TileEntityModuleBase implements IParametrized {
 
     /** Max chance to get a bonus stack from space mining */
     protected static int BONUS_STACK_MAX_CHANCE = 7500;
@@ -87,6 +89,18 @@ public abstract class TileEntityModuleMiner extends TileEntityModuleBase
 
     /** Max distance a mining drone can travel */
     public static final double MAX_DISTANCE = 300D;
+    private static final Knob<Integer> PLASMA_TIER = Knob.ofInt(
+        "gtnhintergalactic:plasma_tier",
+        1,
+        5,
+        tier -> StatCollector.translateToLocal("gt.knob.gtnhintergalactic.plasma_tier." + tier));
+    public static final MachineSpec<TileEntityModuleMiner> SPEC = MachineSpec
+        .machineBuilder(TileEntityModuleMiner.class)
+        .withoutEnergyHatches()
+        .knob(PLASMA_TIER, machine -> machine.lastPlasmaTier)
+        .parallels((machine, knobs) -> machine.getMaxParallels())
+        .duration((machine, knobs) -> Math.max(1D - 0.1D * (knobs.get(PLASMA_TIER) - 1), MIN_RECIPE_TIME_MODIFIER))
+        .build();
 
     // Tiered plasmas, the mining operation uses one of them. Using higher tier plasmas boosts the mining operation
     /** Usage of helium plasma per mining operation */
@@ -139,8 +153,8 @@ public abstract class TileEntityModuleMiner extends TileEntityModuleBase
     public static final String STEP_PARAMETER = "step";
     // endregion
 
-    /** Power object used for displaying in NEI */
-    protected final OverclockDescriber overclockDescriber;
+    protected final NeiRecipeView neiRecipeView;
+    private int lastPlasmaTier = 1;
 
     /** Asteroid outpost that the player can additionally build */
     protected ProjectAsteroidOutpost asteroidOutpost;
@@ -175,7 +189,7 @@ public abstract class TileEntityModuleMiner extends TileEntityModuleBase
     public TileEntityModuleMiner(int aID, String aName, String aNameRegional, int tTier, int tModuleTier,
         int tMinMotorTier) {
         super(aID, aName, aNameRegional, tTier, tModuleTier, tMinMotorTier);
-        overclockDescriber = new ModuleOverclockDescriber((byte) tTier, tModuleTier);
+        neiRecipeView = createNeiRecipeView(tTier, tModuleTier);
     }
 
     /**
@@ -188,7 +202,7 @@ public abstract class TileEntityModuleMiner extends TileEntityModuleBase
      */
     public TileEntityModuleMiner(String aName, int tTier, int tModuleTier, int tMinMotorTier) {
         super(aName, tTier, tModuleTier, tMinMotorTier);
-        overclockDescriber = new ModuleOverclockDescriber((byte) tTier, tModuleTier);
+        neiRecipeView = createNeiRecipeView(tTier, tModuleTier);
     }
 
     @Override
@@ -249,7 +263,6 @@ public abstract class TileEntityModuleMiner extends TileEntityModuleBase
                     .put("voltageTier", this.getTier())
                     .put("moduleTier", this.tModuleTier)
                     .put("motorTier", this.getNeededMotorTier())
-                    .put("parallels", this.getMaxParallels())
                     .build())
             .beginStructureBlock(1, 5, 2, false)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_4th_layer"))
@@ -269,9 +282,15 @@ public abstract class TileEntityModuleMiner extends TileEntityModuleBase
         return tt;
     }
 
+    private static NeiRecipeView createNeiRecipeView(int tier, int moduleTier) {
+        return NeiRecipeView.ofNoOverclock((byte) tier, 1)
+            .withTierLabel(GTValues.TIER_COLORS[tier] + "MK " + moduleTier + EnumChatFormatting.RESET)
+            .withRecipeCheck(recipe -> moduleTier >= recipe.getMetadataOrDefault(IGRecipeMaps.MODULE_TIER, 1));
+    }
+
     @Override
-    public OverclockDescriber getOverclockDescriber() {
-        return overclockDescriber;
+    public NeiRecipeView getNeiRecipeView() {
+        return neiRecipeView;
     }
 
     /**
@@ -376,6 +395,7 @@ public abstract class TileEntityModuleMiner extends TileEntityModuleBase
                         fluidStack,
                         getParallels(fluidStack, getPlasmaUsageFromTier(availablePlasmaTier)));
                     if (result.wasSuccessful()) {
+                        lastPlasmaTier = availablePlasmaTier;
                         cycleDistance();
                         return result;
                     }
@@ -517,11 +537,13 @@ public abstract class TileEntityModuleMiner extends TileEntityModuleBase
         }
 
         // Check how many parallels we can actually do, return if none
-        ParallelHelper helper = new ParallelHelper().setMaxParallel(maxParallels)
+        final OverclockCalculator calculator = new OverclockCalculator().setEUt(GTValues.V[tTier])
+            .setParallel(maxParallels)
+            .forRecipe(tRecipe);
+        ParallelHelper helper = new ParallelHelper().setCalculator(calculator)
             .setRecipe(tRecipe)
             .setFluidInputs(fluidInputs)
             .setItemInputs(inputs)
-            .setAvailableEUt(GTValues.V[tTier])
             .setMachine(this, false, false)
             .setConsumption(true)
             .build();
@@ -743,7 +765,7 @@ public abstract class TileEntityModuleMiner extends TileEntityModuleBase
         }
         float plasmaModifier = asteroidOutpost != null ? 1f - asteroidOutpost.getPlasmaDiscount() : 1f;
         return Math.min(
-            Math.min(getMaxParallels(), parallelParameter.getValue()),
+            Math.min(createCalculator(readKnobs()).getParallel(), parallelParameter.getValue()),
             (int) (plasma.amount / (plasmaUsage * plasmaModifier)));
     }
 
@@ -754,10 +776,11 @@ public abstract class TileEntityModuleMiner extends TileEntityModuleBase
      * @return Boosted recipe time
      */
     protected int getRecipeTime(int unboostedTime, int plasmaTier) {
-        // Reduce recipe time by 10% for every plasma tier above T1
-        return plasmaTier > 0
-            ? (int) ((double) unboostedTime * Math.max((1D - 0.1D * (plasmaTier - 1)), MIN_RECIPE_TIME_MODIFIER))
-            : unboostedTime;
+        if (plasmaTier <= 0) return unboostedTime;
+        return createCalculator(readKnobs().with(PLASMA_TIER, plasmaTier)).setDuration(unboostedTime)
+            .setNoOverclock(true)
+            .calculate()
+            .getDuration();
     }
 
     /**
