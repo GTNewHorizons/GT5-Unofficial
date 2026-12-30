@@ -24,42 +24,44 @@ import tectech.voidcraft.ship.VoidcraftBlueprint;
 import tectech.voidcraft.ship.VoidcraftNbt;
 
 /**
- * Draws the blueprint items (the digitized Voidcraft and the Voidbase blueprint) as the ACTUAL 3D model of the
- * craft they carry — using the same VAO the in-flight fleet renderer draws (see {@link ShipModelBuilder} and
- * {@link VoidcraftShipModelCache}) — in inventory slots, in hand, and when dropped, instead of the single flat
- * texture. The Voidbase blueprint is drawn as a half-transparent cyan hologram; the Voidcraft is drawn solid.
+ * {@link RenderVoidcraftBlueprintItem} is the item renderer for the 3D craft model. The same VAO as the in-flight fleet
+ * renderer is used for both blueprint models through {@link ShipModelBuilder} and {@link VoidcraftShipModelCache}. The
+ * model is used in inventory slots, hand, and dropped items instead of a flat texture. The Voidbase blueprint is a
+ * half-transparent cyan hologram, and the Voidcraft is solid.
  *
  * <p>
- * Registered per item via
- * {@link net.minecraftforge.client.MinecraftForgeClient#registerItemRenderer} (see
- * {@code ClientProxy#registerRenderInfo}). Forge places the model inside the standard 3D item-box transform it
- * applies for block-style item icons, so in slot/hand the model fills the item box ([0,1]³ centered at
- * (0.5, 0.5, 0.5)), scaled so the longest blueprint axis fits the slot; a dropped item is centered at the
- * entity origin instead.
+ * The renderer is registered per item through
+ * {@link net.minecraftforge.client.MinecraftForgeClient#registerItemRenderer} and
+ * {@code ClientProxy#registerRenderInfo}. The model is placed inside the standard 3D item-box transform used by Forge
+ * for block-style item icons. The item box spans 0 to 1 on each axis and is centered at 0.5 on each axis in slots and
+ * hand. The model is scaled so the longest blueprint axis fits the slot. A dropped item is centered at the entity
+ * origin.
  *
  * <p>
- * Stacks without a blueprint payload (empty or corrupt) are not claimed, so the vanilla flat icon renders for
- * them.
+ * Stacks without a blueprint payload are not claimed, so the vanilla flat icon is used. Empty or corrupt payloads are
+ * included in this fallback.
  */
 @SideOnly(Side.CLIENT)
 public class RenderVoidcraftBlueprintItem implements IItemRenderer {
 
-    /** Fraction of the item box the model is scaled to (leaves a small margin inside the slot). */
+    /**
+     * The fraction of the item box used to scale the model. A small margin remains inside the slot.
+     */
     private static final double MODEL_FIT = 0.85;
 
-    /** Scratch for the model-matrix composition (client render thread only). */
+    /** The scratch matrix for model composition on the client render thread. */
     private static final Matrix4f MODEL_MATRIX = new Matrix4f();
 
     /**
-     * The Voidbase blueprint model is drawn as a half-transparent cyan hologram: the tint color and opacity below,
-     * alpha-blended, with depth writes off so the shell is see-through in both directions.
+     * The Voidbase blueprint hologram is half-transparent and cyan. Alpha blending is enabled with depth writes off, so
+     * the shell is see-through in both directions.
      */
     private static final float HOLOGRAM_R = 0.4F;
     private static final float HOLOGRAM_G = 0.9F;
     private static final float HOLOGRAM_B = 1.0F;
     private static final float HOLOGRAM_ALPHA = 0.5F;
 
-    /** Whether this renderer draws the Voidbase blueprint (station) item or the Voidcraft (ship) item. */
+    /** The item kind for this renderer, either the Voidbase blueprint station item or the Voidcraft ship item. */
     private final boolean base;
 
     public RenderVoidcraftBlueprintItem(boolean base) {
@@ -67,17 +69,21 @@ public class RenderVoidcraftBlueprintItem implements IItemRenderer {
     }
 
     /**
+     * Returns the per-cell scale that fits a model into {@link #MODEL_FIT} of the item box. The result is 0 for a
+     * degenerate model.
+     *
      * @param maxAxis the longest blueprint axis in cells
-     * @return the per-cell scale that fits a model of that size into {@link #MODEL_FIT} of the item box (0 for
-     *         a degenerate model)
+     * @return the per-cell scale
      */
     public static double fitScale(int maxAxis) {
         return maxAxis <= 0 ? 0.0 : MODEL_FIT / maxAxis;
     }
 
     /**
+     * Returns whether the stack has a blueprint grid payload.
+     *
      * @param stack the item stack
-     * @return true if the stack carries a blueprint grid payload
+     * @return true when the payload is present
      */
     public static boolean hasBlueprint(ItemStack stack) {
         NBTTagCompound nbt = stack == null ? null : stack.getTagCompound();
@@ -124,19 +130,18 @@ public class RenderVoidcraftBlueprintItem implements IItemRenderer {
             return;
         }
 
-        // Fill the item box (centered at (0.5, 0.5, 0.5) in the transform the caller set up) — or, for a
-        // dropped item, center the model on the entity origin, which the caller already placed.
+        // The item box is centered at (0.5, 0.5, 0.5) in the caller transform. A dropped item is centered on the entity
+        // origin.
         final Matrix4f matrix = MODEL_MATRIX.identity();
         if (type != ItemRenderType.ENTITY) {
             matrix.translate(0.5F, 0.5F, 0.5F);
         }
         matrix.scale((float) fitScale(model.maxAxis()));
-        // The blueprint cells span 0..n-1 on each axis — center them on the origin.
+        // The blueprint cells span 0 to n-1 on each axis. The cells are centered on the origin.
         matrix.translate(-(model.width - 1) / 2.0F, -(model.height - 1) / 2.0F, -(model.depth - 1) / 2.0F);
 
-        // Culling off for the model (the hull is a hollow shell of blocks plus thin cover quads — the back
-        // sides are depth-occluded by the cube volume, so disabling culling only guarantees the faces we want
-        // actually draw).
+        // Culling is disabled for the hollow hull and thin cover quads. Back sides are depth-occluded by the cube
+        // volume, so the wanted faces are drawn.
         final boolean cull = GL11.glIsEnabled(GL11.GL_CULL_FACE);
         final long blend = RenderState.savedBlendFunc();
         final boolean depthMask = GL11.glGetBoolean(GL11.GL_DEPTH_WRITEMASK);
@@ -144,16 +149,14 @@ public class RenderVoidcraftBlueprintItem implements IItemRenderer {
         final float alphaRef = GL11.glGetFloat(GL11.GL_ALPHA_TEST_REF);
         GL11.glDisable(GL11.GL_CULL_FACE);
         if (base) {
-            // The Voidbase blueprint is drawn as a half-transparent cyan hologram: alpha-blended, alpha test
-            // lowered so the 0.5-alpha fragments survive, depth writes off so the shell is see-through in
-            // both directions.
+            // The Voidbase hologram is alpha-blended with a lowered alpha test. Depth writes are off so the shell is
+            // see-through.
             GL11.glAlphaFunc(GL11.GL_GREATER, 0.1F);
             GL11.glEnable(GL11.GL_BLEND);
             GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
             GL11.glDepthMask(false);
         } else {
-            // The Voidcraft renders solid, like a standard 3D item icon (blend off, the stricter 0.5 alpha
-            // test).
+            // The Voidcraft is solid like a standard 3D item icon. Blending is off and the alpha test is stricter.
             GL11.glAlphaFunc(GL11.GL_GREATER, 0.5F);
             GL11.glDisable(GL11.GL_BLEND);
         }

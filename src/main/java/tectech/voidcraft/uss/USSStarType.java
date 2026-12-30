@@ -4,14 +4,13 @@ package tectech.voidcraft.uss;
  * Star class of an ignited Unstable Solar System.
  *
  * <p>
- * The star class is chosen by the <strong>ignition item</strong> — the controller in the controller slot carries it
- * (see {@link tectech.voidcraft.item.ItemUSSController}) — and is not derived from the spacetime tier. The tier
- * still scales the star's rendering size and the miner's ore band; the type drives the lifespan table
- * ({@link USSConstants#lifespanForType}) and what a Starlifter can mine from it.
+ * The star class is provided by the <strong>ignition item</strong> through the controller in the controller slot. The
+ * spacetime tier does not provide the class. The tier still scales rendering size and the miner ore band. The type
+ * drives the lifespan table ({@link USSConstants#lifespanForType}) and what a Starlifter can mine.
  *
  * <p>
- * Sixteen classes in ignition order (the controller item's meta is the ordinal); each class's data (colors, size
- * range, materials, evolution target) lives in the catalog ({@link USSStarCatalog}).
+ * Sixteen classes are in ignition order, and the controller item meta is the ordinal. Each class has colors, a size
+ * range, materials, and an evolution target in the catalog ({@link USSStarCatalog}).
  *
  * @see USSStarCatalog
  * @see USSConstants

@@ -26,11 +26,7 @@ import tectech.voidcraft.ship.VoidcraftStatBreakdown.Part;
 import tectech.voidcraft.ship.VoidcraftStatBreakdown.Stat;
 import tectech.voidcraft.ship.VoidcraftStats;
 
-/**
- * What the assembler controller screen shows for one readout: the status lines, the stat rows (each with its
- * source breakdown for the tooltip) and the problem lines. Built once per readout on the client — the stats are
- * computed from the synced build, so they match what the digitized item will carry.
- */
+/** The screen model has status, stats, and problems for one readout. */
 final class AssemblerScreenView {
 
     static final int C_LABEL = 0xFF9DB0C8;
@@ -44,7 +40,6 @@ final class AssemblerScreenView {
     private static final String KEY = "tt.voidcraft.gui.assembler.";
     private static final String PROBLEM_KEY = "GT5U.gui.text.recipe_result.";
 
-    /** One stat row: its label, value and the tooltip that breaks it down. */
     static final class StatRow {
 
         final String label;
@@ -60,7 +55,6 @@ final class AssemblerScreenView {
         }
     }
 
-    /** One problem or warning line. */
     static final class Line {
 
         final String text;
@@ -91,7 +85,6 @@ final class AssemblerScreenView {
         this.problems = problems;
     }
 
-    /** True when the hologram should show the build in the problem tint. */
     boolean hasProblems() {
         return !readout.errors()
             .isEmpty();
@@ -163,7 +156,6 @@ final class AssemblerScreenView {
         }
     }
 
-    /** The plain text of a problem key (its lang entry without the colour codes). */
     static String problemText(AssemblerReadout.Problem problem) {
         String key = PROBLEM_KEY + problem.key;
         String text = translateToLocalFormatted(key, (Object[]) problem.args());
@@ -310,7 +302,6 @@ final class AssemblerScreenView {
         }
     }
 
-    /** The display name of a breakdown source. */
     static String sourceName(String source) {
         VoidcraftComponent component = VoidcraftStatBreakdown.componentOf(source);
         if (component != null) {

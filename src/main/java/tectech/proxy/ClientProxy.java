@@ -53,22 +53,19 @@ public class ClientProxy extends CommonProxy {
         MinecraftForgeClient.registerItemRenderer(Item.getItemFromBlock(eyeOfHarmonyRenderBlock), new ItemRenderEOH());
         ClientRegistry.bindTileEntitySpecialRenderer(TileEntityEyeOfHarmony.class, new EOHTileEntitySR());
 
-        // Voidcraft (EoH rework, Phase 3) — the ship hologram: the actual digitized ship rendered as a 3D model
         ClientRegistry.bindTileEntitySpecialRenderer(TileEntityVoidcraftShip.class, new RenderVoidcraftShip());
-        // The fleet's mining/construction lasers draw in the world-last pass (after the EoH space shell has
-        // written its depth): the tile-entity pass fills the queue, this handler drains it once per frame.
+        // Beam rendering runs in the world-last pass after the EoH space shell writes depth. The tile-entity pass fills
+        // the queue. The world-last handler drains the queue once per frame.
         MinecraftForge.EVENT_BUS.register(new RenderVoidcraftShip.BeamWorldLastRenderer());
-        // The assemblers' scan wireframe, scanning planes and preview hologram draw in the same world-last
-        // pass (same ordering guarantees as the fleet beams).
+        // Assembler scan effects use the same world-last pass as the fleet beams.
         MinecraftForge.EVENT_BUS.register(new RenderVoidcraftAssembler());
-        // The Dimensional Gateways' openings (a window into the system) draw in the same world-last pass.
+        // Gateway openings use the same world-last pass.
         MinecraftForge.EVENT_BUS.register(new tectech.voidcraft.render.RenderGatewayPortal());
-        // The supernova/hypernova show's client sparks emit from the client tick — the EoH tile renderer only
-        // reports which stars are mid-show.
+        // Supernova and hypernova sparks emit from the client tick. The EoH tile renderer reports which stars are
+        // mid-show.
         MinecraftForge.EVENT_BUS.register(new USSStarFX());
 
-        // The blueprint items (ship + base) render the actual 3D model of the craft they carry, in inventory,
-        // in hand and when dropped, instead of a single flat texture.
+        // Blueprint items render 3D craft models in inventory, hand, and dropped form.
         MinecraftForgeClient.registerItemRenderer(ItemVoidcraft.INSTANCE, new RenderVoidcraftBlueprintItem(false));
         MinecraftForgeClient
             .registerItemRenderer(ItemVoidbaseBlueprint.INSTANCE, new RenderVoidcraftBlueprintItem(true));
@@ -82,10 +79,10 @@ public class ClientProxy extends CommonProxy {
 
         RenderInit.onAtlasStitched(RenderForgeOfGods::reload);
         RenderInit.onResourceReload(EOHRenderingUtils::reloadShaders);
-        // The shaded USS star family (surface / corona / shock front) — falls back to the legacy look when absent.
+        // Shaded USS stars fall back to the legacy look when their shaders are absent.
         RenderInit.onResourceReload(USSStarRenderer::reload);
-        // The voidcraft shader family (color / beam / ripple) rebakes on resource reload — the model cache and
-        // every baked VAO go with it (VoidcraftShaders.reload cascades the release).
+        // `VoidcraftShaders.reload()` rebakes shaders on resource reload. The reload releases the model cache and baked
+        // VAOs.
         RenderInit.onResourceReload(VoidcraftShaders::reload);
     }
 

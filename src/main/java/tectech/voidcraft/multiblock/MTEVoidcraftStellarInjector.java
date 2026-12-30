@@ -15,11 +15,11 @@ import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import tectech.voidcraft.ship.VoidcraftComponent;
 
 /**
- * The Stellar Injector (7×7×12) — a Voidcraft multiblock component: one controller block (the stats carrier) and
- * 587 plain casing blocks. Dormant in-world (its base class runs no recipe); its structure is validated by its own
- * {@link #checkMachine}, and the assemblers digitize it (stats included) iff that structure is formed. The
- * star-feeding injector the component provides is an internal of the Unstable Solar System, contributed by the base
- * that carries it — never an in-world machine. Station-only: a ship build containing it is rejected.
+ * The Stellar Injector is a 7 by 7 by 12 Voidcraft multiblock with one controller block and 587 plain casing blocks.
+ * The base class does not run a recipe. The structure is validated by {@link #checkMachine}. A formed structure is
+ * required before the component is digitized with stats by assemblers. The injector is an internal Unstable Solar
+ * System component contributed by the host base. The injector is not an in-world machine. Station-only structures are
+ * rejected in ship blueprints.
  */
 public class MTEVoidcraftStellarInjector extends MTEVoidcraftMultiblockBase {
 

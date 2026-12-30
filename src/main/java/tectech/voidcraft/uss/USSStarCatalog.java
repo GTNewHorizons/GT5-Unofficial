@@ -3,21 +3,17 @@ package tectech.voidcraft.uss;
 import gregtech.api.enums.Materials;
 
 /**
- * The Voidcraft star catalog — the sixteen star classes registered into the registration-based system
- * ({@link USSStarRegistry}); the {@code id} is the star's stable key (the lowercased enum name) and the
- * {@code type} field is the <em>display</em> name ("Red Dwarf", "Yellow Dwarf", ...).
+ * {@link USSStarCatalog} is the catalog of Voidcraft star classes registered into {@link USSStarRegistry}. The id is
+ * the lowercased enum name and is the stable key. The type field is the display name.
  *
  * <p>
- * <strong>Placeholder note.</strong> The colors and the evolution targets follow the star-evolution design table;
- * the sizes are tuned per class (dwarfs 0.05–0.75, neutron star 0.15–0.25, quark star 1.2–1.8, giants up to 10.0 —
- * the rendered size is (2/3)·√size, so the top end compresses). The remaining fields (weights,
- * luminosity, planet range, ripple range, texture) are reasonable, valid starting values to be tuned by game
- * design. Each star produces 1–3 of its three materials as starlifter fluids (a zero-capacity slot produces
- * none), with per-fluid capacities in millions of mB. The materials are "primarily fluids" (stellar composition).
+ * The catalog data has colors and evolution targets. Sizes and other fields are starting values for game design.
+ * Starlifter fluids are produced from the material slots, with capacities in millions of mB. A zero-capacity slot has
+ * zero fluid output.
  *
  * <p>
- * Call {@link #registerAll()} once (idempotent) to populate the registry. Bare-JVM safe: only
- * {@link Materials}/{@link java.util.function.Supplier} data.
+ * The registry is populated once by {@link #registerAll()}, which is idempotent. The catalog is bare-JVM safe. The
+ * backing data is limited to {@link Materials} and {@link java.util.function.Supplier} data.
  */
 public final class USSStarCatalog {
 
@@ -28,7 +24,8 @@ public final class USSStarCatalog {
     }
 
     /**
-     * Register the sixteen catalog stars into the {@link USSStarRegistry}. Idempotent — a second call is a no-op.
+     * The catalog stars are registered into {@link USSStarRegistry} by this method. The registry is unchanged by a
+     * second call.
      */
     public static synchronized void registerAll() {
         if (registered) {
@@ -104,7 +101,7 @@ public final class USSStarCatalog {
                 .rippleRange(16, 64)
                 .texture("star_white_dwarf")
                 .evolutionTarget("black_dwarf")
-                .color(0xFF9FC8FF) // light blue
+                .color(0xFF9FC8FF) // The tint is light blue.
                 .shellColor(0xFFFFFFFF) // white
                 .build());
 
@@ -122,8 +119,8 @@ public final class USSStarCatalog {
                 .rippleRange(8, 32)
                 .texture("star_black_dwarf")
                 .evolutionTarget(null)
-                .color(0xFF15181D) // near black
-                .shellColor(0xFF585E68) // dark gray
+                .color(0xFF15181D) // The tint is near black.
+                .shellColor(0xFF585E68) // The tint is dark gray.
                 .build());
 
         USSStarRegistry.register(
@@ -140,8 +137,8 @@ public final class USSStarCatalog {
                 .rippleRange(32, 96)
                 .texture("star_blue_giant")
                 .evolutionTarget("red_supergiant")
-                .color(0xFF9FC8FF) // light blue
-                .shellColor(0xFF9FC8FF) // light blue
+                .color(0xFF9FC8FF) // The tint is light blue.
+                .shellColor(0xFF9FC8FF) // The tint is light blue.
                 .build());
 
         USSStarRegistry.register(
@@ -177,7 +174,7 @@ public final class USSStarCatalog {
                 .texture("star_supernova")
                 .evolutionTarget("black_hole")
                 .color(0xFF9040D0) // purple
-                .shellColor(0xFF9FC8FF) // light blue
+                .shellColor(0xFF9FC8FF) // The tint is light blue.
                 .renderType(USSStarRenderType.SUPERNOVA)
                 .build());
 
@@ -231,7 +228,7 @@ public final class USSStarCatalog {
                 .rippleRange(32, 96)
                 .texture("star_blue_supergiant")
                 .evolutionTarget("hypernova")
-                .color(0xFF2040C0) // deep blue
+                .color(0xFF2040C0) // The tint is deep blue.
                 .shellColor(0xFF4A6AE0) // blue
                 .build());
 
@@ -249,7 +246,7 @@ public final class USSStarCatalog {
                 .rippleRange(48, 128)
                 .texture("star_hypernova")
                 .evolutionTarget("neutron_star")
-                .color(0xFF39FF14) // neon green
+                .color(0xFF39FF14) // The tint is neon green.
                 .shellColor(0xFFFF60C0) // pink
                 .renderType(USSStarRenderType.HYPERNOVA)
                 .build());
@@ -269,7 +266,7 @@ public final class USSStarCatalog {
                 .texture("star_neutron_star")
                 .evolutionTarget("magnetar")
                 .color(0xFF40E0E0) // cyan
-                .shellColor(0xFF9FC8FF) // light blue
+                .shellColor(0xFF9FC8FF) // The tint is light blue.
                 .build());
 
         USSStarRegistry.register(
@@ -287,7 +284,7 @@ public final class USSStarCatalog {
                 .texture("star_magnetar")
                 .evolutionTarget(null)
                 .color(0xFF40E0E0) // cyan
-                .shellColor(0xFF9FC8FF) // light blue
+                .shellColor(0xFF9FC8FF) // The tint is light blue.
                 .renderType(USSStarRenderType.MAGNETAR)
                 .build());
 
@@ -329,7 +326,7 @@ public final class USSStarCatalog {
     }
 
     /**
-     * Test hook: reset the {@link #registered} flag so {@link #registerAll()} can run again after a
+     * The registered flag is set to false so {@link #registerAll()} can run again after
      * {@link USSStarRegistry#clear()}.
      */
     public static synchronized void resetForTests() {

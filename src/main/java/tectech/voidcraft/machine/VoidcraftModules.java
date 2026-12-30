@@ -14,9 +14,8 @@ import tectech.voidcraft.uss.MTEUnstableSolarSystem;
 import tectech.voidcraft.uss.USSModuleDock;
 
 /**
- * Finding the Eye of Harmony a module (Gateway, Storage Bay) is docked on — see {@link USSModuleDock} for the
- * geometry. Both sides can call it: the server links the module, the client uses it to find the system's star for the
- * Gateway's window.
+ * {@link VoidcraftModules} is the resolver for the Eye of Harmony of a docked module. The module is linked by the
+ * server, and the host star is used for the Gateway window by the client. See {@link USSModuleDock} for the geometry.
  */
 public final class VoidcraftModules {
 
@@ -27,12 +26,12 @@ public final class VoidcraftModules {
     }
 
     /**
-     * The window cell the module docks on (the center of the Eye of Harmony face behind it).
+     * Returns the window cell at the center of the Eye of Harmony face behind the module.
      *
      * @param base    the module controller
-     * @param facing  the module's facing
-     * @param upSteps how far above the controller the module's center axis runs
-     * @param depth   the module's depth
+     * @param facing  the module facing
+     * @param upSteps the distance from the controller to the module center axis
+     * @param depth   the module depth
      */
     public static int[] window(IGregTechTileEntity base, ExtendedFacing facing, int upSteps, int depth) {
         return USSModuleDock.window(
@@ -43,15 +42,15 @@ public final class VoidcraftModules {
             depth);
     }
 
-    /** @return the sphere center behind the module (where the system's star renders) */
+    /** Returns the sphere center behind the module for the system star rendering. */
     public static int[] center(IGregTechTileEntity base, ExtendedFacing facing, int upSteps, int depth) {
         return USSModuleDock.center(window(base, facing, upSteps, depth), offsets(facing.getRelativeBackInWorld()));
     }
 
     /**
-     * The formed Eye of Harmony the module is docked on, or null: one of the six controller candidates around the
-     * center behind the module, whose own center is that center, and which is not the cell the module docks on (the
-     * front face, where the controller sits, takes no module).
+     * Returns the formed Eye of Harmony docked on the module, or null. The host is one of six controller candidates
+     * around the center behind the module. The candidate center must match the computed center. The window cell is
+     * skipped. Cells without a loaded block are skipped. The front face is not a module cell.
      */
     public static MTEUnstableSolarSystem findHost(IGregTechTileEntity base, ExtendedFacing facing, int upSteps,
         int depth) {

@@ -4,13 +4,13 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 
 /**
- * Per-cell face visibility for the ship hologram (adapted from the Amazing Trophies complex-model renderer,
- * which renders trophy structures out of real blocks with face culling).
+ * Per-cell face visibility for the ship hologram (adapted from the Amazing Trophies complex-model renderer, which
+ * renders trophy structures out of real blocks with face culling).
  *
  * <p>
- * A face is hidden when the neighbor cell in that direction is a solid component block (hologram neighbors
- * are not in the world, so {@link net.minecraft.client.renderer.RenderBlocks}' neighbor checks cannot be used —
- * the culling is precomputed from the blueprint grid instead).
+ * A face is hidden when the neighbor cell in that direction is a solid component block (hologram neighbors are not in
+ * the world, so {@link net.minecraft.client.renderer.RenderBlocks}' neighbor checks cannot be used: the culling is
+ * precomputed from the blueprint grid instead).
  */
 @SideOnly(Side.CLIENT)
 public final class ShipRenderFacesInfo {
@@ -79,9 +79,6 @@ public final class ShipRenderFacesInfo {
         this.zPositive = v;
     }
 
-    /**
-     * @return true when every face is hidden (the cell is fully enclosed — skip it entirely)
-     */
     public boolean allHidden() {
         return !xNeg && !xPositive && !yNeg && !yPositive && !zNeg && !zPositive;
     }

@@ -9,16 +9,16 @@ import java.util.Random;
 import gregtech.api.enums.Materials;
 
 /**
- * The creative debug items' hooks on the machine (add satellites or shell units, step the injector, deplete the
- * star, scan ripples, set the size or lifespan, force the expiry).
+ * The creative debug hooks for the Unstable Solar System machine.
  *
  * <p>
- * Split out of {@link MTEUnstableSolarSystem} (it owns the machine state; this class holds the behaviour and reads and
- * writes that state through {@link #m}).
+ * The class has debug hooks for satellites and shell units, injector steps, star reserves, ripple reveals, star size,
+ * and lifespan. The machine state belongs to {@link MTEUnstableSolarSystem}. This class reads and writes that state
+ * through {@link #m}.
  */
 final class USSDebugTools {
 
-    /** The machine this belongs to. */
+    /** The machine state is available through {@code m}. */
     final MTEUnstableSolarSystem m;
 
     USSDebugTools(MTEUnstableSolarSystem m) {
@@ -26,11 +26,11 @@ final class USSDebugTools {
     }
 
     /**
-     * Debug path: add Dyson Swarm satellites to this star (no resource cost), clamped by the remaining capacity.
+     * Dyson Swarm satellites are added without a resource cost, up to the remaining star capacity.
      *
      * @param amount the satellites to add
-     * @return the satellites actually added (0 when the star is not ignited, the swarm is saturated, or the
-     *         amount is non-positive)
+     * @return the satellites actually added, or 0 when the star is not ignited, the swarm is saturated, or the amount
+     *         is non-positive
      */
     public long debugAddDysonSatellites(long amount) {
         if (m.uss == null || !m.uss.isIgnited() || amount <= 0L) {
@@ -49,13 +49,13 @@ final class USSDebugTools {
     }
 
     /**
-     * Debug path: add units to the star's non-Dyson infrastructure shell (the Stellar Injector or the Stellar
-     * Gravitational Lens — no resource cost), clamped by the remaining capacity.
+     * Stellar Injector or Stellar Gravitational Lens shell units are added without a resource cost, up to the remaining
+     * star shell capacity.
      *
-     * @param type   the shell's type (a star-scale type)
+     * @param type   the shell type, which is a star-scale type
      * @param amount the units to add
-     * @return the units actually added (0 when the star is not ignited, the shell is saturated, or the amount is
-     *         non-positive)
+     * @return the units actually added, or 0 when the star is not ignited, the shell is saturated, or the amount is
+     *         non-positive
      */
     public long debugAddStarShellUnits(int type, long amount) {
         if (m.uss == null || !m.uss.isIgnited() || amount <= 0L) {
@@ -77,10 +77,10 @@ final class USSDebugTools {
     }
 
     /**
-     * Debug path: one cycle of the Stellar Injector's size step with no tick pacing and no resource cost — the
-     * injector buffer is bypassed. Requires the star's shell to be fully built and the star below its size cap.
+     * The Stellar Injector size step is immediate and is free of resource cost. The injector buffer is bypassed. The
+     * star shell must be fully built and the star must be below the size cap.
      *
-     * @return the star's new size (0.0 when nothing was stepped)
+     * @return the new star size, or 0.0 when the size did not change
      */
     public double debugStepInjector() {
         if (m.uss == null || !m.uss.isIgnited()) {
@@ -103,12 +103,12 @@ final class USSDebugTools {
     }
 
     /**
-     * Debug path: deplete a fraction of the star's PRIMARY material reserve — the stellar evolution's
-     * {@code primaryFraction} read (no resource cost). Each primary material loses the fraction of its
-     * ignition-time amount (clamped at 0); a never-siphoned star starts from the full reserve.
+     * A fraction of the star's primary material reserve is depleted without a resource cost. Each primary material
+     * loses the fraction of the ignition-time amount, clamped at 0. A star that was never siphoned starts from the full
+     * reserve.
      *
-     * @param fraction the depletion fraction (negative clamped to 0)
-     * @return the units depleted across all materials (0 when not ignited or nothing left to deplete)
+     * @param fraction the depletion fraction, with negative values clamped to 0
+     * @return the units depleted across all materials, or 0 when the star is not ignited or the reserve is empty
      */
     public long debugDepleteStarPrimary(double fraction) {
         if (m.uss == null || !m.uss.isIgnited() || fraction <= 0.0) {
@@ -143,12 +143,12 @@ final class USSDebugTools {
     }
 
     /**
-     * Debug path: reveal (scan) the first ripple whose Continuum Stabilizer shell is not fully built and add units
-     * there (no resource cost) — the target's saturation moves the effect to the next ripple.
+     * The first ripple with an incomplete Continuum Stabilizer shell is revealed. Units are added there without a
+     * resource cost, and a saturated shell moves the target to the next ripple.
      *
-     * @param amount the units to add (clamped by that shell's remaining capacity)
-     * @return the units actually added (0 when the star is not ignited, no ripple has shell room, or the amount is
-     *         non-positive)
+     * @param amount the units to add, clamped by the shell's remaining capacity
+     * @return the units actually added, or 0 when the star is not ignited, the shell capacity is full, or the amount is
+     *         non-positive
      */
     public long debugAddStabilizerToNextRipple(long amount) {
         int index = debugStabilizerTargetRipple();
@@ -173,8 +173,9 @@ final class USSDebugTools {
     }
 
     /**
-     * @return the index of the first ripple whose Continuum Stabilizer shell is not fully built (-1 when the star
-     *         is not ignited or every ripple's shell is full)
+     * The first ripple with an incomplete Continuum Stabilizer shell is targeted.
+     *
+     * @return the ripple index, or -1 when the star is not ignited or every shell is full
      */
     public int debugStabilizerTargetRipple() {
         if (m.uss == null || !m.uss.isIgnited()) {
@@ -188,12 +189,11 @@ final class USSDebugTools {
     }
 
     /**
-     * Debug path: reveal (scan) random ripple points — up to {@code count} UNREVEALED ripples picked at random (no
-     * resource cost). A point is revealed exactly once (an already-revealed point is never re-picked).
+     * Random ripple points are revealed without a resource cost. Up to {@code count} unrevealed ripples are picked at
+     * random, and each point is revealed exactly once.
      *
      * @param count the maximum number of ripple points to reveal
-     * @return the ripple points actually revealed (0 when the star is not ignited or every ripple point is already
-     *         revealed)
+     * @return the ripple points actually revealed, or 0 when the star is not ignited or every point is already revealed
      */
     public int debugScanRandomRipples(int count) {
         if (m.uss == null || !m.uss.isIgnited() || count <= 0) {
@@ -223,10 +223,10 @@ final class USSDebugTools {
     }
 
     /**
-     * Debug path: set the star's size to the injector's cap (1.5× the original sampled size — no resource cost, the
-     * injector's shell and buffer requirements are bypassed).
+     * The star size is set to the injector cap, which is 1.5 times the original sampled size. The step is free of
+     * resource cost. The injector shell and buffer requirements are bypassed by the step.
      *
-     * @return the star's new size (0.0 when the star is not ignited or already at the cap)
+     * @return the new star size, or 0.0 when the star is not ignited or already at the cap
      */
     public double debugSetStarSizeToCap() {
         double cap = m.infrastructure.starSizeCap();
@@ -239,10 +239,10 @@ final class USSDebugTools {
     }
 
     /**
-     * Debug path: set the star's remaining lifespan (no resource cost).
+     * The star's remaining lifespan is set without a resource cost.
      *
      * @param ticks the new remaining lifespan in machine ticks
-     * @return the new remaining lifespan (0 when the star is not ignited or the ticks are non-positive)
+     * @return the new remaining lifespan, or 0 when the star is not ignited or the ticks are non-positive
      */
     public long debugSetLifespanTicks(long ticks) {
         if (m.uss == null || !m.uss.isIgnited() || ticks <= 0L) {
@@ -253,10 +253,10 @@ final class USSDebugTools {
     }
 
     /**
-     * Debug path: force the star's expiry NOW (the expiry pipeline runs on the spot — evolution auto-ignites the
-     * new star on the upgraded controller, or the system terminates and the controller is consumed).
+     * The star expiry is forced immediately. Evolution auto-ignites the new star on the upgraded controller, or the
+     * system terminates and the controller is consumed.
      *
-     * @return true when the expiry pipeline ran (false when the star is not ignited)
+     * @return true when the expiry pipeline ran, or false when the star is not ignited
      */
     public boolean debugForceExpiry() {
         if (m.uss == null || !m.uss.isIgnited()) {

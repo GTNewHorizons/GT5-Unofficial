@@ -3,18 +3,18 @@ package tectech.voidcraft.uss;
 import gregtech.api.enums.Materials;
 
 /**
- * Phase 4 pass 5.1: the display color of a USS planet — the average RGB of its three ore materials (from the GT
- * material registry) as an opaque ARGB int.
+ * The display color of a USS planet is the average RGB of three ore materials from the GT material registry, stored as
+ * an opaque ARGB integer.
  *
  * <p>
- * Pass 9: the USS planets render as TEXTURED CUBES of their IORE dimension-display blocks (see
- * {@code EOHRenderingUtils#renderUSSOrbits}) — the type is its texture. This color is the FALLBACK tint: the
- * proven tinted-sphere fallback when a dimension key cannot resolve to a registered block (mod absent / renamed),
- * and it ties each planet to the ORES it yields (a copper-ore planet reads copper).
+ * USS planets render as textured cubes of their IORE dimension-display blocks through
+ * {@code EOHRenderingUtils#renderUSSOrbits}. The texture is selected by the planet type. The fallback tint is a tinted
+ * sphere used when a dimension key cannot resolve to a registered block because a mod is absent or renamed. The
+ * fallback tint is linked to the ore materials of each planet, so a copper-ore planet has a copper tint.
  *
  * <p>
- * Pure data: unit-testable in the bare JVM (the {@link Materials} enum is plain registry data; only
- * {@code Fluid}/{@code FluidStack} construction is unsafe there).
+ * The color data is bare-JVM safe because the {@link Materials} enum is plain registry data. Only {@code Fluid} and
+ * {@code FluidStack} construction is unsafe in a bare JVM.
  */
 public final class USSPlanetColor {
 
@@ -24,8 +24,8 @@ public final class USSPlanetColor {
 
     /**
      * @param definition a registered planet definition (null → white fallback)
-     * @return opaque ARGB (alpha 0xFF); white ({@code 0xFFFFFFFF}) when none of the ore materials carries a usable
-     *         color
+     * @return opaque ARGB with alpha 0xFF. White ({@code 0xFFFFFFFF}) is the fallback when the definition is null or
+     *         the ore materials have invalid colors
      */
     public static int colorFor(USSPlanetDefinition definition) {
         if (definition == null) {

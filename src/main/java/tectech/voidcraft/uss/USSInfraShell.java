@@ -1,14 +1,10 @@
 package tectech.voidcraft.uss;
 
 /**
- * The triangle-shell geometry of the star-scale infrastructure (the Dyson Swarm + the constructor-built shells):
- * a latitude-row lattice of near-equilateral triangles over a sphere, one row per pole-to-pole arc step, the
- * triangle COUNT of the shell as a PURE function of (radius, triangle edge) — the server derives a target's
- * BUILD CAPACITY from it (one structure unit per triangle), the client bakes the same mesh it renders. One
- * formula, one count, both sides.
+ * Computes a triangle-shell mesh from a radius and triangle edge.
  *
  * <p>
- * Bare JVM (floats + ints only — no MC types).
+ * The server and client use the same pure calculation. Each triangle represents one structure unit of build capacity.
  */
 public final class USSInfraShell {
 
@@ -17,9 +13,10 @@ public final class USSInfraShell {
     }
 
     /**
-     * The shell's latitude rows: the pole-to-pole span split so each row's arc height equals the equilateral
-     * triangle's height for the given edge — (√3/2) × edge — so the panels keep their shape from equator to
-     * pole (minimum 2 rows).
+     * Computes latitude rows from the sphere radius and triangle edge.
+     *
+     * <p>
+     * The row height is sqrt(3) / 2 times the edge. At least two rows are used.
      */
     public static int rowCount(float radius, float edge) {
         final float rowHeight = (float) Math.sqrt(3) * 0.5f * edge;
@@ -27,8 +24,7 @@ public final class USSInfraShell {
     }
 
     /**
-     * A row's longitude segments: its mid-latitude circumference over the edge, minimum 6 (the pole rows close
-     * the shell in a six-panel cap).
+     * Computes longitude segments for one latitude row with a minimum of six.
      */
     public static int rowSegments(float radius, int row, int rows, float edge) {
         final float mid = -((float) Math.PI / 2f) + (float) Math.PI * (row + 0.5f) / rows;
@@ -37,8 +33,10 @@ public final class USSInfraShell {
     }
 
     /**
-     * A row's emitted triangles: an interior row emits two per segment (the up and down panels); a pole row
-     * emits one — its degenerate twin collapses to the pole vertex and is dropped.
+     * Returns emitted triangles for one row.
+     *
+     * <p>
+     * Interior rows have two triangles per segment. Pole rows have one because the twin triangle is dropped.
      */
     public static int rowTriangles(int segments, int row, int rows) {
         if (rows > 2 && row > 0 && row < rows - 1) {
@@ -48,8 +46,7 @@ public final class USSInfraShell {
     }
 
     /**
-     * The shell's full triangle count at (radius, edge) — the build CAPACITY a target's shell offers (one
-     * structure unit per triangle), and the mesh's total panel count the renderer fills fractionally.
+     * Computes the full triangle count for a radius and edge.
      */
     public static long triangleCount(float radius, float edge) {
         final int rows = rowCount(radius, edge);

@@ -6,23 +6,19 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 
 /**
- * The USS global variable space — the "global variable list" of the programming framework (user spec:
- * "Voidcraft can write and read from a global variable list that is stored in the USS … the value is always a
- * string and the X is a number from 0 to 255. This allows sending commands to Voidcraft externally and
- * communicating data out of the USS").
+ * The USS global variable space stores strings in fixed slots.
  *
  * <p>
- * 256 slots, each holding a string. An UNWRITTEN slot reads as the empty string; an explicit empty write is
- * recorded (a written slot and an unwritten one differ in {@link #isWritten(int)}).
+ * An unwritten slot reads as the empty string. An explicit empty write is recorded, so written and unwritten slots
+ * differ through {@link #isWritten(int)}.
  *
  * <p>
- * Immutable (copy-on-write — {@link #set(int, String)} returns a NEW instance), NBT round-trip is SPARSE (only
- * written slots are serialized), null-safe, and pure — bare-JVM testable (see {@code USSVariableSpaceTest}).
- * It lives on the USS (Phase C wiring) so ships, external machines, and the (next-pass) UI all share one space.
+ * The space is immutable and copy-on-write. {@link #set(int, String)} returns a new instance. NBT round-trip is sparse
+ * and serializes only written slots. The space is null-safe, pure, and testable in a bare JVM. Ships, external
+ * machines, and the UI share one space on the USS.
  */
 public final class USSVariableSpace {
 
-    /** The number of slots (user-pinned: 0..255). */
     public static final int SLOT_COUNT = 256;
 
     private final String[] slots;
@@ -31,14 +27,14 @@ public final class USSVariableSpace {
         this.slots = slots;
     }
 
-    /** A fresh space with all 256 slots unwritten. */
+    /** A fresh space has all slots unwritten. */
     public static USSVariableSpace fresh() {
         return new USSVariableSpace(new String[SLOT_COUNT]);
     }
 
     /**
-     * @param slot the slot (0..255)
-     * @return the slot's string — {@code ""} when unwritten or the slot is out of range
+     * @param slot the slot from 0 through 255
+     * @return the slot string, or the empty string when the slot is unwritten or out of range
      */
     public String get(int slot) {
         if (slot < 0 || slot >= SLOT_COUNT) {
@@ -48,17 +44,19 @@ public final class USSVariableSpace {
         return value == null ? "" : value;
     }
 
-    /** @param slot the slot (0..255; out of range → false) */
+    /**
+     * @param slot the slot from 0 through 255. Out-of-range slots return false.
+     */
     public boolean isWritten(int slot) {
         return slot >= 0 && slot < SLOT_COUNT && slots[slot] != null;
     }
 
     /**
-     * Copy-on-write set.
+     * The method writes a slot using copy-on-write.
      *
-     * @param slot  the slot (0..255; out of range → this instance, unchanged)
-     * @param value the string (null → {@code ""})
-     * @return a NEW space with the slot written (or this instance when the slot is out of range)
+     * @param slot  the slot from 0 through 255. An out-of-range slot returns this instance unchanged.
+     * @param value the string, or null for the empty string
+     * @return a new space with the slot written, or this instance when the slot is out of range
      */
     public USSVariableSpace set(int slot, String value) {
         if (slot < 0 || slot >= SLOT_COUNT) {
@@ -69,7 +67,7 @@ public final class USSVariableSpace {
         return new USSVariableSpace(copy);
     }
 
-    /** The number of written slots. */
+    /** The method returns the number of written slots. */
     public int writtenCount() {
         int n = 0;
         for (String value : slots) {
@@ -82,9 +80,7 @@ public final class USSVariableSpace {
 
     // region NBT
 
-    /**
-     * @return a SPARSE NBT list of {@code {i: slot, s: value}} compounds (written slots only)
-     */
+    /** @return a sparse NBT list of slot and value compounds for written slots only */
     public NBTTagList writeToNBT() {
         NBTTagList list = new NBTTagList();
         for (int i = 0; i < SLOT_COUNT; i++) {
@@ -99,14 +95,15 @@ public final class USSVariableSpace {
     }
 
     /**
-     * @param list the list as written by {@link #writeToNBT()} (may be null)
-     * @return the space — NEVER null; out-of-range slots and non-compound entries are dropped
+     * @param list the list written by {@link #writeToNBT()}, or null
+     * @return the space, which is never null. Out-of-range slots and non-compound entries are dropped.
      */
     public static USSVariableSpace readFromNBT(NBTTagList list) {
         String[] slots = new String[SLOT_COUNT];
         if (list != null) {
             for (int i = 0; i < list.tagCount(); i++) {
-                Object tag = list.tagList.get(i); // raw element (1.7.10 NBTTagList has no untyped get(int))
+                Object tag = list.tagList.get(i); // raw element because NBTTagList in 1.7.10 does not have an untyped
+                                                  // get(int)
                 if (!(tag instanceof NBTTagCompound)) {
                     continue;
                 }

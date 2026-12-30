@@ -5,14 +5,7 @@ import tectech.voidcraft.ship.VoidcraftBlueprint;
 import tectech.voidcraft.ship.VoidcraftComponent;
 import tectech.voidcraft.ship.VoidcraftNbt;
 
-/**
- * The star's infrastructure, ticked by the machine: the Dyson Swarm and its Satellite Rail Launchers, the Stellar
- * Injector, and the stations' infrastructure builders (Stabilizer, Lens, Matrix parts).
- *
- * <p>
- * Split out of {@link MTEUnstableSolarSystem} (it owns the machine state; this class holds the behaviour and reads and
- * writes that state through {@link #m}).
- */
+/** Star infrastructure ticks are advanced by the Unstable Solar System machine. */
 final class USSInfrastructureTicker {
 
     /** The machine this belongs to. */
@@ -22,13 +15,8 @@ final class USSInfrastructureTicker {
         this.m = m;
     }
 
-    // region star-scale infrastructure (the Dyson Swarm pass — the Satellite Rail Launcher)
+    // region star-scale infrastructure (the Dyson Swarm pass, the Satellite Rail Launcher)
 
-    /**
-     * One machine tick of the star's infrastructure: the satellite swarm decays proportionally to its count (the
-     * per-unit rate is {@link USSInfra#decayPerUnitPerTick()}) — the swarm is the only decaying structure; the
-     * built infrastructure shells (injector / stabilizer / lens) never decay.
-     */
     void tickStarInfrastructure() {
         if (m.uss == null || !m.uss.isIgnited()) {
             return;
@@ -37,8 +25,6 @@ final class USSInfrastructureTicker {
         if (infra == null || infra.count(USSInfrastructure.DYSON_STAR_KEY) <= 0L) {
             return;
         }
-        // The step's infrastructure carries the (possibly advanced) decay accumulator even when no whole unit was
-        // lost — dropping it would stall the accumulator.
         USSInfrastructure.DecayStep step = infra
             .applyDecay(USSInfrastructure.DYSON_STAR_KEY, USSInfra.decayPerUnitPerTick());
         if (step.infrastructure != infra) {
@@ -49,13 +35,6 @@ final class USSInfrastructureTicker {
         }
     }
 
-    /**
-     * One machine tick of the Stellar Injector (active when the star's Injector shell is FULLY BUILT — a shell
-     * under construction injects nothing): on the step pace, one size step leaves the injector buffer — the step's
-     * cost is the size-scaled cargo amount (the star's CURRENT size squared, see USSStellarEvolution), the star's
-     * size rises by one step up to the 1.5x cap (the original sampled size). A step the buffer cannot pay is
-     * skipped (no partial consumption); a step that would cross the cap is not started.
-     */
     void tickInjector() {
         if (m.uss == null || !m.uss.isIgnited()) {
             return;
@@ -96,10 +75,6 @@ final class USSInfrastructureTicker {
     }
 
     /**
-     * One machine tick of a star-anchored base's Satellite Rail Launchers: a Power Satellite leaves the base's
-     * hold for the star's swarm on a fixed pace (one launch per launcher interval), capped at the star's satellite
-     * capacity.
-     *
      * @param ship the star-anchored base (the caller guarantees an ignited star and a star anchor)
      */
     void tickSatelliteLauncher(VoidcraftActiveShip ship) {
@@ -111,10 +86,8 @@ final class USSInfrastructureTicker {
         long current = m.uss.getInfrastructure()
             .count(USSInfrastructure.DYSON_STAR_KEY);
         if (current >= capacity) {
-            return; // the swarm is saturated — no further launches
+            return;
         }
-        // The star's shell slot is exclusive (Dyson Swarm / Stellar Injector / Stellar Gravitational Lens):
-        // an injector or lens built on the star — even a partial shell — blocks the swarm.
         USSInfrastructure infra = m.uss.getInfrastructure();
         if (infra.count(USSInfraBuild.key(USSInfraBuild.INJECTOR, USSInfraBuild.TARGET_STAR, -1)) > 0L
             || infra.count(USSInfraBuild.key(USSInfraBuild.LENS, USSInfraBuild.TARGET_STAR, -1)) > 0L) {
@@ -130,7 +103,7 @@ final class USSInfrastructureTicker {
         m.satelliteLaunchCountdowns.put(uuid, USSConstants.DYSON_SATELLITE_LAUNCH_INTERVAL);
         CargoHold hold = ship.getHold();
         if (hold == null || hold.itemsOf(USSInfra.KEY_POWER_SATELLITE) <= 0L) {
-            return; // nothing on board — the countdown advanced, no launch
+            return;
         }
         ship.setHold(hold.removeItem(USSInfra.KEY_POWER_SATELLITE, 1L));
         m.uss = m.uss.withInfrastructure(
@@ -143,12 +116,6 @@ final class USSInfrastructureTicker {
     }
 
     /**
-     * One machine tick of a standing base's infrastructure builders (the infrastructure-builder pass): each
-     * builder component the base's blueprint carries joins ONE structure unit of its type on the base's anchor
-     * target (the star, or the anchor ripple for the Stabilizer) per build interval, drawing the matching
-     * component from the base's hold — clamped by the target's shell capacity (its triangle count) and the
-     * one-structure-per-target rule. A base anchored to a planet builds nothing.
-     *
      * @param ship the standing base (the caller guarantees a star- or ripple-anchored base on an ignited star)
      */
     void tickInfrastructureBuilder(VoidcraftActiveShip ship) {
@@ -166,7 +133,7 @@ final class USSInfrastructureTicker {
                 continue;
             }
             if (!USSInfraBuild.isValidTarget(type, targetKind)) {
-                continue; // m builder does not build on m target kind
+                continue; // the target kind is invalid for this builder
             }
             long capacity = USSInfraBuild.capacity(type, targetKind, renderSize);
             String key = USSInfraBuild.key(type, targetKind, index);
@@ -176,7 +143,7 @@ final class USSInfrastructureTicker {
                 continue; // the structure is complete
             }
             if (USSInfraBuild.targetOccupiedByOther(m.uss.getInfrastructure(), type, targetKind, index)) {
-                continue; // the target already hosts another structure
+                continue;
             }
             String countdownKey = ship.getFlightId() + '#' + type;
             long countdown = m.infraBuildCountdowns.getOrDefault(countdownKey, USSConstants.INFRA_BUILD_INTERVAL) - 1L;
@@ -188,7 +155,7 @@ final class USSInfrastructureTicker {
             CargoHold hold = ship.getHold();
             String cargoKey = USSInfra.componentKey(type);
             if (hold == null || hold.itemsOf(cargoKey) <= 0L) {
-                continue; // nothing on board — the countdown advanced, no unit built
+                continue;
             }
             ship.setHold(hold.removeItem(cargoKey, 1L));
             m.uss = m.uss.withInfrastructure(
@@ -204,10 +171,6 @@ final class USSInfrastructureTicker {
         }
     }
 
-    /**
-     * Deliver the constructor's on-board infrastructure cargo (the dedicated hold keys) to the build site
-     * (unpaced — the site holds them until the finished base's hold receives them at spawn).
-     */
     void deliverInfraCargo(VoidcraftActiveShip ship, USSBaseSite site) {
         CargoHold hold = ship.getHold();
         if (hold == null) {
@@ -239,9 +202,6 @@ final class USSInfrastructureTicker {
         return USSInfra.starSatelliteCapacity(USSPlanets.starRenderSize(m.uss.getStarSize()));
     }
 
-    /**
-     * @return the current star's satellite count (0 when there is no swarm)
-     */
     public long starSatelliteCount() {
         if (m.uss == null) {
             return 0L;
@@ -258,7 +218,7 @@ final class USSInfrastructureTicker {
     }
 
     /**
-     * @return the star's size cap — 1.5× the original sampled size (0.0 when not ignited)
+     * @return the star's size cap, 1.5× the original sampled size (0.0 when not ignited)
      */
     public double starSizeCap() {
         if (m.uss == null || !m.uss.isIgnited()) {
@@ -278,7 +238,6 @@ final class USSInfrastructureTicker {
      * @param type  the shell's type
      * @param kind  the target kind (the star, or a ripple point by index)
      * @param index the ripple point index (ignored for the star)
-     * @return the built unit count of that shell (0 when the star is not ignited or none is built)
      */
     public long infraShellCount(int type, int kind, int index) {
         if (m.uss == null || !m.uss.isIgnited()) {

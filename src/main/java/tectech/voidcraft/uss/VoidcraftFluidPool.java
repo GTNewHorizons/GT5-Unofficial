@@ -4,31 +4,24 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 
 /**
- * The Voidcraft Storage Bay's shared FLUID cargo pool (Phase 4 pass 1): 16 slots that Starlifter missions deliver
- * into and that output hatches (incl. ME output hatches) move out of.
+ * The Voidcraft Storage Bay has a shared fluid cargo pool with 16 slots. Fluid is delivered into the pool by Starlifter
+ * missions, and output hatches are used to move fluid out of the pool.
  *
  * <p>
- * Same design contract as {@link VoidcraftCargoPool}, with two deliberate differences:
- * <ul>
- * <li>Slots hold <em>abstract</em> entries — {@code {material name, amount (mB)}} — NOT {@code FluidStack}s. The
- * material name is the stable identity (the Forge fluid registry is a runtime detail; a pool entry must survive a
- * save/load and stay unit-testable in a bare JVM). The Fluid itself is resolved exactly once at the delivery
- * boundary (the bay's ejection/pump code, via {@code Materials.get(name).getFluid(mB)}).</li>
- * <li>The per-slot cap is generous (10_000 mB — one mission carries at most a few tens of thousands of mB), since
- * fluids are not stack-capped the way items are.</li>
- * </ul>
+ * The design contract is {@link VoidcraftCargoPool}. Each entry is an abstract material-name and amount pair in mB. The
+ * material name is the stable identity, and the Forge fluid registry is resolved only at the delivery boundary through
+ * {@code Materials.get(name).getFluid(mB)}.
  *
  * <p>
- * Insertion is fluid-aware: the same material merges into an existing slot before taking an empty one.
- * Overflow that does not fit is simply not inserted — the caller keeps the remainder (the bay delivers the
- * remainder to the hatches on the next tick / at delivery time).
+ * The per-slot cap is 10_000 mB. Insertion merges a matching material into an existing slot before using an empty slot.
+ * Overflow remains with the caller and is delivered to the hatches on the next tick or at delivery time.
  */
 public final class VoidcraftFluidPool {
 
     /** Slot count (mirrors the item pool's 4×4 face). */
     public static final int SLOTS = 16;
 
-    /** Max mB per slot (10_000 L — far above a single mission's plasma; keeps 16 slots comfortably bounded). */
+    /** The maximum amount per slot is 10_000 mB. The 16 slots remain bounded. */
     public static final int MAX_PER_SLOT = 10_000_000;
 
     private static final String TAG_SLOTS = "vc_fluid_slots";
@@ -45,7 +38,7 @@ public final class VoidcraftFluidPool {
      * Read a pool from NBT (tag written by {@link #writeToNBT()}).
      *
      * @param nbt the bay NBT (may be null)
-     * @return the pool (an empty pool for missing/corrupt data — never null)
+     * @return the pool, with an empty pool used for missing or corrupt data
      */
     public static VoidcraftFluidPool readFromNBT(NBTTagCompound nbt) {
         VoidcraftFluidPool pool = new VoidcraftFluidPool();
@@ -106,9 +99,10 @@ public final class VoidcraftFluidPool {
     /**
      * Insert as much of {@code amount} mB of {@code material} as fits, merging into a compatible slot first.
      *
-     * @param material GT material name (the fluid's identity in the pool; empty/null rejects the whole amount)
-     * @param amount   mB to insert (&lt;= 0 inserts nothing)
-     * @return the amount accepted (the remainder is up to the caller — the pool never silently voids)
+     * @param material the GT material name used as the fluid identity in the pool. Empty or null values reject the
+     *                 whole amount
+     * @param amount   mB to insert, with nonpositive values rejected
+     * @return the accepted amount, and the caller retains overflow
      */
     public long insert(String material, long amount) {
         if (material == null || material.isEmpty() || amount <= 0) {

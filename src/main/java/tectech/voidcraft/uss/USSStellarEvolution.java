@@ -5,63 +5,55 @@ import java.util.Optional;
 import java.util.Random;
 
 /**
- * The stellar-evolution mechanic's pure math (bare-JVM safe, unit-tested without a world):
+ * Stellar evolution math is pure and bare-JVM safe for unit tests without a world.
  *
  * <ul>
- * <li>the EXPIRY OUTCOME — what a star becomes when its lifespan runs out ({@link #resolve}): the cooling dwarf
- * chain / main sequence evolve to their catalog target on a chance that grows as the star's primary reserve is
- * depleted (0% at full, 100% at empty); the massive blue giants explode (to their catalog target) only at the
- * injector's max size, on a chance that is 100% above 75% primary and fades to 0% at empty; the red supergiant
- * goes to supernova deterministically; a supernova leaves a neutron star only if the star was FED (its size
- * boosted above the original by the Stellar Injector), else a black hole; a hypernova leaves a neutron star; a
- * neutron star becomes a gravastar under a Stellar Gravitational Lens (priority), a magnetar when fully depleted
- * at max size, a quark star when fully depleted, and dies otherwise. Terminal classes (black dwarf, black hole,
- * quasi-star, magnetar, gravastar, quark star) never evolve.
- * <li>the EXPIRY OUTPUTS — the Spacetime yield and the Universium conversion (PER RIPPLE: each active scanned
- * ripple converts at its own rate and Spacetime:Universium ratio — 10 000 000 / 100000:1 base, 200 000 / 1000:1
- * with a finished Stabilizer on that ripple — plus the Fibonacci matrix multiplier): {@link #universiumLiters},
- * {@link #spacetimeConsumedMB}, {@link #universiumOutputMB}, {@link #matrixMultiplier}.
- * <li>the STELLAR ACCELERATION — the lifespan reduction per consumed tachyon fluid (sqrt, minimum 1) and the
- * proportional orbit-clock advance, smoothed at the start and end of the acceleration (the first second ramps the
- * orbit clock up, the last ramps it down): {@link #lifespanReductionPerSecond}, {@link #orbitAdvancePerTick},
- * {@link #orbitAdvanceSmoothed}.
- * <li>the STELLAR INJECTOR — the 1.5x size cap and the size-scaled cargo cost: {@link #sizeCap},
- * {@link #cargoUnitsForSizeDelta}.
- * <li>the RIPPLE helpers — counting the scanned-actual ripples (the conversion's R) and the nearest-ripple
- * binding for the Continuum Stabilizer: {@link #activeScannedRipples}, {@link #nearestRippleIndex}.
+ * <li>The expiry outcome is resolved through {@link #resolve}. The cooling dwarf chain and main sequence are evolved to
+ * their catalog target with a depletion chance. Explosion is possible for massive blue giants at maximum injector size
+ * with a primary-fraction chance. A red supergiant goes to supernova deterministically. A fed supernova results in a
+ * neutron star, and an unfed supernova results in a black hole. A hypernova results in a neutron star. A neutron star
+ * is transformed into a gravastar with a Stellar Gravitational Lens, a magnetar when fully depleted at maximum size, or
+ * a quark star when fully depleted. Terminal classes have a stable outcome.</li>
+ * <li>Expiry outputs include Spacetime yield and Universium conversion through {@link #universiumLiters},
+ * {@link #spacetimeConsumedMB}, {@link #universiumOutputMB}, and {@link #matrixMultiplier}. Active scanned ripples use
+ * individual rates and ratios, with a finished Stabilizer providing a higher rate and a Fibonacci matrix
+ * multiplier.</li>
+ * <li>Stellar acceleration reduces lifespan per consumed tachyon fluid and advances the orbit clock with smoothing at
+ * the start and end through {@link #lifespanReductionPerSecond}, {@link #orbitAdvancePerTick}, and
+ * {@link #orbitAdvanceSmoothed}.</li>
+ * <li>The Stellar Injector provides a size cap and size-scaled cargo cost through {@link #sizeCap} and
+ * {@link #cargoUnitsForSizeDelta}.</li>
+ * <li>Active scanned ripples are counted, and the nearest ripple is bound for the Continuum Stabilizer through
+ * {@link #activeScannedRipples} and {@link #nearestRippleIndex}.</li>
  * </ul>
  *
  * <p>
- * The chanced rows read their NOMINAL target from the star catalog (the registry's
- * {@link USSStarRegistry#evolutionTargetOf} — the "dwarf chain / main sequence" and the explosion targets), so
- * the catalog's {@code evolutionTarget} field stays the single source of the nominal chain. Chance outcomes take
- * an explicit {@link Random} (seed it for deterministic tests).
+ * Chanced rows read the nominal target from {@link USSStarRegistry#evolutionTargetOf}. The catalog
+ * {@code evolutionTarget} field is the single source for the nominal chain. Chance outcomes take an explicit
+ * {@link Random} for deterministic tests.
  */
 public final class USSStellarEvolution {
 
-    /** Epsilon for the double size-factor comparisons (a star boosted by the injector above its original size). */
+    /** The epsilon is used for double size-factor comparisons above the original star size. */
     private static final double SIZE_EPSILON = 1e-9;
 
     /**
-     * Primary-fraction boundary above which the explosion chance is 100% (the D7 ramp: 100% above 75% full,
-     * linear down to 0% at empty; at exactly 0.75 the linear part already reads 1.0).
+     * The primary-fraction boundary is the full-explosion threshold. The chance is full above this boundary and scales
+     * linearly to zero at an empty reserve.
      */
     private static final double EXPLOSION_CHANCE_FULL = 0.75;
 
-    /**
-     * The orbit-clock phase of one acceleration window (one machine second): which part of the acceleration's
-     * start/end smoothing is active.
-     */
+    /** The orbit-clock phase is the smoothing part of one acceleration window. */
     public enum AccelerationPhase {
-        /** No tachyon drained this window — the orbit clock runs at the normal rate. */
+        /** The orbit clock runs at the normal rate for an idle window. */
         IDLE,
-        /** The first acceleration window — the orbit clock ramps up from the normal rate to the full rate. */
+        /** The orbit clock ramps up from the normal rate to the full rate in the first acceleration window. */
         RAMP_UP,
-        /** A middle acceleration window — the orbit clock holds the full rate. */
+        /** The orbit clock runs at the full rate in a middle acceleration window. */
         FULL,
         /**
-         * The last acceleration window (the star's lifespan runs out within it) — the orbit clock ramps down
-         * from the full rate to the normal rate.
+         * The orbit clock ramps down from the full rate to the normal rate in the last acceleration window, when the
+         * star lifespan expires.
          */
         RAMP_DOWN
     }
@@ -73,16 +65,14 @@ public final class USSStellarEvolution {
     // region expiry outcome
 
     /**
-     * Resolve what a star becomes when its lifespan expires.
+     * The outcome star class is resolved when the star lifespan expires.
      *
-     * @param starType        the expiring star class (null → no outcome).
-     * @param primaryFraction the remaining fraction of the star's primary (fluid reserve) material, 0..1
-     *                        (an unsiphoned reserve = 1.0; clamped into range).
-     * @param sizeFactor      the star's current size as a multiple of its ORIGINAL sampled size (&ge; 1.0 — the
-     *                        Stellar Injector only grows the star, up to 1.5x; values below 1.0 clamp to 1.0).
-     * @param lensPresent     a formed Stellar Gravitational Lens infrastructure stands around the star.
-     * @param rng             the RNG for the chanced rows (seeded for deterministic tests).
-     * @return the outcome star class; empty = the star dies (the system terminates with no evolution).
+     * @param starType        the expiring star class, with null producing an empty outcome
+     * @param primaryFraction the remaining fraction of the primary fluid reserve, from 0 to 1, clamped into range
+     * @param sizeFactor      the current size as a multiple of the original sampled size, clamped to a minimum of 1.0
+     * @param lensPresent     whether a formed Stellar Gravitational Lens stands around the star
+     * @param rng             the RNG for chanced rows, seeded for deterministic tests
+     * @return the outcome star class, or empty when the star dies and the system terminates
      */
     public static Optional<USSStarType> resolve(USSStarType starType, double primaryFraction, double sizeFactor,
         boolean lensPresent, Random rng) {
@@ -107,7 +97,7 @@ public final class USSStellarEvolution {
                 return Optional.empty();
             case BLUE_GIANT:
             case BLUE_SUPERGIANT:
-                // Explosion: at the injector's max size only, on the primary-fraction ramp (explosionChance).
+                // Explosion occurs at maximum injector size on the primary-fraction ramp.
                 if (atMaxSize && rng.nextDouble() < explosionChance(f)) {
                     return nominalTarget(starType);
                 }
@@ -116,13 +106,13 @@ public final class USSStellarEvolution {
                 // Deterministic: the red supergiant goes to supernova.
                 return nominalTarget(starType);
             case SUPERNOVA:
-                // A fed supernova leaves a neutron star; left alone it collapses to a black hole.
+                // A fed supernova leaves a neutron star, and an unfed supernova collapses to a black hole.
                 return Optional.of(fed ? USSStarType.NEUTRON_STAR : USSStarType.BLACK_HOLE);
             case HYPERNOVA:
                 return Optional.of(USSStarType.NEUTRON_STAR);
             case NEUTRON_STAR:
                 if (lensPresent) {
-                    // The Stellar Gravitational Lens overrides the depletion rules (priority).
+                    // The Stellar Gravitational Lens takes priority over the depletion rules.
                     return Optional.of(USSStarType.GRAVASTAR);
                 }
                 if (depleted && atMaxSize) {
@@ -139,11 +129,11 @@ public final class USSStellarEvolution {
     }
 
     /**
-     * The explosion chance for a given primary fraction: 100% above {@link #EXPLOSION_CHANCE_FULL}, linear down
-     * to 0% at empty (continuous at the boundary — 0.75/0.75 = 1.0).
+     * The explosion chance is full above {@link #EXPLOSION_CHANCE_FULL} and scales linearly to zero at an empty
+     * reserve. The boundary is continuous.
      *
-     * @param primaryFraction the remaining primary fraction (0..1; clamped into range).
-     * @return the chance in [0..1].
+     * @param primaryFraction the remaining primary fraction, clamped into range
+     * @return the chance from 0 to 1
      */
     static double explosionChance(double primaryFraction) {
         double f = Math.max(0.0, Math.min(1.0, primaryFraction));
@@ -151,11 +141,10 @@ public final class USSStellarEvolution {
     }
 
     /**
-     * The star's nominal (catalog) evolution target as a star type.
+     * The nominal evolution target is read from the star catalog as a star type.
      *
-     * @param starType the star (null → empty).
-     * @return the registered target type; empty when the registry holds no definition or target for it (a bare
-     *         JVM with the catalog unregistered).
+     * @param starType the star, with null producing an empty outcome
+     * @return the registered target type, or empty when the registry returns a null definition or target for the star
      */
     static Optional<USSStarType> nominalTarget(USSStarType starType) {
         USSStarDefinition def = USSStarRegistry.byType(starType);
@@ -181,17 +170,15 @@ public final class USSStellarEvolution {
     // region expiry outputs (spacetime yield + universium conversion)
 
     /**
-     * The Universium litres an expiring system produces, computed PER RIPPLE: each of the R active scanned ripples
-     * contributes on its own — a ripple carrying a finished Continuum Stabilizer contributes {@code yield / 200
-     * 000} litres, every other ripple {@code yield / 10 000 000} — so the total is {@code stabilized x
-     * (yield/200000) + (R - stabilized) x (yield/10000000)}. Capped by {@link #spacetimeConsumedMB}: when the
-     * ripples' combined consumption would exceed the yield, the litres are scaled down proportionally so the
-     * conversion never consumes more Spacetime than the star yields.
+     * The Universium litres are computed per active scanned ripple. A ripple with a finished Continuum Stabilizer
+     * contributes {@code yield / 200 000} litres, and every other ripple contributes {@code yield / 10 000 000}. The
+     * total is {@code stabilized x (yield/200000) + (R - stabilized) x (yield/10000000)}. The result is capped by
+     * {@link #spacetimeConsumedMB}, with proportional scaling when combined consumption would exceed the yield.
      *
-     * @param yieldMB              the star's Spacetime yield in mB ({@link USSConstants#spacetimeYieldForType}).
-     * @param stabilizedRipples    the active scanned ripples carrying a finished Stabilizer (the 50x rate).
-     * @param activeScannedRipples R — the count of ripple points that are both scanned and actual ripples.
-     * @return the Universium litres (&ge; 0).
+     * @param yieldMB              the star Spacetime yield in mB through {@link USSConstants#spacetimeYieldForType}
+     * @param stabilizedRipples    the active scanned ripples with a finished Stabilizer
+     * @param activeScannedRipples the count of ripple points that are scanned and actual ripples
+     * @return the Universium litres, always at least 0
      */
     public static long universiumLiters(long yieldMB, long stabilizedRipples, long activeScannedRipples) {
         if (yieldMB <= 0L || activeScannedRipples <= 0L) {
@@ -209,15 +196,14 @@ public final class USSStellarEvolution {
     }
 
     /**
-     * The Spacetime consumed by the Universium conversion, computed PER RIPPLE: each active scanned ripple
-     * consumes its own litres at its own ratio — a ripple carrying a finished Stabilizer at 1000:1
-     * ({@code (yield/200000) x 1000}), every other ripple at 100000:1 ({@code (yield/10000000) x 100000}) — capped
-     * at the yield: the conversion never consumes more Spacetime than the star yields.
+     * The Spacetime consumed by the Universium conversion is computed per active scanned ripple. A ripple with a
+     * finished Stabilizer uses a 1000:1 ratio, and every other ripple uses a 100000:1 ratio. The result is capped at
+     * the yield.
      *
-     * @param yieldMB              the star's Spacetime yield in mB.
-     * @param stabilizedRipples    the active scanned ripples carrying a finished Stabilizer (the 1000:1 ratio).
-     * @param activeScannedRipples R — the count of ripple points that are both scanned and actual ripples.
-     * @return the consumed Spacetime in mB (&ge; 0, &le; yieldMB).
+     * @param yieldMB              the star Spacetime yield in mB
+     * @param stabilizedRipples    the active scanned ripples with a finished Stabilizer
+     * @param activeScannedRipples the count of ripple points that are scanned and actual ripples
+     * @return the consumed Spacetime in mB, at least 0 and at most yieldMB
      */
     public static long spacetimeConsumedMB(long yieldMB, long stabilizedRipples, long activeScannedRipples) {
         if (yieldMB <= 0L || activeScannedRipples <= 0L) {
@@ -259,11 +245,11 @@ public final class USSStellarEvolution {
     }
 
     /**
-     * The Molten Universium output of an expiry (mB): litres x matrix multiplier, at 1000 mB per litre.
+     * The Molten Universium output is litres multiplied by the matrix multiplier at 1000 mB per litre.
      *
-     * @param universiumLitres the litres converted (&lt;= 0 → 0).
-     * @param multiplier       the Fibonacci matrix multiplier ({@link #matrixMultiplier}; &lt; 1 → 1).
-     * @return the Universium output in mB (saturates at {@link Long#MAX_VALUE} when the product would overflow).
+     * @param universiumLitres the litres converted, with a value at most 0 producing 0
+     * @param multiplier       the Fibonacci matrix multiplier, with a value below 1 producing 1
+     * @return the Universium output in mB, saturating at {@link Long#MAX_VALUE} on overflow
      */
     public static long universiumOutputMB(long universiumLitres, long multiplier) {
         long litres = Math.max(0L, universiumLitres);
@@ -282,12 +268,11 @@ public final class USSStellarEvolution {
     }
 
     /**
-     * The Fibonacci matrix multiplier for a total effective weight N of active stabilization matrices:
-     * {@code fib(N + 2)} with {@code fib(1) = fib(2) = 1} — N = 0: x1, N = 1: x2 (F3), N = 2: x3, N = 3: x5,
-     * N = 4: x8, ... (the spec counts from F3 = 2).
+     * The Fibonacci matrix multiplier is {@code fib(N + 2)} for a total effective weight N of active stabilization
+     * matrices, with {@code fib(1) = fib(2) = 1}.
      *
-     * @param weightSum N — the sum of the active matrices' weights (UMV = 1, UXV = 2; &lt;= 0 → x1).
-     * @return the multiplier (&ge; 1; saturates at {@link Long#MAX_VALUE} once fib would overflow).
+     * @param weightSum the sum of active matrix weights, with a value at most 0 producing a multiplier of 1
+     * @return the multiplier, always at least 1 and saturating at {@link Long#MAX_VALUE} on overflow
      */
     public static long matrixMultiplier(int weightSum) {
         if (weightSum <= 0) {
@@ -301,10 +286,10 @@ public final class USSStellarEvolution {
     }
 
     /**
-     * The n-th Fibonacci number with {@code fib(1) = fib(2) = 1} ({@code n <= 0} → 0).
+     * The n-th Fibonacci number is computed with {@code fib(1) = fib(2) = 1}, and a value at most 0 produces 0.
      *
-     * @param n the index (&ge; 1 for the meaningful values).
-     * @return the Fibonacci number.
+     * @param n the index, with meaningful values at least 1
+     * @return the Fibonacci number
      */
     public static long fibonacci(int n) {
         if (n <= 0) {
@@ -328,11 +313,10 @@ public final class USSStellarEvolution {
     // region stellar acceleration
 
     /**
-     * The star-lifespan reduction (machine ticks) applied at the end of an accelerating second: the square root of
-     * the consumed tachyon fluid (mB of Tachyon Rich Temporal Fluid), minimum 1 ("the reduction cannot be zero").
+     * The star-lifespan reduction is the square root of consumed tachyon fluid, with a minimum of 1 machine tick.
      *
-     * @param consumedMB the tachyon fluid consumed during the second (&lt;= 0 → the minimum 1).
-     * @return the lifespan reduction in machine ticks (&ge; 1).
+     * @param consumedMB the tachyon fluid consumed during the second, with a value at most 0 producing the minimum
+     * @return the lifespan reduction in machine ticks, always at least 1
      */
     public static long lifespanReductionPerSecond(long consumedMB) {
         long mB = Math.max(0L, consumedMB);
@@ -340,12 +324,11 @@ public final class USSStellarEvolution {
     }
 
     /**
-     * The USS virtual orbit clock's advance per machine tick while an accelerating second is active:
-     * {@code 1 + sqrt(consumedMB) / ORBIT_SPEEDUP_DIVISOR} — PROPORTIONAL to the consumption (a second that
-     * consumes nothing advances the clock normally, by 1).
+     * The orbit-clock advance per machine tick is proportional to consumed tachyon fluid during an accelerating second.
+     * Zero consumption has the normal advance of 1.
      *
-     * @param consumedMB the tachyon fluid consumed during the second.
-     * @return the orbit-clock advance per machine tick (&ge; 1).
+     * @param consumedMB the tachyon fluid consumed during the second
+     * @return the orbit-clock advance per machine tick, always at least 1
      */
     public static long orbitAdvancePerTick(long consumedMB) {
         long mB = Math.max(0L, consumedMB);
@@ -356,16 +339,14 @@ public final class USSStellarEvolution {
     }
 
     /**
-     * The virtual orbit clock's advance (FRACTIONAL machine ticks) per machine tick, with the acceleration's
-     * start/end smoothing: the first acceleration window ramps the clock up from the normal rate (1) to the full
-     * rate, the last acceleration window ramps it back down, and the middle windows hold the full rate. The
+     * The fractional orbit-clock advance per machine tick includes start and end smoothing. The first window ramps up
+     * from the normal rate to the full rate, the last window ramps down, and middle windows run at the full rate. The
      * caller accumulates these fractional advances into the whole-tick virtual orbit clock.
      *
-     * @param fullRate  the window's full orbit rate ({@link #orbitAdvancePerTick} of the window's consumed mB,
-     *                  &ge; 1).
-     * @param phase     the window's phase.
-     * @param windowPos the position within the window, 0.0 (first tick) .. ~1.0 (last tick).
-     * @return the fractional advance per machine tick (&ge; 1; fractional during the ramps).
+     * @param fullRate  the window full orbit rate, at least 1 through {@link #orbitAdvancePerTick}
+     * @param phase     the window phase
+     * @param windowPos the position within the window, from 0.0 for the first tick to about 1.0 for the last tick
+     * @return the fractional advance per machine tick, at least 1 and fractional during ramps
      */
     public static double orbitAdvanceSmoothed(double fullRate, AccelerationPhase phase, double windowPos) {
         double p = windowPos < 0.0 ? 0.0 : (windowPos > 1.0 ? 1.0 : windowPos);
@@ -388,23 +369,22 @@ public final class USSStellarEvolution {
     // region stellar injector
 
     /**
-     * The Stellar Injector's maximum star size: 1.5x the original sampled size (the size cap).
+     * The maximum star size is the original sampled size multiplied by the injector size cap.
      *
-     * @param originalSize the star's original sampled size (negative → 0).
-     * @return the maximum size the injector can grow the star to.
+     * @param originalSize the original sampled star size, with a negative value producing 0
+     * @return the maximum size that the injector can grow the star to
      */
     public static double sizeCap(double originalSize) {
         return Math.max(0.0, originalSize) * USSConstants.INJECTOR_MAX_SIZE_FACTOR;
     }
 
     /**
-     * The cargo units required to grow the star's size by {@code delta} from {@code currentSize}:
-     * {@code INJECTOR_COST_PER_SIZE_UNIT x currentSize^2 x delta} — the material cost scales with the size of the
-     * star (monotone in the current size), rounded UP (a fraction of a unit still costs a full unit).
+     * The cargo units required for a size increase are {@code INJECTOR_COST_PER_SIZE_UNIT x currentSize^2 x delta},
+     * rounded up to a whole unit.
      *
-     * @param currentSize the star's current size (size units; &lt;= 0 → 0).
-     * @param delta       the size growth (size units; &lt;= 0 → 0).
-     * @return the cargo units required (&ge; 0; 1 unit = 1 item = 100 mB).
+     * @param currentSize the current star size in size units, with a value at most 0 producing 0
+     * @param delta       the size growth in size units, with a value at most 0 producing 0
+     * @return the required cargo units, always at least 0
      */
     public static long cargoUnitsForSizeDelta(double currentSize, double delta) {
         if (currentSize <= 0.0 || delta <= 0.0) {
@@ -419,12 +399,12 @@ public final class USSStellarEvolution {
     // region ripple helpers
 
     /**
-     * R — the count of ripple points that are BOTH scanned (revealed by an Explorer) and actual ripples of the
-     * field (the Universium conversion's ripple factor).
+     * The count R of ripple points that are both scanned and actual ripples of the field is the Universium conversion
+     * factor.
      *
-     * @param field   the system's ripple field (null → 0).
-     * @param scanned the scanned point indices (null/empty → 0).
-     * @return the count (&ge; 0).
+     * @param field   the system ripple field, with null producing 0
+     * @param scanned the scanned point indices, with null or empty producing 0
+     * @return the count, always at least 0
      */
     public static int activeScannedRipples(USSRippleField field, Collection<Integer> scanned) {
         if (field == null || scanned == null || scanned.isEmpty()) {
@@ -440,14 +420,13 @@ public final class USSStellarEvolution {
     }
 
     /**
-     * The CONTINUUM STABILIZER binding: the index of the field's RIPPLE point nearest the given position (the
-     * structure stands at a fixed world position, the binding is the ripple it wraps).
+     * The Continuum Stabilizer binding is the index of the field ripple point nearest the given position.
      *
-     * @param field the system's ripple field (null → -1).
-     * @param x     the position's x (fleet-anchor blocks).
-     * @param y     the position's y.
-     * @param z     the position's z.
-     * @return the nearest ripple point's index, or -1 when the field has no ripples.
+     * @param field the system ripple field, with null producing -1
+     * @param x     the position x coordinate
+     * @param y     the position y coordinate
+     * @param z     the position z coordinate
+     * @return the nearest ripple point index, or -1 when the field ripple list is empty
      */
     public static int nearestRippleIndex(USSRippleField field, double x, double y, double z) {
         if (field == null) {

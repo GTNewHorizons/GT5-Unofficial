@@ -15,11 +15,11 @@ import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import tectech.voidcraft.ship.VoidcraftComponent;
 
 /**
- * The Stellar Lens (7×7×12) — a Voidcraft multiblock component: one controller block (the stats carrier) and 587
- * plain casing blocks. Dormant in-world (its base class runs no recipe); its structure is validated by its own
- * {@link #checkMachine}, and the assemblers digitize it (stats included) iff that structure is formed. The visual it
- * provides around the star is an internal of the Unstable Solar System, contributed by the base that carries it —
- * never an in-world machine. Station-only: a ship build containing it is rejected.
+ * The Stellar Lens is a Voidcraft multiblock component with one controller block and plain casing blocks in a 7×7×12
+ * structure. The base class is dormant in-world. The structure is validated through {@link #checkMachine}, and
+ * assemblers digitize the component with stats when the structure is formed. The star visual is an internal of the
+ * Unstable Solar System and is contributed by the base. A ship build containing the Stellar Lens is rejected by
+ * station-only construction rules.
  */
 public class MTEVoidcraftStellarLens extends MTEVoidcraftMultiblockBase {
 

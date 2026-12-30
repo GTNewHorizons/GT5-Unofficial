@@ -2,26 +2,11 @@ package tectech.voidcraft.uss;
 
 import net.minecraft.nbt.NBTTagCompound;
 
-/**
- * The STABILIZE command (the Hyperdimensional Stabilization Matrix's activation command) — a Voidbase runs a
- * fixed-duration stabilization window: the node's {@code ticks} param IS the window length. While in flight the
- * base pays the per-tick matrix draw (a shortfall stalls the window) and consumes one Field Generator (the
- * GregTech tiered component) every interval (UXV over UMV); the window's expiry weight is the tier of the last
- * Field Generator consumed.
- *
- * <p>
- * Long-running: begin probes ({@code stabilizeStart} — FAILED when the eligibility gates refuse — no matrix in
- * the blueprint, no revealed ripple anchor, no fully built stabilizer on the anchor ripple, or no Field
- * Generator on board — the executor SKIPs), tick polls ({@code stabilizeTick} — DONE when the window ran out).
- *
- * <p>
- * Params: {@code ticks} (long, the window length; 0 / absent = no-op; clamped to a sane ceiling).
- */
+/** A fixed-duration stabilization window is run by the STABILIZE command. */
 public final class USSCommandStabilize implements USSCommandHandler {
 
     /** Param key: the window length in ticks. */
     public static final String PARAM_TICKS = "ticks";
-    /** Window ceiling (a sanity bound against NBT garbage; ~68 years at 20 tps — no window should need more). */
     public static final long MAX_STABILIZE_TICKS = 2_147_483_647L;
 
     @Override

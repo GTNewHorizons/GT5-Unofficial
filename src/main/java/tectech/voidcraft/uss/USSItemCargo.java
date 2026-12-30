@@ -20,27 +20,7 @@ import tectech.voidcraft.ship.VoidcraftComponent;
 import tectech.voidcraft.ship.VoidcraftCoverComponent;
 import tectech.voidcraft.ship.VoidcraftCoverRegistry;
 
-/**
- * The item-identity boundary of the ship's cargo: maps an input-bus {@link ItemStack} to the CARGO ITEM KEY the
- * ship's hold stores it under, and back (key → stack at the delivery boundary).
- *
- * <p>
- * The hold itself stays bare JVM (key → count); this class is where the key meets Forge items. Key scheme (one
- * namespace, no validity checks on the caller side):
- *
- * <ul>
- * <li>GT material items (dust, ingot, gem, ore, ...) → the material's name (the mining cargo's convention)</li>
- * <li>Voidcraft hull parts → the blueprint parts-list keys ({@code block.<component>} / {@code cover.<cover>})</li>
- * <li>Infrastructure payloads (Power Satellite, the builder components, the UMV / UXV Field Generators) → their
- * dedicated keys ({@link USSInfra} / {@link USSConstants})</li>
- * <li>anything else → the item's registry name + {@code :} + meta; NBT-tagged stacks are refused</li>
- * </ul>
- *
- * <p>
- * Game-side only (item registry lookups) — the gateway's launch dump, the delivery boundary
- * ({@link USSShipCargo#cargoFromHold}) and the constructor's parts resolution all go through
- * {@link #keyOf(ItemStack)} / {@link #stackOf(String, long)}.
- */
+/** Cargo item keys are mapped to Forge item stacks at the cargo boundaries. */
 public final class USSItemCargo {
 
     private USSItemCargo() {
@@ -48,11 +28,7 @@ public final class USSItemCargo {
     }
 
     /**
-     * The cargo item key of an input stack (null for an invalid stack — the gateway simply leaves such a slot
-     * untouched).
-     *
      * @param stack the stack on the gateway's input side
-     * @return the key the hold stores the stack under, or null for an invalid, unregistered, or NBT-tagged stack
      */
     public static String keyOf(ItemStack stack) {
         if (GTUtility.isStackInvalid(stack) || stack.hasTagCompound()) {
@@ -98,13 +74,8 @@ public final class USSItemCargo {
     }
 
     /**
-     * The stack a hold item key resolves to (the delivery boundary): infrastructure payloads, the UMV / UXV Field
-     * Generators, the Voidcraft hull parts ({@code block.<component>} / {@code cover.<cover>}), a GT material's
-     * unified dust for a material-name key, and the registry item for a generic {@code name:meta} key.
-     *
-     * @param key    the hold's item key (null / empty → null)
+     * @param key    the cargo container's item key (null / empty → null)
      * @param amount the amount (≤ 0 → null)
-     * @return the resolved stack, or null when the key does not resolve (the entry is dropped, not corrupted)
      */
     @Nullable
     public static ItemStack stackOf(String key, long amount) {
@@ -161,13 +132,8 @@ public final class USSItemCargo {
     }
 
     /**
-     * One abstract cargo entry for a hold item key (the hold → delivery-boundary conversion, the same entry
-     * format the mining cargo writes: {@code {id, Damage, amount}} + the material name for material-name keys —
-     * {@link USSShipCargo#fillHold} resolves the key back from it).
-     *
-     * @param key    the hold's item key
+     * @param key    the cargo container's item key
      * @param amount the amount on board
-     * @return the entry, or null when the key does not resolve (dropped, not corrupted)
      */
     @Nullable
     public static NBTTagCompound abstractEntry(String key, long amount) {

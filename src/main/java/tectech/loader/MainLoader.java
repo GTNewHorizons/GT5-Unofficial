@@ -34,7 +34,7 @@ public final class MainLoader {
         new ThingsLoader().run();
         LOGGER.info("Block/Item Init Done");
 
-        // Voidcraft (EoH rework, parallel machine) — components + ship item
+        // load the Voidcraft components and ship item
         tectech.voidcraft.loader.VoidcraftLoader.preLoad();
         LOGGER.info("Voidcraft Things Init Done");
 
@@ -48,7 +48,7 @@ public final class MainLoader {
         new MachineLoader().run();
         LOGGER.info("Machine Init Done");
 
-        // Voidcraft (EoH rework, parallel machine) — assembler multiblock
+        // load the Voidcraft assembler multiblock
         tectech.voidcraft.loader.VoidcraftLoader.load();
         LOGGER.info("Voidcraft Machine Init Done");
 
@@ -75,8 +75,7 @@ public final class MainLoader {
         new BaseRecipeLoader().run();
         TecTech.LOGGER.info("Recipe Init Done");
 
-        // Voidcraft (EoH rework, parallel machine) — the fuel fluids (after BartWorks' Werkstoff fluid
-        // registration — declared after:tectech)
+        // load the Voidcraft fuel fluids after the BartWorks Werkstoff fluids
         tectech.voidcraft.loader.VoidcraftLoader.postLoad();
         TecTech.LOGGER.info("Voidcraft Post-Init Done");
     }

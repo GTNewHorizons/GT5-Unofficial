@@ -38,15 +38,11 @@ public class TileEntityEyeOfHarmony extends TileEntity {
     @Override
     public AxisAlignedBB getRenderBoundingBox() {
         if (boundingBox == null) {
-            // Assuming your block is at (x, y, z)
             double x = this.xCoord;
             double y = this.yCoord;
             double z = this.zCoord;
-            // Pass 12: the space-shell radius is per-machine (legacy EoH 12.95, Voidcraft USS 27.1 since pass 15)
-            // — the box MUST cover the dome (ceil(27.1) = 28 > 13) or the client culls the shell.
             double radius = Math.max(EOH_STAR_FIELD_RADIUS, Math.ceil(domeRadius));
 
-            // Create a bounding box that extends 'size' blocks in all directions from the block.
             boundingBox = AxisAlignedBB
                 .getBoundingBox(x - radius, y - radius, z - radius, x + radius + 1, y + radius + 1, z + radius + 1);
         }
@@ -71,8 +67,8 @@ public class TileEntityEyeOfHarmony extends TileEntity {
     }
 
     /**
-     * The opaque ARGB color the star's outer halo layers are tinted with (from the star's registered definition;
-     * 0 = unset — the renderer falls back to the core color).
+     * The opaque ARGB color the star's outer halo layers are tinted with (from the star's registered definition. 0 =
+     * unset: the renderer falls back to the core color).
      */
     private int starShellColor = 0;
 
@@ -85,8 +81,8 @@ public class TileEntityEyeOfHarmony extends TileEntity {
     }
 
     /**
-     * Whether the star's shell layers render outside-in as a glow ring beyond the core's rim (the halo treatment —
-     * from the star's registered definition; the legacy star and the other classes keep the solid additive shells).
+     * Whether the star's shell layers render outside-in as a glow ring beyond the core's rim (the halo treatment: from
+     * the star's registered definition. The legacy star and the other classes keep the solid additive shells).
      */
     private boolean starHalo = false;
 
@@ -98,11 +94,7 @@ public class TileEntityEyeOfHarmony extends TileEntity {
         this.starHalo = halo;
     }
 
-    /**
-     * The star's custom render treatment — the ordinal of {@code USSStarRenderType} (STANDARD when unset): the extra
-     * geometry the renderer draws on top of the standard star body (the magnetar's magnetic field loops), from the
-     * star's registered definition.
-     */
+    /** The star's custom render treatment ordinal. STANDARD is the unset value. */
     private int starRenderType = USSStarRenderType.STANDARD.ordinal();
 
     public USSStarRenderType getStarRenderType() {
@@ -113,21 +105,11 @@ public class TileEntityEyeOfHarmony extends TileEntity {
         this.starRenderType = (renderType == null ? USSStarRenderType.STANDARD : renderType).ordinal();
     }
 
-    /**
-     * The star's remaining lifespan in machine ticks at {@link #starLifespanSyncTime}: the client derives the
-     * transient render treatment's lifetime progress from it (the supernova/hypernova show, see
-     * {@link tectech.voidcraft.uss.USSSupernovaExplosion}). The machine syncs it on change and on a slow heartbeat,
-     * and the reader extrapolates it at one tick per world tick in between. -1 = not synced.
-     */
     private long starLifespanRemaining = -1;
 
     /** The world tick {@link #starLifespanRemaining} was taken at (0 = not extrapolated). */
     private long starLifespanSyncTime = 0;
 
-    /**
-     * Whether this render block shows a Voidcraft Unstable Solar System (as opposed to the legacy Eye of Harmony):
-     * the renderer branches on it, so a USS star with no planets still renders as a USS star.
-     */
     private boolean uss = false;
 
     public boolean isUss() {
@@ -138,7 +120,6 @@ public class TileEntityEyeOfHarmony extends TileEntity {
         this.uss = uss;
     }
 
-    /** @return the remaining lifespan now (extrapolated from the last sync), or -1 when not synced */
     public long getStarLifespanRemaining() {
         if (starLifespanRemaining < 0L || starLifespanSyncTime <= 0L || worldObj == null) {
             return starLifespanRemaining;
@@ -147,27 +128,15 @@ public class TileEntityEyeOfHarmony extends TileEntity {
         return Math.max(0L, starLifespanRemaining - elapsed);
     }
 
-    /** Set the remaining lifespan without extrapolation (it reads back as given until the next set). */
     public void setStarLifespanRemaining(long remaining) {
         setStarLifespanRemaining(remaining, 0L);
     }
 
-    /**
-     * Set the remaining lifespan as of a world tick: readers extrapolate it at one tick per world tick from there.
-     *
-     * @param remaining the lifespan at {@code syncTime}
-     * @param syncTime  the world tick (0 = no extrapolation)
-     */
     public void setStarLifespanRemaining(long remaining, long syncTime) {
         this.starLifespanRemaining = remaining;
         this.starLifespanSyncTime = syncTime;
     }
 
-    /**
-     * The last lifetime progress this client saw while the star was exploding (−1 = not mid-show): the
-     * explosion's detonation particle burst fires on the crossing INTO the detonation — never on a mid-show chunk
-     * load. Client-only render state, never synced or written to NBT.
-     */
     private float explosionLastProgress = -1f;
 
     public float getExplosionLastProgress() {
@@ -179,9 +148,9 @@ public class TileEntityEyeOfHarmony extends TileEntity {
     }
 
     /**
-     * The last world tick this client emitted the explosion's continuous sparks on: the sparks emit at most once
-     * per tick (the client-tick emitter, see {@link tectech.client.USSStarFX}). Client-only render state, never
-     * synced or written to NBT.
+     * The last world tick this client emitted the explosion's continuous sparks on: the sparks emit at most once per
+     * tick (the client-tick emitter, see {@link tectech.client.USSStarFX}). Client-only render state, never synced or
+     * written to NBT.
      */
     private long explosionLastSparkTick = -1L;
 
@@ -193,11 +162,7 @@ public class TileEntityEyeOfHarmony extends TileEntity {
         this.explosionLastSparkTick = tick;
     }
 
-    /**
-     * The Dyson Swarm state (the Voidcraft infrastructure pass): the satellites currently in the star's swarm plus
-     * the star's satellite capacity (0 capacity = no swarm — the legacy path and Voidcraft stars before the first
-     * launch). The client renders a semi-transparent gray triangle shell at a fill of count/capacity.
-     */
+    /** The Dyson Swarm satellite count and capacity. The client renders a shell at a fill of count/capacity. */
     private long swarmCount = 0;
     private long swarmCapacity = 0;
 
@@ -214,14 +179,6 @@ public class TileEntityEyeOfHarmony extends TileEntity {
         this.swarmCapacity = Math.max(0L, capacity);
     }
 
-    /**
-     * The constructor-built star-scale infrastructure shell (the infrastructure-builder pass): the Stellar
-     * Injector / Stellar Gravitational Lens state — the shell type to render
-     * ({@link tectech.voidcraft.uss.USSInfraBuild}
-     * INJECTOR / LENS; -1 = none, the star's shell is the Dyson Swarm), the structure units built so far and the
-     * star's shell capacity. The client renders a triangle shell at a fill of count/capacity (the star hosts at
-     * most one of Dyson Swarm / Injector / Lens — they are mutually exclusive).
-     */
     private int infraShellType = -1;
     private long infraShellCount = 0;
     private long infraShellCapacity = 0;
@@ -244,12 +201,6 @@ public class TileEntityEyeOfHarmony extends TileEntity {
         this.infraShellCapacity = Math.max(0L, capacity);
     }
 
-    /**
-     * The USS virtual orbit clock (machine ticks, the server's orbit time base) + the world tick it was sampled
-     * at: the client renders orbits at {@code ussOrbitTime + (worldTime − ussSyncedWorldTime) + partialTicks} —
-     * advancing at the normal rate from the last sync — so the planet phases keep the server's clock (including a
-     * stellar-acceleration second's proportionally faster advance). 0 = not set (legacy star: world time).
-     */
     private long ussOrbitTime = 0;
     private long ussSyncedWorldTime = 0;
 
@@ -266,12 +217,6 @@ public class TileEntityEyeOfHarmony extends TileEntity {
         this.ussSyncedWorldTime = syncedWorldTime;
     }
 
-    /**
-     * Radius of the space-shell dome in blocks. Pass 12 — a per-machine parameter instead of the renderer's old
-     * hardcoded scale: legacy Eye of Harmony keeps the historical 12.95 (0.01·17.5·74); the Voidcraft Unstable
-     * Solar System sets 27.1 (pass 12's 2× = 25.9, +1.5 blocks in pass 13, −0.3 in pass 15; its structure
-     * doubled to 65³ in pass 12) — star and planet sizes are unaffected.
-     */
     private double domeRadius = 12.95;
 
     public double getDomeRadius() {
@@ -280,7 +225,6 @@ public class TileEntityEyeOfHarmony extends TileEntity {
 
     public void setDomeRadius(double radius) {
         this.domeRadius = radius;
-        // The render bounding box is cached — a radius change must invalidate it or the new dome gets culled.
         boundingBox = null;
     }
 
@@ -341,13 +285,10 @@ public class TileEntityEyeOfHarmony extends TileEntity {
 
     private final ArrayList<OrbitingObject> orbitingObjects = new ArrayList<>();
 
-    // --- Explicit planet system (Voidcraft, Phase 4 pass 3) ---------------------------------------------
+    // --- Explicit planet system (Voidcraft) ---------------------------------------------
     //
-    // The Voidcraft USS owns a DETERMINISTIC planet system (a pure function of the star's type and ignition
-    // timestamp — see USSPlanets) that must render identically on every client and match the miner's cargo. It
-    // injects that system here via setPlanets(); while an explicit system is present the legacy lazy random
-    // generateImportantInfo() path is bypassed entirely. A legacy star (no explicit system) keeps the old
-    // behaviour, so the classic Eye of Harmony is unaffected.
+    // an explicit planet system matches the miner's cargo on every client. setPlanets() installs the explicit system
+    // without changing the legacy lazy path.
 
     private static final String PLANETS_NBT_TAG = "vc_planets";
 
@@ -357,9 +298,11 @@ public class TileEntityEyeOfHarmony extends TileEntity {
     private final List<PlanetSpec> planetSpecs = new ArrayList<>();
 
     /**
-     * One serializable planet description (texture + orbit parameters). The texture is the resource path of the
-     * planet's {@code stitched.png} (relative to the mod's texture root); the ring texture is the resource path of its
-     * orbit-ring image (relative to the same root, empty when the planet has no ring).
+     * PlanetSpec is the serializable description of one planet's texture and orbit parameters.
+     *
+     * <p>
+     * The texture path is relative to the mod texture root. The ring texture path uses the same root and stays empty
+     * for planets without a ring.
      */
     public static final class PlanetSpec {
 
@@ -386,7 +329,7 @@ public class TileEntityEyeOfHarmony extends TileEntity {
             this.ringTexture = ringTexture;
         }
 
-        /** The planet's hologram texture (the resource path of its {@code stitched.png}, relative to the mod root). */
+        /** The planet hologram texture path, relative to the mod texture root. */
         public final String texture;
         public final float distance;
         public final float scale;
@@ -396,28 +339,13 @@ public class TileEntityEyeOfHarmony extends TileEntity {
         public final float zAngle;
 
         /**
-         * Tint (ARGB) for the USS self-contained tinted-sphere fallback render; 0 = unset (white).
+         * Tint (ARGB) for the USS self-contained tinted-sphere fallback render. 0 = unset (white).
          */
         public final int color;
 
-        /**
-         * The orbit-ring texture (the resource path of the ring image, relative to the mod root); empty when the
-         * planet has no ring.
-         */
         public final String ringTexture;
     }
 
-    /**
-     * Install an explicit (Voidcraft) planet system (replacing anything present). A null or empty list clears the
-     * explicit system — the legacy lazy-random path applies again.
-     *
-     * <p>
-     * Voidcraft planets are rendered from their bundled textures (see {@link PlanetSpec#texture}), not from the IORE
-     * dimension-display blocks, so the legacy {@code orbitingObjects} render list is left empty for an explicit
-     * system — the USS render path reads {@link #getPlanetSpecs()} directly.
-     *
-     * @param specs the explicit planet system (null allowed)
-     */
     public void setPlanets(List<PlanetSpec> specs) {
         orbitingObjects.clear();
         planetSpecs.clear();
@@ -430,7 +358,7 @@ public class TileEntityEyeOfHarmony extends TileEntity {
     }
 
     /**
-     * @return the explicit system as installed (empty when none — the legacy lazy path applies).
+     * @return the explicit system as installed (empty when none: the legacy lazy path applies).
      */
     public List<PlanetSpec> getPlanetSpecs() {
         return planetSpecs;
@@ -461,7 +389,7 @@ public class TileEntityEyeOfHarmony extends TileEntity {
 
     // This must be set last.
     public void generateImportantInfo() {
-        // An explicit planet system (Voidcraft) wins over the legacy lazy random fill — and never mix the two.
+        // An explicit planet system (Voidcraft) wins over the legacy lazy random fill: and never mix the two.
         if (uss || explicitPlanets || !orbitingObjects.isEmpty()) {
             return;
         }
@@ -530,30 +458,24 @@ public class TileEntityEyeOfHarmony extends TileEntity {
             compound.setBoolean(USS_NBT_TAG, true);
         }
 
-        // Dyson Swarm state (Voidcraft infrastructure pass) — persisted so chunk reloads and description packets
-        // carry it (0 capacity = no swarm; the legacy star and a fresh Voidcraft star write nothing).
         if (swarmCapacity > 0) {
             compound.setLong(SWARM_COUNT_NBT_TAG, swarmCount);
             compound.setLong(SWARM_CAP_NBT_TAG, swarmCapacity);
         }
 
-        // The constructor-built star-scale infrastructure shell (the infrastructure-builder pass) — persisted so
-        // chunk reloads and description packets carry it (no shell = nothing written).
+        // the infrastructure shell is persisted for chunk reloads and description packets.
         if (infraShellType >= 0 && infraShellCapacity > 0) {
             compound.setInteger(INFRA_SHELL_TYPE_NBT_TAG, infraShellType);
             compound.setLong(INFRA_SHELL_COUNT_NBT_TAG, infraShellCount);
             compound.setLong(INFRA_SHELL_CAP_NBT_TAG, infraShellCapacity);
         }
 
-        // The USS virtual orbit clock (Voidcraft stellar evolution) — persisted so chunk reloads and description
-        // packets carry it (0 = not set; the legacy star and a cold USS write nothing).
+        // the virtual orbit clock is persisted for chunk reloads and description packets.
         if (ussOrbitTime > 0) {
             compound.setLong(ORBIT_TIME_NBT_TAG, ussOrbitTime);
             compound.setLong(ORBIT_SYNC_NBT_TAG, ussSyncedWorldTime);
         }
 
-        // Explicit planet system (Voidcraft) — persisted so chunk reloads and description packets carry it (the
-        // tag is omitted entirely for legacy stars, which keep the lazy random path).
         if (explicitPlanets) {
             NBTTagList list = new NBTTagList();
             for (PlanetSpec spec : planetSpecs) {
@@ -610,15 +532,13 @@ public class TileEntityEyeOfHarmony extends TileEntity {
         }
         uss = compound.getBoolean(USS_NBT_TAG);
 
-        // Dyson Swarm state (Voidcraft): restore it, or clear a stale swarm when a legacy / fresh-star NBT arrives.
         if (compound.hasKey(SWARM_CAP_NBT_TAG)) {
             setDysonSwarm(compound.getLong(SWARM_COUNT_NBT_TAG), compound.getLong(SWARM_CAP_NBT_TAG));
         } else if (swarmCapacity > 0) {
             setDysonSwarm(0, 0);
         }
 
-        // The constructor-built star-scale infrastructure shell (Voidcraft): restore it, or clear a stale shell
-        // when a legacy / no-shell NBT arrives over the description-packet wire.
+        // legacy or shell-less NBT arrives over the description-packet wire.
         if (compound.hasKey(INFRA_SHELL_CAP_NBT_TAG)) {
             setInfraShell(
                 compound.getInteger(INFRA_SHELL_TYPE_NBT_TAG),
@@ -628,16 +548,14 @@ public class TileEntityEyeOfHarmony extends TileEntity {
             setInfraShell(-1, 0, 0);
         }
 
-        // The USS virtual orbit clock (Voidcraft): restore it, or clear a stale one when a legacy / cold-USS NBT
-        // arrives over the description-packet wire.
+        // the virtual orbit clock arrives over the description-packet wire.
         if (compound.hasKey(ORBIT_TIME_NBT_TAG)) {
             setUssOrbitTime(compound.getLong(ORBIT_TIME_NBT_TAG), compound.getLong(ORBIT_SYNC_NBT_TAG));
         } else if (ussOrbitTime > 0) {
             setUssOrbitTime(0, 0);
         }
 
-        // Explicit planet system (Voidcraft): restore it (re-resolving the hologram blocks), or clear a stale one
-        // when a legacy star NBT arrives over the description-packet wire.
+        // a legacy star NBT arrives over the description-packet wire.
         if (compound.hasKey(PLANETS_NBT_TAG)) {
             NBTTagList list = compound.getTagList(PLANETS_NBT_TAG, 10);
             List<PlanetSpec> specs = new ArrayList<>();

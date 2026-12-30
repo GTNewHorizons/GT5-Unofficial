@@ -7,12 +7,13 @@ import net.minecraft.nbt.NBTTagCompound;
 import tectech.voidcraft.ship.VoidcraftNbt;
 
 /**
- * The program carried by a digitized blueprint item (ship / base), editable after digitization: the program
- * lives in the item NBT ({@link VoidcraftNbt#TAG_PROGRAM}), and each edit is applied with
- * {@link USSProgramSync#handle} (server authoritative) and written back to the item.
+ * {@link USSBlueprintProgram} is the program stored in a digitized blueprint item NBT. The item NBT tag is
+ * {@link VoidcraftNbt#TAG_PROGRAM}. Server-side edits are applied with {@link USSProgramSync#handle} and written back
+ * to the item.
  *
  * <p>
- * Bare JVM (no entity / MUI2 dependencies — the inventory write-back lives in the GUI source wrapper).
+ * The inventory write-back is in the GUI source wrapper, so the program class is bare-JVM safe without entity or MUI2
+ * dependencies.
  */
 public final class USSBlueprintProgram {
 
@@ -21,23 +22,22 @@ public final class USSBlueprintProgram {
     private String note = "";
 
     /**
-     * @param nbt the blueprint item NBT (may be null — a program-less item starts empty)
+     * @param nbt the blueprint item NBT, or null for an empty program
      */
     public USSBlueprintProgram(NBTTagCompound nbt) {
         this(nbt, null);
     }
 
     /**
-     * @param nbt  the blueprint item NBT (may be null — a program-less item starts empty)
-     * @param caps the craft's capability set (the capability system — inserts / copies / presets outside it are
-     *             rejected; null = no capability check)
+     * @param nbt  the blueprint item NBT, or null for an empty program
+     * @param caps the capability set, or null to skip the capability check
      */
     public USSBlueprintProgram(NBTTagCompound nbt, USSCapabilities caps) {
         this.program = readProgram(nbt);
         this.caps = caps;
     }
 
-    /** The program stored in an item NBT, or the empty program when the tag is absent. */
+    /** Returns the program stored in an item NBT, or the empty program when the tag is absent. */
     public static USSProgram readProgram(NBTTagCompound nbt) {
         if (nbt != null && nbt.hasKey(VoidcraftNbt.TAG_PROGRAM)) {
             USSProgram p = USSProgram.readFromNBT(nbt.getTagList(VoidcraftNbt.TAG_PROGRAM, 10));
@@ -49,8 +49,8 @@ public final class USSBlueprintProgram {
     }
 
     /**
-     * Store the program in an item NBT: an empty program REMOVES the tag (the assembler "no program" convention),
-     * a non-empty one stores the node list.
+     * The program is stored in an item NBT. The tag is removed for an empty program, and the node list is stored for a
+     * non-empty program.
      */
     public static void writeProgram(NBTTagCompound nbt, USSProgram program) {
         if (nbt == null) {
@@ -63,24 +63,25 @@ public final class USSBlueprintProgram {
         }
     }
 
-    /** The current program (never null). */
+    /** Returns the non-null current program. */
     public USSProgram getProgram() {
         return program;
     }
 
-    /** The current program as flat row wire strings for the GUI list sync. */
+    /** Returns the current program as flat row wire strings for GUI list sync. */
     public List<String> getProgramRows() {
         return USSProgramView.rowsJsonList(program);
     }
 
-    /** The last rejected action reason ("" when none). */
+    /** Returns the last rejected action reason, or an empty string for an accepted action. */
     public String getNote() {
         return note;
     }
 
     /**
-     * Apply one GUI action JSON. Accepted: the program is replaced and the note cleared. Rejected: the program
-     * is unchanged and the reason becomes the note. Never throws (bad action → rejection).
+     * The GUI action JSON is applied to the program. The program is replaced and the note is cleared for an accepted
+     * action. The program is unchanged and the note is set to the reason for a rejected action. Invalid actions are
+     * rejected without throwing an exception.
      *
      * @return the outcome
      */

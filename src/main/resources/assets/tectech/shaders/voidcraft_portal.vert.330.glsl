@@ -1,8 +1,12 @@
 #version 330 core
 
-// The gateway opening: a unit quad (x, y in [-1, 1]) spanned over the opening by u_Right / u_Up (half-extent
-// vectors) around u_Center, all camera-relative. The fragment stage needs the view ray (the camera sits at the
-// origin of this frame) and the position across the opening.
+// The gateway opening is a unit quad with x and y in [-1, 1].
+//
+// u_Right and u_Up are half-extent vectors around u_Center. The vectors are camera-relative.
+//
+// The fragment stage uses the view ray and the position across the opening.
+//
+// The camera sits at the origin of this frame.
 in vec3 a_Position;
 
 uniform vec3 u_Center;

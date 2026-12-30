@@ -23,25 +23,29 @@ import tectech.voidcraft.machine.AssemblyBayLayout.Kind;
 import tectech.voidcraft.machine.AssemblyBayLayout.Piece;
 
 /**
- * The StructureLib side of the assembly bay (see {@link AssemblyBayLayout}): one {@code room} piece (the fixed
- * control room — the controller and the hatch slots) plus one {@code bayN} piece per tier, and the tier check
- * (the room first, then the largest complete bay).
+ * The StructureLib definition defines an assembly bay from {@link AssemblyBayLayout} pieces.
+ *
+ * <p>
+ * The definition has one fixed control room and one bay piece per tier. The tier check validates the room first and
+ * then the largest complete bay.
  */
 public final class AssemblyBayStructure {
 
-    /** The control room piece (identical at every tier). */
+    /** The control room piece is identical at every tier. */
     public static final String ROOM = "room";
 
     private AssemblyBayStructure() {}
 
-    /** @return the bay piece name for the tier (1..{@link AssemblyBayLayout#TIERS}) */
     public static String bay(int tier) {
         return "bay" + tier;
     }
 
     /**
-     * The structure definition for an assembler of the given kind: the room and the three bays, with the bay
-     * casings, Quantum Glass windows, and hatch slots (energy, maintenance, input bus, output bus — or white hull).
+     * The method returns the structure definition for an assembler of the given kind.
+     *
+     * <p>
+     * The definition has the control room and three bay pieces with casings, Quantum Glass windows, and hatch slots.
+     * Hatch slots accept energy, maintenance, input, and output hatches. The hatch element falls back to white hull.
      */
     public static <T extends TTMultiblockBase> IStructureDefinition<T> define(Class<T> type, Kind kind) {
         final StructureDefinition.Builder<T> builder = StructureDefinition.<T>builder()
@@ -67,11 +71,13 @@ public final class AssemblyBayStructure {
     }
 
     /**
-     * Check the assembler's structure: the control room, then the bays from the largest tier down — the first
-     * complete bay is the tier. On failure the room's errors, or (room fine, no bay complete) the tier-1 bay's
-     * errors, are reported.
+     * Check the assembler structure and return the formed tier.
      *
-     * @return the formed tier (1..{@link AssemblyBayLayout#TIERS}), or 0 when the structure is incomplete
+     * <p>
+     * The room is checked first, then bays from the largest tier down. Room errors are reported on failure. If the room
+     * is valid but all bays are incomplete, the tier-1 bay errors are reported.
+     *
+     * @return the formed tier from 1 through {@link AssemblyBayLayout#TIERS}, or 0 when the structure is incomplete
      */
     public static int checkTier(MTEEnhancedMultiBlockBase<?> mte, Kind kind, List<StructureError> errors) {
         final Piece room = AssemblyBayLayout.roomPiece(kind);
@@ -92,8 +98,10 @@ public final class AssemblyBayStructure {
     }
 
     /**
-     * The shared structure tooltip: the three tiers' build volumes, the largest tier's size, the per-tier block
-     * counts, and where the hatches go.
+     * The method returns the shared structure tooltip for an assembler kind.
+     *
+     * <p>
+     * The tooltip has build volumes for each tier, the largest tier size, per-tier block counts, and hatch locations.
      *
      * @param machineType the machine-type line (already translated)
      * @param markdown    the markdown tooltip page name (gregtech domain)
@@ -135,7 +143,12 @@ public final class AssemblyBayStructure {
             .toolTipFinisher();
     }
 
-    /** "n1 / n2 / n3": the part's count at each tier (the hatch slots that hold no hatch count as hull). */
+    /**
+     * The method returns the part count at each tier.
+     *
+     * <p>
+     * Hatch slots without a hatch count as hull.
+     */
     private static String perTier(Kind kind, char part) {
         final StringBuilder sb = new StringBuilder();
         for (int t = 1; t <= AssemblyBayLayout.TIERS; t++) {
@@ -147,7 +160,12 @@ public final class AssemblyBayStructure {
         return sb.toString();
     }
 
-    /** @return the tier a hologram-projector / survival-build trigger stack asks for (its size, clamped 1..3). */
+    /**
+     * The method returns the trigger tier from the stack size.
+     *
+     * <p>
+     * The stack size is clamped to 1 through {@link AssemblyBayLayout#TIERS}.
+     */
     public static int triggerTier(net.minecraft.item.ItemStack trigger) {
         final int size = trigger == null ? 1 : trigger.stackSize;
         return Math.max(1, Math.min(AssemblyBayLayout.TIERS, size));

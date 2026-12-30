@@ -1,29 +1,21 @@
 package tectech.voidcraft.machine;
 
 /**
- * The Dimensional Gateway's three size tiers (plain Java, testable on the bare JVM).
+ * The Dimensional Gateway has three size tiers and uses plain Java so the layout is testable on a bare JVM.
  *
  * <p>
- * Each tier is a box whose outer face is a frame around a square opening: 1x1 at tier 1, 3x3 at tier 2, 5x5 at tier
- * 3. The opening runs back through the box as an open shaft (air) to a solid back plate; the shaft's walls take the
- * hatches. The controller sits in the frame directly below the opening. The back plate docks against one of the Eye of
- * Harmony's free faces.
- *
- * <pre>
- * tier  opening  outer face  depth
- *  1     1x1       3x3        3
- *  2     3x3       5x5        4
- *  3     5x5       7x7        5
- * </pre>
+ * Each tier is a box with a square opening and a frame around the outer face. The opening is an air shaft that runs to
+ * a solid back plate. Shaft walls provide hatch slots. The controller is in the frame below the opening, and the back
+ * plate docks against a free face of the Eye of Harmony.
  *
  * <p>
- * The opening caps the cross-section of the ships that fit through ({@link #shipStep}), and a ship with room to spare
- * transits faster ({@link #transitBoost}).
+ * The ship cross-section is limited by the opening through {@link #shipStep}. Transit speed is increased by extra
+ * headroom through {@link #transitBoost}.
  *
  * <p>
- * Shapes are {@code [depth][row]} strings over columns (row 0 at the top, depth 0 at the outer face), the
- * structurelib layout without a transpose. Characters: {@link #FRAME} the outer frame, {@link #WALL} the shaft walls
- * (hatch slots), {@link #BACK} the back plate, {@link #OPEN} the open shaft (must be air), {@code ~} the controller.
+ * Shapes are {@code [depth][row]} strings without a transpose. Row 0 is at the top, and depth 0 is at the outer face.
+ * {@link #FRAME} marks the outer frame. {@link #WALL} marks shaft walls with hatch slots. {@link #BACK} marks the back
+ * plate. {@link #OPEN} marks an air shaft. {@code ~} marks the controller.
  */
 public final class GatewayLayout {
 
@@ -36,42 +28,42 @@ public final class GatewayLayout {
 
     private GatewayLayout() {}
 
-    /** @return the side of the square opening: 1, 3 or 5 */
+    /** The square opening side length is returned as 1, 3, or 5. */
     public static int aperture(int tier) {
         return 2 * tier - 1;
     }
 
-    /** @return the side of the square outer face: 3, 5 or 7 */
+    /** The square outer face side length is returned as 3, 5, or 7. */
     public static int face(int tier) {
         return aperture(tier) + 2;
     }
 
-    /** @return the box depth, outer face to back plate: 3, 4 or 5 */
+    /** The box depth from the outer face to the back plate is returned as 3, 4, or 5. */
     public static int depth(int tier) {
         return tier + 2;
     }
 
-    /** @return the controller's column in the shape (the horizontal structure offset) */
+    /** The controller column is the horizontal structure offset. */
     public static int controllerColumn(int tier) {
         return face(tier) / 2;
     }
 
-    /** @return the controller's row in the shape (the vertical structure offset): the bottom row */
+    /** The controller row is the vertical structure offset and is the bottom row. */
     public static int controllerRow(int tier) {
         return face(tier) - 1;
     }
 
-    /** @return how many blocks above the controller the opening's center is (= the tier) */
+    /** The opening center is the tier number of blocks above the controller. */
     public static int openingAbove(int tier) {
         return controllerRow(tier) - face(tier) / 2;
     }
 
-    /** @return the piece name of the tier */
+    /** The piece name is formed from the tier. */
     public static String piece(int tier) {
         return "tier" + tier;
     }
 
-    /** @return the tier's shape ({@code [depth][row]} strings, see the class comment) */
+    /** The tier shape is returned as {@code [depth][row]} strings. */
     public static String[][] shape(int tier) {
         final int f = face(tier);
         final int d = depth(tier);
@@ -102,10 +94,10 @@ public final class GatewayLayout {
     }
 
     /**
-     * The smallest gateway tier a ship fits through: its cross-section (the blueprint's width x height — the nose
-     * points along the depth) against the openings 1, 3 and 5.
+     * The smallest gateway tier that fits a ship is selected from the blueprint width and height, with the nose along
+     * the depth.
      *
-     * @return 1..3, or {@link #TIERS} + 1 when no gateway opening fits the ship
+     * @return the matching tier, or an overflow value for an oversized ship
      */
     public static int shipStep(int width, int height) {
         final int side = Math.max(width, height);
@@ -123,10 +115,10 @@ public final class GatewayLayout {
     }
 
     /**
-     * The transit speed multiplier of a ship through a gateway with room to spare: 2x for each size step of headroom
-     * (a 1x1 ship through a 5x5 opening transits 4x faster). Applies to the legs that enter and leave the system.
+     * The transit speed multiplier is doubled for each size step of headroom. The multiplier applies to legs that enter
+     * and leave the system.
      *
-     * @return 1, 2 or 4 (1 when the ship only just fits, or does not fit)
+     * @return the multiplier for the available headroom
      */
     public static int transitBoost(int gatewayTier, int width, int height) {
         final int headroom = gatewayTier - shipStep(width, height);

@@ -11,16 +11,16 @@ import tectech.voidcraft.ship.VoidcraftComponent;
 import tectech.voidcraft.ship.VoidcraftNbt;
 
 /**
- * The ships' and stations' work actions behind the pilot seams: construction (sites, parts, spawning the
- * Voidbase), ship-to-ship cargo transfer (SEND / TAKE, with the fleet-target resolution), REPAIR and STABILIZE.
+ * {@link USSShipActions} is the work actions layer behind the pilot seams for ships and stations. Construction,
+ * ship-to-ship cargo transfer, repair, and stabilization are included.
  *
  * <p>
- * Split out of {@link MTEUnstableSolarSystem} (it owns the machine state; this class holds the behaviour and reads and
- * writes that state through {@link #m}).
+ * The actions are split out of {@link MTEUnstableSolarSystem}. The machine state is owned by
+ * {@link MTEUnstableSolarSystem}, and the behavior is in this class. State is read and written through {@link #m}.
  */
 final class USSShipActions {
 
-    /** The machine this belongs to. */
+    /** The machine associated with this action state. */
     final MTEUnstableSolarSystem m;
 
     USSShipActions(MTEUnstableSolarSystem m) {
@@ -62,11 +62,12 @@ final class USSShipActions {
             return false;
         }
         USSBaseSite site = existingSite != null ? existingSite : m.createOrGetBaseSite(anchor, blueprint, name);
-        // The base's infrastructure cargo (the dedicated hold keys) lands on the site NOW (unpaced — the
-        // finished base's hold receives it at spawn) and never enters the parts transfer total.
+        // The base infrastructure cargo uses the dedicated cargo storage keys. The cargo is delivered to the site
+        // without pacing and is received by the finished base storage at spawn. The cargo does not enter the parts
+        // transfer total.
         m.infrastructure.deliverInfraCargo(ship, site);
-        // The parts m ship will actually deposit: per parts-list key, the site's remaining need capped at what
-        // is on board in the hold (a part already satisfied by another Constructor is skipped and stays on board).
+        // The parts to deposit are capped per parts-list key by the site remaining need and cargo storage content. A
+        // part already satisfied by another Constructor is skipped and stays on board.
         CargoHold hold = ship.getHold();
         long total = 0L;
         for (String key : new ArrayList<String>(
@@ -79,8 +80,8 @@ final class USSShipActions {
             total += Math.min(need, hold != null ? hold.itemsOf(key) : 0L);
         }
         if (total <= 0L) {
-            // Nothing to transfer (no parts on board, or every part is already delivered): a site that just completed
-            // by another ship spawns now; otherwise the site simply stands.
+            // Zero parts are to transfer because cargo storage has zero mission parts or every part is delivered. If
+            // the site is complete, the base is spawned. Otherwise, the site is unchanged.
             if (site.isComplete()) {
                 spawnBaseFromSite(site, ship);
             } else {
@@ -92,7 +93,7 @@ final class USSShipActions {
                         + "% complete)");
             }
             m.renderSync.syncFleetRenderBlock();
-            return true; // the command's first tick settles DONE
+            return true; // the first command tick is DONE
         }
         long power = ship.getConstructionPower();
         long perItem = USSConstants.constructTicksPerItem(power);
@@ -117,7 +118,8 @@ final class USSShipActions {
         }
         USSBaseAnchor anchor = USSBaseAnchor.fromMoveTarget(targetKind, targetIndex);
         USSBaseSite site = anchor != null ? m.getBaseSite(anchor) : null;
-        // No site, or no leg (nothing was transferred, or the site completed and the base took its place): done.
+        // The site is absent, or the construction leg is inactive because the site is complete or the base is in place.
+        // The command is done.
         if (site == null || site.constructLegId() <= 0) {
             return false;
         }
@@ -131,21 +133,21 @@ final class USSShipActions {
             return false;
         }
         if (m.getBase(anchor) != null || site.isComplete()) {
-            // A leg started between ticks while another Constructor finished the site: spawn (a no-op when a base
-            // already stands) and end m leg.
+            // The site is complete or a base already stands. The construction leg is ended and the base is spawned. The
+            // spawn is a no-op when a base already stands.
             site.finishConstructLeg();
             spawnBaseFromSite(site, ship);
             m.renderSync.syncFleetRenderBlock();
             return false;
         }
-        // The construction leg runs on the executor's energy buffer: the site's countdown (and its part
-        // deposits) advance only while the buffer covers the leg's draw (the stall model).
+        // The construction leg draw is paid from the executor energy buffer. The site countdown and part deposits
+        // advance only while the buffer covers the draw.
         if (!ship.spendEnergy(USSConstants.CONSTRUCT_ENERGY_PER_TICK)) {
-            return true; // stalled — the command keeps polling
+            return true; // stalled. Command polling is active
         }
         site.tickConstruct();
-        // One part per ticksPerItem machine ticks: the countdown (total = ticksPerItem * parts) hits a multiple
-        // of the pacing on every deposit tick - including the final 0, so exactly `parts` deposits run.
+        // One part is deposited per ticksPerItem ticks. The countdown hits a pacing multiple on every deposit tick,
+        // including the final 0, so exactly the required number of deposits is performed.
         if (site.constructTicksPerItem() > 0L && site.constructTicksLeft() % site.constructTicksPerItem() == 0L) {
             depositOneBuildPart(ship, site);
         }
@@ -163,7 +165,7 @@ final class USSShipActions {
             return false;
         }
         if (site.constructTicksLeft() <= 0L) {
-            // The leg counted down before the site filled (its parts covered less than the remaining need).
+            // The leg countdown is 0 before the site is filled because the parts covered less than the remaining need.
             site.finishConstructLeg();
             m.log(
                 ship,
@@ -181,8 +183,8 @@ final class USSShipActions {
     }
 
     /**
-     * Deposit ONE part from the ship's hold into the site: the first parts-list key the site still needs and the
-     * hold still carries (unknown / saturated keys are skipped).
+     * One part is deposited from ship cargo storage into the site. The first parts-list key with remaining site need
+     * and cargo storage content is selected. Unknown keys and saturated keys are skipped.
      */
     void depositOneBuildPart(VoidcraftActiveShip ship, USSBaseSite site) {
         VoidcraftBlueprint blueprint = site.blueprint();
@@ -202,7 +204,7 @@ final class USSShipActions {
         }
     }
 
-    /** @return the site's parts still missing (all keys, 0 when complete) */
+    /** Returns the total remaining part count for the site across all keys, or 0 when the site is complete. */
     long siteRemainingTotal(USSBaseSite site) {
         long total = 0L;
         for (java.util.Map.Entry<String, Long> entry : site.blueprint()
@@ -213,15 +215,18 @@ final class USSShipActions {
         return total;
     }
 
-    /** @return the " (N parts remain on board)" log suffix ("" when the ship carries no parts of its mission) */
+    /**
+     * Returns the log suffix for parts remaining on the ship for the mission, or an empty string when the ship has zero
+     * mission parts.
+     */
     String buildLeftoverLog(VoidcraftActiveShip ship) {
         long parts = partsRemainderOnBoard(ship);
         return parts > 0L ? " (" + parts + " parts remain on board)" : "";
     }
 
     /**
-     * The parts the constructor still carries for its mission (the parts-list keys present in its hold; 0 for a
-     * ship without a blueprint mission).
+     * Returns the constructor parts remaining on the ship for the mission. Parts-list keys present in cargo storage are
+     * counted. A ship without a blueprint mission has 0.
      */
     long partsRemainderOnBoard(VoidcraftActiveShip ship) {
         NBTTagCompound payload = ship.getPayload();
@@ -244,7 +249,7 @@ final class USSShipActions {
         return total;
     }
 
-    // region ship-to-ship cargo transfer (SEND / TAKE — the USSPilotWorld seams)
+    // region ship-to-ship cargo transfer (SEND / TAKE through the USSPilotWorld seams)
 
     public boolean cargoTransferStart(VoidcraftActiveShip ship, int commandId, String target, long amount,
         String filter) {
@@ -289,8 +294,8 @@ final class USSShipActions {
             m.log(ship, label + ": no logistics power (Cargo Drone Bay covers) - skipping");
             return false;
         }
-        // A ship mid-MOVE is not properly at any location, even though its hover body already reads the
-        // destination — the transfer waits until it settles.
+        // A ship in a MOVE leg is not at a settled location, even though the hover body reads the destination. The
+        // transfer waits until the ship is settled.
         if (ship.isTraveling()) {
             m.log(ship, label + ": m ship is in transit - skipping");
             return false;
@@ -320,21 +325,21 @@ final class USSShipActions {
                 + "', logistics power "
                 + power
                 + ")");
-        m.renderSync.syncFleetRenderBlock(); // the new transfer beam appears as soon as it starts (no ship-state change
-                                             // to ride on)
+        m.renderSync.syncFleetRenderBlock(); // the new transfer beam appears as soon as the transfer starts, and the
+                                             // ship state is unchanged
         return true;
     }
 
     /**
-     * A SEND / TAKE whose target is the STAR: the counterparty is the Stellar Injector's cargo buffer (the
-     * injector's delivery point) — SEND moves the ship's cargo into the buffer, TAKE retrieves buffer cargo into
-     * the ship. The ship must be at the star (its own location IS the star) and the star's Injector shell must
-     * be FULLY BUILT (a shell under construction is not a delivery point).
+     * A SEND or TAKE transfer with the star as target uses the Stellar Injector cargo buffer as counterparty. SEND
+     * cargo is moved from the ship into the buffer, and TAKE cargo is moved from the buffer into the ship. The ship
+     * must be at the star, and the Stellar Injector shell must be fully built. A shell under construction is not a
+     * delivery point.
      *
      * @param ship      the executing ship
-     * @param commandId the command id ({@code USSCommand.SEND} or {@code USSCommand.TAKE})
-     * @param amount    the unit limit (-1 = ALL)
-     * @param filter    the material filter (null / empty / "*" = all)
+     * @param commandId the command id, {@code USSCommand.SEND} or {@code USSCommand.TAKE}
+     * @param amount    the unit limit, or -1 for all units
+     * @param filter    the material filter, or null, empty, or * for all materials
      * @return true when the transfer started
      */
     boolean cargoTransferStartStar(VoidcraftActiveShip ship, int commandId, long amount, String filter) {
@@ -392,11 +397,11 @@ final class USSShipActions {
         }
         MTEUnstableSolarSystem.USSCargoTransferState state = m.cargoTransfers.get(ship.getFlightId());
         if (state == null) {
-            return false; // nothing in flight (a mid-transfer chunk reload degrades gracefully to DONE)
+            return false; // the transfer is absent after a mid-transfer chunk reload, and the command is DONE
         }
         String label = USSCommand.label(commandId);
         if (state.starTarget) {
-            // The star cannot leave: the transfer ends when the EXECUTING ship leaves the star or goes in transit.
+            // The star is fixed. The transfer ends when the EXECUTING ship leaves the star or is in transit.
             if (ship.isTraveling() || locationOf(ship).getKind() != USSLocation.Kind.STAR) {
                 m.cargoTransfers.remove(ship.getFlightId());
                 m.log(
@@ -406,9 +411,10 @@ final class USSShipActions {
                 return false;
             }
             if (!ship.spendEnergy(ship.getLogisticsPower())) {
-                return true; // stalled — keep polling
+                return true; // stalled. keep polling
             }
-            // SEND moves ship -> buffer; TAKE the inverse (the CALLER owns the direction).
+            // SEND cargo is moved from ship to buffer, and TAKE cargo is moved in the inverse direction. The direction
+            // is set by the caller.
             CargoHold source = commandId == USSCommand.SEND ? ship.getHold() : m.uss.getInjectorBuffer();
             CargoHold dest = commandId == USSCommand.SEND ? m.uss.getInjectorBuffer() : ship.getHold();
             if (source == null || dest == null) {
@@ -458,7 +464,7 @@ final class USSShipActions {
                     + "' is no longer in the fleet - transfer over ("
                     + state.leg.transferred()
                     + " units moved)");
-            m.renderSync.syncFleetRenderBlock(); // the transfer beam disappears as soon as it ends
+            m.renderSync.syncFleetRenderBlock(); // the transfer beam disappears as soon as the transfer ends
             return false;
         }
         if (!sharesLocation(ship, target)) {
@@ -470,23 +476,24 @@ final class USSShipActions {
                     + "' left the shared location - transfer over ("
                     + state.leg.transferred()
                     + " units moved)");
-            m.renderSync.syncFleetRenderBlock(); // the transfer beam disappears as soon as it ends
+            m.renderSync.syncFleetRenderBlock(); // the transfer beam disappears as soon as the transfer ends
             return false;
         }
-        // The shared location can still READ as shared while a ship is en route (its hover body reads the
-        // destination) — a started MOVE leg ends the transfer.
+        // The shared location can still read as shared while a ship is en route, because the hover body reads the
+        // destination. The transfer ends when a ship starts a MOVE leg.
         if (ship.isTraveling() || target.isTraveling()) {
             m.cargoTransfers.remove(ship.getFlightId());
             m.log(ship, label + ": a ship is in transit - transfer over (" + state.leg.transferred() + " units moved)");
-            m.renderSync.syncFleetRenderBlock(); // the transfer beam disappears as soon as it ends
+            m.renderSync.syncFleetRenderBlock(); // the transfer beam disappears as soon as the transfer ends
             return false;
         }
-        // The transfer runs on the executor's energy buffer: a unit only moves while the buffer covers the
-        // executor's logistics-power draw (the stall model).
+        // The transfer draw is paid from the executor energy buffer. A unit is moved only while the buffer covers the
+        // logistics-power draw.
         if (!ship.spendEnergy(ship.getLogisticsPower())) {
-            return true; // stalled — keep polling
+            return true; // stalled. keep polling
         }
-        // SEND moves executing -> target; TAKE the inverse (the CALLER owns the direction).
+        // SEND cargo is moved from the executing ship to the target, and TAKE cargo is moved in the inverse direction.
+        // The direction is set by the caller.
         VoidcraftActiveShip sourceShip = commandId == USSCommand.SEND ? ship : target;
         VoidcraftActiveShip destShip = commandId == USSCommand.SEND ? target : ship;
         USSCargoTransfer.Result result = state.leg.tick(sourceShip.getHold(), destShip.getHold());
@@ -509,16 +516,16 @@ final class USSShipActions {
                 + " units moved"
                 + (result.reason == null ? "" : " - " + result.reason)
                 + ")");
-        m.renderSync.syncFleetRenderBlock(); // the transfer beam disappears as soon as it ends
+        m.renderSync.syncFleetRenderBlock(); // the transfer beam disappears as soon as the transfer ends
         return false;
     }
 
     /**
-     * Resolve a fleet target for a SEND / TAKE: a pure non-negative int in the fleet's index range = a fleet
-     * slot (launch order); anything else = a case-insensitive ship name (first match).
+     * A non-negative integer target in the fleet index range is a fleet slot in launch order. Any other target is a
+     * case-insensitive ship name, and the first match is selected.
      *
-     * @param target the raw target param (already trimmed)
-     * @return the target ship (null when unresolvable)
+     * @param target the raw target parameter, already trimmed
+     * @return the target ship, or null when the target cannot be resolved
      */
     VoidcraftActiveShip resolveFleetTarget(String target) {
         try {
@@ -528,7 +535,7 @@ final class USSShipActions {
             }
             return null;
         } catch (NumberFormatException ignored) {
-            // not an index - fall through to a name match
+            // The target is not an index, so a name match is attempted.
         }
         for (VoidcraftActiveShip s : m.activeShips) {
             if (s != null && s.getName()
@@ -540,14 +547,13 @@ final class USSShipActions {
     }
 
     /**
-     * The {@code NEARBY} transfer target ({@link USSProgramDefaults#TARGET_NEARBY}): the first fleet ship in
-     * fleet order that is not in transit, shares the executing ship's location, and is a viable counterparty —
-     * a hold with cargo for {@code TAKE} (it is the source), free hold capacity for {@code SEND} (it is the
-     * sink).
+     * The NEARBY transfer target is the first fleet ship in fleet order that is not in transit, has a shared location
+     * with the executing ship, and is a viable counterparty. For TAKE, the candidate cargo storage has cargo and is the
+     * source. For SEND, the candidate cargo storage has free capacity and is the sink.
      *
      * @param ship      the executing ship
-     * @param commandId the command id ({@code USSCommand.SEND} or {@code USSCommand.TAKE})
-     * @return the target ship (null when no candidate qualifies)
+     * @param commandId the command id, {@code USSCommand.SEND} or {@code USSCommand.TAKE}
+     * @return the target ship, or null when the candidate list is empty
      */
     VoidcraftActiveShip resolveNearbyFleetTarget(VoidcraftActiveShip ship, int commandId) {
         for (VoidcraftActiveShip s : m.activeShips) {
@@ -570,7 +576,7 @@ final class USSShipActions {
         return null;
     }
 
-    /** @return the in-flight ship with the given uuid (null when none) */
+    /** Returns the in-flight ship with the given UUID, or null when the UUID is absent from the fleet. */
     VoidcraftActiveShip findFleetShip(String uuid) {
         if (uuid == null) {
             return null;
@@ -584,9 +590,8 @@ final class USSShipActions {
     }
 
     /**
-     * The ship's EFFECTIVE point for location checks: its leg's destination while a WORK leg runs (a working
-     * ship hovers at the destination; the server position lags at the departure point until the leg
-     * completes), its position otherwise.
+     * Returns the effective point for location checks. During a WORK leg, the leg destination is used, and the server
+     * position is at the departure point until the leg completes. Otherwise, the ship position is used.
      */
     USSPosition effectivePoint(VoidcraftActiveShip ship) {
         if (ship == null) {
@@ -599,8 +604,8 @@ final class USSShipActions {
     }
 
     /**
-     * The ship's LOCATION (the shared-location rule): its body descriptor + effective point, with the fleet
-     * snapshot (every in-flight ship's position) for the rendezvous scan.
+     * Returns the ship LOCATION for the shared-location rule. The location has the body descriptor and effective point,
+     * plus the fleet snapshot of every in-flight ship position for the rendezvous scan.
      */
     USSLocation locationOf(VoidcraftActiveShip ship) {
         if (ship == null) {
@@ -616,7 +621,7 @@ final class USSShipActions {
             .of(ship.isBodyStatic(), ship.getTargetPlanet(), effectivePoint(ship), fleet, ship.getFlightId());
     }
 
-    /** @return true when the two ships share a location (the SEND / TAKE co-location rule) */
+    /** Returns true when the two ships share a location for SEND and TAKE. */
     boolean sharesLocation(VoidcraftActiveShip a, VoidcraftActiveShip b) {
         return USSLocation.shared(effectivePoint(a), locationOf(a), effectivePoint(b), locationOf(b));
     }
@@ -624,8 +629,8 @@ final class USSShipActions {
     // endregion
 
     /**
-     * Spawn the finished Voidbase from a completed site (the base payload is the ship's mission blueprint - the
-     * site's re-encoded blueprint when the ship carries no tag; the base stands at the anchor's band point).
+     * The finished Voidbase is spawned from a completed site. The base payload is the ship mission blueprint when
+     * present, or the site blueprint re-encoded as a base payload. The base is at the anchor band point.
      */
     void spawnBaseFromSite(USSBaseSite site, VoidcraftActiveShip ship) {
         USSBaseAnchor anchor = site.anchor();
@@ -644,17 +649,20 @@ final class USSShipActions {
         m.spawnBase(entity);
     }
 
-    /** The site's blueprint re-encoded as a base payload tag (the fallback when the completing ship carries none). */
+    /**
+     * Returns the site blueprint re-encoded as a base payload tag. This is the fallback when the completing ship
+     * payload is absent.
+     */
     NBTTagCompound siteBlueprintPayload(USSBaseSite site) {
         NBTTagCompound payload = new NBTTagCompound();
-        // The uuid slot stays empty — spawnBaseFromSite mints (and persists) the base identity.
+        // The uuid slot is empty. The base identity is minted and persisted by spawnBaseFromSite.
         VoidcraftNbt.write(payload, site.blueprint(), "", site.name(), site.createdAt());
         return payload;
     }
 
     public boolean repairStart(VoidcraftActiveShip ship, String target) {
         if (ship == null || !ship.isBase()) {
-            return false; // a repair bay is a station capability (a flying ship has no bay)
+            return false; // A repair bay is a station capability, and repair bays are absent on a flying ship
         }
         if (m.repairs.containsKey(ship.getFlightId())) {
             m.log(ship, "REPAIR: a repair is already in flight - skipping");
@@ -663,9 +671,9 @@ final class USSShipActions {
         String raw = (target == null) ? "" : target.trim();
         VoidcraftActiveShip targetShip;
         if (raw.isEmpty() || USSCommandRepair.TARGET_SELF.equalsIgnoreCase(raw)) {
-            targetShip = ship; // the station repairs itself
+            targetShip = ship; // the station is the repair target
         } else {
-            targetShip = resolveFleetTarget(raw); // fleet index or name, like SEND / TAKE
+            targetShip = resolveFleetTarget(raw); // the target is a fleet index or name, as for SEND and TAKE
         }
         if (targetShip == null) {
             m.log(ship, "REPAIR: no fleet member '" + raw + "' to repair - skipping");
@@ -708,7 +716,7 @@ final class USSShipActions {
         }
         MTEUnstableSolarSystem.USSRepairState state = m.repairs.get(ship.getFlightId());
         if (state == null) {
-            return false; // nothing in flight (the command DONEs)
+            return false; // the repair is absent, and the command is DONE
         }
         VoidcraftActiveShip target = findFleetShip(state.targetUuid);
         if (target == null) {
@@ -729,9 +737,9 @@ final class USSShipActions {
         state.ticks++;
         if (state.ticks >= VoidcraftActiveShip.TICKS_PER_INTEGRITY) {
             state.ticks = 0;
-            // The station's repair rate per second (the sum of its repair bays: Mk I 1, Mk II 4, Mk III 16), each
-            // point paid at the boundary: a buffer that cannot cover a point stops m second's repair there (the
-            // draw retries at the next boundary).
+            // The station repair rate per second is the sum of the repair bays: Mk I 1, Mk II 4, Mk III 16. Each point
+            // is paid at the boundary. Repair for that second is stopped when a buffer cannot cover a point. The draw
+            // is retried at the next boundary.
             long rate = repairRate(ship);
             for (long i = 0; i < rate && target.getIntegrity() < target.maxIntegrity(); i++) {
                 if (!ship.spendEnergy(USSConstants.REPAIR_DRAW)) {
@@ -743,7 +751,10 @@ final class USSShipActions {
         return target.getIntegrity() < target.maxIntegrity();
     }
 
-    /** The station's repair rate (integrity per second) from its blueprint's repair bays; at least 1. */
+    /**
+     * Returns the station repair rate in integrity per second from the blueprint repair bays. The rate has a minimum of
+     * 1.
+     */
     static long repairRate(VoidcraftActiveShip ship) {
         VoidcraftBlueprint blueprint = VoidcraftNbt.readBase(ship.getPayload());
         return blueprint == null ? 1L : Math.max(1L, blueprint.repairRate());
@@ -751,7 +762,7 @@ final class USSShipActions {
 
     public boolean stabilizeStart(VoidcraftActiveShip ship, long ticks) {
         if (ship == null || !ship.isBase()) {
-            return false; // the matrix is a station capability (a flying ship carries no matrix)
+            return false; // The matrix is a station capability, and matrices are absent on a flying ship
         }
         if (m.stabilizes.containsKey(ship.getFlightId())) {
             m.log(ship, "STABILIZE: a stabilization window is already in flight - skipping");
@@ -811,7 +822,7 @@ final class USSShipActions {
         }
         USSStabilize.Session session = m.stabilizes.get(ship.getFlightId());
         if (session == null) {
-            return false; // nothing in flight (the command DONEs)
+            return false; // the stabilization window is absent, and the command is DONE
         }
         CargoHold hold = ship.getHold();
         long umv = hold != null ? hold.itemsOf(USSConstants.FIELD_GENERATOR_UMV) : 0L;
@@ -836,8 +847,9 @@ final class USSShipActions {
     }
 
     /**
-     * The expiry weight read (the matrix's effective weight at star expiry): the sum of the last-consumed Field
-     * Generator weights over ALL live STABILIZE windows (multiple bases stabilize concurrently; the weights sum).
+     * Returns the expiry weight read for the matrix at star expiry. The weight is the sum of the last-consumed Field
+     * Generator weights over all live STABILIZE windows. Multiple bases are stabilizing concurrently, and the weights
+     * are summed.
      */
     int stabilizeWeightSum() {
         int sum = 0;

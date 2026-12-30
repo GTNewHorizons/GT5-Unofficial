@@ -1707,7 +1707,7 @@ tt.voidcraft_uss.infodata.base.line=%s at %s — integrity %s
 tt.voidcraft_uss.anchor.star=the star
 tt.voidcraft_uss.anchor.planet=planet
 tt.voidcraft_uss.anchor.ripple=ripple
-# Planet systems — the star's planets (EoH rework, Phase 4 pass 3: the star type determines the planet pool, the planet type determines the ores)
+# Planet systems (EoH rework, Phase 4 pass 3): use the star type for the planet pool and the planet type for the ores
 tt.voidcraft_uss.planets.header=Planets
 tt.voidcraft_uss.planet.line=%s
 tt.voidcraft_uss.planet.small_rock_1=Small Rocky World 1

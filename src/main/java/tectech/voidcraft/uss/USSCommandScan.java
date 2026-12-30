@@ -3,14 +3,12 @@ package tectech.voidcraft.uss;
 import net.minecraft.nbt.NBTTagCompound;
 
 /**
- * The SCAN command (programming framework, Phase B) — scan the current ripple point until the work leg completes
- * (a work leg of kind {@link USSWorkKind#SCAN}, scanned at the ship's scan power). The yield is the ripple
- * REVEAL (the point becomes visible to the fleet), not cargo. The work leg runs in real time on the game side;
- * the executor only polls.
- *
- * <p>
- * Params: none (the ship's current target defines the work — set by the preceding MOVE). The game side refuses
- * the leg when the ship has no scan power (the command then SKIPs).
+ * {@link USSCommandScan} implements the SCAN command. A work leg is started at the ship position with
+ * {@link USSWorkKind#SCAN} by the command. The work leg is scanned at the ship scan power. The ripple point is visible
+ * to the fleet. The ripple point is made visible to the fleet by the yield. Cargo is not transferred. The yield is
+ * applied by the game side when the leg is complete. The leg is polled by the executor. The command parameters are
+ * empty because the target is set by the preceding MOVE. The leg is rejected by the game side when the ship has zero
+ * scan power. The command is marked as failed.
  */
 public final class USSCommandScan implements USSCommandHandler {
 

@@ -3,13 +3,13 @@ package tectech.voidcraft.uss;
 import net.minecraft.nbt.NBTTagCompound;
 
 /**
- * The MINE command (programming framework, Phase B) — mine the current target planet until the work leg
- * completes (a work leg of kind {@link USSWorkKind#MINE}, mined at the ship's mining power). The work leg runs in
- * real time on the game side (the shared leg-duration tables); the executor only polls.
+ * A work leg of kind {@link USSWorkKind#MINE} is used to mine the current target planet. The leg duration is selected
+ * from the shared tables using mining power. Real-time execution occurs on the game side, and the executor polls
+ * completion.
  *
  * <p>
- * Params: none (the ship's current target defines the work — set by the preceding MOVE). The game side refuses
- * the leg when the ship has no mining power (the command then SKIPs).
+ * The parameter list is empty. The current target is set by the preceding MOVE. The result is SKIP when mining power is
+ * zero.
  */
 public final class USSCommandMine implements USSCommandHandler {
 

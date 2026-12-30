@@ -51,32 +51,32 @@ import tectech.voidcraft.uss.VoidcraftCargoPool;
 import tectech.voidcraft.uss.VoidcraftFluidPool;
 
 /**
- * Voidcraft Storage Bay (the EoH rework).
+ * {@link MTEVoidcraftStorageBay} is a Voidcraft Storage Bay for the shared item and fluid pools.
  *
  * <p>
- * A 5×5×3 multiblock holding the shared {@link VoidcraftCargoPool} (16 slots) that mining ships deliver into and
- * that players pull out of.
+ * The multiblock has dimensions 5 by 5 by 3. The shared {@link VoidcraftCargoPool} has 16 slots. Mining ship cargo is
+ * delivered into the pool, and items are pulled out of the pool by players.
  *
  * <p>
- * I/O model (no energy, no maintenance, no recipes — this is a buffer):
+ * The bay is a buffer. Energy input, maintenance, and recipes are absent.
  * <ul>
- * <li>input buses push their contents into the pool (merge-aware),</li>
- * <li>the pool pushes out as much as fits into the output busses (void-protection ON — leftovers stay in the
- * pool),</li>
- * <li>ships deliver cargo straight through the output busses first (an ME output bus is the bulk sink: it takes any
- * number of items into its cache and flushes them to the ME network),</li>
- * <li>Starlifter missions also deliver <em>fluid</em> cargo (Stellar Plasma) into a parallel
- * {@link VoidcraftFluidPool}, pumped out through output <em>hatches</em> (an ME output hatch is the bulk sink) —
- * same ME-first / pool-fallback / never-silently-void contract as the item path,</li>
- * <li>both pump directions run every machine tick while the structure is valid.</li>
+ * <li>Input bus contents are merged into the pool, with the remainder left in the bus.</li>
+ * <li>The pool is pumped into output buses as space is available. Void protection is on, so leftovers are left in the
+ * pool.</li>
+ * <li>Ship cargo is delivered through output buses first. An ME output bus is the bulk sink, with a cache that is
+ * flushed to the ME network.</li>
+ * <li>Fluid cargo is delivered by Starlifter missions into a parallel {@link VoidcraftFluidPool}. Output hatches are
+ * used to pump the fluid out. An ME output hatch is the bulk sink. The ME-first, pool-fallback, and no-silent-void
+ * contract is shared with the item path.</li>
+ * <li>Both pump directions are active every machine tick while the structure is valid.</li>
  * </ul>
  *
  * <p>
- * Casing: BA0 meta 10 (back planes) / meta 11 (front face ring), buses around the front face — the same 5×5×3
- * silhouette as the Voidcraft Assembler.
+ * BA0 meta 10 is used for back planes, and BA0 meta 11 is used for the front face ring. Buses are around the front
+ * face. The silhouette matches the Voidcraft Assembler.
  *
  * <p>
- * The pool persists in NBT across chunk reloads and collapses (it belongs to the bay, not to the USS).
+ * The pools persist in NBT across chunk reloads and belong to the bay rather than the USS.
  */
 @IMetaTileEntity.SkipGenerateDescription
 public class MTEVoidcraftStorageBay extends TTMultiblockBase implements ISurvivalConstructable {
@@ -86,8 +86,9 @@ public class MTEVoidcraftStorageBay extends TTMultiblockBase implements ISurviva
     private static final String STRUCTURE_PIECE_MAIN = "main";
 
     /**
-     * 5 wide × 5 tall × 3 deep. Controller at the front-center (x=2, y=2, z=0). Bus slots (C) ring the front face,
-     * 'A' (BA0 casing meta 10) fills the two back planes, 'B' (BA0 casing meta 11) pads the front ring.
+     * The structure has dimensions 5 by 5 by 3. The controller is at the front center at x=2, y=2, z=0. Bus slots C
+     * ring the front face. A is BA0 casing meta 10 for the two back planes, and B is BA0 casing meta 11 for the front
+     * ring.
      */
     private static final IStructureDefinition<MTEVoidcraftStorageBay> STRUCTURE_DEFINITION = IStructureDefinition
         .<MTEVoidcraftStorageBay>builder()
@@ -101,27 +102,30 @@ public class MTEVoidcraftStorageBay extends TTMultiblockBase implements ISurviva
         .addElement(
             'C',
             buildHatchAdder(MTEVoidcraftStorageBay.class)
-                // Input/OutputBus: the item path (buses, incl. ME item buses). OutputHatch: the
-                // FLUID path — output hatches (incl. ME output hatches) accept the pool's Stellar Plasma.
+                // Input and output buses are the item path, including ME item buses. Output hatches are the fluid path,
+                // and Stellar Plasma from the pool is accepted by these hatches.
                 .atLeast(InputBus, OutputBus, OutputHatch)
                 .casingIndex(Casings.HighPowerCasing.getTextureId())
                 .hint(1)
                 .buildAndChain(Casings.HighPowerCasing.asElement()))
         .build();
 
-    /** The bay's depth: its back plate docks against an Eye of Harmony face (see {@link VoidcraftModules}). */
+    /** The bay depth is the back plate distance from the docked Eye of Harmony face. See {@link VoidcraftModules}. */
     public static final int DEPTH = 3;
 
-    /** How often (ticks) the bay re-resolves the Eye of Harmony it is docked on and re-registers with it. */
+    /** The docking refresh interval in ticks. */
     private static final long DOCK_INTERVAL = 20;
 
-    /** The Eye of Harmony this bay is docked on (null = not docked); re-resolved every {@link #DOCK_INTERVAL}. */
+    /**
+     * The docked Eye of Harmony, or null when the bay is not docked. The host is re-resolved every
+     * {@link #DOCK_INTERVAL}.
+     */
     private MTEUnstableSolarSystem host;
 
-    /** The shared cargo pool (16 slots). */
+    /** The shared cargo pool with 16 slots. */
     private @Nullable VoidcraftCargoPool pool = new VoidcraftCargoPool();
 
-    /** The shared fluid pool (the starlifter's produced star fluids). */
+    /** The shared fluid pool for Starlifter produced star fluids. */
     private @Nullable VoidcraftFluidPool fluidPool = new VoidcraftFluidPool();
 
     public MTEVoidcraftStorageBay(int aID, String aName, String aNameRegional) {
@@ -148,7 +152,7 @@ public class MTEVoidcraftStorageBay extends TTMultiblockBase implements ISurviva
 
     @Override
     public CheckRecipeResult checkProcessing_EM() {
-        // Not a recipe machine — the buffer logic runs in onPostTick.
+        // The buffer logic is in onPostTick rather than a recipe machine.
         return CheckRecipeResultRegistry.NO_RECIPE;
     }
 
@@ -164,7 +168,7 @@ public class MTEVoidcraftStorageBay extends TTMultiblockBase implements ISurviva
             pool = new VoidcraftCargoPool();
         }
 
-        // 1) Input buses → pool (merge-aware; the remainder stays in the bus).
+        // 1) Input bus contents are merged into the pool. The remainder is left in the bus.
         for (MTEHatchInputBus inputBus : mInputBusses) {
             IGregTechTileEntity busBase = inputBus.getBaseMetaTileEntity();
             if (busBase == null) continue;
@@ -181,8 +185,8 @@ public class MTEVoidcraftStorageBay extends TTMultiblockBase implements ISurviva
             }
         }
 
-        // 2) Pool → output busses (as much as fits). Void protection is ON: the busses (incl. a full ME cache)
-        // may not take everything, and whatever they cannot take must not be voided — it stays in the pool slot.
+        // 2) The pool is pumped into output buses as space is available. Void protection is on. A full ME cache has
+        // limited capacity. Items that are not accepted are left in the pool slot.
         boolean poolHasContent = false;
         for (int slot = 0; slot < VoidcraftCargoPool.SLOTS; slot++) {
             if (pool.get(slot) != null) {
@@ -196,7 +200,8 @@ public class MTEVoidcraftStorageBay extends TTMultiblockBase implements ISurviva
                 ItemStack inPool = pool.get(slot);
                 if (inPool == null) continue;
                 ItemStack toEject = inPool.copy();
-                int accepted = helper.ejectStack(toEject); // accepted out; the remainder stays in toEject
+                int accepted = helper.ejectStack(toEject); // the accepted amount is removed, and the remainder is left
+                                                           // in toEject
                 if (accepted > 0) {
                     pool.remove(slot, accepted);
                 }
@@ -204,8 +209,8 @@ public class MTEVoidcraftStorageBay extends TTMultiblockBase implements ISurviva
             helper.commit();
         }
 
-        // 3) Fluid pool → output hatches. Same contract: void protection ON → the accepted mB
-        // comes back, the remainder stays in the pool slot (ME output hatches are the bulk sink for it).
+        // 3) The fluid pool is pumped into output hatches with the same void protection contract. The accepted mB is
+        // removed, and the remainder is left in the pool slot. ME output hatches are the bulk sink.
         if (!fluidPool.isEmpty()) {
             FluidEjectionHelper helper = new FluidEjectionHelper(getOutputHatches(), true);
             for (int slot = 0; slot < VoidcraftFluidPool.SLOTS; slot++) {
@@ -213,7 +218,8 @@ public class MTEVoidcraftStorageBay extends TTMultiblockBase implements ISurviva
                 if (materialName == null) continue;
                 FluidStack toEject = resolveFluid(materialName, fluidPool.getAmount(slot));
                 if (toEject == null || toEject.amount <= 0) continue;
-                long accepted = helper.ejectStack(toEject); // accepted mB out; the remainder stays in toEject
+                long accepted = helper.ejectStack(toEject); // the accepted mB is removed, and the remainder is left in
+                                                            // toEject
                 if (accepted > 0) {
                     fluidPool.remove(slot, accepted);
                 }
@@ -223,23 +229,22 @@ public class MTEVoidcraftStorageBay extends TTMultiblockBase implements ISurviva
     }
 
     /**
-     * Deliver an abstract cargo (called by the USS when a ship completes a mining leg).
+     * Abstract cargo is delivered when a USS mining leg is complete.
      *
      * <p>
-     * <strong>This is the delivery boundary</strong>: the cargo arrives as abstract {@code {id, Damage, amount}}
-     * entries (see {@link USSShipCargo}) and is converted to 64-chunked item stacks here. Delivery order:
+     * <strong>This is the delivery boundary</strong>. Cargo is received as abstract {@code {id, Damage, amount}}
+     * entries and is converted to 64-chunked item stacks here. Delivery order:
      * <ol>
-     * <li><strong>Output busses first</strong> — via GT's ejection helper with void protection ON, so anything the
-     * busses cannot take is <em>not</em> lost. An ME output bus is the intended bulk sink: it accepts any number of
-     * items into its cache (default 1600, extendable with a storage cell or void cell) and flushes them to the ME
-     * network every 40 ticks, honoring the storage cell's partition filter. Regular output busses take what their
-     * slots hold.</li>
-     * <li><strong>The 16-slot pool</strong> for whatever the busses could not take (buffer for a later pump-out).</li>
-     * <li><strong>Item entities at the bay</strong> as the last resort — never silently lost.</li>
+     * <li><strong>Output buses first</strong>, with GT ejection and void protection on. Items that are not accepted by
+     * buses are not lost. An ME output bus is the bulk sink. The bus has a cache for any number of items and a flush to
+     * the ME network on a regular interval. Regular output buses are limited by slot capacity.</li>
+     * <li><strong>The 16-slot pool</strong> is used for items that are not accepted by buses. The items are buffered
+     * for a later pump-out.</li>
+     * <li><strong>Item entities at the bay</strong> are the last resort. Silent loss is not allowed.</li>
      * </ol>
      *
-     * @param items abstract cargo entry list ({@code USSShipCargo.TAG_ITEMS} format)
-     * @return true if everything was accepted (no drop), false if some was dropped at the door
+     * @param items the abstract cargo entry list in {@code USSShipCargo.TAG_ITEMS} format
+     * @return true when everything was accepted, or false when some items were dropped at the bay
      */
     public boolean deliver(net.minecraft.nbt.NBTTagList items) {
         if (pool == null) {
@@ -248,8 +253,9 @@ public class MTEVoidcraftStorageBay extends TTMultiblockBase implements ISurviva
         List<ItemStack> stacks = USSShipCargo.toStacks(items);
         boolean allFitted = true;
         List<ItemStack> overflow = new java.util.ArrayList<>();
-        // 1) Output busses (ME bus = bulk sink; regular bus = slot capacity). Void protection ON → the accepted
-        // count comes back, the remainder stays in the stack.
+        // 1) Output buses are attempted first. An ME bus is the bulk sink, and a regular bus is limited by slot
+        // capacity.
+        // Void protection is on. The accepted count is returned, and the remainder is left in the stack.
         if (!stacks.isEmpty()) {
             ItemEjectionHelper helper = new ItemEjectionHelper(getOutputBusses(), true);
             for (ItemStack stack : stacks) {
@@ -257,19 +263,19 @@ public class MTEVoidcraftStorageBay extends TTMultiblockBase implements ISurviva
             }
             helper.commit();
         }
-        // 2) Whatever the busses did not take → the pool.
+        // 2) Items that are not accepted by buses are placed into the pool.
         for (ItemStack stack : stacks) {
             if (stack.stackSize <= 0) {
                 continue;
             }
             pool.insert(stack);
-            // insert() subtracts what it accepted; a remainder means the pool overflowed.
+            // The insert method subtracts the accepted amount. A remainder is pool overflow.
             if (stack.stackSize > 0) {
                 allFitted = false;
                 overflow.add(stack);
             }
         }
-        // 3) Last resort: drop at the bay (never silently lost).
+        // 3) Last resort: item entities are dropped at the bay. Silent loss is not allowed.
         if (!overflow.isEmpty()) {
             IGregTechTileEntity base = getBaseMetaTileEntity();
             if (base != null) {
@@ -285,31 +291,28 @@ public class MTEVoidcraftStorageBay extends TTMultiblockBase implements ISurviva
     }
 
     /**
-     * Deliver an abstract FLUID cargo (called by the USS when a Starlifter completes its mining leg — Phase 4
-     * pass 1).
+     * Abstract fluid cargo is delivered when a Starlifter completes a mining leg.
      *
      * <p>
-     * <strong>This is the fluid delivery boundary</strong>: the cargo arrives as abstract
-     * {@code {material, mB}} entries ({@code USSShipCargo.TAG_FLUIDS} format) and is resolved to Forge fluids
-     * exactly once here (the pool keeps the abstract form). Same three-tier contract as {@link #deliver}:
+     * <strong>This is the fluid delivery boundary</strong>. Cargo is received as abstract {@code {material, mB}}
+     * entries and is resolved to Forge fluids exactly once here. The pool is abstract. The delivery order matches
+     * {@link #deliver}:
      * <ol>
-     * <li><strong>Output hatches first</strong> (an ME output hatch is the bulk sink: it takes the full amount into
-     * its cache and flushes to the ME network) — void protection ON, the accepted mB comes back,</li>
-     * <li><strong>The fluid pool</strong> for whatever the hatches could not take (buffered until the pump-out
-     * finds room),</li>
-     * <li>Overflow that the pool could not hold is logged LOUDLY (a fluid cannot be dropped as an entity — this is
-     * the one loud-loss escape hatch, and it requires a full 160k L pool to overflow).</li>
+     * <li><strong>Output hatches first</strong>, with an ME output hatch as the bulk sink and void protection on.</li>
+     * <li><strong>The fluid pool</strong> is used for fluid that is not accepted by hatches. The fluid is buffered
+     * until the pump-out has room.</li>
+     * <li>Overflow is logged loudly because a fluid cannot be dropped as an entity. The pool requires a full 160k L
+     * capacity before overflow.</li>
      * </ol>
-     *
-     * @param entries abstract fluid entry list ({@code USSShipCargo.TAG_FLUIDS} format)
-     * @return true if everything was accepted (no loss), false if some was lost (and logged)
      */
     /**
-     * The Forge fluid of a pool key: a GT material name ({@code getFluid}), or {@code molten:<name>} for the
-     * material's molten form (the star-expiry yield, see {@link USSYieldBuffer}). Null when unresolvable (an unknown
-     * material, or one without that form) — the pool entry then sits until it resolves.
+     * Returns the Forge fluid for a pool key. A GT material name is resolved directly, and a molten key is resolved to
+     * the material molten form. An unknown material or a missing molten form gives null, and the pool entry is then
+     * unresolved.
      *
-     * @param amount mB (clamped to an int: one hatch transaction)
+     * @param key    the pool key, either a GT material name or a molten prefixed name
+     * @param amount the offered mB, which is clamped to an int for one hatch transaction
+     * @return the resolved Forge fluid, or null when the key cannot be resolved
      */
     public static FluidStack resolveFluid(String key, long amount) {
         if (key == null || key.isEmpty() || amount <= 0L) {
@@ -326,12 +329,12 @@ public class MTEVoidcraftStorageBay extends TTMultiblockBase implements ISurviva
     }
 
     /**
-     * Take as much of a fluid as this bay can hold: its output hatches first (an ME output hatch is the bulk sink),
-     * then its fluid pool. Never voids: the caller keeps what is not accepted.
+     * Fluid is taken up to the bay capacity. Output hatches are used first. An ME output hatch is the bulk sink, and
+     * then the fluid pool is used. Whatever is not accepted is kept by the caller, so the fluid is not voided.
      *
-     * @param key    a pool key (see {@link #resolveFluid})
-     * @param amount mB offered
-     * @return mB accepted (0 when not formed, or the fluid does not resolve)
+     * @param key    a pool key, see {@link #resolveFluid}
+     * @param amount the offered mB
+     * @return the accepted mB, or 0 when the fluid cannot be formed
      */
     public long acceptFluid(String key, long amount) {
         if (!mMachine) {
@@ -358,8 +361,8 @@ public class MTEVoidcraftStorageBay extends TTMultiblockBase implements ISurviva
         }
         boolean allFitted = true;
 
-        // The cargo arrives as ABSTRACT {material, mB} entries — the fluid identity is the material NAME (stable,
-        // save-safe), and a Forge Fluid is only materialized for the hatch transaction itself.
+        // The cargo arrives as ABSTRACT {material, mB} entries. The fluid identity is the material NAME, which is
+        // stable and save-safe. A Forge Fluid is materialized only for the hatch transaction.
         for (int i = 0; i < entries.tagCount(); i++) {
             NBTTagCompound entry = entries.getCompoundTagAt(i);
             if (entry == null) {
@@ -369,20 +372,21 @@ public class MTEVoidcraftStorageBay extends TTMultiblockBase implements ISurviva
             long amount = Math.max(0L, entry.getLong(USSShipCargo.FLUID_ENTRY_AMOUNT));
             Materials material = materialName.isEmpty() ? null : Materials.get(materialName);
             if (material == null || material == Materials._NULL) {
-                continue; // unknown material — the entry sits in the cargo NBT, never in the pool
+                continue; // the unknown material entry is left in the cargo NBT and is not placed in the pool
             }
             FluidStack fluid = material.getFluid(amount);
             if (fluid == null || fluid.amount <= 0) {
-                continue; // material has no fluid — the entry sits in the cargo NBT, never in the pool
+                continue; // the fluid form is absent for the material, and the entry is left in the cargo NBT rather
+                          // than the pool
             }
 
-            // 1) Output hatches (ME output hatch = bulk sink). Void protection ON → accepted mB comes back, the
-            // remainder stays in the stack.
+            // 1) Output hatches are attempted first. An ME output hatch is the bulk sink. Void protection is on.
+            // The accepted mB is returned, and the remainder is left in the stack.
             FluidEjectionHelper helper = new FluidEjectionHelper(getOutputHatches(), true);
             helper.ejectStack(fluid);
             helper.commit();
 
-            // 2) Whatever the hatches did not take → the fluid pool (by NAME — the pool is abstract).
+            // 2) Fluid that is not accepted by hatches is placed into the abstract fluid pool by material name.
             long remaining = fluid.amount;
             if (remaining > 0) {
                 long accepted = fluidPool.insert(materialName, remaining);
@@ -401,8 +405,8 @@ public class MTEVoidcraftStorageBay extends TTMultiblockBase implements ISurviva
     }
 
     /**
-     * Re-resolve the Eye of Harmony behind the bay (a formed bay with its back plate on a free face, centered on the
-     * face's window) and register with it, so the gateways docked on the same structure deliver here.
+     * The docked host is looked up again and registered when the bay is formed with the back plate on a free face and
+     * centered on the face window. Gateway deliveries are directed here for the same structure.
      */
     private void redock() {
         host = mMachine ? VoidcraftModules.findHost(getBaseMetaTileEntity(), getExtendedFacing(), 0, DEPTH) : null;
@@ -412,7 +416,7 @@ public class MTEVoidcraftStorageBay extends TTMultiblockBase implements ISurviva
         }
     }
 
-    /** @return the Eye of Harmony this bay is docked on, or null */
+    /** Returns the docked Eye of Harmony, or null when the bay is not docked. */
     public MTEUnstableSolarSystem getHost() {
         return host;
     }
@@ -441,7 +445,7 @@ public class MTEVoidcraftStorageBay extends TTMultiblockBase implements ISurviva
                         stack.getDisplayName()));
             }
         }
-        // The fluid pool (Starlifter Stellar Plasma).
+        // The fluid pool is for Starlifter Stellar Plasma.
         if (fluidPool != null && !fluidPool.isEmpty()) {
             str.add(new ChatComponentTranslation("tt.voidcraft.bay.infodata.fluids.header"));
             for (int slot = 0; slot < VoidcraftFluidPool.SLOTS; slot++) {
@@ -525,8 +529,8 @@ public class MTEVoidcraftStorageBay extends TTMultiblockBase implements ISurviva
 
     @Override
     public boolean getDefaultHasMaintenanceChecks() {
-        // No energy input at all → the maintenance (damage/repair) system does not apply; it also cannot be
-        // sensibly serviced through a maintenance hatch. Existing issues are auto-fixed on load.
+        // The maintenance damage and repair system is not applicable because energy input is absent. Service through a
+        // maintenance hatch is not supported. Existing issues are auto-fixed on load.
         return false;
     }
 

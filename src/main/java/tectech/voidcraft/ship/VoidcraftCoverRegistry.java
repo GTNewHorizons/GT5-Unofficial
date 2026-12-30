@@ -11,11 +11,11 @@ import net.minecraft.item.ItemStack;
 import gregtech.api.objects.GTItemStack;
 
 /**
- * Maps Voidcraft cover item stacks (item + damage) to {@link VoidcraftCoverComponent}.
+ * The cover registry has a mapping from cover item stacks to {@link VoidcraftCoverComponent} values.
  *
  * <p>
- * Populated once during {@code preLoad} (the cover item must exist first); read afterwards by the cover class, the
- * component MTE (placement gate) and the assembler scan.
+ * The registry is populated during {@code preLoad} after the cover items exist. The cover class, component MTE, and
+ * assembler scan read the registry afterwards.
  */
 public final class VoidcraftCoverRegistry {
 
@@ -41,7 +41,7 @@ public final class VoidcraftCoverRegistry {
         COVERS.put(new GTItemStack(coverItem), component);
     }
 
-    /** Marks registration complete; after this point {@link #isCover(ItemStack)} starts answering. */
+    /** Marks registration complete. after this point {@link #isCover(ItemStack)} starts answering. */
     public static void markReady() {
         ready = true;
     }

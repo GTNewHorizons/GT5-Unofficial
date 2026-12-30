@@ -40,22 +40,12 @@ import tectech.voidcraft.uss.USSProgramSync;
 import tectech.voidcraft.uss.USSProgramView;
 
 /**
- * A Voidcraft full-block component, as a machine-block meta tile entity.
+ * MTEVoidcraftComponent is the full-block component used by Voidcraft ships.
  *
  * <p>
- * PASS 23 (user spec): covers are the PRIMARY components — all ship functionality comes from the covers. The ONLY
- * placeable full blocks are the <b>Voidcraft Controller</b> (the brain, exactly one per ship) and the
- * <b>Voidcraft Frame</b> (the renamed Utility Block: a mostly-transparent framebox whose purpose is to accept the
- * Voidcraft component covers on its faces). Both live on the standard machine block, so they can be
- * <b>wrenched to a facing</b> and <b>accept Voidcraft covers</b> on any of their six faces.
- *
- * <p>
- * Thrust is back-facing (pass 18/23, pass 24 flip): the ship's nose is the FAR end (grid +Z, away from the
- * assembler), so a {@code THRUSTER_NOZZLE} cover counts toward the ship's single thrust value only when mounted on
- * a cell's BACK face (−Z, the assembler side) (see {@link tectech.voidcraft.ship.VoidcraftBlueprint#computeStats()}).
- *
- * <p>
- * Non-electric, no inventory, no client tick — a pure hull part. Only Voidcraft cover items can be mounted on it.
+ * The Voidcraft Controller and Voidcraft Frame are the placeable full blocks. Ship functionality comes from covers
+ * mounted on component faces. Thrust comes from a thruster cover on the back face. The component is non-electric, has
+ * an empty inventory, and does not tick on the client.
  */
 @IMetaTileEntity.SkipGenerateDescription
 public class MTEVoidcraftComponent extends MetaTileEntity implements VoidcraftProgramSource {
@@ -63,12 +53,6 @@ public class MTEVoidcraftComponent extends MetaTileEntity implements VoidcraftPr
     private final VoidcraftComponent component;
     private final ITexture texture;
 
-    /**
-     * The CONTROLLER's stored program (programming framework, Phase C): the instruction-list NBT
-     * ({@link USSProgram#writeToNBT()} format — a node list). Frames never carry one. Persisted in the block NBT
-     * (the assembler copies it into the digitized ship item at build time; see
-     * {@code MTEVoidcraftAssembler#outputAfterRecipe_EM}).
-     */
     private NBTTagList program;
 
     public MTEVoidcraftComponent(int id, String name, String nameRegional, VoidcraftComponent component) {
@@ -98,7 +82,7 @@ public class MTEVoidcraftComponent extends MetaTileEntity implements VoidcraftPr
     // ------------------------------------------------------------------
 
     /**
-     * Uniform for now — the component icon on every face. A future art pass can return a different texture per side
+     * Uniform for now: the component icon on every face. A future art pass can return a different texture per side
      * (e.g. a nozzle on the front face) without changing any other part of the system.
      */
     @Override
@@ -143,20 +127,19 @@ public class MTEVoidcraftComponent extends MetaTileEntity implements VoidcraftPr
         return 0;
     }
 
-    /** Hull part — mined with a wrench, like other casing-style blocks. */
+    /** This hull part is mined with a wrench like other casing-style blocks. */
     @Override
     public byte getTileEntityBaseType() {
         return HarvestTool.WrenchLevel2.toTileEntityBaseType();
     }
 
-    /** Static hull part — the controller's program is the only payload (Phase C). */
+    /** The controller program is the payload. */
     @Override
     public void loadNBTData(NBTTagCompound aNBT) {
         program = null;
         if (component == VoidcraftComponent.CONTROLLER && aNBT.hasKey(VoidcraftNbt.TAG_PROGRAM)) {
             NBTBase tag = aNBT.getTag(VoidcraftNbt.TAG_PROGRAM);
             if (tag instanceof NBTTagList) {
-                // Validate on load: a corrupt list is dropped (the ship holds at the origin rather than running it).
                 program = (USSProgram.readFromNBT((NBTTagList) tag) == null) ? null : (NBTTagList) tag;
             }
         }
@@ -172,21 +155,17 @@ public class MTEVoidcraftComponent extends MetaTileEntity implements VoidcraftPr
         }
     }
 
-    // region program (programming framework, Phase C — controller only)
+    // region program
 
-    /**
-     * @return the stored program node list, or null when this block has no program (frames / a fresh controller)
-     */
     public NBTTagList getProgramTag() {
         return program;
     }
 
     /**
-     * Replace the stored program (controller only).
+     * Replace the stored program on the controller.
      *
-     * @param list the node list (validated: a corrupt / over-cap list is rejected and the previous program kept);
-     *             null clears it
-     * @return true when the program was stored (or cleared)
+     * @param list the node list or null to clear the stored program
+     * @return true when the program was stored or cleared
      */
     public boolean setProgramTag(NBTTagList list) {
         if (component != VoidcraftComponent.CONTROLLER) {
@@ -204,25 +183,20 @@ public class MTEVoidcraftComponent extends MetaTileEntity implements VoidcraftPr
         return program != null;
     }
 
-    /**
-     * Last server-side note for the GUI footer (a rejection reason from an applied edit, or null) — synced S2C
-     * (pass 33 UI, UI-2).
-     */
+    /** The server-side rejection note for the GUI footer. */
     private String note;
 
     // endregion
 
-    // region program GUI (pass 33 UI, UI-2 — controller only)
+    // region program GUI
 
-    /**
-     * @return the stored program (never null — a fresh / program-less controller gives an empty program)
-     */
+    /** Return the stored program or an empty program. */
     public USSProgram getProgram() {
         USSProgram p = program == null ? null : USSProgram.readFromNBT(program);
         return p == null ? USSProgram.empty() : p;
     }
 
-    /** The stored program as flat ROW wire strings (the GUI list-sync content, see {@link USSProgramView}). */
+    /** Return the stored program as flat row wire strings. */
     public List<String> getProgramRows() {
         return USSProgramView.rowsJsonList(getProgram());
     }
@@ -236,11 +210,11 @@ public class MTEVoidcraftComponent extends MetaTileEntity implements VoidcraftPr
     }
 
     /**
-     * Server-side: apply one GUI ACTION (JSON, see {@link USSProgramSync}) to the stored program.
+     * Apply one GUI action JSON to the stored program.
      *
      * <p>
-     * Accepted → the new program is stored and the note cleared (callers push the sync updates). Rejected → the
-     * stored program is kept and the rejection reason becomes the note. NEVER throws (bad action → rejection).
+     * The new program is stored and the note is cleared for accepted actions. The stored program is kept and the
+     * rejection note is set for rejected actions. Bad actions return a rejection instead of throwing.
      */
     @Override
     public String getTitle() {
@@ -265,13 +239,6 @@ public class MTEVoidcraftComponent extends MetaTileEntity implements VoidcraftPr
         }
     }
 
-    /**
-     * The controller's COMMAND CAPABILITY SET (the capability system): derived from the covers mounted on the
-     * controller BLOCK ITSELF (the editor cannot see the rest of the hull). A capability cover (thruster / mining
-     * array / scanner dish / star siphon / fabricator / repair bay) adds its bit; a controller with NO capability
-     * covers says nothing about the hull, so it reports {@link USSCapabilities#universal()} (everything is
-     * offered; the runtime gates the truth — a leg the ship cannot do is refused at leg start).
-     */
     @Override
     public USSCapabilities getCommandCaps() {
         if (component != VoidcraftComponent.CONTROLLER) {
@@ -304,8 +271,8 @@ public class MTEVoidcraftComponent extends MetaTileEntity implements VoidcraftPr
     }
 
     /**
-     * The per-command STAT LINE for a command row's tooltip: the power the covers mounted on this controller
-     * block contribute (thrust / mining / scan / siphon / construction / repair bays).
+     * The per-command STAT LINE for a command row's tooltip: the power the covers mounted on this controller block
+     * contribute (thrust / mining / scan / siphon / construction / repair bays).
      */
     @Override
     public String getCommandStatLine(int commandId) {
@@ -334,12 +301,6 @@ public class MTEVoidcraftComponent extends MetaTileEntity implements VoidcraftPr
         }
     }
 
-    /**
-     * The stats of the covers mounted on this controller's OWN block (all six faces), per
-     * {@link VoidcraftCoverComponent}: {@code [0] thrust [1] mining [2] scan [3] siphon [4] construction
-     * [5] repair rate (integrity/s) [6] logistics}. Zeroes when the base TE is not available (a client read before
-     * sync).
-     */
     private long[] mountedCoverStats() {
         long[] out = new long[7];
         IGregTechTileEntity base = getBaseMetaTileEntity();
@@ -363,10 +324,7 @@ public class MTEVoidcraftComponent extends MetaTileEntity implements VoidcraftPr
         return out;
     }
 
-    /**
-     * Right-click (controller only): OPEN the programming GUI (pass 33 UI, UI-2 — the chip toggle from Phase C is
-     * replaced by the in-GUI preset buttons Miner / Starlifter / Explorer / Clear).
-     */
+    /** Open the programming GUI on the controller. */
     @Override
     public boolean onRightclick(IGregTechTileEntity aBaseMetaTileEntity, EntityPlayer aPlayer) {
         if (component != VoidcraftComponent.CONTROLLER) {
@@ -381,7 +339,7 @@ public class MTEVoidcraftComponent extends MetaTileEntity implements VoidcraftPr
 
     // endregion
 
-    // region MUI2 (pass 33 UI, UI-2 — the controller's programming GUI)
+    // region MUI2
 
     @Override
     protected boolean useMui2() {
@@ -400,7 +358,6 @@ public class MTEVoidcraftComponent extends MetaTileEntity implements VoidcraftPr
 
     // endregion
 
-    /** No inventory on a hull block. */
     @Override
     public boolean allowPutStack(IGregTechTileEntity aBaseMetaTileEntity, int aIndex, ForgeDirection side,
         ItemStack aStack) {
@@ -413,7 +370,7 @@ public class MTEVoidcraftComponent extends MetaTileEntity implements VoidcraftPr
         return false;
     }
 
-    /** Static hull part — nothing to tick. */
+    /** Client ticking is disabled for the static hull part. */
     @Override
     public boolean needsClientTick() {
         return false;
@@ -428,14 +385,9 @@ public class MTEVoidcraftComponent extends MetaTileEntity implements VoidcraftPr
     // Tooltip
     // ------------------------------------------------------------------
 
-    /**
-     * Item tooltip lines (shown raw because of {@link IMetaTileEntityAnnotation}): the component's stats, mirroring
-     * the old component item tooltip, plus the hull-specific hints.
-     */
     @Override
     public String[] getDescription() {
         List<String> lines = new ArrayList<>();
-        // Pass 23: the frame is the cover-accepting hull; the controller is the brain.
         lines.add(
             component.isFrame() ? translateToLocal("tt.voidcraft.component.frame_hint")
                 : translateToLocal("tt.voidcraft.component.controller_hint"));

@@ -23,35 +23,21 @@ import tectech.Reference;
 import tectech.voidcraft.VoidcraftConfig;
 
 /**
- * The shader-based Unstable Solar System star renderer: a procedural star surface ({@code uss_star}), a
- * camera-facing corona glow ({@code uss_corona}), and the supernova shock front — an equatorial blast ring
- * ({@code uss_shock}) plus a faint Fresnel bubble ({@code uss_bubble}).
+ * Render procedural star surfaces, corona glow, and supernova shock effects.
  *
  * <p>
- * The procedural surface is used for the halo stars and the supernova/hypernova show only; ordinary stars render
- * as one animated surface on their high-resolution main texture ({@code uss_star_layer}, see
- * {@link #uploadSurface}) with the corona on top.
- *
- * <p>
- * Every draw happens inside the star's TESR, where the GL modelview places the camera at the origin of the
- * "pre-model" frame the model matrices live in. {@link #beginFrame()} reads that modelview once per TESR call and
- * derives the camera position and screen axes from it, so the view-dependent effects (limb darkening, Fresnel
- * rims, billboards) work the same in both shader profiles.
- *
- * <p>
- * The GLSL sources are generated in pairs (120 legacy + 330 core) with the shared {@code uss_noise} library
- * inlined into every fragment shader. Falls back to the legacy textured-sphere visuals when the shaders failed
- * to bake or {@link VoidcraftConfig#shadedStars} is off.
+ * {@link #beginFrame()} reads the TESR modelview once per call. Ordinary stars use the animated surface on their main
+ * texture. Halo stars and supernova or hypernova shows use the procedural shaders. The renderer uses textured spheres
+ * when shader baking fails or shaded stars are disabled.
  */
 public final class USSStarRenderer {
 
-    /** The corona quad's half size, in star radii. */
+    /** The corona quad half size is measured in star radii. */
     public static final float CORONA_SCALE = 3.5f;
 
-    /** The corona's brightness for an ordinary star (the explosion overdrives it through the gain). */
     public static final float CORONA_INTENSITY = 0.9f;
 
-    /** The shock ring quad's half size, in shock radii (room for the fingers and the soft fade). */
+    /** The shock ring quad half size is measured in shock radii and leaves room for the fingers and soft fade. */
     public static final float SHOCK_EXTENT = 1.15f;
 
     /** The faint spherical bubble's brightness relative to the ring (0 = ring only). */
@@ -114,12 +100,6 @@ public final class USSStarRenderer {
     private static final Uniform LAYER_RIM_SHIFT_U = LAYER.uniform("u_RimShift");
     private static final Uniform LAYER_CAMERA = LAYER.uniform("u_CameraLocal");
 
-    /**
-     * The single animated surface (ordinary stars): the main star texture at the star's full radius replaces the
-     * legacy three-layer stack (core + two additive shells). Its tint is this far from the core color toward the
-     * shell color, and its brightness this multiple of the core layer's — together they reproduce the stack's
-     * combined color (core x1 + mid x0.8 + shell x0.8).
-     */
     public static final float SURFACE_TINT_MIX = 0.5f;
 
     /** The single surface's brightness, x the legacy core layer's gain (see {@link #SURFACE_TINT_MIX}). */
@@ -128,7 +108,7 @@ public final class USSStarRenderer {
     /** The boiling warp's strength, in texture space (the main texture spans 1.0 around the star). */
     public static final float SURFACE_FLOW = 0.012f;
 
-    /** The limb darkening strength (0 = flat, 1 = the edge at 55% brightness). */
+    /** The limb darkening strength ranges from 0 for a flat edge to 1 for the edge at 55% brightness. */
     public static final float SURFACE_LIMB = 0.6f;
 
     /** How far the edge shifts toward the shell color (0 = none). */
@@ -276,11 +256,6 @@ public final class USSStarRenderer {
 
     // endregion
 
-    /**
-     * Capture the camera for this TESR call: the camera position (the inverse modelview's translation) and the
-     * screen right / up axes (the modelview rotation's first two rows), all in the pre-model frame. A failed read
-     * keeps the camera at the origin with world-aligned axes (the TESR convention), which still renders.
-     */
     public static void beginFrame() {
         try {
             scratch.clear();
@@ -300,17 +275,16 @@ public final class USSStarRenderer {
     }
 
     /**
-     * The star body: the procedural surface on the unit sphere scaled to {@code radius}. Opaque, writes depth (it
-     * occludes the corona inside the disc and whatever lies behind the star).
+     * Render the star body on the unit sphere. The surface is opaque and writes depth.
      *
      * @param base       the star-centre model matrix
      * @param coreColor  the class core color (ARGB)
-     * @param shellColor the class shell color (ARGB; 0 = the core color)
+     * @param shellColor the class shell color (ARGB, 0 = the core color)
      * @param time       the animation clock (ticks)
      * @param radius     the rendered star radius (blocks)
-     * @param halo       a halo star (near-black core, light in the rim)
-     * @param gain       the brightness multiplier (1 = the registered look; the explosion overdrives it)
-     * @param activity   the surface instability, 0..1 (convection speed + contrast + pulsing)
+     * @param halo       whether this is a halo star
+     * @param gain       the brightness multiplier (1 = the registered look)
+     * @param activity   the surface instability, 0..1
      */
     public static void renderStar(Matrix4fc base, int coreColor, int shellColor, float time, double radius,
         boolean halo, float gain, float activity) {
@@ -347,10 +321,15 @@ public final class USSStarRenderer {
     }
 
     /**
-     * The corona: a camera-facing additive glow quad around the star (a bright ring hugging the rim for halo
-     * stars). Depth-tested against the star body, no depth writes.
+     * Render the corona as a camera-facing additive glow quad.
      *
-     * @param intensity the glow's brightness (see {@link #CORONA_INTENSITY}; scaled by the explosion's gain)
+     * @param base       the star-centre model matrix
+     * @param coreColor  the class core color (ARGB)
+     * @param shellColor the class shell color (ARGB, 0 = the core color)
+     * @param time       the animation clock (ticks)
+     * @param radius     the rendered star radius (blocks)
+     * @param halo       whether this is a halo star
+     * @param intensity  the glow brightness
      */
     public static void renderCorona(Matrix4fc base, int coreColor, int shellColor, float time, double radius,
         boolean halo, float intensity) {
@@ -359,21 +338,19 @@ public final class USSStarRenderer {
         }
         final int shell = shellColor != 0 ? shellColor : coreColor;
         base.getTranslation(center);
-        // Fit the quad to the star's real silhouette. Seen from the camera, the sphere's outline is the tangent
-        // circle: it lies in the plane perpendicular to the camera -> star ray (NOT the screen plane — off-axis at a
-        // high FOV the two differ a lot, and a screen-aligned ring drifts off the stretched outline), R^2/d in front
-        // of the centre, with radius R*sqrt(d^2 - R^2)/d.
+        // the sphere outline is the tangent circle in the camera view. the quad center is R^2/d in front of the centre.
+        // the quad radius is R*sqrt(d^2 - R^2)/d.
         final float r = (float) radius;
         toStar.set(center)
             .sub(camera);
         final float dist = toStar.length();
         if (dist <= r * 1.001f) {
-            return; // the camera is inside the star: no outline to glow around
+            return;
         }
         toStar.div(dist);
         toStar.cross(cameraUp, axisRight);
         if (axisRight.lengthSquared() < 1.0e-6f) {
-            axisRight.set(cameraRight); // looking straight along the camera's up axis
+            axisRight.set(cameraRight);
         }
         axisRight.normalize();
         axisRight.cross(toStar, axisUp)
@@ -402,15 +379,14 @@ public final class USSStarRenderer {
     }
 
     /**
-     * The supernova shock front: the equatorial blast ring at {@code radius} (fingered edge + filamentary wake,
-     * cooling with {@code age}) and a faint Fresnel bubble of the same radius. Additive, depth-tested, no depth
-     * writes.
+     * Render the supernova shock front and its faint Fresnel bubble.
      *
-     * @param radius the shock front's radius (blocks)
-     * @param age    the front's travel fraction 0..1 (drives the cooling)
-     * @param alpha  the front's brightness (the explosion timeline's shell alpha)
-     * @param color  the class's shock color (ARGB)
-     * @param seed   a per-star noise seed (so two systems never explode identically)
+     * @param base   the star-centre model matrix
+     * @param radius the shock front radius (blocks)
+     * @param age    the front travel fraction, 0..1
+     * @param alpha  the front brightness
+     * @param color  the class shock color (ARGB)
+     * @param seed   the per-star noise seed
      * @param time   the animation clock (ticks)
      */
     public static void renderShockFront(Matrix4fc base, float radius, float age, float alpha, int color, float seed,
@@ -451,22 +427,20 @@ public final class USSStarRenderer {
         }
     }
 
-    // region the single animated surface (ordinary stars — driven by EOHRenderingUtils.renderStar)
+    // region the single animated surface (ordinary stars: driven by EOHRenderingUtils.renderStar)
 
-    /** The animated surface program. */
     static ShaderHandle layerShader() {
         return layer;
     }
 
-    /** The UV sphere built against the animated surface program's vertex format. */
     static IVertexArrayObject layerSphere() {
         return layerSphere;
     }
 
     /**
-     * Upload the animated surface's uniforms (the program must be bound): the surface tint (color x gain, alpha),
-     * the edge tint, the warp / limb / edge-shift strengths, the camera in the surface's object space, and the
-     * surface's model matrix.
+     * Upload the animated surface's uniforms (the program must be bound): the surface tint (color x gain, alpha), the
+     * edge tint, the warp / limb / edge-shift strengths, the camera in the surface's object space, and the surface's
+     * model matrix.
      *
      * @param surfaceMatrix the surface's full model matrix (star base x rotation x scale)
      */
@@ -492,7 +466,6 @@ public final class USSStarRenderer {
     private static boolean additiveCullWas;
     private static boolean additiveAlphaTestWas;
 
-    /** Additive light: blend ONE/ONE, depth test kept, depth writes off, both faces, no alpha test. */
     private static void beginAdditive() {
         additiveBlendWas = GL11.glIsEnabled(GL11.GL_BLEND);
         additiveBlendFuncWas = RenderState.savedBlendFunc();
@@ -514,7 +487,6 @@ public final class USSStarRenderer {
         RenderState.restore(GL11.GL_BLEND, additiveBlendWas);
     }
 
-    /** The camera position in the object space of {@code modelMatrix} (for the view-dependent shading). */
     private static void cameraIn(Matrix4fc modelMatrix, Vector3f out) {
         modelMatrix.invert(inverse)
             .transformPosition(camera, out);
@@ -532,15 +504,10 @@ public final class USSStarRenderer {
         return v < 0f ? 0f : (v > 1f ? 1f : v);
     }
 
-    /**
-     * The convection-cell frequency on the unit sphere: bigger stars show more (smaller-looking) cells, so the
-     * on-screen cell size stays in a pleasant range from dwarfs to giants.
-     */
     static float granuleScale(double radius) {
         return (float) (2.5 + 1.5 * Math.log(1.0 + Math.max(0.0, radius)) / Math.log(2.0));
     }
 
-    /** Sunspot coverage from the core color: the redder (cooler) the star, the more spots; hot blue stars none. */
     static float spotCoverage(int coreColor) {
         final float r = ((coreColor >> 16) & 0xFF) / 255f;
         final float b = (coreColor & 0xFF) / 255f;

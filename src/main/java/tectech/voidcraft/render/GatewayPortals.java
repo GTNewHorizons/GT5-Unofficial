@@ -19,10 +19,14 @@ import tectech.voidcraft.machine.MTEVoidcraftGateway;
 import tectech.voidcraft.machine.VoidcraftModules;
 
 /**
- * The client's formed gateways, for {@link RenderGatewayPortal}: each gateway's client-side MTE publishes its opening
- * every tick it is loaded and formed; an entry not refreshed for {@link #STALE_TICKS} (unloaded, broken, removed) is
- * dropped. Client thread only (the client tick and the render pass share it in 1.7.10). Holds no client classes, so
- * the gateway may call it from common code.
+ * Tracks formed gateway portals for the client renderer.
+ *
+ * <p>
+ * Each gateway opening is published every tick while the gateway is loaded and formed. An entry is dropped after
+ * {@link #STALE_TICKS} ticks without a refresh. The client thread reads and writes this collection.
+ *
+ * <p>
+ * Common code can call this class because this class does not use client rendering types.
  */
 public final class GatewayPortals {
 
@@ -39,7 +43,7 @@ public final class GatewayPortals {
         public final int[] right, up, in;
         /** Half the opening's side, in blocks. */
         public final double half;
-        /** The star's RGB (0xRRGGBB) seen through the window, or -1 when the system has no star. */
+        /** The star color is the RGB value seen through the window, or -1 when the star is absent. */
         public final int starColor;
         /** A stable per-gateway value in [0, 1) (decorrelates the shimmer of neighbouring portals). */
         public final float seed;
@@ -69,7 +73,7 @@ public final class GatewayPortals {
         return new int[] { d.offsetX, d.offsetY, d.offsetZ };
     }
 
-    /** Publish (or refresh) a formed gateway's opening — called from the gateway's client tick. */
+    /** Publish (or refresh) a formed gateway's opening. called from the gateway's client tick. */
     public static void publish(MTEVoidcraftGateway gateway, IGregTechTileEntity base, int tier) {
         final World world = base.getWorld();
         final ExtendedFacing facing = gateway.getExtendedFacing();
@@ -80,8 +84,8 @@ public final class GatewayPortals {
         final int[] in = offsets(facing.getRelativeBackInWorld());
         final int[] right = offsets(facing.getRelativeRightInWorld());
         final int above = GatewayLayout.openingAbove(tier);
-        // The opening's center block is `above` blocks over the controller; its outer surface is half a block in
-        // front of the block center (the front points away from the Eye of Harmony).
+        // The opening's center block is `above` blocks over the controller. its outer surface is half a block in front
+        // of the block center (the front points away from the Eye of Harmony).
         final double cx = base.getXCoord() + 0.5 + up[0] * above - in[0] * 0.5;
         final double cy = base.getYCoord() + 0.5 + up[1] * above - in[1] * 0.5;
         final double cz = base.getZCoord() + 0.5 + up[2] * above - in[2] * 0.5;

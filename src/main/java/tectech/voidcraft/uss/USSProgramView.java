@@ -12,29 +12,19 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
 
-/**
- * Flat ROW VIEW of a Voidcraft program (pass 33 UI) — the Scratch-style indented block list shown in the
- * Controller GUI (left panel). EVERY node (at any depth) becomes exactly one row carrying: its depth (the
- * indent), its node ADDRESS (see {@link USSProgramEditor} — used by the GUI to address editor ops), its label
- * (the block name) and its visual SLOTS (the arguments shown inside the block, each editable).
- *
- * <p>
- * Also the row WIRE FORM for the list sync (one JSON string per row; see {@link #rowToJson} /
- * {@link #rowFromJson}). Pure — bare JVM testable (see {@code USSProgramViewTest}).
- */
+/** USSProgramView is the flat row view of a Voidcraft program. */
 public final class USSProgramView {
 
-    /** One visual SLOT inside a block — an argument the user can click and edit. */
+    /** One visual SLOT inside a block: an argument the user can click and edit. */
     public static final class Slot {
 
         /**
-         * Slot key — the param key or condition side: target / index / value / slot / from / to / ticks / count / left
-         * / op / right.
+         * Slot key: the param key or condition side: target / index / value / slot / from / to / ticks / count / left /
+         * op / right.
          */
         public final String label;
-        /** Current value as text (what the block shows): "HOME", "3", "VAR 17", "EQ", … */
         public final String display;
-        /** True when the slot is a condition OPERATOR (edited by cycling, not by text). */
+        /** True when the slot is a condition OPERATOR (edited by cycling. By text). */
         public final boolean isOp;
 
         public Slot(String label, String display, boolean isOp) {
@@ -44,12 +34,11 @@ public final class USSProgramView {
         }
     }
 
-    /** One row of the block list (one node, any depth). */
     public static final class Row {
 
         /** Indent depth: 1 = root row. */
         public final int depth;
-        /** The node's editor ADDRESS ({@code [i,k,…]}; {@code [i]} = root). */
+        /** The node's editor ADDRESS ({@code [i,k,…]}. {@code [i]} = root). */
         public final int[] path;
         /**
          * Block label: MOVE / MINE / SCAN / SIPHON / WRITE / READ / WAIT / STOP / CONSTRUCT / REPAIR / IF / WHILE /
@@ -58,7 +47,6 @@ public final class USSProgramView {
         public final String label;
         /** The block's argument slots (empty for the no-argument commands and STOP). */
         public final List<Slot> slots;
-        /** True for IF / WHILE / REPEAT (a row that owns a body — the rows below it are its children). */
         public final boolean hasBody;
 
         public Row(int depth, int[] path, String label, List<Slot> slots, boolean hasBody) {
@@ -73,8 +61,7 @@ public final class USSProgramView {
     private USSProgramView() {}
 
     /**
-     * Flatten the program into rows (root order, children immediately after their parent — the visual
-     * Scratch order).
+     * Flatten the program into rows (root order, children immediately after their parent: the visual Scratch order).
      */
     public static List<Row> rows(USSProgram program) {
         List<Row> out = new ArrayList<Row>();
@@ -200,15 +187,11 @@ public final class USSProgramView {
                 s.add(new Slot(USSProgramDefaults.PARAM_TARGET, p.getString(USSProgramDefaults.PARAM_TARGET), false));
                 break;
             default:
-                break; // MINE / SCAN / SIPHON / STOP take no arguments
+                break;
         }
         return s;
     }
 
-    /**
-     * A program VALUE as block text: literal → the text itself; VAR → "VAR n"; STAT → "STAT n"; LOCATION →
-     * "LOC".
-     */
     public static String valueDisplay(USSValue value) {
         if (value == null) {
             return "";
@@ -229,10 +212,6 @@ public final class USSProgramView {
 
     // region row wire form (list sync)
 
-    /**
-     * Row → wire JSON: {@code {"d":1,"p":[0,1],"l":"IF","b":1,"s":[["left","VAR 3",0],["op","EQ",1],["right","5",0]]}}
-     * ({@code "b":1} only on the rows that own a body — IF / WHILE / REPEAT).
-     */
     public static String rowToJson(Row row) {
         JsonObject o = new JsonObject();
         o.addProperty("d", row.depth);
@@ -257,7 +236,7 @@ public final class USSProgramView {
         return o.toString();
     }
 
-    /** Wire JSON → row (null when malformed — a row is display-only, so a bad row is simply skipped). */
+    /** Wire JSON → row (null when malformed: a row is display-only, so a bad row is simply skipped). */
     public static Row rowFromJson(String json) {
         try {
             JsonObject o = new JsonParser().parse(json)

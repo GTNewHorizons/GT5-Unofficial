@@ -12,16 +12,15 @@ import tectech.voidcraft.machine.MTEVoidcraftGateway;
 import tectech.voidcraft.machine.MTEVoidcraftStorageBay;
 
 /**
- * The modules docked on the machine's free faces: the gateway and Storage Bay registries, and the star-expiry
- * yield waiting for a bay.
+ * The class has docked gateway and Storage Bay registries for the machine.
  *
  * <p>
- * Split out of {@link MTEUnstableSolarSystem} (it owns the machine state; this class holds the behaviour and reads and
- * writes that state through {@link #m}).
+ * The class also has the star-expiry yield waiting for a bay. The machine state belongs to
+ * {@link MTEUnstableSolarSystem}. This class reads and writes that state through {@link #m}.
  */
 final class USSModules {
 
-    /** The machine this belongs to. */
+    /** The machine state is available through {@code m}. */
     final MTEUnstableSolarSystem m;
 
     USSModules(MTEUnstableSolarSystem m) {
@@ -29,9 +28,11 @@ final class USSModules {
     }
 
     /**
-     * Register one of this system's gateways (called by a {@code MTEVoidcraftGateway} after its launch-target scan
-     * resolves to this USS). Idempotent in position — re-registering the same block is a no-op. The gateway renders
-     * as a permanent part of the system view, so it is independent of the fleet's ship list.
+     * Register a gateway after the gateway launch-target scan resolves to this USS.
+     *
+     * <p>
+     * Registering the same position again leaves the registry unchanged. The gateway renders as a permanent part of the
+     * system view and is independent of the fleet ship list.
      *
      * @param x world block x of the gateway
      * @param y world block y of the gateway
@@ -42,16 +43,22 @@ final class USSModules {
     }
 
     /**
-     * Register a Storage Bay docked on one of this structure's faces (called by the bay while it is docked).
-     * Idempotent in position.
+     * Register a Storage Bay docked on one of this structure's faces.
+     *
+     * <p>
+     * Registering the same position again leaves the registry unchanged.
      */
     public void registerBay(int x, int y, int z) {
         m.bayBlocks.put(x + ":" + y + ":" + z, new int[] { x, y, z });
     }
 
     /**
-     * @return the first formed Storage Bay still docked here (the registry is pruned of bays that are gone or no
-     *         longer formed), or null when there is none
+     * The method returns the first formed Storage Bay still docked here.
+     *
+     * <p>
+     * The registry is pruned of bays that are gone or not formed.
+     *
+     * @return the first formed docked bay, or null if the registry lacks a formed bay
      */
     public MTEVoidcraftStorageBay firstDockedBay() {
         IGregTechTileEntity base = m.getBaseMetaTileEntity();
@@ -78,7 +85,12 @@ final class USSModules {
         return null;
     }
 
-    /** @return every formed Storage Bay docked here (the registry is pruned of bays that are gone) */
+    /**
+     * The method returns every formed Storage Bay docked here.
+     *
+     * <p>
+     * Gone bays are pruned from the registry.
+     */
     public List<MTEVoidcraftStorageBay> dockedBays() {
         List<MTEVoidcraftStorageBay> out = new ArrayList<>();
         IGregTechTileEntity base = m.getBaseMetaTileEntity();
@@ -103,7 +115,12 @@ final class USSModules {
         return out;
     }
 
-    /** Hand the waiting star-expiry yield to the docked Storage Bays (what none takes keeps waiting). */
+    /**
+     * The waiting star-expiry yield is drained to docked Storage Bays.
+     *
+     * <p>
+     * Any remaining yield keeps waiting.
+     */
     void drainExpiryYield() {
         if (m.expiryYield.isEmpty()) {
             return;
@@ -116,19 +133,22 @@ final class USSModules {
         }
     }
 
-    /** @return how many modules (gateways, bays) are docked on this structure */
+    /** The method returns the number of docked gateways and Storage Bays. */
     public int dockedModuleCount() {
         firstDockedBay(); // prunes the bay registry
         return m.gatewayBlocks.size() + m.bayBlocks.size();
     }
 
     /**
-     * The system's gateways as fleet-anchor-relative positions, pruned of any whose block is no longer a live
-     * {@code MTEVoidcraftGateway} (destroyed / replaced). Pruning also updates the registry in place, so the next
-     * {@link #fleetRenderSignature()} reflects the removal.
+     * Live gateway positions relative to the fleet anchor are returned.
+     *
+     * <p>
+     * The registry is pruned of gateways whose blocks are destroyed or replaced. Pruning updates the registry in place,
+     * so {@link #fleetRenderSignature()} reflects the removal.
      *
      * @param anchor the fleet anchor block (see {@link #shipAnchorPos})
-     * @return the live gateways as {@code [x, y, z]} in fleet-anchor blocks (never null; empty when none)
+     * @return the live gateways as {@code [x, y, z]} in fleet-anchor blocks, or an empty list if the world is
+     *         unavailable or all entries are stale
      */
     List<int[]> pruneGateways(int[] anchor) {
         List<int[]> out = new ArrayList<int[]>();

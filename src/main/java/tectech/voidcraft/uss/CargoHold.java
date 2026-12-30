@@ -9,33 +9,11 @@ import net.minecraft.nbt.NBTTagList;
 
 import gregtech.api.enums.Materials;
 
-/**
- * A ship's cargo hold — a bounded, immutable container of cargo in the USS (the cargo-capacity pass).
- *
- * <p>
- * The capacity model (user spec): {@code 1 cargo unit = 1 item = 100 mB of fluid}. Items consume their count in
- * units; fluids consume {@code mB / 100} units. Adding is clamped by the remaining capacity ("they cannot mine if
- * it is full"); removing is clamped by what is on board. A full hold simply stops accepting more.
- *
- * <p>
- * Two axes: items (key → count) and fluids (material → mB). The item axis is keyed by the CARGO ITEM KEY
- * (item identity, see {@link USSItemCargo#keyOf}: a GT material's name for ores, the blueprint parts-list key
- * ({@code block.<component>} / {@code cover.<cover>}) for hull parts, a dedicated key for the infrastructure
- * payloads — Power Satellite, the builder components, the UMV / UXV Field Generators — and the item's unlocalized
- * name + meta for anything else). The hold does not check what the keys mean: the gateway loads whatever the user
- * put on the input side, and the consumers (CONSTRUCT, the infrastructure builders, the Dyson launcher, the
- * STABILIZE window) draw their own keys from it.
- *
- * <p>
- * Bare JVM (NBT + primitives) for unit tests — item resolution (key ↔ stack) lives at the boundaries
- * ({@link USSItemCargo}), never here.
- */
+/** Cargo capacity converts fluids with {@link #MB_PER_UNIT} and tracks contents in NBT. */
 public final class CargoHold {
 
-    /** Fluids: mB per cargo unit (100 mB = 1 unit). */
     public static final long MB_PER_UNIT = 100L;
 
-    // NBT keys (the vc_ naming convention) — the serialized hold format.
     private static final String TAG_CAPACITY = "vc_hold_capacity";
     private static final String TAG_ITEMS = "vc_hold_items";
     private static final String TAG_FLUIDS = "vc_hold_fluids";
@@ -57,30 +35,23 @@ public final class CargoHold {
 
     /**
      * @param capacity the capacity in cargo units (negative clamped to 0)
-     * @return an empty hold with the given capacity
      */
     public static CargoHold of(long capacity) {
         return new CargoHold(capacity, new LinkedHashMap<String, Long>(), new LinkedHashMap<Materials, Long>());
     }
 
-    /**
-     * @return an empty hold with ZERO capacity (the defensive default — holds nothing)
-     */
     public static CargoHold empty() {
         return new CargoHold(0L, new LinkedHashMap<String, Long>(), new LinkedHashMap<Materials, Long>());
     }
 
-    // region queries
+    // region cargo queries
 
-    /**
-     * @return the hold's capacity in cargo units
-     */
     public long getCapacity() {
         return capacity;
     }
 
     /**
-     * @return the used capacity in cargo units — the item count plus {@code mB / 100} for each fluid
+     * @return the used capacity in cargo units, the item count plus {@code mB / 100} for each fluid
      */
     public long usedUnits() {
         long units = 0L;
@@ -100,16 +71,10 @@ public final class CargoHold {
         return Math.max(0L, capacity - usedUnits());
     }
 
-    /**
-     * @return true when the hold is at (or beyond) its capacity — the ship cannot take on more cargo
-     */
     public boolean isFull() {
         return remainingUnits() <= 0L;
     }
 
-    /**
-     * @return true when the hold carries no items and no fluids
-     */
     public boolean isEmpty() {
         return usedUnits() == 0L;
     }
@@ -165,14 +130,11 @@ public final class CargoHold {
 
     // endregion
 
-    // region modifications (immutable — each returns a new hold)
+    // region cargo modifications
 
     /**
-     * Add items to the hold, clamped by the remaining capacity (1 item = 1 unit).
-     *
-     * @param key   the cargo item key (null / empty → this hold unchanged)
-     * @param count the item count to add (≤ 0 → this hold unchanged)
-     * @return a new hold with the (clamped) items added
+     * @param key   the cargo item key (null / empty → the cargo container is unchanged)
+     * @param count the item count to add (≤ 0 → the cargo container is unchanged)
      */
     public CargoHold addItem(String key, long count) {
         if (key == null || key.isEmpty() || count <= 0L) {
@@ -188,11 +150,8 @@ public final class CargoHold {
     }
 
     /**
-     * Add items of a GT material to the hold (the material's name key), clamped by the remaining capacity.
-     *
-     * @param material the item material (null / _NULL → this hold unchanged)
-     * @param count    the item count to add (≤ 0 → this hold unchanged)
-     * @return a new hold with the (clamped) items added
+     * @param material the item material (null / _NULL → the cargo container is unchanged)
+     * @param count    the item count to add (≤ 0 → the cargo container is unchanged)
      */
     public CargoHold addItems(Materials material, long count) {
         if (material == null || material == Materials._NULL) {
@@ -202,11 +161,8 @@ public final class CargoHold {
     }
 
     /**
-     * Add fluids to the hold, clamped by the remaining capacity (100 mB = 1 unit).
-     *
-     * @param material the fluid material (null / _NULL → this hold unchanged)
-     * @param mB       the mB amount to add (≤ 0 → this hold unchanged)
-     * @return a new hold with the (clamped) fluids added
+     * @param material the fluid material (null / _NULL → the cargo container is unchanged)
+     * @param mB       the mB amount to add (≤ 0 → the cargo container is unchanged)
      */
     public CargoHold addFluids(Materials material, long mB) {
         if (material == null || material == Materials._NULL || mB <= 0L) {
@@ -222,11 +178,8 @@ public final class CargoHold {
     }
 
     /**
-     * Remove items from the hold (clamped by what is on board).
-     *
-     * @param key   the cargo item key (null / empty → this hold unchanged)
-     * @param count the item count to remove (≤ 0 → this hold unchanged)
-     * @return a new hold with the (clamped) items removed
+     * @param key   the cargo item key (null / empty → the cargo container is unchanged)
+     * @param count the item count to remove (≤ 0 → the cargo container is unchanged)
      */
     public CargoHold removeItem(String key, long count) {
         if (key == null || key.isEmpty() || count <= 0L) {
@@ -247,11 +200,8 @@ public final class CargoHold {
     }
 
     /**
-     * Remove items of a GT material from the hold (the material's name key, clamped by what is on board).
-     *
-     * @param material the item material (null / _NULL → this hold unchanged)
-     * @param count    the item count to remove (≤ 0 → this hold unchanged)
-     * @return a new hold with the (clamped) items removed
+     * @param material the item material (null / _NULL → the cargo container is unchanged)
+     * @param count    the item count to remove (≤ 0 → the cargo container is unchanged)
      */
     public CargoHold removeItems(Materials material, long count) {
         if (material == null || material == Materials._NULL) {
@@ -261,11 +211,8 @@ public final class CargoHold {
     }
 
     /**
-     * Remove fluids from the hold (clamped by what is on board).
-     *
-     * @param material the fluid material (null / _NULL → this hold unchanged)
-     * @param mB       the mB amount to remove (≤ 0 → this hold unchanged)
-     * @return a new hold with the (clamped) fluids removed
+     * @param material the fluid material (null / _NULL → the cargo container is unchanged)
+     * @param mB       the mB amount to remove (≤ 0 → the cargo container is unchanged)
      */
     public CargoHold removeFluids(Materials material, long mB) {
         if (material == null || material == Materials._NULL || mB <= 0L) {
@@ -286,12 +233,7 @@ public final class CargoHold {
     }
 
     /**
-     * Remove up to {@code units} cargo units from the hold, as ONE amount: items first (insertion order —
-     * deterministic), then full 100 mB fluid units, clamped by what is on board — the Stellar Injector's buffer
-     * drain (a size step's cost leaves the buffer whole, never partially per material).
-     *
      * @param units the units to remove (negative clamped to 0)
-     * @return a new hold with the units removed (this hold when nothing was removed)
      */
     public CargoHold removeUnits(long units) {
         if (units <= 0L) {
@@ -335,15 +277,10 @@ public final class CargoHold {
 
     // region transfer (the generic ship-to-ship primitive)
 
-    /**
-     * The result of a transfer: the (updated) source and target holds.
-     */
     public static final class TransferResult {
 
-        /** The source hold after the transfer (cargo removed). */
         public final CargoHold source;
 
-        /** The target hold after the transfer (cargo added, clamped by its capacity). */
         public final CargoHold target;
 
         TransferResult(CargoHold source, CargoHold target) {
@@ -353,13 +290,7 @@ public final class CargoHold {
     }
 
     /**
-     * Transfer as much cargo as possible from this hold to another hold — the generic Voidcraft-to-Voidcraft
-     * transfer primitive. Items transfer 1-for-1; fluids transfer in whole 100 mB units. The transfer is clamped by
-     * the TARGET's remaining capacity (the target's capacity is the binding constraint), so a full target simply
-     * stops accepting more (the source keeps the remainder).
-     *
-     * @param target the hold to transfer into (null → a no-op result: this hold as source, no target)
-     * @return the (updated) source + target holds
+     * @param target the target cargo container. Null leaves the source unchanged and the target null
      */
     public TransferResult transferTo(CargoHold target) {
         if (target == null) {
@@ -401,8 +332,6 @@ public final class CargoHold {
     // region NBT
 
     /**
-     * Serialize the hold (capacity + items + fluids).
-     *
      * @param nbt the compound to write into (null → no-op)
      */
     public void writeToNBT(NBTTagCompound nbt) {
@@ -415,10 +344,7 @@ public final class CargoHold {
     }
 
     /**
-     * Restore a hold from NBT.
-     *
-     * @param nbt the tag written by {@link #writeToNBT(NBTTagCompound)} (null → an empty zero-capacity hold)
-     * @return the restored hold (never null)
+     * @param nbt the tag written by {@link #writeToNBT(NBTTagCompound)}. Null results in zero capacity
      */
     public static CargoHold readFromNBT(NBTTagCompound nbt) {
         long capacity = nbt != null ? nbt.getLong(TAG_CAPACITY) : 0L;

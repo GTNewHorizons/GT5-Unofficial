@@ -9,14 +9,7 @@ import net.minecraft.item.ItemStack;
 
 import tectech.voidcraft.uss.MTEUnstableSolarSystem;
 
-/**
- * Debug item registry: right-clicking a registered item on the UnstableSolarSystem machine applies the
- * item's debug effect to the machine (the item is NOT consumed).
- *
- * <p>
- * The mapping is item → effect, one entry per debug item: registering a new item with its effect adds a new
- * debug tool without touching the machine's right-click handling.
- */
+/** Debug item effects are mapped to machine actions. */
 public final class VoidcraftDebugEffectRegistry {
 
     /**
@@ -40,17 +33,14 @@ public final class VoidcraftDebugEffectRegistry {
     /**
      * Registers a debug item with its effect (replaces any previous effect of the same item).
      *
-     * @param item   the debug item (its {@link Item} identity — damage values and NBT are irrelevant)
+     * @param item   the debug item identified by {@link Item}. Damage values and NBT do not affect registration.
      * @param effect the effect to apply
      */
     public static void register(Item item, Effect effect) {
         EFFECTS.put(item, effect);
     }
 
-    /**
-     * @return the effect registered for the held item, null when the stack is null or its item is not a debug
-     *         item
-     */
+    /** @return the mapped effect, or null when the stack is null or the item is not registered */
     public static Effect effectFor(ItemStack held) {
         if (held == null) {
             return null;

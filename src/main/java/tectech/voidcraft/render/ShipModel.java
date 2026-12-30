@@ -6,11 +6,11 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 
 /**
- * A built ship hologram: one immutable VBO holding every visible face of every component block (single draw
- * call), plus the model dimensions for centering.
+ * Every visible component face is stored in one immutable VBO for a built ship hologram. The model dimensions are
+ * stored for centering.
  *
  * <p>
- * Built once per distinct blueprint (see {@link VoidcraftShipModelCache}) and cached on the client.
+ * The client builds and caches one hologram for each distinct blueprint through {@link VoidcraftShipModelCache}.
  */
 @SideOnly(Side.CLIENT)
 public final class ShipModel {

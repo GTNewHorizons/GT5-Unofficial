@@ -4,13 +4,12 @@ import net.minecraft.nbt.NBTBase;
 import net.minecraft.nbt.NBTTagCompound;
 
 /**
- * The WRITE command (programming framework, Phase B) — the data-OUT channel of the 256-slot USS variable space
- * (user spec: "Voidcraft can write … to a global variable list … communicating data out of the USS").
+ * The WRITE command writes a value into the 256-slot USS variable space. Data is communicated out of the USS.
  *
  * <p>
- * Params: {@code value} — either a plain string or a nested {@link USSValue} compound (LITERAL / VAR / STAT —
- * the compound form is what lets a ship write a stat or another variable out); {@code slot} (0..255, default 0).
- * Immediate (DONE at begin; never in flight).
+ * The {@code value} parameter accepts a plain string or a nested {@link USSValue} compound. LITERAL, VAR, and STAT
+ * values are accepted by the compound form. The {@code slot} parameter accepts an index from 0 to 255 and defaults to
+ * 0. Immediate completion is used for this command.
  */
 public final class USSCommandWrite implements USSCommandHandler {
 
@@ -41,6 +40,6 @@ public final class USSCommandWrite implements USSCommandHandler {
 
     @Override
     public USSCommandStatus tick(USSExecutionContext ctx, USSNode node, NBTTagCompound state) {
-        return USSCommandStatus.DONE; // immediate command — never in flight
+        return USSCommandStatus.DONE; // immediate completion is used
     }
 }

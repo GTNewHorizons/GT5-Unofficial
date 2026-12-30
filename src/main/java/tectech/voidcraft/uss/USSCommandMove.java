@@ -2,17 +2,7 @@ package tectech.voidcraft.uss;
 
 import net.minecraft.nbt.NBTTagCompound;
 
-/**
- * The MOVE command (programming framework, Phase B) — the ONE "Go to" (user spec: "All 'Go to' should be
- * implemented with a general move command with different inputs").
- *
- * <p>
- * Params: {@code target} (a {@link USSProgramDefaults} {@code TARGET_*} string) + optional {@code index}
- * (PLANET / RIPPLE / SHIP). Begin resolves the destination and starts a TRAVEL leg (RUNNING); the leg ticks in
- * real time on the game side; tick() polls completion (DONE) — arrival is where the next instruction starts.
- * Unresolvable target / refused leg → FAILED → the executor SKIPS the instruction (user decision #3).
- * "Leave the USS" = {@code target HOME}.
- */
+/** USSCommandMove defines the travel-leg move command. */
 public final class USSCommandMove implements USSCommandHandler {
 
     @Override

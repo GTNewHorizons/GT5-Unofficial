@@ -1,49 +1,45 @@
 package tectech.voidcraft.uss;
 
 /**
- * The ship STAT registry (programming framework, Phase B).
+ * Defines the ship stats exposed to program conditions.
  *
  * <p>
- * User spec: "The executor of the instructions has access to the Voidcraft stats (Cargo, position, etc...)".
- * A stat is a named, always-STRING reading of the ship/USS at the moment it is resolved (the values of this
- * framework are always strings — see {@link USSValue}). Conditions compare stats as strings; numeric ones use
- * the LT/GT numeric rule.
+ * Each stat is a named string value read at resolution time. Conditions compare strings, with numeric comparison for
+ * the LT and GT operators.
  *
  * <p>
- * Adding a stat = adding one entry here (the registry is the modularity seam; the program format never
- * changes). The game-side context (Phase C) resolves the ids to live values; tests use a fake.
+ * Each new stat adds one registry entry without changing the program format. The game-side context resolves ids to live
+ * values, and tests use a fake context.
  */
 public enum USSShipStat {
 
-    /** Cargo units in use (stringified int). */
+    /** The cargo units in use are returned as a string. */
     CARGO_USED(0),
-    /** Cargo units free (stringified int). */
+    /** The free cargo units are returned as a string. */
     CARGO_FREE(1),
-    /** Whether the hold is full (stringified boolean: "1"/"0"). */
+    /** The cargo full state is returned as "1" or "0". */
     CARGO_FULL(2),
-    /** The ship state name (OUTBOUND / MINING / RETURNING / DOCKED / HOVERING — an anchored base reads "BASE"). */
+    /** The current ship state name is returned as a string. */
     STATE(3),
-    /** The current/last target name (e.g. "NEAREST_PLANET", "STAR", "HOME"). */
+    /** The current or last target name is returned as a string. */
     TARGET(4),
-    /** Current position X (stringified number). */
+    /** The current position X coordinate is returned as a string. */
     POSITION_X(5),
-    /** Current position Y (stringified number). */
+    /** The current position Y coordinate is returned as a string. */
     POSITION_Y(6),
-    /** Current position Z (stringified number). */
+    /** The current position Z coordinate is returned as a string. */
     POSITION_Z(7),
-    /** Blocks to the current leg's destination (stringified number). */
+    /** The blocks to the current leg destination are returned as a string. */
     DIST_TO_TARGET(8),
-    /** The ship speed (stringified number). */
+    /** The ship speed is returned as a string. */
     SPEED(9),
-    /** Ticks elapsed in the current leg (stringified int). */
+    /** The ticks in the current leg are returned as a string. */
     TICKS_IN_LEG(10),
-    /** Still-unscanned ripple points in this USS (stringified int). */
+    /** The unscanned ripple point count is returned as a string. */
     RIPPLES_UNSCANNED(11),
-    /**
-     * The ship's logistics power (stringified number — the ship-to-ship cargo transfer rate: 1 power = 1 cargo unit/s).
-     */
+    /** The logistics power is returned as a string. One power unit transfers one cargo unit per second. */
     LOGISTICS_POWER(12),
-    /** The remaining integrity (stringified number — the time limit: 1 per second in the USS, 0 = lost). */
+    /** The remaining integrity is returned as a string and limits the flight time. */
     INTEGRITY(13);
 
     private final int id;

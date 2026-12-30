@@ -7,23 +7,12 @@ import org.apache.commons.lang3.tuple.Pair;
 import gregtech.api.interfaces.IOreMaterial;
 
 /**
- * Vein → dust math for the Unstable Solar System, copied from the legacy Eye of Harmony recipe
- * ({@code tectech.recipe.EyeOfHarmonyRecipe} — {@code processDimension} lines 135–141 and the vacuum miner EU
- * formula at line 211).
- *
- * <p>
- * The legacy classes stay untouched (plan §1.1 do-not-modify list); this is the re-implementation the USS planet
- * generator (a later phase) will build on. Pure data math only — {@code ItemStack} construction happens at machine
- * runtime, not here.
- *
- * @see docs/Voidcraft_Implementation_Plan.md
+ * Vein-to-dust math for the Unstable Solar System, reimplemented from the legacy Eye of Harmony recipe. The legacy
+ * formula uses {@code processDimension} lines 135-141 and the vacuum miner EU formula at line 211.
  */
 public final class USSVeinMath {
 
-    /**
-     * Stone-dust output multiplier, copied from the legacy recipe: stone dust = 3 × total vein dust
-     * ({@code outputItemsTemp.merge(stoneDust, sumOfItems * 3L)}).
-     */
+    /** Stone-dust output multiplier from the legacy recipe. */
     public static final long STONE_DUST_MULTIPLIER = 3L;
 
     private USSVeinMath() {
@@ -31,11 +20,10 @@ public final class USSVeinMath {
     }
 
     /**
-     * Total dust amount carried by a vein definition (sum of all vein entries, ignoring nulls and non-positive
-     * entries — mirroring the legacy loop).
+     * Sum the positive amounts in a vein definition.
      *
-     * @param vein vein entries (material, amount), may be empty.
-     * @return the summed amount (0 for null/empty input).
+     * @param vein vein entries (material, amount), may be empty
+     * @return the summed amount, or 0 for null or empty input
      */
     public static long totalVeinAmount(List<Pair<IOreMaterial, Long>> vein) {
         if (vein == null) {
@@ -61,11 +49,10 @@ public final class USSVeinMath {
     }
 
     /**
-     * Vacuum miner EU cost for a mining run, copied from the legacy recipe:
-     * {@code miningTimeSeconds * 2^19 * 20} (the "VM3EU" constant).
+     * Vacuum miner EU cost for a mining run: {@code miningTimeSeconds * 2^19 * 20}.
      *
-     * @param miningTimeSeconds mining time in seconds (&lt;= 0 costs nothing).
-     * @return the EU cost.
+     * @param miningTimeSeconds mining time in seconds (positive duration)
+     * @return the EU cost, or 0 for non-positive input
      */
     public static long miningEuCost(long miningTimeSeconds) {
         if (miningTimeSeconds <= 0) {

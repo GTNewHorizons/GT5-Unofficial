@@ -10,26 +10,24 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 
 /**
- * One node of a Voidcraft program (programming framework, Phase A).
+ * Represents one node of a Voidcraft program.
  *
  * <p>
  * A node is exactly one of:
  * <ul>
- * <li>COMMAND — a {@link #cmdId()} plus free-form {@link #params()} (the command's inputs — the modularity seam:
- * adding a command never changes this format);</li>
- * <li>IF / WHILE — a {@link #condition()} plus a {@link #body()};</li>
+ * <li>COMMAND — a {@link #cmdId()} plus free-form {@link #params()} (the command's inputs — the modularity seam: adding
+ * a command never changes this format).</li>
+ * <li>IF / WHILE. a {@link #condition()} plus a {@link #body()}.</li>
  * <li>REPEAT — a {@link #count()} plus a {@link #body()}.</li>
  * </ul>
  *
  * <p>
- * Immutable (params are defensively copied, bodies unmodifiable). NBT round-trip; the read path is
- * null-safe and structural corruption (unknown type, non-compound body entry, or exceeding the program caps —
- * see {@link USSProgram}) yields {@code null} so the CALLER drops the whole program: a half-program is worse
- * than no program (no backwards-compat).
+ * The node is immutable. Parameters are defensively copied and bodies are unmodifiable. NBT reading is null-safe.
+ * Structural corruption includes an unknown type, a body entry with the wrong tag type, or a cap breach. The read path
+ * returns null so the caller can reject the program.
  *
  * <p>
- * Equality covers the program STRUCTURE (type, command id, condition, count, body) — command params are free-form
- * payload and are deliberately NOT compared (compare them explicitly where it matters, e.g. tests).
+ * Equality compares the program structure. Command parameters are not compared.
  */
 public final class USSNode {
 
@@ -40,7 +38,7 @@ public final class USSNode {
     public static final String TAG_COUNT = "n";
     public static final String TAG_BODY = "b";
 
-    /** REPEAT count ceiling (a sanity bound against NBT garbage — 65535 node steps is already ~30 minutes). */
+    /** The repeat count ceiling protects against invalid NBT data. */
     public static final int MAX_REPEAT_COUNT = 65535;
 
     private final USSNodeType type;
@@ -61,8 +59,8 @@ public final class USSNode {
     }
 
     /**
-     * @param cmdId  the command id (see {@link USSCommand}; clamped to ≥ 0)
-     * @param params the command's input params (null → empty compound; defensively copied)
+     * @param cmdId  the command id (see {@link USSCommand}. clamped to ≥ 0)
+     * @param params the command's input params (null → empty compound. defensively copied)
      */
     public static USSNode command(int cmdId, NBTTagCompound params) {
         NBTTagCompound safeParams = params == null ? new NBTTagCompound() : (NBTTagCompound) params.copy();
@@ -77,7 +75,7 @@ public final class USSNode {
 
     /**
      * @param condition the guard (null → the default {@code "" EQ ""})
-     * @param body      the body nodes (null → empty; null entries dropped)
+     * @param body      the body nodes (null → empty. null entries dropped)
      */
     public static USSNode ifNode(USSCondition condition, List<USSNode> body) {
         return new USSNode(USSNodeType.IF, 0, new NBTTagCompound(), safeCondition(condition), 0, safeBody(body));
@@ -85,15 +83,15 @@ public final class USSNode {
 
     /**
      * @param condition the guard (null → the default {@code "" EQ ""})
-     * @param body      the body nodes (null → empty; null entries dropped)
+     * @param body      the body nodes (null → empty. null entries dropped)
      */
     public static USSNode whileNode(USSCondition condition, List<USSNode> body) {
         return new USSNode(USSNodeType.WHILE, 0, new NBTTagCompound(), safeCondition(condition), 0, safeBody(body));
     }
 
     /**
-     * @param count the iteration count (clamped to 0..{@link #MAX_REPEAT_COUNT}; 0 = the body never runs)
-     * @param body  the body nodes (null → empty; null entries dropped)
+     * @param count the iteration count (clamped to 0..{@link #MAX_REPEAT_COUNT}. 0 = the body never runs)
+     * @param body  the body nodes (null → empty. null entries dropped)
      */
     public static USSNode repeat(int count, List<USSNode> body) {
         return new USSNode(USSNodeType.REPEAT, 0, new NBTTagCompound(), null, clampCount(count), safeBody(body));
@@ -153,7 +151,7 @@ public final class USSNode {
         return type != USSNodeType.COMMAND;
     }
 
-    /** The depth of the subtree rooted here (1 = a leaf). */
+    /** Returns the depth of the node subtree. */
     public int depth() {
         int d = 1;
         for (USSNode child : body) {
@@ -162,7 +160,7 @@ public final class USSNode {
         return d;
     }
 
-    /** The number of nodes in the subtree rooted here (including this one). */
+    /** Returns the number of nodes in the node subtree. */
     public int subtreeSize() {
         int n = 1;
         for (USSNode child : body) {
@@ -202,8 +200,7 @@ public final class USSNode {
     }
 
     /**
-     * Read one node (recursively) with the program's caps enforced through {@code used}[0] (the running node
-     * count).
+     * Read one node (recursively) with the program's caps enforced through {@code used}[0] (the running node count).
      *
      * @param nbt   the node compound (may be null)
      * @param depth the node's depth (root level = 1)
@@ -249,23 +246,25 @@ public final class USSNode {
     }
 
     /**
-     * @return the body nodes, or null on corruption / cap breach (null children are rejected — a body with a hole
-     *         is a broken program). Note: the typed {@code getTagList(key, 10)} accessor is deliberately avoided —
-     *         in 1.7.10 it returns an EMPTY list whenever the stored element type differs from 10, silently hiding
-     *         exactly the corruption we must reject.
+     * Reads the body nodes and rejects structural corruption.
+     *
+     * <p>
+     * The raw tag access preserves a wrong list element type for validation.
+     *
+     * @return the list of child nodes, or null for invalid data
      */
     private static List<USSNode> readBody(NBTTagCompound nbt, int depth, int[] used) {
         List<USSNode> body = new ArrayList<USSNode>();
         NBTBase stored = nbt.getTag(TAG_BODY);
         if (stored == null) {
-            return body; // no body tag → empty body (a legal shape: e.g. WHILE with an empty body)
+            return body; // an absent body tag means an empty body
         }
         if (!(stored instanceof NBTTagList)) {
-            return null; // a body that is not a list is structural corruption
+            return null; // a body with the wrong tag type is structural corruption
         }
         NBTTagList list = (NBTTagList) stored;
         for (int i = 0; i < list.tagCount(); i++) {
-            Object tag = list.tagList.get(i); // raw element (1.7.10 NBTTagList has no untyped get(int))
+            Object tag = list.tagList.get(i); // raw access is required by the 1.7.10 list API
             if (!(tag instanceof NBTTagCompound)) {
                 return null;
             }

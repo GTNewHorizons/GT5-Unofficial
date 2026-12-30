@@ -5,25 +5,23 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * A solar system's spacetime-ripple FIELD: the full {@code 7×7×7} point grid (343 points) and which of them are
- * ripples (the Explorer mechanic).
+ * Defines the fixed point grid and ripple flags for a solar system.
  *
  * <p>
- * The field is a PURE function of (star type, seed) — see {@link USSRipples#generate} — so the server (Explorer
- * scanning), the client (rendering the shells), and any GUI derive the IDENTICAL field. It is immutable + bare-JVM
- * safe (no Forge objects).
+ * The grid has 343 points in a 7 by 7 by 7 layout. The field is generated from the star type and seed by
+ * {@link USSRipples#generate()}. The server, client, and GUI use the same generated field. The field is immutable and
+ * does not use Forge objects.
  *
  * <p>
- * The field's POINTS (positions + ripple flags) are fixed at creation. The SCAN STATE (which points an Explorer has
- * already scanned/revealed) is STATEFUL and lives on the {@link VoidcraftUSS} (like the per-planet ore reserves),
- * NOT here — a point never needs rescanning once revealed.
+ * The point positions and ripple flags are fixed at creation. The scan state is stored in {@link VoidcraftUSS}.
+ * Revealed points are already scanned.
  *
  * @see USSRipplePoint
  * @see USSRipples
  */
 public final class USSRippleField {
 
-    /** The grid edge length (7 for a 7×7×7 field — 343 points). */
+    /** The grid edge length (7 for a 7×7×7 field. 343 points). */
     private final int gridSize;
 
     /** The number of ripples in the field (sampled from the star's {@code spacetimeRipples} range at creation). */
@@ -64,7 +62,7 @@ public final class USSRippleField {
 
     /**
      * @param index a point index (0..{@link #size()}−1)
-     * @return that point (never null); throws on an out-of-range index
+     * @return that point (never null). throws on an out-of-range index
      */
     public USSRipplePoint pointAt(int index) {
         return points.get(index);

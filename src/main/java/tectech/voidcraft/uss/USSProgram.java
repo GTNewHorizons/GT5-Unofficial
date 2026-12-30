@@ -8,29 +8,28 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 
 /**
- * A Voidcraft program: an ordered root list of {@link USSNode}s (programming framework, Phase A).
+ * {@link USSProgram} is an ordered root list of {@link USSNode} objects. The controller program is digitized into the
+ * ship item NBT tag {@code vc_program} and executed by the per-ship executor.
  *
  * <p>
- * The program is what the CONTROLLER holds (user spec: "the Voidcraft controller itself holds a list of
- * instructions that is user-editable"). It is digitized into the ship item NBT ({@code vc_program}) and executed
- * by the per-ship executor (Phase B).
+ * The NBT read path has limits from {@link #MAX_NODES} and {@link #MAX_DEPTH}. A program that exceeds either cap is
+ * replaced by the empty program. The empty program is returned instead of a partial program or migration for corrupt or
+ * oversized NBT. The in-code path {@link #of(List)} does not enforce these caps.
  *
  * <p>
- * Caps (enforced on the NBT READ path — a program that exceeds them is dropped wholesale and yields the empty
- * program, i.e. corrupt/oversized NBT is treated exactly like corrupt NBT: no partial program, no migration):
- * at most {@link #MAX_NODES} nodes in total and nesting of at most {@link #MAX_DEPTH}. The in-code path
- * ({@link #of(List)}) is trusted and does not enforce the caps.
- *
- * <p>
- * Immutable, bare-JVM (NBT + JDK only) — unit-testable (see {@code USSProgramTest}).
+ * The program is immutable and is backed only by NBT and JDK classes. {@code USSProgramTest} covers the program in a
+ * bare JVM.
  */
 public final class USSProgram {
 
-    /** Maximum TOTAL number of nodes (all nesting levels). */
+    /** The maximum total number of nodes across all nesting levels. */
     public static final int MAX_NODES = 255;
-    /** Maximum nesting depth (a root node is depth 1; its leaf descendants are one more each). */
+    /**
+     * The maximum nesting depth is enforced for all nodes. A root node is depth 1, and each leaf descendant is one
+     * level deeper.
+     */
     public static final int MAX_DEPTH = 8;
-    /** Maximum string-literal length (a program carries short strings, not blobs). */
+    /** The maximum length of a string literal in a program. */
     public static final int MAX_LITERAL_LENGTH = 255;
 
     private final List<USSNode> nodes;
@@ -44,7 +43,7 @@ public final class USSProgram {
     }
 
     /**
-     * @param nodes the root nodes (null → empty program; null entries are dropped)
+     * @param nodes the root nodes, or null for an empty program. Null entries are dropped
      */
     public static USSProgram of(List<USSNode> nodes) {
         if (nodes == null) {
@@ -71,7 +70,7 @@ public final class USSProgram {
         return nodes.isEmpty();
     }
 
-    /** The maximum depth of any root node (0 for an empty program). */
+    /** Returns the maximum depth of any root node, or 0 for an empty program. */
     public int depth() {
         int d = 0;
         for (USSNode node : nodes) {
@@ -80,7 +79,7 @@ public final class USSProgram {
         return d;
     }
 
-    /** The total number of nodes across all nesting levels. */
+    /** Returns the total number of nodes across all nesting levels. */
     public int nodeCount() {
         int n = 0;
         for (USSNode node : nodes) {
@@ -92,7 +91,7 @@ public final class USSProgram {
     // region NBT
 
     /**
-     * @return the program as an NBT list of node compounds (stored under the ship's {@code vc_program} tag)
+     * Returns the program as an NBT list of node compounds stored under the ship {@code vc_program} tag.
      */
     public NBTTagList writeToNBT() {
         NBTTagList list = new NBTTagList();
@@ -103,9 +102,11 @@ public final class USSProgram {
     }
 
     /**
-     * @param list the tag list as written by {@link #writeToNBT()} (may be null)
-     * @return the program — NEVER null; a missing/corrupt list, a non-compound entry, an unknown node type, or a
-     *         program over the caps ({@link #MAX_NODES}/{@link #MAX_DEPTH}) yields the EMPTY program
+     * Returns the program read from an NBT list. The result is never null. The empty program is returned for a missing
+     * or corrupt list, a non-compound entry, an unknown node type, or a program over the caps.
+     *
+     * @param list the tag list as written by {@link #writeToNBT()}, or null
+     * @return the program
      */
     public static USSProgram readFromNBT(NBTTagList list) {
         if (list == null) {
@@ -114,7 +115,8 @@ public final class USSProgram {
         int[] used = { 0 };
         List<USSNode> nodes = new ArrayList<USSNode>();
         for (int i = 0; i < list.tagCount(); i++) {
-            Object tag = list.tagList.get(i); // raw element (1.7.10 NBTTagList has no untyped get(int))
+            Object tag = list.tagList.get(i); // An untyped get method is absent from the 1.7.10 NBTTagList
+                                              // representation, so the raw element is read
             if (!(tag instanceof NBTTagCompound)) {
                 return empty();
             }

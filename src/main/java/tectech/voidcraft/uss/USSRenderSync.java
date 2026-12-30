@@ -19,15 +19,7 @@ import tectech.voidcraft.loader.VoidcraftLoader;
 import tectech.voidcraft.render.TileEntityVoidcraftShip;
 import tectech.voidcraft.ship.VoidcraftBlueprint;
 
-/**
- * The machine's render sync: the star render block (created, re-asserted on change, removed) and the fleet render
- * anchor (the ships, sites, bases, transfers and gateways the clients draw), plus the render data derived from the
- * infrastructure (the star and ripple shells).
- *
- * <p>
- * Split out of {@link MTEUnstableSolarSystem} (it owns the machine state; this class holds the behaviour and reads and
- * writes that state through {@link #m}).
- */
+/** Render state is synchronized between the server and client through the machine. */
 final class USSRenderSync {
 
     /** The machine this belongs to. */
@@ -40,9 +32,13 @@ final class USSRenderSync {
     // endregion
 
     /**
-     * Place the render block 32 blocks behind the controller (pass 12: the legacy 16-block star offset scaled 2×
-     * with the 65×65×65 shape). The shared {@link TileEntityEyeOfHarmony} render TE is used as-is, configured for
-     * the star tier AND for the doubled space-shell radius (legacy EoH keeps the 12.95 default).
+     * The render block is placed 32 blocks behind the controller.
+     *
+     * <p>
+     * The shared {@link TileEntityEyeOfHarmony} render TE uses the star tier and the Voidcraft space-shell radius.
+     *
+     * <p>
+     * The legacy EoH dome radius remains at its 12.95 default.
      */
     void createRenderBlock(int tier) {
         IGregTechTileEntity gregTechTileEntity = m.getBaseMetaTileEntity();
@@ -55,9 +51,6 @@ final class USSRenderSync {
         int sy = pos[1];
         int sz = pos[2];
 
-        // Only ever replace AIR or our own render block (re-created fresh so a previous star's shell state does
-        // not leak into the new one) — any other block a player put there is left alone (the star just does not
-        // render).
         Block existing = world.getBlock(sx, sy, sz);
         if (existing == TTCasingsContainer.eyeOfHarmonyRenderBlock) {
             world.setBlockToAir(sx, sy, sz);
@@ -74,50 +67,33 @@ final class USSRenderSync {
             rendererTileEntity.setTier(tier);
             // A Voidcraft star: the renderer takes the USS path even for a system without planets.
             rendererTileEntity.setUss(true);
-            // Star size: the USS's current size rendered ((2/3)·√(size) — see VoidcraftUSS.starSize).
             rendererTileEntity.setStarSize(USSPlanets.starRenderSize(m.uss.getStarSize()));
-            // Star color: from the star's registered definition (null → the legacy orange fallback) — the shared
-            // star mesh is a single texture, so the colors are what distinguish the star classes visually.
+            // Star colors use the registered definition or the legacy orange fallback
             rendererTileEntity.setStarColor(USSStarColor.colorFor(USSStarRegistry.byType(m.uss.getStarType())));
             rendererTileEntity
                 .setStarShellColor(USSStarColor.shellColorFor(USSStarRegistry.byType(m.uss.getStarType())));
-            // Halo stars (the near-black cores — black dwarf, black hole, gravastar): their shell layers render
-            // outside-in as a glow ring — the flag rides the description packet like the colors so chunk reloads
-            // keep it.
+            // Halo star flags use the description packet for chunk reloads
             rendererTileEntity.setStarHalo(USSStarColor.isHaloStar(m.uss.getStarType()));
-            // Custom render treatment (the magnetar's magnetic field loops): the extra geometry the renderer draws
-            // on top of the standard star body — rides the description packet like the halo flag so chunk reloads
-            // keep it.
+            // Custom render geometry uses the description packet for chunk reloads
             rendererTileEntity
                 .setStarRenderType(USSStarColor.renderTypeFor(USSStarRegistry.byType(m.uss.getStarType())));
-            // Remaining lifespan — the client's supernova/hypernova show derives its lifetime progress from it
-            // (re-asserted every machine tick by reapplyStarRenderState while the star burns).
             rendererTileEntity.setStarLifespanRemaining(
                 m.uss.getLifespanRemaining(),
                 gregTechTileEntity.getWorld()
                     .getTotalWorldTime());
-            // Pass 12: the Voidcraft structure is 2× the legacy radius, so the space shell doubles with it
-            // (star and planet sizes stay unchanged).
+            // The Voidcraft space shell doubles while star and planet sizes stay unchanged
             rendererTileEntity.setDomeRadius(USSConstants.SPACE_SHELL_RADIUS);
-            // Phase 4 pass 3: the system's PLANETS — deterministic (star type + ignition timestamp), so the legacy
-            // orbit renderer draws exactly the bodies the miner works (see getPlanets / USSPlanets).
+            // Planet specs are deterministic from star type and ignition timestamp
             rendererTileEntity.setPlanets(planetSpecsFor(m.getPlanets()));
-            // Seed the virtual orbit clock so the client's first frame runs on it (0 virtual time at ignition).
             rendererTileEntity.setUssOrbitTime(
                 m.uss.getVirtualTime(),
                 gregTechTileEntity.getWorld()
                     .getTotalWorldTime());
         }
-        // Push the TE data (tier/size/planets) to the client now — in 1.7.10 nothing else does until a chunk reload
-        // (markBlockForUpdate sends the description packet to nearby players; see
-        // TileEntityVoidcraftShip.syncToClient).
+        // Tile data reaches nearby players through markBlockForUpdate in 1.7.10
         world.markBlockForUpdate(sx, sy, sz);
     }
 
-    /**
-     * The star render block's world position: 32 blocks behind the controller (the 65×65×65 shell's center), or
-     * null when the machine has no base tile.
-     */
     int[] starRenderPos() {
         IGregTechTileEntity mte = m.getBaseMetaTileEntity();
         if (mte == null) {
@@ -141,13 +117,11 @@ final class USSRenderSync {
     }
 
     /**
-     * Re-assert the star render block's full client state (tier, rendered size, the star class's color/shell/halo/
-     * render treatment, dome radius, planet specs, orbit clock) and push the description packet to the chunk's
-     * watchers. The client render TE's star class and planets have no other source than the description packet —
-     * createRenderBlock's push is one-shot, so a client TE that misses it renders the default star until the next
-     * re-assert converges it.
+     * The full star render state is re-asserted through one description packet.
+     *
+     * <p>
+     * Default star data is used until the next re-assert if the packet does not arrive.
      */
-    /** Re-send the star's render state at least this often (ticks), even when nothing changed. */
     static final long STAR_SYNC_HEARTBEAT_TICKS = 200L;
 
     /** Re-send when the client's extrapolated lifespan is off by more than this (a stellar-acceleration drain). */
@@ -163,12 +137,6 @@ final class USSRenderSync {
 
     long lastStarSyncTick = Long.MIN_VALUE;
 
-    /**
-     * Re-assert the star's render state on its render tile entity — but only send it to the clients when something
-     * changed: the star itself (class, size, tier, a new system), a stellar-acceleration drain the client cannot
-     * extrapolate, a new render block, or the slow heartbeat. In between, the client extrapolates the lifespan and the
-     * orbit clock from the last sync.
-     */
     void reapplyStarRenderState() {
         IGregTechTileEntity mte = m.getBaseMetaTileEntity();
         if (mte == null || !m.animationsEnabled || m.uss == null || !m.uss.isIgnited()) {
@@ -228,13 +196,7 @@ final class USSRenderSync {
             .markBlockForUpdate(sx, sy, sz);
     }
 
-    /**
-     * Convert the system's planets into render specs (hologram texture + orbit parameters + fallback tint + ring
-     * texture) for the shared EoH render TE. The texture is the planet's bundled {@code stitched.png} (the renderer
-     * binds it and draws the shared cube); the ring texture is the planet's orbit-ring image when it has one
-     * (empty otherwise). The color from {@link USSPlanetColor} is the tinted-sphere fallback tint if a texture is
-     * missing. The specs keep the exact orbit math the ship hover/beam track (USSFleetOrbit).
-     */
+    /** Planet render specs are converted for the shared EoH render TE. */
     static List<TileEntityEyeOfHarmony.PlanetSpec> planetSpecsFor(List<USSPlanets.USSPlanet> planets) {
         List<TileEntityEyeOfHarmony.PlanetSpec> specs = new ArrayList<>();
         for (USSPlanets.USSPlanet planet : planets) {
@@ -257,10 +219,6 @@ final class USSRenderSync {
         return specs;
     }
 
-    /**
-     * Remove the star render block — only when OUR render block stands at {@link #starRenderPos()}; any other block
-     * there is left untouched.
-     */
     void destroyRenderBlock() {
         IGregTechTileEntity gregTechTileEntity = m.getBaseMetaTileEntity();
         if (gregTechTileEntity == null || gregTechTileEntity.getWorld() == null) return;
@@ -270,20 +228,11 @@ final class USSRenderSync {
             gregTechTileEntity.getWorld()
                 .setBlockToAir(pos[0], pos[1], pos[2]);
         }
-        // The gateways belong to the dome: without it there is nothing for them to sit in (they re-register on the
-        // gateways' next launch-target scan once the star is ignited again).
         m.gatewayBlocks.clear();
         m.bayBlocks.clear();
         syncFleetRenderBlock();
     }
 
-    /**
-     * The REVEALED spacetime-ripple positions (the Explorer pass): the ripple points that have been SCANNED (revealed)
-     * and ARE ripples, as {@code [x, y, z]} in fleet-anchor blocks (the same frame the client star/ship renderer
-     * draws in). Hidden ripples (not yet scanned) and revealed NON-ripples are absent — only revealed ripples render.
-     *
-     * @return the revealed ripple positions (never null; empty when nothing is revealed)
-     */
     List<float[]> revealedRipplePositions() {
         List<float[]> out = new ArrayList<>();
         USSRippleField field = m.getRippleField();
@@ -299,10 +248,7 @@ final class USSRenderSync {
         return out;
     }
 
-    /**
-     * Push the star's Dyson Swarm state (satellite count + capacity) to the star's render block — the client's
-     * shell redraws from the description packet (markBlockForUpdate, the same mechanism createRenderBlock uses).
-     */
+    /** Dyson Swarm state is pushed to the star render block for the client. */
     void syncStarRenderBlock() {
         IGregTechTileEntity mte = m.getBaseMetaTileEntity();
         if (mte == null || !m.animationsEnabled) {
@@ -326,8 +272,6 @@ final class USSRenderSync {
         long count = m.uss.getInfrastructure()
             .count(USSInfrastructure.DYSON_STAR_KEY);
         te.setDysonSwarm(count, capacity);
-        // The star's rendered size (the Stellar Injector grows the star — the star TE is the one render that
-        // needs it; the fleet TE gets the same value with its system specs).
         te.setStarSize(USSPlanets.starRenderSize(m.uss.getStarSize()));
         te.setInfraShell(starInfraShellType(), starInfraShellCount(), starInfraShellCapacity());
         te.setUssOrbitTime(
@@ -336,7 +280,6 @@ final class USSRenderSync {
                 .getTotalWorldTime());
         mte.getWorld()
             .markBlockForUpdate(sx, sy, sz);
-        // The ripple-scale infrastructure shells ride the fleet anchor (the same frame as the revealed ripples).
         int[] anchor = m.shipAnchorPos(mte);
         TileEntity fleetTe = mte.getWorld()
             .getTileEntity(anchor[0], anchor[1], anchor[2]);
@@ -347,22 +290,11 @@ final class USSRenderSync {
         }
     }
 
-    /**
-     * The star's ORIGINAL sampled render size (the Stellar Evolution pass): the Stellar Injector and Stellar
-     * Gravitational Lens shells are built ONCE around the ignition-size star (the star never outgrows its 1.5x cap),
-     * so their geometry and capacity stay pinned to the ignition size — a live-size capacity would grow behind the
-     * built shell and read it as incomplete (the Dyson Swarm keeps the LIVE size: the swarm tracks the star).
-     */
     double starShellRenderSize() {
         double original = USSPlanets.sampleStarSize(m.uss.getStarType(), m.uss.getIgnitedAt());
         return USSPlanets.starRenderSize(original > 0.0 ? original : m.uss.getStarSize());
     }
 
-    /**
-     * The star's non-Dyson infrastructure shell (the infrastructure-builder pass): the Stellar Injector or the
-     * Stellar Gravitational Lens built on the star — at most one (the star's shell slot is exclusive) — as the
-     * shell TYPE to render (-1 when the star's shell is the Dyson Swarm or none).
-     */
     int starInfraShellType() {
         if (m.uss == null || !m.uss.isIgnited()) {
             return -1;
@@ -379,7 +311,9 @@ final class USSRenderSync {
         return -1;
     }
 
-    /** @return the built unit count of the star's non-Dyson infrastructure shell (0 when none) */
+    /**
+     * @return the built unit count of the star's non-Dyson infrastructure shell (0 when none)
+     */
     long starInfraShellCount() {
         int type = starInfraShellType();
         if (type < 0) {
@@ -389,7 +323,9 @@ final class USSRenderSync {
             .count(USSInfraBuild.key(type, USSInfraBuild.TARGET_STAR, -1));
     }
 
-    /** @return the build capacity of the star's non-Dyson infrastructure shell (0 when none) */
+    /**
+     * @return the build capacity of the star's non-Dyson infrastructure shell (0 when none)
+     */
     long starInfraShellCapacity() {
         int type = starInfraShellType();
         if (type < 0) {
@@ -398,11 +334,6 @@ final class USSRenderSync {
         return USSInfraBuild.starCapacity(type, starShellRenderSize());
     }
 
-    /**
-     * The ripple-scale infrastructure shell state (the infrastructure-builder pass): each
-     * {@code [x, y, z, count, capacity]} — one entry per revealed ripple carrying a built Stabilizer shell
-     * (fleet-anchor blocks, the same frame as the revealed ripples; hidden ripples stay absent).
-     */
     List<float[]> rippleInfraShells() {
         List<float[]> out = new ArrayList<>();
         if (m.uss == null || !m.uss.isIgnited()) {
@@ -413,8 +344,6 @@ final class USSRenderSync {
             return out;
         }
         long capacity = USSInfraBuild.rippleCapacity();
-        // The progress key of a ripple target is "<name>:ripple:<index>" (USSInfraBuild.key) — strip the whole
-        // target part before parsing the index, not just the type prefix.
         String ripplePrefix = USSInfraBuild.prefix(USSInfraBuild.STABILIZER) + "ripple:";
         for (Map.Entry<String, Long> entry : m.uss.getInfrastructure()
             .counts()
@@ -444,11 +373,6 @@ final class USSRenderSync {
         return out;
     }
 
-    /**
-     * Push the virtual orbit clock pair to both render TEs (the star block + the fleet anchor): the client
-     * extrapolates at the normal rate (1 tick/tick) from the last sync, so a push is only needed while the clock
-     * runs faster than the world (a stellar-acceleration second) — everything else keeps the world-clock phase.
-     */
     void syncOrbitClock() {
         IGregTechTileEntity base = m.getBaseMetaTileEntity();
         if (base == null) {
@@ -479,14 +403,6 @@ final class USSRenderSync {
         }
     }
 
-    /**
-     * The shared orbit clock in TICKS for the orbit math — the USS's virtual orbit clock (it advances +1 per
-     * machine tick and proportionally faster during a stellar-acceleration second). The SAME time base the client
-     * render and {@code USSFleetOrbit.planetAnchorPosition} expect (the client renders at the synced
-     * {@code ussOrbitTime} advanced from the last sync, + partialTicks — see the render TEs). The total world tick
-     * count is NOT usable: it does not include the acceleration seconds, so the server's planet positions would
-     * drift off the rendered ones while the star is being accelerated.
-     */
     float worldTimeTicks() {
         try {
             if (m.uss != null && m.uss.isIgnited()) {
@@ -496,18 +412,6 @@ final class USSRenderSync {
         return 0.0f;
     }
 
-    /**
-     * Build the fleet entry list for the render TE: one entry per ship in flight — payload (blueprint + stats +
-     * UUID) + state + seed (the per-launch identity key, pass 5.1) + mission target (pass 7) + the
-     * anchor-relative gateway (each mission routes back to its own launcher/bay, Phase 4 pass 4).
-     *
-     * <p>
-     * Pass 7: the DESTINATION is no longer in the entry — it is derived CLIENT-side from the target: a planet
-     * index → that planet's live rendered position (the system specs + star size ride along in the TE, see
-     * {@link #syncFleetRenderBlock}); {@code -1} → the star center (Starlifters hover 2.5 above it). The
-     * per-ship swarm spread around the hover point is computed CLIENT-side from the seed
-     * ({@link USSFleetOrbit}).
-     */
     List<NBTTagCompound> buildFleetEntries(IGregTechTileEntity base) {
         List<NBTTagCompound> entries = new ArrayList<NBTTagCompound>(m.activeShips.size());
         if (base == null) {
@@ -515,7 +419,6 @@ final class USSRenderSync {
         }
         int[] anchor = m.shipAnchorPos(base);
         for (VoidcraftActiveShip ship : m.activeShips) {
-            // Anchored Voidbases have their own entry list (buildBaseEntries) — the ship list stays flying-ships-only.
             if (ship.getAnchor() != null) {
                 continue;
             }
@@ -529,46 +432,26 @@ final class USSRenderSync {
                 TileEntityVoidcraftShip.TAG_ENTRY_STATE,
                 ship.getState()
                     .getId());
-            // Pass 5.1: per-launch identity — the client keys m ship's animation phase + swarm spread on it
-            // (duplicated ship items share the item UUID; the seed does not).
             entry.setInteger(TileEntityVoidcraftShip.TAG_ENTRY_SEED, ship.getSeed());
             entry.setString(TileEntityVoidcraftShip.TAG_ENTRY_FLIGHT_ID, ship.getFlightId());
-            // Pass 7: the mission target — a planet index, a ripple-point index (the Explorer pass), or -1 (the
-            // star). The client resolves it against the system specs m TE carries.
             entry.setInteger(TileEntityVoidcraftShip.TAG_ENTRY_TARGET, ship.getTargetPlanet());
-            // The Explorer pass: the ship's RESOLVED destination (the planet shell point, the star center, or the
-            // ripple point's position). The client uses it directly — an Explorer's target is a ripple-point index,
-            // not a planet index, so the client's targetBody() cannot resolve it (the server already did).
             if (ship.getDestination() != null) {
                 NBTTagCompound destTag = new NBTTagCompound();
                 ship.getDestination()
                     .writeToNBT(destTag);
                 entry.setTag(TileEntityVoidcraftShip.TAG_ENTRY_DEST, destTag);
             }
-            // Pass 26 (the travel-time rendering fix): the ACTUAL travel distance, so the client animates each
-            // OUTBOUND/RETURNING leg for the ship's real duration instead of the minimum floor (the client used to
-            // read vc_tdist off the payload, where it was never written → distance 0 → minimum time).
             entry.setDouble(TileEntityVoidcraftShip.TAG_ENTRY_TDIST, ship.getTravelDistance());
-            // The ship's speed in THIS system (the Light Sail's scales with the star) — the client animates its legs
-            // with the same speed the server ticks them with.
             entry.setDouble(TileEntityVoidcraftShip.TAG_ENTRY_SPEED, ship.getLegSpeed());
-            // Phase C (the programming framework): the ship's CURRENT position (fleet-anchor coordinates — its
-            // launch origin, then the last leg's endpoint). The client renders the ship EXACTLY here while it
-            // HOLDS (a fresh ship at the gateway, or a finished program at its last body).
+            // The client renders the ship at the current fleet position
             if (ship.getPosition() != null) {
                 NBTTagCompound posTag = new NBTTagCompound();
                 ship.getPosition()
                     .writeToNBT(posTag);
                 entry.setTag(TileEntityVoidcraftShip.TAG_ENTRY_POS, posTag);
             }
-            // Phase C: static hover — true when the ship's hover body is a FIXED point (ripple / ship rendezvous)
-            // and the client must hover the resolved DESTINATION exactly (not the body's live position).
             entry.setBoolean(TileEntityVoidcraftShip.TAG_ENTRY_STATIC, ship.isBodyStatic());
-            // Phase C: the leg identity — the client resets its leg-progress phase when m changes, so legs of
-            // the SAME state (MOVE → MOVE) animate from their own start.
             entry.setInteger(TileEntityVoidcraftShip.TAG_ENTRY_LEG_ID, ship.getLegId());
-            // The command-split pass: the current leg's WORK KIND (owned by the work command) — the client
-            // derives the SAME work-leg duration the server ticks.
             entry.setInteger(TileEntityVoidcraftShip.TAG_ENTRY_WORK_KIND, ship.getLegWorkKind());
             int[] gatewayWorld = ship.getGatewayPos() != null ? ship.getGatewayPos()
                 : new int[] { anchor[0], anchor[1], anchor[2] };
@@ -580,12 +463,6 @@ final class USSRenderSync {
         return entries;
     }
 
-    /**
-     * The in-flight ship-to-ship cargo transfers (SEND / TAKE) for the fleet render anchor: one entry per transfer,
-     * pairing the executing ship's uuid with the target ship's uuid (the client draws a gray beam between the two
-     * rendered ships). A transfer whose executing or target ship is no longer in the fleet is skipped here; the
-     * executing ship's own completion/loss drops it on the next transfer tick.
-     */
     List<NBTTagCompound> buildTransferEntries() {
         List<NBTTagCompound> entries = new ArrayList<NBTTagCompound>();
         for (Map.Entry<String, MTEUnstableSolarSystem.USSCargoTransferState> e : m.cargoTransfers.entrySet()) {
@@ -600,7 +477,7 @@ final class USSRenderSync {
             NBTTagCompound entry = new NBTTagCompound();
             entry.setString(TileEntityVoidcraftShip.TAG_TRANSFER_SOURCE, e.getKey());
             if (state.starTarget) {
-                // The star's injector buffer: the client resolves the endpoint to the star center itself.
+                // the client resolves a star target to the star center
                 entry.setString(TileEntityVoidcraftShip.TAG_TRANSFER_TARGET, "");
                 entry.setBoolean(TileEntityVoidcraftShip.TAG_TRANSFER_STAR, true);
             } else {
@@ -615,13 +492,6 @@ final class USSRenderSync {
         return entries;
     }
 
-    /**
-     * The construction-site entries for the fleet render anchor (Phase D): each site's anchor target (the
-     * ship-entry protocol — the client resolves the star/planet hover live and renders a ripple site exactly at
-     * the resolved fixed point), the site's fill progress and the blueprint dimensions (the client wireframe
-     * box size), and the active CONSTRUCT leg (leg id / duration / Constructor seed - the client's constructor
-     * beam + its fade).
-     */
     List<NBTTagCompound> buildBaseSiteEntries() {
         List<NBTTagCompound> entries = new ArrayList<NBTTagCompound>();
         for (USSBaseSite site : m.baseSites) {
@@ -631,8 +501,6 @@ final class USSRenderSync {
             NBTTagCompound entry = new NBTTagCompound();
             writeAnchorTarget(entry, site.anchor());
             entry.setDouble(TileEntityVoidcraftShip.TAG_SITE_PROGRESS, site.progressFraction());
-            // The active CONSTRUCT leg (the client's constructor beam: leg id 0 = no beam, the seed pairs the
-            // beam's ship endpoint, the total is the beam fade's duration).
             entry.setInteger(TileEntityVoidcraftShip.TAG_SITE_CONSTRUCT_LEG, site.constructLegId());
             entry.setLong(TileEntityVoidcraftShip.TAG_SITE_CONSTRUCT_TOTAL, site.constructTotal());
             entry.setInteger(TileEntityVoidcraftShip.TAG_SITE_CONSTRUCT_SEED, site.constructSeed());
@@ -645,11 +513,6 @@ final class USSRenderSync {
         return entries;
     }
 
-    /**
-     * The standing-base entries for the fleet render anchor (Phase D): each anchored fleet member's anchor target
-     * (the ship-entry protocol), the full base payload (the client renders its blueprint as a static model from it)
-     * and the current/max integrity (the client tints the model red as integrity drops).
-     */
     List<NBTTagCompound> buildBaseEntries() {
         List<NBTTagCompound> entries = new ArrayList<NBTTagCompound>();
         for (int i = 0; i < m.activeShips.size(); i++) {
@@ -667,7 +530,6 @@ final class USSRenderSync {
             entry.setLong(TileEntityVoidcraftShip.TAG_BASE_INTEGRITY_MAX, base.maxIntegrity());
             entry.setInteger(TileEntityVoidcraftShip.TAG_BASE_SEED, base.getSeed());
             entry.setString(TileEntityVoidcraftShip.TAG_ENTRY_FLIGHT_ID, base.getFlightId());
-            // The active mining-leg id (0 = not mining) - the client animates the mining beam from it.
             entry.setInteger(
                 TileEntityVoidcraftShip.TAG_BASE_MINING_LEG,
                 i < m.pilots.size() ? m.pilots.get(i)
@@ -677,12 +539,6 @@ final class USSRenderSync {
         return entries;
     }
 
-    /**
-     * Write the anchor target of a render entry (Phase D, shared by sites and bases): STAR — target -1 (the
-     * client resolves the star center live); PLANET i — target i (the client tracks the planet's live orbit
-     * position); RIPPLE j — the static flag + the server-resolved hover point (the client renders the fixed
-     * point exactly).
-     */
     void writeAnchorTarget(NBTTagCompound entry, USSBaseAnchor anchor) {
         if (anchor != null && anchor.isRipple()) {
             entry.setBoolean(TileEntityVoidcraftShip.TAG_ENTRY_STATIC, true);
@@ -700,15 +556,6 @@ final class USSRenderSync {
             anchor != null && anchor.isPlanet() ? anchor.index() : -1);
     }
 
-    /**
-     * The render-visible fleet signature (Phase D): the fleet count + every base integrity + every base
-     * mining-leg id + every site progress (quantized to 0.1%) + every site CONSTRUCT leg identity (leg id + seed)
-     * + the system's gateway set + the star's ignition state (the anchor is born on ignition and dies on burnout).
-     * The fleet tick resyncs the anchor exactly when it changes (integrity decay or
-     * repair, a site advancing, a mining leg or a construction leg starting or ending, a gateway registering or
-     * being destroyed, the star igniting or going cold) — never per tick (the client animates the beams locally
-     * from the leg ids + durations).
-     */
     long fleetRenderSignature() {
         long sig = m.activeShips.size();
         for (int i = 0; i < m.activeShips.size(); i++) {
@@ -722,8 +569,6 @@ final class USSRenderSync {
         }
         for (USSBaseSite site : m.baseSites) {
             sig = sig * 31 + (long) (site != null ? Math.round(site.progressFraction() * 1000.0) : 0.0);
-            // The CONSTRUCT leg identity (resync exactly when a leg starts or ends; the per-part progress above
-            // already resyncs the deposit ticks).
             sig = sig * 31 + (site != null ? (long) site.constructLegId() * 31L + site.constructSeed() : 0L);
         }
         for (Map.Entry<String, int[]> gw : m.gatewayBlocks.entrySet()) {
@@ -734,14 +579,7 @@ final class USSRenderSync {
         return sig;
     }
 
-    /**
-     * Push the WHOLE fleet to its one render anchor (Phase 4 pass 5 — replaces pass 4's per-slot blocks): creates
-     * or adopts the anchor block, rebuilds its entry list, and syncs it ONCE; it clears the anchor only when the
-     * star is cold and the fleet, the sites and the gateways are all empty — while the star burns, the anchor is
-     * the system view's host (revealed ripples, gateways, sites) and stays up. Called at most once per MTE tick
-     * (launch / state change / completion / discard / one-time cleanup) — one full-fleet description packet
-     * instead of one per ship.
-     */
+    /** The whole fleet is synchronized through one render anchor. */
     void syncFleetRenderBlock() {
         IGregTechTileEntity base = m.getBaseMetaTileEntity();
         if (base == null) {
@@ -753,8 +591,6 @@ final class USSRenderSync {
         }
         int[] anchor = m.shipAnchorPos(base);
         List<int[]> gateways = m.modules.pruneGateways(anchor);
-        // The anchor hosts the whole system view (revealed ripples, gateways, sites, ships) — it stays up for the
-        // star's whole life, not only while ships fly; only a cold star with nothing to show loses it.
         if ((m.uss == null || !m.uss.isIgnited()) && m.activeShips.isEmpty()
             && m.baseSites.isEmpty()
             && gateways.isEmpty()) {
@@ -776,11 +612,10 @@ final class USSRenderSync {
         if (atAnchor != VoidcraftLoader.sBlockVoidcraftShipRender) {
             if (atAnchor != Blocks.air) {
                 m.lastFleetRenderSignature = fleetRenderSignature();
-                return; // occupied by something else — the fleet is invisible (rare; missions still run)
+                return;
             }
             world.setBlock(anchor[0], anchor[1], anchor[2], VoidcraftLoader.sBlockVoidcraftShipRender);
         }
-        // else: a (possibly stale) fleet anchor from an earlier state already sits here — adopt it below.
         TileEntity te = world.getTileEntity(anchor[0], anchor[1], anchor[2]);
         if (!(te instanceof TileEntityVoidcraftShip)) {
             m.lastFleetRenderSignature = fleetRenderSignature();
@@ -788,48 +623,29 @@ final class USSRenderSync {
         }
         TileEntityVoidcraftShip fleetTe = (TileEntityVoidcraftShip) te;
         fleetTe.setShips(buildFleetEntries(base));
-        // Pass 7: the system's planet specs + star size ride with the fleet so the client can resolve each ship's
-        // mission target to the planet's live rendered position (no world lookups client-side).
+        // The client resolves mission targets from planet specs and star size without world lookups
         fleetTe.setSystem(planetSpecsFor(m.getPlanets()), USSPlanets.starRenderSize(m.uss.getStarSize()));
-        // The virtual orbit clock pair (0/0 when the star is not ignited — the client falls back to the world
-        // clock, and a stale clock from a previous life never survives a burnout).
         if (m.uss.isIgnited()) {
             fleetTe.setUssOrbitTime(m.uss.getVirtualTime(), world.getTotalWorldTime());
         } else {
             fleetTe.setUssOrbitTime(0L, 0L);
         }
-        // The Explorer pass: the REVEALED ripple positions (the ripple field ∩ the scanned set) — the client renders
-        // each as a pulsating dark-blue transparent triangle. Only ripples that have been scanned ride here (hidden
-        // ripples + revealed non-ripples stay absent).
         fleetTe.setRevealedRipples(revealedRipplePositions());
-        // The infrastructure-builder pass: the ripple-scale shells (one entry per revealed ripple carrying a built
-        // Continuum Stabilizer) ride the same anchor.
         fleetTe.setRippleInfraShells(rippleInfraShells());
-        // Phase D: the Voidbase construction sites (wireframe + fill) and the standing bases (static models) —
-        // rendered by the client from m same anchor.
         fleetTe.setBaseSites(buildBaseSiteEntries());
         fleetTe.setBases(buildBaseEntries());
-        // The system's gateways — a permanent part of the system view (they render even with an empty fleet).
         fleetTe.setGateways(gateways);
-        // Ship-to-ship cargo transfers (SEND / TAKE) — the client's gray transfer beams (absent when none in flight).
         fleetTe.setTransfers(buildTransferEntries());
         m.lastFleetRenderSignature = fleetRenderSignature();
-        // 1.7.10: updateEntity() is a tick hook — the real client push is markBlockForUpdate (see syncToClient).
+        // 1.7.10: updateEntity() is a tick hook, the real client push is markBlockForUpdate (see syncToClient).
         fleetTe.syncToClient();
     }
 
     /**
-     * Once per MTE lifetime (in-memory; the check is idempotent):
-     * <ul>
-     * <li>clear legacy per-slot anchors from pass 4 (slots 1–2 of the old 2-blocks-per-slot lateral geometry —
-     * still present in older test worlds; pass 5 uses ONE fleet anchor at the old slot-0 position), and any
-     * stray anchor left with the fleet empty AND the star cold (older builds could leave one behind with stale
-     * state, rendering a frozen ship forever and blocking future launches);</li>
-     * <li>pass 12: the fleet anchor moved 16 → 32 behind the controller (the structure doubled) — clear the
-     * old 16-offset anchor and its lateral slots from pre-pass-12 test worlds;</li>
-     * <li>make sure the fleet anchor EXISTS and holds the current fleet (covers a load-time edge case where the
-     * anchor block was lost while the MTE's NBT survived).</li>
-     * </ul>
+     * Legacy per-slot render anchors are cleaned up from older test worlds.
+     *
+     * <p>
+     * The fleet anchor moved from 16 to 32 blocks behind the controller when the structure doubled.
      */
     void cleanupLegacyShipRender() {
         if (m.legacyShipRenderCleaned) {
@@ -842,16 +658,13 @@ final class USSRenderSync {
         }
         World world = base.getWorld();
         int[] anchor = m.shipAnchorPos(base);
-        // Pass-4 lateral slot anchors: side = up × back = (back.offsetZ, 0, -back.offsetX); 2 blocks per slot.
         int sideX = m.getExtendedFacing()
             .getRelativeBackInWorld().offsetZ;
         int sideZ = -m.getExtendedFacing()
             .getRelativeBackInWorld().offsetX;
         if (sideX == 0 && sideZ == 0) {
-            sideX = 1; // back is parallel to up (facing straight down) — any fixed horizontal axis works
+            sideX = 1;
         }
-        // Pass 12: the fleet anchor now sits 32 behind the controller; pre-pass-12 test worlds have the old
-        // 16-offset anchor (and its lateral slots) orphaned — clear them (one-time, idempotent).
         ForgeDirection back = m.getExtendedFacing()
             .getRelativeBackInWorld();
         int oldAnchorX = (int) (base.getXCoord() + 16 * back.offsetX);
@@ -898,7 +711,7 @@ final class USSRenderSync {
                 } catch (Throwable ignored) {}
             }
         } else {
-            syncFleetRenderBlock(); // ensure the anchor exists and holds the current fleet
+            syncFleetRenderBlock();
         }
     }
 }

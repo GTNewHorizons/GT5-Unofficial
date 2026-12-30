@@ -39,70 +39,56 @@ import tectech.voidcraft.ship.VoidcraftBlueprint;
 import tectech.voidcraft.ship.VoidcraftComponent;
 
 /**
- * World-last renderer for the two assemblers (voidcraft + voidbase):
+ * The renderer has Voidcraft and Voidbase assembler overlays for the world-last pass.
+ *
  * <ul>
- * <li>while the machine's own structure is valid — a transparent, pulsing cyan wireframe around the scan
- * area;</li>
- * <li>while digitizing — two transparent pulsing cyan planes sweeping from both ends of the volume towards
- * the middle;</li>
- * <li>whenever the volume holds components — a rotating cyan hologram of the current build floating over the
- * control room's hologram table (at most 1/4 scale, shrunk to fit the table — {@link #TABLE_FIT}), even while the
- * machine is idle or the build is invalid (the building-progress preview).</li>
+ * <li>A valid machine structure has a transparent, pulsing cyan wireframe around the scan area.</li>
+ * <li>A digitizing pass has two transparent, pulsing cyan planes that sweep from both ends of the volume to the
+ * middle.</li>
+ * <li>A volume with components has a rotating cyan hologram of the current build above the control room table. The
+ * hologram is at most 1/4 scale and shrinks to fit the table ({@link #TABLE_FIT}). The hologram appears while the
+ * machine is idle or the build is invalid.</li>
  * </ul>
  *
  * <p>
- * Drawn from {@code RenderWorldLastEvent} (like {@link RenderVoidcraftShip.BeamWorldLastRenderer}) — after
- * all opaque geometry (world, planets, hulls, EoH space shell) has rendered and written depth — so nothing
- * can overpaint the overlay; the overlay depth-tests against it (LEQUAL) but never writes depth, so it is
- * see-through and never occludes the world. All draws are shader-based and camera-relative: the camera-
- * interpolated translation is folded into each model matrix (the handlers' state block sets up blend /
- * cull / depth / alpha-test, the shaders are unlit and unfogged).
+ * The renderer runs from {@code RenderWorldLastEvent} after opaque geometry has written depth. The overlay depth-tests
+ * against that geometry with LEQUAL and does not write depth. All drawing is shader-based and camera-relative. The
+ * Blend, cull, depth, and alpha-test state are set by the event handler. The shaders are unlit and unfogged.
  */
 @SideOnly(Side.CLIENT)
 public class RenderVoidcraftAssembler {
 
-    /**
-     * Preview hologram scale: at most 1/4 of the real build size (smaller when the build is too long for the table).
-     */
+    /** The preview hologram scale is at most 1/4 of the real build size and shrinks for long builds. */
     private static final double PREVIEW_SCALE = 0.25;
 
-    /** Preview spin period in ticks (one turn per 360 ticks — 5x slower than the in-flight ship's spin). */
+    /** The preview spin period is in ticks and is five times the in-flight ship spin period. */
     private static final double PREVIEW_SPIN_TICKS = 360.0;
 
-    /** Whether the preview hologram is drawn at all. */
+    /** The preview hologram is enabled by this flag. */
     public static final boolean PREVIEW_ENABLED = true;
 
-    /** The longest the hologram may be (blocks): it fits on the 3x3 hologram table. */
     public static final double TABLE_FIT = 2.6D;
 
-    /** The gap between the table top and the hologram's lowest point (blocks). */
     public static final double TABLE_HOVER = 0.3D;
 
-    /** Re-scan the build volume (for the preview hologram) at most every N render frames. */
     private static final int PREVIEW_SCAN_INTERVAL_FRAMES = 10;
 
-    /** Full period of the scanning-plane sweep in ticks (ends → middle → ends). */
     private static final double SCAN_PLANE_SWEEP_TICKS = 80.0;
 
-    /** Overlay cyan (the fleet beams' cyan). */
     private static final float CYAN_R = 0.15F, CYAN_G = 0.75F, CYAN_B = 1.0F;
 
-    /** Wireframe alpha at full pulse. */
     private static final float WIREFRAME_ALPHA = 0.55F;
 
-    /** Scanning-plane alpha at full pulse. */
     private static final float PLANE_ALPHA = 0.28F;
 
-    /** Preview hologram tint and opacity (the voidbase blueprint hologram's look). */
     private static final float HOLO_R = 0.4F, HOLO_G = 0.9F, HOLO_B = 1.0F;
     private static final float HOLO_ALPHA = 0.5F;
 
     private static long frame;
 
-    /** Per-assembler preview state (render thread only). */
+    /** The per-assembler preview state is confined to the render thread. */
     private static final class PreviewState {
 
-        /** Render frame the build volume was last re-scanned (0 = not scanned yet). */
         long lastScanFrame = 0;
         int lastBlueprintHash;
         int cells;
@@ -116,10 +102,7 @@ public class RenderVoidcraftAssembler {
     private static final Matrix4f MODEL_MATRIX = new Matrix4f();
     private static final Matrix4f BASIS = new Matrix4f();
 
-    /**
-     * Drops the per-assembler preview state — called on resource reload (the preview models and the textured
-     * shader are rebaked and their attribute locations may have moved).
-     */
+    /** The preview state is cleared on resource reload after shader rebaking. */
     public static void releaseGeometry() {
         PREVIEW_STATES.clear();
     }
@@ -147,8 +130,7 @@ public class RenderVoidcraftAssembler {
             return;
         }
 
-        // The camera position the world pass rendered from (interpolated) — the camera-relative translation
-        // is folded into every model matrix below (the shaders draw camera-relative geometry).
+        // The interpolated camera position is folded into every model matrix. The shaders use camera-relative geometry.
         Entity camera = mc.renderViewEntity;
         if (camera == null) {
             return;
@@ -175,7 +157,7 @@ public class RenderVoidcraftAssembler {
         try {
             for (AssemblerVisuals.Snapshot snap : snapshots) {
                 if (snap.dimensionId != world.provider.dimensionId) {
-                    continue; // machine in another dimension
+                    continue; // the machine is in another dimension
                 }
                 renderAssembler(mc, world, snap, event.partialTicks, camX, camY, camZ);
             }
@@ -193,14 +175,14 @@ public class RenderVoidcraftAssembler {
         double camX, double camY, double camZ) {
         ForgeDirection front = ForgeDirection.getOrientation(snap.facing);
         double[] axes = AssemblerVisuals.scanAxes(snap.facing);
-        double bx = snap.x + 0.5, by = snap.y + 0.5, bz = snap.z + 0.5; // controller block center
+        double bx = snap.x + 0.5, by = snap.y + 0.5, bz = snap.z + 0.5; // controller block center is the overlay origin
         int half = snap.volumeX / 2;
         int depth = snap.volumeZ;
         double worldTime = world.getTotalWorldTime() + partialTicks;
-        double pulse = 0.85 + 0.15 * Math.sin(worldTime / 2.5); // the fleet beams' pulse
+        double pulse = 0.85 + 0.15 * Math.sin(worldTime / 2.5); // the fleet beams' pulse is reused
 
-        // The scan volume's basis: its columns are the volume's i / j / depth axes (the depth axis is the
-        // machine's front direction) — every overlay matrix is built on top of it.
+        // The scan volume basis has columns for the i, j, and depth axes. The depth axis is the machine front
+        // direction. Every overlay matrix is built on this basis.
         final Matrix4f basis = BASIS.identity();
         basis.setRowColumn(0, 0, (float) axes[0]);
         basis.setRowColumn(1, 0, (float) axes[1]);
@@ -212,8 +194,7 @@ public class RenderVoidcraftAssembler {
         basis.setRowColumn(1, 2, front.offsetY);
         basis.setRowColumn(2, 2, front.offsetZ);
 
-        // The preview first: the wireframe and scan planes are UI overlays and must stay crisp on top of the
-        // half-transparent hologram (viewed from behind the machine, the hologram would otherwise veil them).
+        // The preview renders first so the wireframe and scan planes stay crisp above the half-transparent hologram.
         if (PREVIEW_ENABLED) {
             drawPreview(mc, world, snap, axes, worldTime, half, depth, camX, camY, camZ);
         }
@@ -229,7 +210,7 @@ public class RenderVoidcraftAssembler {
         }
     }
 
-    /** The scan volume's 12 bounding edges as a line box. */
+    /** The scan volume's 12 bounding edges are drawn as a line box. */
     private static void drawWireframe(double bx, double by, double bz, Matrix4f basis, int half, int depth, float alpha,
         double camX, double camY, double camZ) {
         double edge = half + 0.5;
@@ -250,7 +231,7 @@ public class RenderVoidcraftAssembler {
         ShaderProgram.clear();
     }
 
-    /** One scan quad (double-sided) perpendicular to the front axis at the given depth. */
+    /** One double-sided scan quad is drawn perpendicular to the front axis at the given depth. */
     private static void drawScanPlane(double bx, double by, double bz, Matrix4f basis, int half, double d, float alpha,
         double camX, double camY, double camZ) {
         double edge = half + 0.5;
@@ -270,15 +251,14 @@ public class RenderVoidcraftAssembler {
     }
 
     /**
-     * The rotating 1/4-scale cyan hologram of the current build, floating behind the machine. The build is
-     * re-scanned (render thread) at a throttled rate; the model rebuilds only when the build's shape
-     * actually changed.
+     * The rotating cyan hologram of the current build floats behind the machine.
      *
      * <p>
-     * Drawn through the shared textured shader — the hologram look is a flat unlit cyan tint
-     * ({@code u_Tint}), so the block atlas is bound on texture unit 0 and no lighting / fog / alpha-test
-     * juggling is needed; the overlay state set by the event handler (culling off, standard alpha, depth
-     * writes off) applies as-is.
+     * The build is rescanned on the render thread at a throttled rate. The model rebuilds when the build shape changes.
+     *
+     * <p>
+     * The shared textured shader has a flat unlit cyan tint through {@code u_Tint}. The block atlas is bound on texture
+     * unit 0.
      */
     private static void drawPreview(Minecraft mc, World world, AssemblerVisuals.Snapshot snap, double[] axes,
         double worldTime, int half, int depth, double camX, double camY, double camZ) {
@@ -288,7 +268,7 @@ public class RenderVoidcraftAssembler {
             PREVIEW_STATES.put(snap.machine, state);
         }
 
-        // frame is monotonic within the session, so this difference stays small and never overflows.
+        // the frame counter is monotonic within the session, so the frame difference stays small and cannot overflow
         if (frame - state.lastScanFrame >= PREVIEW_SCAN_INTERVAL_FRAMES) {
             state.lastScanFrame = frame;
             VolumeScan scan = scanVolume(world, snap, axes, half, depth);
@@ -332,9 +312,8 @@ public class RenderVoidcraftAssembler {
             return;
         }
 
-        // On the control room's hologram table: scaled to fit the table top (a 5x5x10 ship stays at 1/4 scale, a
-        // 15-block base shrinks to fit), floating a little above it (horizontal-facing machines; a vertical-facing
-        // machine's hologram floats in the room's centre).
+        // The hologram is scaled to fit the table top. The hologram floats above the table top on horizontal-facing
+        // machines. A vertical-facing machine hologram floats in the room center.
         double scale = Math.min(PREVIEW_SCALE, TABLE_FIT / Math.max(1, state.model.maxAxis()));
         boolean vertical = ForgeDirection.getOrientation(snap.facing).offsetY != 0;
         double[] off = AssemblerVisuals.tableOffset(snap.facing, snap.base);
@@ -343,8 +322,8 @@ public class RenderVoidcraftAssembler {
         double py = snap.y + 0.5 + off[1] + lift;
         double pz = snap.z + 0.5 + off[2];
 
-        // The blueprint cells span 0..n-1 on each axis — center the model on the preview position. (JOML's
-        // rotate() takes RADIANS — the spin angle is in degrees.)
+        // Blueprint cells span 0 through n-1 on each axis, so the model is centered on the preview position. `rotate()`
+        // takes radians, and the spin angle is in degrees.
         GL13.glActiveTexture(GL13.GL_TEXTURE0);
         mc.getTextureManager()
             .bindTexture(TextureMap.locationBlocksTexture);
@@ -366,10 +345,12 @@ public class RenderVoidcraftAssembler {
     }
 
     /**
-     * Scan the assembler's build volume on the render thread: the component grid, the per-cell facing and the
-     * Voidcraft covers mounted on the hull faces — the live build, captured exactly the way the assembler's
-     * digitize scan captures it. Cells holding neither air nor a Voidcraft component (foreign blocks) count as
-     * empty, so an invalid or half-built structure shows the parts placed so far.
+     * The assembler build volume is scanned on the render thread for the live build.
+     *
+     * <p>
+     * The scan uses the assembler digitizing grid layout and has the component grid, per-cell facing, and covers on
+     * hull faces. Foreign blocks count as empty. The preview has the parts placed so far for an invalid or half-built
+     * structure.
      */
     private static VolumeScan scanVolume(World world, AssemblerVisuals.Snapshot snap, double[] axes, int half,
         int depth) {
@@ -388,10 +369,10 @@ public class RenderVoidcraftAssembler {
                     int y = by + fy * d + (int) (axes[1] * i + axes[4] * j);
                     int z = bz + fz * d + (int) (axes[2] * i + axes[5] * j);
                     if (y < 0 || y >= world.getHeight()) {
-                        continue; // out of world counts as empty
+                        continue; // out-of-world cells are treated as empty
                     }
                     if (world.getChunkFromChunkCoords(x >> 4, z >> 4) == null) {
-                        continue; // chunk not loaded counts as empty
+                        continue; // unloaded chunks are treated as empty
                     }
                     Block block = world.getBlock(x, y, z);
                     if (block == null || block == Blocks.air) {
@@ -430,7 +411,7 @@ public class RenderVoidcraftAssembler {
         return scan;
     }
 
-    /** The live-build scan result: the component grid, the per-cell facing, and the covers on the hull faces. */
+    /** The live-build scan result has the component grid, per-cell facing, and covers on hull faces. */
     private static final class VolumeScan {
 
         byte[] grid;

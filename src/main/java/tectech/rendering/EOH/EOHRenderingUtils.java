@@ -54,9 +54,9 @@ public abstract class EOHRenderingUtils {
     private static final ResourceLocation SPACE_LAYER_TEXTURE = new ResourceLocation(MODID, "models/spaceLayer.png");
 
     /**
-     * The USS star's base layers — luminance-grayscale versions of the legacy {@code models/StarLayerN.png} (the
-     * legacy texture is orange, which skews the per-class tint): the star's color comes entirely from the tint, so
-     * the base must be neutral gray.
+     * The USS star's base layers: luminance-grayscale versions of the legacy {@code models/StarLayerN.png} (the legacy
+     * texture is orange, which skews the per-class tint): the star's color comes entirely from the tint, so the base
+     * must be neutral gray.
      */
     private static final ResourceLocation USS_STAR_LAYER_0 = new ResourceLocation(
         MODID,
@@ -71,35 +71,20 @@ public abstract class EOHRenderingUtils {
     private static final ResourceLocation[] LEGACY_STAR_LAYERS = { STAR_LAYER_0, STAR_LAYER_1, STAR_LAYER_2 };
     private static final ResourceLocation[] USS_STAR_LAYERS = { USS_STAR_LAYER_0, USS_STAR_LAYER_1, USS_STAR_LAYER_2 };
 
-    /**
-     * Per-layer blend alpha (index 0 = the innermost layer, 2 = the outermost halo): the halo layers carry more
-     * alpha on USS stars so the glow reads as light scattering outward.
-     */
     private static final float[] LEGACY_STAR_LAYER_ALPHA = { 1.0f, 0.4f, 0.2f };
     private static final float[] USS_STAR_LAYER_ALPHA = { 1.0f, 0.5f, 0.4f };
 
     /**
-     * Per-layer brightness gain (index 0 = the innermost layer, 2 = the outermost halo): values above 1.0
-     * overdrive the tint past full-bright — the clipped result reads as a hot glowing core and a blazing halo
-     * (the legacy star uses 1.0f).
+     * Per-layer brightness gain (index 0 = the innermost layer, 2 = the outermost halo): values above 1.0 overdrive the
+     * tint past full-bright: the clipped result reads as a hot glowing core and a blazing halo (the legacy star uses
+     * 1.0f).
      */
     private static final float[] NO_LAYER_GAIN = { 1.0f, 1.0f, 1.0f };
     private static final float[] USS_STAR_LAYER_GAIN = { 1.0f, 1.6f, 2.0f };
 
-    /**
-     * Per-layer radius multipliers (index 0 = the innermost layer): the core is the SMALLEST sphere and the shell
-     * layers grow outward to the star's full radius (the outermost shell is the largest and draws last, over the
-     * core — it is the star's visible body).
-     */
     private static final float USS_SHELL_STEP = 0.95f;
     private static final float[] USS_STAR_LAYER_SCALE = { USS_SHELL_STEP * USS_SHELL_STEP, USS_SHELL_STEP, 1.0f };
 
-    /**
-     * The halo star treatment's per-layer radius multipliers: the core keeps the star's full radius and the shell
-     * layers expand PAST its rim. With the shells rendered outside-in (their far hemispheres only — the same
-     * inverted winding the space shell uses) the depth test then hides the shells inside the core's disc and only
-     * a glow ring beyond the rim is visible, so the dark core reads true instead of overdriven.
-     */
     private static final float[] HALO_STAR_LAYER_SCALE = { 1.0f, 1.06f, 1.14f };
 
     /**
@@ -108,8 +93,8 @@ public abstract class EOHRenderingUtils {
     private static final float USS_STAR_ROTATION_SCALE = 0.1f;
 
     /**
-     * The midpoint blend of two colors (the per-channel average) — the USS star's middle shell reads as the
-     * transition between the core color and the shell color.
+     * The midpoint blend of two colors (the per-channel average): the USS star's middle shell reads as the transition
+     * between the core color and the shell color.
      */
     private static Color midpoint(Color a, Color b) {
         return new Color(
@@ -136,12 +121,6 @@ public abstract class EOHRenderingUtils {
             false);
     }
 
-    /**
-     * The star tinted with the color the machine's star type carries (the mesh is a shared texture; the tint is what
-     * distinguishes the star classes visually).
-     *
-     * @param color the opaque ARGB color of the star (the registered definition's color)
-     */
     public static void renderEOHStar(Matrix4fc base, IItemRenderer.ItemRenderType type, Color color, double time,
         double starRadius) {
         renderStar(
@@ -159,43 +138,16 @@ public abstract class EOHRenderingUtils {
             false);
     }
 
-    /**
-     * The USS star: the three-layer mesh tinted with the star class's registered colors over the neutral-gray USS
-     * base layers, so the tint reads true for any class color.
-     *
-     * The innermost layer keeps the star's CORE color; the middle shell is the midpoint between the core and shell
-     * colors (the transition between them); the outermost shell carries the star's SHELL color in full, so dark or
-     * exotic class colors keep their color all the way out. Every layer carries a brightness gain
-     * ({@link #USS_STAR_LAYER_GAIN}) that overdrives the bright spots past full-bright for the hot-glow look.
-     *
-     * @param color      the opaque ARGB core color of the star (the registered definition's color)
-     * @param shellColor the opaque ARGB shell color (the registered definition's shell color; 0 = unset → the core
-     *                   color)
-     * @param halo       when true the shell layers render outside-in as a glow ring beyond the core's rim (the
-     *                   halo star treatment — see {@link #HALO_STAR_LAYER_SCALE})
-     */
     public static void renderUSSStar(Matrix4fc base, IItemRenderer.ItemRenderType type, Color color, int shellColor,
         double time, double starRadius, boolean halo) {
         renderUSSStar(base, type, color, shellColor, time, starRadius, halo, 1f);
     }
 
-    /**
-     * The USS star with a layer-gain MULTIPLIER on top of the class gain (the transient render treatment — the
-     * supernova/hypernova show overdrives the layers past their registered brightness; 1.0 = the registered look).
-     *
-     * @see #renderUSSStar(Matrix4fc, IItemRenderer.ItemRenderType, Color, int, double, double, boolean)
-     * @param gainBoost the brightness multiplier applied to every layer's gain
-     */
     public static void renderUSSStar(Matrix4fc base, IItemRenderer.ItemRenderType type, Color color, int shellColor,
         double time, double starRadius, boolean halo, float gainBoost) {
         renderUSSStar(base, type, color, shellColor, time, starRadius, halo, gainBoost, false);
     }
 
-    /**
-     * The USS star, optionally as the single animated surface ({@code uss_star_layer}: the main star texture with
-     * a boiling warp, limb darkening and an edge shift toward the shell color) instead of the three-layer stack.
-     * The caller must have run {@link USSStarRenderer#beginFrame()} when {@code enhanced} is set.
-     */
     public static void renderUSSStar(Matrix4fc base, IItemRenderer.ItemRenderType type, Color color, int shellColor,
         double time, double starRadius, boolean halo, float gainBoost, boolean enhanced) {
         final Color shell = shellColor != 0 ? new Color(shellColor) : color;
@@ -261,7 +213,6 @@ public abstract class EOHRenderingUtils {
         sphere.bind();
 
         if (enhanced) {
-            // The single animated surface replaces the three-layer stack (the corona supplies the glow).
             final long cullWas = beginSphereCull(false);
             renderStarSurface(
                 layers[0],
@@ -324,15 +275,11 @@ public abstract class EOHRenderingUtils {
         final float radius = (float) (starRadius * scale);
         final Vector3f axis = LAYER_AXIS[layer];
 
-        // A negative X inverts the mesh's winding (the space shell's trick): paired with the inverted cull mode
-        // (beginSphereCull(true) in renderStar) only the far hemisphere draws — the layer renders "outside-in"
-        // and the depth test hides whatever the core's surface stands between the camera and.
+        // negative X inverts the mesh winding for the outside-in far-hemisphere pass
         layerMatrix.set(starBase)
             .rotate((float) Math.toRadians(rotation), axis.x, axis.y, axis.z)
             .scale(invertWinding ? -radius : radius, radius, radius);
 
-        // The gain may push the tint channels past 1.0: the framebuffer clips them to full-bright, which is the
-        // hot-glow look the overdriven layers want.
         final ShaderHandle shader = texturedShader();
         GL20.glUniform4f(
             shader.loc(SharedShaders.U_TINT),
@@ -345,10 +292,7 @@ public abstract class EOHRenderingUtils {
     }
 
     /**
-     * The single animated star surface (the {@code uss_star_layer} program, already bound): the main star texture
-     * at the star's full radius, rotating like the legacy core layer, tinted between the core and shell colors
-     * and brightened to reproduce the legacy three-layer stack's combined color (see
-     * {@link USSStarRenderer#SURFACE_TINT_MIX} / {@link USSStarRenderer#SURFACE_GAIN}); opaque, writes depth.
+     * Render the animated star surface with the shared tint and gain uniforms. The surface is opaque and writes depth.
      */
     private static void renderStarSurface(ResourceLocation texture, Color core, Color shell, double time,
         double starRadius, float rotationScale, float gain, IVertexArrayObject sphere) {
@@ -433,7 +377,6 @@ public abstract class EOHRenderingUtils {
             orbitShader = null;
         }
         releaseOrbitMesh();
-        // The USS planet cubes were built against the old shader's layout — they go with the orbit meshes.
         for (IVertexArrayObject vao : USS_PLANET_CUBES.values()) {
             vao.delete();
         }
@@ -457,24 +400,16 @@ public abstract class EOHRenderingUtils {
     }
 
     /**
-     * The USS planet system — one TEXTURED CUBE per planet: a shared cube (the cross-layout
-     * {@code stitched.png} UVs, see {@link #ussStitchedCube()}) bound to each planet's own texture
-     * ({@code spec.texture}), with the USS orbit math the ships track — so the cubes orbit EXACTLY where
-     * {@code USSFleetOrbit.planetAnchorPosition} resolves the ship's hover/beam (radius
-     * {@code 0.2 + distance + 0.2·starSize}, angle {@code (0.3·time)/radius} — the shared orbit law, a planet at
-     * X blocks taking X minutes to orbit; tilts xAngle/zAngle — do not change the orbit chain without re-pointing
-     * the hover/beam).
+     * Render one textured cube for each planet in an explicit system.
      *
      * <p>
-     * Each cube is sized {@code spec.scale} (a unit cube of ±0.5·scale — the scale the definition's tier sets,
-     * base ±10%), and spun on its local axis at {@code spec.rotationSpeed·0.1·time}. A spec whose texture is
-     * missing (empty) falls back to the tinted sphere ({@code spec.color}, from USSPlanetColor) so the planet
-     * still renders.
+     * Planet position and angle use the same orbit law as {@code USSFleetOrbit.planetAnchorPosition}. The renderer uses
+     * the tinted-sphere fallback from {@code USSPlanetColor} for a missing texture.
      *
-     * @param base     the star-center model matrix (already translated to the TE position, see {@code EOHTileEntitySR})
-     * @param specs    the explicit planet system (colors are the sphere-fallback tint; 0 → white)
-     * @param time     world time + partial ticks (the shared animation clock)
-     * @param starSize the star size factor (as used for the orbit offset)
+     * @param base     star-center model matrix translated to the tile-entity position
+     * @param specs    explicit planet system
+     * @param time     world time plus partial ticks
+     * @param starSize star size factor used for the orbit offset
      */
     public static void renderUSSOrbits(Matrix4fc base, List<TileEntityEyeOfHarmony.PlanetSpec> specs, double time,
         float starSize) {
@@ -485,13 +420,7 @@ public abstract class EOHRenderingUtils {
         final boolean blendWas = GL11.glGetBoolean(GL11.GL_BLEND);
         final long blendFuncWas = RenderState.savedBlendFunc();
 
-        // PASS 16 (user: "planets render slightly transparent — they should be fully opaque"): draw the planets
-        // UNBLENDED, exactly like the legacy orbit path (rendered with GL_BLEND disabled). Every planet texture
-        // (all 264 IORE dimension blocks + the star-layer fallback, verified alpha 255) is fully opaque, so
-        // blending adds nothing here — but with it ON the planet inherits whatever blend FUNC an earlier
-        // tile-entity renderer in the same pass left active (an additive (SRC_ALPHA, ONE) makes an alpha-1.0
-        // planet read as "slightly transparent": dst = src + dst, the star layer behind bleeds through).
-        // Blend OFF is immune to the function and matches the legacy planet look.
+        // opaque planet textures can become partially transparent under a prior blend function
         GL11.glDisable(GL11.GL_BLEND);
 
         final ShaderHandle shader = texturedShader();
@@ -499,12 +428,7 @@ public abstract class EOHRenderingUtils {
         for (int i = 0; i < count; i++) {
             final TileEntityEyeOfHarmony.PlanetSpec spec = specs.get(i);
             final float radius = 0.2f + spec.distance + 0.2f * starSize;
-            // Pass 30 (user: "a planet at X blocks should take X minutes to complete one full rotation"): the orbit
-            // angle is the RADIUS law — the SAME law USSFleetOrbit.planetAnchorPosition uses for the ships'
-            // hover/beam, so rendered planets and tracking ships never drift apart. (The old spec.orbitSpeed·0.1·time
-            // was independent of radius: far planets swept the sky as fast as near ones.)
             final float orbitAngle = (float) ((USSFleetOrbit.ORBIT_DEG_PER_TICK_PER_BLOCK * time / radius) % 360f);
-            // The planet's own SPIN (rotation on its axis) keeps the legacy pace — pass 30 only re-pins the ORBIT.
             final float spinAngle = (float) ((spec.rotationSpeed * USS_ORBIT_SPEED_SCALE * time) % 360f);
             final float scale = Math.max(0.05f, spec.scale);
 
@@ -516,24 +440,16 @@ public abstract class EOHRenderingUtils {
                 .rotate((float) Math.toRadians(spinAngle), 0f, 1f, 0f)
                 .scale(scale);
 
-            // The planet's orbit RING — a thin semi-transparent circle in the planet's orbit plane, drawn for every
-            // planet. Drawn before the planet so the opaque planet overwrites the ring wherever it is in front.
             renderUSSOrbitRing(base, spec, starSize);
 
             final String texturePath = spec.texture;
             if (texturePath != null && !texturePath.isEmpty()) {
-                // Textured cube: the planet's own bundled texture (the cross-layout stitched.png) bound over the
-                // shared cube, no tint multiply. The cube's faces are outward-wound, so the world's default cull
-                // state (cull BACK, CCW front) is correct — do NOT wrap this in beginSphereCull (that flips the
-                // convention for the inverted-wound sphere and would cull the cube's near faces).
+                // cross-layout stitched texture on outward-wound cube faces
                 bindTexture(textureLocation(texturePath));
                 GL20.glUniform4f(shader.loc(SharedShaders.U_TINT), 1f, 1f, 1f, 1f);
                 shader.uploadModel(planetMatrix);
                 ussStitchedCube().render();
             } else {
-                // Unresolvable dimension key (mod absent / renamed): the proven pass-5.1 tinted-sphere fallback
-                // keeps the planet visible — the neutral-gray USS star layer under the tint for a little surface
-                // variation (the orange legacy layer would skew the planet's tint).
                 bindTexture(USS_STAR_LAYER_0);
                 final int argb = spec.color != 0 ? spec.color : 0xFFFFFFFF;
                 GL20.glUniform4f(
@@ -548,10 +464,7 @@ public abstract class EOHRenderingUtils {
                 endSphereCull(cullWas);
             }
 
-            // The planet's own RING TEXTURE (when this planet has one) — a flat ring image hugging the planet,
-            // centered on it and locked to its spin. Drawn AFTER the planet, depth-tested with depth writes off:
-            // the near side of the ring blends over the planet, and the far side (behind the planet) is rejected
-            // by the depth test against the planet's written depth.
+            // ring depth test uses the planet's written depth
             if (spec.ringTexture != null && !spec.ringTexture.isEmpty()) {
                 renderUSSPlanetRing(base, spec, starSize, orbitAngle, spinAngle, scale);
             }
@@ -562,61 +475,22 @@ public abstract class EOHRenderingUtils {
         RenderState.restoreBlendFunc(blendFuncWas);
     }
 
-    /**
-     * PASS 17 orbit ring: tube radius (a thin circle). PASS 27 (user: "the orbital rings are a bit too
-     * prominent — make them half as wide"): 0.025 → 0.0125 (ring body 0.05 → 0.025 blocks).
-     */
     private static final float RING_TUBE_RADIUS = 0.0125f;
 
-    /**
-     * PASS 21 (user: "make the segment sizes around 8x longer to save vertices") then PASS 22 (user: "4x shorter —
-     * they became too blocky"): circumference segments 96 → 12 → 48 (4× shorter than pass 21). The tube
-     * cross-section stays 8 so the ring keeps a sliver of presence when viewed edge-on (the pass-11 coplanar
-     * orbits are seen nearly edge-on from the ground).
-     */
     private static final int RING_SEGMENTS = 48;
 
     private static final int RING_TUBE_SEGMENTS = 8;
 
-    /**
-     * 1×1 pure-white orbit-ring tint texture: the textured fragment shader is {@code texture × u_Tint}, so the
-     * orbit ring samples white and gets the planet's tint (and alpha) exactly — no atlas pixel to fight.
-     */
+    /** The orbit-ring tint and alpha come from this white texture. */
     private static final ResourceLocation RING_TEXTURE = new ResourceLocation(MODID, "textures/misc/white.png");
 
     private static final Matrix4f ringMatrix = new Matrix4f();
 
-    /**
-     * One torus mesh per distinct orbit radius — the radius is stable per planet (same expression every frame), so a
-     * cache works like {@link #USS_PLANET_CUBES}.
-     */
+    /** Cache orbit-ring meshes by rendered radius. */
     private static final Map<Float, IVertexArrayObject> USS_ORBIT_RINGS = new LinkedHashMap<>();
 
-    /**
-     * One thin orbit RING per USS planet — a circle in the exact plane the planet orbits in: the same
-     * {@code base · rotX(xAngle) · rotZ(zAngle)} chain and the same radius {@code 0.2 + distance + 0.2·starSize}
-     * that {@link #renderUSSOrbits} uses for the planet, so the ring passes through the planet's orbit. A thin
-     * torus (not a flat annulus) so it keeps a sliver of presence when viewed edge-on (the coplanar orbits are
-     * seen nearly edge-on from the ground).
-     *
-     * <p>
-     * Drawn through the exact textured-shader VAO path the planet's cube uses, not raw {@code Tessellator} quads:
-     * at this point the shared textured GLSL program is still bound ({@code shader.use()} at the top of
-     * {@link #renderUSSOrbits} runs until {@code ShaderProgram.clear()}, and a raw draw carries no program of its
-     * own), so raw vertices would run that shader with the previous object's stale {@code u_ModelMatrix} —
-     * misplaced, and swinging around the scene as the camera moves. The torus vertices are local (the orbit radius
-     * is baked in), the model uniform carries {@code base · rotX · rotZ}, and the color is {@code u_Tint} over the
-     * 1×1 white texture — the ring sits in the same space as the cube by construction.
-     *
-     * <p>
-     * Tinted with the planet's own color (its ore average, {@code spec.color}; unset → white) at 12.5% alpha.
-     *
-     * @param base     the star-center model matrix (as in {@link #renderUSSOrbits})
-     * @param spec     the planet whose orbit to show
-     * @param starSize the star size factor (the radius term, as in {@link #renderUSSOrbits})
-     */
     public static void renderUSSOrbitRing(Matrix4fc base, TileEntityEyeOfHarmony.PlanetSpec spec, float starSize) {
-        final float radius = 0.2f + spec.distance + 0.2f * starSize; // the planet's orbit radius, exactly
+        final float radius = 0.2f + spec.distance + 0.2f * starSize;
         ringMatrix.set(base)
             .rotate((float) Math.toRadians(spec.xAngle), 1f, 0f, 0f)
             .rotate((float) Math.toRadians(spec.zAngle), 0f, 0f, 1f);
@@ -627,15 +501,11 @@ public abstract class EOHRenderingUtils {
         final boolean alphaTestOn = GL11.glIsEnabled(GL11.GL_ALPHA_TEST);
         final boolean blendOn = GL11.glIsEnabled(GL11.GL_BLEND);
         final long blendFuncWas = RenderState.savedBlendFunc();
-        GL11.glDisable(GL11.GL_CULL_FACE); // mixed torus winding — do not rely on the face convention
+        GL11.glDisable(GL11.GL_CULL_FACE); // the torus winding is mixed
         GL11.glEnable(GL11.GL_BLEND);
-        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA); // never inherit a prior renderer's blend
-                                                                          // function (the game loop does not reset
-                                                                          // GL state between tile-entity renderers)
-        GL11.glDepthMask(false); // pure overlay: depth-tested (planet/star occlude it), depth-WRITE off
-        // The 0.125-alpha ring tint is below the world pass 0.5 GL_GREATER alpha-test reference (the vanilla
-        // block-cutout state) and would be discarded entirely: the ring is a blended overlay, so it draws with
-        // the test disabled.
+        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+        GL11.glDepthMask(false);
+        // low-alpha ring pixels would fail the world-pass cutout test
         GL11.glDisable(GL11.GL_ALPHA_TEST);
         try {
             final ShaderHandle shader = texturedShader();
@@ -657,41 +527,13 @@ public abstract class EOHRenderingUtils {
         }
     }
 
-    /**
-     * The ring image's outer annulus edge, in units of the image's half-width (1 = the square's edge): every ring
-     * texture places its outer edge at ~1.38 (measured per pixel across the whole set: 1.35–1.40).
-     */
     private static final float RING_TEXTURE_OUTER_U = 1.38f;
 
-    /**
-     * The ring's outer edge world radius as a multiple of the planet's {@code scale}: the planet's cube spans
-     * ±0.5·scale, so 1.8·scale puts the ring's outer edge at 3.6× the planet surface, leaving a visible gap
-     * between the planet and the ring's inner hole (the image's hole otherwise sits at/below the planet surface).
-     */
     private static final float RING_OUTER_EDGE = 1.8f;
 
-    /**
-     * The planet's own RING TEXTURE (when {@code spec.ringTexture} is set) — a flat ring image in the planet's own
-     * plane: the same {@code base · rotX(xAngle) · rotZ(zAngle) · rotY(orbit) · translate(radius, 0, 0) ·
-     * rotY(spin)} chain the planet's cube uses, so the ring is centered on the planet and locked to its spin. The
-     * shared unit disc maps the image 1:1 onto a square of radius 1 and is scaled so the ring's OUTER edge (the
-     * image's ~1.38·half-width, see {@link #RING_TEXTURE_OUTER_U}) lands at {@code RING_OUTER_EDGE · scale}.
-     *
-     * <p>
-     * Drawn after the planet (depth-tested, depth writes off): the near side of the ring blends over the planet,
-     * the far side is rejected by the planet's written depth; the image's transparent center keeps the planet
-     * visible through the ring's hole.
-     *
-     * @param base       the star-center model matrix (as in {@link #renderUSSOrbits})
-     * @param spec       the ringed planet
-     * @param starSize   the star size factor (the orbit-radius term)
-     * @param orbitAngle the planet's current orbit angle (degrees)
-     * @param spinAngle  the planet's current spin angle (degrees)
-     * @param scale      the planet's rendered scale (the cube spans ±0.5·scale)
-     */
     public static void renderUSSPlanetRing(Matrix4fc base, TileEntityEyeOfHarmony.PlanetSpec spec, float starSize,
         float orbitAngle, float spinAngle, float scale) {
-        final float radius = 0.2f + spec.distance + 0.2f * starSize; // the planet's orbit radius, exactly
+        final float radius = 0.2f + spec.distance + 0.2f * starSize;
         final float ringScale = RING_OUTER_EDGE * scale / RING_TEXTURE_OUTER_U;
         ringMatrix.set(base)
             .rotate((float) Math.toRadians(spec.xAngle), 1f, 0f, 0f)
@@ -705,20 +547,16 @@ public abstract class EOHRenderingUtils {
         final boolean alphaTestOn = GL11.glIsEnabled(GL11.GL_ALPHA_TEST);
         final boolean blendOn = GL11.glIsEnabled(GL11.GL_BLEND);
         final long blendFuncWas = RenderState.savedBlendFunc();
-        GL11.glDisable(GL11.GL_CULL_FACE); // a flat disc is single-wound — do not rely on the face convention
+        GL11.glDisable(GL11.GL_CULL_FACE); // the flat disc is single-wound
         GL11.glEnable(GL11.GL_BLEND);
-        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA); // never inherit a prior renderer's blend
-                                                                          // function (the game loop does not reset
-                                                                          // GL state between tile-entity renderers)
-        GL11.glDepthMask(false); // pure overlay: depth-tested (planet/star occlude it), depth-WRITE off
-        // The ring image alpha shapes the ring; its sub-0.5 pixels would be clipped by the world pass 0.5
-        // GL_GREATER alpha-test reference (the vanilla block-cutout state): the ring is a blended overlay, so
-        // it draws with the test disabled.
+        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+        GL11.glDepthMask(false);
+        // low-alpha ring pixels would fail the world-pass cutout test
         GL11.glDisable(GL11.GL_ALPHA_TEST);
         try {
             final ShaderHandle shader = texturedShader();
             bindTexture(textureLocation(spec.ringTexture));
-            GL20.glUniform4f(shader.loc(SharedShaders.U_TINT), 1f, 1f, 1f, 1f); // the ring image's own alpha shapes it
+            GL20.glUniform4f(shader.loc(SharedShaders.U_TINT), 1f, 1f, 1f, 1f);
             shader.uploadModel(ringMatrix);
             ussRingDisc().render();
         } finally {
@@ -730,14 +568,14 @@ public abstract class EOHRenderingUtils {
         }
     }
 
-    /** One ring VAO per distinct orbit radius (baked torus) — cached like {@link #ussCubeFor}. */
+    /** Cache one baked ring mesh per rendered radius. */
     private static IVertexArrayObject ussRingFor(float radius) {
         IVertexArrayObject cached = USS_ORBIT_RINGS.get(radius);
         if (cached != null) {
             return cached;
         }
         final IVertexArrayObject built;
-        // MeshBuilder capacity counts TRIANGLE vertices: 6 per quad (the cube's 36 = 6 faces × 6).
+        // MeshBuilder capacity uses six triangle vertices per quad
         try (MeshBuilder mesh = MeshBuilder.of(texturedShader(), RING_SEGMENTS * RING_TUBE_SEGMENTS * 6)) {
             for (int i = 0; i < RING_SEGMENTS; i++) {
                 final float a0 = i * 2f * (float) Math.PI / RING_SEGMENTS;
@@ -766,7 +604,6 @@ public abstract class EOHRenderingUtils {
         return built;
     }
 
-    /** One torus point (circle angle {@code a}, tube angle {@code b}); the UV is the white-texture center. */
     private static void ringVertex(MeshBuilder mesh, float a, float b, float radius) {
         final float rr = radius + RING_TUBE_RADIUS * (float) Math.cos(b);
         mesh.vertex(
@@ -777,10 +614,6 @@ public abstract class EOHRenderingUtils {
             0.5);
     }
 
-    /**
-     * Emit a flat unit ring-disc: a square in the xz plane (y = 0) from (-1,-1) to (1,1), mapped 1:1 to the planet's
-     * ring image ({@link #renderUSSPlanetRing} scales it to the planet).
-     */
     private static void emitRingDisc(QuadSink sink) {
         sink.vertex(-1f, 0f, -1f, 0f, 0f);
         sink.vertex(1f, 0f, -1f, 1f, 0f);
@@ -788,7 +621,7 @@ public abstract class EOHRenderingUtils {
         sink.vertex(-1f, 0f, 1f, 0f, 1f);
     }
 
-    /** The one shared ring-disc VAO (a unit square); the bound ring image and the per-planet scale vary per planet. */
+    /** The one shared ring-disc VAO (a unit square). The bound ring image and the per-planet scale vary per planet. */
     private static IVertexArrayObject USS_RING_DISC;
 
     private static IVertexArrayObject ussRingDisc() {
@@ -805,93 +638,53 @@ public abstract class EOHRenderingUtils {
     // ============================= Magnetar field loops (the MAGNETAR render type) =============================
 
     /**
-     * The magnetar's field-line PAIR count (three pairs at 120° around the magnetic axis — six ovals in total):
-     * each pair is two ovals in the same plane, one bulging to each side of the axis — the ()() dipole field shape.
+     * The magnetar's field-line PAIR count (three pairs at 120° around the magnetic axis: six ovals in total): each
+     * pair is two ovals in the same plane, one bulging to each side of the axis: the ()() dipole field shape.
      */
     private static final int MAGNETAR_LOOP_PAIRS = 3;
 
     /**
-     * The loop's vertical radius (along the magnetic axis), × the star radius — the loop tips extend well past the
-     * star at the poles, and the steep sides make the lines dive into the core at a near-vertical angle.
+     * The loop's vertical radius (along the magnetic axis), × the star radius: the loop tips extend well past the star
+     * at the poles, and the steep sides make the lines dive into the core at a near-vertical angle.
      */
     private static final float MAGNETAR_LOOP_POLE = 1.6f;
 
-    /**
-     * The loop's center offset from the magnetic axis, × the star radius — each loop of a pair is a distinct oval
-     * on one side of the axis (the ()() shape); the inner edge (OFFSET − WIDTH) passes through the core. Keeping
-     * OFFSET close to WIDTH puts each line's polar entry on the same side of the axis as its bulge — the six lines
-     * fan out in their own azimuth bands instead of crossing above the poles.
-     */
     private static final float MAGNETAR_LOOP_OFFSET = 0.9f;
 
     /**
-     * The loop's horizontal radius (in the plane, perpendicular to the axis), × the star radius — the bulge: the
-     * outer edge reaches OFFSET + WIDTH past the star's body.
+     * The loop's horizontal radius (in the plane, perpendicular to the axis), × the star radius: the bulge: the outer
+     * edge reaches OFFSET + WIDTH past the star's body.
      */
     private static final float MAGNETAR_LOOP_WIDTH = 1.0f;
 
-    /**
-     * The ovals' uniform size scales — the "dissipating" field: each successive oval in a plane is larger (tips
-     * higher above the poles, bulge wider); the uniform scaling keeps each oval's polar entry in its own azimuth
-     * band, so the nested ovals fan out without crossing.
-     */
     private static final float[] MAGNETAR_LOOP_SCALES = { 1.0f, 1.5f, 2.0f };
 
     /**
-     * The ovals' alpha multipliers (the field dissipates — the larger ovals fade).
+     * The ovals' alpha multipliers (the field dissipates: the larger ovals fade).
      */
     private static final float[] MAGNETAR_LOOP_ALPHA_SCALES = { 1.0f, 0.7f, 0.5f };
 
     /**
-     * The field-line tube radius, × the star radius (the orbit ring's {@link #RING_TUBE_RADIUS} is absolute —
-     * scaled by the star radius the lines stay thin on small stars).
+     * The field-line tube radius, × the star radius (the orbit ring's {@link #RING_TUBE_RADIUS} is absolute: scaled by
+     * the star radius the lines stay thin on small stars).
      */
     private static final float MAGNETAR_LOOP_TUBE = 0.04f;
 
-    /**
-     * The ovals' tube-radius multipliers (the field thins as it dissipates) — each band's VAO bakes in
-     * {@code MAGNETAR_LOOP_TUBE} × this, and the per-draw model scale multiplies it like the oval's size.
-     */
     private static final float[] MAGNETAR_LOOP_TUBE_SCALES = { 0.7f, 0.5f, 0.3f };
 
-    /** The loop's oval path / tube cross-section segment counts (the orbit ring uses the same 48×8). */
     private static final int MAGNETAR_LOOP_SEGMENTS = 48;
     private static final int MAGNETAR_LOOP_TUBE_SEGMENTS = 8;
 
     /**
-     * The loops' precession about the magnetic axis (degrees per tick) — the slow cage twist (the star's own
-     * surface layers turn at 0.12–0.16°/tick).
+     * The loops' precession about the magnetic axis (degrees per tick): the slow cage twist (the star's surface layers
+     * turn at 0.12–0.16°/tick).
      */
     private static final float MAGNETAR_LOOP_PRECESSION = 0.1f;
 
-    /**
-     * The field-line tint alpha (the orbit ring uses 0.125 — the field lines need to read clearly against the
-     * core).
-     */
     private static final float MAGNETAR_LOOP_ALPHA = 0.5f;
 
     private static final Matrix4f magnetarMatrix = new Matrix4f();
 
-    /**
-     * The magnetar's magnetic dipole field loops (the {@code MAGNETAR} render type): thin transparent tubes (the
-     * orbit ring's look — the same white texture and tint path) tracing dipole field lines. Each PAIR of loops
-     * shares a plane through the star's magnetic axis, one loop on each side of it — the ()() dipole field shape.
-     * Each loop is a tall oval offset from the axis: the tips extend well past the star at the poles, the sides
-     * dive steeply into the core at the poles, the inner edge passes through the core (hidden by the opaque
-     * surface), and the outer edge bulges beyond the star's body. Each oval is nested inside larger siblings in
-     * its plane at uniform scales (1×, 1.5×, 2× — fading with size), so the field dissipates outward. The pairs
-     * precess about the axis at a shared slow pace, so the cage twists.
-     *
-     * <p>
-     * Drawn after the star body as a pure overlay (the orbit ring's GL treatment): depth-tested — the star's
-     * written depth occludes the parts of each loop behind the body, which is what makes the lines read as passing
-     * through the core — with depth writes off, blended, and cull and alpha-test disabled.
-     *
-     * @param base       the star-center model matrix (as in {@link #renderUSSStar})
-     * @param time       the smooth animation clock (as in {@link #renderUSSStar})
-     * @param starRadius the star's render radius (as in {@link #renderUSSStar})
-     * @param tint       the loops' opaque ARGB tint (the star's core color; 0 → white)
-     */
     public static void renderMagnetarFieldLoops(Matrix4fc base, double time, double starRadius, int tint) {
         if (!shadersReady() || starRadius <= 0.0) return;
 
@@ -901,23 +694,21 @@ public abstract class EOHRenderingUtils {
         final boolean alphaTestOn = GL11.glIsEnabled(GL11.GL_ALPHA_TEST);
         final boolean blendOn = GL11.glIsEnabled(GL11.GL_BLEND);
         final long blendFuncWas = RenderState.savedBlendFunc();
-        GL11.glDisable(GL11.GL_CULL_FACE); // the tube's winding is mixed — do not rely on the face convention
+        GL11.glDisable(GL11.GL_CULL_FACE); // the tube winding is mixed
         GL11.glEnable(GL11.GL_BLEND);
-        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA); // never inherit a prior renderer's blend
-                                                                          // function (the game loop does not reset
-                                                                          // GL state between tile-entity renderers)
-        GL11.glDepthMask(false); // pure overlay: the star's written depth occludes the far arcs, depth-WRITE off
-        GL11.glDisable(GL11.GL_ALPHA_TEST); // the sub-0.5 tint would be discarded by the world pass cutout test
+        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+        GL11.glDepthMask(false); // depth test uses the star's written depth
+        GL11.glDisable(GL11.GL_ALPHA_TEST); // low-alpha field pixels would fail the world-pass cutout test
         try {
             final ShaderHandle shader = texturedShader();
             shader.use();
-            bindTexture(RING_TEXTURE); // 1×1 white — the tint alone shapes the lines
+            bindTexture(RING_TEXTURE);
             final float precession = (float) ((MAGNETAR_LOOP_PRECESSION * time) % 360f);
             for (int pair = 0; pair < MAGNETAR_LOOP_PAIRS; pair++) {
                 for (int loop = 0; loop < 2; loop++) {
                     for (int oval = 0; oval < MAGNETAR_LOOP_SCALES.length; oval++) {
-                        // The pair's plane azimuth, plus the loop's 180° flip (one bulge per side of the axis — the
-                        // ()() shape); the ovals' uniform scales nest them without crossing.
+                        // The pair's plane azimuth, plus the loop's 180° flip (one bulge per side of the axis: the ()()
+                        // shape). The ovals' uniform scales nest them without crossing.
                         magnetarMatrix.set(base)
                             .rotate(
                                 (float) Math.toRadians(precession + pair * 360f / MAGNETAR_LOOP_PAIRS + loop * 180f),
@@ -946,12 +737,7 @@ public abstract class EOHRenderingUtils {
         }
     }
 
-    /**
-     * The field-loop VAOs — one per dissipation band: the unit dipole loop (a tall ellipse in the XY plane,
-     * centered OFFSET from the Y axis, the part passing through the core hidden by the opaque surface) with the
-     * band's tube radius baked in. Each oval's 180°-rotated twin is the pair's second oval; the VAO is scaled to
-     * the star per draw.
-     */
+    /** Cache field-loop VAOs by dissipation band and tube radius. */
     private static final IVertexArrayObject[] MAGNETAR_LOOP_VAOS = new IVertexArrayObject[MAGNETAR_LOOP_SCALES.length];
 
     private static IVertexArrayObject magnetarLoop(int oval) {
@@ -959,7 +745,7 @@ public abstract class EOHRenderingUtils {
         if (vao != null) {
             return vao;
         }
-        // MeshBuilder capacity counts TRIANGLE vertices: 6 per quad (the orbit ring's arithmetic).
+        // MeshBuilder capacity uses six triangle vertices per quad
         try (MeshBuilder mesh = MeshBuilder
             .of(texturedShader(), MAGNETAR_LOOP_SEGMENTS * MAGNETAR_LOOP_TUBE_SEGMENTS * 6)) {
             final float tube = MAGNETAR_LOOP_TUBE * MAGNETAR_LOOP_TUBE_SCALES[oval];
@@ -981,10 +767,9 @@ public abstract class EOHRenderingUtils {
     }
 
     /**
-     * One field-loop point: the loop's oval (center OFFSET from the axis, horizontal radius on X, vertical radius
-     * on Y, path angle {@code pathAngle}) plus the circular tube offset of radius {@code tube} — the tube's
-     * cross-section frame is the path tangent, the binormal tangent × plane normal (0,0,1), and the plane normal
-     * itself.
+     * One field-loop point: the loop's oval (center OFFSET from the axis, horizontal radius on X, vertical radius on Y,
+     * path angle {@code pathAngle}) plus the circular tube offset of radius {@code tube}: the tube's cross-section
+     * frame is the path tangent, the binormal tangent × plane normal (0,0,1), and the plane normal itself.
      */
     private static void magnetarLoopVertex(MeshBuilder mesh, float pathAngle, float tubeAngle, float tube) {
         final float cx = MAGNETAR_LOOP_OFFSET + MAGNETAR_LOOP_WIDTH * (float) Math.cos(pathAngle);
@@ -1003,21 +788,14 @@ public abstract class EOHRenderingUtils {
 
     // region Supernova / hypernova explosion (the stellar-evolution transient render treatment)
 
-    /**
-     * The shock shell's surface texture — the star's own grayscale surface layer (the neutral luminance keeps the
-     * tint true — see the USS star layer comments): the shell reads as the star's ejected envelope.
-     */
     public static final ResourceLocation SUPERNOVA_SHELL_TEXTURE = new ResourceLocation(
         MODID,
         "textures/uss/star/StarLayer1.png");
 
-    /**
-     * The shock shell's flattening: the Y radius as a fraction of the shell's XZ radius — a squashed-sphere disc
-     * (the blast wave reads as an equatorial disc spreading from the star's rim, not a sphere).
-     */
+    /** The shock shell's Y radius as a fraction of the XZ radius. The shell is a flattened sphere. */
     public static final float SUPERNOVA_SHELL_FLATNESS = 0.01f;
 
-    /** The churn layer's texture — the star's softest surface layer (the diffuse roiling look). */
+    /** The churn layer's texture: the star's softest surface layer (the diffuse roiling look). */
     public static final ResourceLocation SUPERNOVA_CHURN_TEXTURE = new ResourceLocation(
         MODID,
         "textures/uss/star/StarLayer2.png");
@@ -1025,40 +803,14 @@ public abstract class EOHRenderingUtils {
     /** The churn layer's Y spin speed (radians per tick). */
     public static final float SUPERNOVA_CHURN_SPIN_Y = 0.08f;
 
-    /** The churn layer's X spin speed (radians per tick) — off-axis so the roll reads 3D. */
+    /** The churn layer's X spin speed (radians per tick): off-axis so the roll reads 3D. */
     public static final float SUPERNOVA_CHURN_SPIN_X = 0.03f;
 
-    /**
-     * The supernova/hypernova explosion overlay — drawn AFTER the star body and the infrastructure shells: the
-     * dome flash (an additive wash of the space shell, decaying from the detonation), the shock shell (an additive
-     * textured disc — the sphere mesh flattened in Y — expanding from the star's rim to the dome radius, tinted
-     * with the class's shell color), and the GRB jets (two thin additive beams out of the poles, flaring with the
-     * detonation and fading over the expansion). Pure additive light: the depth test stays on with depth writes
-     * OFF, so it brightens whatever the system view has already drawn (star, planets, ripples, gateways, shells)
-     * and writes nothing that could occlude a later pass.
-     *
-     * @param base       the star-center model matrix (already translated to the TE position, see
-     *                   {@code EOHTileEntitySR})
-     * @param starRadius the star's rendered radius (blocks)
-     * @param domeRadius the space shell's radius (blocks) — the shell's travel end and the flash's size
-     * @param shellColor the star's registered shell color (the dome flash tint; 0 = white)
-     * @param hypernova  the class variant (false = supernova)
-     * @param progress   the show's lifetime progress (0..1, see {@code USSSupernovaExplosion})
-     */
     public static void renderSupernovaExplosion(Matrix4fc base, double starRadius, double domeRadius, int shellColor,
         boolean hypernova, float progress) {
         renderSupernovaExplosion(base, starRadius, domeRadius, shellColor, hypernova, progress, false, 0f, 0f);
     }
 
-    /**
-     * The explosion overlay, optionally with the shader shock front ({@link USSStarRenderer#renderShockFront}) in
-     * place of the textured disc.
-     *
-     * @param shadedShock draw the shock front with the star shaders (the caller has run
-     *                    {@link USSStarRenderer#beginFrame()})
-     * @param seed        the per-star noise seed for the shaded front
-     * @param time        the animation clock for the shaded front (ticks)
-     */
     public static void renderSupernovaExplosion(Matrix4fc base, double starRadius, double domeRadius, int shellColor,
         boolean hypernova, float progress, boolean shadedShock, float seed, float time) {
         if (!shadersReady() || starRadius <= 0.0 || domeRadius <= 0.0) {
@@ -1104,7 +856,7 @@ public abstract class EOHRenderingUtils {
             }
         }
 
-        // The GRB jets: two layered additive beams out of the star's poles — the near-white core beam under the
+        // The GRB jets: two layered additive beams out of the star's poles: the near-white core beam under the
         // light-blue glow shells (see {@code USSSupernovaExplosion.jetLayer*}).
         final float jetAlpha = USSSupernovaExplosion.jetAlpha(progress, hypernova);
         if (jetAlpha > 0f) {
@@ -1139,18 +891,6 @@ public abstract class EOHRenderingUtils {
         }
     }
 
-    /**
-     * The explosion's surface churn — a close additive roiling layer just above the star's surface (the deferred
-     * "shader churn" with the shared sphere mesh): the star's soft surface layer, tinted with the star's core
-     * color, spinning on two axes and pulsing per {@code USSSupernovaExplosion.churnAlpha /
-     * churnRadiusFactor}. Drawn right after the star body (before the infrastructure shells), so the swarm/shell
-     * pass over it.
-     *
-     * @param base       the star-center model matrix (see {@code EOHTileEntitySR})
-     * @param time       the animation clock (ticks)
-     * @param starRadius the star's rendered radius (blocks — already collapsed during the finale)
-     * @param coreColor  the star's registered core color (the churn tint; 0 = white)
-     */
     public static void renderSupernovaChurn(Matrix4fc base, double time, float starRadius, int coreColor) {
         if (!shadersReady() || starRadius <= 0f) {
             return;
@@ -1165,9 +905,8 @@ public abstract class EOHRenderingUtils {
         final long blendFuncWas = RenderState.savedBlendFunc();
         final long cullWas = beginSphereCull(false);
         GL11.glEnable(GL11.GL_BLEND);
-        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE); // additive light: never inherit a prior renderer's blend
-                                                          // function
-        GL11.glDepthMask(false); // pure overlay: depth-WRITE off (the test stays on)
+        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE);
+        GL11.glDepthMask(false); // depth writes are off and the depth test stays on
         try {
             final ShaderHandle shader = texturedShader();
             shader.use();
@@ -1193,19 +932,6 @@ public abstract class EOHRenderingUtils {
         }
     }
 
-    /**
-     * The explosion's orbit-ring light-up — each orbit ring flashes (additive, in the ring's own plane) as the
-     * shock shell crosses its radius, decaying as the shell travels on
-     * ({@code USSSupernovaExplosion.ringFlashAlpha}). Reuses the orbit rings' cached torus meshes and their exact
-     * plane chain ({@code base · rotX(xAngle) · rotZ(zAngle)}), so the flash sits on the ring by construction.
-     *
-     * @param base        the star-center model matrix (see {@code EOHTileEntitySR})
-     * @param specs       the explicit planet system (the rings' plane + radius)
-     * @param starSize    the star size factor (the orbit-radius term, as in {@link #renderUSSOrbits})
-     * @param shellRadius the shock shell's current world radius (blocks; &le; 0 = not launched → nothing)
-     * @param shellAlpha  the shell's own alpha (the flash scales with it — dead shell, dead flash)
-     * @param flashColor  the flash tint (the class's shell color; 0 = white)
-     */
     public static void renderSupernovaRingFlashes(Matrix4fc base, List<TileEntityEyeOfHarmony.PlanetSpec> specs,
         float starSize, float shellRadius, float shellAlpha, int flashColor) {
         if (!shadersReady() || specs == null || specs.isEmpty() || shellRadius <= 0f || shellAlpha <= 0.003f) {
@@ -1217,13 +943,11 @@ public abstract class EOHRenderingUtils {
         final boolean alphaTestOn = GL11.glIsEnabled(GL11.GL_ALPHA_TEST);
         final boolean blendOn = GL11.glIsEnabled(GL11.GL_BLEND);
         final long blendFuncWas = RenderState.savedBlendFunc();
-        GL11.glDisable(GL11.GL_CULL_FACE); // mixed torus winding — do not rely on the face convention
+        GL11.glDisable(GL11.GL_CULL_FACE); // the torus winding is mixed
         GL11.glEnable(GL11.GL_BLEND);
-        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE); // additive light: never inherit a prior renderer's blend
-                                                          // function
-        GL11.glDepthMask(false); // pure overlay: depth-tested (planet/star occlude it), depth-WRITE off
-        // The ring flash is a blended additive overlay — the world pass GL_GREATER 0.5 alpha test would discard
-        // its low-alpha quads (the same reason the orbit rings themselves draw with the test disabled).
+        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE);
+        GL11.glDepthMask(false);
+        // low-alpha ring flash pixels would fail the world-pass cutout test
         GL11.glDisable(GL11.GL_ALPHA_TEST);
         try {
             final ShaderHandle shader = texturedShader();
@@ -1231,7 +955,7 @@ public abstract class EOHRenderingUtils {
             bindTexture(RING_TEXTURE);
             for (int i = 0; i < count; i++) {
                 final TileEntityEyeOfHarmony.PlanetSpec spec = specs.get(i);
-                final float radius = 0.2f + spec.distance + 0.2f * starSize; // the planet's orbit radius, exactly
+                final float radius = 0.2f + spec.distance + 0.2f * starSize;
                 final float alpha = USSSupernovaExplosion.ringFlashAlpha(shellRadius, radius, shellAlpha);
                 if (alpha <= 0.003f) {
                     continue;
@@ -1267,14 +991,6 @@ public abstract class EOHRenderingUtils {
     /** Shared model for the GRB jet beams. */
     private static final Matrix4f jetBeamMatrix = new Matrix4f();
 
-    /**
-     * One additive glow sphere (unit sphere × the radii — {@code flatY} squashes it into a disc, the given
-     * texture, tint + alpha via the tint uniform): the detonation wash (1×1 white, unflattened) and the shock
-     * shell (the star's surface layer, flattened). The star body's written depth keeps the sphere from painting
-     * the system view's far side where the core stands between the camera and it.
-     *
-     * @param flatY the Y radius, × the XZ radius (1.0 = a round sphere)
-     */
     private static void drawGlowSphere(Matrix4fc base, ResourceLocation texture, float radius, float flatY, float r,
         float g, float b, float alpha) {
         if (radius <= 0f || alpha <= 0.003f) {
@@ -1284,9 +1000,8 @@ public abstract class EOHRenderingUtils {
         final long blendFuncWas = RenderState.savedBlendFunc();
         final long cullWas = beginSphereCull(false);
         GL11.glEnable(GL11.GL_BLEND);
-        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE); // additive light: never inherit a prior renderer's blend
-                                                          // function
-        GL11.glDepthMask(false); // pure overlay: depth-WRITE off (the test stays on)
+        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE);
+        GL11.glDepthMask(false); // depth writes are off and the depth test stays on
         try {
             final ShaderHandle shader = texturedShader();
             shader.use();
@@ -1305,13 +1020,6 @@ public abstract class EOHRenderingUtils {
         }
     }
 
-    /**
-     * One GRB jet beam (a thin additive ellipsoid out of a pole: the unit sphere scaled to
-     * {@code thickness × length/2 × thickness} — the post-multiplied chain applies the scale to the vertex first
-     * and the translate second — and translated to the pole, the 1×1 white texture tinted).
-     *
-     * @param positive the +Y jet (false = the −Y jet)
-     */
     private static void drawJetBeam(Matrix4fc base, float length, float thickness, float r, float g, float b,
         float alpha, boolean positive) {
         if (length <= 0f || thickness <= 0f || alpha <= 0.003f) {
@@ -1321,9 +1029,8 @@ public abstract class EOHRenderingUtils {
         final long blendFuncWas = RenderState.savedBlendFunc();
         final long cullWas = beginSphereCull(false);
         GL11.glEnable(GL11.GL_BLEND);
-        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE); // additive light: never inherit a prior renderer's blend
-                                                          // function
-        GL11.glDepthMask(false); // pure overlay: depth-WRITE off (the test stays on)
+        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE);
+        GL11.glDepthMask(false); // depth writes are off and the depth test stays on
         try {
             final ShaderHandle shader = texturedShader();
             shader.use();
@@ -1352,15 +1059,11 @@ public abstract class EOHRenderingUtils {
             .bindTexture(location);
     }
 
-    /**
-     * A texture {@link ResourceLocation} for the mod domain. The texture manager looks the location up verbatim, so a
-     * stored path without its {@code .png} extension (old tile data) still resolves.
-     */
     private static ResourceLocation textureLocation(String path) {
         return new ResourceLocation(MODID, path.endsWith(".png") ? path : path + ".png");
     }
 
-    /** One cube mesh per drawn dimension block (the textured USS planet) — cached like the legacy ORBIT_MESHES. */
+    /** One cube mesh per drawn dimension block (the textured USS planet): cached like the legacy ORBIT_MESHES. */
     private static final Map<Block, IVertexArrayObject> USS_PLANET_CUBES = new LinkedHashMap<>();
 
     private static final int MAX_USS_PLANET_CUBES = 16;
@@ -1388,22 +1091,21 @@ public abstract class EOHRenderingUtils {
         return built;
     }
 
-    // --- The shared textured planet cube (the cross-layout stitched.png) -----------------------------
+    // The shared textured planet cube uses the cross-layout stitched.png texture.
     //
-    // Every planet texture uses the same cross layout (verified from the images): the middle row, left to right,
-    // is back, left, front, right; the top face sits above front (column 2, row 0) and the bottom below it
-    // (column 2, row 2). A face cell is 1/4 of the texture width by 1/3 of its height. Because the layout is
-    // identical for every planet, ONE cube mesh is shared by all of them — only the bound texture changes per
-    // planet, so the cube is baked once and reused.
-    private static final int[][] STITCH_FACE_CORNERS = { { 1, 0, 7, 6 }, // left (X = -0.5)
-        { 5, 2, 1, 6 }, // bottom (Y = -0.5)
-        { 6, 7, 4, 5 }, // front (Z = -0.5)
-        { 5, 4, 3, 2 }, // right (X = +0.5)
-        { 3, 4, 7, 0 }, // top (Y = +0.5)
-        { 2, 3, 0, 1 } // back (Z = +0.5)
+    // The middle row is back, left, front, right. The top face is above front. The bottom face is below front. One cube
+    // mesh is shared by all planets. The bound texture changes per planet. The face order is left, bottom, front,
+    // right, top, back. The coordinates are left X = -0.5, bottom Y = -0.5, front Z = -0.5, right X = +0.5, top Y =
+    // +0.5, back Z = +0.5.
+    private static final int[][] STITCH_FACE_CORNERS = { { 1, 0, 7, 6 }, // left
+        { 5, 2, 1, 6 }, // bottom
+        { 6, 7, 4, 5 }, // front
+        { 5, 4, 3, 2 }, // right
+        { 3, 4, 7, 0 }, // top
+        { 2, 3, 0, 1 } // back
     };
 
-    /** The stitched cell (column, row) per face, in the same order as {@link #STITCH_FACE_CORNERS}. */
+    /** The stitched cell for each face in {@link #STITCH_FACE_CORNERS} order. */
     private static final int[][] STITCH_FACE_CELL = { { 1, 1 }, // left
         { 2, 2 }, // bottom
         { 2, 1 }, // front
@@ -1413,11 +1115,8 @@ public abstract class EOHRenderingUtils {
     };
 
     /**
-     * Per-face, per-vertex U selection (1 = maxU, 0 = minU) in {@link #STITCH_FACE_CORNERS} order. The UVs
-     * place each cell's PHYSICAL image edges on the cube edges they sit on when the cross net is folded, so
-     * the texture wraps the cube exactly as it is laid out: the middle row's physical seams (back|left,
-     * left|front, front|right, right|back) and the front|top / front|bottom seams are the stitched seams of
-     * the image, and the top/bottom cells' remaining edges fold onto the side faces' top/bottom edges.
+     * Per-face, per-vertex U selection (1 = maxU, 0 = minU) in {@link #STITCH_FACE_CORNERS} order. The UVs place each
+     * cell's physical image edges on the cube edges they sit on when the cross net is folded.
      */
     private static final int[][] STITCH_FACE_U = { { 0, 0, 1, 1 }, // left
         { 1, 1, 0, 0 }, // bottom
@@ -1440,7 +1139,7 @@ public abstract class EOHRenderingUtils {
     private static final float[] STITCH_CUBE_Y = { 0.5f, -0.5f, -0.5f, 0.5f, 0.5f, -0.5f, -0.5f, 0.5f };
     private static final float[] STITCH_CUBE_Z = { 0.5f, 0.5f, 0.5f, 0.5f, -0.5f, -0.5f, -0.5f, -0.5f };
 
-    /** Emit the shared planet cube: six faces, each mapped to its stitched cell (see the layout above). */
+    /** Emit the shared planet cube with six faces mapped to the stitched cells. */
     private static void emitStitchedCube(QuadSink sink) {
         for (int face = 0; face < 6; face++) {
             final int col = STITCH_FACE_CELL[face][0];
@@ -1458,7 +1157,7 @@ public abstract class EOHRenderingUtils {
         }
     }
 
-    /** The one shared cube VAO (identical cross-layout UVs for every planet); the bound texture varies per planet. */
+    /** The one shared cube VAO (identical cross-layout UVs for every planet). The bound texture varies per planet. */
     private static IVertexArrayObject USS_STITCHED_CUBE;
 
     private static IVertexArrayObject ussStitchedCube() {
@@ -1472,23 +1171,16 @@ public abstract class EOHRenderingUtils {
         return USS_STITCHED_CUBE;
     }
 
-    // The cap must cover every planet a system can hold: one per orbit slot (the generator never places more
-    // planets than slots), else the outermost planets of a full system would exist but be invisible.
+    // the planet cache has one cube per orbit slot
     private static final int MAX_USS_PLANETS = java.util.Arrays.stream(tectech.voidcraft.uss.USSOrbitBand.values())
         .mapToInt(band -> band.slotCount)
         .sum();
 
-    // Orbit-ring VAOs are keyed by their rendered radius, which scales with each machine's star size: room for the
-    // rings of several systems in view at once, so none of them is rebuilt every frame.
+    // the ring cache has room for several systems
     private static final int MAX_USS_RINGS = 64;
 
-    /** Orbit angular speed scale (matches the legacy {@code SPEED_SCALE} so USS planets spin at a similar pace). */
+    /** The orbit angular speed scale for USS planet spin. */
     private static final float USS_ORBIT_SPEED_SCALE = 0.1f;
-
-    // Pass 30 (orbit pace) + pass 37 (10x slower): the orbit angular speed per block of radius lives in the SHARED
-    // constant USSFleetOrbit.ORBIT_DEG_PER_TICK_PER_BLOCK (0.03/X deg per tick) — referenced directly above, so the
-    // rendered planets, the ships' hover/beam math and the server's destination math all share ONE law and can
-    // never drift apart. (The old 0.3/X local copy is gone.)
 
     private static final Matrix4f planetMatrix = new Matrix4f();
 
@@ -1587,67 +1279,49 @@ public abstract class EOHRenderingUtils {
         return SharedShaders.ready() && eohSphere != null;
     }
 
-    // region Dyson Swarm shell (the Voidcraft infrastructure pass — the star's satellite swarm)
+    // region Dyson Swarm shell (the Voidcraft infrastructure pass: the star's satellite swarm)
 
     /**
-     * The shell's radial offset from the star's rendered surface (blocks) — the swarm's cage sits a little OUTSIDE
-     * the star's surface so the star stays clearly visible through the shell.
+     * The shell's radial offset from the star's rendered surface (blocks): the swarm's cage sits a little OUTSIDE the
+     * star's surface so the star stays clearly visible through the shell.
      */
     public static final float DYSON_SHELL_MARGIN = 0.35f;
 
-    /**
-     * The nominal triangle edge (blocks) — the triangle SIZE is constant across star sizes (the user spec): a
-     * bigger star gets a bigger shell and MORE triangles, not bigger ones. The shell is a triangle TILING, not a
-     * quad grid: each latitude row's height is the equilateral-triangle height for this edge ((√3/2) × edge) and
-     * each row is staggered half a segment off the one below it, so the panels are equilateral. ~900 triangles at
-     * a main-star-sized star (shell radius ~1.5), ~2000 at the largest.
-     */
     public static final float DYSON_TRIANGLE_EDGE = 0.12f;
 
-    /**
-     * Per-triangle scale toward its own centroid (0..1): the triangles are shrunk toward their centers to leave
-     * the gaps between them (the shell reads as separate panels, not a closed skin).
-     */
     public static final float DYSON_TRIANGLE_GAP = 0.9f;
 
-    /** The shell's spin speed (radians per world tick) — a slow rotation (one full turn every ~1050 ticks, ~52 s). */
     public static final float DYSON_ROTATION_SPEED = 0.002f;
 
-    /** A fixed tilt (radians) so the shell's poles never face the camera head-on. */
     public static final float DYSON_TILT = 0.35f;
 
-    /** The shell's tint (near-opaque gray — 90% alpha) — packed ARGB, fed to the textured shader's u_Tint. */
+    /** The shell tint is packed ARGB for the textured shader's u_Tint. */
     public static final int DYSON_SHELL_TINT = 0xFF3C3C3C;
 
     /** The accent layer's size relative to the gray panel (the dark blue core inside each panel). */
     public static final float DYSON_ACCENT_SCALE = 0.85f;
 
-    /**
-     * The accent layer's outward offset from the gray panel (blocks) — a hair outside the frame: the core stays on
-     * the exterior of the shell, and being strictly in front of the gray avoids any z-fighting between the two
-     * layers.
-     */
     public static final float DYSON_ACCENT_OFFSET = 0.001f;
 
-    /** The accent layer's tint (very dark blue, near-opaque) — packed ARGB, fed to the textured shader's u_Tint. */
+    /** The accent tint is packed ARGB for the textured shader's u_Tint. */
     public static final int DYSON_ACCENT_TINT = 0xE6081536;
 
-    /** The Stellar Injector's panel tint (light gray, near-opaque) — packed ARGB. */
+    /** The Stellar Injector's panel tint (light gray, near-opaque): packed ARGB. */
     public static final int INJECTOR_SHELL_TINT = 0xFFBDBDBD;
 
-    /** The Stellar Injector's accent core tint (orange, near-opaque) — packed ARGB. */
+    /** The Stellar Injector's accent core tint (orange, near-opaque): packed ARGB. */
     public static final int INJECTOR_ACCENT_TINT = 0xFFE07820;
 
-    /** The Stellar Gravitational Lens's panel tint (dark gray, near-opaque) — packed ARGB. */
+    /** The Stellar Gravitational Lens's panel tint (dark gray, near-opaque): packed ARGB. */
     public static final int LENS_SHELL_TINT = 0xFF4A4A4A;
 
-    /** The Stellar Gravitational Lens's accent core tint (light green, near-opaque) — packed ARGB. */
+    /** The Stellar Gravitational Lens's accent core tint (light green, near-opaque): packed ARGB. */
     public static final int LENS_ACCENT_TINT = 0xFF9FE89F;
 
-    /** The Continuum Stabilizer's panel tint (gray, near-opaque) — packed ARGB. */
+    /** The Continuum Stabilizer's panel tint (gray, near-opaque): packed ARGB. */
     public static final int STABILIZER_SHELL_TINT = 0xFF8A8A8A;
 
-    /** The Continuum Stabilizer's accent core tint (dark purple, near-opaque) — packed ARGB. */
+    /** The Continuum Stabilizer's accent core tint (dark purple, near-opaque): packed ARGB. */
     public static final int STABILIZER_ACCENT_TINT = 0xFF3D1E63;
 
     /** Shell-VAO cache cap (FIFO eviction, the same policy as the orbit rings). */
@@ -1655,29 +1329,9 @@ public abstract class EOHRenderingUtils {
 
     private static final Matrix4f dysonMatrix = new Matrix4f();
 
-    /** One shell VAO per distinct (radius, edge, accent faces) — the radius is stable per star. */
+    /** One shell VAO per distinct (radius, edge, accent faces): the radius is stable per star. */
     private static final Map<Integer, IVertexArrayObject> DYSON_SHELLS = new LinkedHashMap<>();
 
-    /**
-     * The Dyson Swarm shell: a sphere of near-opaque gray triangles around the star, each carrying a slightly
-     * smaller dark blue core on BOTH faces of the panel (the accent layer, {@code DYSON_ACCENT_SCALE} of the
-     * panel, a hair outside AND a hair inside the panel surface — see {@code DYSON_ACCENT_OFFSET}), so the blue
-     * face reads from both sides of the shell. Drawn with a fraction ({@code count / capacity}) of its panels
-     * — a sparse patchwork that fills in as satellites join the swarm. The panels emit in a deterministic MIXED
-     * order (a finalizer-scattered hash of the panel triple), so any prefix of them reads as a uniform random
-     * patchwork (no sector-by-sector fill).
-     *
-     * <p>
-     * The same textured-shader VAO path the orbit ring uses (the shared program is bound until
-     * {@code ShaderProgram.clear()}); the VAO holds the gray half then the accent half (outer face then inner
-     * face per panel), tinted {@code DYSON_SHELL_TINT} / {@code DYSON_ACCENT_TINT} over the 1×1 white texture.
-     *
-     * @param base     the star-center model matrix (already translated to the TE position)
-     * @param time     world time + partial ticks (the shared animation clock)
-     * @param starSize the star's render size (blocks)
-     * @param count    satellites currently in the swarm (0 → nothing drawn)
-     * @param capacity the star's satellite capacity (the full-shell count; &le; 0 → nothing drawn)
-     */
     public static void renderUSSDysonSwarm(Matrix4fc base, double time, float starSize, long count, long capacity) {
         renderUSSInfraShell(
             base,
@@ -1691,44 +1345,11 @@ public abstract class EOHRenderingUtils {
             true);
     }
 
-    /**
-     * The generic infrastructure shell (the constructor-built infrastructure pass — the Dyson Swarm shell's
-     * triangle lattice, parameterized), single-sided accent (the outer face only).
-     *
-     * @see #renderUSSInfraShell(Matrix4fc, double, float, float, long, long, int, int, boolean)
-     */
     public static void renderUSSInfraShell(Matrix4fc base, double time, float radius, float edge, long count,
         long capacity, int shellTint, int accentTint) {
         renderUSSInfraShell(base, time, radius, edge, count, capacity, shellTint, accentTint, false);
     }
 
-    /**
-     * The generic infrastructure shell (the constructor-built infrastructure pass — the Dyson Swarm shell's
-     * triangle lattice, parameterized): a sphere of panels at {@code radius} with {@code edge}-sized triangles,
-     * each panel carrying a slightly smaller accent core on its EXTERIOR face ({@code DYSON_ACCENT_SCALE} of the
-     * panel, a hair outside the panel surface — {@code DYSON_ACCENT_OFFSET}) and, when {@code innerAccent}, a
-     * matching core on its INTERIOR face a hair inside the surface, so the accent face reads from both sides of
-     * the shell. Drawn with a fraction ({@code count / capacity}) of its panels — a sparse patchwork that fills
-     * in as structure units join the shell. The panels emit in the same deterministic MIXED order (a
-     * finalizer-scattered hash of the panel triple), so any prefix reads as a uniform random patchwork.
-     *
-     * <p>
-     * The same textured-shader VAO path the orbit ring uses; the VAO holds the panel half then the accent half
-     * (outer face, and inner face when {@code innerAccent}), tinted {@code shellTint} / {@code accentTint} over
-     * the 1×1 white texture.
-     *
-     * @param base        the model matrix centered on the shell (the star center or the ripple point)
-     * @param time        world time + partial ticks (the shared animation clock)
-     * @param radius      the shell's radius (blocks)
-     * @param edge        the panel's triangle edge (blocks)
-     * @param count       structure units built so far (0 → nothing drawn)
-     * @param capacity    the shell's triangle capacity (the full-shell count; &le; 0 → nothing drawn)
-     * @param shellTint   the panel layer's packed ARGB tint
-     * @param accentTint  the accent core's packed ARGB tint
-     * @param innerAccent emit a second accent core on the INTERIOR face of each panel as well (the Dyson Swarm
-     *                    shell; the depth test keeps only the face turned toward the camera, so the inner face
-     *                    reads through the lattice gaps and the shell's missing panels)
-     */
     public static void renderUSSInfraShell(Matrix4fc base, double time, float radius, float edge, long count,
         long capacity, int shellTint, int accentTint, boolean innerAccent) {
         if (!shadersReady() || count <= 0L || capacity <= 0L) return;
@@ -1758,7 +1379,6 @@ public abstract class EOHRenderingUtils {
             GL11.glEnable(GL11.GL_BLEND);
             GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
 
-            // tilt (fixed) then spin (the world clock) — the shell keeps a readable face while turning.
             dysonMatrix.set(base)
                 .rotate(DYSON_TILT, 1f, 0f, 0f)
                 .rotate((float) (time * DYSON_ROTATION_SPEED), 0f, 1f, 0f);
@@ -1767,20 +1387,15 @@ public abstract class EOHRenderingUtils {
             shader.use();
             shader.uploadModel(dysonMatrix);
 
-            // The panels are fully opaque (tint alpha 0xFF) and must WRITE depth: the mixed panel order
-            // draws back-hemisphere panels after front ones, and without depth writes they overpaint the
-            // front, so the shell reads see-through (its back side over its front rim).
+            // depth writes are enabled for the shell pass.
             GL11.glDepthMask(true);
             dysonTint(shader, shellTint);
             shell.render(0, draw * 3);
-            // The accent faces stay depth-write-off (pure overlay): each sits DYSON_ACCENT_OFFSET off its panel on
-            // the side it faces, so the depth test keeps the face turned toward the camera (the outer face on
-            // the near side, the inner face through the lattice gaps on the far side) and discards the one
-            // facing away.
+            // the accent pass includes the inner and outer sides of each panel.
             GL11.glDepthMask(false);
             dysonTint(shader, accentTint);
             if (innerAccent) {
-                // the outer + inner faces are emitted contiguously per panel (the same mixed prefix)
+                // each panel mesh contains the outer and inner faces.
                 shell.render(total * 3, draw * 6);
             } else {
                 shell.render(total * 3, draw * 3);
@@ -1806,9 +1421,9 @@ public abstract class EOHRenderingUtils {
     }
 
     /**
-     * One shell VAO per distinct (radius, edge, accent faces) triple (baked triangles) — cached like
-     * {@link #ussRingFor}. The key packs the quantized radius (cm), edge (cm) and the inner-accent flag; the
-     * radius is the dominant term so shells of different stars never collide.
+     * One shell VAO per distinct (radius, edge, accent faces) triple (baked triangles): cached like
+     * {@link #ussRingFor}. The key packs the quantized radius (cm), edge (cm) and the inner-accent flag. The radius is
+     * the dominant term so shells of different stars never collide.
      */
     private static IVertexArrayObject infraShellFor(float radius, float edge, boolean innerAccent) {
         final Integer key = (Math.round(radius * 100f) * 10_000 + Math.round(edge * 100f)) * 2 + (innerAccent ? 1 : 0);
@@ -1824,13 +1439,11 @@ public abstract class EOHRenderingUtils {
             segs[row] = USSInfraShell.rowSegments(radius, row, rows, edge);
             total += USSInfraShell.rowTriangles(segs[row], row, rows);
             if (row > 0) {
-                // Half the PREVIOUS row's segment off its bottom edge — the stagger that makes the lattice a
-                // triangle tiling (each row's top edge sits between the row below's segments).
+                // each row starts between the previous row's segments.
                 offsets[row] = offsets[row - 1] + (float) Math.PI / segs[row - 1];
             }
         }
-        // The (row, column, direction) triples in DETERMINISTIC INTERLEAVED order: a hash of the triple,
-        // sorted — any prefix of the mesh then samples the whole shell evenly.
+        // panel triples are sorted by a deterministic interleaved hash.
         final int[] eRow = new int[total];
         final int[] eCol = new int[total];
         final int[] eDir = new int[total];
@@ -1859,8 +1472,8 @@ public abstract class EOHRenderingUtils {
         java.util.Arrays.sort(byHash, (a, b) -> Integer.compare(hashes[a], hashes[b]));
 
         final IVertexArrayObject built;
-        // The capacity is in VERTICES (one per emitted corner) — each panel emits three for the gray layer and
-        // three per accent face (outer always, inner when innerAccent).
+        // The capacity is in VERTICES (one per emitted corner): each panel emits three for the gray layer and three per
+        // accent face (outer always, inner when innerAccent).
         try (MeshBuilder mesh = MeshBuilder.of(texturedShader(), total * (innerAccent ? 9 : 6))) {
             for (int i = 0; i < total; i++) {
                 final int idx = byHash[i];
@@ -1915,10 +1528,6 @@ public abstract class EOHRenderingUtils {
         return built;
     }
 
-    /**
-     * A well-mixed 32-bit hash of a panel triple: the raw XOR keeps the triple's low-bit structure, so sorted
-     * prefixes would fill the shell sector by sector — the finalizer scatters it into a uniform patchwork.
-     */
     private static int dysonHash(int row, int col, int dir) {
         int h = (row * 73856093) ^ (col * 19349663) ^ (dir * 83492791);
         h ^= h >>> 16;
@@ -1929,14 +1538,6 @@ public abstract class EOHRenderingUtils {
         return h;
     }
 
-    /**
-     * One shell layer triangle: row {@code row} × segment {@code segment}, direction {@code direction} (0 = the
-     * up panel — apex on the row's top edge, 1 = the down panel — apex on its bottom edge), each corner on the
-     * sphere of radius {@code layerRadius} pulled toward the triangle's own centroid by {@code scale} (the gray
-     * layer: the shell radius at {@code DYSON_TRIANGLE_GAP}; the accent faces: the shell radius ±
-     * {@code DYSON_ACCENT_OFFSET} at {@code GAP × DYSON_ACCENT_SCALE}). The top edge is staggered half a segment
-     * off the bottom edge (see {@code offsets} in {@link #infraShellFor}), so the panels are equilateral.
-     */
     private static void infraTriangle(MeshBuilder mesh, float radius, float edge, int row, int segment, int direction,
         float bottomOffset, float layerRadius, float scale) {
         final int rows = USSInfraShell.rowCount(radius, edge);
@@ -2177,9 +1778,6 @@ public abstract class EOHRenderingUtils {
             .getTextureManager()
             .bindTexture(SPACE_LAYER_TEXTURE);
 
-        // Pass 12: the dome radius comes from the caller (per-machine: legacy EoH 12.95, Voidcraft USS 27.1 since pass
-        // 15)
-        // instead of the old hardcoded 0.01f * 17.5f * 74f.
         final float scale = (float) radius;
         shellMatrix.set(base)
             .scale(-scale, scale, scale);

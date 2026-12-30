@@ -14,21 +14,7 @@ import gregtech.api.metatileentity.implementations.MTEMultiBlockBase;
 import tectech.voidcraft.ship.VoidcraftBlueprint;
 import tectech.voidcraft.ship.VoidcraftComponent;
 
-/**
- * Registration of the Voidcraft multiblock components — the "allowed components" table the assemblers audit
- * against.
- *
- * <p>
- * Each component is its own controller MTE class carrying its own StructureLib structure definition, its catalog
- * entry (which also carries ALL of the component's stats — the existing catalog workflow), its casing entries,
- * and its structure cell count. Registering is one call: {@link #register(MTEVoidcraftMultiblockBase)}.
- *
- * <p>
- * The assemblers use this registry to (a) whitelist the component blocks when scanning the build volume,
- * (b) force each found controller's own structure check and audit the resulting cell counts
- * ({@link #auditScan}), and (c) recognize the component cells when clearing a digitized ship. The pure audit
- * rules live in {@link MultiblockAudit}.
- */
+/** Multiblock definitions are registered for Voidcraft machines. */
 public final class VoidcraftMultiblockRegistry {
 
     private static final Map<VoidcraftComponent, Descriptor> BY_CONTROLLER = new EnumMap<>(VoidcraftComponent.class);
@@ -38,10 +24,6 @@ public final class VoidcraftMultiblockRegistry {
         throw new AssertionError("Static helpers");
     }
 
-    /**
-     * One registered multiblock component: its controller entry (the stats carrier), its zero-stat casing entries,
-     * and the total structure cell count (1 controller + all casings).
-     */
     public static final class Descriptor {
 
         public final VoidcraftComponent controller;
@@ -56,9 +38,6 @@ public final class VoidcraftMultiblockRegistry {
     }
 
     /**
-     * Register one multiblock component from its controller MTE — the MTE class carries everything (structure,
-     * catalog entry, casings, cell count), so this call just wires the entry into the allowed-components table.
-     *
      * @throws IllegalStateException on a duplicate controller or casing entry
      */
     public static void register(MTEVoidcraftMultiblockBase controller) {
@@ -103,9 +82,6 @@ public final class VoidcraftMultiblockRegistry {
     }
 
     /**
-     * The catalog entry an in-world multiblock component block MTE represents — the controller entry for a
-     * controller MTE, the casing entry for a casing MTE.
-     *
      * @param mte the in-world MTE
      * @return the (registered) catalog entry, or null when the MTE is not a multiblock component block
      */
@@ -121,13 +97,8 @@ public final class VoidcraftMultiblockRegistry {
     }
 
     /**
-     * Audit the multiblock components found in a scanned volume: force each found controller's own structure
-     * check, then run the pure cell-count audit over the scan.
-     *
-     * @param blueprint   the scanned blueprint (its grid carries the per-entry cell counts)
+     * @param blueprint   the scanned blueprint with per-entry cell counts in the grid
      * @param controllers the multiblock controller MTEs the scan found in the volume
-     * @return the error keys (empty when the volume is fine; also empty when the volume holds no component
-     *         controllers)
      */
     public static List<String> auditScan(VoidcraftBlueprint blueprint, List<MultiblockControllerRef> controllers) {
         if (controllers == null || controllers.isEmpty()) {

@@ -1,37 +1,39 @@
 package tectech.voidcraft.uss;
 
 /**
- * The pilot's game seam (programming framework, Phase C).
+ * {@link USSPilotWorld} is the game-side seam for {@link USSShipPilot}. The pilot is bare-JVM safe with the executor,
+ * ship, and this interface.
  *
  * <p>
- * The {@link USSShipPilot} is bare-JVM (executor + ship + this interface), so it is unit-testable like the
- * Phase B executor. The game side (the {@code MTEUnstableSolarSystem}) implements this seam: it knows the USS
- * (variable space, ripple field, ore reserves, star type), the fleet (other ships for {@code SHIP} rendezvous),
- * and the world (logging, fleet resync, cargo build).
+ * The {@code MTEUnstableSolarSystem} is the implementation of this seam. The implementation has access to the USS
+ * variable space, ripple field, ore reserves, star type, fleet, and world services.
  *
  * <p>
- * Contract (same spirit as {@link USSExecutionContext}): methods must not throw — corrupt input degrades (null
- * / {@code 0} / no-op), never crashes the ship's tick.
+ * Methods do not throw. Corrupt input is handled as null, zero, or a no-op without crashing the ship tick.
  */
 public interface USSPilotWorld {
 
-    // region USS variable space (the ship's in/out channel — shared by the whole fleet)
+    // region USS variable space (the ship in and output channel shared by the whole fleet)
 
     /**
-     * @param slot the USS variable slot (the implementation clamps to 0..255)
-     * @return the slot's string ({@code ""} when unwritten or out of range)
+     * Returns the string in a USS variable slot.
+     *
+     * @param slot the USS variable slot clamped to 0..255 by the implementation
+     * @return the slot string, or an empty string when unwritten or out of range
      */
     String readVar(int slot);
 
     /**
-     * @param slot  the USS variable slot (the implementation clamps to 0..255)
-     * @param value the string (null → {@code ""})
+     * The string is written to a USS variable slot.
+     *
+     * @param slot  the USS variable slot clamped to 0..255 by the implementation
+     * @param value the string, or an empty string for null
      */
     void writeVar(int slot, String value);
 
     /**
-     * @return the number of ripple points still UNREVEALED (the {@code RIPPLES_UNSCANNED} stat); 0 when the
-     *         system has no ripple field (COLD star) or every point is revealed
+     * Returns the number of unrevealed ripple points in the RIPPLES_UNSCANNED stat. The result is 0 when the system has
+     * a cold star or every point is revealed.
      */
     int unscannedRipples();
 
@@ -40,164 +42,142 @@ public interface USSPilotWorld {
     // region leg + target resolution (game-side: USS system, fleet, world)
 
     /**
-     * Resolve a MOVE target to a destination (the game-side version of
-     * {@link USSExecutionContext#resolveMoveTarget}).
+     * Returns the resolved destination for a MOVE target. The instruction is skipped when resolution fails.
      *
-     * @param target the target string (one of the {@link USSProgramDefaults} {@code TARGET_*} values)
-     * @param index  the target index (0 for index-less targets)
-     * @param ship   the ship (its position — for {@code NEAREST_PLANET} / {@code SHIP})
-     * @return the resolution, or null when unresolvable (the pilot then SKIPs the instruction)
+     * @param target one of the TARGET values from {@link USSProgramDefaults}
+     * @param index  the target index, or 0 for index-less targets
+     * @param ship   the ship position used for NEAREST_PLANET and SHIP targets
+     * @return the resolution, or null when the target cannot be resolved
      */
     USSTargetResult resolveTarget(String target, int index, VoidcraftActiveShip ship);
 
     /**
-     * The duration of a leg for THIS ship (the game-side version of the leg start): the same tables the
-     * client uses ({@link USSConstants}) so server and client animate the same duration.
+     * Returns the duration of a leg in ticks from the shared USSConstants tables. The distance is used for TRAVEL legs.
+     * The work tables are used for other leg kinds.
      *
-     * @param workKind the leg's work kind (see {@link USSWorkKind}) — TRAVEL = a travel leg (the distance is
-     *                 used); a work kind = a work leg (its table: mining / scan / siphon power)
-     * @param ship     the ship (speed / mining / scan / siphon power)
-     * @param distance the leg's distance in blocks (travel legs only; ignored for work legs)
-     * @return the leg duration in ticks (always &gt; 0)
+     * @param workKind the leg work kind from {@link USSWorkKind}
+     * @param ship     the ship speed and work powers
+     * @param distance the leg distance in blocks for travel legs
+     * @return the leg duration in ticks, which is positive
      */
     long legTicks(int workKind, VoidcraftActiveShip ship, double distance);
 
     // endregion
 
-    // region side-effects (the WORK leg's "done" path — the old tickShips cargo/reveal gate)
+    // region side-effects (the WORK leg done path)
 
     /**
-     * A WORK leg just completed. The game side applies the leg's yield EXACTLY ONCE, keyed by the leg's WORK
-     * KIND (owned by the work command — not by the target): a MINE leg delivers the planet cargo, a SCAN leg
-     * reveals the ripple point, a SIPHON leg delivers the star cargo. A kind/target mismatch (e.g. a MINE leg at
-     * the star) delivers nothing but logs the reason.
+     * The yield of a completed WORK leg is applied exactly once for the work kind rather than the target. Planet cargo
+     * is yielded by a MINE leg, a ripple point is revealed by a SCAN leg, and star cargo is yielded by a SIPHON leg.
+     * The reason is logged without a yield for a kind and target mismatch. The target index has -1 for the star, -2 for
+     * the ship, and -3 for home.
      *
-     * @param ship        the ship (the cargo is set on its hold / cargo)
-     * @param workKind    the completed leg's work kind (see {@link USSWorkKind})
-     * @param targetKind  the kind of body the ship worked — the MOVE {@code target} string that preceded the
-     *                    work command (e.g. {@code "STAR"}, {@code "PLANET"}); may be null (a work command with
-     *                    no preceding MOVE — no world-side yield)
-     * @param targetIndex the RESOLVED body index (planet i / ripple i; -1 star; -2 ship; -3 home)
+     * @param ship        the ship cargo receiver
+     * @param workKind    the completed leg work kind from {@link USSWorkKind}
+     * @param targetKind  the body kind from the preceding MOVE target, or null when the preceding MOVE is absent
+     * @param targetIndex the resolved body index
      */
     void onWorkComplete(VoidcraftActiveShip ship, int workKind, String targetKind, int targetIndex);
 
     /**
-     * A framework log line (the game side: LOGGER, pass-26 style; tests: a capturing list).
+     * A framework log line is written through the game logger or a capturing test list.
      *
-     * @param ship    the ship (for the log's identity)
-     * @param message the line (never null)
+     * @param ship    the ship identity for the log
+     * @param message the log line, which is non-null
      */
     void log(VoidcraftActiveShip ship, String message);
 
     /**
-     * A CONSTRUCT command begins at the ship hover anchor: create or reuse the construction site there (the
-     * Voidbase blueprint from the ship payload) and arm its timed part transfer (one part per
-     * second per 100 construction power of the ship); a site with nothing left to take settles on the first tick.
+     * A construction leg is started at the ship hover anchor. The construction site is created or reused from the ship
+     * blueprint. The timed part transfer is armed at one part per second per 100 construction power. The site is
+     * settled on the first tick when zero parts remain. Construction cannot start when the hover anchor or blueprint is
+     * absent, or when a base stands at the anchor.
      *
-     * @param ship        the executing ship (its payload carries the build blueprint; the parts it carries are
-     *                    its cargo)
-     * @param targetKind  the ship hover target kind (the MOVE target string; see {@link #resolveTarget})
-     * @param targetIndex the RESOLVED hover body index (-1 star)
-     * @return true when the work started or has nothing to transfer (the command goes RUNNING and polls
-     *         {@link #constructTick}) / false when there is nothing to construct (no hover anchor, no blueprint,
-     *         or a base already stands there - the command reports FAILED and SKIPs)
+     * @param ship        the executing ship payload and cargo source
+     * @param targetKind  the hover target kind from the MOVE target
+     * @param targetIndex the resolved hover body index
+     * @return true when work started or the site has zero parts, or false when construction cannot start
      */
     boolean constructStart(VoidcraftActiveShip ship, String targetKind, int targetIndex);
 
     /**
-     * One machine tick of the ship's CONSTRUCT leg (polled while its CONSTRUCT command is in flight): advances
-     * the site's pacing countdown, deposits one part per ticksPerItem from the ship's hold (the site takes
-     * only what it still needs), and spawns the Voidbase when the site completes.
+     * One machine tick of the CONSTRUCT leg is processed. The site pacing countdown is decremented. One part is
+     * deposited per ticksPerItem from the ship cargo, limited to the parts still needed. The Voidbase is spawned when
+     * the site is complete.
      *
      * @param ship        the executing ship
-     * @param targetKind  the ship hover target kind (the MOVE target string; see {@link #resolveTarget})
-     * @param targetIndex the RESOLVED hover body index (-1 star)
-     * @return true when construction is still running / false when the leg is over (the command reports DONE)
+     * @param targetKind  the hover target kind from the MOVE target
+     * @param targetIndex the resolved hover body index
+     * @return true while construction is running, or false when the leg is over
      */
     boolean constructTick(VoidcraftActiveShip ship, String targetKind, int targetIndex);
 
     /**
-     * A REPAIR command begins at the executing entity (the repair work command): the target is the entity itself
-     * (an empty or {@code SELF} param — an anchored station repairing its own integrity) or a fleet member
-     * (a fleet index or a name) that shares the executor's location — the same target pattern and shared-location
-     * rule as SEND / TAKE. The game side stores the repair session (target + pacing) and arms it.
+     * A REPAIR command is started at the executing entity. The target is the executing entity for an empty or SELF
+     * parameter, or a co-located fleet member for a fleet index or name. The repair session has the target and pacing.
      *
-     * @param ship   the executing entity (an anchored station; a flying ship has no repair bay and is refused)
-     * @param target the target param (empty / {@code SELF} = the executor; otherwise a fleet index or name)
-     * @return true when the repair started (the command goes RUNNING and polls {@link #repairTick}) / false when
-     *         it cannot (the executor is a ship, the target is unresolvable or not co-located, or nothing is
-     *         restorable - the command reports FAILED and SKIPs)
+     * @param ship   the executing entity, which must have a repair bay
+     * @param target the target parameter, empty or SELF for the executor, or a fleet index or name
+     * @return true when repair started, or false when the entity is a ship, the target is unresolvable or not
+     *         co-located, or the target has zero restorable integrity
      */
     boolean repairStart(VoidcraftActiveShip ship, String target);
 
     /**
-     * One machine tick of the executing entity's in-flight REPAIR (polled while its REPAIR command is in flight):
-     * draws the executor's energy buffer at the repair draw and restores one integrity per second on the target;
-     * the target's loss, or its leaving the shared location, ends the repair with what was restored so far.
+     * One machine tick of the in-flight REPAIR is processed. The executor energy buffer is drawn at the repair draw
+     * rate, and one integrity is restored per second on the target. The repair is ended at the target loss limit or
+     * when the target leaves the shared location.
      *
      * @param ship the executing entity
-     * @return true when repair is still running (keep polling) / false when it is over (the command reports
-     *         DONE)
+     * @return true while repair is running, or false when repair is over
      */
     boolean repairTick(VoidcraftActiveShip ship);
 
     /**
-     * A SEND / TAKE command begins at the executing ship (ship-to-ship cargo transfer): resolve the target ship
-     * (fleet index or name, or {@code NEARBY} = the first viable fleet ship at a shared location — carrying
-     * cargo for TAKE, free hold space for SEND), check the
-     * ship-side preconditions (target exists and is not this ship, the ship has
-     * logistics power, and the two ships share a location — see {@link USSLocation#shared}), and arm the paced
-     * unit transfer (one cargo unit per {@code USSConstants.transferTicksPerUnit}).
+     * A SEND or TAKE cargo transfer is started at the executing ship. The target ship is resolved from a fleet index,
+     * name, or NEARBY. The preconditions are a different target ship, logistics power, and a shared location. The paced
+     * unit transfer is armed at one cargo unit per USSConstants.transferTicksPerUnit.
      *
      * @param ship      the executing ship
-     * @param commandId the command id ({@code USSCommand.SEND} = ship → target; {@code USSCommand.TAKE} =
-     *                  target → ship)
-     * @param target    the target ship (a fleet index, a ship name, or {@code NEARBY})
-     * @param amount    the unit limit (-1 = ALL)
-     * @param filter    the material name filter (null / empty / "*" = match all)
-     * @return true when the transfer started (the command goes RUNNING and polls {@link #cargoTransferTick}) /
-     *         false when it cannot start (the command reports FAILED and SKIPs)
+     * @param commandId USSCommand.SEND for ship to target, or USSCommand.TAKE for target to ship
+     * @param target    the target ship from a fleet index, name, or NEARBY
+     * @param amount    the unit limit of -1 for all units
+     * @param filter    the material name filter for all materials when null, empty, or *
+     * @return true when transfer started, or false when preconditions fail
      */
     boolean cargoTransferStart(VoidcraftActiveShip ship, int commandId, String target, long amount, String filter);
 
     /**
-     * One machine tick of the executing ship's in-flight cargo transfer (polled while its SEND / TAKE command
-     * is in flight): advances the pacing countdown, moves one cargo unit per
-     * {@code USSConstants.transferTicksPerUnit} between the two ships' holds (direction by command id),
-     * re-checking the shared location each tick (a target that left — or stopped sharing the location — ends
-     * the transfer with what has been moved so far).
+     * One machine tick of the in-flight cargo transfer is processed. The pacing countdown is decremented. One cargo
+     * unit is moved per USSConstants.transferTicksPerUnit between the ship cargos in the direction set by the command
+     * id. The shared location is rechecked each tick. The transfer is ended when the target leaves or stops sharing the
+     * location.
      *
      * @param ship      the executing ship
-     * @param commandId the command id ({@code USSCommand.SEND} / {@code USSCommand.TAKE})
-     * @return true when the transfer is still running (keep polling) / false when it is over (the command
-     *         reports DONE)
+     * @param commandId USSCommand.SEND or USSCommand.TAKE
+     * @return true while transfer is running, or false when transfer is over
      */
     boolean cargoTransferTick(VoidcraftActiveShip ship, int commandId);
 
     /**
-     * A STABILIZE command begins at the executing base (the Hyperdimensional Stabilization Matrix's activation
-     * command — a Voidbase station side-effect like REPAIR): the game side runs the eligibility gates (the
-     * base's blueprint carries a STABILIZATION_MATRIX, the base is anchored to a revealed ripple, the Continuum
-     * Stabilizer on the anchor ripple is fully built, and at least one Field Generator is on board) and
-     * arms the timed window.
+     * A STABILIZE window is started at the executing base. The eligibility gates are a STABILIZATION_MATRIX blueprint,
+     * an anchored revealed ripple, a fully built Continuum Stabilizer on the anchor ripple, and at least one Field
+     * Generator on board. The timed window is armed.
      *
-     * @param ship  the executing base (a flying ship is refused — the matrix is a station capability)
-     * @param ticks the window length in machine ticks (already clamped to the positive range)
-     * @return true when the window started (the command goes RUNNING and polls {@link #stabilizeTick}) / false
-     *         when it cannot (the command reports FAILED and SKIPs)
+     * @param ship  the executing base, which must be a station
+     * @param ticks the positive window length in machine ticks
+     * @return true when the window started, or false when eligibility fails
      */
     boolean stabilizeStart(VoidcraftActiveShip ship, long ticks);
 
     /**
-     * One machine tick of the executing base's in-flight STABILIZE window (polled while its STABILIZE command
-     * is in flight): the base pays the per-tick matrix draw from its energy buffer (a shortfall stalls the
-     * window — the duration, the consumption countdown and the consumption all freeze) and every interval
-     * consumes one Field Generator from its hold (the UXV tier over the UMV tier; the window's weight is
-     * the last consumed tier).
+     * One machine tick of the in-flight STABILIZE window is processed. The per-tick matrix draw is paid from the base
+     * energy buffer. The window duration, consumption countdown, and consumption are frozen by a shortfall. One Field
+     * Generator is consumed per interval from the base cargo. The UXV tier has precedence over UMV for each consumed
+     * Field Generator.
      *
      * @param ship the executing base
-     * @return true when the window is still running (keep polling) / false when it is over (the window ran out
-     *         or no session is in flight anymore - the command reports DONE)
+     * @return true while the window is running, or false when the window ran out or the session is absent
      */
     boolean stabilizeTick(VoidcraftActiveShip ship);
 

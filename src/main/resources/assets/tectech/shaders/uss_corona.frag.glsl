@@ -1,7 +1,10 @@
 #version 120
 
-// The corona: soft additive glow beyond the star's limb, with outward-streaming noise streamers. Halo stars
-// instead get a thin bright ring hugging the silhouette. The star body's depth hides the quad inside the disc.
+// The corona has a soft additive glow beyond the star's limb.
+//
+// The glow has outward-streaming noise streamers. Halo stars have a thin bright ring at the silhouette.
+//
+// The quad inside the disc is hidden by the star body's depth.
 uniform float u_Time;
 uniform vec3 u_CoreColor;
 uniform vec3 u_ShellColor;
@@ -12,8 +15,10 @@ uniform float u_Halo;
 varying vec2 v_UV;
 
 // --- uss_noise: hash-based 3D value noise + 4-octave fBm (shared by the USS star shaders) ---
-// Inputs stay small (unit-sphere positions x a few, bounded Lissajous drifts), so the float hash keeps its
-// precision for the whole session - no unbounded time term ever reaches it.
+//
+// Hash inputs use bounded unit-sphere positions and Lissajous drifts.
+//
+// Hash precision remains stable for the whole session.
 float uss_hash(vec3 p) {
     p = fract(p * 0.1031);
     p += dot(p, p.zyx + 31.32);
@@ -49,7 +54,7 @@ float uss_fbm(vec3 p) {
     return sum / 0.9375;
 }
 
-// Soft exposure curve: overdriven light rolls off toward white instead of clipping to a flat blob.
+// Overdriven light approaches white. The exposure curve has a soft, non-flat rolloff.
 vec3 uss_tonemap(vec3 c, float exposure) {
     return vec3(1.0) - exp(-c * exposure);
 }
@@ -58,13 +63,14 @@ vec3 uss_tonemap(vec3 c, float exposure) {
 void main() {
     float r = length(v_UV);
     if (r >= 1.0) discard;
-    float rn = r / u_Inner; // 1.0 at the star's limb
+    float rn = r / u_Inner; // The star's limb is at 1.0.
     if (rn < 0.9) discard;
     float d = max(rn - 1.0, 0.0);
     vec2 dir = v_UV / max(r, 0.0001);
 
-    // Outward-streaming streamers without an unbounded time term: two copies of the noise slide outward on
-    // phases half a cycle apart and cross-fade, so each one is invisible while it wraps around.
+    // The streamers use bounded phases. Two noise copies cross-fade.
+    //
+    // Each copy is invisible at the wrap point.
     float ph = fract(u_Time * 0.002);
     float ph2 = fract(ph + 0.5);
     float w = abs(1.0 - 2.0 * ph);

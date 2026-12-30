@@ -1,7 +1,10 @@
 #version 330 core
 
-// The supernova shock front: one flat quad (a_Position.xy in [-1, 1]) laid in the star's equatorial (XZ) plane;
-// the model matrix scales it to the front's extent around the star centre.
+// The supernova shock front is one flat quad with a_Position.xy in [-1, 1].
+//
+// The quad is in the star's equatorial XZ plane.
+//
+// The model matrix scales the quad to the front's extent around the star centre.
 in vec3 a_Position;
 
 uniform mat4 u_MVP;

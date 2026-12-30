@@ -42,12 +42,7 @@ import tectech.voidcraft.ship.VoidcraftFuel;
 import tectech.voidcraft.ship.VoidcraftNbt;
 
 /**
- * The digitized Voidcraft — a single, non-stackable item carrying the blueprint grid and the derived stats.
- *
- * <p>
- * This is the payload the Voidcraft Assembler outputs and the Unstable Solar System gateway consumes. It is
- * intentionally not a machine item and not placeable: the ship "lives" inside this item's NBT
- * (see {@link VoidcraftNbt}).
+ * The digitized Voidcraft item stores the blueprint grid and derived stats in NBT.
  */
 public class ItemVoidcraft extends Item implements IGuiHolder<PlayerInventoryGuiData> {
 
@@ -78,14 +73,13 @@ public class ItemVoidcraft extends Item implements IGuiHolder<PlayerInventoryGui
     }
 
     /**
-     * Build the voidcraft item for a digitized blueprint, carrying the controller's program.
+     * Builds the voidcraft item for a digitized blueprint and controller program.
      *
      * @param blueprint validated blueprint
      * @param name      display name stored in the payload
      * @param uuid      stable identity
      * @param createdAt epoch millis
-     * @param program   the controller's stored program node list ({@code USSProgram} NBT), or null when the
-     *                  controller had none (the ship HOLDS at the origin on launch)
+     * @param program   the controller's program node list in {@code USSProgram} NBT, or null when absent
      * @return the item, ready for output
      */
     public static ItemStack fromBlueprint(VoidcraftBlueprint blueprint, String name, String uuid, long createdAt,
@@ -102,7 +96,6 @@ public class ItemVoidcraft extends Item implements IGuiHolder<PlayerInventoryGui
 
     /**
      * @param stack an item stack
-     * @return the blueprint stored in it, or null if the payload is missing/corrupt
      */
     public static VoidcraftBlueprint getBlueprint(ItemStack stack) {
         if (stack == null || !(stack.getItem() instanceof ItemVoidcraft)) {
@@ -112,24 +105,18 @@ public class ItemVoidcraft extends Item implements IGuiHolder<PlayerInventoryGui
         return VoidcraftNbt.read(nbt);
     }
 
-    /**
-     * Random identity for freshly digitized ships.
-     */
+    /** Returns a random UUID for a freshly digitized ship. */
     public static String newUuid() {
         return UUID.randomUUID()
             .toString();
     }
-
-    // Non-stackable via setMaxStackSize(1) in the constructor (1.7.10 has no isStackable()).
 
     @Override
     public boolean isFull3D() {
         return true;
     }
 
-    /**
-     * Whether this is an "empty frame" (no payload) — used to reject gateways and show a distinct tooltip.
-     */
+    /** Returns whether the stack is an empty frame without a payload. */
     public static boolean isEmptyFrame(ItemStack stack) {
         if (stack == null || stack.getItem() != INSTANCE) {
             return true;
@@ -150,7 +137,7 @@ public class ItemVoidcraft extends Item implements IGuiHolder<PlayerInventoryGui
             : translateToLocal("item.tm.voidcraft.unnamed");
         aList.add(EnumChatFormatting.YELLOW + translateToLocalFormatted("item.tm.voidcraft.named", name));
 
-        // The ship's program (the controller's instruction list).
+        // The ship program is the controller's instruction list.
         if (nbt.hasKey(VoidcraftNbt.TAG_PROGRAM)) {
             NBTTagList program = nbt.getTagList(VoidcraftNbt.TAG_PROGRAM, 10);
             aList.add(
@@ -268,14 +255,13 @@ public class ItemVoidcraft extends Item implements IGuiHolder<PlayerInventoryGui
                             .getDisplayName()));
             }
         }
-        // Integrity is the ship's TIME LIMIT: the seconds it survives in the USS (it drops
-        // by 1 per second, starting at this maximum on entry; at 0 the ship is lost with its cargo).
+        // integrity is the ship's survival time in the USS
         aList.add(
             EnumChatFormatting.GRAY
                 + translateToLocalFormatted("item.tm.voidcraft.integrity", NumberFormatUtil.formatNumber(integrity)));
     }
 
-    /** The ship's generation by source and its engines' travel economics (draw, hull wear, starlight). */
+    /** Adds generation and engine travel economics to the tooltip. */
     private static void addPowerLines(NBTTagCompound nbt, List<String> aList) {
         long gen = VoidcraftNbt.readLong(nbt, VoidcraftNbt.TAG_ENERGY_GEN);
         long starlight = VoidcraftNbt.readLong(nbt, VoidcraftNbt.TAG_GEN_STARLIGHT);
@@ -325,7 +311,9 @@ public class ItemVoidcraft extends Item implements IGuiHolder<PlayerInventoryGui
         }
     }
 
-    /** @return the lang key of an engine family's name */
+    /**
+     * @return the language key for an engine family name
+     */
     public static String engineFamilyKey(int engineType) {
         switch (VoidcraftEngineType.byId(engineType)) {
             case ION:
@@ -354,8 +342,7 @@ public class ItemVoidcraft extends Item implements IGuiHolder<PlayerInventoryGui
             .requiresFuel();
     }
 
-    // region program editor GUI — right-clicking the digitized item in hand opens the same editor as the controller
-    // block
+    // region program editor GUI
 
     /** Marks a same-tick block right-click (see {@link #openProgramEditor}) on both sides. */
     private static final String BLOCK_USE_TICK_KEY = "vc_program_editor_block_use_tick";
@@ -369,8 +356,10 @@ public class ItemVoidcraft extends Item implements IGuiHolder<PlayerInventoryGui
     }
 
     /**
-     * Right-clicking the digitized item in hand (in the AIR, not sneaking) opens the program editor. Block
-     * right-clicks are left untouched (the gateway blueprint flow is block-driven).
+     * Opens the program editor for an AIR right-click without sneaking.
+     *
+     * <p>
+     * Block right-clicks use the gateway blueprint flow.
      */
     @Override
     public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
@@ -384,8 +373,7 @@ public class ItemVoidcraft extends Item implements IGuiHolder<PlayerInventoryGui
         if (player.isSneaking() || isEmptyFrame(stack)) {
             return false;
         }
-        // 1.7.10 sends a second USE_ITEM packet for a block right-click the block did not consume (same tick) —
-        // only an AIR right-click opens the editor.
+        // 1.7.10 repeats USE_ITEM for an unconsumed block right-click, so the tick guard rejects the block click
         if (world.getTotalWorldTime() == player.getEntityData()
             .getLong(BLOCK_USE_TICK_KEY)) {
             return false;

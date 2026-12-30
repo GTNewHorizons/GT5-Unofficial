@@ -85,28 +85,27 @@ import tectech.voidcraft.ship.VoidcraftComponent;
 import tectech.voidcraft.ship.VoidcraftNbt;
 
 /**
- * Unstable Solar System (EoH rework, Phase 2 vertical slice).
+ * Unstable Solar System is an EoH rework machine in the Phase 2 vertical slice.
  *
  * <p>
- * A new machine parallel to the legacy Eye of Harmony (the legacy code stays untouched, plan §1.1): the shell is
- * the legacy sphere scaled 2× about its center (pass 12: 65×65×65 — same casings and field generators, same hatch
- * rules, same per-type block counts, anchor at the scaled {@code ~} slot 32,32,0) — but instead of mining planets
- * for star matter it hosts an <em>ignitable star</em>:
+ * The machine is a new parallel to the legacy Eye of Harmony, and the legacy code stays untouched. The shell is the
+ * legacy sphere scaled two times about the sphere center, with the same casings, field generators, hatch rules, and
+ * per-type block counts. The anchor is at the scaled controller slot. An <em>ignitable star</em> is hosted by the
+ * machine instead of planet mining for star matter:
  * <ul>
- * <li>COLD until a {@link ItemUSSController} is inserted into the controller slot;</li>
- * <li>IGNITED — the star burns: the render block is placed and the lifespan from {@link USSConstants} is counted
- * down every machine tick. The spacetime compression field tier decides the star's rendering size and the miner
- * ore band, the controller item decides the star class;</li>
- * <li>lifespan reaches zero — the expiry pipeline ({@link #starExpires()}) pays out the Spacetime yield +
- * Universium, evolves the star (auto-ignited on the upgraded controller) or terminates the system (controller
- * consumed, state returns to COLD).</li>
+ * <li>COLD until a {@link ItemUSSController} is inserted into the controller slot.</li>
+ * <li>IGNITED: the star burns, the render block is placed, and the lifespan from {@link USSConstants} is counted down
+ * every machine tick. The spacetime compression field tier is used for the star rendering size and miner ore band, and
+ * the controller item is used for the star class.</li>
+ * <li>When the lifespan reaches zero, the expiry pipeline through {@link #starExpires()} is used to pay out the
+ * Spacetime yield and Universium, evolve the star with auto-ignition on the upgraded controller, or terminate the
+ * system by consuming the controller and returning the state to COLD.</li>
  * </ul>
  *
  * <p>
- * This slice deliberately has <b>no energy consumption</b> (the global energy model lands in Phase 6;
- * {@link USSConstants#starDrawEUt(int)} holds the placeholder table) and no recipes
- * ({@link #checkProcessing_EM()} returns NO_RECIPE — this is a state machine, not a recipe machine). The legacy EoH
- * keeps working unchanged in the same world.
+ * This slice has placeholder energy and recipe behavior. The placeholder energy table is
+ * {@link USSConstants#starDrawEUt(int)}, and {@link #checkProcessing_EM()} returns NO_RECIPE because this is a state
+ * machine. The global energy model is planned for Phase 6. The legacy EoH remains unchanged in the same world.
  *
  * @see VoidcraftUSS
  * @see USSConstants
@@ -114,21 +113,19 @@ import tectech.voidcraft.ship.VoidcraftNbt;
  * @see docs/Voidcraft_Implementation_Plan.md
  *
  *      <p>
- *      <b>Layout.</b> This class owns the machine's state (the star model, the fleet, the sites, the registries) and
- *      its
- *      lifecycle (structure, ignition, burn, expiry and evolution, saving). The behaviour is split into collaborators
- *      that
- *      read and write that state:
+ *      <b>Layout.</b> The machine state is stored in this class, including the star model, fleet, sites, and
+ *      registries, and
+ *      the lifecycle is handled through structure, ignition, burn, expiry, evolution, and saving. The state is read and
+ *      written by collaborator classes:
  *      <ul>
- *      <li>{@link USSFleet} — launches, the per-tick ship loop, the pilots' game seams, completions and losses, the
- *      Voidbase sites and stations;</li>
- *      <li>{@link USSShipActions} — construction, ship-to-ship cargo transfer, REPAIR and STABILIZE;</li>
- *      <li>{@link USSInfrastructureTicker} — the Dyson Swarm, the Stellar Injector and the infrastructure
- *      builders;</li>
- *      <li>{@link USSRenderSync} — the star render block and the fleet render anchor;</li>
- *      <li>{@link USSModules} — the docked gateways and Storage Bays, and the star-expiry yield;</li>
- *      <li>{@link USSDebugTools} — the creative debug items' hooks;</li>
- *      <li>{@link USSStructureShape} — the structure's shape.</li>
+ *      <li>{@link USSFleet}: launches, the per-tick ship loop, game seams, completions, losses, Voidbase sites, and
+ *      stations.</li>
+ *      <li>{@link USSShipActions}: construction, ship-to-ship cargo transfer, REPAIR, and STABILIZE.</li>
+ *      <li>{@link USSInfrastructureTicker}: the Dyson Swarm, Stellar Injector, and infrastructure builders.</li>
+ *      <li>{@link USSRenderSync}: the star render block and fleet render anchor.</li>
+ *      <li>{@link USSModules}: docked gateways, Storage Bays, and the star-expiry yield.</li>
+ *      <li>{@link USSDebugTools}: creative debug item hooks.</li>
+ *      <li>{@link USSStructureShape}: the structure shape.</li>
  *      </ul>
  */
 @SuppressWarnings("SpellCheckingInspection")
@@ -153,10 +150,11 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
     /** See {@link USSShipActions}. */
     final USSShipActions shipActions = new USSShipActions(this);
 
-    /** Structure piece name (same as the legacy EoH — the shell is identical). */
+    /** The structure piece name is the same as the legacy EoH because the shell is identical. */
     protected static final String STRUCTURE_PIECE_MAIN = "main";
 
-    // Region variables (same field names as the legacy EoH — the structure callbacks below set them).
+    // Region variables use the same field names as the legacy EoH, and the structure callbacks below provide the
+    // values.
     private static IIconContainer ScreenOFF;
     private static IIconContainer ScreenON;
 
@@ -164,147 +162,153 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
     private int timeAccelerationFieldMetadata = -1;
     private int stabilisationFieldMetadata = -1;
 
-    /** Render-block animation on/off (screwdriver toggle, persisted in NBT). */
+    /** The render-block animation is toggled by the screwdriver and persisted in NBT. */
     boolean animationsEnabled = true;
 
-    /** Star lifecycle model (persisted in NBT — the state survives chunk/world reloads). */
+    /** The star lifecycle model is persisted in NBT so the state remains after chunk and world reloads. */
     VoidcraftUSS uss = VoidcraftUSS.cold();
 
-    /** Allows inventory teardown while the lit star's controller slot is otherwise locked. */
+    /** The controller lock is suspended to allow inventory teardown while the lit star controller slot is locked. */
     private boolean controllerLockSuspended;
 
     /**
-     * Voidbase construction sites (one per anchor — a Constructor's CONSTRUCT leg creates or fills them; a
-     * completed site spawns the base and is removed). Persists in NBT; discarded on burnout/teardown like the
-     * ships.
+     * Voidbase construction sites use one site per anchor. A Constructor CONSTRUCT leg creates or fills the site, and
+     * the base is spawned by a completed site before the site is removed. The sites persist in NBT and are discarded on
+     * burnout or teardown like the ships.
      */
     final List<USSBaseSite> baseSites = new ArrayList<USSBaseSite>();
 
     /**
-     * The fleet render signature last pushed to the fleet anchor (Phase D): a hash of the fleet count + every
-     * entity's integrity + every site progress. The fleet tick resyncs the anchor exactly when it changes
-     * (integrity decay/repair, site fill), so the client tint/fill follows the server without per-tick packets.
+     * The fleet render signature last pushed to the fleet anchor is a hash of the fleet count, entity integrity, and
+     * site progress. The fleet tick resyncs the anchor when integrity decay, repair, or site fill changes the
+     * signature, so the client tint and fill follow the server without per-tick packets.
      */
     long lastFleetRenderSignature = -1L;
 
     /**
-     * The system's GATEWAYS, registered by the {@code MTEVoidcraftGateway} machines that locked onto this USS (each
-     * re-registers on its launch-target scan). Keyed by world-block coords, value the same coords. This is the
-     * server-side source of the gateway list the fleet anchor renders (a permanent part of the system view, even
-     * with an empty fleet). Pruned of destroyed gateways (see {@link #pruneGateways(int[])}). In-memory: a world
-     * reload simply re-runs the gateways' launch-target scans and re-registers.
+     * The system gateways are registered by {@code MTEVoidcraftGateway} machines that locked onto this USS, and each
+     * gateway re-registers on the gateway launch-target scan. The map is keyed by world-block coordinates and stores
+     * the same coordinates as values. This is the server-side source of the gateway list rendered by the fleet anchor
+     * as a permanent part of the system view, even with an empty fleet. Destroyed gateways are pruned through
+     * {@link #pruneGateways(int[])}. The map is in memory, and the gateway launch-target scans and re-registration are
+     * repeated after a world reload.
      */
     final Map<String, int[]> gatewayBlocks = new LinkedHashMap<String, int[]>();
-    /** The star-expiry yield waiting for a docked Storage Bay (saved with the machine). */
+    /** The star-expiry yield is waiting for a docked Storage Bay and is saved with the machine. */
     final USSYieldBuffer expiryYield = new USSYieldBuffer();
 
-    /** The Storage Bays docked on this structure's faces (they register themselves, like the gateways). */
+    /** The Storage Bays docked on the faces of this structure register themselves like the gateways. */
     final Map<String, int[]> bayBlocks = new LinkedHashMap<String, int[]>();
 
     /**
-     * Ticks elapsed since the last stellar-acceleration drain (0..ACCELERATION_INTERVAL_TICKS-1). Server
-     * bookkeeping, not persisted — a reload simply resumes the cycle.
+     * The ticks elapsed since the last stellar-acceleration drain are server bookkeeping and are not persisted. A
+     * reload resumes the cycle.
      */
     private long accelerationTicks = 0L;
 
     /**
-     * Ticks elapsed since the last Stellar Injector size step (0..INJECTOR_STEP_INTERVAL_TICKS-1). Server
-     * bookkeeping, not persisted — a reload simply resumes the cycle.
+     * The ticks elapsed since the last Stellar Injector size step are server bookkeeping and are not persisted. A
+     * reload resumes the cycle.
      */
     long injectorStepTicks = 0L;
 
     /**
-     * The Tachyon Rich Temporal Fluid drained by the last completed second (mB): while it is &gt; 0 the virtual orbit
-     * clock advances at the proportional rate for the rest of that second. Reset on star death / machine stop.
+     * The Tachyon Rich Temporal Fluid drained by the last completed second is measured in mB. While the value is
+     * greater than 0, the virtual orbit clock advances at the proportional rate for the rest of that second. The value
+     * is zero after star death or machine stop.
      */
     private long lastAccelerationSecondMB = 0L;
 
     /**
-     * The orbit-clock phase of the current acceleration window (the start/end smoothing of the virtual orbit
-     * clock — ramp up on the first acceleration second, ramp down on the last). Server bookkeeping, not
-     * persisted — a reload simply resumes the cycle.
+     * The orbit-clock phase of the current acceleration window is used for the start and end smoothing of the virtual
+     * orbit clock, with ramp up on the first acceleration second and ramp down on the last. The phase is server
+     * bookkeeping and is not persisted. A reload resumes the cycle.
      */
     private USSStellarEvolution.AccelerationPhase accelPhase = USSStellarEvolution.AccelerationPhase.IDLE;
 
     /**
-     * Whether an acceleration second has completed since ignition (distinguishes the FIRST acceleration second —
-     * the ramp-up — from the middle seconds). Server bookkeeping, not persisted.
+     * Whether an acceleration second has completed since ignition is true for the first acceleration second, which
+     * ramps up, and false for the middle seconds. The flag is server bookkeeping and is not persisted.
      */
     private boolean accelerationActive = false;
 
     /**
-     * The sub-tick remainder of the virtual orbit clock's advance: the per-tick advance is fractional while the
-     * acceleration's start/end ramps run (the whole part goes into the clock, this part carries over). Server
-     * bookkeeping, not persisted.
+     * The sub-tick remainder of the virtual orbit clock advance is fractional while the acceleration start and end
+     * ramps run. The whole part goes into the clock, and the remainder remains for the next tick. The accumulator is
+     * server bookkeeping and is not persisted.
      */
     private double orbitFractionalAccumulator = 0.0;
 
-    // Region mining mission (Phase 4 pass 5 — up to USSConstants.MAX_SHIPS_PER_USS ships in flight per USS; a large
-    // fleet (dozens–hundreds) rendered by ONE fleet anchor block, not one block per ship).
+    // Region mining mission uses Phase 4 pass 5 with up to USSConstants.MAX_SHIPS_PER_USS ships in flight per USS. A
+    // large fleet is rendered by one fleet anchor block rather than one block per ship.
 
     /**
-     * The fleet entities: every in-flight ship AND every anchored Voidbase (a non-null anchor on the entity
-     * marks the base). List index = entity SLOT (launch order for ships; bases join the tail). Each entity
-     * carries its own cargo and, for a ship, its own return targets (captured at launch), so a mission from any
-     * gateway/bay pair is routed back to its own launchers.
+     * The fleet entities include every in-flight ship and every anchored Voidbase. A non-null anchor on the entity is
+     * the base indicator. The list index is the entity slot, with ships in launch order and bases joining the tail.
+     * Each entity has cargo and, for a ship, return targets captured at launch, so a mission from any gateway or bay
+     * pair is routed back to the launchers for that mission.
      */
     final List<VoidcraftActiveShip> activeShips = new ArrayList<>();
 
     /**
-     * The pilots — one per fleet entity, index-parallel to {@link #activeShips}: each pilot runs its entity's
-     * program (the controller's instruction list) against this MTE (the {@link USSPilotWorld} game seam) and
-     * decides its legs; the entities themselves are passive leg drivers.
+     * The pilots are one per fleet entity and index-parallel to {@link #activeShips}. Each pilot runs the entity
+     * program, which is the controller instruction list, against this MTE through the {@link USSPilotWorld} game seam.
+     * The pilot leg decisions are made by the pilot, and the entities themselves are passive leg drivers.
      */
     final List<USSShipPilot> pilots = new ArrayList<>();
 
     /**
-     * In-flight SEND / TAKE transfers (ship-to-ship cargo transfer): one per executing ship, keyed by the
-     * executing ship's flight id. Every fleet session map below (and every {@code targetUuid}) holds
-     * {@link VoidcraftActiveShip#getFlightId() flight ids}, never the item uuid — copies of one ship item share
-     * that, and would otherwise share each other's sessions. Transient bookkeeping — NOT persisted: on a chunk reload a
-     * mid-transfer simply
-     * disappears (the executing ship's command observes a false tick and reports DONE; the units already moved
-     * stay moved).
+     * In-flight SEND and TAKE transfers use one session per source ship, keyed by the source ship flight id. Every
+     * fleet session map below and every {@code targetUuid} is keyed by
+     * {@link VoidcraftActiveShip#getFlightId() flight ids} rather than item uuids, because copies of one ship item
+     * share that uuid and would otherwise share sessions. The sessions are transient bookkeeping and are not persisted.
+     * A mid-transfer disappears after a chunk reload, and DONE is reported by the source ship command after a false
+     * tick. The units already moved stay moved.
      */
     final Map<String, USSCargoTransferState> cargoTransfers = new HashMap<String, USSCargoTransferState>();
 
-    /** One in-flight transfer: the paced leg + the target ship's identity (re-resolved by uuid every tick). */
+    /**
+     * One in-flight transfer has the paced leg and the target ship identity, which is re-resolved by uuid every tick.
+     */
     static final class USSCargoTransferState {
 
         USSCargoTransfer leg;
         String targetUuid;
         String targetName;
 
-        /** The target is the star's Stellar Injector cargo buffer (the SEND / TAKE star pass — no target ship). */
+        /** The target is the star Stellar Injector cargo buffer for the SEND and TAKE star pass. */
         boolean starTarget;
     }
 
     /**
-     * In-flight REPAIR sessions, keyed by the EXECUTING entity's uuid: one anchored station repairing itself or
-     * a co-located fleet member. Persisted (the executor's command resumes its poll after a reload).
+     * In-flight REPAIR sessions are keyed by the executing entity uuid: one anchored station repairing itself or a
+     * co-located fleet member. The sessions are persisted so the executor command resumes its poll after a reload.
      */
     final Map<String, USSRepairState> repairs = new HashMap<String, USSRepairState>();
 
-    /** One in-flight repair: the pacing countdown + the target entity's identity (re-resolved by uuid every tick). */
+    /**
+     * One in-flight repair has the pacing countdown and the target entity identity, which is re-resolved by uuid every
+     * tick.
+     */
     static final class USSRepairState {
 
-        /** Ticks until the next integrity step (20 = one game second). */
+        /** The ticks until the next integrity step are one game second. */
         int ticks;
-        /** The target entity's uuid (the entity being repaired). */
+        /** The target entity uuid is the identifier for the entity being repaired. */
         String targetUuid;
     }
 
     /**
-     * In-flight STABILIZE windows (the matrix's activation command), keyed by the executing base's uuid: one
-     * per base (a base's own program re-arms the window per program loop). Persisted (the executor's command
-     * resumes its poll after a reload; the expiry weight read queries the live sessions).
+     * In-flight STABILIZE windows use the matrix activation command and are keyed by the executing base uuid, with one
+     * window per base. A base program re-arms the window per program loop. The windows are persisted so the executor
+     * command resumes its poll after a reload, and the live sessions are queried for the expiry weight read.
      */
     final Map<String, USSStabilize.Session> stabilizes = new HashMap<String, USSStabilize.Session>();
 
     /**
-     * The state id last pushed to each slot's ship render TE (avoids per-tick description packets). Starts at -1
-     * ("nothing pushed yet"); on NBT load it is set to each restored ship's current state — the slot's render TE
-     * already holds it (it is a separate world block with its own NBT), so no re-push is needed after a reload.
+     * The state id last pushed to each slot ship render tile entity is used to reduce per-tick description packets. The
+     * array starts at -1, meaning the initial state is unset. During NBT load, each entry is set to the restored ship
+     * current state because the slot render tile entity already has that state in a separate NBT.
      */
     final int[] lastPushedShipStates = initLastPushedShipStates();
 
@@ -315,10 +319,10 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
     }
 
     /**
-     * The leg id last pushed to each slot's ship render TE (programming framework, Phase C): the leg ID
-     * ({@link VoidcraftActiveShip#getLegId()}) is pushed alongside the state so a leg of the SAME state as the
-     * previous one (a program doing MOVE → MOVE) still animates from its own start — the client resets its
-     * leg-progress phase when the leg id changes.
+     * The leg id last pushed to each slot ship render tile entity is part of the Phase C programming framework. The leg
+     * ID through {@link VoidcraftActiveShip#getLegId()} is pushed alongside the state so a leg of the same state as the
+     * previous one still animates from the leg start. The leg-progress phase is reset by the client when the leg id
+     * changes.
      */
     final int[] lastPushedLegIds = initLastPushedLegIds();
 
@@ -329,63 +333,65 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
     }
 
     /**
-     * Fleet anchor dirty flag (Phase 4 pass 5): set when any ship's state changes during a tick — the WHOLE fleet
-     * is pushed to its one render block at most once per tick (a full-fleet description packet beats N per-ship
-     * packets once the fleet has dozens–hundreds of ships).
+     * The fleet anchor dirty flag is set when any ship state changes during a tick. The whole fleet is pushed to its
+     * one render block at most once per tick, and a full-fleet description packet is used instead of per-ship packets
+     * once the fleet has dozens or hundreds of ships.
      */
     boolean fleetDirty;
 
     /**
-     * Once per MTE lifetime (in-memory; the check is idempotent) — see {@link #cleanupLegacyShipRender()}.
+     * The legacy ship render cleanup runs once per MTE lifetime as an in-memory idempotent check through
+     * {@link #cleanupLegacyShipRender()}.
      */
     boolean legacyShipRenderCleaned;
 
     /**
-     * Plain log4j logger at INFO (NOT {@code GTLog.conditionalLogger}, which forces Level.OFF) — mission lifecycle
-     * must actually reach the game log.
+     * The plain log4j logger at INFO is used instead of {@code GTLog.conditionalLogger}, which forces Level.OFF, so the
+     * mission lifecycle reaches the game log.
      */
     static final Logger LOGGER = LogManager.getLogger("Voidcraft USS");
 
     /**
-     * The interval in MTE TICKS between per-ship progress heartbeats (100 ticks = 5 in-game seconds): a line per
-     * in-flight ship at most every 100 ticks keeps the game log informative without per-tick spam.
+     * The interval in MTE ticks between per-ship progress heartbeats keeps the game log informative by limiting each
+     * in-flight ship line to one per interval and avoiding per-tick spam.
      */
     static final long PROGRESS_LOG_INTERVAL = 100L;
 
     /**
-     * Ticks since the last progress heartbeat — a counter kept by {@link #tickShips()} (advanced once per machine
-     * tick while at least one ship is in flight, reset while none is): the heartbeat is the tick on which it
-     * reaches {@link #PROGRESS_LOG_INTERVAL}.
+     * The ticks since the last progress heartbeat are kept by {@link #tickShips()}. The counter advances once per
+     * machine tick while at least one ship is in flight and resets while the fleet is empty. The heartbeat occurs when
+     * the counter reaches {@link #PROGRESS_LOG_INTERVAL}.
      */
     long progressLogTicks = 0L;
 
     /**
-     * Per-base launch countdown (the Dyson Swarm pass): ship UUID -> machine ticks until its next Satellite Rail
-     * Launcher launch. Kept by {@link #tickSatelliteLauncher(VoidcraftActiveShip)}; cleared when the star burns
-     * out (every mission in flight is lost).
+     * The per-base launch countdown maps ship UUID to machine ticks until the next Satellite Rail Launcher launch. It
+     * is kept by {@link #tickSatelliteLauncher(VoidcraftActiveShip)} and cleared when the star burns out, which loses
+     * every mission in flight.
      */
     final java.util.Map<String, Long> satelliteLaunchCountdowns = new java.util.HashMap<>();
 
     /**
-     * Per-base infrastructure-builder countdown (the infrastructure-builder pass): ship UUID + '#' + type ->
-     * machine ticks until the base's next structure unit. Kept by
-     * {@link #tickInfrastructureBuilder(VoidcraftActiveShip)}; cleared with the fleet.
+     * The per-base infrastructure-builder countdown maps ship UUID, hash, and type to machine ticks until the base next
+     * structure unit. It is kept by {@link #tickInfrastructureBuilder(VoidcraftActiveShip)} and cleared with the fleet.
      */
     final java.util.Map<String, Long> infraBuildCountdowns = new java.util.HashMap<>();
 
     // endregion
 
-    // NBT tag names (voidcraft "vc_" naming convention).
+    // NBT tag names use the voidcraft "vc_" naming convention.
     private static final String USS_NBT_TAG = "vc_uss";
     private static final String ANIMATIONS_ENABLED_NBT_TAG = "vc_animations_enabled";
-    /** Phase 4 pass 4: NBTTagList of in-flight ships (slot order); the render anchors are derived, not stored. */
+    /**
+     * Phase 4 pass 4 stores an NBTTagList of in-flight ships in slot order, and the render anchors are derived rather
+     * than stored.
+     */
     private static final String ACTIVE_SHIPS_NBT_TAG = "vc_active_ships";
-    /** NBTTagList of Voidbase construction sites (anchor + per-part delivered counts). */
+    /** The NBTTagList contains Voidbase construction sites with anchor and per-part delivered counts. */
     private static final String BASE_SITES_NBT_TAG = "vc_uss_base_sites";
     /**
-     * NBTTagList of the in-flight SEND / TAKE transfers: one entry per transfer carrying the executing ship's
-     * uuid, the target ship's uuid + name, and the transfer's own state (see
-     * {@link USSCargoTransfer#writeToNBT}).
+     * The NBTTagList contains in-flight SEND and TAKE transfers. Each entry has the source ship uuid, target ship uuid
+     * and name, and the transfer state through {@link USSCargoTransfer#writeToNBT}.
      */
     private static final String CARGO_TRANSFERS_NBT_TAG = "vc_cargo_transfers";
     private static final String CARGO_TRANSFER_SRC_UUID_NBT_TAG = "vc_tr_src_uuid";
@@ -394,17 +400,16 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
     private static final String CARGO_TRANSFER_LEG_NBT_TAG = "vc_tr_leg";
     private static final String CARGO_TRANSFER_STAR_NBT_TAG = "vc_tr_star";
     /**
-     * NBTTagList of the in-flight REPAIR sessions: one entry per session carrying the executing entity's uuid,
-     * the target entity's uuid, and the pacing countdown.
+     * The NBTTagList contains in-flight REPAIR sessions. Each entry has the source entity uuid, target entity uuid, and
+     * pacing countdown.
      */
     private static final String REPAIRS_NBT_TAG = "vc_uss_repairs";
     private static final String REPAIR_SRC_UUID_NBT_TAG = "vc_rp_src_uuid";
     private static final String REPAIR_TGT_UUID_NBT_TAG = "vc_rp_tgt_uuid";
     private static final String REPAIR_TICKS_NBT_TAG = "vc_rp_ticks";
     /**
-     * NBTTagList of the in-flight STABILIZE windows: one entry per window carrying the executing base's uuid,
-     * the remaining duration, the Field Generator countdown, and the last consumed Field Generator's tier (the
-     * window's weight).
+     * The NBTTagList contains in-flight STABILIZE windows. Each entry has the source base uuid, remaining duration,
+     * Field Generator countdown, and last consumed Field Generator tier as the window weight.
      */
     private static final String STABILIZES_NBT_TAG = "vc_uss_stabilizes";
     private static final String STABILIZE_SRC_UUID_NBT_TAG = "vc_st_src_uuid";
@@ -415,10 +420,10 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
     // Multiblock structure.
 
     /**
-     * The Voidcraft structure: the legacy sphere scaled 2x about its center (65x65x65) with the gaps closed — every
-     * cell between two (or four, or eight) legacy blocks is filled, so lines stay lines, panels stay solid and the
-     * whole structure stays one face-connected piece (see {@link USSStructureShape#scale2x}). The {@code ~}
-     * controller slot lands at (32,32,0), the anchor.
+     * The Voidcraft structure is the legacy sphere scaled two times about the sphere center with the gaps closed. Every
+     * cell between two, four, or eight legacy blocks is filled, so lines stay lines, panels stay solid, and the whole
+     * structure stays one face-connected piece through {@link USSStructureShape#scale2x}. The {@code ~} controller slot
+     * lands at the anchor position.
      */
     private static final String[][] STRUCTURE_SHAPE = USSStructureShape.VOIDCRAFT;
 
@@ -490,7 +495,7 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
                     t -> t.timeAccelerationFieldMetadata)))
         .build();
 
-    // Region machine logic.
+    // Machine logic and tick handling are in this region.
 
     @Override
     public IStructureDefinition<MTEUnstableSolarSystem> getStructure_EM() {
@@ -511,9 +516,8 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
     }
 
     /**
-     * Same structural rules as the legacy EoH (copied verbatim): 32,32,0 anchor (pass 12: the legacy 16,16,0 scaled
-     * 2× with the 65×65×65 shape), no CRIb, no energy hatches, exactly 1 non-stocking input bus, 2 non-stocking
-     * input hatches, 1 output bus, 1 output hatch.
+     * The structural rules match the legacy EoH, with the anchor at the scaled position, no CRIb, no energy hatches,
+     * exactly one non-stocking input bus, two non-stocking input hatches, one output bus, and one output hatch.
      */
     @Override
     public void checkMachine(IGregTechTileEntity iGregTechTileEntity, ItemStack itemStack,
@@ -522,20 +526,20 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
         timeAccelerationFieldMetadata = -1;
         stabilisationFieldMetadata = -1;
 
-        // Check structure of multi.
+        // Check the multiblock structure.
         if (!checkPiece(STRUCTURE_PIECE_MAIN, 32, 32, 0, errors)) return;
 
-        // Make sure there are no Crafting Input Buffers/Buses/Slaves.
+        // Reject Crafting Input Buffers, Buses, and Slaves.
         if (!mDualInputHatches.isEmpty()) {
             errors.add(StructureErrors.of("GT5U.gui.text.structure_error.crib_not_allowed"));
         }
 
-        // Make sure there are no energy hatches (the Phase 6 energy model uses the global energy map, not hatches).
+        // Reject energy hatches because the Phase 6 energy model uses the global energy map.
         if (!mEnergyHatches.isEmpty() || !mExoticEnergyHatches.isEmpty()) {
             errors.add(StructureErrorRegistry.NO_ENERGY_HATCH_NEEDED);
         }
 
-        // Check there is 1 input bus, and it is not a stocking input bus.
+        // Check that there is one input bus and that the bus is not a stocking input bus.
         {
             if (mInputBusses.size() != 1) {
                 errors.add(StructureErrors.hatchCount(ErrorType.NOT_MATCH, InputBus, mInputBusses.size(), 1));
@@ -572,14 +576,13 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
     }
 
     /**
-     * Right-click handling: a registered debug item applies its effect to the machine; otherwise insert the USS
-     * Controller into the empty controller slot (sneak or plain right-click with the item in hand); otherwise the
-     * machine UI.
+     * Right-click handling has three cases: a registered debug item effect, USS Controller insertion into the empty
+     * controller slot when the item is in hand, and the machine UI.
      */
     @Override
     public boolean onRightclick(IGregTechTileEntity aBaseMetaTileEntity, EntityPlayer aPlayer) {
-        // A registered debug item applies its effect to the machine instead of opening the UI (server side —
-        // the star state is server-authoritative).
+        // A registered debug item effect is applied to the machine, and the UI remains closed. The star state is
+        // server-authoritative.
         VoidcraftDebugEffectRegistry.Effect debugEffect = VoidcraftDebugEffectRegistry.effectFor(aPlayer.getHeldItem());
         if (debugEffect != null) {
             if (aBaseMetaTileEntity.isServerSide()) {
@@ -622,11 +625,11 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
 
     @Override
     public CheckRecipeResult checkProcessing_EM() {
-        // Not a recipe machine — the star lifecycle runs in onPostTick. (NO_RECIPE = normal idle.)
+        // The star lifecycle runs in onPostTick, and NO_RECIPE is the normal idle result.
         return CheckRecipeResultRegistry.NO_RECIPE;
     }
 
-    // Region star state machine.
+    // Star state machine logic is in this region.
 
     @Override
     public void onPostTick(IGregTechTileEntity aBaseMetaTileEntity, long aTick) {
@@ -644,13 +647,13 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
             if (aTick % 20 == 0) {
                 aBaseMetaTileEntity.markDirty();
             }
-            // A system resumed after a pause (stopMachine hid the render block): bring the star back.
+            // A system resumed after a pause brings the star back when the render block was hidden by stopMachine.
             if (animationsEnabled && !renderSync.hasRenderBlock()) {
                 renderSync.createRenderBlock(uss.getTier());
             }
-            // The virtual orbit clock (the orbit time base, server and client): +1 per tick normally, proportionally
-            // more during a stellar-acceleration second — the acceleration's first/last second ramp the rate up /
-            // down (fractional per-tick advance, accumulated into the whole-tick clock).
+            // The virtual orbit clock is the orbit time base for server and client. It advances by one per tick
+            // normally and proportionally more during a stellar-acceleration second, with the first and last second
+            // ramping the rate up or down through a fractional per-tick advance accumulated into the whole-tick clock.
             orbitFractionalAccumulator += USSStellarEvolution.orbitAdvanceSmoothed(
                 USSStellarEvolution.orbitAdvancePerTick(lastAccelerationSecondMB),
                 accelPhase,
@@ -659,7 +662,7 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
             orbitFractionalAccumulator -= orbitAdvance;
             uss = uss.withVirtualTime(uss.getVirtualTime() + orbitAdvance);
             tickStellarAcceleration();
-            // The star burns: one machine tick of lifespan per tick (no power draw yet — Phase 6).
+            // The star burns at one machine tick of lifespan per tick, with placeholder power draw for Phase 6.
             long remaining = uss.getLifespanRemaining() - 1;
             if (remaining <= 0) {
                 starExpires();
@@ -668,26 +671,26 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
                 infrastructure.tickStarInfrastructure();
                 infrastructure.tickInjector();
                 fleet.tickShips();
-                // The client extrapolates the orbit clock at the normal rate from the last sync — re-sync every
-                // tick while the clock runs faster than the world (an active stellar-acceleration second).
+                // The orbit clock is extrapolated by the client at the normal rate from the last sync and is re-synced
+                // every tick while the clock runs faster than the world during an active stellar-acceleration second.
                 if (lastAccelerationSecondMB > 0L) {
                     renderSync.syncOrbitClock();
                 }
             }
             renderSync.reapplyStarRenderState();
         } else if (getControllerSlot() != null) {
-            // COLD + controller in slot + structure valid → ignite.
+            // A cold system with a controller in the slot and a valid structure ignites.
             igniteStar();
         }
     }
 
     /**
-     * Stellar acceleration (every machine tick while the star is ignited): every
-     * {@link USSConstants#ACCELERATION_INTERVAL_TICKS} ticks drain ALL the Tachyon Rich Temporal Fluid out of the
-     * input hatches. A non-empty second shortens the star's lifespan by the square root of the drained amount
-     * (minimum 1 tick) and wipes the entire fleet — ships AND voidbases ({@link #discardAllShips()}); the star, the
-     * planets and the infrastructure registrations persist, and the virtual orbit clock runs at the proportional
-     * rate during that second.
+     * Stellar acceleration runs every machine tick while the star is ignited. All Tachyon Rich Temporal Fluid is
+     * drained from the input hatches at the interval given by {@link USSConstants#ACCELERATION_INTERVAL_TICKS}. A
+     * non-empty second shortens the star lifespan by the square root of the drained amount with a minimum of one tick
+     * and wipes the entire fleet, including ships and Voidbases through {@link #discardAllShips()}. The star, planets,
+     * and infrastructure registrations persist, and the virtual orbit clock runs at the proportional rate during that
+     * second.
      */
     private void tickStellarAcceleration() {
         if (++accelerationTicks < USSConstants.ACCELERATION_INTERVAL_TICKS) {
@@ -703,8 +706,8 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
         int lost = activeShips.size();
         long reduction = USSStellarEvolution.lifespanReductionPerSecond(consumed);
         uss = uss.withLifespan(uss.getLifespanRemaining() - reduction);
-        // Orbit-clock phase of the window this drain starts (its rate applies from the next tick): ramp up on the
-        // first acceleration second, ramp down on the last — the one the star's lifespan runs out within.
+        // The orbit-clock phase of the window started by this drain applies from the next tick, with ramp up on the
+        // first acceleration second and ramp down on the last second when the star lifespan runs out.
         if (!accelerationActive) {
             accelerationActive = true;
             accelPhase = USSStellarEvolution.AccelerationPhase.RAMP_UP;
@@ -727,10 +730,10 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
     }
 
     /**
-     * Drain ALL the Tachyon Rich Temporal Fluid out of the input hatches (the acceleration feed — the same
-     * input-hatch drain pattern as the Gateway's launch fuel).
+     * All Tachyon Rich Temporal Fluid is drained from the input hatches as the acceleration feed, using the same
+     * input-hatch drain pattern as the Gateway launch fuel.
      *
-     * @return the mB drained
+     * @return the drained mB
      */
     private long drainTachyonFluid() {
         Fluid tachyon = Materials.Time.getMolten(1)
@@ -750,21 +753,21 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
     }
 
     /**
-     * Ignite the star with the star class carried by the controller item in the controller slot (Phase 4 pass 1 —
-     * the ITEM decides the star type; the structure's tier sets the star's rendering size, and the star type
-     * decides the planet system a Miner can work). An unrecognized item in the slot leaves the star cold and keeps
-     * the item.
+     * The star is ignited with the star class provided by the controller item in the controller slot. The item is used
+     * for the star type, the structure tier is used for the star rendering size, and the star type is used for the
+     * planet system a Miner can work. When an unrecognized item is in the slot, the star remains cold and the item
+     * remains in the slot.
      */
     private void igniteStar() {
         USSStarType starType = ItemUSSController.starTypeOf(getControllerSlot());
         if (starType == null) {
-            return; // not a controller — the star stays COLD, the slot keeps whatever is in it
+            return; // the star remains COLD and the item remains in the slot for an unrecognized item
         }
         int tier = USSConstants.clampTier(spacetimeCompressionFieldMetadata);
         uss = VoidcraftUSS.ignite(tier, starType, System.currentTimeMillis());
-        // The virtual orbit clock starts at the current world tick: the planet phases stay continuous with the
-        // old world-time clock (acceleration only ever ADDS extra ticks on top), and the client's extrapolation
-        // (synced clock + world ticks since the sync) stays exact.
+        // The virtual orbit clock starts at the current world tick so the planet phases stay continuous with the legacy
+        // world-time clock. Acceleration only adds extra ticks on top, and the client extrapolation using the synced
+        // clock plus world ticks since the sync stays exact.
         IGregTechTileEntity igniteBase = getBaseMetaTileEntity();
         if (igniteBase != null && igniteBase.getWorld() != null) {
             uss = uss.withVirtualTime(
@@ -778,18 +781,18 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
     }
 
     /**
-     * The star's lifespan has expired — the expiry pipeline: the system's primary fraction, size factor and the
-     * infrastructure BUILT around the targets decide the OUTCOME (the star evolves to a new class and auto-ignites
-     * on the same controller, upgraded — or the system terminates: controller consumed, star cold); the Spacetime
-     * yield is paid out with the Universium conversion on the scanned ripples. Both paths wipe the fleet and the
-     * system's internal state (the model swap — the injector buffer, the star size, the Dyson count, the scanned
-     * ripples — is gone with the old system).
+     * The star lifespan has expired. The expiry pipeline uses the system primary fraction, size factor, and built
+     * infrastructure around the targets to decide the outcome. The star can evolve to a new class and auto-ignite on
+     * the same upgraded controller, or the system can terminate with the controller consumed and the star cold. The
+     * Spacetime yield is paid out with the Universium conversion on the scanned ripples. The fleet and system internal
+     * state are cleared on both outcome paths, including the injector buffer, star size, Dyson count, and scanned
+     * ripples.
      */
     void starExpires() {
         USSStarType expiring = uss.getStarType();
-        // Capabilities read from what is BUILT (a fully complete shell), not what the bases merely carry: the
-        // expiry conversion counts the active scanned ripples that carry a finished Stabilizer shell, the Lens
-        // when the star's Lens shell is complete.
+        // Capabilities are read from fully complete built shells rather than base blueprint contents. The expiry
+        // conversion counts active scanned ripples with a finished Stabilizer shell and the Lens when the star Lens
+        // shell is complete.
         double renderSize = renderSync.starShellRenderSize();
         USSInfrastructure infra = uss.getInfrastructure();
         int ripples = USSStellarEvolution.activeScannedRipples(getRippleField(), uss.getScannedRipples());
@@ -832,8 +835,8 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
             updateSlots();
         }
 
-        // The yield is far more than an output hatch holds: it waits on the machine and goes to the docked Storage
-        // Bays as fast as they take it (drainExpiryYield) — never voided.
+        // The yield exceeds an output hatch capacity, so the yield remains on the machine and is transferred to the
+        // docked Storage Bays through drainExpiryYield.
         long spacetimeOut = yield - consumed;
         expiryYield.add(USSYieldBuffer.molten(Materials.SpaceTime.mName), spacetimeOut);
         expiryYield.add(USSYieldBuffer.molten(Materials.Universium.mName), universiumMB);
@@ -853,8 +856,9 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
     }
 
     /**
-     * Upgrade the controller in the controller slot to the given star class (the star's evolutions continue on
-     * the same controller item — only the terminal death consumes it).
+     * The controller in the controller slot is upgraded to the given star class so evolutions continue on the same
+     * item,
+     * and only terminal death consumes the item.
      */
     private void upgradeController(USSStarType to) {
         ItemStack stack = mInventory[getControllerSlotIndex()];
@@ -865,8 +869,8 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
     }
 
     /**
-     * How many of the given station infrastructure component the STANDING bases carry — the capability the bases
-     * contribute to the system (the in-world component structures are dormant; the base's blueprint is the record).
+     * The count of the given station infrastructure component contributed by standing bases is the system capability.
+     * The in-world component structures are dormant, and the base blueprint is the record.
      */
     private long infrastructureCount(VoidcraftComponent component) {
         long count = 0L;
@@ -883,12 +887,12 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
     }
 
     /**
-     * The machine stopped (most often a failed structure check — a broken hatch, a partial chunk load at the edge
-     * of the shell). The system is PAUSED, not wiped: the star, the fleet, the bases, the scans, the reserves and
-     * the infrastructure all keep their state, nothing ticks while {@code mMachine} is false (see
-     * {@link #onPostTick}), and the gateways stop launching into it ({@link #canAcceptLaunch}). Only the star's
-     * render block is hidden; it is re-created when the structure forms again. The wipes are reserved for the star's
-     * expiry and for tearing the controller down ({@link #onBlockDestroyed}).
+     * The machine stops, most often because a structure check failed through a broken hatch or partial chunk load at
+     * the shell edge. The system is paused rather than wiped: the star, fleet, bases, scans, reserves, and
+     * infrastructure remain unchanged. Tick processing occurs only while {@code mMachine} is true through
+     * {@link #onPostTick}, and gateway launches into the system are disabled through {@link #canAcceptLaunch}. Only the
+     * star render block is hidden and is re-created when the structure forms again. Wipes are reserved for star expiry
+     * and controller teardown through {@link #onBlockDestroyed}.
      */
     @Override
     public void stopMachine(@Nonnull ShutDownReason reason) {
@@ -910,7 +914,10 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
         renderSync.destroyRenderBlock();
     }
 
-    /** Reset the per-second stellar-acceleration bookkeeping (new star life / star death / machine stop / teardown). */
+    /**
+     * The per-second stellar-acceleration bookkeeping has fresh values on new star life, star death, machine stop, and
+     * teardown.
+     */
     private void resetAccelerationCycle() {
         accelerationTicks = 0L;
         lastAccelerationSecondMB = 0L;
@@ -919,96 +926,100 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
         orbitFractionalAccumulator = 0.0;
     }
 
-    // Region mining mission (Phase 3).
+    // Mining mission logic is in this region.
 
     /**
-     * @return true if the star is currently ignited (the gateway's radius scan uses this).
+     * The gateway radius scan uses the ignition state.
+     *
+     * @return true when the star is currently ignited
      */
     public boolean isStarIgnited() {
         return uss != null && uss.isIgnited();
     }
 
-    /** @return true if at least one ship is currently in flight. */
+    /** @return true when at least one ship is currently in flight */
     public boolean hasActiveShip() {
         return !activeShips.isEmpty();
     }
 
     /**
-     * @return true when the USS can accept another launch (Phase 4 pass 4 — up to
-     *         {@code USSConstants.MAX_SHIPS_PER_USS} ships fly simultaneously). The gateway's radius scan skips
-     *         FULL systems, so a rejected launch (which would already have pulled its cargo from the inputs) can
-     *         only happen on a capacity race, not on the normal "already busy" path.
+     * The USS can accept another launch when a ship slot is free, with up to {@code USSConstants.MAX_SHIPS_PER_USS}
+     * ships flying simultaneously. The gateway radius scan skips full systems, so a rejected launch after cargo was
+     * pulled from the inputs can happen only on a capacity race rather than the normal busy path.
+     *
+     * @return true when another launch can be accepted
      */
     public boolean hasFreeShipSlot() {
         return activeShips.size() < USSConstants.MAX_SHIPS_PER_USS;
     }
 
     /**
-     * @return true when a gateway may launch into this system right now: the structure is formed (a paused system
-     *         — broken structure — keeps its state but accepts no launches), the star is ignited and a ship slot is
-     *         free.
+     * A gateway may launch into this system right now when the structure is formed, the star is ignited, and a ship
+     * slot is free.
+     *
+     * @return true when a gateway may launch into this system
      */
     public boolean canAcceptLaunch() {
         return mMachine && isStarIgnited() && hasFreeShipSlot();
     }
 
-    /** @return the number of ships currently in flight (0…{@code MAX_SHIPS_PER_USS}). */
+    /** Returns the number of fleet entities, including anchored Voidbases. */
     public int getActiveShipCount() {
         return activeShips.size();
     }
 
-    /** @return the ships in flight, in launch order (read-only). */
+    /** @return the launch-ordered in-flight ships as a read-only list */
     public List<VoidcraftActiveShip> getActiveShips() {
         return Collections.unmodifiableList(activeShips);
     }
 
-    /** @return the Voidbase construction sites (read-only). */
+    /** @return the Voidbase construction sites as a read-only list */
     public List<USSBaseSite> getBaseSites() {
         return Collections.unmodifiableList(baseSites);
     }
 
-    /** @return the construction site at the given anchor, or null when there is no site there yet. */
+    /** @return the construction site at the given anchor, or null when the anchor is empty */
     public USSBaseSite getBaseSite(USSBaseAnchor anchor) {
         return fleet.getBaseSite(anchor);
     }
 
     /**
-     * Create (or reuse) the construction site at the anchor from the mission blueprint's parts needs (one site
-     * per anchor). The site carries the FULL requirement — the CONSTRUCT leg credits it part by part from the
-     * constructor's hold.
+     * The construction site at the anchor is created or reused from the mission blueprint parts needs, with one site
+     * per anchor. The site contains the full requirement. The CONSTRUCT leg writes parts from the constructor inventory
+     * to the site.
      *
-     * @return the site (freshly created, or the existing one)
+     * @return the site, either freshly created or the existing one
      */
     public USSBaseSite createOrGetBaseSite(USSBaseAnchor anchor, VoidcraftBlueprint blueprint, String name) {
         return fleet.createOrGetBaseSite(anchor, blueprint, name);
     }
 
-    /** Remove a completed site (the base spawned in its place). */
+    /** A completed site is removed after the base spawns at the anchor. */
     public void completeBaseSite(USSBaseAnchor anchor) {
         fleet.completeBaseSite(anchor);
     }
 
-    /** @return the base standing at the given anchor (one base per anchor), or null. */
+    /** Returns the base at the given anchor, or null when the fleet lookup returns null. */
     public VoidcraftActiveShip getBase(USSBaseAnchor anchor) {
         return fleet.getBase(anchor);
     }
 
     /**
-     * Join a completed Voidbase to the fleet at its anchor: the unified entity (anchor set, speed 0) enters
-     * {@link #activeShips} — the fleet cap counts it — with a pilot running its station program (the digitized
-     * controller program), and its construction site is removed. No-op when a base already stands there or the
-     * fleet is full.
+     * A completed Voidbase joins the fleet at the anchor of the base as the unified entity with anchor set and speed 0.
+     * The entity enters {@link #activeShips}, counts toward the fleet cap, and has a pilot running the station program
+     * from the digitized controller program. The construction site is removed. The operation is a no-op when a base
+     * already stands at the anchor or the fleet is full.
      *
-     * @param entity the base entity (created via {@link VoidcraftActiveShip#spawnBase})
+     * @param entity the base entity created through {@link VoidcraftActiveShip#spawnBase}
      */
     public void spawnBase(VoidcraftActiveShip entity) {
         fleet.spawnBase(entity);
     }
 
     /**
-     * The system's planets (Phase 4 pass 3): a deterministic pure function of the star's TYPE and ignition
-     * timestamp — the same list the Miner works (cargo), the render TE draws (its explicit planet system) and the
-     * infodata displays. Empty while the star is COLD.
+     * The system planets are a deterministic pure function of the star type and ignition timestamp. The same list is
+     * used by the Miner for cargo, the render tile entity for the explicit planet system, and the infodata displays.
+     * The list is empty while the star is COLD.
      *
      * @see USSPlanets#generate(USSStarType, long)
      */
@@ -1016,7 +1027,8 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
         if (uss == null || !uss.isIgnited()) {
             return Collections.emptyList();
         }
-        // A pure function of (star type, ignition time): generated once per system, not on every call.
+        // The planets are a pure function of star type and ignition time, generated once per system rather than on
+        // every call.
         if (cachedPlanets == null || cachedSystemType != uss.getStarType()
             || cachedPlanetsIgnitedAt != uss.getIgnitedAt()) {
             cachedPlanets = Collections
@@ -1027,7 +1039,7 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
         return cachedPlanets;
     }
 
-    /** The system's planets and ripple field, cached per (star type, ignition time). */
+    /** The system planets and ripple field are cached per star type and ignition time. */
     private List<USSPlanets.USSPlanet> cachedPlanets;
     private USSStarType cachedSystemType;
     private long cachedPlanetsIgnitedAt;
@@ -1036,10 +1048,10 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
     private long cachedRipplesIgnitedAt;
 
     /**
-     * The system's spacetime-ripple FIELD (the Explorer pass): a deterministic pure function of the star's TYPE and
-     * ignition timestamp — the same 343-point grid the Explorers scan (mechanics) and the client renders (the three
-     * shells). The SCAN STATE (which points are revealed) lives on the {@link VoidcraftUSS} model (see
-     * {@link #uss}), not here. Null while the star is COLD.
+     * The system spacetime-ripple field is a deterministic pure function of the star type and ignition timestamp. The
+     * same point grid is scanned by Explorers and rendered by the client through three shells. The scan state,
+     * including which points are revealed, lives on the {@link VoidcraftUSS} model through {@link #uss}. The field is
+     * null while the star is COLD.
      *
      * @see USSRipples#generate(USSStarType, long)
      */
@@ -1057,24 +1069,25 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
     }
 
     /**
-     * Launch a mission with the given ship payload (called by the {@code MTEVoidcraftGateway} after validating the
-     * ship).
+     * A mission is launched with the given ship payload after the {@code MTEVoidcraftGateway} validates the ship.
      *
      * <p>
-     * Programming framework (Phase C): the ship no longer gets a mission TARGET at launch — it gets a PILOT that
-     * runs the ship's PROGRAM (the controller's instruction list, carried in the payload's
-     * {@code vc_program} tag). The ship starts HOLDING at its launch origin (the gateway, in fleet-anchor
-     * coordinates) and moves only when its program tells it to. A ship without a program holds forever (the
-     * program UI is the next pass).
+     * In the Phase C programming framework, the ship receives a pilot instead of a mission target at launch. The pilot
+     * runs the ship program, which is the controller instruction list specified in the payload {@code vc_program} tag.
+     * The ship starts in a stationary state at the launch origin, the gateway in fleet-anchor coordinates, and movement
+     * follows the ship program. A ship with an empty program remains stationary while the program UI is implemented in
+     * the next pass.
      *
-     * @param payload    the ship payload — the item's tag compound (blueprint + denormalized stats, vc_* keys at its
-     *                   top level, + the optional vc_program), as written by the Assembler and read back by
+     * @param payload    the ship payload item tag compound with blueprint, denormalized stats, vc_* keys at the top
+     *                   level, and the optional vc_program, as written by the Assembler and read back by
      *                   {@code VoidcraftNbt}
-     * @param gatewayPos gateway world position (the OUTBOUND/RETURNING endpoint + the surviving ship's
-     *                   re-emission target) — carried by the SHIP, so each mission routes back to its own launcher
-     * @param bayPos     storage-bay world position (the cargo delivery target) — carried by the SHIP
-     * @return true when the ship is in flight; false when the USS rejects the launch (cold star, full, or invalid
-     *         payload)
+     * @param gatewayPos the gateway world position used as the OUTBOUND and RETURNING endpoint and the surviving ship
+     *                   re-emission target. The position is associated with the ship so each mission routes back to the
+     *                   launcher for that mission
+     * @param bayPos     the storage-bay world position used as the cargo delivery target. The position is associated
+     *                   with the ship
+     * @return true when the ship is in flight, or false when the USS rejects the launch because the star is cold, the
+     *         fleet is full, or the payload is invalid
      */
     public boolean launchShip(NBTTagCompound payload, int[] gatewayPos, int[] bayPos) {
         boolean launched = fleet.launchShip(payload, gatewayPos, bayPos);
@@ -1088,10 +1101,10 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
     }
 
     /**
-     * Launch a ship through a gateway that gives it a transit boost (a ship with room to spare in the gateway's
-     * opening enters and leaves the system faster, see {@code GatewayLayout.transitBoost}).
+     * A ship is launched through a gateway with a transit boost, so a ship with room to spare in the gateway opening
+     * enters and leaves the system faster through {@code GatewayLayout.transitBoost}.
      *
-     * @param transitBoost the speed multiplier of the legs entering and leaving the system (&gt;= 1)
+     * @param transitBoost the speed multiplier of the legs entering and leaving the system, at least 1
      */
     public boolean launchShip(NBTTagCompound payload, int[] gatewayPos, int[] bayPos, int transitBoost) {
         boolean launched = fleet.launchShip(payload, gatewayPos, bayPos, transitBoost);
@@ -1104,21 +1117,20 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
         return launched;
     }
 
-    // region USSPilotWorld (programming framework, Phase C — the game seam the pilots run against)
+    // region USSPilotWorld uses the Phase C programming framework game seam against which the pilots run.
 
     /**
-     * A ship's WORK leg just completed (the pilot calls this EXACTLY ONCE per work leg — its side-effect fires
-     * here). The yield is keyed by the leg's WORK KIND (owned by the work command that started the leg):
+     * A ship WORK leg just completed, and the pilot calls this method exactly once per work leg so the side effect
+     * fires here. The yield is keyed by the leg work kind, which is owned by the work command that started the leg:
      * <ul>
-     * <li>MINE — the current target planet's registered ores (the reserve depletes), clamped by the ship's hold;
-     * a non-planet target (a MINE at the star / a ripple) delivers nothing but logs the reason;</li>
-     * <li>SCAN — the current ripple point is REVEALED (the yield is the reveal itself, not cargo); a non-ripple
-     * target logs the reason;</li>
-     * <li>SIPHON — the star's produced fluids (each capped by the star's remaining fluid reserve — the reserve
-     * depletes) when the target is the star; anything else logs the reason.</li>
+     * <li>MINE delivers the current target planet registered ores with reserve depletion, clamped by the ship cargo
+     * capacity. A non-planet target at the star or a ripple logs the reason without delivering cargo.</li>
+     * <li>SCAN reveals the current ripple point, and the yield is the reveal itself. A non-ripple target logs the
+     * reason.</li>
+     * <li>SIPHON produces star fluids when the target is the star, with each fluid capped by the remaining fluid
+     * reserve and reserve depletion. Any other target logs the reason.</li>
      * </ul>
-     * A Voidbase construction mission carries no cargo either (its parts are drawn from the hold in flight by the
-     * CONSTRUCT leg).
+     * A Voidbase construction mission uses parts drawn from the ship cargo in flight by the CONSTRUCT leg.
      */
     @Override
     public void onWorkComplete(VoidcraftActiveShip ship, int workKind, String targetKind, int targetIndex) {
@@ -1130,8 +1142,9 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
     }
 
     /**
-     * Store a work yield's filled hold on the ship and derive the deliverable cargo from it (the hold is the source
-     * of truth — "mining fills their internal cargo capacity, and they cannot mine if it is full").
+     * The work yield filled cargo capacity is assigned to the ship, and the deliverable cargo is derived from the
+     * capacity. The capacity is the source of truth because mining fills internal cargo capacity and mining stops when
+     * the capacity is full.
      */
     void loadHold(VoidcraftActiveShip ship, CargoHold hold) {
         if (hold == null) {
@@ -1172,178 +1185,178 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
     }
 
     /**
-     * @return the current star's satellite capacity (0 when the star is not ignited)
+     * @return the current star satellite capacity, or 0 when the star is not ignited
      */
     public long starSatelliteCapacity() {
         return infrastructure.starSatelliteCapacity();
     }
 
     /**
-     * @return the current star's satellite count (0 when there is no swarm)
+     * @return the current star satellite count, or 0 when the swarm is empty
      */
     public long starSatelliteCount() {
         return infrastructure.starSatelliteCount();
     }
 
     /**
-     * Debug path: add Dyson Swarm satellites to this star (no resource cost), clamped by the remaining capacity.
+     * Dyson Swarm satellites are added to this star by the debug path without resource cost, clamped by the remaining
+     * capacity.
      *
      * @param amount the satellites to add
-     * @return the satellites actually added (0 when the star is not ignited, the swarm is saturated, or the
-     *         amount is non-positive)
+     * @return the satellites actually added, or 0 when the star is not ignited, the swarm is saturated, or the amount
+     *         is non-positive
      */
     public long debugAddDysonSatellites(long amount) {
         return debugTools.debugAddDysonSatellites(amount);
     }
 
     /**
-     * Debug path: add units to the star's non-Dyson infrastructure shell (the Stellar Injector or the Stellar
-     * Gravitational Lens — no resource cost), clamped by the remaining capacity.
+     * The debug path adds units to the star non-Dyson infrastructure shell, either the Stellar Injector or Stellar
+     * Gravitational Lens, without resource cost and clamped by the remaining capacity.
      *
-     * @param type   the shell's type (a star-scale type)
+     * @param type   the shell type, which is a star-scale type
      * @param amount the units to add
-     * @return the units actually added (0 when the star is not ignited, the shell is saturated, or the amount is
-     *         non-positive)
+     * @return the units actually added, or 0 when the star is not ignited, the shell is saturated, or the amount is
+     *         non-positive
      */
     public long debugAddStarShellUnits(int type, long amount) {
         return debugTools.debugAddStarShellUnits(type, amount);
     }
 
     /**
-     * Debug path: one cycle of the Stellar Injector's size step with no tick pacing and no resource cost — the
-     * injector buffer is bypassed. Requires the star's shell to be fully built and the star below its size cap.
+     * The debug path performs one Stellar Injector size step without tick pacing or resource cost, and the injector
+     * buffer is skipped. The star shell must be fully built and the star must be below the size cap of the star.
      *
-     * @return the star's new size (0.0 when nothing was stepped)
+     * @return the star new size, or 0.0 when the size is unchanged
      */
     public double debugStepInjector() {
         return debugTools.debugStepInjector();
     }
 
     /**
-     * @return the star's current size (0.0 when not ignited)
+     * @return the star current size, or 0.0 when not ignited
      */
     public double starSize() {
         return infrastructure.starSize();
     }
 
     /**
-     * @return the star's size cap — 1.5× the original sampled size (0.0 when not ignited)
+     * @return the star size cap, or 0.0 when not ignited
      */
     public double starSizeCap() {
         return infrastructure.starSizeCap();
     }
 
     /**
-     * @return the remaining fraction (0..1) of the star's primary material reserve (1.0 when not ignited)
+     * @return the remaining fraction from 0 to 1 of the star primary material reserve, or 1.0 when not ignited
      */
     public double starPrimaryFraction() {
         return infrastructure.starPrimaryFraction();
     }
 
     /**
-     * Debug path: deplete a fraction of the star's PRIMARY material reserve — the stellar evolution's
-     * {@code primaryFraction} read (no resource cost). Each primary material loses the fraction of its
-     * ignition-time amount (clamped at 0); a never-siphoned star starts from the full reserve.
+     * A fraction of the star PRIMARY material reserve is depleted by the debug path, using the stellar evolution
+     * {@code primaryFraction} read without resource cost. Each primary material loses the fraction of the ignition-time
+     * amount, clamped at 0. A star that was never siphoned starts from the full reserve.
      *
-     * @param fraction the depletion fraction (negative clamped to 0)
-     * @return the units depleted across all materials (0 when not ignited or nothing left to deplete)
+     * @param fraction the depletion fraction, with negative values clamped to 0
+     * @return the units depleted across all materials, or 0 when the star is not ignited or the reserve is empty
      */
     public long debugDepleteStarPrimary(double fraction) {
         return debugTools.debugDepleteStarPrimary(fraction);
     }
 
     /**
-     * Debug path: reveal (scan) the first ripple whose Continuum Stabilizer shell is not fully built and add units
-     * there (no resource cost) — the target's saturation moves the effect to the next ripple.
+     * The first ripple whose Continuum Stabilizer shell is incomplete is revealed by the debug path, and units are
+     * added there without resource cost. A saturated target moves the effect to the next ripple.
      *
-     * @param amount the units to add (clamped by that shell's remaining capacity)
-     * @return the units actually added (0 when the star is not ignited, no ripple has shell room, or the amount is
-     *         non-positive)
+     * @param amount the units to add, clamped by the shell remaining capacity
+     * @return the units actually added, or 0 when the star is not ignited, every ripple shell is saturated, or the
+     *         amount is non-positive
      */
     public long debugAddStabilizerToNextRipple(long amount) {
         return debugTools.debugAddStabilizerToNextRipple(amount);
     }
 
     /**
-     * @return the index of the first ripple whose Continuum Stabilizer shell is not fully built (-1 when the star
-     *         is not ignited or every ripple's shell is full)
+     * @return the index of the first ripple whose Continuum Stabilizer shell is incomplete, or -1 when the star is not
+     *         ignited or every ripple shell is full
      */
     public int debugStabilizerTargetRipple() {
         return debugTools.debugStabilizerTargetRipple();
     }
 
     /**
-     * @param type  the shell's type
-     * @param kind  the target kind (the star, or a ripple point by index)
-     * @param index the ripple point index (ignored for the star)
-     * @return the built unit count of that shell (0 when the star is not ignited or none is built)
+     * @param type  the shell type
+     * @param kind  the target kind, either the star or a ripple point by index
+     * @param index the ripple point index, which is ignored for the star
+     * @return the built unit count of that shell, or 0 when the star is not ignited or the shell is empty
      */
     public long infraShellCount(int type, int kind, int index) {
         return infrastructure.infraShellCount(type, kind, index);
     }
 
     /**
-     * @param type  the shell's type
-     * @param kind  the target kind (the star, or a ripple point by index)
-     * @param index the ripple point index (ignored for the star)
-     * @return the build capacity of that shell (0 when the star is not ignited or the type does not build there)
+     * @param type  the shell type
+     * @param kind  the target kind, either the star or a ripple point by index
+     * @param index the ripple point index, which is ignored for the star
+     * @return the build capacity of that shell, or 0 when the star is not ignited or the type does not build there
      */
     public long infraShellCapacity(int type, int kind, int index) {
         return infrastructure.infraShellCapacity(type, kind, index);
     }
 
     /**
-     * @return the ripple points of the field (0 when the star is not ignited or the field is absent)
+     * @return the ripple points of the field, or 0 when the star is not ignited or the field is absent
      */
     public int ripplePointCount() {
         return infrastructure.ripplePointCount();
     }
 
     /**
-     * @return how many of the field's ripple points are revealed (0 when the star is not ignited or the field is
-     *         absent)
+     * @return how many field ripple points are revealed, or 0 when the star is not ignited or the field is absent
      */
     public int rippleRevealedCount() {
         return infrastructure.rippleRevealedCount();
     }
 
     /**
-     * Debug path: reveal (scan) random ripple points — up to {@code count} UNREVEALED ripples picked at random (no
-     * resource cost). A point is revealed exactly once (an already-revealed point is never re-picked).
+     * Random ripple points are revealed by the debug path, up to {@code count} unrevealed ripples picked at random
+     * without resource cost. A point is revealed exactly once, and an already-revealed point is not picked again.
      *
      * @param count the maximum number of ripple points to reveal
-     * @return the ripple points actually revealed (0 when the star is not ignited or every ripple point is already
-     *         revealed)
+     * @return the ripple points actually revealed, or 0 when the star is not ignited or every ripple point is already
+     *         revealed
      */
     public int debugScanRandomRipples(int count) {
         return debugTools.debugScanRandomRipples(count);
     }
 
     /**
-     * Debug path: set the star's size to the injector's cap (1.5× the original sampled size — no resource cost, the
-     * injector's shell and buffer requirements are bypassed).
+     * The star size is set to the injector cap by the debug path without resource cost, and the injector shell and
+     * buffer requirements are skipped.
      *
-     * @return the star's new size (0.0 when the star is not ignited or already at the cap)
+     * @return the star new size, or 0.0 when the star is not ignited or already at the cap
      */
     public double debugSetStarSizeToCap() {
         return debugTools.debugSetStarSizeToCap();
     }
 
     /**
-     * Debug path: set the star's remaining lifespan (no resource cost).
+     * The star remaining lifespan is set by the debug path without resource cost.
      *
      * @param ticks the new remaining lifespan in machine ticks
-     * @return the new remaining lifespan (0 when the star is not ignited or the ticks are non-positive)
+     * @return the new remaining lifespan, or 0 when the star is not ignited or the ticks are non-positive
      */
     public long debugSetLifespanTicks(long ticks) {
         return debugTools.debugSetLifespanTicks(ticks);
     }
 
     /**
-     * Debug path: force the star's expiry NOW (the expiry pipeline runs on the spot — evolution auto-ignites the
-     * new star on the upgraded controller, or the system terminates and the controller is consumed).
+     * The debug path forces star expiry immediately. The expiry pipeline runs on the spot, with evolution auto-igniting
+     * the new star on the upgraded controller or the system terminating and consuming the controller.
      *
-     * @return true when the expiry pipeline ran (false when the star is not ignited)
+     * @return true when the expiry pipeline ran, or false when the star is not ignited
      */
     public boolean debugForceExpiry() {
         return debugTools.debugForceExpiry();
@@ -1361,7 +1374,7 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
         return shipActions.constructTick(ship, targetKind, targetIndex);
     }
 
-    // region ship-to-ship cargo transfer (SEND / TAKE — the USSPilotWorld seams)
+    // region ship-to-ship cargo transfer uses the SEND and TAKE USSPilotWorld seams.
 
     @Override
     public boolean cargoTransferStart(VoidcraftActiveShip ship, int commandId, String target, long amount,
@@ -1394,9 +1407,7 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
         return shipActions.stabilizeTick(ship);
     }
 
-    /**
-     * The MTE of the given type at a world position (null-safe).
-     */
+    /** The MTE of the given type at a world position is returned with null safety. */
     <T> T mteAt(World world, int[] pos, Class<T> type) {
         if (world == null || pos == null) {
             return null;
@@ -1409,11 +1420,11 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
     }
 
     /**
-     * The fleet-hologram anchor (Phase 4 pass 5 — ONE per USS, not per ship): the EoH render position, 32 behind
-     * the controller (pass 12: the legacy 16 offset scaled 2× with the 65×65×65 shape), plus two blocks up so it
-     * does not collide with the star render block. The WHOLE fleet (dozens–hundreds of ships) lives in this one
-     * block's TE as an entry list; the ships themselves hover at their per-mission target CLIENT-side (see
-     * {@link USSFleetOrbit}), so no per-ship world blocks are needed anymore.
+     * The fleet-hologram anchor uses Phase 4 pass 5 with one anchor per USS rather than one per ship. The anchor is at
+     * the EoH render position behind the controller with an additional upward offset so the anchor and star render
+     * block occupy separate positions. The whole fleet is stored in this one block tile entity as an entry list, and
+     * the ships hover at their per-mission targets client-side through {@link USSFleetOrbit}, so the design uses only
+     * the single fleet anchor block.
      */
     int[] shipAnchorPos(IGregTechTileEntity base) {
         ForgeDirection back = getExtendedFacing().getRelativeBackInWorld();
@@ -1429,47 +1440,47 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
     }
 
     /**
-     * Register one of this system's gateways (called by a {@code MTEVoidcraftGateway} after its launch-target scan
-     * resolves to this USS). Idempotent in position — re-registering the same block is a no-op. The gateway renders
-     * as a permanent part of the system view, so it is independent of the fleet's ship list.
+     * One of this system gateways is registered by a {@code MTEVoidcraftGateway} after its launch-target scan resolves
+     * to this USS. Registration is idempotent in position, and re-registering the same block is a no-op. The gateway
+     * renders as a permanent part of the system view and is independent of the fleet ship list.
      *
-     * @param x world block x of the gateway
-     * @param y world block y of the gateway
-     * @param z world block z of the gateway
+     * @param x the world block x of the gateway
+     * @param y the world block y of the gateway
+     * @param z the world block z of the gateway
      */
     public void registerGateway(int x, int y, int z) {
         modules.registerGateway(x, y, z);
     }
 
     /**
-     * Register a Storage Bay docked on one of this structure's faces (called by the bay while it is docked).
-     * Idempotent in position.
+     * A Storage Bay docked on the faces of this structure is registered by the bay while docked, with idempotent
+     * position handling.
      */
     public void registerBay(int x, int y, int z) {
         modules.registerBay(x, y, z);
     }
 
     /**
-     * @return the first formed Storage Bay still docked here (the registry is pruned of bays that are gone or no
-     *         longer formed), or null when there is none
+     * @return the first formed Storage Bay still docked here, or null when the registry is empty. The registry is
+     *         pruned of bays that are gone or incomplete
      */
     public MTEVoidcraftStorageBay firstDockedBay() {
         return modules.firstDockedBay();
     }
 
-    /** @return every formed Storage Bay docked here (the registry is pruned of bays that are gone) */
+    /** @return every formed Storage Bay docked here, with the registry pruned of bays that are gone */
     public List<MTEVoidcraftStorageBay> dockedBays() {
         return modules.dockedBays();
     }
 
-    /** @return how many modules (gateways, bays) are docked on this structure */
+    /** @return how many modules, including gateways and bays, are docked on this structure */
     public int dockedModuleCount() {
         return modules.dockedModuleCount();
     }
 
     /**
-     * @return the sphere's center (32 blocks behind the controller — where the star renders), or null without a
-     *         world position; the docking modules match it against their own
+     * @return the sphere center behind the controller where the star renders, or null without a world position. The
+     *         docking modules match the center against the positions of the docking modules
      */
     public int[] hostCenter() {
         return renderSync.starRenderPos();
@@ -1477,13 +1488,13 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
 
     // endregion
 
-    // Region info data & misc.
+    // Info data and miscellaneous display logic are in this region.
 
     @Override
     public void getInfoData(List<IChatComponent> str) {
         super.getInfoData(str);
         str.add(new ChatComponentTranslation("tt.voidcraft_uss.infodata.header"));
-        // The star-expiry yield still waiting for a docked Storage Bay.
+        // The star-expiry yield is still waiting for a docked Storage Bay.
         for (Map.Entry<String, Long> waiting : expiryYield.entries()
             .entrySet()) {
             FluidStack fluid = MTEVoidcraftStorageBay.resolveFluid(waiting.getKey(), 1L);
@@ -1517,8 +1528,8 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
                 new ChatComponentTranslation(
                     "tt.voidcraft_uss.lifespan.label",
                     new ChatComponentNumber(model.getLifespanRemaining())));
-            // Stellar acceleration: the last completed second — the tachyon fluid drained, the lifespan ticks it
-            // shortened, and the orbit clock's rate (ticks per tick) while that second runs.
+            // The last completed second of stellar acceleration is displayed with the tachyon fluid drained, the
+            // lifespan ticks shortened, and the orbit clock rate in ticks per tick while that second runs.
             str.add(new ChatComponentTranslation("tt.voidcraft_uss.acceleration.header"));
             if (lastAccelerationSecondMB > 0L) {
                 str.add(
@@ -1551,9 +1562,8 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
                         "tt.voidcraft_uss.acceleration.orbit",
                         new ChatComponentText("x").appendSibling(new ChatComponentNumber(1))));
             }
-            // Stellar Injector (the Stellar Evolution pass): the star's size progress against the 1.5x cap, the
-            // buffer's
-            // fill, and the shell's build state (the injector is active once the star's shell is fully built).
+            // The star size progress against the cap, the buffer fill, and the shell build state are displayed for the
+            // Stellar Injector. The injector is active once the star shell is fully built.
             str.add(new ChatComponentTranslation("tt.voidcraft_uss.injector.header"));
             str.add(
                 new ChatComponentTranslation(
@@ -1585,7 +1595,8 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
                             new ChatComponentTranslation(
                                 shellCap > 0L && shellCount >= shellCap ? "tt.voidcraft_uss.injector.active"
                                     : "tt.voidcraft_uss.injector.building"))));
-            // Phase 4 pass 3: the system's PLANETS — what a Miner can work here (planet → its registered ores).
+            // The planet loop writes one infodata line per system planet. The line has the registered ores of the
+            // planet.
             str.add(new ChatComponentTranslation("tt.voidcraft_uss.planets.header"));
             for (USSPlanets.USSPlanet planet : getPlanets()) {
                 StringBuilder oreList = new StringBuilder();
@@ -1611,8 +1622,7 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
                 new ChatComponentTranslation(
                     getControllerSlot() != null ? "tt.voidcraft_uss.controller.present"
                         : "tt.voidcraft_uss.controller.absent")));
-        // Phase 4 pass 5: the fleet in flight (dozens–hundreds possible) — the COUNT plus a few sample lines,
-        // not a 100-line list.
+        // The fleet section writes the ship count and up to three ship lines.
         int shipCount = 0;
         int baseCount = 0;
         for (VoidcraftActiveShip entity : activeShips) {
@@ -1627,7 +1637,7 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
             int shown = 0;
             for (VoidcraftActiveShip ship : activeShips) {
                 if (ship.getAnchor() != null) {
-                    continue; // anchored stations get their own section below
+                    continue; // anchored stations belong to the base section below
                 }
                 if (shown++ >= 3) {
                     str.add(
@@ -1649,7 +1659,7 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
                             .appendText("t")));
             }
         }
-        // Voidbases: the construction sites (in progress) and the anchored stations.
+        // The base section writes construction sites in progress and anchored stations.
         if (!baseSites.isEmpty() || baseCount > 0) {
             str.add(new ChatComponentTranslation("tt.voidcraft_uss.infodata.bases.header"));
             for (USSBaseSite site : baseSites) {
@@ -1677,8 +1687,8 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
     }
 
     /**
-     * The in-game display name of a planet ore material (the dust stack's localized name; the raw material name
-     * is the fallback).
+     * The in-game display name of a planet ore material uses the dust stack localized name, with the raw material name
+     * as the fallback.
      */
     private static String displayNameForMaterial(Materials material) {
         if (material != null && material != Materials._NULL) {
@@ -1690,7 +1700,7 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
         return material == null ? "?" : material.getName();
     }
 
-    /** A client-translatable name for a Voidbase anchor (star / planet i / ripple j). */
+    /** {@code anchorComponent()} returns a client-translatable name for a star, planet, or ripple anchor. */
     private static IChatComponent anchorComponent(USSBaseAnchor anchor) {
         if (anchor.isStar()) {
             return new ChatComponentTranslation("tt.voidcraft_uss.anchor.star");
@@ -1748,7 +1758,7 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
     @SideOnly(Side.CLIENT)
     @Override
     protected SoundResource getActivitySoundLoop() {
-        // Same loop sound as the legacy EoH (the file is shared).
+        // The loop sound is the same as the legacy EoH and shares the file.
         return SoundResource.GT_MACHINES_EYE_OF_HARMONY_LOOP;
     }
 
@@ -1775,12 +1785,14 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
     @Override
     public int survivalConstruct(ItemStack stackSize, int elementBudget, IItemSource source, EntityPlayerMP actor) {
         if (mMachine) return -1;
-        int realBudget = elementBudget >= 200 ? elementBudget : Math.min(200, elementBudget * 5); // 200 blocks max
+        int realBudget = elementBudget >= 200 ? elementBudget : Math.min(200, elementBudget * 5); // The budget is
+                                                                                                  // capped
+                                                                                                  // This limit applies
                                                                                                   // per placement.
         return survivalBuildPiece(STRUCTURE_PIECE_MAIN, stackSize, 32, 32, 0, realBudget, source, actor, false, true);
     }
 
-    // Region NBT.
+    // Region NBT save and load logic.
 
     @Override
     public void saveNBTData(NBTTagCompound aNBT) {
@@ -1796,8 +1808,8 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
             for (int i = 0; i < activeShips.size(); i++) {
                 NBTTagCompound shipTag = activeShips.get(i)
                     .writeToNBT();
-                // Phase C: the pilot's state (the executor's cursor + the in-flight leg's bookkeeping) nests
-                // under the SHIP's tag — a ship saved mid-leg / mid-loop resumes exactly once after a reload.
+                // Phase C nests the pilot state, including the executor cursor and in-flight leg bookkeeping, under the
+                // ship tag so a ship saved mid-leg or mid-loop resumes exactly once after a reload.
                 if (i < pilots.size()) {
                     shipTag.setTag(
                         USSShipPilot.TAG_PILOT,
@@ -1808,7 +1820,8 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
             }
             aNBT.setTag(ACTIVE_SHIPS_NBT_TAG, ships);
         }
-        // Voidbase construction sites + completed bases (a fresh USS with no base omits both tags).
+        // The save writes fleet entities and construction sites when present. A fresh USS does not write either NBT
+        // tag.
         if (!baseSites.isEmpty()) {
             NBTTagList sites = new NBTTagList();
             for (USSBaseSite site : baseSites) {
@@ -1818,9 +1831,9 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
             }
             aNBT.setTag(BASE_SITES_NBT_TAG, sites);
         }
-        // The in-flight SEND / TAKE transfers: the pilots' cursors (persisted per ship) resume the nodes, but the
-        // transfers' own progress + pacing state lives here — without it a resumed node finds nothing in flight
-        // and abandons the remainder.
+        // The in-flight SEND and TAKE transfers are persisted with progress and pacing state here. Pilot cursors are
+        // persisted per ship. The pilot resumes the nodes from the cursors. Resumed nodes stay synchronized with
+        // in-flight transfers so the transfers continue the remainder.
         if (!cargoTransfers.isEmpty()) {
             NBTTagList transferTags = new NBTTagList();
             for (Map.Entry<String, USSCargoTransferState> entry : cargoTransfers.entrySet()) {
@@ -1845,8 +1858,8 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
                 aNBT.setTag(CARGO_TRANSFERS_NBT_TAG, transferTags);
             }
         }
-        // The in-flight REPAIR sessions: the same rationale as the transfers (the pilots' cursors resume the
-        // nodes; the sessions' own pacing + target identity live here).
+        // The in-flight REPAIR sessions persist pacing and target identity here. Pilot cursors are persisted per ship.
+        // The pilot resumes the nodes from the cursors after a reload.
         if (!repairs.isEmpty()) {
             NBTTagList repairTags = new NBTTagList();
             for (Map.Entry<String, USSRepairState> entry : repairs.entrySet()) {
@@ -1864,8 +1877,8 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
                 aNBT.setTag(REPAIRS_NBT_TAG, repairTags);
             }
         }
-        // The in-flight STABILIZE windows: the expiry weight read queries the live sessions, so they persist with
-        // the same rationale as the repair sessions.
+        // The in-flight STABILIZE windows persist so the executor command resumes the poll after a reload. The expiry
+        // weight sum reads the live sessions.
         if (!stabilizes.isEmpty()) {
             NBTTagList stabilizeTags = new NBTTagList();
             for (Map.Entry<String, USSStabilize.Session> entry : stabilizes.entrySet()) {
@@ -1895,9 +1908,9 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
         }
         animationsEnabled = !aNBT.hasKey(ANIMATIONS_ENABLED_NBT_TAG) || aNBT.getBoolean(ANIMATIONS_ENABLED_NBT_TAG);
         expiryYield.readFromNBT(aNBT);
-        // Phase 4 pass 4/5: the fleet (slot order). Corrupt entries are skipped; the list is capped at capacity.
-        // The fleet render anchor is a pure function of (block position, facing), so nothing else to restore —
-        // the fleet TE persists itself in the world (and the one-time cleanup re-creates it if it was lost).
+        // Phase 4 pass 4 and 5 restore the fleet in slot order. Corrupt entries are skipped and the list is capped at
+        // capacity. The fleet render anchor is a pure function of block position and facing. The fleet tile entity
+        // persists in the world. The one-time cleanup re-creates the anchor when the anchor is missing.
         activeShips.clear();
         pilots.clear();
         Arrays.fill(lastPushedShipStates, -1);
@@ -1909,18 +1922,20 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
                 VoidcraftActiveShip ship = VoidcraftActiveShip.readFromNBT(shipTag);
                 if (ship != null) {
                     activeShips.add(ship);
-                    // Phase C: re-attach the pilot (its program comes from the ship's payload; its cursor + leg
-                    // bookkeeping from the nested vc_pilot tag — a missing one degrades to a fresh pilot, a corrupt
-                    // one fails safe to a COMPLETED program → the ship holds).
+                    // Phase C re-attaches the pilot. The program comes from the ship payload, and the cursor and leg
+                    // bookkeeping come from the nested vc_pilot tag. A missing tag degrades to a fresh pilot, and a
+                    // corrupt tag fails safe to a COMPLETED program with the ship stationary.
                     pilots.add(USSShipPilot.attach(ship, this, shipTag));
-                    // The slot's render TE already holds the state (its own NBT) — mark it pushed, no re-push.
+                    // The slot render tile entity has the state in a separate NBT. The state is marked pushed without a
+                    // re-push.
                     lastPushedShipStates[activeShips.size() - 1] = ship.getState()
                         .getId();
                     lastPushedLegIds[activeShips.size() - 1] = ship.getLegId();
                 }
             }
         }
-        // Voidbase construction sites (absent tag = fresh/empty; corrupt entries are skipped, no migration path).
+        // Voidbase construction sites are restored when the tag is present, and corrupt entries are skipped without a
+        // migration path.
         baseSites.clear();
         if (aNBT.hasKey(BASE_SITES_NBT_TAG)) {
             NBTTagList sites = aNBT.getTagList(BASE_SITES_NBT_TAG, 10);
@@ -1935,8 +1950,8 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
                 }
             }
         }
-        // The in-flight SEND / TAKE transfers (AFTER the fleet, so the orphan check can see the rebuilt ships):
-        // a record whose executing or target ship did not survive the reload is dropped.
+        // The in-flight SEND and TAKE transfers load after the fleet so the orphan check can read the rebuilt ships. A
+        // record is dropped when the executing ship or target ship is absent after the reload.
         cargoTransfers.clear();
         if (aNBT.hasKey(CARGO_TRANSFERS_NBT_TAG)) {
             NBTTagList transferTags = aNBT.getTagList(CARGO_TRANSFERS_NBT_TAG, 10);
@@ -1949,11 +1964,11 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
                 String targetUuid = transferTag.getString(CARGO_TRANSFER_TGT_UUID_NBT_TAG);
                 boolean starTarget = transferTag.getBoolean(CARGO_TRANSFER_STAR_NBT_TAG);
                 if (sourceUuid.isEmpty() || (!starTarget && targetUuid.isEmpty()) || sourceUuid.equals(targetUuid)) {
-                    continue; // a self-target is rejected at start — such a record is corrupt
+                    continue; // a self-target is rejected at start, so such a record is corrupt
                 }
                 if (shipActions.findFleetShip(sourceUuid) == null
                     || (!starTarget && shipActions.findFleetShip(targetUuid) == null)) {
-                    continue; // orphaned — a ship did not survive the reload
+                    continue; // the record is orphaned because a ship is absent after the reload
                 }
                 USSCargoTransfer leg = transferTag.hasKey(CARGO_TRANSFER_LEG_NBT_TAG, 10)
                     ? USSCargoTransfer.readFromNBT(transferTag.getCompoundTag(CARGO_TRANSFER_LEG_NBT_TAG))
@@ -1969,9 +1984,9 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
                 cargoTransfers.put(sourceUuid, state);
             }
         }
-        // The in-flight REPAIR sessions (AFTER the fleet, so the orphan check can see the rebuilt entities):
-        // a record whose executing or target entity did not survive the reload is dropped. A self-target
-        // (source == target, the station repairing itself) is valid.
+        // The in-flight REPAIR sessions load after the fleet so the orphan check can read the rebuilt entities. A
+        // record is dropped when the executing entity or target entity is absent after the reload. A self-target is
+        // valid when source equals target.
         repairs.clear();
         if (aNBT.hasKey(REPAIRS_NBT_TAG)) {
             NBTTagList repairTags = aNBT.getTagList(REPAIRS_NBT_TAG, 10);
@@ -1986,7 +2001,7 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
                     continue;
                 }
                 if (shipActions.findFleetShip(sourceUuid) == null || shipActions.findFleetShip(targetUuid) == null) {
-                    continue; // orphaned — an entity did not survive the reload
+                    continue; // the record is orphaned because an entity is absent after the reload
                 }
                 USSRepairState state = new USSRepairState();
                 state.targetUuid = targetUuid;
@@ -1996,8 +2011,8 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
                 repairs.put(sourceUuid, state);
             }
         }
-        // The in-flight STABILIZE windows (AFTER the fleet, so the orphan check can see the rebuilt bases): a
-        // record whose executing base did not survive the reload is dropped.
+        // The in-flight STABILIZE windows load after the fleet so the orphan check can read the rebuilt bases. A record
+        // is dropped when the executing base is absent after the reload.
         stabilizes.clear();
         if (aNBT.hasKey(STABILIZES_NBT_TAG)) {
             NBTTagList stabilizeTags = aNBT.getTagList(STABILIZES_NBT_TAG, 10);
@@ -2012,7 +2027,7 @@ public class MTEUnstableSolarSystem extends TTMultiblockBase implements ISurviva
                     continue;
                 }
                 if (shipActions.findFleetShip(sourceUuid) == null) {
-                    continue; // orphaned — the base did not survive the reload
+                    continue; // the record is orphaned because the base is absent after the reload
                 }
                 USSStabilize.Session state = new USSStabilize.Session();
                 state.ticks = ticks;

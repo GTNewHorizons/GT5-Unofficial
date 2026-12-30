@@ -1,8 +1,10 @@
 #version 330 core
 
-// The corona: one quad (a_Position.xy in [-1, 1]) laid in the plane of the star's silhouette circle: u_Center
-// is that circle's centre, u_Right / u_Up span the plane perpendicular to the camera -> star ray, u_Scale is the
-// quad's half size (blocks), all in the TESR's camera-relative frame.
+// The corona uses one quad with a_Position.xy in [-1, 1].
+//
+// u_Center is the silhouette circle's centre. u_Right and u_Up span the plane perpendicular to the camera-to-star ray.
+//
+// u_Scale is the quad's half size in blocks. The vectors are in the TESR's camera-relative frame.
 in vec3 a_Position;
 
 uniform vec3 u_Center;

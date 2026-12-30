@@ -21,18 +21,15 @@ import tectech.thing.CustomItemList;
 import tectech.voidcraft.uss.USSStarType;
 
 /**
- * USS Controller (the EoH rework).
+ * Represents the ignition controller for the Unstable Solar System multiblock.
  *
  * <p>
- * The ignition source for the Unstable Solar System multiblock. Insert one into the system's controller slot
- * (sneak-right-click on the casing) to ignite the star. The star's evolutions continue on the same controller
- * (the machine upgrades it to the new star class); the controller is <em>consumed</em> when the system
- * terminates.
+ * One controller is inserted into the system controller slot to ignite the star. The controller remains in the machine
+ * during star evolution. The controller is consumed when the system terminates.
  *
  * <p>
- * Sixteen variants, one per star class (meta 0–15, the {@link USSStarType} ordinal — the ignition order) — the
- * <strong>item decides the star type</strong> (not derived from the spacetime tier; the tier still scales the
- * star's rendering and the miner ore band).
+ * There are sixteen variants, one for each star class. The star type is selected by the item metadata. The star
+ * rendering and miner ore band use the spacetime tier.
  *
  * @see tectech.voidcraft.uss.MTEUnstableSolarSystem
  */
@@ -49,7 +46,7 @@ public class ItemUSSController extends Item {
         setHasSubtypes(true);
         setMaxStackSize(1);
         // Item name keys: item.tt.ussController.name (meta 0), item.tt.ussController.1.name (meta 1) …
-        // item.tt.ussController.15.name (meta 15) — 1.7.10 appends the meta to the unlocalized name (see
+        // item.tt.ussController.15.name (meta 15). 1.7.10 appends the meta to the unlocalized name (see
         // ItemVoidcraftCovers.getUnlocalizedName for the same pattern).
         setUnlocalizedName("tt.ussController");
         setTextureName(Reference.MODID + ":itemUssController");
@@ -69,9 +66,10 @@ public class ItemUSSController extends Item {
     }
 
     /**
-     * @param stack a controller stack (may be null or any other item)
-     * @return the star class that stack would ignite, or null when it is not a recognized controller (the machine
-     *         then leaves the star cold — the slot keeps the unrecognized item).
+     * Returns the star class selected by a controller stack.
+     *
+     * @param stack a controller stack, or null for another item
+     * @return the star class, or null when the stack is not a recognized controller
      */
     public static USSStarType starTypeOf(ItemStack stack) {
         if (stack == null || stack.getItem() != INSTANCE) {

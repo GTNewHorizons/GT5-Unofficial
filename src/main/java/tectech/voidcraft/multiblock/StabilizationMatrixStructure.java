@@ -1,19 +1,21 @@
 package tectech.voidcraft.multiblock;
 
 /**
- * The Stabilization Matrix's structure definition as plain shape data (kept free of MTE references so the
- * cell-count and anchor invariants are testable in a bare JVM).
+ * Plain shape data for the Stabilization Matrix structure.
  *
  * <p>
- * The shape is authored as {@code shape[y][z]}: one row-string per vertical layer (y, bottom to top), each string
- * one depth slice of that layer (z, front plane to back), the string's characters the x axis (left to right) —
- * the same transpose convention as the other Voidcraft structures. {@code A} = the plain casing block,
- * {@code ~} = the controller anchor (the machine block itself, bottom-center).
+ * The shape data uses plain strings and is testable in a bare JVM.
  *
  * <p>
- * 7 wide × 10 tall × 7 deep: 490 cells = 1 controller + 489 casings. A STATION-ONLY structure (station
- * infrastructure like the Satellite Rail Launcher — digitized into a Voidbase blueprint, rejected from a ship
- * build). The 7×7×10 footprint fits the Voidbase Assembler's 15×15×15 scan volume.
+ * The shape is authored as {@code shape[y][z]}. Each row string is one vertical layer from bottom to top. Each string
+ * is one depth slice from front to back. The string characters run left to right on the x axis. {@code A} is the plain
+ * casing block and {@code ~} is the controller anchor at the bottom center.
+ *
+ * <p>
+ * The structure is 7 wide, 10 tall, and 7 deep. The 490 cells comprise 1 controller and 489 casings. The Stabilization
+ * Matrix is a station-only structure like the Satellite Rail Launcher. The structure is digitized into a Voidbase
+ * blueprint, and a ship build containing the structure is rejected. The 7x7x10 footprint fits the Voidbase Assembler's
+ * 15x15x15 scan volume.
  */
 public final class StabilizationMatrixStructure {
 
@@ -29,10 +31,10 @@ public final class StabilizationMatrixStructure {
         { "AAAAAAA", "AAAAAAA", "AAAAAAA", "AAAAAAA", "AAAAAAA", "AAAAAAA", "AAAAAAA" },
         { "AAAAAAA", "AAAAAAA", "AAAAAAA", "AAAAAAA", "AAAAAAA", "AAAAAAA", "AAAAAAA" } };
 
-    /** Total structure cell count (every shape character, anchor included): 1 controller + 489 casings. */
+    /** The expected cell count includes the controller and all casings. */
     public static final int EXPECTED_CELLS = countCells(RAW_SHAPE);
 
-    /** The anchor ({@code ~}) cell's offset from the machine position: bottom-center (x 3, y 0, z 3). */
+    /** The anchor offset is the bottom-center cell position, x 3, y 0, z 3. */
     public static final int[] ANCHOR = findAnchor(RAW_SHAPE);
 
     private StabilizationMatrixStructure() {}
@@ -69,10 +71,12 @@ public final class StabilizationMatrixStructure {
     }
 
     /**
-     * The anchor ({@code ~}) cell's offset from the machine position, as (x, y, z): x = character index (left to
-     * right), y = layer index (bottom to top), z = slice index (front to back).
+     * The method returns the anchor offset as x, y, z from the machine position.
      *
-     * @throws IllegalStateException when the shape has no anchor, or more than one
+     * <p>
+     * The x axis runs left to right, the y axis runs bottom to top, and the z axis runs front to back.
+     *
+     * @throws IllegalStateException when the shape does not have exactly one anchor
      */
     public static int[] findAnchor(String[][] shape) {
         int[] anchor = null;

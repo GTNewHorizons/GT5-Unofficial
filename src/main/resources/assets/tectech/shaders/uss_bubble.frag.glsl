@@ -1,7 +1,10 @@
 #version 120
 
-// The faint spherical part of the blast: a Fresnel rim (bright where the shell is seen edge-on, transparent
-// where it is seen face-on) broken up by noise, so the expanding ejecta read as a gas bubble, not a solid ball.
+// The faint spherical part of the blast uses a Fresnel rim and noise.
+//
+// The rim is bright at edge-on angles and transparent at face-on angles.
+//
+// The expanding ejecta have a gas-bubble shape with noise breakup.
 uniform vec3 u_Color;
 uniform float u_Alpha;
 uniform float u_Age;
@@ -11,8 +14,10 @@ uniform vec3 u_CameraLocal;
 varying vec3 v_Pos;
 
 // --- uss_noise: hash-based 3D value noise + 4-octave fBm (shared by the USS star shaders) ---
-// Inputs stay small (unit-sphere positions x a few, bounded Lissajous drifts), so the float hash keeps its
-// precision for the whole session - no unbounded time term ever reaches it.
+//
+// Hash inputs use bounded unit-sphere positions and Lissajous drifts.
+//
+// Hash precision remains stable for the whole session.
 float uss_hash(vec3 p) {
     p = fract(p * 0.1031);
     p += dot(p, p.zyx + 31.32);
@@ -48,7 +53,7 @@ float uss_fbm(vec3 p) {
     return sum / 0.9375;
 }
 
-// Soft exposure curve: overdriven light rolls off toward white instead of clipping to a flat blob.
+// Overdriven light approaches white. The exposure curve has a soft, non-flat rolloff.
 vec3 uss_tonemap(vec3 c, float exposure) {
     return vec3(1.0) - exp(-c * exposure);
 }

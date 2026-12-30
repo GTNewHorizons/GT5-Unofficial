@@ -4,30 +4,12 @@ import static com.gtnewhorizon.structurelib.structure.StructureUtility.transpose
 
 import java.util.Arrays;
 
-/**
- * Upscaling of the Eye of Harmony structure shape (plain Java, testable on the bare JVM).
- *
- * <p>
- * The Voidcraft structure is the legacy 33x33x33 sphere at twice the radius. A plain point-scale (every block moved
- * to twice its distance from the center) leaves a one-block gap between every pair of neighbours, so the shell falls
- * apart into a lattice. {@link #scale2x} closes the gaps: a legacy block at (i, j, k) lands at (2i, 2j, 2k), and a
- * cell between legacy cells is filled when ALL the legacy cells it sits between are filled — the midpoint of two
- * face neighbours (a line), the center of a 2x2 square (a panel) and the center of a 2x2x2 cube (a solid). Lines stay
- * one block thick, panels stay solid, and a face-connected legacy shape stays face-connected; nothing grows where
- * the legacy shape only touched diagonally.
- */
+/** USSStructureShape scales the Eye of Harmony structure with gaps closed. */
 public final class USSStructureShape {
 
-    /**
-     * Which block wins a filled cell between different legacy blocks: earlier wins. The plain casings come first so
-     * the tiered field generators and the hatch panel keep their legacy footprint instead of bleeding into the
-     * frame; the controller never spreads.
-     */
     static final String FILL_PRIORITY = "DCHSEA";
 
-    /**
-     * The legacy 33×33×33 EoH sphere (transposed into the structurelib layout) — the base shape for pass 12.
-     */
+    /** The legacy 33×33×33 EoH sphere in the structurelib layout. */
     static final String[][] LEGACY = transpose(
         new String[][] {
             { "                                 ", "                                 ",

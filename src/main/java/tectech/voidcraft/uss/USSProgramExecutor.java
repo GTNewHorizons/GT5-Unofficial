@@ -9,48 +9,33 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 
 /**
- * The per-ship program EXECUTOR (programming framework, Phase B) — runs a {@link USSProgram} over the ship's
- * lifetime.
+ * A {@link USSProgram} is run over the ship lifetime by a per-ship program executor.
  *
  * <p>
- * Contract (user decisions):
- * <ul>
- * <li><b>Pacing</b> — one node step per second: {@link #STEP_TICKS} (20) ticks per node transition (decision #6,
- * "support much larger amount of in-flight Voidcraft"). Long-running commands (MOVE / WORK / WAIT) run in REAL
- * TIME meanwhile — their handlers are polled every tick; the legs themselves tick on the game side. A
- * {@code WHILE(true){…}} body therefore takes at least 20 ticks per node, so a busy-loop can never consume a
- * tick budget.</li>
- * <li><b>Failure → SKIP</b> (decision #3) — a FAILED instruction (unresolvable MOVE target, missing params,
- * unknown command id, refused leg) is logged and the program continues with the NEXT node. There is no HALT
- * state.</li>
- * <li><b>Invisible while — the program repeats</b> — when the root scope exhausts the executor restarts at the
- * FIRST node (an invisible {@code while(true)} around the whole program): a one-command program (a lone WORK)
- * runs forever. The program ENDS — the executor becomes {@link State#COMPLETED} — only on a STOP, an empty
- * program, or a corrupt-cursor fail-safe; at the end nothing else happens: no implicit MOVE HOME, no delivery,
- * no re-emission.</li>
- * </ul>
+ * One node step occurs per second through {@link #STEP_TICKS}. Long-running commands run in real time, and their
+ * handlers are polled every tick. A {@code WHILE(true){…}} body is bounded by the node-step interval, so a busy loop
+ * has a bounded tick cost.
  *
  * <p>
- * <b>Resumable</b>: the whole cursor (scope stack + active instruction + step timer) serializes to NBT, so a ship
- * mid-while-loop survives save/reload (the game pilot stores this under {@code vc_exec}).
+ * A failed instruction is logged, and the next node is processed. Completion is represented by {@link State#COMPLETED}
+ * for STOP, an empty program, or a corrupt-cursor fail-safe. Completion is limited to those cases.
  *
  * <p>
- * <b>Control-flow model</b>: a stack of {@link Scope}s. The root scope holds the program's nodes; an IF / WHILE /
- * REPEAT pushes its body as a new scope WITHOUT advancing past itself — when the body scope exhausts, the executor
- * resolves the owning control node (IF → advance past it; WHILE → re-evaluate, re-loop or advance; REPEAT →
- * counter: next iteration or advance past it). Exactly one node transition per step.
+ * The root scope is restarted from the first node when the root scope exhausts. An IF, WHILE, or REPEAT body is run as
+ * a new scope, and exactly one node transition occurs per step. The cursor state includes the scope stack, active
+ * instruction, and step timer. These fields serialize to NBT under {@code vc_exec} for save and reload.
  */
 public final class USSProgramExecutor {
 
-    /** Ticks per node step (decision #6 — one node step per second). */
+    /** The node-step interval is one second. */
     public static final int STEP_TICKS = 20;
 
-    /** The executor's state. */
+    /** The executor state is stored for cursor serialization. */
     public enum State {
 
-        /** The program is running (instructions still pending, or an instruction in flight). */
+        /** The program is running with instructions pending or in flight. */
         RUNNING(0),
-        /** The program ended (a STOP ran, or the program was empty) — the ship/base HOLDS. */
+        /** Program completion follows STOP or an empty program. The ship or base remains in place. */
         COMPLETED(1);
 
         private final int id;
@@ -71,7 +56,7 @@ public final class USSProgramExecutor {
         }
     }
 
-    /** The kinds of scopes in the cursor (the root + the bodies of IF / WHILE / REPEAT). */
+    /** Cursor scope kinds are the root and IF, WHILE, and REPEAT bodies. */
     private enum ScopeKind {
 
         ROOT(0),
@@ -97,7 +82,7 @@ public final class USSProgramExecutor {
         }
     }
 
-    /** One level of the cursor: a node list + where we are inside it (+ the REPEAT iteration counter). */
+    /** A cursor scope has a node list, an index, and a REPEAT counter. */
     private static final class Scope {
 
         private final ScopeKind kind;
@@ -126,7 +111,7 @@ public final class USSProgramExecutor {
         }
     }
 
-    /** The active in-flight instruction (MOVE / WORK / WAIT) + its private handler state. */
+    /** The active instruction and private handler state are stored for in-flight commands. */
     private static final class Active {
 
         private final int cmdId;
@@ -166,11 +151,10 @@ public final class USSProgramExecutor {
     private USSProgramExecutor() {}
 
     /**
-     * Start executing a program (fresh cursor at the first node). An empty / null program completes immediately
-     * (nothing to do — the ship then holds).
+     * A fresh cursor is started at the first node. An empty or null program produces a COMPLETED executor immediately.
      *
-     * @param program the program (null-safe)
-     * @return a RUNNING executor, or a COMPLETED one when there is nothing to run
+     * @param program the program, with null accepted
+     * @return a RUNNING executor, or COMPLETED when the program is empty
      */
     public static USSProgramExecutor start(USSProgram program) {
         USSProgramExecutor executor = new USSProgramExecutor();
@@ -185,10 +169,10 @@ public final class USSProgramExecutor {
     }
 
     /**
-     * One tick. Call every tick while the ship exists (the game pilot does; the cost is a countdown decrement
-     * plus — only while an instruction is in flight — one handler poll).
+     * One tick is processed while the ship exists. The cost is a countdown decrement and, for an in-flight instruction,
+     * one handler poll.
      *
-     * @param ctx the execution context (null → no-op)
+     * @param ctx the execution context, with null producing a no-op
      */
     public void tick(USSExecutionContext ctx) {
         if (ctx == null || state != State.RUNNING) {
@@ -205,7 +189,7 @@ public final class USSProgramExecutor {
             }
             USSCommandStatus status = handler.tick(ctx, active.node, active.state);
             if (status == USSCommandStatus.RUNNING) {
-                return; // still in flight — keep polling next tick
+                return; // the instruction remains in flight, and the next tick polls again
             }
             if (status == USSCommandStatus.FAILED) {
                 ctx.log("executor: command " + active.cmdId + " failed — skipping");
@@ -227,7 +211,7 @@ public final class USSProgramExecutor {
         step(ctx);
     }
 
-    /** One node transition (called on the 20-tick boundary). */
+    /** One node transition is processed on the node-step boundary. */
     private void step(USSExecutionContext ctx) {
         if (scopes.isEmpty()) {
             state = State.COMPLETED;
@@ -241,15 +225,12 @@ public final class USSProgramExecutor {
         processNode(top, top.nodes.get(top.index), ctx);
     }
 
-    /**
-     * Resolve an exhausted scope (one scope transition per step): pop it, then resolve the control node that owns
-     * its body (IF → advance past; WHILE → re-evaluate; REPEAT → counter).
-     */
+    /** An exhausted scope is popped, and the owning IF, WHILE, or REPEAT node is resolved. */
     private void handleExhausted(Scope top, USSExecutionContext ctx) {
         scopes.removeLast();
         if (scopes.isEmpty()) {
             if (top.nodes.isEmpty()) {
-                state = State.COMPLETED; // nothing to repeat — the program ends
+                state = State.COMPLETED; // an empty root scope completes
             } else {
                 scopes.addLast(new Scope(ScopeKind.ROOT, top.nodes, 0, 0)); // invisible while: the program starts over
             }
@@ -259,31 +240,31 @@ public final class USSProgramExecutor {
         USSNode owner = parent.nodes.get(parent.index);
         switch (owner.type()) {
             case IF:
-                advanceParent(parent); // body done — continue after the IF
+                advanceParent(parent); // the body is complete, and processing continues after the IF
                 break;
             case WHILE:
                 if (evaluate(owner, ctx)) {
                     top.index = 0;
-                    scopes.addLast(top); // another iteration
+                    scopes.addLast(top); // another iteration is started
                 }
-                // false: the parent stays AT the WHILE — the next step re-evaluates and advances
+                // a false condition leaves the parent at the WHILE for re-evaluation on the next step
                 break;
             case REPEAT:
                 if (top.counter < owner.count()) {
                     top.counter++;
                     top.index = 0;
-                    scopes.addLast(top); // next iteration
+                    scopes.addLast(top); // the next iteration is started
                 } else {
-                    advanceParent(parent); // count exhausted — continue after the REPEAT
+                    advanceParent(parent); // the count is exhausted, and processing continues after the REPEAT
                 }
                 break;
             default:
-                advanceParent(parent); // defensive — a body always belongs to IF/WHILE/REPEAT
+                advanceParent(parent); // a defensive fallback for a body that belongs to IF, WHILE, or REPEAT
                 break;
         }
     }
 
-    /** Process one node: exactly one transition, always. */
+    /** Exactly one node transition is processed for each node. */
     private void processNode(Scope scope, USSNode node, USSExecutionContext ctx) {
         switch (node.type()) {
             case COMMAND:
@@ -299,16 +280,16 @@ public final class USSProgramExecutor {
             case WHILE:
                 if (evaluate(node, ctx)) {
                     pushBody(scope, node);
-                    // empty body → exhausts on the next step → re-evaluation: at least 20 ticks per iteration
+                    // an empty body exhausts on the next step, and re-evaluation occurs after the node-step interval
                 } else {
                     advanceParent(scope);
                 }
                 return;
             case REPEAT:
                 if (node.count() == 0) {
-                    advanceParent(scope); // count 0 — the body never runs (Phase A contract)
+                    advanceParent(scope); // a zero count skips the body under the Phase A contract
                 } else {
-                    pushBodyCounter(scope, node, 1); // counter starts at 1 — the first iteration begins
+                    pushBodyCounter(scope, node, 1); // the counter starts at 1, and the first iteration begins
                 }
                 return;
             default:
@@ -328,21 +309,21 @@ public final class USSProgramExecutor {
         USSCommandStatus status = handler.begin(ctx, node, handlerState);
         if (status == USSCommandStatus.RUNNING) {
             active = new Active(node.cmdId(), node, handlerState);
-            return; // in flight — tick() polls from here on
+            return; // the instruction is in flight, and tick polls from here on
         }
         if (status == USSCommandStatus.FAILED) {
             ctx.log("executor: command " + node.cmdId() + " failed — skipping");
         }
         if (status == USSCommandStatus.STOP) {
-            state = State.COMPLETED; // STOP — the only way a non-empty program ends
+            state = State.COMPLETED; // STOP completes a non-empty program
             return;
         }
-        advanceParent(scope); // DONE — next node
+        advanceParent(scope); // processing continues with the next node
     }
 
     private void pushBody(Scope scope, USSNode owner) {
         scopes.addLast(new Scope(kindOf(owner), owner.body(), 0, 0));
-        // the parent stays AT the owner — handleExhausted resolves it when the body finishes
+        // the parent remains at the owner, and handleExhausted resolves the owner when the body finishes
     }
 
     private void pushBodyCounter(Scope scope, USSNode owner, int counter) {
@@ -362,7 +343,7 @@ public final class USSProgramExecutor {
         }
     }
 
-    /** Advance the top scope past its current node (with the root-exhaustion → COMPLETED check). */
+    /** The top scope is advanced past the current node, with a root-exhaustion check for completion. */
     private void advanceParent(Scope scope) {
         scope.index++;
         checkRootDone(scope);
@@ -375,14 +356,14 @@ public final class USSProgramExecutor {
     }
 
     /**
-     * The invisible-while check: when the ROOT scope exhausts the program restarts at its first node (a lone
-     * command loops forever) — only a STOP / an empty program ends it.
+     * The invisible-while check restarts the program at the first node when the ROOT scope exhausts. A lone command is
+     * repeated indefinitely. Completion follows STOP or an empty program.
      */
     private void checkRootDone(Scope scope) {
         if (scopes.size() == 1 && scope == scopes.peekLast() && scope.index >= scope.nodes.size()) {
             if (scope.nodes.isEmpty()) {
                 scopes.clear();
-                state = State.COMPLETED; // nothing to repeat — the program ends
+                state = State.COMPLETED; // an empty root scope completes
             } else {
                 scope.index = 0; // restart the program
             }
@@ -390,13 +371,12 @@ public final class USSProgramExecutor {
     }
 
     /**
-     * @return the condition's verdict, with both sides resolved through the context (null-safe: a missing side
-     *         reads as {@code ""})
+     * @return the condition verdict, with both sides resolved through the context and a missing side read as {@code ""}
      */
     private boolean evaluate(USSNode node, USSExecutionContext ctx) {
         USSCondition condition = node.condition();
         if (condition == null) {
-            return false; // corrupt node — treat as not-taken (skip the body), never crash
+            return false; // a corrupt node is treated as not taken, and the body is skipped
         }
         String left = resolveValue(condition.left(), ctx);
         String right = resolveValue(condition.right(), ctx);
@@ -416,15 +396,14 @@ public final class USSProgramExecutor {
         return state == State.COMPLETED;
     }
 
-    /** @return true while an instruction is in flight (MOVE / WORK / WAIT) */
+    /** Whether an instruction is in flight is returned for MOVE, WORK, or WAIT. */
     public boolean isActive() {
         return active != null;
     }
 
     /**
-     * Serialize the cursor (scopes + active instruction + step timer). The program itself is stored separately
-     * (the game pilot keeps both); the cursor is self-contained (each scope carries its body), so
-     * {@link #readFromNBT} never needs the program.
+     * The cursor is serialized with scopes, active instruction, and step timer. The program is stored separately by the
+     * game pilot. A body is included in each scope, so {@link #readFromNBT} can restore the cursor without the program.
      */
     public NBTTagCompound writeToNBT() {
         NBTTagCompound nbt = new NBTTagCompound();
@@ -442,11 +421,10 @@ public final class USSProgramExecutor {
     }
 
     /**
-     * Restore a cursor (save/reload mid-program). Corrupt input is fail-safe: any unreadable scope or active
-     * record drops the whole cursor into COMPLETED (the ship holds — never a half-run, never a double-run from
-     * the start).
+     * A cursor is restored from NBT during save and reload. Corrupt input is fail-safe and produces a COMPLETED
+     * executor with a stationary ship.
      *
-     * @param nbt the cursor NBT (null → a COMPLETED executor)
+     * @param nbt the cursor NBT, with null producing a COMPLETED executor
      * @return the restored executor
      */
     public static USSProgramExecutor readFromNBT(NBTTagCompound nbt) {
@@ -468,7 +446,7 @@ public final class USSProgramExecutor {
             scopeList = (NBTTagList) raw;
         }
         if (scopeList == null && state == State.RUNNING) {
-            // RUNNING with no scope list — nothing to continue
+            // a RUNNING state with an empty scope list completes
             state = State.COMPLETED;
         }
         if (state == State.RUNNING && scopeList != null) {
@@ -476,7 +454,7 @@ public final class USSProgramExecutor {
             for (int i = 0; i < scopeList.tagCount(); i++) {
                 Object tag = scopeList.tagList.get(i);
                 if (!(tag instanceof NBTTagCompound)) {
-                    state = State.COMPLETED; // corrupt cursor — fail-safe
+                    state = State.COMPLETED; // a corrupt cursor produces a COMPLETED state
                     scopes = null;
                     break;
                 }
@@ -495,18 +473,18 @@ public final class USSProgramExecutor {
                     for (int j = 0; j < bodyList.tagCount(); j++) {
                         Object bodyTag = bodyList.tagList.get(j);
                         if (!(bodyTag instanceof NBTTagCompound)) {
-                            state = State.COMPLETED; // corrupt cursor — fail-safe
+                            state = State.COMPLETED; // a corrupt cursor produces a COMPLETED state
                             scopes = null;
                             break;
                         }
                         if (budget[0] >= USSProgram.MAX_NODES) {
-                            state = State.COMPLETED; // corrupt cursor — fail-safe
+                            state = State.COMPLETED; // a corrupt cursor produces a COMPLETED state
                             scopes = null;
                             break;
                         }
                         USSNode node = USSNode.readFromNBT((NBTTagCompound) bodyTag, 1, budget);
                         if (node == null) {
-                            state = State.COMPLETED; // corrupt cursor — fail-safe
+                            state = State.COMPLETED; // a corrupt cursor produces a COMPLETED state
                             scopes = null;
                             break;
                         }
@@ -531,14 +509,14 @@ public final class USSProgramExecutor {
             }
         }
         if (state == State.RUNNING && executor.scopes.isEmpty()) {
-            state = State.COMPLETED; // nothing to continue
+            state = State.COMPLETED; // an empty cursor completes
         }
         if (state == State.RUNNING && nbt.hasKey(TAG_ACTIVE)) {
             Object activeRaw = nbt.getTag(TAG_ACTIVE);
             if (activeRaw instanceof NBTTagCompound) {
                 executor.active = Active.readFromNBT((NBTTagCompound) activeRaw);
                 if (executor.active == null) {
-                    state = State.COMPLETED; // corrupt cursor — fail-safe
+                    state = State.COMPLETED; // a corrupt cursor produces a COMPLETED state
                 }
             } else {
                 state = State.COMPLETED;

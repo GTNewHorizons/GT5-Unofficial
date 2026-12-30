@@ -7,48 +7,67 @@ import tectech.voidcraft.ship.VoidcraftEngineType;
 import tectech.voidcraft.ship.VoidcraftNbt;
 
 /**
- * A Voidcraft in the Unstable Solar System: the single active fleet entity — an in-flight ship and an anchored
- * Voidbase are the same object (a non-null {@link USSBaseAnchor} marks the base).
+ * Represents one active fleet entity in the Unstable Solar System.
  *
  * <p>
- * The entity knows ONE thing: its current leg. A leg has a state ({@link USSShipState#OUTBOUND} a travel leg to a
- * body, {@link USSShipState#MINING} a work leg, {@link USSShipState#RETURNING} the travel leg home), a start
- * point, an endpoint, a duration, and a countdown. {@link #startLeg} arms it, {@link #tickLeg} counts it down,
- * {@link #isLegComplete()} latches completion (consumed exactly once via {@link #clearLegComplete()} by the
- * pilot — its side-effect fires exactly once, even across a save/reload), and {@link #hold()} parks the ship
- * ({@link USSShipState#HOVERING} — the program finished without a return; user decision: no implicit MOVE HOME).
+ * An in-flight ship and an anchored Voidbase use the same object.
  *
  * <p>
- * A base (anchor != null) never flies: the pilot refuses its MOVE legs, and the USS re-computes its position
- * from the live anchor each tick (a planet anchor orbits). Its location (the shared-location rule) derives from
- * the anchor's body: planet → the planet orbit zone, star → the star, ripple → the fixed ripple point.
+ * The base has a non-null {@link USSBaseAnchor}.
  *
  * <p>
- * Bare-JVM (NBT + primitives only) so the ship + pilot stay unit-testable without Forge. Cargo is built externally
- * (see {@link USSShipCargo}) and handed in via {@link #setCargo(NBTTagCompound)} on the WORK leg's completion —
- * this class stays free of {@code Materials} so tests run without a live ore dictionary.
+ * The current leg has a state, endpoints, duration, and countdown.
  *
  * <p>
- * The INTEGRITY is the time limit: it is set to the maximum (the blueprint's integrity) when the entity enters
- * the USS, drops per {@link #tickIntegrity(int)} while in the USS (base rate 1/s; the rate is star-type tuned
- * when the entity's hover body is the star — the star-proximity penalty), and at 0 the entity is LOST
- * (removed from the USS, its cargo discarded — no delivery, no re-emission; a base is decommissioned the same
- * way). A SHIP that finishes its program before the limit expires survives: its item is re-emitted into the
- * gateway's output bus (dropped at the USS when the bus cannot absorb it), with its integrity back at maximum for
- * the next flight. A base never completes a mission (it cannot MOVE) — it stands until its integrity runs out.
+ * Leg completion remains latched until {@link #clearLegComplete()} clears the latch.
  *
  * <p>
- * ENERGY: every action runs on the entity's energy buffer (capacity from the blueprint's power cells, generation
- * from its reactor / solar covers — the payload's denormalized stats). The buffer starts full;
- * {@link #tickEnergy()} recharges it each tick; an action spends from it via {@link #spendEnergy(long)} and
- * STALLS (no progress) while the buffer cannot cover the draw.
+ * A base remains anchored. The base position comes from the live anchor.
  *
  * <p>
- * FUEL: the fuel-burning engine families (Ion / Fusion Torch / Antimatter) draw the entity's FUEL TANK (mB,
- * capacity from the blueprint's Fuel Storage covers — the payload's {@code vc_fuel} stat) while a travel leg
- * runs. The tank is full at launch (the Gateway only launches a full tank) and is never refilled in flight — a
- * ship that runs dry STALLS its travel legs (and its integrity runs out with it). The fuel-less baseline nozzles
- * draw no fuel.
+ * Integrity starts at the blueprint maximum and decreases in the USS.
+ *
+ * <p>
+ * Integrity drops by one point per second. Star proximity can tune the loss rate.
+ *
+ * <p>
+ * At zero integrity the entity is removed and cargo is discarded.
+ *
+ * <p>
+ * Lost cargo is discarded without delivery or re-emission.
+ *
+ * <p>
+ * A ship that finishes before the limit is re-emitted at the gateway with full integrity.
+ *
+ * <p>
+ * A base remains until integrity expires.
+ *
+ * <p>
+ * Energy starts full and recharges each tick.
+ *
+ * <p>
+ * Actions stall when the buffer is below the draw.
+ *
+ * <p>
+ * Fuel-burning engines draw from the fuel tank during travel legs.
+ *
+ * <p>
+ * The tank starts full at launch. Flight consumes the fuel without a refill.
+ *
+ * <p>
+ * Fuel-less engines and work legs use zero fuel.
+ *
+ * <p>
+ * Travel burn is the per-engine value times the thruster count.
+ *
+ * <p>
+ * Cargo is built by {@link USSShipCargo} and supplied through {@link #setCargo(NBTTagCompound)}.
+ *
+ * <p>
+ * Denormalized blueprint stats are stored under {@code vc_*} keys in the payload.
+ *
+ * <p>
+ * The class uses NBT and primitives for bare-JVM tests.
  */
 public final class VoidcraftActiveShip {
 
@@ -85,33 +104,18 @@ public final class VoidcraftActiveShip {
     private static final String TAG_ENERGY = "vc_energy";
     private static final String TAG_FUEL_LEVEL = "vc_fuel_level";
 
-    /**
-     * Pass 27 (user: "the cargo hold size should be increased by a factor of 100 — as currently the mining is
-     * basically instant"): the hold capacity is the blueprint's {@code cargoSlots} times this. 100× makes a trip
-     * carry a real haul instead of filling (and thus completing) near-instantly. Applied at the single capacity
-     * source ({@link #cargoCapacity()}) so the hold, its NBT, and the derived delivery cargo all scale together.
-     */
+    /** Scales blueprint cargo slots into cargo capacity units. */
     public static final long CARGO_UNIT_MULTIPLIER = 100L;
 
-    /**
-     * The integrity time limit drops by 1 every {@code TICKS_PER_INTEGRITY} ticks — 20 = ONE game second, so the
-     * ship's integrity is exactly its survival budget in SECONDS while it is in the USS.
-     */
+    /** Game ticks per integrity point. */
     public static final int TICKS_PER_INTEGRITY = 20;
 
-    /**
-     * The integrity a spawned base falls back to when its payload carries no usable integrity stat (a stale or
-     * corrupt blueprint item): a base never spawns at 0 (it would decommission on its first tick).
-     */
+    /** Fallback integrity for a spawned base. */
     public static final long DEFAULT_INTEGRITY = 60L;
 
     private final String uuid;
 
-    /**
-     * The fleet entity's own identity for THIS flight (a fresh random UUID per launch / base spawn, persisted):
-     * copies of one ship item share the item's {@link #uuid}, so every fleet-side lookup and session (SEND / TAKE,
-     * REPAIR, STABILIZE, the builders' countdowns, location identity) keys on this instead.
-     */
+    /** The unique identity for this flight. */
     private String flightId = java.util.UUID.randomUUID()
         .toString();
 
@@ -121,135 +125,64 @@ public final class VoidcraftActiveShip {
     private final NBTTagCompound payload;
     private final int[] gatewayPos;
     private final int[] bayPos;
-    /**
-     * Per-launch identity (pass 5.1): assigned by the USS at launch, unique per flight even for DUPLICATED ship
-     * items (creative copies share the item's {@code vc_uuid}). The client keys each ship's animation phase and
-     * its swarm-spread spot ({@code USSFleetOrbit}) on this — duplicated items must not share one spot or one
-     * leg-progress counter. 0 = unset (legacy save; the client falls back to the item UUID).
-     */
+    /** The per-launch identity seed. */
     private final int seed;
 
-    /**
-     * The body descriptor the CLIENT hovers at (programming framework, Phase C): a system planet index, a
-     * ripple-point index, or {@code -1} for the star (no body yet — a fresh ship at the origin). Set by the pilot
-     * when a MOVE target resolves (the ship's hover body for the leg and the work leg that follows).
-     */
-    /** The hover body descriptor (the pilot sets it when a MOVE target resolves). -1 = star / none. */
-    /** The ship's fuel tank (mB): capacity from the blueprint's Fuel Storage covers; full at launch. */
     private final long fuelCapacity;
 
-    /** The fuel tank's current content (mB); consumed while travel legs run. */
     private long fuel;
 
     private int targetPlanet = -1;
 
-    /**
-     * True when the hover body is a FIXED point (ripple / ship rendezvous) — the client hovers at the resolved
-     * destination.
-     */
     private boolean bodyStatic;
 
     private USSShipState state;
 
-    /**
-     * The ship's INTEGRITY (the time-limit pass): its survival budget while in the USS. Set to the ship's maximum
-     * (the blueprint's integrity, from the payload) when the ship enters the USS, then drops by 1 per second
-     * ({@link #tickIntegrity()}). At 0 the ship is lost (removed, cargo discarded).
-     */
     private long integrity;
 
-    /** Ticks until the next integrity drop (re-armed to {@link #TICKS_PER_INTEGRITY} after each drop). */
     private int integrityTimer = TICKS_PER_INTEGRITY;
 
-    // region the base anchor (non-null = an anchored Voidbase, not a flying ship)
+    // region the base anchor
 
-    /**
-     * The Voidbase anchor (null = a flying ship): the body the station is built around. The station's position is
-     * re-computed from the live anchor each tick, and its location (the shared-location rule) derives from the
-     * anchor's body (see {@link #getTargetPlanet()} / {@link #isBodyStatic()}).
-     */
+    /** The base anchor, or null for a flying ship. */
     private USSBaseAnchor anchor;
 
     // endregion
 
-    // region the energy buffer (every action runs on it)
+    // region the energy buffer
 
-    /** The energy buffer content in EU (starts full — a freshly built ship or station). */
     private long energy;
-    /** The buffer capacity in EU (the blueprint's power cells, from the payload's {@code vc_energy_buffer}). */
     private final long energyCapacity;
-    /** The flat generation in EU/tick (the blueprint's reactors, from the payload's {@code vc_energy_gen}). */
     private final long energyGen;
-    /** Starlight-scaled generation at a factor of 1 (Solar Panels, Stellar Concentrators). */
     private final long starlightGen;
-    /** Dyson-scaled generation at a full swarm (Dyson Receivers). */
     private final long dysonGen;
-    /** Remnant-scaled generation at a factor of 1 (Hawking Collectors). */
     private final long remnantGen;
-    /**
-     * The system's power environment, set by the USS every tick ({@link #setPowerEnvironment}): the star's
-     * brightness, the Dyson Swarm's fill (0..1) and the star's compact-remnant factor. Not persisted (re-set on the
-     * next tick); the defaults are a plain yellow star without a swarm.
-     */
     private double starlight = 1.0;
     private double dysonFill;
     private double remnant;
-    /** True when the engines fired (a travel leg advanced) since the last integrity second (the hull-wear rule). */
     private boolean enginesFired;
-    /**
-     * The launching gateway's transit boost: the speed multiplier of the legs that enter and leave the system (a ship
-     * with room to spare in the gateway's opening; 1 = none). Persisted.
-     */
     private int transitBoost = 1;
-    /** The current leg's speed multiplier (the transit boost on a transit leg, else 1). Persisted. */
     private int legSpeedFactor = 1;
 
     // endregion
 
-    // region the current leg (a passive countdown — the pilot arms + consumes it)
+    // region the current leg
 
     private int ticksRemaining;
     private int legTotal;
     private boolean legActive;
-    /** Latched the moment the countdown hits zero — consumed exactly once via {@link #clearLegComplete()}. */
     private boolean legDone;
-    /**
-     * The current leg's start point (the ship's position when the leg began — the client lerps from it on a
-     * travel leg).
-     */
     private USSPosition legFrom;
-    /** The current leg's endpoint (the point the ship flies to / works at). */
     private USSPosition destination;
-    /** The current leg's distance in blocks (the client derives the same leg duration the server ticks). */
     private double travelDistance;
-    /**
-     * The ship's CURRENT position in the solar system (fleet-anchor coordinates): its launch origin at launch,
-     * then the last leg's endpoint. The client renders the ship here while it HOLDS
-     * ({@link USSShipState#HOVERING}).
-     */
     private USSPosition position;
-    /**
-     * Monotonic leg counter (per ship, persisted) — the leg ID. The client resets its leg-progress phase when
-     * this changes, so consecutive legs of the SAME state (MOVE → MOVE) animate from their own start instead of
-     * continuing the previous leg's progress.
-     */
     private int legId;
 
     // endregion
 
     private NBTTagCompound cargo;
 
-    /**
-     * The ship's internal cargo hold (the cargo-capacity pass): a bounded hold (capacity in cargo units, where
-     * {@code 1 unit = 1 item = 100 mB}) that mining / starlifting / construction fill. The hold is the ship's
-     * STATE — the gateway loads it from the input side at launch (the payload's
-     * {@link VoidcraftNbt#TAG_HOLD}), the mission clamps every draw to its capacity (a full hold simply stops
-     * accepting), and it is delivered on return.
-     *
-     * <p>
-     * The {@link #cargo} NBT (the abstract items + fluids for delivery) is DERIVED from this hold — see
-     * {@link #getCargo()} / {@link #setCargo(NBTTagCompound)}.
-     */
+    /** The bounded internal cargo container. One unit represents one item or 100 mB. */
     private CargoHold hold;
 
     private VoidcraftActiveShip(String uuid, String name, double speed, long miningPower, NBTTagCompound payload,
@@ -263,17 +196,12 @@ public final class VoidcraftActiveShip {
         this.bayPos = bayPos;
         this.seed = seed;
         this.state = USSShipState.HOVERING;
-        // The internal cargo hold (the cargo-capacity pass): the gateway's input-side dump when the payload carries
-        // one, otherwise empty at the payload's capacity (vc_cargo × CARGO_UNIT_MULTIPLIER).
         if (payload != null) {
             this.hold = payload.hasKey(VoidcraftNbt.TAG_HOLD)
                 ? CargoHold.readFromNBT(payload.getCompoundTag(VoidcraftNbt.TAG_HOLD))
                 : CargoHold.of(cargoCapacity());
         }
-        // The integrity time limit: the ship enters the USS at its MAXIMUM (the blueprint's total) and counts
-        // down from there (tickIntegrity()).
         this.integrity = maxIntegrity();
-        // The energy buffer: capacity + generation from the payload's denormalized stats, content starts FULL.
         this.energyCapacity = (payload != null)
             ? Math.max(0L, VoidcraftNbt.readLong(payload, VoidcraftNbt.TAG_ENERGY_BUFFER))
             : 0L;
@@ -287,25 +215,24 @@ public final class VoidcraftActiveShip {
         this.remnantGen = (payload != null) ? Math.max(0L, VoidcraftNbt.readLong(payload, VoidcraftNbt.TAG_GEN_REMNANT))
             : 0L;
         this.energy = this.energyCapacity;
-        // The fuel tank: capacity from the payload's Fuel Storage stat; the Gateway only launches a ship with a
-        // full tank, so the content enters the USS at capacity.
         this.fuelCapacity = (payload != null) ? Math.max(0L, VoidcraftNbt.readLong(payload, VoidcraftNbt.TAG_FUEL))
             : 0L;
         this.fuel = this.fuelCapacity;
     }
 
     /**
-     * Spawn a completed Voidbase at its anchor (a base is ONLY constructed in-USS — never launched from a
-     * gateway): HOLDING at the anchor's hover point, legs unarmed, integrity at maximum (a payload without a
-     * usable integrity stat falls back to {@link #DEFAULT_INTEGRITY} — a base never spawns at 0), energy buffer
-     * full.
+     * Creates a completed Voidbase at the anchor.
      *
-     * @param uuid     base identity (the blueprint item's {@code vc_uuid})
-     * @param name     base display name
-     * @param payload  the digitized base payload (blueprint grid + derived stats + the controller program)
-     * @param anchor   the body the station stands around
-     * @param seed     the identity seed (the client's per-base key: the mining-beam phase, the rendezvous nudge)
-     * @param position the anchor's hover point (the base's starting position)
+     * <p>
+     * The base starts hovering with full integrity and energy.
+     *
+     * @param uuid     the item identity
+     * @param name     the display name
+     * @param payload  the base item NBT
+     * @param anchor   the anchor body
+     * @param seed     the per-base identity seed
+     * @param position the starting position, or null for zero
+     * @return the new base entity
      */
     public static VoidcraftActiveShip spawnBase(String uuid, String name, NBTTagCompound payload, USSBaseAnchor anchor,
         int seed, USSPosition position) {
@@ -321,21 +248,21 @@ public final class VoidcraftActiveShip {
     }
 
     /**
-     * Create a newly launched ship: HOLDING at its launch origin (fleet-anchor coordinates — the gateway's
-     * anchor-relative position), legs unarmed. The pilot (programming framework, Phase C) runs the ship's program
-     * and arms its legs; a ship with no program (or an empty one) simply holds.
+     * Creates a newly launched ship at the launch origin.
      *
-     * @param uuid        ship identity (the item's {@code vc_uuid})
-     * @param name        ship display name
-     * @param speed       ship speed in [0, 1] (denormalized from the item NBT)
-     * @param miningPower mining power (denormalized from the item NBT)
-     * @param payload     the ship payload — the item's tag compound (vc_* keys at its top level), kept so the ship can
-     *                    be re-emitted as an item on return and the client can render the ship model
-     * @param gatewayPos  launching gateway world position (the RETURNING endpoint + where a surviving ship is
-     *                    re-emitted); may be null (drop-at-USS fallback)
-     * @param bayPos      storage-bay world position (the cargo delivery target); may be null (drop-at-USS fallback)
-     * @param seed        the per-launch identity seed (the client's per-ship key)
-     * @param origin      the launch origin in fleet-anchor coordinates (null → {@code (0,0,0)})
+     * <p>
+     * The ship starts hovering with unarmed legs.
+     *
+     * @param uuid        the item identity
+     * @param name        the display name
+     * @param speed       the speed in the range 0 to 1
+     * @param miningPower the mining power
+     * @param payload     the ship item NBT
+     * @param gatewayPos  the gateway position, or null
+     * @param bayPos      the storage bay position, or null
+     * @param seed        the per-launch identity seed
+     * @param origin      the launch origin, or null for zero
+     * @return the new ship entity
      */
     public static VoidcraftActiveShip launch(String uuid, String name, double speed, long miningPower,
         NBTTagCompound payload, int[] gatewayPos, int[] bayPos, int seed, USSPosition origin) {
@@ -354,25 +281,22 @@ public final class VoidcraftActiveShip {
         return ship;
     }
 
-    /** @return the ship ITEM's identity ({@code vc_uuid}) — shared by copies of the same item. */
+    /** Returns the shared item identity from {@code vc_uuid}. */
     public String getUuid() {
         return uuid;
     }
 
-    /** @return this flight's unique identity (see {@link #flightId}) — the key for every fleet-side lookup. */
+    /** Returns the unique identity for this flight from {@code vc_flight_id}. */
     public String getFlightId() {
         return flightId;
     }
 
-    /** @return the per-launch identity seed (0 = unset/legacy — the client uses the item UUID instead). */
+    /** Returns the per-launch identity seed from {@code vc_seed}. */
     public int getSeed() {
         return seed;
     }
 
-    /**
-     * @return the hover body descriptor: a system planet index, a ripple-point index, or {@code -1} (star / none).
-     *         An anchored base always reads its anchor's body (a star anchor reads -1).
-     */
+    /** Returns the hover body descriptor. The star or unset state has value -1. */
     public int getTargetPlanet() {
         if (anchor != null) {
             return anchor.isStar() ? -1 : anchor.index();
@@ -380,15 +304,16 @@ public final class VoidcraftActiveShip {
         return targetPlanet;
     }
 
-    /** Set the hover body descriptor (the pilot does this when a MOVE target resolves). */
+    /**
+     * Sets the hover body descriptor.
+     *
+     * @param targetPlanet the body descriptor
+     */
     public void setTargetPlanet(int targetPlanet) {
         this.targetPlanet = targetPlanet;
     }
 
-    /**
-     * @return true when the client hovers the ship at the fixed resolved destination (ripple / ship rendezvous).
-     *         An anchored base is static exactly when its anchor is a ripple point.
-     */
+    /** Returns whether the hover body is a fixed point. */
     public boolean isBodyStatic() {
         if (anchor != null) {
             return anchor.isRipple();
@@ -396,34 +321,40 @@ public final class VoidcraftActiveShip {
         return bodyStatic;
     }
 
-    /** Set the static-body flag (the pilot sets it when a MOVE target resolves). */
+    /**
+     * Sets the fixed-body flag.
+     *
+     * @param bodyStatic true for a fixed hover body
+     */
     public void setBodyStatic(boolean bodyStatic) {
         this.bodyStatic = bodyStatic;
     }
 
-    /** @return the base anchor (null = a flying ship). */
+    /** Returns the base anchor, or null for a flying ship. */
     public USSBaseAnchor getAnchor() {
         return anchor;
     }
 
-    /** @return true when this entity is an anchored Voidbase (not a flying ship). */
+    /** Returns whether this entity is an anchored base. */
     public boolean isBase() {
         return anchor != null;
     }
 
-    /** @return the energy buffer content in EU. */
+    /** Returns the energy buffer content in EU. */
     public long getEnergy() {
         return energy;
     }
 
-    /** @return the energy buffer capacity in EU. */
+    /** Returns energy buffer capacity in EU from the {@code vc_energy_buffer} payload stat. */
     public long getEnergyCapacity() {
         return energyCapacity;
     }
 
     /**
-     * @return the energy generation in EU/tick in the current system: the flat reactors plus the starlight, Dyson and
-     *         remnant sources scaled by the power environment.
+     * Returns energy generation in EU per tick.
+     *
+     * <p>
+     * Flat reactor generation from {@code vc_energy_gen} and scaled starlight, Dyson, and remnant sources are summed.
      */
     public long getEnergyGen() {
         double scaled = starlightGen * starlight + dysonGen * dysonFill + remnantGen * remnant;
@@ -431,11 +362,11 @@ public final class VoidcraftActiveShip {
     }
 
     /**
-     * Set the system's power environment (the USS calls this every tick before the ship's energy ticks).
+     * Sets the current power environment.
      *
-     * @param starlight the star's brightness factor ({@code USSConstants.starlightFactor})
-     * @param dysonFill the Dyson Swarm's fill, 0..1
-     * @param remnant   the star's compact-remnant factor ({@code USSConstants.remnantFactor})
+     * @param starlight the star brightness factor
+     * @param dysonFill the swarm fill from 0 to 1
+     * @param remnant   the remnant factor
      */
     public void setPowerEnvironment(double starlight, double dysonFill, double remnant) {
         this.starlight = Math.max(0.0, starlight);
@@ -444,8 +375,10 @@ public final class VoidcraftActiveShip {
     }
 
     /**
-     * Advance the energy buffer one world tick: generation is added, clamped at capacity (a zero-capacity buffer
-     * stays at 0). Call once per tick while the entity is in the USS.
+     * Advances the energy buffer by one world tick.
+     *
+     * <p>
+     * Generation is added up to capacity.
      */
     public void tickEnergy() {
         long gen = getEnergyGen();
@@ -454,22 +387,25 @@ public final class VoidcraftActiveShip {
         }
     }
 
-    /** Record that the engines fired this tick (a travel leg advanced) — the hull-wear rule. */
+    /** Records engine firing for hull wear. */
     public void markEnginesFired() {
         enginesFired = true;
     }
 
-    /** @return the integrity this ship's engine family wears off per second of firing (0 for most families). */
+    /** Returns hull wear per second for the engine family. */
     public int getHullWearPerSecond() {
         return tectech.voidcraft.ship.VoidcraftEngineType.byId(getEngineType())
             .hullWearPerSecond();
     }
 
     /**
-     * Spend energy from the buffer (the stall model's gate): the draw is paid only when the buffer covers it.
+     * Returns whether an energy draw was paid.
      *
-     * @param amount the draw in EU (&lt;= 0 is a free no-op)
-     * @return true when the draw was paid (false = the action must STALL: no progress this tick)
+     * <p>
+     * A nonpositive draw is free. Insufficient energy stalls the action.
+     *
+     * @param amount the draw in EU
+     * @return true when the draw was paid
      */
     public boolean spendEnergy(long amount) {
         if (amount <= 0L) {
@@ -482,23 +418,24 @@ public final class VoidcraftActiveShip {
         return true;
     }
 
-    /** @return the fuel tank's capacity in mB (the blueprint's Fuel Storage covers). */
+    /** Returns the fuel tank capacity in mB from the {@code vc_fuel} payload stat. */
     public long getFuelCapacity() {
         return fuelCapacity;
     }
 
-    /** @return the fuel tank's current content in mB. */
+    /** Returns the current fuel content in mB. */
     public long getFuel() {
         return fuel;
     }
 
     /**
-     * Spend fuel from the tank (the stall model's gate for the fuel-burning engine families): the draw is paid
-     * only when the tank covers it.
+     * Returns whether a fuel draw was paid.
      *
-     * @param amount the draw in mB (&lt;= 0 is a free no-op — the fuel-less engines and the work legs burn
-     *               nothing)
-     * @return true when the draw was paid (false = the travel leg must STALL: no progress this tick)
+     * <p>
+     * A nonpositive draw is free. Insufficient fuel stalls a travel leg.
+     *
+     * @param amount the draw in mB
+     * @return true when the draw was paid
      */
     public boolean spendFuel(long amount) {
         if (amount <= 0L) {
@@ -511,27 +448,26 @@ public final class VoidcraftActiveShip {
         return true;
     }
 
-    /**
-     * The ship's engine family ({@code VoidcraftEngineType.id}; NONE id when there are no engine covers — read
-     * from the payload's denormalized stat).
-     */
+    /** Returns the engine family id from the payload. An engine-less payload has the {@code NONE} id. */
     public int getEngineType() {
         return payload == null ? VoidcraftEngineType.NONE.id() : VoidcraftNbt.readInt(payload, VoidcraftNbt.TAG_ENGINE);
     }
 
-    /** The number of the ship's engine covers (drives the per-thruster travel draws). */
+    /** Returns the number of engine covers. */
     public long getThrusterCount() {
         return payload == null ? 0L : Math.max(0L, VoidcraftNbt.readLong(payload, VoidcraftNbt.TAG_THRUSTERS));
     }
 
-    /** The frame tier of the ship's frames (0 when the ship has no frame). */
+    /** Returns the frame tier from the payload. Zero represents a payload without frames. */
     public int getFrameTier() {
         return payload == null ? 0 : VoidcraftNbt.readInt(payload, VoidcraftNbt.TAG_FRAME_TIER);
     }
 
     /**
-     * The travel energy draw of ONE of the ship's engine covers (EU/tick, from the engine cover's stats; 0 when
-     * the ship has no engine covers). The ship's static travel burn is this times {@link #getThrusterCount()}.
+     * Returns travel energy use for one engine cover in EU per tick.
+     *
+     * <p>
+     * Total travel burn is this value times the thruster count.
      */
     public long getTravelEnergyPerTick() {
         return VoidcraftCoverComponent.engineCoverOf(getEngineType())
@@ -540,9 +476,10 @@ public final class VoidcraftActiveShip {
     }
 
     /**
-     * The travel FUEL draw of ONE of the ship's engine covers (mB/tick, from the engine cover's stats; 0 for the
-     * fuel-less families and engine-less ships). The ship's static travel burn is this times
-     * {@link #getThrusterCount()}.
+     * Returns travel fuel use for one engine cover in mB per tick.
+     *
+     * <p>
+     * Total travel burn is this value times the thruster count.
      */
     public long getTravelFuelPerTick() {
         return VoidcraftCoverComponent.engineCoverOf(getEngineType())
@@ -551,10 +488,10 @@ public final class VoidcraftActiveShip {
     }
 
     /**
-     * Restore integrity (the REPAIR work): clamped at the maximum.
+     * Restores integrity up to the maximum.
      *
-     * @param amount the integrity restored (&gt; 0)
-     * @return true when integrity was actually restored (false = already at maximum)
+     * @param amount the integrity amount
+     * @return true when integrity increased
      */
     public boolean repair(int amount) {
         if (amount <= 0) {
@@ -576,24 +513,29 @@ public final class VoidcraftActiveShip {
         return speed;
     }
 
-    /** @return the current leg's speed: the ship's speed times the leg's factor (the transit boost on transit legs) */
+    /** Returns the current leg speed. */
     public double getLegSpeed() {
         return speed * legSpeedFactor;
     }
 
-    /** @return the launching gateway's transit boost (1 = none) */
+    /** Returns the gateway transit boost for legs entering and leaving the system. */
     public int getTransitBoost() {
         return transitBoost;
     }
 
-    /** @param boost the launching gateway's transit boost (clamped to &gt;= 1) */
+    /**
+     * Sets the gateway transit boost.
+     *
+     * @param boost the boost with a minimum of one
+     */
     public void setTransitBoost(int boost) {
         transitBoost = Math.max(1, boost);
     }
 
     /**
-     * Set the speed multiplier of the leg about to start: the transit boost for a leg entering or leaving the system,
-     * 1 for every other leg (the pilot calls this before it times the leg).
+     * Sets the speed multiplier for the next leg.
+     *
+     * @param transit true for a transit leg
      */
     public void setTransitLeg(boolean transit) {
         legSpeedFactor = transit ? transitBoost : 1;
@@ -603,12 +545,6 @@ public final class VoidcraftActiveShip {
         return miningPower;
     }
 
-    /**
-     * The ship's scan power (the Explorer pass; from the payload's {@code vc_scan}). 0 when the payload lacks the
-     * tag (a pre-scan ship has no scanning capability).
-     *
-     * @return the total scan power (0 = not an Explorer).
-     */
     public long getScanPower() {
         if (payload == null) {
             return 0L;
@@ -616,13 +552,6 @@ public final class VoidcraftActiveShip {
         return VoidcraftNbt.readLong(payload, VoidcraftNbt.TAG_SCAN);
     }
 
-    /**
-     * The ship's construction power (the CONSTRUCT pacing: one part per second per 100 power, see
-     * {@link USSConstants#constructTicksPerItem}): from the payload's {@code vc_construction} (denormalized at
-     * digitization). 0 when the payload lacks the tag (the pacing then uses the base rate).
-     *
-     * @return the total construction power (0 = no constructor components)
-     */
     public long getConstructionPower() {
         if (payload == null) {
             return 0L;
@@ -630,13 +559,6 @@ public final class VoidcraftActiveShip {
         return VoidcraftNbt.readLong(payload, VoidcraftNbt.TAG_CONSTRUCTION);
     }
 
-    /**
-     * The ship's siphon (starlifter) power (the SIPHON work leg's pacing + yield): from the payload's
-     * {@code vc_starlifter} (denormalized at digitization). 0 when the payload lacks the tag (a pre-starlifter
-     * ship has no siphoning capability).
-     *
-     * @return the total siphon power (0 = no Star Siphon components)
-     */
     public long getStarlifterPower() {
         if (payload == null) {
             return 0L;
@@ -644,14 +566,6 @@ public final class VoidcraftActiveShip {
         return VoidcraftNbt.readLong(payload, VoidcraftNbt.TAG_STARLIFTER);
     }
 
-    /**
-     * The ship's logistics power (the SEND / TAKE cargo-transfer rate: 1 power = 1 cargo unit per second, see
-     * {@link USSConstants#transferTicksPerUnit}): from the payload's {@code vc_logistics} (denormalized at
-     * digitization). 0 when the payload lacks the tag (no Cargo Drone Bay covers — the ship cannot transfer
-     * cargo).
-     *
-     * @return the total logistics power (0 = no Cargo Drone Bay components)
-     */
     public long getLogisticsPower() {
         if (payload == null) {
             return 0L;
@@ -659,18 +573,12 @@ public final class VoidcraftActiveShip {
         return VoidcraftNbt.readLong(payload, VoidcraftNbt.TAG_LOGISTICS);
     }
 
-    /**
-     * The ship's remaining INTEGRITY (the time limit, in seconds — it drops 1 per second while the ship is in the
-     * USS). 0 = the ship is lost (the caller removes it and discards its cargo).
-     */
+    /** Returns remaining integrity in seconds. The entity is lost at zero integrity. */
     public long getIntegrity() {
         return integrity;
     }
 
-    /**
-     * The ship's MAXIMUM integrity (the blueprint's total, from the payload's {@code vc_integrity}) — the value
-     * the integrity time limit starts from when the ship enters the USS.
-     */
+    /** Returns maximum integrity from the payload. */
     public long maxIntegrity() {
         if (payload == null) {
             return 0L;
@@ -679,13 +587,13 @@ public final class VoidcraftActiveShip {
     }
 
     /**
-     * Advance the integrity time limit by ONE world tick (call once per tick while the ship is in the USS — it
-     * counts down even while the ship HOLDS). Integrity drops by {@code lossPerSecond} points every
-     * {@link #TICKS_PER_INTEGRITY} ticks (one game second; the base rate is 1/s — the USS passes the
-     * star-type-tuned rate while the entity's hover body is the star).
+     * Advances the integrity countdown by one world tick.
      *
-     * @param lossPerSecond integrity points lost per game second (clamped at 1 — the limit must keep counting).
-     * @return true when the integrity has reached 0 — the ship is LOST (removed from the USS, cargo discarded)
+     * <p>
+     * The countdown runs while the entity is in the USS.
+     *
+     * @param lossPerSecond integrity points lost per second
+     * @return true when integrity reaches zero
      */
     public boolean tickIntegrity(int lossPerSecond) {
         if (integrity <= 0L) {
@@ -697,7 +605,6 @@ public final class VoidcraftActiveShip {
         if (integrityTimer <= 0) {
             integrityTimer = TICKS_PER_INTEGRITY;
             long loss = Math.max(1L, lossPerSecond);
-            // Hot engines (the Fusion and Antimatter Torches) wear the hull on top of the clock while they fire.
             if (enginesFired) {
                 loss += getHullWearPerSecond();
                 enginesFired = false;
@@ -711,95 +618,77 @@ public final class VoidcraftActiveShip {
         return state;
     }
 
-    /** Ticks left in the current leg (0 when no leg is armed). */
     public int getTicksRemaining() {
         return ticksRemaining;
     }
 
-    /** The current leg's total duration in ticks (the client derives the same duration from the synced state). */
     public int getLegTotal() {
         return legTotal;
     }
 
-    /** @return ticks elapsed in the current leg (the {@code TICKS_IN_LEG} stat; 0 when no leg is armed). */
     public int getTicksInLeg() {
         return legTotal - ticksRemaining;
     }
 
-    /** @return true while a leg is armed (counting down or latched-complete-but-unconsumed). */
     public boolean isLegActive() {
         return legActive;
     }
 
-    /** @return the current leg's start point (the ship's position when the leg began). */
     public USSPosition getLegFrom() {
         return legFrom;
     }
 
-    /** @return the current leg's endpoint (the point the ship flies to / works at) — null when no leg has run. */
     public USSPosition getDestination() {
         return destination;
     }
 
-    /** The current leg's distance in blocks. */
     public double getTravelDistance() {
         return travelDistance;
     }
 
-    /**
-     * @return the ship's CURRENT position in fleet-anchor coordinates (its launch origin, then the last leg's
-     *         endpoint).
-     */
+    /** Returns the current position in fleet-anchor coordinates. */
     public USSPosition getPosition() {
         return position;
     }
 
     /**
-     * Set the position in fleet-anchor coordinates (the USS re-derives an anchored entity's position from its
-     * live anchor each tick).
+     * Sets the position in fleet-anchor coordinates.
+     *
+     * @param position the new position, or null for zero
      */
     public void setPosition(USSPosition position) {
         this.position = (position == null) ? USSPosition.zero() : position;
     }
 
-    /** @return the monotonic leg counter (the client's leg-identity for progress-phase resets). */
+    /** Returns the monotonic leg counter. */
     public int getLegId() {
         return legId;
     }
 
-    // region leg driver (the pilot arms, ticks, and consumes)
+    // region leg driver
 
-    /**
-     * The current leg's work kind (see {@link USSWorkKind}): TRAVEL for a travel leg, or the work kind the
-     * work command started (the pilot arms it with the leg). The client reads this (fleet-entry tag) to derive
-     * the SAME leg duration the server ticks — a ship's leg duration depends on the kind.
-     */
     private int legWorkKind = USSWorkKind.TRAVEL;
 
-    /** @return the current leg's work kind ({@link USSWorkKind}; TRAVEL when no work leg is armed). */
     public int getLegWorkKind() {
         return legWorkKind;
     }
 
-    /**
-     * @return true while a MOVE (travel) leg is armed — the ship is en route and not properly settled at any
-     *         location (a work leg does not qualify: the ship hovers at its work point for the whole leg). A
-     *         latched-complete leg still counts: the ship has only just arrived until the leg is consumed.
-     */
     public boolean isTraveling() {
         return legActive && !USSWorkKind.isWork(legWorkKind);
     }
 
     /**
-     * Arm a new leg (replaces any previous one).
+     * Arms a new leg.
      *
-     * @param state    the leg's state (OUTBOUND a travel leg to a body / MINING a work leg / RETURNING the leg home)
-     * @param from     the leg's start point (the ship's current position)
-     * @param to       the leg's endpoint
-     * @param ticks    the leg's duration in ticks (&gt; 0; &le; 0 clamps to 0 — a zero-length leg completes on the
-     *                 next consumption)
-     * @param distance the leg's distance in blocks (&le; 0 clamps to 0)
-     * @param workKind the leg's work kind (see {@link USSWorkKind})
+     * <p>
+     * A zero duration completes on the next consumption.
+     *
+     * @param state    the leg state
+     * @param from     the start point
+     * @param to       the endpoint
+     * @param ticks    the duration in ticks
+     * @param distance the distance in blocks
+     * @param workKind the work kind
      */
     public void startLeg(USSShipState state, USSPosition from, USSPosition to, int ticks, double distance,
         int workKind) {
@@ -818,8 +707,7 @@ public final class VoidcraftActiveShip {
     }
 
     /**
-     * Count the armed leg down by one tick (call every tick — legs tick in REAL time; the pilot's executor pacing
-     * never distorts them). A finished leg latches ({@link #isLegComplete()}) until consumed.
+     * Counts the armed leg down by one tick.
      */
     public void tickLeg() {
         if (!legActive || legDone) {
@@ -833,17 +721,12 @@ public final class VoidcraftActiveShip {
         }
     }
 
-    /**
-     * @return true while a leg is armed AND its countdown has finished (latched; consumed by
-     *         {@link #clearLegComplete()})
-     */
     public boolean isLegComplete() {
         return legActive && legDone;
     }
 
     /**
-     * Consume the completed leg: the latch is cleared, the leg deactivated, and the ship's position becomes the
-     * leg's endpoint (arrival). The pilot calls this EXACTLY ONCE per leg (its side-effect fires there).
+     * Consumes the completed leg and moves the ship to the endpoint.
      */
     public void clearLegComplete() {
         legDone = false;
@@ -854,8 +737,10 @@ public final class VoidcraftActiveShip {
     }
 
     /**
-     * Park the ship (the program finished — user decision: HOLD, no implicit return). Abandons any in-flight leg
-     * (the countdown stops); the ship stays where it is.
+     * Stops the program and leaves the ship hovering.
+     *
+     * <p>
+     * Any active leg is abandoned.
      */
     public void hold() {
         state = USSShipState.HOVERING;
@@ -865,52 +750,47 @@ public final class VoidcraftActiveShip {
 
     // endregion
 
-    /** Cargo (null until a WORK leg's completion sets it). */
+    /** Returns cargo supplied on work completion. */
     public NBTTagCompound getCargo() {
         return cargo;
     }
 
     /**
-     * Hand the cargo in (the WORK leg's completion sets it; also used when restoring a ship from NBT).
+     * Sets the cargo supplied on work completion.
+     *
+     * @param cargo the cargo, or null
      */
     public void setCargo(NBTTagCompound cargo) {
         this.cargo = cargo;
     }
 
-    /**
-     * @return the ship's internal cargo hold (the cargo-capacity pass) — null until the hold is initialized (at
-     *         launch or NBT restore)
-     */
+    /** Returns the internal cargo container, or null before initialization. */
     public CargoHold getHold() {
         return hold;
     }
 
     /**
-     * Set the ship's internal cargo hold.
+     * Sets the internal cargo container.
      *
-     * @param hold the hold (null clears it)
+     * @param hold the container, or null for an empty container
      */
     public void setHold(CargoHold hold) {
         this.hold = hold;
     }
 
-    /**
-     * The ship's cargo CAPACITY in cargo units (the blueprint's {@code cargoSlots}, from the payload's
-     * {@code vc_cargo} tag). This is the bound the internal hold is created with at launch.
-     *
-     * @return the capacity (0 when the payload lacks the tag)
-     */
+    /** Returns cargo capacity in container units from the payload. */
     public long cargoCapacity() {
         return holdCapacityFor(payload);
     }
 
     /**
-     * The cargo hold capacity (in cargo units) implied by a ship payload: the payload's {@code vc_cargo} (the
-     * blueprint's cargoSlots) times {@link #CARGO_UNIT_MULTIPLIER}. Shared with the gateway, which loads the
-     * ship's cargo into a hold of exactly this capacity at launch.
+     * Returns cargo capacity for a ship payload.
      *
-     * @param payload a ship item NBT (null → 0)
-     * @return the capacity (0 when the payload lacks the tag)
+     * <p>
+     * The {@code vc_cargo} payload stat is multiplied by {@link #CARGO_UNIT_MULTIPLIER}.
+     *
+     * @param payload the ship item NBT, or null
+     * @return the capacity, or zero for a null payload
      */
     public static long holdCapacityFor(NBTTagCompound payload) {
         if (payload == null) {
@@ -920,8 +800,10 @@ public final class VoidcraftActiveShip {
     }
 
     /**
-     * Initialize the ship's internal cargo hold (empty, capacity from the payload's {@code vc_cargo}) when it is
-     * absent — the finished bases spawned at a construction site have no gateway to load their hold.
+     * Initializes an empty cargo container when one is absent.
+     *
+     * <p>
+     * Finished bases use this path because gateway loading is absent.
      */
     public void initializeHold() {
         if (hold == null) {
@@ -929,17 +811,17 @@ public final class VoidcraftActiveShip {
         }
     }
 
-    /** The full ship item NBT captured at launch. */
+    /** Returns the ship item NBT from launch. */
     public NBTTagCompound getPayload() {
         return payload;
     }
 
-    /** Launching gateway world position (return endpoint + ship re-emission target), or null. */
+    /** Returns the gateway world position, or null. */
     public int[] getGatewayPos() {
         return gatewayPos;
     }
 
-    /** Storage-bay world position (cargo delivery target), or null. */
+    /** Returns the storage bay world position, or null. */
     public int[] getBayPos() {
         return bayPos;
     }
@@ -947,8 +829,12 @@ public final class VoidcraftActiveShip {
     // region NBT
 
     /**
-     * Serialize the full ship state (identity, the leg, the cargo, the payload). The pilot's state is nested by
-     * the MTE under {@code vc_pilot} (see {@link USSShipPilot#writeToNBT()}).
+     * Serializes the full ship state.
+     *
+     * <p>
+     * Pilot state is nested separately by the MTE.
+     *
+     * @return the ship NBT
      */
     public NBTTagCompound writeToNBT() {
         NBTTagCompound nbt = new NBTTagCompound();
@@ -964,8 +850,6 @@ public final class VoidcraftActiveShip {
         nbt.setInteger(TAG_STATE, state.getId());
         nbt.setInteger(TAG_TICKS, ticksRemaining);
         nbt.setInteger(TAG_LEG, legTotal);
-        // The leg (Phase C passive driver): start point, endpoint, distance, identity, and the completion latch
-        // (a leg that finished but whose side-effect has not fired yet must resume exactly once after a reload).
         nbt.setBoolean(TAG_LEG_ACTIVE, legActive);
         nbt.setBoolean(TAG_LEG_DONE, legDone);
         nbt.setInteger(TAG_LEG_ID, legId);
@@ -990,7 +874,6 @@ public final class VoidcraftActiveShip {
         if (cargo != null) {
             nbt.setTag(TAG_CARGO, cargo);
         }
-        // The internal cargo hold (the cargo-capacity pass) — the ship's stateful cargo.
         if (hold != null) {
             NBTTagCompound holdTag = new NBTTagCompound();
             hold.writeToNBT(holdTag);
@@ -1018,10 +901,10 @@ public final class VoidcraftActiveShip {
     }
 
     /**
-     * Restore a mission from NBT.
+     * Restores a ship from NBT.
      *
-     * @param nbt the tag written by {@link #writeToNBT()}
-     * @return the restored ship, or null if the tag is missing required keys
+     * @param nbt the tag written by writeToNBT
+     * @return the restored ship, or null for missing required keys
      */
     public static VoidcraftActiveShip readFromNBT(NBTTagCompound nbt) {
         if (nbt == null || !nbt.hasKey(TAG_UUID) || !nbt.hasKey(TAG_STATE)) {
@@ -1029,7 +912,6 @@ public final class VoidcraftActiveShip {
         }
         USSShipState state = USSShipState.byId(nbt.getInteger(TAG_STATE));
         if (state == null || state == USSShipState.DOCKED) {
-            // In-flight ships only: docked ships wait in the gateway's input buses, not here.
             return null;
         }
         NBTTagCompound cargo = nbt.hasKey(TAG_CARGO) ? nbt.getCompoundTag(TAG_CARGO) : null;
@@ -1055,8 +937,6 @@ public final class VoidcraftActiveShip {
             ship.flightId = nbt.getString(TAG_FLIGHT_ID);
         }
         ship.targetPlanet = targetPlanet;
-        // The integrity time limit: restore the persisted countdown (missing tag → the full maximum, as if the
-        // ship had just entered the USS).
         ship.integrity = nbt.hasKey(TAG_INTEGRITY) ? Math.max(0L, nbt.getLong(TAG_INTEGRITY)) : ship.maxIntegrity();
         ship.integrityTimer = nbt.hasKey(TAG_INTEG_TICKS) ? Math.max(1, nbt.getInteger(TAG_INTEG_TICKS))
             : TICKS_PER_INTEGRITY;
@@ -1083,21 +963,15 @@ public final class VoidcraftActiveShip {
             ship.position = (ship.legFrom != null) ? ship.legFrom : USSPosition.zero();
         }
         ship.setCargo(cargo);
-        // The internal cargo hold (the cargo-capacity pass). The constructor created a default hold; replace it
-        // with the persisted one when present (a ship mid-mission may have a partially filled hold).
         if (nbt.hasKey(TAG_HOLD)) {
             ship.setHold(CargoHold.readFromNBT(nbt.getCompoundTag(TAG_HOLD)));
         }
-        // The base anchor (present = an anchored Voidbase; absent = a flying ship) + the energy buffer content
-        // (capacity/generation re-derive from the payload on restore).
         if (nbt.hasKey(TAG_ANCHOR)) {
             ship.anchor = USSBaseAnchor.readFromNBT(nbt.getCompoundTag(TAG_ANCHOR));
         }
         if (nbt.hasKey(TAG_ENERGY)) {
             ship.energy = Math.max(0L, Math.min(ship.energyCapacity, nbt.getLong(TAG_ENERGY)));
         }
-        // The fuel tank content (capacity re-derives from the payload on restore; a missing tag = a full tank, as
-        // if the ship had just launched).
         if (nbt.hasKey(TAG_FUEL_LEVEL)) {
             ship.fuel = Math.max(0L, Math.min(ship.fuelCapacity, nbt.getLong(TAG_FUEL_LEVEL)));
         }

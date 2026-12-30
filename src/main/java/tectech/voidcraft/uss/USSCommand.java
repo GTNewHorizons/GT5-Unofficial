@@ -1,98 +1,99 @@
 package tectech.voidcraft.uss;
 
 /**
- * Stable ids of the built-in Voidcraft commands (programming framework).
+ * Stable ids are assigned to built-in Voidcraft commands.
  *
  * <p>
- * Programs reference commands by these ids (see {@link USSNode#command(int, net.minecraft.nbt.NBTTagCompound)});
- * the command REGISTRY that maps ids to handlers is Phase B (the modularity seam — a new command is one new
- * handler plus an id here; the program format never changes).
+ * Command ids are referenced by programs through {@link USSNode#command(int, net.minecraft.nbt.NBTTagCompound)}. The
+ * command registry is a Phase B mapping from ids to handlers. One handler and one id are required for a new command,
+ * and the program format remains unchanged.
  */
 public final class USSCommand {
 
-    /** Highest built-in command id (the GUI's stat-line arrays are sized to this + 1). */
+    /** The highest built-in command id is used to size GUI stat-line arrays. */
     public static final int MAX_ID = 12;
 
     /**
-     * Fly to a target and hover there (the ONE "Go to" — user spec). Params: {@code target} = STAR / PLANET /
-     * NEAREST_PLANET / RANDOM_PLANET / RIPPLE / RIPPLE_UNSCANNED / SHIP / HOME (see {@link USSProgramDefaults})
-     * plus an optional {@code index} for PLANET / RIPPLE / SHIP.
+     * A target and hover destination are defined by the MOVE command. The {@code target} parameter accepts STAR,
+     * PLANET, NEAREST_PLANET, RANDOM_PLANET, RIPPLE, RIPPLE_UNSCANNED, SHIP, or HOME through
+     * {@link USSProgramDefaults}. An optional {@code index} is used for PLANET, RIPPLE, or SHIP.
      */
     public static final int MOVE = 0;
     /**
-     * MINE the current target planet until the work leg completes (the Miner's work command — a work leg of kind
-     * {@link USSWorkKind#MINE}, mined at the ship's mining power).
+     * A work leg of kind {@link USSWorkKind#MINE} is used to mine the current target planet with ship mining power.
      */
     public static final int MINE = 1;
-    /** WRITE: write a string into the USS variable space. Params: {@code value} (string), {@code slot} (0..255). */
+    /**
+     * The WRITE command writes a string into the USS variable space. The {@code value} parameter is a string, and
+     * {@code slot} is an index from 0 to 255.
+     */
     public static final int WRITE = 2;
-    /** READ: copy one USS variable slot into another. Params: {@code from} (0..255), {@code to} (0..255). */
+    /**
+     * One USS variable slot is copied into another by the READ command. The {@code from} and {@code to} parameters are
+     * indices from 0 to 255.
+     */
     public static final int READ = 3;
-    /** WAIT: hold for a number of ticks. Params: {@code ticks}. */
+    /**
+     * A wait of the requested tick count is performed by the WAIT command. The {@code ticks} parameter defines the
+     * duration.
+     */
     public static final int WAIT = 4;
-    /** STOP: terminate the program (the ship HOLDS — no implicit return, user decision). */
+    /** Program termination and a stationary ship are defined by the STOP command. */
     public static final int STOP = 5;
     /**
-     * CONSTRUCT: build a Voidbase at the current hover point (Voidbase construction framework). A constructor
-     * carrying a Voidbase blueprint (the parts it carries are its cargo) reaches its target and builds/fills the
-     * construction site there. Params: {@code target} (the anchor body — STAR / PLANET / RIPPLE, with {@code index} for
-     * PLANET /
-     * RIPPLE). On a ship this is the CONSTRUCT leg of the Constructor mission; a completed site spawns the base.
+     * A Voidbase is built at the current hover point by the CONSTRUCT command. A constructor with a Voidbase blueprint
+     * reaches the target and builds or fills the construction site. The {@code target} parameter accepts STAR, PLANET,
+     * or RIPPLE, with {@code index} for PLANET or RIPPLE. The base is spawned by a completed site.
      */
     public static final int CONSTRUCT = 6;
     /**
-     * REPAIR: restore integrity over time, drawing the executor's energy buffer (repair work command). A
-     * Voidbase runs this at its anchor to top up its own integrity time limit, or to repair a fleet member
-     * standing at the station; a Voidcraft SKIPs the command (a repair bay is a station capability). Requires a
-     * {@link tectech.voidcraft.ship.VoidcraftCoverComponent#REPAIR_BAY} cover; each second of repair restores one
-     * integrity at the repair draw. Params: {@code target} (optional — empty or {@code SELF} = the executing
-     * entity itself; otherwise a fleet index or name, resolved with the same pattern and shared-location rule as
-     * SEND / TAKE).
+     * Integrity is restored over time by the REPAIR command using the executor energy buffer. The command is used at a
+     * Voidbase anchor to restore integrity time or repair a fleet member at the station. SKIP is returned for a
+     * Voidcraft because a repair bay is a station capability. A
+     * {@link tectech.voidcraft.ship.VoidcraftCoverComponent#REPAIR_BAY} cover is required. Each second of repair
+     * restores one integrity at the repair draw. The optional {@code target} parameter accepts an empty value or
+     * {@code SELF} for the executing entity, a fleet index, or a fleet name. Fleet resolution uses the same pattern and
+     * shared-location rule as SEND and TAKE.
      */
     public static final int REPAIR = 7;
     /**
-     * SCAN the current ripple point until the work leg completes (the Explorer's work command — a work leg of
-     * kind {@link USSWorkKind#SCAN}, scanned at the ship's scan power; the yield is the ripple reveal, not cargo).
+     * A work leg of kind {@link USSWorkKind#SCAN} is used to scan the current ripple point with ship scan power. The
+     * yield is a ripple reveal.
      */
     public static final int SCAN = 8;
     /**
-     * SIPHON the star until the work leg completes (the Starlifter's work command — a work leg of kind
-     * {@link USSWorkKind#SIPHON}, siphoned at the ship's starlifter power; the yield is the star cargo).
+     * A work leg of kind {@link USSWorkKind#SIPHON} is used to siphon the star with ship starlifter power. The yield is
+     * star cargo.
      */
     public static final int SIPHON = 9;
     /**
-     * SEND cargo from this ship to the target ship (ship-to-ship cargo transfer — the transfer always succeeds:
-     * there is no refusal from the target). Params: {@code amount} (units, default -1 = ALL), {@code filter}
-     * (material name, default "*" = match all), {@code target} (the target ship — a fleet index or a ship name).
-     * Requires the two ships to share a LOCATION (a planet orbit, the star, a ripple site, or one of the two
-     * ships' own position) — and NEITHER to be mid-MOVE (a ship en route reads its destination's location but is
-     * not settled there, so the transfer is blocked until it arrives); the rate is the ship's logistics power
-     * (1 power = 1 cargo unit per second).
+     * Cargo is sent from the source ship to the target ship by the SEND command. The transfer always succeeds. The
+     * {@code amount} parameter uses units with -1 for ALL, {@code filter} uses a material name with * for all
+     * materials, and {@code target} accepts a fleet index or ship name. The shared LOCATION is a planet orbit, the
+     * star, a ripple site, or a ship position. Both ships are settled at the shared LOCATION. The rate is one cargo
+     * unit per second for each logistics power.
      */
     public static final int SEND = 10;
     /**
-     * TAKE cargo from the target ship into this ship (the inverse of {@link #SEND}; the same params, the same
-     * shared-location rule, the same logistics-power rate — always succeeds, no refusal from the target).
+     * Cargo is taken from the target ship into the source ship by the TAKE command. Parameters, shared-location rules,
+     * and logistics-power rate match SEND, and the transfer always succeeds.
      */
     public static final int TAKE = 11;
     /**
-     * STABILIZE: run a fixed-duration Hyperdimensional Stabilization Matrix window (a Voidbase-only station
-     * command like {@link #REPAIR} — the base polls its own side-effect, no leg is started). Params: {@code
-     * ticks} (long, the window length; 0 / absent = no-op). While in flight the base pays the per-tick matrix
-     * draw from its energy buffer (a shortfall stalls the window, travel semantics) and consumes one Field
-     * Generator (the GregTech tiered component) every interval from its hold (the UXV tier over the UMV tier);
-     * the leg's expiry WEIGHT is the tier of the last Field Generator consumed (UMV = 1, UXV = 2). The command
-     * is skipped when the executing base's blueprint carries no STABILIZATION_MATRIX, it is not anchored to a
-     * revealed ripple, the Continuum Stabilizer on the anchor ripple is not fully built, or no Field Generator
-     * is on board.
+     * A fixed-duration Hyperdimensional Stabilization Matrix window is run by the STABILIZE command for a Voidbase. The
+     * side effect is polled by the base directly. The {@code ticks} parameter defines the window length, with 0 or an
+     * absent value producing a no-op. The per-tick matrix draw is paid from the base energy buffer, and a shortfall
+     * stalls the window. One Field Generator is consumed per interval from the base inventory. The expiry WEIGHT is the
+     * tier of the last Field Generator consumed. A STABILIZATION_MATRIX in the base blueprint, a revealed ripple
+     * anchor, a fully built Continuum Stabilizer, and an onboard Field Generator are required for eligibility.
      */
     public static final int STABILIZE = 12;
 
     private USSCommand() {}
 
     /**
-     * The block label a command id renders as in the program view ("MOVE" / "MINE" / …); {@code CMD<id>} for an
-     * unknown id (the view's fallback, so a new command is never an empty block).
+     * The block label is rendered for a command id in the program view. An unknown id uses {@code CMD<id>} as a
+     * fallback.
      */
     public static String label(int commandId) {
         switch (commandId) {

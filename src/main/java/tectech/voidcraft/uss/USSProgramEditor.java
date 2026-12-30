@@ -10,47 +10,29 @@ import java.util.Set;
 import net.minecraft.nbt.NBTTagCompound;
 
 /**
- * The pure program EDITOR (pass-33, programming UI — the bare-JVM core of the Controller's program editor).
+ * The pure program editor is the immutable program edit validator.
  *
  * <p>
- * The editor applies ONE edit to an immutable {@link USSProgram} and returns either the NEW program (accepted) or
- * a REJECTION with a human-readable reason (shown in the GUI; the program is left untouched). It is the single
- * place where program shape is validated, so every path to a stored program (GUI actions, preset buttons, future
- * remote writes) enforces the same rules:
- * <ul>
- * <li>caps — {@link USSProgram#MAX_NODES} total nodes, {@link USSProgram#MAX_DEPTH} nesting,
- * {@link USSProgram#MAX_LITERAL_LENGTH} per literal, {@link USSNode#MAX_REPEAT_COUNT} per REPEAT;</li>
- * <li>parameter schema — each command's known params, their NBT types (the executor reads
- * {@code getInteger}/{@code getLong}/{@code getString}), and their ranges (slots 0..255, MOVE targets from the
- * known set, WAIT ticks ≥ 0);</li>
- * <li>structural sanity — flow nodes for condition/count edits, bodies for list edits, valid node addresses.</li>
- * </ul>
+ * Each edit returns either the new program or a rejection with a human-readable reason. The input program is not
+ * mutated. Validation covers node and depth caps, literal lengths, repeat counts, command parameter schemas, and
+ * structural paths. The same rules are used by GUI actions, presets, and remote writes.
  *
  * <p>
- * <b>Path semantics</b> (the shared vocabulary between this class and the GUI):
- * <ul>
- * <li>a NODE is addressed by {@code int[] path}: {@code [i]} = the i-th root node; {@code [i, k]} = the k-th node
- * in the body of the i-th root node; {@code [i, k, m]} = one level deeper, and so on (indices 0-based);</li>
- * <li>a LIST is addressed by the ADDRESS OF ITS OWNER: an empty {@code []} = the root list;
- * {@code [i]} = the body of the i-th root node; {@code [i, k]} = the body of node {@code [i, k]}</li>
- * <li>every edit is a pure function: the input program is never mutated, the result is a new {@link USSProgram}.</li>
- * </ul>
+ * A node path is an {@code int[]} of zero-based indices, starting at a root node and descending through bodies. A list
+ * path has the owner of the list, with an empty path for the root list.
  *
  * <p>
- * Bare-JVM (NBT + JDK only) — unit-testable (see {@code USSProgramEditorTest}).
+ * The editor uses only NBT and JDK types and is testable in a bare JVM.
  */
 public final class USSProgramEditor {
 
-    // region Result
-
     /**
-     * The outcome of one edit: either the accepted NEW program ({@link #program()}) or a rejection
-     * ({@link #error()} — a short, user-visible reason).
+     * The outcome of one edit is either the accepted program or a rejection with a user-visible reason.
      */
     public static final class Result {
 
-        private final USSProgram program; // null when rejected
-        private final String error; // null when accepted
+        private final USSProgram program;
+        private final String error;
 
         private Result(USSProgram program, String error) {
             this.program = program;
@@ -65,25 +47,21 @@ public final class USSProgramEditor {
             return new Result(null, message);
         }
 
-        /** @return true when the edit was applied ({@link #program()} holds the new program) */
+        /** The method returns true when the edit was accepted and the new program is available. */
         public boolean accepted() {
             return error == null;
         }
 
-        /** @return the new program (accepted edits) — null when rejected */
+        /** The new program is returned for accepted edits, or null when rejected. */
         public USSProgram program() {
             return program;
         }
 
-        /** @return the rejection reason (rejected edits) — null when accepted */
+        /** The rejection reason is returned for rejected edits, or null when accepted. */
         public String error() {
             return error;
         }
     }
-
-    // endregion
-
-    // region MOVE target whitelist (the editor's schema knows the full target set — including pass-33's RANDOM_PLANET)
 
     private static final Set<String> KNOWN_TARGETS = Collections.unmodifiableSet(
         new HashSet<String>(
@@ -101,38 +79,31 @@ public final class USSProgramEditor {
         return target != null && KNOWN_TARGETS.contains(target);
     }
 
-    // endregion
-
     private USSProgramEditor() {}
 
-    // region insert / remove / move (structural edits)
-
     /**
-     * Insert a node into the list addressed by {@code listPath} (see the class javadoc for path semantics) BEFORE
-     * position {@code index} (0 = first, {@code listSize} = append).
+     * A node is inserted into the list at {@code listPath} before {@code index}.
      *
-     * @param program  the program (null → rejected)
-     * @param listPath the LIST owner address (empty/nil = the root list; a node address = that node's body)
-     * @param index    the insert position (0..listSize)
-     * @param node     the node to insert (null → rejected)
-     * @return the new program, or a rejection (null inputs, out-of-range index, a node without a body, a cap breach)
+     * @param program  the program, or null for rejection
+     * @param listPath the list owner address, with an empty path for the root list
+     * @param index    the insert position from 0 through the list size
+     * @param node     the node to insert, or null for rejection
+     * @return the new program, or a rejection for null inputs, an invalid index, a node without a body, or a cap breach
      */
     public static Result insert(USSProgram program, int[] listPath, int index, USSNode node) {
         return insert(program, listPath, index, node, null);
     }
 
     /**
-     * Insert a node with a CAPABILITY CHECK (the capability system): a COMMAND node the craft cannot run
-     * (see {@link USSCapabilities#allowsCommand}) is rejected before the caps check, so a program view only
-     * grows with commands the craft can do.
+     * A node is inserted into the list at {@code listPath} before {@code index} with a capability check.
      *
-     * @param program  the program (null → rejected)
-     * @param listPath the LIST owner address (empty/nil = the root list; a node address = that node's body)
-     * @param index    the insert position (0..listSize)
-     * @param node     the node to insert (null → rejected)
-     * @param caps     the craft's capability set (null = no capability check)
-     * @return the new program, or a rejection (capability breach, null inputs, out-of-range index, a node without
-     *         a body, a cap breach)
+     * @param program  the program, or null for rejection
+     * @param listPath the list owner address, with an empty path for the root list
+     * @param index    the insert position from 0 through the list size
+     * @param node     the node to insert, or null for rejection
+     * @param caps     the craft capability set, or null to skip the capability check
+     * @return the new program, or a rejection for a capability breach, null inputs, an invalid index, a node without a
+     *         body, or a cap breach
      */
     public static Result insert(USSProgram program, int[] listPath, int index, USSNode node, USSCapabilities caps) {
         if (program == null) {
@@ -162,11 +133,11 @@ public final class USSProgramEditor {
     }
 
     /**
-     * Remove the node at {@code path} (its whole subtree goes with it).
+     * The node at {@code path} and the node subtree are removed.
      *
      * @param program the program
-     * @param path    the node address (non-empty)
-     * @return the new program, or a rejection (node not found)
+     * @param path    the node address, which is nonempty
+     * @return the new program, or a rejection when the node is not found
      */
     public static Result remove(USSProgram program, int[] path) {
         if (program == null || path == null || path.length == 0) {
@@ -176,7 +147,7 @@ public final class USSProgramEditor {
         if (node == null) {
             return Result.reject("node not found");
         }
-        int[] ownerPath = Arrays.copyOf(path, path.length - 1); // may be empty = root list
+        int[] ownerPath = Arrays.copyOf(path, path.length - 1);
         List<USSNode> list = resolveList(program, ownerPath);
         if (list == null) {
             return Result.reject("target has no body");
@@ -191,12 +162,12 @@ public final class USSProgramEditor {
     }
 
     /**
-     * Move the node at {@code path} one position UP (toward the start) or DOWN (toward the end) in its list.
+     * The node at {@code path} is moved one position up or down in the list.
      *
      * @param program the program
-     * @param path    the node address (non-empty)
-     * @param up      true = swap with the previous node, false = swap with the next one
-     * @return the new program, or a rejection (node not found, or it is already first/last)
+     * @param path    the node address, which is nonempty
+     * @param up      true to swap with the previous node, or false to swap with the next node
+     * @return the new program, or a rejection when the node is not found or is already first or last
      */
     public static Result move(USSProgram program, int[] path, boolean up) {
         if (program == null || path == null || path.length == 0) {
@@ -206,7 +177,7 @@ public final class USSProgramEditor {
         if (node == null) {
             return Result.reject("node not found");
         }
-        int[] ownerPath = Arrays.copyOf(path, path.length - 1); // may be empty = root list
+        int[] ownerPath = Arrays.copyOf(path, path.length - 1);
         List<USSNode> list = resolveList(program, ownerPath);
         if (list == null) {
             return Result.reject("target has no body");
@@ -227,27 +198,23 @@ public final class USSProgramEditor {
     }
 
     /**
-     * Copy the node at {@code path} (a deep copy of its whole subtree) and insert the copy immediately AFTER the
-     * original in its list.
+     * The node at {@code path} is deep-copied and inserted immediately after the original.
      *
      * @param program the program
-     * @param path    the node address (non-empty)
-     * @return the new program, or a rejection (no node selected, node not found, or the copy breaks the node cap)
+     * @param path    the node address, which is nonempty
+     * @return the new program, or a rejection for a missing node or a node cap breach
      */
     public static Result copy(USSProgram program, int[] path) {
         return copy(program, path, null);
     }
 
     /**
-     * Copy the node at {@code path} with a CAPABILITY CHECK: a COMMAND node the craft cannot run
-     * (see {@link USSCapabilities#allowsCommand}) is rejected, so a program view cannot grow more of a command
-     * the craft cannot do.
+     * The node at {@code path} is deep-copied and inserted immediately after the original with a capability check.
      *
      * @param program the program
-     * @param path    the node address (non-empty)
-     * @param caps    the craft's capability set (null = no capability check)
-     * @return the new program, or a rejection (capability breach, no node selected, node not found, or the copy
-     *         breaks the node cap)
+     * @param path    the node address, which is nonempty
+     * @param caps    the craft capability set, or null to skip the capability check
+     * @return the new program, or a rejection for a capability breach, a missing node, or a node cap breach
      */
     public static Result copy(USSProgram program, int[] path, USSCapabilities caps) {
         if (program == null || path == null || path.length == 0) {
@@ -260,7 +227,7 @@ public final class USSProgramEditor {
         if (caps != null && node.isCommand() && !caps.allowsCommand(node.cmdId())) {
             return Result.reject("this ship cannot " + USSCommand.label(node.cmdId()));
         }
-        int[] ownerPath = Arrays.copyOf(path, path.length - 1); // may be empty = root list
+        int[] ownerPath = Arrays.copyOf(path, path.length - 1);
         List<USSNode> list = resolveList(program, ownerPath);
         if (list == null) {
             return Result.reject("target has no body");
@@ -274,7 +241,7 @@ public final class USSProgramEditor {
         return checkCaps(USSProgram.of(rebuildRoots(program, ownerPath, newList)));
     }
 
-    /** A deep copy of one node (params defensively copied; condition values are immutable — shared safely). */
+    /** A deep copy of one node is returned, with params copied defensively and immutable condition values shared. */
     private static USSNode copyNode(USSNode node) {
         switch (node.type()) {
             case IF:
@@ -285,7 +252,7 @@ public final class USSProgramEditor {
                 return USSNode.repeat(node.count(), copyBody(node));
             case COMMAND:
             default:
-                return USSNode.command(node.cmdId(), node.params()); // the factory copies the params
+                return USSNode.command(node.cmdId(), node.params());
         }
     }
 
@@ -299,28 +266,17 @@ public final class USSProgramEditor {
         return out;
     }
 
-    // endregion
-
-    // region content edits (params / count / condition)
-
     /**
-     * Set ONE parameter of the COMMAND at {@code path}. The raw value is a string (the GUI sends text); the editor
-     * parses it into the NBT type the executor reads for THAT command/param:
-     * <ul>
-     * <li>MOVE: {@code target} (a known {@link USSProgramDefaults} target string), {@code index} (int ≥ 0);</li>
-     * <li>WRITE: {@code value} (string, ≤ 255 chars), {@code slot} (0..255);</li>
-     * <li>READ: {@code from} / {@code to} (0..255);</li>
-     * <li>WAIT: {@code ticks} (long, 0..2147483647);</li>
-     * <li>SEND / TAKE: {@code amount} (long ≥ -1; -1 = ALL), {@code filter} (string, "*" = match all),
-     * {@code target} (string — a fleet index or a ship name).</li>
-     * <li>REPAIR: {@code target} (empty, {@code SELF}, a fleet index, or a ship name).</li>
-     * </ul>
+     * One COMMAND parameter at {@code path} is set from raw text.
+     *
+     * <p>
+     * The text is parsed into the NBT type expected by the command parameter.
      *
      * @param program  the program
-     * @param path     the node address (a COMMAND node)
-     * @param key      the param key (one of the command's known keys)
-     * @param rawValue the value as text (null allowed where the schema accepts empty — a null WRITE value is "")
-     * @return the new program, or a rejection (unknown param, bad value, non-command node)
+     * @param path     the node address, which is a COMMAND node
+     * @param key      the parameter key, which is one of the command known keys
+     * @param rawValue the value as text, or null where the schema accepts empty
+     * @return the new program, or a rejection for an unknown parameter, bad value, or non-command node
      */
     public static Result setParam(USSProgram program, int[] path, String key, String rawValue) {
         if (program == null || key == null || key.isEmpty()) {
@@ -342,19 +298,20 @@ public final class USSProgramEditor {
             return Result.reject(valueError);
         }
         NBTTagCompound params = (NBTTagCompound) node.params()
-            .copy(); // 1.7.10: copy() returns NBTBase
+            .copy();
         writeParam(params, node.cmdId(), key, rawValue);
         USSNode newNode = USSNode.command(node.cmdId(), params);
         return Result.accept(USSProgram.of(replaceAt(program, path, newNode)));
     }
 
     /**
-     * Set ONE parameter of the COMMAND at {@code path} to a USS VALUE REFERENCE (a VAR slot, a literal or a
-     * STAT) — the GUI "assign a global USS value" op (pass 33). Only a WRITE {@code value} param accepts a
-     * reference (the executor resolves it at run time); condition sides take references through
-     * {@link #setConditionSide} instead.
+     * A USS value reference is set for a WRITE value parameter at {@code path}.
      *
-     * @return the new program, or a rejection (non-command node, non-WRITE command, non-{@code value} key)
+     * @param program the program
+     * @param path    the node address, which is a COMMAND node
+     * @param key     the parameter key, which must be the WRITE value key
+     * @param value   the USS value reference
+     * @return the new program, or a rejection for a non-command node, non-WRITE command, or non-value key
      */
     public static Result setParam(USSProgram program, int[] path, String key, USSValue value) {
         if (program == null || key == null || key.isEmpty()) {
@@ -374,18 +331,20 @@ public final class USSProgramEditor {
             return Result.reject("only a WRITE value takes a USS reference");
         }
         NBTTagCompound params = (NBTTagCompound) node.params()
-            .copy(); // 1.7.10: copy() returns NBTBase
-        params.removeTag(USSCommandWrite.PARAM_VALUE); // replace a previous literal
+            .copy();
+        params.removeTag(USSCommandWrite.PARAM_VALUE);
         params.setTag(USSCommandWrite.PARAM_VALUE, value.writeToNBT());
         USSNode newNode = USSNode.command(node.cmdId(), params);
         return Result.accept(USSProgram.of(replaceAt(program, path, newNode)));
     }
 
     /**
-     * Set the iteration COUNT of the REPEAT node at {@code path} (0..{@link USSNode#MAX_REPEAT_COUNT};
-     * 0 = the body never runs).
+     * The iteration count of the REPEAT node at {@code path} is set.
      *
-     * @return the new program, or a rejection (not a REPEAT node, count out of range)
+     * @param program the program
+     * @param path    the node address, which is a REPEAT node
+     * @param count   the iteration count from 0 through {@link USSNode#MAX_REPEAT_COUNT}
+     * @return the new program, or a rejection for a non-REPEAT node or an out-of-range count
      */
     public static Result setCount(USSProgram program, int[] path, int count) {
         if (program == null) {
@@ -406,13 +365,13 @@ public final class USSProgramEditor {
     }
 
     /**
-     * Set one SIDE of the condition of the IF / WHILE node at {@code path}.
+     * One side of the condition of the IF or WHILE node at {@code path} is set.
      *
      * @param program the program
-     * @param path    the node address (an IF or WHILE node)
-     * @param left    true = replace the left side, false = the right side
-     * @param value   the new value (a literal / VAR slot / STAT — null becomes the empty literal)
-     * @return the new program, or a rejection (not an IF/WHILE node)
+     * @param path    the node address, which is an IF or WHILE node
+     * @param left    true to replace the left side, or false to replace the right side
+     * @param value   the new value, which is a literal, VAR slot, or STAT. Null becomes the empty literal.
+     * @return the new program, or a rejection for a non-IF/WHILE node
      */
     public static Result setConditionSide(USSProgram program, int[] path, boolean left, USSValue value) {
         if (program == null) {
@@ -433,9 +392,12 @@ public final class USSProgramEditor {
     }
 
     /**
-     * Set the OPERATOR of the condition of the IF / WHILE node at {@code path}.
+     * The operator of the condition of the IF or WHILE node at {@code path} is set.
      *
-     * @return the new program, or a rejection (not an IF/WHILE node, or no operator)
+     * @param program the program
+     * @param path    the node address, which is an IF or WHILE node
+     * @param op      the condition operator
+     * @return the new program, or a rejection for a non-IF/WHILE node or a null operator
      */
     public static Result setOp(USSProgram program, int[] path, USSConditionOp op) {
         if (program == null) {
@@ -458,32 +420,26 @@ public final class USSProgramEditor {
         return Result.accept(USSProgram.of(replaceAt(program, path, newNode)));
     }
 
-    // endregion
-
-    // region replace (preset chips / clear)
-
     /**
-     * Validate a WHOLE replacement program (a preset chip, a Clear, or any program about to be stored) and accept
-     * it unchanged: caps + every command's parameter schema (including MOVE targets and slot ranges) + literal
-     * lengths. This is the gate for programs that bypass the single-edit API.
+     * A whole replacement program is validated and accepted unchanged.
      *
-     * @param replacement the candidate program (null → rejected)
-     * @return the accepted program (the SAME instance — it is already immutable), or a rejection with the first
-     *         problem found
+     * <p>
+     * Validation covers caps, command parameter schemas, and literal lengths. This is the gate for programs stored
+     * outside the single-edit API.
+     *
+     * @param replacement the candidate program, or null for rejection
+     * @return the accepted program, which is the same immutable instance, or a rejection with the first problem found
      */
     public static Result apply(USSProgram replacement) {
         return apply(replacement, null);
     }
 
     /**
-     * Validate a WHOLE replacement program with a CAPABILITY CHECK (the capability system): every COMMAND node in
-     * the tree (including the bodies of IF / WHILE / REPEAT) must be one the craft can run (see
-     * {@link USSCapabilities#allowsCommand}).
+     * A whole replacement program is validated with a capability check and accepted unchanged.
      *
-     * @param replacement the candidate program (null → rejected)
-     * @param caps        the craft's capability set (null = no capability check)
-     * @return the accepted program (the SAME instance — it is already immutable), or a rejection with the first
-     *         problem found
+     * @param replacement the candidate program, or null for rejection
+     * @param caps        the craft capability set, or null to skip the capability check
+     * @return the accepted program, which is the same immutable instance, or a rejection with the first problem found
      */
     public static Result apply(USSProgram replacement, USSCapabilities caps) {
         if (replacement == null) {
@@ -512,14 +468,10 @@ public final class USSProgramEditor {
         return Result.accept(replacement);
     }
 
-    // endregion
-
-    // region internals — path resolution + immutable rebuild
-
     /**
-     * @param program the program (null → null)
-     * @param path    the node address (null/empty → null)
-     * @return the node, or null when the address does not exist (out of range, or an intermediate node without a body)
+     * @param program the program, or null for null
+     * @param path    the node address, or null or empty for null
+     * @return the node, or null when the address does not exist
      */
     private static USSNode nodeAt(USSProgram program, int[] path) {
         if (program == null || path == null || path.length == 0) {
@@ -545,10 +497,11 @@ public final class USSProgramEditor {
     }
 
     /**
-     * Resolve the LIST addressed by {@code listPath} (a fresh mutable copy): empty path = the root list, a node
-     * address = that node's body.
+     * The list at {@code listPath} is returned as a fresh mutable copy.
      *
-     * @return the list, or null when the owner does not exist / has no body
+     * @param program  the program
+     * @param listPath the list owner address, with an empty path for the root list
+     * @return the list, or null when the owner does not exist or is not a flow node
      */
     private static List<USSNode> resolveList(USSProgram program, int[] listPath) {
         if (program == null) {
@@ -564,25 +517,20 @@ public final class USSProgramEditor {
         return new ArrayList<USSNode>(owner.body());
     }
 
-    /**
-     * Rebuild the root list with {@code newList} installed at {@code listPath} (empty = the root list itself).
-     */
+    /** The root list is rebuilt with {@code newList} installed at {@code listPath}. */
     private static List<USSNode> rebuildRoots(USSProgram program, int[] listPath, List<USSNode> newList) {
         if (listPath == null || listPath.length == 0) {
             return newList;
         }
         List<USSNode> roots = new ArrayList<USSNode>(program.nodes());
         USSNode owner = roots.get(listPath[0]);
-        USSNode newOwner = (listPath.length == 1) ? withBody(owner, newList) // the root node's OWN body is the list
+        USSNode newOwner = (listPath.length == 1) ? withBody(owner, newList)
             : replaceInBody(owner, subPath(listPath, 1), newList);
         roots.set(listPath[0], newOwner);
         return roots;
     }
 
-    /**
-     * Rebuild {@code node}'s subtree with {@code newList} installed in the BODY of the child at
-     * {@code path[0]} (recursing along {@code path}).
-     */
+    /** The node subtree is rebuilt with {@code newList} installed in the body of the child at {@code path[0]}. */
     private static USSNode replaceInBody(USSNode node, int[] path, List<USSNode> newList) {
         List<USSNode> body = new ArrayList<USSNode>(node.body());
         USSNode child = body.get(path[0]);
@@ -592,9 +540,7 @@ public final class USSProgramEditor {
         return withBody(node, body);
     }
 
-    /**
-     * Rebuild the root list with {@code replacement} installed at the node address {@code path}.
-     */
+    /** The root list is rebuilt with {@code replacement} installed at the node address {@code path}. */
     private static List<USSNode> replaceAt(USSProgram program, int[] path, USSNode replacement) {
         List<USSNode> roots = new ArrayList<USSNode>(program.nodes());
         USSNode owner = roots.get(path[0]);
@@ -614,7 +560,7 @@ public final class USSProgramEditor {
         return Arrays.copyOfRange(path, from, path.length);
     }
 
-    /** Rebuild a flow node with a new body (a command's "body" is empty and this is a no-op for it). */
+    /** A flow node is rebuilt with a new body. A command body is empty, so the node is returned unchanged. */
     private static USSNode withBody(USSNode node, List<USSNode> body) {
         switch (node.type()) {
             case IF:
@@ -624,11 +570,11 @@ public final class USSProgramEditor {
             case REPEAT:
                 return USSNode.repeat(node.count(), body);
             default:
-                return node; // defensive — callers only pass flow nodes here
+                return node;
         }
     }
 
-    /** Cap check for programs that GREW (insert) — removal / reordering / content edits can never breach caps. */
+    /** The caps are checked for a program that grew by insertion. */
     private static Result checkCaps(USSProgram next) {
         if (next.nodeCount() > USSProgram.MAX_NODES) {
             return Result.reject("program exceeds the " + USSProgram.MAX_NODES + "-node cap");
@@ -639,11 +585,7 @@ public final class USSProgramEditor {
         return Result.accept(next);
     }
 
-    // endregion
-
-    // region internals — parameter schema (the editor's typed view of the command params)
-
-    /** @return null when {@code key} is a known param of the command, else the rejection reason */
+    /** @return null when {@code key} is a known parameter of the command, or the rejection reason */
     private static String paramSchemaError(int cmdId, String key) {
         switch (cmdId) {
             case USSCommand.MOVE:
@@ -688,7 +630,7 @@ public final class USSProgramEditor {
         }
     }
 
-    /** @return null when the value is valid for that command/param, else the rejection reason */
+    /** @return null when the value is valid for the command and parameter, or the rejection reason */
     private static String paramValueError(int cmdId, String key, String raw) {
         if (cmdId == USSCommand.MOVE && USSProgramDefaults.PARAM_TARGET.equals(key)) {
             return isKnownTarget(raw) ? null : "unknown target '" + raw + "'";
@@ -734,7 +676,7 @@ public final class USSProgramEditor {
         return "bad parameter value";
     }
 
-    /** Write the param with the NBT type the executor reads. */
+    /** The parameter is written with the NBT type expected by the executor. */
     private static void writeParam(NBTTagCompound params, int cmdId, String key, String raw) {
         if (cmdId == USSCommand.MOVE && USSProgramDefaults.PARAM_TARGET.equals(key)) {
             params.setString(USSProgramDefaults.PARAM_TARGET, raw.trim());
@@ -776,8 +718,9 @@ public final class USSProgramEditor {
     }
 
     /**
-     * The first COMMAND node in the tree (node + its flow-node bodies) the craft cannot run under the capability
-     * set, as a rejection message — null when every command node is allowed.
+     * The first command node the craft cannot run is returned as a rejection message.
+     *
+     * @return the rejection message, or null when every command node is allowed
      */
     private static String forbiddenCommand(USSNode node, USSCapabilities caps) {
         if (node == null) {
@@ -796,9 +739,9 @@ public final class USSProgramEditor {
     }
 
     /**
-     * Validate one node's command params (for {@link #apply}); flow-node bodies are validated recursively.
+     * One node command parameters are validated, and flow-node bodies are validated recursively.
      *
-     * @return null when the node is valid, else the first problem found
+     * @return null when the node is valid, or the first problem found
      */
     private static String validateNode(USSNode node) {
         if (node == null) {
@@ -825,9 +768,6 @@ public final class USSProgramEditor {
                         || p.getInteger(USSCommandWrite.PARAM_SLOT) > USSVariableSpace.SLOT_COUNT - 1)) {
                         return "a WRITE slot must be 0.." + (USSVariableSpace.SLOT_COUNT - 1);
                     }
-                    // getString() reads the string for an NBTTagString and "" for a nested USSValue compound
-                    // (allowed — the executor resolves it) or any non-string tag; only a real string can breach the
-                    // cap.
                     if (p.getString(USSCommandWrite.PARAM_VALUE)
                         .length() > USSProgram.MAX_LITERAL_LENGTH) {
                         return "a WRITE value exceeds " + USSProgram.MAX_LITERAL_LENGTH + " characters";
@@ -872,8 +812,7 @@ public final class USSProgramEditor {
                     return null;
                 }
                 default:
-                    return null; // STOP / CONSTRUCT / SCAN / SIPHON — unknown extra keys are ignored by the
-                                 // executor
+                    return null;
             }
         }
         for (USSNode child : node.body()) {
@@ -885,5 +824,4 @@ public final class USSProgramEditor {
         return null;
     }
 
-    // endregion
 }

@@ -1,19 +1,21 @@
 package tectech.voidcraft.multiblock;
 
 /**
- * The Satellite Rail Launcher's structure definition as plain shape data (kept free of MTE references so the
- * cell-count and anchor invariants are testable in a bare JVM).
+ * Plain shape data for the Satellite Rail Launcher structure.
  *
  * <p>
- * The shape is authored as {@code shape[y][z]}: one row-string per vertical layer (y, bottom to top), each string
- * one depth slice of that layer (z, front plane to back), the string's characters the x axis (left to right) —
- * the same transpose convention as the assemblers. {@code A} = the plain casing block, {@code B} = the launch-deck
- * panel (the top three layers), {@code ~} = the controller anchor (the machine block itself, bottom-center).
+ * The shape data uses plain strings and is testable in a bare JVM.
  *
  * <p>
- * 7 wide × 12 tall × 7 deep: 588 cells = 1 controller + 440 plain casings + 147 deck panels. The structure is
- * 7×7×12 (user spec) — it only fits the Voidbase Assembler's 15×15×15 scan volume, which is why the component is
- * base-only (a ship build containing it is rejected outright).
+ * The shape is authored as {@code shape[y][z]}. Each row string is one vertical layer from bottom to top. Each string
+ * is one depth slice from front to back. The string characters run left to right on the x axis. {@code A} is the plain
+ * casing block, {@code B} is a launch-deck panel in the top three layers, and {@code ~} is the controller anchor at the
+ * bottom center.
+ *
+ * <p>
+ * The structure is 7 wide, 12 tall, and 7 deep. The 588 cells comprise 1 controller, 440 plain casings, and 147 deck
+ * panels. The structure is base-only and fits the Voidbase Assembler's 15x15x15 scan volume. A ship build containing
+ * the structure is rejected.
  */
 public final class SatelliteLauncherStructure {
 
@@ -31,10 +33,10 @@ public final class SatelliteLauncherStructure {
         { "BBBBBBB", "BBBBBBB", "BBBBBBB", "BBBBBBB", "BBBBBBB", "BBBBBBB", "BBBBBBB" },
         { "BBBBBBB", "BBBBBBB", "BBBBBBB", "BBBBBBB", "BBBBBBB", "BBBBBBB", "BBBBBBB" } };
 
-    /** Total structure cell count (every shape character, anchor included): 1 controller + 586 casings. */
+    /** The expected cell count includes the controller and all other cells. */
     public static final int EXPECTED_CELLS = countCells(RAW_SHAPE);
 
-    /** The anchor ({@code ~}) cell's offset from the machine position: bottom-center (x 3, y 0, z 3). */
+    /** The anchor offset is the bottom-center cell position, x 3, y 0, z 3. */
     public static final int[] ANCHOR = findAnchor(RAW_SHAPE);
 
     private SatelliteLauncherStructure() {}
@@ -71,10 +73,12 @@ public final class SatelliteLauncherStructure {
     }
 
     /**
-     * The anchor ({@code ~}) cell's offset from the machine position, as (x, y, z): x = character index (left to
-     * right), y = layer index (bottom to top), z = slice index (front to back).
+     * The method returns the anchor offset as x, y, z from the machine position.
      *
-     * @throws IllegalStateException when the shape has no anchor, or more than one
+     * <p>
+     * The x axis runs left to right, the y axis runs bottom to top, and the z axis runs front to back.
+     *
+     * @throws IllegalStateException when the shape does not have exactly one anchor
      */
     public static int[] findAnchor(String[][] shape) {
         int[] anchor = null;

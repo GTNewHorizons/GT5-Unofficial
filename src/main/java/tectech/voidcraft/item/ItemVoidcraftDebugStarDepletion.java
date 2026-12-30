@@ -17,12 +17,11 @@ import cpw.mods.fml.relauncher.SideOnly;
 import tectech.TecTech;
 
 /**
- * Debug item: right-clicking it on the UnstableSolarSystem machine depletes a fixed fraction of the star's
- * PRIMARY material reserve — the stellar evolution's depletion read (no resource cost — the effect rides the
- * debug item → effect registry, the item itself is inert).
+ * Debug item for stellar evolution depletion.
  *
  * <p>
- * A plain stackable item with no block of its own.
+ * Right-clicking the item on the Unstable Solar System machine depletes part of a star's primary material reserve. The
+ * item is stackable and is not a block.
  */
 public final class ItemVoidcraftDebugStarDepletion extends Item {
 

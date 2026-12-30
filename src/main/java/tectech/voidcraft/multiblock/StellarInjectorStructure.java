@@ -1,19 +1,6 @@
 package tectech.voidcraft.multiblock;
 
-/**
- * The Stellar Injector's structure definition as plain shape data (kept free of MTE references so the
- * cell-count and anchor invariants are testable in a bare JVM).
- *
- * <p>
- * The shape is authored as {@code shape[y][z]}: one row-string per vertical layer (y, bottom to top), each string
- * one depth slice of that layer (z, front plane to back), the string's characters the x axis (left to right) —
- * the same transpose convention as the other Voidcraft structures. {@code A} = the plain casing block,
- * {@code ~} = the controller anchor (the machine block itself, bottom-center).
- *
- * <p>
- * 7 wide × 12 tall × 7 deep: 588 cells = 1 controller + 587 casings. A WORLD-ONLY structure (built in-world
- * around a star; the assemblers reject a blueprint containing it).
- */
+/** The Stellar Injector shape uses {@code shape[y][z]} and is 7 by 12 by 7 cells. */
 public final class StellarInjectorStructure {
 
     public static final String[][] RAW_SHAPE = {
@@ -69,12 +56,6 @@ public final class StellarInjectorStructure {
         return count;
     }
 
-    /**
-     * The anchor ({@code ~}) cell's offset from the machine position, as (x, y, z): x = character index (left to
-     * right), y = layer index (bottom to top), z = slice index (front to back).
-     *
-     * @throws IllegalStateException when the shape has no anchor, or more than one
-     */
     public static int[] findAnchor(String[][] shape) {
         int[] anchor = null;
         for (int y = 0; y < shape.length; y++) {

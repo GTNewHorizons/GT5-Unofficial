@@ -1,20 +1,6 @@
 package tectech.voidcraft.uss;
 
-/**
- * Where a module docks on the Eye of Harmony (plain Java, testable on the bare JVM).
- *
- * <p>
- * The structure is a 65x65x65 sphere with its controller in the middle of the front face. The other five faces are
- * free: each carries the same {@code #}-shaped frame with a 3x3 opening (the "window") at its center, 32 blocks from
- * the sphere's center. A module (a Gateway or a Storage Bay) docks by standing with its back plate against a face,
- * centered on the window: the cell one step behind its back plate, on its center axis, is the window center.
- *
- * <p>
- * From that cell the sphere's center is {@link #HOST_RADIUS} blocks further along the module's back direction, and
- * the Eye of Harmony's controller is {@link #HOST_RADIUS} blocks from the center along one of the six directions — the
- * module checks those six candidates (see {@code VoidcraftModules.findHost}). The front face is not a docking face:
- * its center is the controller itself.
- */
+/** Module dock cells use a 65 by 65 by 65 sphere with the controller on the front face. */
 public final class USSModuleDock {
 
     /** Blocks from the sphere's center to each face plane (and to the controller). */
@@ -29,7 +15,7 @@ public final class USSModuleDock {
      * @param up         the module's up direction in the world (unit offsets)
      * @param back       the module's back direction in the world (unit offsets, toward the Eye of Harmony)
      * @param upSteps    how far above the controller the module's center axis runs
-     * @param depth      the module's depth (the back plate is at depth - 1, the window one step behind it)
+     * @param depth      the module's depth. The window is one step behind the back plate at depth - 1
      * @return the window cell's position
      */
     public static int[] window(int[] controller, int[] up, int[] back, int upSteps, int depth) {

@@ -15,24 +15,17 @@ import tectech.voidcraft.item.ItemVoidcraft;
 import tectech.voidcraft.ship.VoidcraftBlueprint;
 
 /**
- * Voidcraft Assembler (EoH rework, Phase 1).
+ * Voidcraft Assembler digitizes a placed assembly bay into a ship item.
  *
  * <p>
- * An assembly bay (see {@link AssemblyBayLayout}) whose controller looks out over the bay's build volume (1×1×3,
- * 3×3×6 or 5×5×10 by bay tier). It scans that volume, validates the placed components — full blocks plus any covers
- * mounted on their faces (exactly one controller, at least one engine, component/cover tier ≤ the bay tier: Mk I /
- * UIV at tier 1, Mk II / UMV at tier 2, Mk III / UXV at tier 3) — then digitizes the
- * ship into a single non-stackable {@code ItemVoidcraft} and clears the component blocks. The scan, the digitize
- * and the controller screen are shared with the Voidbase Assembler ({@link MTEAssemblerBase}).
- *
- * <p>
- * This machine is a complete parallel to the legacy Eye of Harmony: it shares no code paths with the EoH MTE and
- * never touches the legacy classes.
+ * The controller validates the build volume and the placed components. The scan, digitization, and controller screen
+ * are shared with the Voidbase Assembler ({@link MTEAssemblerBase}). This machine does not use the legacy Eye of
+ * Harmony code paths.
  */
 @IMetaTileEntity.SkipGenerateDescription
 public class MTEVoidcraftAssembler extends MTEAssemblerBase {
 
-    /** Built lazily: it references the Assembly Bay Casing block, which registers just before this machine. */
+    /** The structure definition is built lazily because the Assembly Bay Casing block registers first. */
     private static IStructureDefinition<MTEVoidcraftAssembler> structureDefinition;
 
     public MTEVoidcraftAssembler(int aID, String aName, String aNameRegional) {
@@ -70,7 +63,6 @@ public class MTEVoidcraftAssembler extends MTEAssemblerBase {
         return blueprint.validate(maxComponentTier, errors);
     }
 
-    /** The controller's program rides the item NBT (vc_program) into the ship's payload. */
     @Override
     protected ItemStack outputItem(VoidcraftBlueprint build, long createdAt, @Nullable NBTTagList program) {
         return ItemVoidcraft.fromBlueprint(build, "Voidcraft", ItemVoidcraft.newUuid(), createdAt, program);

@@ -1,8 +1,10 @@
 package tectech.voidcraft.uss;
 
 /**
- * The Dyson Swarm's pure tuning — satellite capacity and decay as functions of the star (bare-JVM safe: catalog
- * lookups only, no MC types beyond the catalog's own).
+ * The Dyson Swarm tuning values are computed from the star catalog.
+ *
+ * <p>
+ * Satellite capacity and decay are functions of the star. The catalog lookups are safe in a bare JVM.
  */
 public final class USSInfra {
 
@@ -19,9 +21,13 @@ public final class USSInfra {
     public static final String KEY_LENS_COMPONENT = "lens_component";
 
     /**
-     * The infrastructure cargo keys — the hold items the CONSTRUCT leg delivers to the build site (unbounded,
-     * unpaced) instead of crediting it as parts: the Power Satellite, the three builder components, and the
-     * matrix's UMV / UXV Field Generator tiers.
+     * The infrastructure cargo keys are listed for the CONSTRUCT leg.
+     *
+     * <p>
+     * The CONSTRUCT leg adds these items to the build site as parts.
+     *
+     * <p>
+     * The keys are the Power Satellite, the three builder components, and the UMV and UXV Field Generator tiers.
      */
     public static final String[] INFRA_CARGO_KEYS = { KEY_POWER_SATELLITE, KEY_INJECTOR_COMPONENT,
         KEY_STABILIZER_COMPONENT, KEY_LENS_COMPONENT, USSConstants.FIELD_GENERATOR_UMV,
@@ -32,8 +38,9 @@ public final class USSInfra {
     }
 
     /**
-     * The cargo key of the given infrastructure type's component (the hold key the builder draws from) — null for
-     * an unknown type.
+     * Returns the cargo key for an infrastructure component type.
+     *
+     * @return the component cargo key, or null for an unknown type
      */
     public static String componentKey(int type) {
         switch (type) {
@@ -49,12 +56,14 @@ public final class USSInfra {
     }
 
     /**
-     * The star's satellite capacity: {@code round(DYSON_SATELLITE_CAPACITY_PER_RENDER_AREA · renderSize²)}
-     * (minimum 1). The render size (blocks) is the star's rendered radius ({@code (2/3)·√size}); the shell's
-     * surface area scales with it, so the capacity tracks the geometry the shell renders.
+     * The star satellite capacity is computed from the render size.
      *
-     * @param starRenderSize the star's render size in blocks
-     * @return the maximum satellites the star's swarm can host
+     * <p>
+     * The capacity is proportional to the squared render size and has a minimum of 1. The render size is the star
+     * rendered radius.
+     *
+     * @param starRenderSize the star render size in blocks
+     * @return the maximum satellite count
      */
     public static long starSatelliteCapacity(double starRenderSize) {
         double area = starRenderSize * starRenderSize;
@@ -76,10 +85,11 @@ public final class USSInfra {
     }
 
     /**
-     * The swarm's decay per satellite per tick (star-size independent): {@link
-     * USSConstants#DYSON_SATELLITE_DECAY_FRACTION} of the single-launcher-equivalent rate — one whole satellite
-     * per {@link USSConstants#DYSON_SATELLITE_LAUNCH_INTERVAL} at the LARGEST fully-saturated star. Smaller
-     * swarms (fewer satellites) decay proportionally slower.
+     * The decay fraction per satellite per tick is computed from the largest star capacity.
+     *
+     * <p>
+     * The rate corresponds to one satellite per launch interval at the largest fully saturated star. Smaller swarms
+     * decay proportionally slower.
      *
      * @return the decay fraction per satellite per tick
      */

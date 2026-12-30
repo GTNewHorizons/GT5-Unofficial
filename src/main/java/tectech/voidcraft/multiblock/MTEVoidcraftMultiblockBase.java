@@ -21,22 +21,17 @@ import tectech.voidcraft.VoidcraftTextures;
 import tectech.voidcraft.ship.VoidcraftComponent;
 
 /**
- * A Voidcraft multiblock component — a GT multiblock that is a SHIP PART, not a processing machine.
+ * A Voidcraft multiblock component is a ship part.
  *
  * <p>
- * User spec: the component is defined as a GT multiblock (StructureLib structure), it takes no hatches or buses —
- * only "dumb" casing blocks — and it validates its OWN structure. The assemblers find this machine in the scan
- * volume and digitize the component (stats included) iff the structure is formed (the assemblers force this
- * machine's own structure check during the scan). The component carries its full stats in its catalog entry; the
- * casing entries contribute mass only.
+ * The component is a StructureLib multiblock with casing blocks only. Hatch and bus slots are unused. The component
+ * validates the component structure. The assembler scan includes a formed component and the component stats.
  *
  * <p>
- * In-world the machine is dormant: no recipe, no energy flow — its only job is to exist as a formed structure the
- * assemblers can digitize (and to maintain that state, re-checking every ~50 ticks).
+ * The in-world machine is dormant. Recipe and energy flow are absent. The structure recheck interval is about 50 ticks.
  *
  * <p>
- * Each component is its own subclass: its own {@code STRUCTURE_DEFINITION} (autobuild + preview work for any
- * multiblock with a standard StructureLib definition), its own catalog entry, its own MTE id.
+ * Each component subclass has a structure definition, catalog entry, and MTE id.
  */
 public abstract class MTEVoidcraftMultiblockBase extends TTMultiblockBase implements ISurvivalConstructable {
 
@@ -57,18 +52,18 @@ public abstract class MTEVoidcraftMultiblockBase extends TTMultiblockBase implem
         this.texture = VoidcraftTextures.componentTexture(controller);
     }
 
-    /** @return the catalog entry this machine represents (the stats-carrying controller) */
+    /** The method returns the controller catalog entry with the component stats. */
     public VoidcraftComponent getControllerComponent() {
         return controller;
     }
 
-    /** @return the casing catalog entries this structure is built from (zero-stat filler blocks) */
+    /** The method returns the casing catalog entries with zero stats. */
     protected abstract List<VoidcraftComponent> getCasingComponents();
 
-    /** @return the total cell count of the structure (1 controller + all casings) */
+    /** The method returns the total cell count for the controller and all casings. */
     protected abstract int getExpectedCells();
 
-    /** @return the anchor ({@code ~}) cell's offset from the machine position, as (x, y, z) */
+    /** The method returns the x, y, z offset of the anchor cell from the machine position. */
     protected abstract int[] getAnchorOffset();
 
     @Override
@@ -79,7 +74,7 @@ public abstract class MTEVoidcraftMultiblockBase extends TTMultiblockBase implem
     protected abstract MTEVoidcraftMultiblockBase newMetaEntity(String aName);
 
     // ------------------------------------------------------------------
-    // Structure — the machine's whole check: its own shape (no hatches, no energy)
+    // the structure check uses the component shape without hatches or energy
     // ------------------------------------------------------------------
 
     @Override
@@ -90,7 +85,7 @@ public abstract class MTEVoidcraftMultiblockBase extends TTMultiblockBase implem
 
     @Override
     public boolean getDefaultHasMaintenanceChecks() {
-        // No energy flow, nothing to service.
+        // no energy flow or service checks
         return false;
     }
 
@@ -108,14 +103,14 @@ public abstract class MTEVoidcraftMultiblockBase extends TTMultiblockBase implem
     // Texture / covers / block behaviour
     // ------------------------------------------------------------------
 
-    /** The component icon on every face (uniform for now). */
+    /** The component icon appears on every face. */
     @Override
     public ITexture[] getTexture(IGregTechTileEntity baseMetaTileEntity, ForgeDirection sideDirection,
         ForgeDirection facingDirection, int colorIndex, boolean active, boolean redstoneLevel) {
         return new ITexture[] { texture };
     }
 
-    /** Multiblock component blocks take no covers. */
+    /** Multiblock component blocks do not allow covers. */
     @Override
     public boolean allowCoverOnSide(ForgeDirection side, ItemStack coverItem) {
         return false;
@@ -133,15 +128,13 @@ public abstract class MTEVoidcraftMultiblockBase extends TTMultiblockBase implem
         return tt.toolTipFinisher();
     }
 
-    /**
-     * @return the lang key of the component's tooltip hint (what it does once built into a Voidbase — empty for none)
-     */
+    /** The method returns the tooltip hint language key or an empty string when the hint is absent. */
     protected String componentTooltipHint() {
         return "";
     }
 
     // ------------------------------------------------------------------
-    // Autobuild (NEI + survival)
+    // autobuild has NEI and survival support
     // ------------------------------------------------------------------
 
     @Override

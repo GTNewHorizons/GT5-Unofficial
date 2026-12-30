@@ -3,10 +3,11 @@ package tectech.voidcraft.uss;
 import net.minecraft.nbt.NBTTagCompound;
 
 /**
- * The TAKE command (ship-to-ship cargo transfer) — transfer cargo from the target ship's hold into THIS
- * ship's hold. The exact inverse of {@link USSCommandSend}: the same params ({@code amount}, {@code filter},
- * {@code target}), the same shared-location rule, the same logistics-power rate, and the same "always
- * succeeds" contract (no refusal from the target).
+ * {@link USSCommandTake} implements the TAKE command for ship-to-ship cargo transfer. Cargo is moved from the target
+ * ship storage into the executing ship storage by the command. The same {@code amount}, {@code filter}, and
+ * {@code target} parameters are used by the command as {@link USSCommandSend}. The shared-location rule is the same as
+ * {@link USSCommandSend}. The logistics-power rate is the same as {@link USSCommandSend}. The success contract is the
+ * same as {@link USSCommandSend}. The transfer is not refused by the target.
  */
 public final class USSCommandTake implements USSCommandHandler {
 

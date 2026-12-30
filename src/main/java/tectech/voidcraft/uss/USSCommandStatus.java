@@ -1,20 +1,18 @@
 package tectech.voidcraft.uss;
 
-/**
- * The status a {@link USSCommandHandler} reports (programming framework, Phase B).
- */
+/** A command handler returns a {@link USSCommandStatus}. */
 public enum USSCommandStatus {
 
     /**
-     * The command is in flight — the executor keeps polling {@link USSCommandHandler#tick} (long-running: MOVE / WORK /
-     * WAIT).
+     * The command is active, and the executor polls {@link USSCommandHandler#tick}. MOVE, WORK, and WAIT use this
+     * status.
      */
     RUNNING(0),
-    /** The command finished — the executor advances to the next node. */
+    /** The command finished, and the executor advances to the next node. */
     DONE(1),
-    /** The command failed — the executor SKIPS the instruction (user decision #3: log + continue). */
+    /** The command failed, and the executor logs the failure and skips the instruction. */
     FAILED(2),
-    /** Terminate the program right now (STOP) — the ship HOLDS (user decision #2: no implicit return). */
+    /** The command stops the program immediately, and the ship remains at the current position. */
     STOP(3);
 
     private final int id;

@@ -15,13 +15,15 @@ import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import tectech.voidcraft.ship.VoidcraftComponent;
 
 /**
- * The Satellite Rail Launcher — the first planetary/star-scale infrastructure component (7×7×12): one controller
- * block (the stats carrier), nine plain casing layers, and a three-layer panel launch deck.
+ * Represents the Satellite Rail Launcher multiblock.
  *
  * <p>
- * Dormant in-world (its base class runs no recipe); its structure is validated by its own {@link #checkMachine},
- * and the assemblers digitize it (stats included) iff that structure is formed. The 7×7×12 footprint only fits the
- * Voidbase Assembler's scan volume — the component is station-only (a ship build containing it is rejected).
+ * The structure is seven blocks wide, seven blocks tall, and twelve blocks deep. The structure has one controller, nine
+ * plain casing layers, and a three-layer panel launch deck.
+ *
+ * <p>
+ * The base class does not run a recipe. The formed structure is converted into a blueprint with stats. The structure
+ * fits the Voidbase Assembler scan volume. Ship builds that contain this component are rejected.
  */
 public class MTEVoidcraftSatelliteLauncher extends MTEVoidcraftMultiblockBase {
 

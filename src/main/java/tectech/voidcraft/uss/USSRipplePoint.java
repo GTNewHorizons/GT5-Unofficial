@@ -1,17 +1,16 @@
 package tectech.voidcraft.uss;
 
 /**
- * One scannable point of a solar system's spacetime-ripple field (the Explorer mechanic).
+ * A scannable point belongs to a solar system's spacetime-ripple field.
  *
  * <p>
- * The field is a uniformly spaced {@code 7×7×7} point grid (343 points). Each point has a POSITION within the solar
- * system (fleet-anchor coordinates, see {@link USSPosition}) — its grid cell mapped onto one of three
- * evenly-spaced sphere shells (see {@link USSRipples}) — and is either a RIPPLE or not. A point starts HIDDEN
- * (unscanned); an Explorer flies to it and scans it (duration from its scan power), which reveals whether it is a
- * ripple. Scanned ripple points render as a pulsating dark-blue transparent triangle (client side).
+ * The field is a uniformly spaced {@code 7×7×7} grid with 343 points. Each point has a position in fleet-anchor
+ * coordinates through {@link USSPosition}. The shell index is selected from the grid cell through {@link USSRipples}. A
+ * point starts HIDDEN. An Explorer scans the point, and a ripple is revealed by the scan. Scanned ripple points render
+ * as pulsating dark-blue transparent triangles on the client.
  *
  * <p>
- * Immutable + bare-JVM safe (no Forge objects) so the field is unit-testable in a bare JVM.
+ * The point is immutable and bare-JVM safe.
  *
  * @see USSRippleField
  * @see USSRipples
@@ -28,10 +27,10 @@ public final class USSRipplePoint {
     /** The point's Z cell of the 7×7×7 grid (0..6). */
     private final int gridZ;
 
-    /** The point's position in the solar system (fleet-anchor blocks; on one of the three shells). */
+    /** The fleet-anchor position is on one of three shells. */
     private final USSPosition position;
 
-    /** True if this point is a spacetime ripple (fixed at system creation — a pure function of star + seed). */
+    /** The ripple flag is fixed at system creation and is a pure function of star and seed. */
     private final boolean ripple;
 
     /** The shell this point sits on (0 = innermost … {@code NUM_SHELLS-1} = outermost), for the client render. */

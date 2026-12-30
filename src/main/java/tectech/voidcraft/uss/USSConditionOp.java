@@ -1,22 +1,22 @@
 package tectech.voidcraft.uss;
 
 /**
- * Condition operators of a Voidcraft program (programming framework, Phase A).
+ * Condition operators for a Voidcraft program.
  *
  * <p>
- * EQ / NEQ compare strings exactly (case-sensitive). LT / GT compare numerically: both sides are trimmed and
- * parsed as doubles; if EITHER side is not a number, the condition is false (see
- * {@link USSCondition#evaluate(String, String)}).
+ * EQ and NEQ compare strings exactly and case-sensitively. LT and GT compare trimmed numeric values parsed as doubles.
+ * If either side cannot be parsed as a number, the condition is false. See
+ * {@link USSCondition#evaluate(String, String)}.
  */
 public enum USSConditionOp {
 
-    /** String equality (case-sensitive). */
+    /** EQ compares strings exactly and case-sensitively. */
     EQ(0),
-    /** String inequality. */
+    /** NEQ compares strings for inequality. */
     NEQ(1),
-    /** Numeric less-than (unparseable side → false). */
+    /** LT compares numeric values and returns false when a side cannot be parsed. */
     LT(2),
-    /** Numeric greater-than (unparseable side → false). */
+    /** GT compares numeric values and returns false when a side cannot be parsed. */
     GT(3);
 
     private final int id;

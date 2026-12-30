@@ -56,33 +56,28 @@ import tectech.voidcraft.uss.USSProgramView;
 import tectech.voidcraft.uss.USSShipStat;
 
 /**
- * The Voidcraft program editor — a Scratch-style block editor, opened by right-clicking the controller block or a
- * digitized blueprint item (ship / base) in hand.
+ * The Voidcraft program editor is a Scratch-style block editor opened by right-clicking the controller block or a
+ * digitized blueprint item.
  *
  * <p>
- * Layout:
+ * The layout has five regions:
  * <ul>
- * <li>HEADER: the craft's name, its capability chips, and the program's node / depth budget.</li>
- * <li>SCRIPT (left): the program as colour-coded blocks (one colour per {@link Category}), line numbers in the
- * gutter, loops drawn as C-shaped brackets (a rail down their body and a foot bar), empty loop bodies as a
- * placeholder. Each block shows its arguments as pills (text / variable / ship stat / location); hovering a block
- * shows its actions (move up, move down, duplicate, delete). Clicking a block selects it and sets the insertion
- * cursor (a cyan line): after a plain block, at the start of a loop's body (its header or placeholder), or after a
- * loop (its foot bar).</li>
- * <li>INSPECTOR (below the script): every argument of the selected block as a labelled editor — target menus,
- * number fields, a text / variable / stat / location picker for values, and the operator chips of a
- * condition.</li>
- * <li>PALETTE (right): the commands grouped by category; a command the craft cannot run is greyed out with what it
- * is missing in its tooltip. A click inserts the block at the cursor and selects it. Below: the presets.</li>
- * <li>STATUS (bottom): the last server rejection, or where the next block goes.</li>
+ * <li>HEADER: the craft name, capability chips, and program node and depth budgets.</li>
+ * <li>SCRIPT: color-coded program blocks with one color per {@link Category}, line numbers, C-shaped loop brackets, and
+ * placeholders for empty loop bodies. Each block has argument pills for text, variables, ship stats, and locations. The
+ * available actions are shown when a block is hovered. A block is selected when clicked, and the insertion cursor is
+ * set.</li>
+ * <li>INSPECTOR: labelled editors for every argument of the selected block, including target menus, number fields,
+ * value pickers, and condition operator chips.</li>
+ * <li>PALETTE: commands grouped by category, with unavailable commands greyed out and a tooltip for the missing
+ * requirements. The block is inserted at the cursor and selected by a click. Presets appear below the palette.</li>
+ * <li>STATUS: the last server rejection or the next insertion location.</li>
  * </ul>
  *
  * <p>
- * Sync (server authoritative): the program lives in the {@link VoidcraftProgramSource} (the controller block NBT
- * or the blueprint item NBT); the ROWS sync (S2C list of row JSON) drives the script; every edit is one C2S action
- * ({@code uss.action}, see {@link tectech.voidcraft.uss.USSProgramSync}) — the server runs the editor and pushes the
- * new rows + note. The selection and the insertion cursor are client-side only; the layout logic lives in the pure
- * {@link VoidcraftProgramLayout}.
+ * The server is authoritative. The program is stored in the {@link VoidcraftProgramSource}, and the script is driven by
+ * the ROWS sync. Every edit is one C2S action through {@link tectech.voidcraft.uss.USSProgramSync}. The selection and
+ * insertion cursor are client-side, and the layout logic is in the pure {@link VoidcraftProgramLayout}.
  */
 @SuppressWarnings({ "deprecation", "unchecked", "rawtypes" })
 public class VoidcraftProgramGui {
@@ -174,7 +169,8 @@ public class VoidcraftProgramGui {
     private List<Line> lines = Collections.emptyList();
     private int maxDepth;
 
-    // the selection (client): the selected line's kind + node path; null path = nothing selected
+    // The selection is client-side and stores the selected line kind and node path. A null path indicates an empty
+    // selection.
     private int[] selPath;
     private LineKind selKind = LineKind.BLOCK;
     private USSProgramView.Row selRow;
@@ -184,7 +180,7 @@ public class VoidcraftProgramGui {
     private boolean pendingSet;
     private int[] pendingPath;
     private LineKind pendingKind = LineKind.BLOCK;
-    // value pickers: a kind the user switched to that has no value yet (slot label -> kind)
+    // Each value picker has a kind selected by the user before a value exists, keyed by slot label.
     private final Map<String, ValueKind> kindOverride = new HashMap<>();
 
     // widgets rebuilt on the client
@@ -214,7 +210,7 @@ public class VoidcraftProgramGui {
             try {
                 json = buf.readStringFromBuffer(32768);
             } catch (IOException e) {
-                json = null; // unreadable payload — ignore the action
+                json = null; // an unreadable payload causes the action to be ignored
             }
             if (json != null) {
                 source.applyAction(json);
@@ -379,8 +375,8 @@ public class VoidcraftProgramGui {
                     .textAlign(Alignment.CenterLeft)
                     .size(LINE_W, 24));
         }
-        // Keep the scroll position across the rebuild. The widget provider also runs on the SERVER (the sync handler
-        // builds the widget there too), where the list is never initialised and has no scroll data — guard it.
+        // Keep the scroll position across rebuilds. The widget provider also runs on the SERVER with an uninitialized
+        // list and unavailable scroll data. The guard handles that case.
         ScrollData oldScroll = scriptList == null ? null : scriptList.getScrollData();
         if (oldScroll != null) {
             keepScroll = oldScroll.getScroll();
@@ -468,7 +464,7 @@ public class VoidcraftProgramGui {
                     .draw(ctx, cx, y + height - 2, Math.max(8, width - (cx - x) - 52), 2, theme);
             }
         });
-        // the whole line selects it (the block and its pills sit on top)
+        // The whole line is the selection target, and the block and argument pills sit on top.
         w.child(new ButtonWidget<>().onMousePressed(mb -> {
             select(line);
             return true;
@@ -545,7 +541,7 @@ public class VoidcraftProgramGui {
         };
     }
 
-    /** A block: the rounded body in its category colour, the bold label, and the argument pills. */
+    /** A block has a rounded body in the category color, a bold label, and argument pills. */
     private IWidget createBlock(Line line, int x) {
         USSProgramView.Row row = line.row;
         Category cat = VoidcraftProgramLayout.categoryOf(row.label);
@@ -609,7 +605,7 @@ public class VoidcraftProgramGui {
             .size(width, LINE_H - 2);
     }
 
-    /** A word drawn between two pills to make a block read as a sentence ("SEND all * to Nearby"). */
+    /** A word is drawn between two pills so a block reads as a sentence, such as "SEND all * to Nearby". */
     private static String joinerBefore(USSProgramView.Row row, USSProgramView.Slot slot) {
         if (("SEND".equals(row.label) || "TAKE".equals(row.label))
             && USSProgramDefaults.PARAM_TARGET.equals(slot.label)) {
@@ -624,7 +620,10 @@ public class VoidcraftProgramGui {
         return null;
     }
 
-    /** One argument pill. Clicking it selects the block (the inspector then edits it); an operator pill cycles. */
+    /**
+     * The block is selected when an argument pill is clicked, and the inspector then edits the block. An operator
+     * pill cycles.
+     */
     private IWidget createPill(Line line, USSProgramView.Slot slot, int[] widthOut) {
         String text;
         int bg;
@@ -834,7 +833,7 @@ public class VoidcraftProgramGui {
             hasIndex |= USSProgramDefaults.PARAM_INDEX.equals(slot.label);
         }
         if ("MOVE".equals(row.label) && !hasIndex && !row.slots.isEmpty() && needsIndex(row.slots.get(0).display)) {
-            // PLANET / RIPPLE / SHIP pick one by number: offer the index even before it is set
+            // PLANET, RIPPLE, and SHIP use a numeric choice, so the index field is offered before a value is set.
             col.child(fieldRow(row, new USSProgramView.Slot(USSProgramDefaults.PARAM_INDEX, "0", false)));
         }
         return col;
@@ -1183,7 +1182,10 @@ public class VoidcraftProgramGui {
             .size(width, 11);
     }
 
-    /** A text field that applies its text when it loses focus (Enter / click away), if the text changed. */
+    /**
+     * The entered text is applied by a text field when focus is lost through Enter or a click away, if the text
+     * changed.
+     */
     private static IWidget textField(String initial, int width, String hint, Consumer<String> apply) {
         final String[] value = { initial == null ? "" : initial };
         TextFieldWidget field = new TextFieldWidget();
@@ -1246,7 +1248,7 @@ public class VoidcraftProgramGui {
         }
     }
 
-    /** A friendly field name for a slot. */
+    /** The field name is a friendly label for a slot. */
     private static String slotTitle(USSProgramView.Row row, USSProgramView.Slot slot) {
         switch (slot.label) {
             case "left":
@@ -1271,8 +1273,8 @@ public class VoidcraftProgramGui {
     }
 
     /**
-     * An estimate of the Minecraft font's text width (the layout runs on both sides, so the client font renderer
-     * is not available): 6 px per character, less for the narrow glyphs; bold adds a pixel per character.
+     * The Minecraft font text width is estimated at 6 pixels per character, with narrower glyphs using less space and
+     * bold adding one pixel per character. The layout runs on both sides, so the client font renderer is unavailable.
      */
     static int textWidth(String s, boolean bold) {
         int w = 0;
@@ -1327,7 +1329,7 @@ public class VoidcraftProgramGui {
             try {
                 buf.writeStringToBuffer(json);
             } catch (IOException e) {
-                // payload too large / bad — the action is dropped
+                // an oversized or invalid payload causes the action to be dropped
             }
         });
     }
@@ -1402,7 +1404,7 @@ public class VoidcraftProgramGui {
 
     private static String condopJson(USSProgramView.Row row, String op) {
         JsonObject o = at("condop", row.path);
-        o.addProperty("operator", op); // "op" is the action discriminator — the operator goes under "operator"
+        o.addProperty("operator", op); // "op" is the action discriminator, and the operator is stored under "operator"
         return o.toString();
     }
 

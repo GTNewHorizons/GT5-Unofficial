@@ -21,20 +21,25 @@ import gregtech.common.render.shader.RenderState;
 import gregtech.common.render.shader.ShaderHandle;
 
 /**
- * The Dimensional Gateway's opening: a window into the system. Each formed gateway's opening (see
- * {@link GatewayPortals}) is drawn as one quad flush with its outer face, through the {@code voidcraft_portal}
- * shader: a deep starfield seen through the opening with the system's star glowing far inside, both with real
- * parallax (the view ray is projected into the space behind the opening, so the scene shifts as the player moves),
- * and a thin energy rim along the frame.
+ * Portal quads are drawn for Dimensional Gateway openings.
  *
  * <p>
- * Drawn from {@code RenderWorldLastEvent} like the assembler visuals; the quad is opaque and depth-tested, and writes
- * depth so translucent effects drawn later sort correctly against it.
+ * Each formed gateway opening from {@link GatewayPortals} is a quad flush with the outer face. The
+ * {@code voidcraft_portal} shader has a starfield and a distant system star with parallax, plus a thin energy rim.
+ *
+ * <p>
+ * The renderer runs from {@code RenderWorldLastEvent}. The quad is opaque and depth-tested and writes depth. Later
+ * translucent effects sort correctly against the quad depth.
  */
 @SideOnly(Side.CLIENT)
 public final class RenderGatewayPortal {
 
-    /** Portals further than this from the camera are not drawn (blocks). */
+    /**
+     * The maximum portal distance from the camera is in blocks.
+     *
+     * <p>
+     * Portals beyond this distance are not drawn.
+     */
     private static final double MAX_DISTANCE = 160.0;
 
     private static final Matrix4f MODEL_MATRIX = new Matrix4f();

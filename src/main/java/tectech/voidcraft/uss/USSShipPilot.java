@@ -8,39 +8,59 @@ import net.minecraft.nbt.NBTTagList;
 import tectech.voidcraft.ship.VoidcraftNbt;
 
 /**
- * The per-ship PILOT (programming framework, Phase C) — the brain of a Voidcraft fleet entity: the in-flight
- * ship and the anchored Voidbase run the SAME pilot (a non-null anchor on the ship marks the base).
+ * Runs the program for one in-flight ship or anchored Voidbase.
  *
  * <p>
- * The pilot owns one entity's program: it runs the {@link USSProgramExecutor} (Phase B) against the entity, and
- * it implements the executor's {@link USSExecutionContext} game seam by bridging to the {@link USSPilotWorld}
- * (the MTE: USS variable space, ripple field, fleet, cargo, logging). Bare-JVM throughout (NBT + primitives +
- * these seams), so the full program-driven mission loop is unit-testable with a fake world
- * (see {@code USSShipPilotTest}).
+ * The anchored entity has a non-null base anchor.
  *
  * <p>
- * Tick model (one {@link #tick()} per game tick, called by the MTE's fleet loop):
- * <ol>
- * <li>the energy buffer recharges, and the active leg counts down ONLY while the buffer covers the leg's energy
- * draw (the stall model — an exhausted buffer pauses the leg, not the program; the executor keeps polling);</li>
- * <li>a leg that just completed is consumed EXACTLY ONCE (its side-effect — a WORK leg's cargo/reveal, or a
- * HOME leg's delivery — fires here, then the completion is handed to the executor as
- * {@link #legComplete()} on the same tick);</li>
- * <li>the executor steps (it only transitions a node on its 20-tick boundary);</li>
- * <li>when the program ends (a STOP ran — or the program was empty) the ship HOLDS
- * ({@link USSShipState#HOVERING}) — no implicit return (user decision); a finished program wraps and runs
- * again (the executor's invisible while), so only STOP ends it.</li>
- * </ol>
+ * The pilot connects the program executor to an entity and the entity world.
  *
  * <p>
- * Persistence: the pilot's state (the executor's cursor + the in-flight leg's bookkeeping + the last resolved
- * target) serializes into the SHIP's NBT under {@code vc_pilot} (the MTE composes it — see
- * {@link MTEUnstableSolarSystem}), so a ship saved mid-leg / mid-loop resumes EXACTLY where it stopped: the
- * side-effect fires exactly once across a reload (the leg-complete latch is persisted with the leg).
+ * NBT and primitives keep the program loop testable with a fake world.
+ *
+ * <p>
+ * The active leg counts down while energy and fuel cover the leg draw.
+ *
+ * <p>
+ * The energy buffer recharges before the leg countdown. The executor keeps polling while a leg stalls.
+ *
+ * <p>
+ * A completed leg is consumed once.
+ *
+ * <p>
+ * The leg side effect is fired before the executor observes completion.
+ *
+ * <p>
+ * STOP or an empty program leaves the ship hovering.
+ *
+ * <p>
+ * The executor restarts a finished program.
+ *
+ * <p>
+ * STOP is the explicit ending command. The ship remains hovering without an implicit return trip.
+ *
+ * <p>
+ * Pilot state is stored under {@code vc_pilot} in ship NBT.
+ *
+ * <p>
+ * The last target uses {@code vc_last_kind} and {@code vc_last_index}. The origin uses {@code vc_origin}.
+ *
+ * <p>
+ * Leg bookkeeping uses {@code vc_leg_work_kind} and {@code vc_leg_home}.
+ *
+ * <p>
+ * The program tag is {@code vc_program}. The executor cursor tag is {@code vc_exec}.
+ *
+ * <p>
+ * The leg completion latch persists across reloads.
+ *
+ * <p>
+ * The executor transitions a node on the 20-tick boundary.
  */
 public final class USSShipPilot implements USSExecutionContext {
 
-    /** The tag the MTE nests the pilot under in the ship's NBT. */
+    /** The ship NBT tag for pilot state. */
     public static final String TAG_PILOT = "vc_pilot";
     private static final String TAG_EXEC = "vc_exec";
     private static final String TAG_LEG_WORK_KIND = "vc_leg_work_kind";
@@ -52,35 +72,29 @@ public final class USSShipPilot implements USSExecutionContext {
     private final VoidcraftActiveShip ship;
     private final USSProgram program;
     private final USSPilotWorld world;
-    /** The ship's deterministic RNG (re-seeded on attach from the ship's per-launch seed). */
+    /** The deterministic random source is reseeded from the ship seed on attach. */
     private Random rng;
     private USSProgramExecutor executor;
 
-    /** The ship's launch origin (fleet-anchor coordinates) — the HOME destination. */
+    /** The launch origin used as the home destination. */
     private USSPosition origin;
 
-    // region leg bookkeeping (persisted — the leg's side-effect must fire exactly once across a reload)
+    // region leg bookkeeping
 
-    /** The leg in flight (or the last one)'s work kind (see {@link USSWorkKind}; TRAVEL = a travel leg). */
+    /** The work kind is stored for the active or last leg. */
     private int legWorkKind = USSWorkKind.TRAVEL;
-    /** The leg in flight (or the last one) was the HOME leg (MOVE HOME — delivery on completion). */
+    /** The leg home flag is true for a HOME leg. */
     private boolean legHome;
-    /**
-     * A {@code MOVE HOME} was resolved but its leg not started yet (consumed by the next {@link #startLeg}).
-     * Runtime only (never persists in a meaningful state).
-     */
+    /** The pending home flag is set after HOME resolution and before the leg starts. */
     private boolean pendingHome;
-    /**
-     * A leg completed and the executor has not observed it yet (runtime only — set when the leg completes, read
-     * by the executor's {@link #legComplete()} on the same tick, reset by the next leg start / hold).
-     */
+    /** The completion latch is true until the executor observes a completed leg. */
     private boolean legDoneReported;
 
     // endregion
 
-    /** The last resolved MOVE target kind (the MOVE {@code target} string) — the WORK leg's side-effect key. */
+    /** The last resolved target kind is stored here. */
     private String lastKind = "";
-    /** The last resolved MOVE target's body index (planet i / ripple i / -1 star / -2 ship). */
+    /** The last resolved target body index is stored here. */
     private int lastIndex = -1;
 
     private USSShipPilot(VoidcraftActiveShip ship, USSProgram program, USSProgramExecutor executor,
@@ -95,12 +109,15 @@ public final class USSShipPilot implements USSExecutionContext {
     // region lifecycle
 
     /**
-     * Create a fresh pilot for a launched ship.
+     * Creates a pilot for a launched ship.
      *
-     * @param ship    the ship (its position at launch — the HOME origin)
-     * @param program the program (null → empty program → the ship HOLDS at the origin)
-     * @param world   the game seam (the MTE)
-     * @param seed    the ship's per-launch seed (the pilot's target-picking RNG — deterministic per launch)
+     * <p>
+     * A null or empty program leaves the ship at the launch origin.
+     *
+     * @param ship    the launched ship
+     * @param program the program, or null for an empty program
+     * @param world   the game seam
+     * @param seed    the per-launch random seed
      */
     public static USSShipPilot create(VoidcraftActiveShip ship, USSProgram program, USSPilotWorld world, int seed) {
         USSProgram p = (program == null) ? USSProgram.empty() : program;
@@ -108,20 +125,23 @@ public final class USSShipPilot implements USSExecutionContext {
         pilot.rng = (seed == 0) ? new Random() : new Random(seed);
         pilot.origin = ship.getPosition();
         if (pilot.executor.isCompleted()) {
-            ship.hold(); // nothing to run — the ship holds at the origin
+            ship.hold();
         }
         return pilot;
     }
 
     /**
-     * Re-attach a pilot to a RESTORED ship (chunk reload): the program comes from the ship's payload
-     * ({@code vc_program}), the executor's cursor + the leg bookkeeping from the pilot NBT the MTE nested under
-     * {@link #TAG_PILOT}. A missing/corrupt pilot NBT degrades to a FRESH pilot (a corrupt cursor fails safe to
-     * COMPLETED — the ship holds, never a half-run).
+     * Restores a pilot for a restored ship.
+     *
+     * <p>
+     * Missing pilot data starts a fresh pilot.
+     *
+     * <p>
+     * A corrupt cursor results in safe program completion.
      *
      * @param ship    the restored ship
-     * @param world   the game seam (the MTE)
-     * @param shipNbt the ship's NBT tag (may lack {@link #TAG_PILOT} — fresh pilot then)
+     * @param world   the game seam
+     * @param shipNbt the ship NBT, or null
      */
     public static USSShipPilot attach(VoidcraftActiveShip ship, USSPilotWorld world, NBTTagCompound shipNbt) {
         NBTTagCompound payload = ship.getPayload();
@@ -144,8 +164,7 @@ public final class USSShipPilot implements USSExecutionContext {
                 Object execRaw = p.getTag(TAG_EXEC);
                 pilot.executor = (execRaw instanceof NBTTagCompound)
                     ? USSProgramExecutor.readFromNBT((NBTTagCompound) execRaw)
-                    : USSProgramExecutor.readFromNBT(null); // fail-safe COMPLETED (a missing cursor = the program is
-                                                            // over)
+                    : USSProgramExecutor.readFromNBT(null);
                 if (p.hasKey(TAG_LEG_WORK_KIND)) {
                     pilot.legWorkKind = p.getInteger(TAG_LEG_WORK_KIND);
                 }
@@ -163,8 +182,6 @@ public final class USSShipPilot implements USSExecutionContext {
                     pilot.origin = USSPosition.readFromNBT((NBTTagCompound) originRaw);
                 }
             } catch (RuntimeException ex) {
-                // A corrupt pilot NBT (wrongly-typed fields, a nested class-cast) must never crash the chunk load:
-                // fail SAFE to a finished program — the ship HOLDS (never a half-run, never a double-run).
                 pilot.executor = USSProgramExecutor.readFromNBT(null);
                 pilot.legWorkKind = USSWorkKind.TRAVEL;
                 pilot.legHome = false;
@@ -183,15 +200,11 @@ public final class USSShipPilot implements USSExecutionContext {
     // region tick
 
     /**
-     * Advance the ship one game tick (call every tick while the ship exists).
+     * Advances the ship by one game tick.
      *
-     * @return true when this tick's leg was the HOME leg and just completed — the ship's mission is OVER (the
-     *         caller delivers it and removes it); false otherwise
+     * @return true when a home leg just completed
      */
     public boolean tick() {
-        // 1) the leg counts down in REAL time, on the entity's energy buffer AND (travel legs on a fuel-burning
-        // engine) its fuel tank: it ticks only while both cover the leg's draw (the stall model — the executor
-        // keeps polling, the leg just does not advance).
         ship.tickEnergy();
         if (ship.isLegActive()) {
             long energyDraw = USSConstants.legEnergyDraw(ship.getLegWorkKind(), ship);
@@ -204,28 +217,22 @@ public final class USSShipPilot implements USSExecutionContext {
             }
         }
 
-        // 2) consume a just-completed leg EXACTLY ONCE (its side-effect, then the executor observes it).
         if (ship.isLegComplete()) {
             int kind = legWorkKind;
             boolean home = legHome;
-            ship.clearLegComplete(); // position = the leg's endpoint; the latch is cleared
+            ship.clearLegComplete();
             if (executor.isCompleted()) {
-                // The program is already over (corrupt-cursor edge): the leg is abandoned — the ship holds.
                 ship.hold();
                 world.log(ship, "leg finished after program end — holding in place");
                 legDoneReported = false;
                 return false;
             }
             if (home) {
-                // MOVE HOME completed — the mission is over (delivery + re-emission is the MTE's job).
                 world.log(ship, "HOME leg complete — returning to the gateway");
                 legDoneReported = false;
                 return true;
             }
             if (kind != USSWorkKind.TRAVEL) {
-                // The work leg's yield — keyed by the leg's WORK KIND (owned by the work command) — EXACTLY ONCE
-                // (the latch was just cleared). A base never flew (MOVE is force-refused on it), so its work legs
-                // complete with the ANCHOR descriptor, not a last-MOVE target.
                 if (ship.isBase()) {
                     USSBaseAnchor anchor = ship.getAnchor();
                     world.onWorkComplete(ship, kind, anchor.targetKind(), anchor.index());
@@ -233,13 +240,11 @@ public final class USSShipPilot implements USSExecutionContext {
                     world.onWorkComplete(ship, kind, lastKind, lastIndex);
                 }
             }
-            legDoneReported = true; // the active MOVE/WORK command observes it on the same tick
+            legDoneReported = true;
         }
 
-        // 3) the executor steps (one node transition per 20 ticks; active commands polled every tick).
         executor.tick(this);
 
-        // 4) program over (a STOP ran — or the program was empty) → the ship HOLDS (no implicit return).
         if (executor.isCompleted()) {
             legDoneReported = false;
             ship.hold();
@@ -250,7 +255,7 @@ public final class USSShipPilot implements USSExecutionContext {
 
     // endregion
 
-    // region USSExecutionContext (the executor's game seam — bridged to the ship + world)
+    // region USSExecutionContext
 
     @Override
     public String resolve(USSValue value) {
@@ -359,15 +364,21 @@ public final class USSShipPilot implements USSExecutionContext {
                 .distanceTo(dest);
     }
 
+    /**
+     * Resolves a MOVE target for the pilot world.
+     *
+     * <p>
+     * MOVE legs are refused for an anchored base. HOME resolves to the launch origin.
+     *
+     * @param target the target kind
+     * @param index  the target index
+     */
     @Override
     public USSPosition resolveMoveTarget(String target, int index) {
-        // The anchor forces the refusal (see the entity contract): a base's MOVE legs SKIP and the program
-        // continues.
         if (ship.getAnchor() != null) {
             log("MOVE: anchored at " + ship.getAnchor() + " — cannot move");
             return null;
         }
-        // HOME resolves to the launch origin — the ship itself knows it (the world seam never sees it).
         if (USSProgramDefaults.TARGET_HOME.equals(target)) {
             pendingHome = true;
             world.log(ship, "MOVE HOME — origin " + origin);
@@ -378,7 +389,6 @@ public final class USSShipPilot implements USSExecutionContext {
             return null;
         }
         pendingHome = false;
-        // Remember the target (the WORK leg's side-effect key) + the client's body (hover target).
         lastKind = (target == null) ? "" : target;
         lastIndex = result.getIndex();
         ship.setTargetPlanet(result.getIndex() >= 0 ? result.getIndex() : -1);
@@ -386,10 +396,19 @@ public final class USSShipPilot implements USSExecutionContext {
         return result.getPosition();
     }
 
+    /**
+     * Starts a leg for a supported ship action.
+     *
+     * <p>
+     * The leg is refused for insufficient power or an invalid duration.
+     *
+     * @param dest     the destination
+     * @param dist     the distance in blocks
+     * @param workKind the leg work kind
+     * @return true when the leg starts
+     */
     @Override
     public boolean startLeg(USSPosition dest, double dist, int workKind) {
-        // The power gates (the capability system, runtime truth): a leg the craft cannot do is refused here, so
-        // the command SKIPs and the program continues (a MOVE without thrusters, a MINE without mining power, …).
         if (!USSWorkKind.isWork(workKind)) {
             if (ship.getSpeed() <= 0.0) {
                 log("MOVE: no thrusters — skipping");
@@ -405,8 +424,6 @@ public final class USSShipPilot implements USSExecutionContext {
             log("SIPHON: no siphon power — skipping");
             return false;
         }
-        // Entering and leaving the system (the first leg out of the gateway, and the HOME leg back to it) runs at the
-        // gateway's transit boost.
         ship.setTransitLeg(
             !USSWorkKind.isWork(workKind) && (pendingHome || (origin != null && origin.equals(ship.getPosition()))));
         long ticks = world.legTicks(workKind, ship, dist);
@@ -444,10 +461,10 @@ public final class USSShipPilot implements USSExecutionContext {
         return world.constructTick(ship, lastKind, lastIndex);
     }
 
+    /** Returns whether repair can start at an anchored base. */
     @Override
     public boolean repairStart(String target) {
         if (ship.getAnchor() == null) {
-            // REPAIR is a station command: only an anchored Voidbase runs it (in its own program).
             log("REPAIR: not a station — skipping");
             return false;
         }
@@ -469,10 +486,10 @@ public final class USSShipPilot implements USSExecutionContext {
         return world.cargoTransferTick(ship, commandId);
     }
 
+    /** Returns whether stabilization can start at an anchored base. */
     @Override
     public boolean stabilizeStart(long ticks) {
         if (ship.getAnchor() == null) {
-            // STABILIZE is a station command: only an anchored Voidbase runs it (in its own program).
             log("STABILIZE: not a station - skipping");
             return false;
         }
@@ -491,7 +508,7 @@ public final class USSShipPilot implements USSExecutionContext {
 
     // endregion
 
-    // region accessors (tests / MTE)
+    // region accessors
 
     public VoidcraftActiveShip getShip() {
         return ship;
@@ -501,9 +518,7 @@ public final class USSShipPilot implements USSExecutionContext {
         return program;
     }
 
-    /**
-     * @return true when the program has finished (the ship is holding — or was just delivered via {@code MOVE HOME}).
-     */
+    /** Returns whether the program has finished. The ship hovers after completion. */
     public boolean isCompleted() {
         return executor.isCompleted();
     }
@@ -524,16 +539,15 @@ public final class USSShipPilot implements USSExecutionContext {
         return lastIndex;
     }
 
-    /**
-     * The id of the entity's in-flight MINE work leg (the base's mining-beam identity for the fleet render
-     * anchor) — 0 when no mining leg is active.
-     */
+    /** Returns the active mining leg id, or zero when mining is inactive. */
     public int miningLegId() {
         return (ship.isLegActive() && legWorkKind == USSWorkKind.MINE) ? ship.getLegId() : 0;
     }
 
     /**
-     * @return the pilot's NBT (the MTE nests it under {@link #TAG_PILOT} in the ship's NBT)
+     * Returns pilot state for storage in ship NBT.
+     *
+     * @return the pilot NBT
      */
     public NBTTagCompound writeToNBT() {
         NBTTagCompound nbt = new NBTTagCompound();

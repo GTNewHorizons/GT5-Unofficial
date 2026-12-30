@@ -12,12 +12,12 @@ import tectech.voidcraft.uss.USSProgramView;
 import tectech.voidcraft.uss.USSShipStat;
 
 /**
- * The pure layout model behind the program editor ({@link VoidcraftProgramGui}): how the flat program rows become
- * the visual script (blocks, the C-shaped loop brackets with their foot bars, the "empty body" placeholders), where
- * the next added command goes (the insertion target), and the block categories, colours and friendly labels.
+ * {@link VoidcraftProgramLayout} is the pure layout model behind the program editor {@link VoidcraftProgramGui}. The
+ * flat program rows are converted into visual script blocks, loop brackets, and empty body placeholders. The insertion
+ * target and the block categories, colours, and friendly labels are defined by the model.
  *
  * <p>
- * Plain Java — no Minecraft or GUI types — so the bare-JVM tests cover it.
+ * The model is plain Java with no Minecraft or GUI types. The bare-JVM tests are present for the model.
  */
 public final class VoidcraftProgramLayout {
 
@@ -25,7 +25,7 @@ public final class VoidcraftProgramLayout {
 
     // region block categories
 
-    /** A command category: the palette group and the block colour. */
+    /** A command category has a palette group and a block colour. */
     public enum Category {
 
         FLIGHT("Flight", 0xFF2F6FD0, 0xFFFFFFFF),
@@ -37,9 +37,9 @@ public final class VoidcraftProgramLayout {
 
         /** The palette heading. */
         public final String title;
-        /** The block colour (ARGB). */
+        /** The block colour in ARGB. */
         public final int color;
-        /** The label colour on the block (ARGB). */
+        /** The label colour on the block in ARGB. */
         public final int textColor;
 
         Category(String title, int color, int textColor) {
@@ -49,20 +49,22 @@ public final class VoidcraftProgramLayout {
         }
     }
 
-    /** One palette entry: a command (or a flow block) and the capability it needs (0 = none). */
+    /**
+     * A palette entry has a command or flow block and a required capability. A capability of 0 is always available.
+     */
     public static final class PaletteEntry {
 
-        /** The block label as the rows show it (MOVE, IF, ...). */
+        /** The block label used by the program rows. */
         public final String label;
-        /** The palette chip text (CONSTRUCT shows as BUILD). */
+        /** The palette chip text. CONSTRUCT is shown as BUILD. */
         public final String chip;
-        /** The command id, or -1 for the flow blocks (IF / WHILE / REPEAT). */
+        /** The command id, or -1 for the flow blocks IF, WHILE, and REPEAT. */
         public final int commandId;
-        /** The capability bit the craft needs ({@link USSCapabilities}), 0 = always available. */
+        /** The capability bit required by the craft, or 0 for always available. */
         public final int capability;
-        /** What the block does (the chip tooltip). */
+        /** The block description used as the chip tooltip. */
         public final String description;
-        /** What the craft is missing when the chip is greyed out. */
+        /** The missing capability when the chip is greyed out. */
         public final String missing;
 
         PaletteEntry(String label, String chip, int commandId, int capability, String description, String missing) {
@@ -74,7 +76,12 @@ public final class VoidcraftProgramLayout {
             this.missing = missing;
         }
 
-        /** @return true when the craft can run this block (the chip is live, not greyed out). */
+        /**
+         * Returns true when the block is available to the craft. The chip is live when the requirement is met.
+         *
+         * @param caps the craft capabilities
+         * @return true when the block is available
+         */
         public boolean availableTo(USSCapabilities caps) {
             return capability == 0 || caps == null || caps.has(capability);
         }
@@ -175,12 +182,14 @@ public final class VoidcraftProgramLayout {
         return Collections.unmodifiableList(p);
     }
 
-    /** @return the palette groups in {@link Category} order (one list per category). */
+    /**
+     * Returns the palette groups in Category order. One list is present per category.
+     */
     public static List<List<PaletteEntry>> palette() {
         return PALETTE;
     }
 
-    /** @return the category of a block label (unknown labels count as control flow). */
+    /** Returns the category of a block label. Unknown labels are control flow. */
     public static Category categoryOf(String label) {
         for (int c = 0; c < PALETTE.size(); c++) {
             for (PaletteEntry e : PALETTE.get(c)) {
@@ -192,7 +201,7 @@ public final class VoidcraftProgramLayout {
         return Category.CONTROL;
     }
 
-    /** @return the palette entry for a block label, or null. */
+    /** Returns the palette entry matching a block label, or null when the label is unknown. */
     public static PaletteEntry entryOf(String label) {
         for (List<PaletteEntry> group : PALETTE) {
             for (PaletteEntry e : group) {
@@ -208,27 +217,27 @@ public final class VoidcraftProgramLayout {
 
     // region visual lines
 
-    /** What a visual line of the script is. */
+    /** The visual line category has BLOCK, EMPTY, and FOOT values. */
     public enum LineKind {
-        /** A block (any node, including a loop's header). */
+        /** A block line, including a loop header. */
         BLOCK,
         /** The placeholder inside a loop with an empty body. */
         EMPTY,
-        /** The foot bar closing a loop's C-shaped bracket. */
+        /** The foot bar closing a loop bracket. */
         FOOT
     }
 
-    /** One visual line of the script. */
+    /** A visual line is a script row representation. */
     public static final class Line {
 
         public final LineKind kind;
-        /** The node (BLOCK) or the loop the line belongs to (EMPTY / FOOT). */
+        /** The node for a BLOCK line, or the loop for an EMPTY or FOOT line. */
         public final USSProgramView.Row row;
-        /** The index of {@link #row} in the row list. */
+        /** The index of the row in the row list. */
         public final int rowIndex;
-        /** The loops whose bracket rails pass through this line, outermost first (their block labels). */
+        /** The block labels of loops whose bracket rails pass through this line, outermost first. */
         public final List<String> rails;
-        /** A stable key for the line (selection and the insertion cursor key on it). */
+        /** A stable key is used for line selection and the insertion cursor. */
         public final String key;
 
         Line(LineKind kind, USSProgramView.Row row, int rowIndex, List<String> rails) {
@@ -240,20 +249,24 @@ public final class VoidcraftProgramLayout {
         }
     }
 
-    /** The key of a line: its kind plus the node path. */
+    /** Returns the stable key for a line kind and node path. */
     public static String keyOf(LineKind kind, int[] path) {
         return kind.name()
             .charAt(0) + Arrays.toString(path);
     }
 
     /**
-     * Lay the flat rows (children directly after their parent, deeper by one) out as visual lines: every row is a
-     * BLOCK line; a loop's body is closed by a FOOT line, and an empty body gets an EMPTY placeholder line first.
+     * The visual script lines are built from the flat rows. The rows are ordered with each child directly after the
+     * parent and deeper rows one level lower. Every row is a BLOCK line. A loop body is closed by a FOOT line, and an
+     * empty body gets an EMPTY placeholder line first.
+     *
+     * @param rows the flat program rows
+     * @return the visual script lines
      */
     public static List<Line> lines(List<USSProgramView.Row> rows) {
         List<Line> out = new ArrayList<>();
-        List<Integer> open = new ArrayList<>(); // row indices of the open loops, outermost first
-        List<Integer> children = new ArrayList<>(); // child count per open loop
+        List<Integer> open = new ArrayList<>(); // the row indices of the open loops, outermost first
+        List<Integer> children = new ArrayList<>(); // each open loop has a child count
         for (int i = 0; i < rows.size(); i++) {
             USSProgramView.Row row = rows.get(i);
             while (!open.isEmpty() && rows.get(open.get(open.size() - 1)).depth >= row.depth) {
@@ -298,16 +311,18 @@ public final class VoidcraftProgramLayout {
 
     // region insertion target
 
-    /** Where the next added block goes: a list (its owner's path; empty = the root) and a position in it. */
+    /**
+     * The next insertion target has a list owner path and a position in the list. An empty path is the root list.
+     */
     public static final class Target {
 
-        /** The list owner's path (empty = the root list; a loop's path = its body). */
+        /** The path of the list owner, or an empty path for the root list. A loop path is the loop body path. */
         public final int[] listPath;
-        /** The insert position in that list. */
+        /** The insertion position in the list. */
         public final int index;
-        /** The key of the line the insertion cursor is drawn under (null = none). */
+        /** The key of the line under the insertion cursor, or null when the cursor is absent. */
         public final String cursorKey;
-        /** A short description for the status line ("after row 3", "inside REPEAT (row 7)", ...). */
+        /** A short status line description with examples after row 3 or inside REPEAT at row 7. */
         public final String description;
 
         Target(int[] listPath, int index, String cursorKey, String description) {
@@ -317,7 +332,7 @@ public final class VoidcraftProgramLayout {
             this.description = description;
         }
 
-        /** @return the path the inserted block will have. */
+        /** Returns the path assigned to the inserted block. */
         public int[] insertedPath() {
             int[] p = Arrays.copyOf(listPath, listPath.length + 1);
             p[listPath.length] = index;
@@ -325,7 +340,9 @@ public final class VoidcraftProgramLayout {
         }
     }
 
-    /** The target after a node (in its own list), with the cursor under the given line. */
+    /**
+     * Returns the target after a node in the same list. The cursor is under the given line.
+     */
     public static Target after(USSProgramView.Row node, int rowIndex, String cursorKey) {
         int[] p = node.path;
         return new Target(
@@ -335,7 +352,9 @@ public final class VoidcraftProgramLayout {
             "after row " + (rowIndex + 1) + " (" + node.label + ")");
     }
 
-    /** The target at the start of a loop's body, with the cursor under the loop's header. */
+    /**
+     * Returns the target at the start of a loop body. The cursor is under the loop header.
+     */
     public static Target insideStart(USSProgramView.Row loop, int rowIndex) {
         return new Target(
             loop.path.clone(),
@@ -344,7 +363,9 @@ public final class VoidcraftProgramLayout {
             "inside " + loop.label + " (row " + (rowIndex + 1) + ")");
     }
 
-    /** The target at the end of the program (nothing selected), with the cursor under the last line. */
+    /**
+     * Returns the target at the end of the program. The selection is cleared, and the cursor is under the last line.
+     */
     public static Target append(List<USSProgramView.Row> rows, List<Line> lines) {
         int roots = 0;
         for (USSProgramView.Row row : rows) {
@@ -357,8 +378,9 @@ public final class VoidcraftProgramLayout {
     }
 
     /**
-     * The target a click on a line selects: after a plain block, at the start of a loop's body (its header or its
-     * empty placeholder), or after a loop (its foot bar).
+     * The click target is selected from a line. A position after a plain block is selected for the block. The start of
+     * a loop body is selected for a loop header or empty placeholder. A position after a loop is selected for a foot
+     * bar.
      */
     public static Target targetFor(Line line) {
         switch (line.kind) {
@@ -376,7 +398,7 @@ public final class VoidcraftProgramLayout {
 
     // region values and labels
 
-    /** The kind of a program value as a block shows it. */
+    /** A program value category is shown by the block. */
     public enum ValueKind {
         TEXT,
         VAR,
@@ -384,7 +406,7 @@ public final class VoidcraftProgramLayout {
         LOC
     }
 
-    /** @return the kind of a slot display ("VAR 3" = VAR, "STAT 2" = STAT, "LOC" = LOC, anything else TEXT). */
+    /** Returns the kind of a slot display. VAR 3 is VAR, STAT 2 is STAT, LOC is LOC, and other text is TEXT. */
     public static ValueKind kindOf(String display) {
         if (display == null) {
             return ValueKind.TEXT;
@@ -401,7 +423,7 @@ public final class VoidcraftProgramLayout {
         return ValueKind.TEXT;
     }
 
-    /** @return the number after "VAR " / "STAT " (0 when malformed). */
+    /** Returns the number after VAR or STAT in a slot display, or 0 when the display is malformed. */
     public static int refNumber(String display) {
         int space = display == null ? -1 : display.indexOf(' ');
         if (space < 0) {
@@ -416,7 +438,7 @@ public final class VoidcraftProgramLayout {
         }
     }
 
-    /** @return a ship stat's friendly name ("cargo full"). */
+    /** Returns the friendly name for a USSShipStat, such as cargo full. */
     public static String statLabel(USSShipStat stat) {
         return stat == null ? "?"
             : stat.name()
@@ -424,7 +446,7 @@ public final class VoidcraftProgramLayout {
                 .replace('_', ' ');
     }
 
-    /** @return the pill text of a slot display: "var 3", "cargo full", "here", or the text itself ("" = empty). */
+    /** Returns the pill text for a slot display, such as var 3, cargo full, here, or the original text. */
     public static String pillText(String display) {
         switch (kindOf(display)) {
             case VAR:
@@ -445,12 +467,15 @@ public final class VoidcraftProgramLayout {
         { USSProgramDefaults.TARGET_RIPPLE_UNSCANNED, "Unscanned ripple" }, { USSProgramDefaults.TARGET_SHIP, "Ship" },
         { USSProgramDefaults.TARGET_HOME, "Home" }, { USSProgramDefaults.TARGET_NEARBY, "Nearby" } };
 
-    /** @return the MOVE target keywords in menu order (value, label). */
+    /** Returns the MOVE target keywords in menu order as value and label pairs. */
     public static String[][] moveTargets() {
         return Arrays.copyOf(TARGETS, 8);
     }
 
-    /** @return a target keyword's friendly label ("NEAREST_PLANET" = "Nearest planet"); other text unchanged. */
+    /**
+     * Returns the friendly label for a target keyword, such as Nearest planet for NEAREST_PLANET. Other text is
+     * unchanged.
+     */
     public static String targetLabel(String value) {
         for (String[] t : TARGETS) {
             if (t[0].equals(value)) {
@@ -460,7 +485,7 @@ public final class VoidcraftProgramLayout {
         return value == null ? "" : value;
     }
 
-    /** @return the condition operator's symbol ("EQ" = "=", "NEQ" = "!=", "LT" = "<", "GT" = ">"). */
+    /** Returns the symbol for a condition operator, such as EQ for = or NEQ for !=. */
     public static String opSymbol(String op) {
         switch (op) {
             case "NEQ":

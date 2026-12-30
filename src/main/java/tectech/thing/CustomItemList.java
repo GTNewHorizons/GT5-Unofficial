@@ -412,24 +412,20 @@ public enum CustomItemList implements IItemContainer {
     Voidcraft,
     UssController,
 
-    // Voidbase: the digitized station blueprint item (Voidbase Assembler output; gateway blueprint slot)
+    // the Voidbase Assembler outputs this blueprint item for the gateway blueprint slot
     VoidbaseBlueprint,
 
-    // Pass 23: covers are the primary components — only the placeable full blocks have items (the engine,
-    // cargo bay, mining centre, starlifter, scanner, fabricator and reactor functions ship as covers: see
-    // ItemVoidcraftCovers). The frame tiers (Mk II / Mk III) are placeable too.
     VoidcraftComponent_Controller,
     VoidcraftComponent_Frame,
     VoidcraftComponent_Frame2,
     VoidcraftComponent_Frame3,
 
-    // Multiblock components (GT multiblocks; machine-block MTEs, id = 32058 + catalog meta): the Mining Array
-    // controller + its two casing blocks.
+    // GT multiblock MTE IDs for one Mining Array controller and two casing blocks are 32058 plus catalog meta
     VoidcraftMiningArray_Controller,
     VoidcraftMiningArray_Casing,
     VoidcraftMiningArray_Panel,
 
-    // The Satellite Rail Launcher (station multiblock, 7x7x12): controller + its two casing blocks.
+    // The Satellite Rail Launcher is a 7x7x12 station multiblock with one controller and two casing blocks.
     VoidcraftSatelliteLauncher_Controller,
     VoidcraftSatelliteLauncher_Casing,
     VoidcraftSatelliteLauncher_Panel,
@@ -445,8 +441,7 @@ public enum CustomItemList implements IItemContainer {
     VoidcraftStabilizationMatrix_Controller,
     VoidcraftStabilizationMatrix_Casing,
 
-    // Infrastructure payload item: a Power Satellite — launched by a Satellite Rail Launcher onto a star's
-    // Dyson Swarm.
+    // A Power Satellite is an infrastructure payload launched by a Satellite Rail Launcher onto a star's Dyson Swarm.
     PowerSatellite,
 
     astralArrayFabricator;

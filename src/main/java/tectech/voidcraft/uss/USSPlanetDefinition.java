@@ -6,46 +6,16 @@ import java.util.List;
 
 import gregtech.api.enums.Materials;
 
-/**
- * A registered planet: everything that defines a mineable body available around a Voidcraft star.
- *
- * <p>
- * This is the <strong>registration-based</strong> replacement for the old fixed {@link USSPlanetType} enum. Each
- * planet is defined by exactly five things:
- * <ol>
- * <li><b>Texture</b> — the reference drawn as the planet hologram (currently the IORE dimension abbreviation, the
- * {@code gtneioreplugin.ModBlocks} key of the dimension-display block; see {@link USSPlanetType#getVisual()}).</li>
- * <li><b>Size range</b> — a {@code [min, max]} pair of floats, each in {@code [0.0, 5.0]} (the rendered cube scale
- * is drawn from this range).</li>
- * <li><b>Allowed star types</b> — the {@link USSStarType}s this planet may orbit (a planet may be allowed around
- * several star classes, unlike the old one-star-per-type pool).</li>
- * <li><b>Available ores</b> — a list of {@link USSPlanetOre} entries ({@code [ore type, amount (in millions),
- * weight]}).</li>
- * <li><b>Available fluids</b> — a list of {@link Materials} that yield a fluid (resolved later via
- * {@code Materials.get(name).getFluid(mB)} — kept abstract here, never a Forge {@code Fluid}, so this stays
- * bare-JVM-testable).</li>
- * </ol>
- *
- * <p>
- * Pure data + validation: no game world, no RNG, no Forge fluid/block objects — unit-testable in a bare JVM. The
- * registration system (see {@link USSPlanetRegistry}) stores these; the mining mechanism that CONSUMES them is
- * wired in a later pass.
- *
- * <p>
- * Immutable: use {@link #builder()} to construct; all collections are copied and returned unmodifiable.
- */
+/** Planet definitions are immutable data registered for Voidcraft stars. */
 public final class USSPlanetDefinition {
 
-    /** Minimum allowed value of the planet size range (user spec: float 0.0–5.0). */
     public static final float MIN_SIZE = 0.0f;
 
-    /** Maximum allowed value of the planet size range (user spec: float 0.0–5.0). */
     public static final float MAX_SIZE = 5.0f;
 
     /** Stable identifier (unique across the registry, e.g. {@code "earth"}). */
     private final String id;
 
-    /** The planet's texture (the resource path of its {@code stitched.png}, relative to the mod's texture root). */
     private final String texture;
 
     /** The rendered-size tier, set by the texture resolution (determines base scale and the orbit-ring set). */
@@ -57,19 +27,16 @@ public final class USSPlanetDefinition {
     /** Lower bound of the size range (inclusive, in {@code [0.0, 5.0]}). */
     private final float sizeMin;
 
-    /** Upper bound of the size range (inclusive, in {@code [0.0, 5.0]}), &gt;= {@link #sizeMin}. */
+    /** Upper bound of the size range (inclusive, in {@code [0.0, 5.0]}), ≥ {@link #sizeMin}. */
     private final float sizeMax;
 
     /** The star types this planet may orbit (never empty). */
     private final List<USSStarType> allowedStarTypes;
 
-    /** The orbit band this planet spawns in (its orbit occupies one of the band's slots). */
     private final USSOrbitBand orbitBand;
 
-    /** The available ores (never null; may be empty). */
     private final List<USSPlanetOre> ores;
 
-    /** The available fluids (materials that yield a fluid; never null; may be empty). */
     private final List<Materials> fluids;
 
     private USSPlanetDefinition(Builder b) {
@@ -96,9 +63,6 @@ public final class USSPlanetDefinition {
         return id;
     }
 
-    /**
-     * @return the planet's texture (the resource path of its {@code stitched.png}, relative to the mod's texture root).
-     */
     public String getTexture() {
         return texture;
     }
@@ -141,7 +105,7 @@ public final class USSPlanetDefinition {
     }
 
     /**
-     * @return the upper bound of the size range (in {@code [0.0, 5.0]}), &gt;= {@link #getSizeMin()}.
+     * @return the upper bound of the size range (in {@code [0.0, 5.0]}), ≥ {@link #getSizeMin()}.
      */
     public float getSizeMax() {
         return sizeMax;
@@ -170,24 +134,19 @@ public final class USSPlanetDefinition {
         return starType != null && allowedStarTypes.contains(starType);
     }
 
-    /**
-     * @return the orbit band this planet spawns in — its orbit occupies one of the band's slots (see
-     *         {@link USSOrbitBand}): volcanic/hot worlds the near band, habitable/mid worlds the medium band, gas
-     *         giants the far band
-     */
     public USSOrbitBand getOrbitBand() {
         return orbitBand;
     }
 
     /**
-     * @return the available ores (unmodifiable, never null; may be empty).
+     * @return the unmodifiable list of available ores, never null and possibly empty
      */
     public List<USSPlanetOre> getOres() {
         return ores;
     }
 
     /**
-     * @return the available fluids (materials that yield a fluid; unmodifiable, never null; may be empty).
+     * @return the unmodifiable list of fluid-yielding materials, never null and possibly empty
      */
     public List<Materials> getFluids() {
         return fluids;
@@ -216,9 +175,6 @@ public final class USSPlanetDefinition {
             + "]";
     }
 
-    /**
-     * Fluent builder for {@link USSPlanetDefinition}. Validates on {@link #build()}.
-     */
     public static final class Builder {
 
         private String id;
@@ -244,8 +200,7 @@ public final class USSPlanetDefinition {
         }
 
         /**
-         * @param texture the planet's texture (the resource path of its {@code stitched.png}, relative to the mod's
-         *                texture root)
+         * @param texture the planet's texture, relative to the mod's texture root
          * @return this builder
          */
         public Builder texture(String texture) {
@@ -280,7 +235,7 @@ public final class USSPlanetDefinition {
 
         /**
          * @param sizeMin lower bound of the size range (in {@code [0.0, 5.0]})
-         * @param sizeMax upper bound of the size range (in {@code [0.0, 5.0]}, &gt;= sizeMin)
+         * @param sizeMax upper bound of the size range (in {@code [0.0, 5.0]}, ≥ sizeMin)
          * @return this builder
          */
         public Builder sizeRange(float sizeMin, float sizeMax) {
@@ -317,7 +272,7 @@ public final class USSPlanetDefinition {
         }
 
         /**
-         * @param orbitBand the orbit band this planet spawns in (null keeps the current band)
+         * @param orbitBand the orbit band for this planet. Null leaves the current band unchanged
          * @return this builder
          */
         public Builder orbitBand(USSOrbitBand orbitBand) {
@@ -329,8 +284,8 @@ public final class USSPlanetDefinition {
 
         /**
          * @param oreType the element
-         * @param amount  the amount in millions (&gt;= 0)
-         * @param weight  the relative selection weight (&gt; 0)
+         * @param amount  the amount in millions (≥ 0)
+         * @param weight  the relative selection weight (> 0)
          * @return this builder
          */
         public Builder ore(Materials oreType, long amount, double weight) {
@@ -378,12 +333,7 @@ public final class USSPlanetDefinition {
         }
 
         /**
-         * Validate and build the definition.
-         *
          * @return the immutable {@link USSPlanetDefinition}
-         * @throws NullPointerException     if {@code id} or {@code texture} is null
-         * @throws IllegalArgumentException if {@code id}/{@code texture} is blank, the size range is out of
-         *                                  {@code [0.0, 5.0]} or inverted, or no star type is allowed
          */
         public USSPlanetDefinition build() {
             if (id == null || id.trim()

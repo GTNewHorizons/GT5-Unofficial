@@ -3,18 +3,19 @@ package tectech.voidcraft.uss;
 import net.minecraft.nbt.NBTTagCompound;
 
 /**
- * The READ command (programming framework, Phase B) — copy one USS variable slot into another within the
- * variable space (the space is the ship's in/out channel, so an external machine reading slot B sees the value
- * the ship moved there).
+ * The READ command copies one USS variable slot into another within the variable space.
  *
  * <p>
- * Params: {@code from} (0..255), {@code to} (0..255). Immediate (DONE at begin).
+ * The variable space is the ship's in/out channel. The value moved by the ship is visible to an external machine
+ * reading the destination slot.
+ *
+ * <p>
+ * The command has {@code from} and {@code to} slots from 0 through 255. The command completes immediately with DONE at
+ * begin.
  */
 public final class USSCommandRead implements USSCommandHandler {
 
-    /** Param key: the source slot (0..255). */
     public static final String PARAM_FROM = "from";
-    /** Param key: the destination slot (0..255). */
     public static final String PARAM_TO = "to";
 
     @Override
@@ -33,6 +34,6 @@ public final class USSCommandRead implements USSCommandHandler {
 
     @Override
     public USSCommandStatus tick(USSExecutionContext ctx, USSNode node, NBTTagCompound state) {
-        return USSCommandStatus.DONE; // immediate command — never in flight
+        return USSCommandStatus.DONE; // the command is immediate and never runs in flight
     }
 }

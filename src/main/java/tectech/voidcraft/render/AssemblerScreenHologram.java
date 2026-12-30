@@ -17,20 +17,28 @@ import gregtech.common.render.shader.SharedShaders;
 import tectech.voidcraft.ship.VoidcraftBlueprint;
 
 /**
- * Draws a build's hologram inside a GUI rectangle (the assembler controller screen): the same model and tinted look
- * as the hologram over the control room's table, scaled to fit the rectangle and turned by the given angles.
+ * The assembler screen hologram renders a build inside a GUI rectangle.
  *
  * <p>
- * Called from the screen's widget with the GL matrix already at the widget's top-left corner (GUI pixels, y down).
+ * The hologram uses the same model and tinted look as the control room table hologram. The model is scaled to fit the
+ * rectangle and rotated by the given yaw and pitch.
+ *
+ * <p>
+ * The screen widget calls this method with the GL matrix at the widget's top-left corner. GUI pixels use y down.
  */
 @SideOnly(Side.CLIENT)
 public final class AssemblerScreenHologram {
 
-    /** Hologram tint (the table hologram's cyan) and the problem tint. */
+    /**
+     * The normal hologram tint is the table hologram's cyan.
+     *
+     * <p>
+     * The problem tint signals a build with problems.
+     */
     private static final float[] TINT_OK = { 0.4F, 0.9F, 1.0F, 0.6F };
     private static final float[] TINT_PROBLEM = { 1.0F, 0.45F, 0.4F, 0.6F };
 
-    /** The fraction of the rectangle the model's bounding sphere fills. */
+    /** The model bounding sphere uses this fraction of the rectangle. */
     private static final float FILL = 0.92F;
 
     private static final Matrix4f MODEL_MATRIX = new Matrix4f();
@@ -38,7 +46,7 @@ public final class AssemblerScreenHologram {
     private AssemblerScreenHologram() {}
 
     /**
-     * @param build   the build to show (null draws nothing)
+     * @param build   the build to show, or null if the build is absent
      * @param width   the rectangle's width (GUI pixels)
      * @param height  the rectangle's height
      * @param yaw     turn about the vertical axis (degrees)
@@ -53,7 +61,7 @@ public final class AssemblerScreenHologram {
         if (model == null || model.vao == null) {
             return;
         }
-        // Fit the model's bounding sphere, so no turn pushes it out of the rectangle.
+        // the model fits inside the rectangle at every rotation because the fit uses the bounding sphere radius
         double radius = 0.5 * Math.sqrt(
             (double) model.width * model.width + (double) model.height * model.height
                 + (double) model.depth * model.depth);
@@ -70,7 +78,7 @@ public final class AssemblerScreenHologram {
             GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
             GL11.glDepthMask(false);
 
-            // GUI y points down: flip it, so the build's up is up on screen.
+            // GUI y points down, so the scale flips y to keep the build upright
             GL11.glTranslatef(width / 2.0F, height / 2.0F, 150.0F);
             GL11.glScalef(scale, -scale, scale);
             GL11.glRotatef(pitch, 1.0F, 0.0F, 0.0F);
@@ -83,7 +91,7 @@ public final class AssemblerScreenHologram {
             ShaderHandle shader = SharedShaders.textured();
             shader.use();
             GL20.glUniform4f(shader.loc(SharedShaders.U_TINT), tint[0], tint[1], tint[2], tint[3]);
-            // The blueprint cells span 0..n-1 on each axis: centre the model on the origin.
+            // blueprint cells span 0 through n-1 on each axis, so the model is centered on the origin
             shader.uploadModel(
                 MODEL_MATRIX.identity()
                     .translate(-(model.width - 1) / 2.0F, -(model.height - 1) / 2.0F, -(model.depth - 1) / 2.0F));

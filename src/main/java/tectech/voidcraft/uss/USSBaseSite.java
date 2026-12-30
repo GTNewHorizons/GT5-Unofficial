@@ -11,22 +11,20 @@ import tectech.voidcraft.ship.VoidcraftBlueprint;
 import tectech.voidcraft.ship.VoidcraftNbt;
 
 /**
- * A Voidbase construction site - the ghost of a station being built in the USS (Voidbase construction
- * framework).
+ * {@link USSBaseSite} is the ghost of a station under construction in the Unstable Solar System. The site is created by
+ * the first Constructor to reach the anchor with a matching blueprint. Subsequent parts are added by other
+ * Constructors.
  *
  * <p>
- * The first Constructor to reach the anchor with a matching blueprint creates the site; subsequent
- * Constructors fill it with the parts they carry. The site holds the full blueprint (the gray wireframe the
- * client renders), the anchor, and the per-part progress. When every part of the parts list is delivered the
- * site completes and the finished station spawns at the anchor.
+ * The site has the full blueprint, anchor, and per-part progress. The blueprint is rendered by the client as a gray
+ * wireframe. The finished station is spawned at the anchor when every part is delivered.
  *
  * <p>
- * Parts progress is keyed by the blueprint partsList() keys ("block.<component>" / "cover.<cover>").
- * Deliveries beyond the required count are consumed but not credited (overflow is discarded, the same rule as
- * the pre-rework infrastructure ledger).
+ * Parts progress is keyed by the blueprint {@code partsList()} keys, with block and cover prefixes. Deliveries beyond
+ * the required count are consumed but not credited. The overflow is discarded.
  *
  * <p>
- * Bare-JVM safe (NBT + primitives) for unit tests.
+ * The site is bare-JVM safe with NBT and primitives for unit tests.
  */
 public final class USSBaseSite {
 
@@ -38,7 +36,7 @@ public final class USSBaseSite {
     private static final String TAG_PART_KEY = "key";
     private static final String TAG_PART_RECEIVED = "received";
     private static final String TAG_PART_REQUIRED = "required";
-    /** The site's infrastructure cargo (the Dyson Swarm pass — key -> delivered amount, UNBOUNDED). */
+    /** The infrastructure cargo per key has unbounded delivered amounts. */
     private static final String TAG_CARGO = "vc_site_cargo";
     private static final String TAG_CARGO_KEY = "key";
     private static final String TAG_CARGO_AMOUNT = "amount";
@@ -52,18 +50,18 @@ public final class USSBaseSite {
     private final String name;
     private final long createdAt;
     private final VoidcraftBlueprint blueprint;
-    /** key -> [received, required] (LinkedHashMap = stable display order). */
+    /** The part progress per key has received and required counts in stable display order. */
     private final LinkedHashMap<String, long[]> parts;
 
     /**
-     * The site's infrastructure cargo (the Dyson Swarm pass): key -> delivered amount. UNBOUNDED (unlike the
-     * parts, which credit up to the required count) — Power Satellites land here on the constructor's arrival and
-     * are handed to the finished base's hold at spawn. Does NOT affect site completion.
+     * The infrastructure cargo is the Dyson Swarm channel. Delivered amounts per key are unbounded. Power Satellites
+     * are delivered to this cargo on constructor arrival and are handed to the finished base storage at spawn. The
+     * cargo does not affect site completion.
      */
     private final LinkedHashMap<String, Long> cargo;
 
-    // The active CONSTRUCT leg (server-authoritative pacing; the client animates the constructor's beam + the
-    // site's fill from the synced leg id / total / seed). 0 leg id = no active leg.
+    // The active CONSTRUCT leg is server-authoritative. The client animates the constructor beam and site fill from the
+    // synced leg id, total, and seed. A leg id of 0 is the inactive state.
     private int constructLegId;
     private long constructTotal;
     private long constructTicksLeft;
@@ -81,12 +79,12 @@ public final class USSBaseSite {
     }
 
     /**
-     * Create a fresh site at zero progress from a validated base blueprint.
+     * A fresh site is created at zero progress from a validated base blueprint.
      *
-     * @param anchor    the build anchor (STAR / PLANET i / RIPPLE j)
-     * @param name      display name (from the blueprint item)
+     * @param anchor    the build anchor for the star, planet, or ripple
+     * @param name      the display name from the blueprint item
      * @param blueprint the station blueprint
-     * @param createdAt epoch millis
+     * @param createdAt the epoch millis
      * @return the new site
      */
     public static USSBaseSite create(USSBaseAnchor anchor, String name, VoidcraftBlueprint blueprint, long createdAt) {
@@ -110,36 +108,35 @@ public final class USSBaseSite {
         return createdAt;
     }
 
-    /** The full station blueprint (the wireframe grid + the parts list it requires). */
+    /** Returns the full station blueprint with the wireframe grid and required parts list. */
     public VoidcraftBlueprint blueprint() {
         return blueprint;
     }
 
-    /** @return the number of parts still missing for the given key (0 when complete) */
+    /** Returns the remaining part count for a key, or 0 when complete or unknown. */
     public long remaining(String key) {
         long[] p = parts.get(key);
         return p == null ? 0L : Math.max(0L, p[1] - p[0]);
     }
 
-    /** @return parts delivered so far for the given key (0 for unknown keys) */
+    /** Returns the parts delivered so far for a key, or 0 for an unknown key. */
     public long received(String key) {
         long[] p = parts.get(key);
         return p == null ? 0L : p[0];
     }
 
-    /** @return the required count for the given key (0 for unknown keys) */
+    /** Returns the required count for a key, or 0 for an unknown key. */
     public long required(String key) {
         long[] p = parts.get(key);
         return p == null ? 0L : p[1];
     }
 
     /**
-     * Credit a delivery against the site.
+     * A delivery is credited against the site. Excess deliveries are consumed but not stored.
      *
      * @param key    a parts-list key
-     * @param amount how many of that part were delivered
-     * @return the number actually credited (0 for unknown keys or when already complete - the excess is
-     *         consumed, not stored)
+     * @param amount the delivered amount
+     * @return the number actually credited, or 0 for an unknown key or a complete site
      */
     public long add(String key, long amount) {
         long[] p = parts.get(key);
@@ -167,7 +164,7 @@ public final class USSBaseSite {
         return total;
     }
 
-    /** @return true when every part of the parts list is fully delivered */
+    /** Returns true when every part in the parts list is fully delivered. */
     public boolean isComplete() {
         for (long[] p : parts.values()) {
             if (p[0] < p[1]) {
@@ -177,7 +174,7 @@ public final class USSBaseSite {
         return true;
     }
 
-    /** @return overall progress 0..1 (total delivered / total required) */
+    /** Returns overall progress from 0 to 1 as total delivered divided by total required. */
     public double progressFraction() {
         long required = totalRequired();
         if (required == 0) {
@@ -186,16 +183,16 @@ public final class USSBaseSite {
         return (double) totalReceived() / (double) required;
     }
 
-    // region CONSTRUCT leg (the Constructor's timed part transfer - one part every ticksPerItem machine ticks)
+    // region CONSTRUCT leg (the Constructor timed part transfer)
 
     /**
-     * Start (or restart) the CONSTRUCT leg: a fresh countdown over {@code totalTicks} (one part is deposited
-     * every {@code ticksPerItem} machine ticks) owned by the Constructor with the given seed (the client pairs
-     * the beam on it). The leg id increments (a new leg even when a second Constructor takes over the site).
+     * The CONSTRUCT leg is started or restarted with a fresh countdown over totalTicks. One part is deposited at the
+     * configured pacing interval. The leg id is incremented for each new leg. A takeover by another Constructor also
+     * has a new leg id. The client beam is paired with the leg id and seed.
      *
-     * @param totalTicks   the leg's full duration in machine ticks (clamped to &gt;= 1)
-     * @param ticksPerItem the pacing in machine ticks per part (clamped to &gt;= 1)
-     * @param seed         the executing Constructor's per-launch seed (0 = none)
+     * @param totalTicks   the full leg duration in ticks, which is clamped to at least 1
+     * @param ticksPerItem the pacing in ticks per part, which is clamped to at least 1
+     * @param seed         the executing Constructor launch seed, or 0 for an unset seed
      */
     public void startConstructLeg(long totalTicks, long ticksPerItem, int seed) {
         constructLegId++;
@@ -206,7 +203,7 @@ public final class USSBaseSite {
     }
 
     /**
-     * Advance the leg's countdown by one machine tick (no-op without an active leg).
+     * The leg countdown is advanced by one machine tick when a leg is active.
      */
     public void tickConstruct() {
         if (constructTicksLeft > 0L) {
@@ -215,8 +212,8 @@ public final class USSBaseSite {
     }
 
     /**
-     * Mark the leg over (countdown done, or the site completed first): the leg's pacing fields are zeroed (the
-     * id is kept - a new leg re-arms via {@link #startConstructLeg}); the client draws no beam for a zeroed leg.
+     * The leg is marked over when the countdown is done or the site is complete first. The pacing fields are zeroed,
+     * and the leg id is preserved for {@link #startConstructLeg}. The client beam is absent for a zeroed leg.
      */
     public void finishConstructLeg() {
         constructTotal = 0L;
@@ -225,52 +222,54 @@ public final class USSBaseSite {
         constructSeed = 0;
     }
 
-    /** @return the active leg's monotonic id (0 = no active leg - the client's beam animation key) */
+    /**
+     * Returns the monotonic id of the active leg for the client beam animation. The id is 0 for the inactive state.
+     */
     public int constructLegId() {
         return constructLegId;
     }
 
-    /** @return the active leg's full duration in machine ticks (0 = no active leg) */
+    /** Returns the full duration of the active leg in machine ticks, or 0 for the inactive state. */
     public long constructTotal() {
         return constructTotal;
     }
 
-    /** @return machine ticks left in the active leg (0 = no active leg / done) */
+    /** Returns the machine ticks left in the active leg, or 0 for the inactive or finished state. */
     public long constructTicksLeft() {
         return constructTicksLeft;
     }
 
-    /** @return the active leg's pacing in machine ticks per part (0 = no active leg) */
+    /** Returns the pacing of the active leg in machine ticks per part, or 0 for the inactive state. */
     public long constructTicksPerItem() {
         return constructTicksPerItem;
     }
 
-    /** @return the active leg's Constructor seed (0 = none) */
+    /** Returns the Constructor seed of the active leg, or 0 for an unset seed. */
     public int constructSeed() {
         return constructSeed;
     }
 
     // endregion
 
-    /** @return an unmodifiable view of the part progress (key -> [received, required]) */
+    /** Returns an unmodifiable view of part progress with received and required counts per key. */
     public Map<String, long[]> partsView() {
         return Collections.unmodifiableMap(parts);
     }
 
-    // region infrastructure cargo (the Dyson Swarm pass — unbounded, does not gate completion)
+    // region infrastructure cargo (the Dyson Swarm channel)
 
-    /** @return the infrastructure cargo delivered so far for the given key (0 for unknown keys) */
+    /** Returns the infrastructure cargo delivered for a key, or 0 for an unknown key. */
     public long cargoOf(String key) {
         Long v = cargo.get(key);
         return v == null ? 0L : v;
     }
 
     /**
-     * Deposit infrastructure cargo (unbounded — no required-count cap; the excess is NOT discarded).
+     * Infrastructure cargo is deposited without a required-count cap. Excess cargo is not discarded.
      *
-     * @param key    the cargo key (null → no-op)
-     * @param amount the amount to deposit (≤ 0 → no-op)
-     * @return the amount actually deposited (0 for a null key or non-positive amount)
+     * @param key    the cargo key, or null for no-op
+     * @param amount the amount to deposit, or a non-positive value for no-op
+     * @return the amount actually deposited, or 0 for a null key or non-positive amount
      */
     public long addCargo(String key, long amount) {
         if (key == null || amount <= 0L) {
@@ -281,16 +280,14 @@ public final class USSBaseSite {
         return amount;
     }
 
-    /** @return an unmodifiable view of the infrastructure cargo (key -> delivered amount) */
+    /** Returns an unmodifiable view of infrastructure cargo with delivered amounts per key. */
     public Map<String, Long> cargoView() {
         return Collections.unmodifiableMap(cargo);
     }
 
     // endregion
 
-    /**
-     * Write the site into a compound tag.
-     */
+    /** Writes the site into a compound tag. */
     public void writeToNBT(NBTTagCompound nbt) {
         NBTTagCompound anchorTag = new NBTTagCompound();
         anchor.writeToNBT(anchorTag);
@@ -309,7 +306,7 @@ public final class USSBaseSite {
             partsList.appendTag(part);
         }
         nbt.setTag(TAG_PARTS, partsList);
-        // The infrastructure cargo (the Dyson Swarm pass). Absent = none delivered.
+        // The infrastructure cargo is the Dyson Swarm channel. The tag is absent when zero cargo is delivered.
         if (!cargo.isEmpty()) {
             NBTTagList cargoList = new NBTTagList();
             for (Map.Entry<String, Long> entry : cargo.entrySet()) {
@@ -323,7 +320,7 @@ public final class USSBaseSite {
             }
             nbt.setTag(TAG_CARGO, cargoList);
         }
-        // The active CONSTRUCT leg (absent = never constructed; a leg in flight survives a server restart).
+        // The active CONSTRUCT leg is absent before construction. A leg in flight is preserved across a server restart.
         if (constructLegId > 0) {
             nbt.setInteger(TAG_CONSTRUCT_LEG, constructLegId);
             nbt.setLong(TAG_CONSTRUCT_TOTAL, constructTotal);
@@ -334,10 +331,11 @@ public final class USSBaseSite {
     }
 
     /**
-     * Read a site from a compound tag.
+     * Returns the site read from a compound tag.
      *
-     * @param nbt source tag
-     * @return the site, or null if the tag is missing / corrupt (payload unreadable, parts list inconsistent)
+     * @param nbt the source tag
+     * @return the site, or null when the tag is absent or corrupt, the payload is unreadable, or the parts list is
+     *         inconsistent
      */
     public static USSBaseSite readFromNBT(NBTTagCompound nbt) {
         if (nbt == null || !nbt.hasKey(TAG_PAYLOAD) || !nbt.hasKey(TAG_PARTS)) {
@@ -371,7 +369,7 @@ public final class USSBaseSite {
             .size()) {
             return null;
         }
-        // The infrastructure cargo (the Dyson Swarm pass). Absent = none delivered.
+        // The infrastructure cargo is the Dyson Swarm channel. The tag is absent when zero cargo is delivered.
         LinkedHashMap<String, Long> cargo = new LinkedHashMap<>();
         NBTTagList cargoTag = nbt.getTagList(TAG_CARGO, 10);
         for (int i = 0; i < cargoTag.tagCount(); i++) {
@@ -392,8 +390,8 @@ public final class USSBaseSite {
         USSBaseAnchor anchor = USSBaseAnchor
             .readFromNBT(nbt.hasKey(TAG_ANCHOR) ? (NBTTagCompound) nbt.getTag(TAG_ANCHOR) : null);
         USSBaseSite site = new USSBaseSite(anchor, name, createdAt, blueprint, parts, cargo);
-        // The active CONSTRUCT leg (corrupt or incomplete leg tags degrade to NO leg - the site keeps its
-        // parts progress, a new Constructor leg re-paces it).
+        // Corrupt or incomplete leg tags are ignored. The site parts progress is preserved, and the pacing is set by a
+        // new Constructor leg.
         if (nbt.hasKey(TAG_CONSTRUCT_LEG) && nbt.hasKey(TAG_CONSTRUCT_TOTAL)) {
             long total = nbt.getLong(TAG_CONSTRUCT_TOTAL);
             long perItem = nbt.getLong(TAG_CONSTRUCT_PER_ITEM);

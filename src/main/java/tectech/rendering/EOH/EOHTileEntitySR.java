@@ -39,8 +39,11 @@ public class EOHTileEntitySR extends TileEntitySpecialRenderer {
     public static final int PARTICLE_BURST_COUNT = 240;
 
     /**
-     * The detonation burst's initial speed, × the star's radius: the sparks' 0.9-per-tick friction makes them
-     * travel ~10× their initial speed, so this lands the spray a few star radii out.
+     * The detonation burst's initial speed as a multiple of the star radius.
+     *
+     * <p>
+     * Spark friction produces about ten times the initial travel distance of the spray. The speed factor results in a
+     * spray a few star radii out.
      */
     public static final float PARTICLE_BURST_SPEED_FACTOR = 0.25f;
 
@@ -61,7 +64,7 @@ public class EOHTileEntitySR extends TileEntitySpecialRenderer {
         World world = te.getWorldObj();
         if (world == null) return; // Just in-case
 
-        // Smooth global animation clock, including the USS virtual orbit clock when it is synced.
+        // The render clock follows the synced USS orbit clock when one exists.
         double time;
         if (te.getUssOrbitTime() > 0L) {
             long sinceSync = world.getTotalWorldTime() - te.getUssSyncedWorldTime();
@@ -77,12 +80,10 @@ public class EOHTileEntitySR extends TileEntitySpecialRenderer {
 
         GL11.glDisable(GL11.GL_BLEND);
 
-        // Pass 12: the space-shell radius is a per-machine property (legacy EoH 12.95, Voidcraft USS 27.1 since pass
-        // 15).
         renderOuterSpaceShell(eyeModel, te.getDomeRadius());
         renderOrbitObjects(te, time);
-        // USS machines render the star over the neutral-gray USS base layers with the star class's registered color
-        // (with or without planets); legacy EoH machines keep the orange legacy layers + default orange tint.
+        // USS machines use the registered star color over neutral-gray base layers. Legacy EoH machines use the orange
+        // legacy layers and default orange tint.
         if (te.isUss()) {
             final USSStarRenderType starRenderType = te.getStarRenderType();
             final boolean hypernova = starRenderType == USSStarRenderType.HYPERNOVA;
@@ -93,17 +94,13 @@ public class EOHTileEntitySR extends TileEntitySpecialRenderer {
             final double starRadius = te.getStarSize()
                 * (exploding ? USSSupernovaExplosion.bodyScale(progress, hypernova) : 1.0d);
             if (!exploding) {
-                // −1 = "not mid-show": the detonation burst fires only on a crossing the client saw (see
-                // explosionLastProgress).
                 te.setExplosionLastProgress(-1f);
                 USSStarFX.unregisterShow(te);
             }
             final float gain = exploding ? USSSupernovaExplosion.bodyGain(progress, hypernova, renderTime) : 1f;
-            // The shader pipeline (corona + shock front, and the procedural surface where it wins) when its
-            // shaders are baked and the config allows it. The procedural surface is used only for the halo stars
-            // and the supernova/hypernova show; ordinary stars render as one animated surface on their
-            // high-resolution main texture (boiling warp, limb darkening, edge shift toward the shell color) with
-            // the corona supplying the glow the legacy outer shells used to.
+            // The shaded pipeline renders the procedural surface for halo stars and explosion shows. Ordinary stars use
+            // the animated high-resolution surface with boiling warp, limb darkening, and an edge shift toward the
+            // shell color. The corona provides the glow.
             final boolean shaded = USSStarRenderer.active();
             final boolean shadedSurface = shaded && (exploding || te.isStarHalo());
             if (shaded) {
@@ -131,14 +128,13 @@ public class EOHTileEntitySR extends TileEntitySpecialRenderer {
                     gain,
                     shaded);
             }
-            // The explosion's surface churn (legacy look only — the shaded surface's instability replaces it) —
-            // drawn right after the star body so the swarm/infrastructure shells pass over it.
+            // Legacy rendering adds surface churn after the star body and before infrastructure shells. The shaded
+            // surface uses instability.
             if (exploding && !shadedSurface) {
                 EOHRenderingUtils.renderSupernovaChurn(eyeModel, renderTime, (float) starRadius, te.getStarColor());
             }
-            // Custom render treatments (the star's registered render type): the magnetar's magnetic dipole loops
-            // pass through the core — drawn AFTER the star body so the body's written depth occludes the far arcs
-            // (that is what makes the field lines read as entering and exiting the core).
+            // Magnetar field loops render after the star body so the body depth occludes the far arcs. The occlusion
+            // makes the field lines read as entering and exiting the core.
             if (starRenderType == USSStarRenderType.MAGNETAR) {
                 EOHRenderingUtils.renderMagnetarFieldLoops(
                     eyeModel,
@@ -146,8 +142,8 @@ public class EOHTileEntitySR extends TileEntitySpecialRenderer {
                     te.getStarSize(),
                     te.getStarColor() != 0 ? te.getStarColor() : te.getStarShellColor());
             }
-            // Dyson Swarm (the infrastructure pass): the star's satellite swarm renders as a near-opaque gray
-            // triangle shell with a dark blue core in each panel, filling with the satellite count.
+            // The Dyson Swarm renders as a near-opaque gray triangle shell. Each panel has a dark blue core that fills
+            // with the satellite count.
             if (te.getSwarmCount() > 0L) {
                 EOHRenderingUtils.renderUSSDysonSwarm(
                     eyeModel,
@@ -156,10 +152,8 @@ public class EOHTileEntitySR extends TileEntitySpecialRenderer {
                     te.getSwarmCount(),
                     te.getSwarmCapacity());
             }
-            // The star's constructor-built infrastructure shell (the infrastructure-builder pass): the Stellar
-            // Injector (light gray panels, orange cores) or the Stellar Gravitational Lens (dark gray panels,
-            // light green cores) — the star's shell slot is exclusive, so at most one of Dyson Swarm / Injector /
-            // Lens draws.
+            // The Stellar Injector has light gray panels and orange cores. The Stellar Gravitational Lens has dark gray
+            // panels and light green cores. The shell slot allows at most one of the Dyson Swarm, Injector, and Lens.
             int shellType = te.getInfraShellType();
             if (shellType >= 0 && te.getInfraShellCount() > 0L) {
                 if (shellType == USSInfraBuild.INJECTOR) {
@@ -184,8 +178,8 @@ public class EOHTileEntitySR extends TileEntitySpecialRenderer {
                         EOHRenderingUtils.LENS_ACCENT_TINT);
                 }
             }
-            // The corona (shaded look): additive glow around the star, over the infrastructure shells; the
-            // explosion's gain overdrives it with the body.
+            // The shaded corona adds glow over the infrastructure shells. The explosion gain overdrives the corona with
+            // the body.
             if (shaded) {
                 USSStarRenderer.renderCorona(
                     eyeModel,
@@ -196,8 +190,7 @@ public class EOHTileEntitySR extends TileEntitySpecialRenderer {
                     te.isStarHalo(),
                     USSStarRenderer.CORONA_INTENSITY * Math.min(gain, 4f));
             }
-            // The supernova/hypernova explosion overlay — drawn LAST: the additive light washes over the
-            // infrastructure shells too (the detonation illuminates the whole system view).
+            // The supernova and hypernova overlay renders last and lights the infrastructure shells.
             if (exploding) {
                 EOHRenderingUtils.renderSupernovaExplosion(
                     eyeModel,
@@ -209,10 +202,9 @@ public class EOHTileEntitySR extends TileEntitySpecialRenderer {
                     shaded,
                     starSeed(te),
                     renderTime);
-                // The orbit rings light up in sequence as the shock disc crosses them (the disc's own radius and alpha
-                // — the
-                // flash dies with the disc). The disc travels from the NOMINAL rim (the body re-inflates during
-                // the travel), so the crossing math uses the registered star size.
+                // The orbit ring flashes follow the shock disc crossing in sequence. The disc radius and alpha fade
+                // with the disc. The disc starts at the nominal rim while the body re-inflates. The crossing math uses
+                // the registered star size.
                 final float travel = USSSupernovaExplosion.shellRadiusFraction(progress, hypernova);
                 if (travel >= 0f) {
                     final double starSize = te.getStarSize();
@@ -226,7 +218,7 @@ public class EOHTileEntitySR extends TileEntitySpecialRenderer {
                         USSSupernovaExplosion.shellAlpha(progress, hypernova),
                         USSSupernovaExplosion.SHELL_COLOR[hypernova ? 1 : 0]);
                 }
-                // The show's client sparks emit from the client tick (the render pass only reports the star).
+                // Client sparks emit from the client tick. The render pass reports the star.
                 USSStarFX.registerShow(te);
             }
         } else {
@@ -237,8 +229,10 @@ public class EOHTileEntitySR extends TileEntitySpecialRenderer {
     }
 
     /**
-     * The shaded surface's instability (0..1): the full overdrive through a supernova/hypernova show, a restless
-     * magnetar, a calm baseline otherwise (the shaded surface currently draws only halo stars and the show).
+     * The shaded surface has an instability value from 0 to 1.
+     *
+     * <p>
+     * The instability is 1 during explosion shows, 0.35 for magnetars, and 0.1 for other stars.
      */
     static float starActivity(USSStarRenderType renderType, boolean exploding) {
         if (exploding) {
@@ -247,7 +241,7 @@ public class EOHTileEntitySR extends TileEntitySpecialRenderer {
         return renderType == USSStarRenderType.MAGNETAR ? 0.35f : 0.1f;
     }
 
-    /** A stable per-star noise seed from the render block's position (two systems never explode identically). */
+    /** The seed derives from the render block position and stays stable per star. */
     static float starSeed(TileEntityEyeOfHarmony te) {
         final int hash = te.xCoord * 73_856_093 ^ te.yCoord * 19_349_663 ^ te.zCoord * 83_492_791;
         return (hash & 1023) / 37f;
@@ -255,9 +249,8 @@ public class EOHTileEntitySR extends TileEntitySpecialRenderer {
 
     private void renderOrbitObjects(TileEntityEyeOfHarmony te, double time) {
 
-        // Phase 4 pass 5.1: an EXPLICIT planet system (USS) renders as self-contained tinted spheres — it never
-        // falls back to the legacy lazy random fill, and does not depend on the legacy orbit shader or the IORE
-        // dimension blocks resolving (the USS planet colors carry the look).
+        // Explicit USS planet systems render as self-contained tinted spheres. Explicit USS planet systems do not use
+        // the legacy lazy fill, orbit shader, or IORE dimension blocks.
         if (te.isUss() || te.hasExplicitPlanets()) {
             EOHRenderingUtils.renderUSSOrbits(eyeModel, te.getPlanetSpecs(), time, (float) te.getStarSize());
             return;

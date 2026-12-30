@@ -4,13 +4,11 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * The command REGISTRY (programming framework, Phase B — the modularity seam): maps command ids (
- * {@link USSCommand}) to {@link USSCommandHandler} instances.
+ * Maps command ids to handler instances.
  *
  * <p>
- * The built-ins are registered statically; additional commands register themselves (one class +
- * {@link #register} + an id — the executor and the program format never change). Handlers must be stateless
- * singletons (per-ship state lives in the executor's cursor — see {@link USSCommandHandler}).
+ * Built-in commands register statically. Additional commands can register through {@link #register}. Handlers are
+ * stateless singletons because per-ship state belongs to the executor cursor.
  */
 public final class USSCommandRegistry {
 
@@ -34,7 +32,7 @@ public final class USSCommandRegistry {
 
     private USSCommandRegistry() {}
 
-    /** Register (or replace) the handler for its command id. */
+    /** Registers or replaces the handler for a command id. */
     public static synchronized void register(USSCommandHandler handler) {
         if (handler != null) {
             HANDLERS.put(handler.commandId(), handler);
@@ -42,8 +40,9 @@ public final class USSCommandRegistry {
     }
 
     /**
+     * Returns the handler for a command id, or null for an unregistered id.
+     *
      * @param id the command id
-     * @return the handler, or null for an unregistered id (the executor then SKIPS the instruction)
      */
     public static synchronized USSCommandHandler handler(int id) {
         return HANDLERS.get(id);

@@ -1,7 +1,8 @@
 #version 120
 
-// The USS star body: the shared unit sphere, scaled by the model matrix to the star's radius. The fragment
-// shader works in the sphere's object space (v_Pos = the unit-sphere point = the surface normal).
+// The USS star body is the shared unit sphere. The model matrix scales the sphere to the star's radius.
+//
+// The fragment shader works in the sphere's object space. v_Pos is the unit-sphere point and the surface normal.
 attribute vec3 a_Position;
 
 uniform mat4 u_ModelMatrix;

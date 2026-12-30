@@ -15,26 +15,26 @@ import net.minecraft.nbt.NBTTagString;
 import tectech.voidcraft.ship.VoidcraftBlueprint;
 
 /**
- * The live state of an assembler's build volume, as its controller screen shows it (plain Java, testable on the bare
- * JVM).
+ * The live state of an assembler build volume is stored in an assembler readout for the controller screen. The readout
+ * is plain Java for bare JVM tests.
  *
  * <p>
- * Built on the server from a scan of the volume (see {@code MTEAssemblerBase#readout}) and synced to the screen as
- * NBT: the status, every problem that keeps the build from being digitized, the warnings that don't, the build itself
- * (trimmed, for the hologram and the stats — the client computes the stats from it) and what digitizing it costs.
+ * The server builds the readout from a volume scan through {@code MTEAssemblerBase#readout}. Status, build problems,
+ * warnings, a trimmed build for the hologram and stats, and digitizing cost are synced as NBT. The client computes
+ * stats from the trimmed build.
  */
 public final class AssemblerReadout {
 
-    /** The assembler's state, in the order the screen ranks them. */
+    /** The assembler state is ordered for screen ranking. */
     public enum Status {
 
-        /** The assembly bay is not formed. */
+        /** The assembly bay is unformed. */
         UNFORMED,
-        /** The build volume holds no parts. */
+        /** The build volume is empty. */
         EMPTY,
-        /** The build has problems: it can't be digitized. */
+        /** The build has problems and is invalid for digitization. */
         INVALID,
-        /** The build is valid: the assembler digitizes it when it next starts. */
+        /** The build is valid and is digitized when the assembler next starts. */
         READY,
         /** The assembler is digitizing the build. */
         DIGITIZING;
@@ -46,8 +46,8 @@ public final class AssemblerReadout {
     }
 
     /**
-     * One problem or warning: a lang key ({@code GT5U.gui.text.recipe_result.<key>}) and the plain-text arguments it
-     * is formatted with.
+     * A problem or warning is described by a lang key through {@code GT5U.gui.text.recipe_result.<key>} and plain-text
+     * formatting arguments.
      */
     public static final class Problem {
 
@@ -79,11 +79,11 @@ public final class AssemblerReadout {
         }
     }
 
-    /** Error key: a block that is not a Voidcraft part sits in the volume (args: name, x, y, z). */
+    /** The error key is used for a foreign block in the volume with name, x, y, and z arguments. */
     public static final String FOREIGN_BLOCK = "voidcraft_foreign_block";
-    /** Error key: more foreign blocks than listed (args: how many more). */
+    /** The error key is used when more foreign blocks than listed are present. */
     public static final String FOREIGN_MORE = "voidcraft_foreign_more";
-    /** Warning key: the ship's controller has no program (the ship will hold at the origin). */
+    /** The warning key is used when the ship controller has an empty program and the ship remains at the origin. */
     public static final String NO_PROGRAM = "voidcraft_no_program";
 
     private static final String TAG_STATUS = "s";
@@ -97,18 +97,18 @@ public final class AssemblerReadout {
     private static final String TAG_BUILD = "g";
 
     public final Status status;
-    /** True for the Voidbase Assembler (station rules: no engines, no speed). */
+    /** The flag is true for the Voidbase Assembler with immobile station rules. */
     public final boolean base;
-    /** The formed assembly-bay tier (0 = not formed). */
+    /** The formed assembly-bay tier is returned, with 0 for an unformed bay. */
     public final int bayTier;
-    /** The highest part tier the bay digitizes. */
+    /** The highest part tier is returned for bay digitization. */
     public final int maxTier;
-    /** What digitizing the build takes: ticks and total EU (0 when there is no build). */
+    /** The digitizing cost is returned as ticks and total EU, with 0 for an empty build. */
     public final int digitizeTicks;
     public final long digitizeEU;
     private final List<Problem> errors;
     private final List<Problem> warnings;
-    /** The trimmed build (null when the volume holds no parts). */
+    /** The trimmed build is returned, or null when the volume is empty. */
     private final @Nullable VoidcraftBlueprint build;
 
     public AssemblerReadout(Status status, boolean base, int bayTier, int maxTier, int digitizeTicks, long digitizeEU,
@@ -124,7 +124,7 @@ public final class AssemblerReadout {
         this.build = build;
     }
 
-    /** The readout of a screen that has not heard from the server yet. */
+    /** An empty readout is returned for a screen that has not received server data. */
     public static AssemblerReadout empty() {
         return new AssemblerReadout(
             Status.UNFORMED,
@@ -139,12 +139,12 @@ public final class AssemblerReadout {
     }
 
     /**
-     * The status a scan comes to.
+     * The scan status is returned from the formation, part, digitizing, and error states.
      *
-     * @param formed      the assembly bay is formed
-     * @param hasParts    the volume holds at least one part
-     * @param digitizing  the assembler is digitizing
-     * @param errorsFound the build has problems
+     * @param formed      whether the assembly bay is formed
+     * @param hasParts    whether the volume has at least one part
+     * @param digitizing  whether the assembler is digitizing
+     * @param errorsFound whether the build has problems
      */
     public static Status statusOf(boolean formed, boolean hasParts, boolean digitizing, boolean errorsFound) {
         if (!formed) {

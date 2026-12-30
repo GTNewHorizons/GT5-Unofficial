@@ -1,19 +1,6 @@
 package tectech.voidcraft.uss;
 
-/**
- * The rendered-size tier of a planet, set by its texture resolution. A planet's hologram scale is drawn from its
- * tier's base scale with a small random variation (see {@link USSPlanetDefinition#getSizeMin()} /
- * {@code getSizeMax}());
- * the tier also selects the orbit-ring texture set a ringed planet uses.
- *
- * <ul>
- * <li>{@link #TINY} — 8×8 faces, smallest bodies</li>
- * <li>{@link #SMALL} — 12×12 faces</li>
- * <li>{@link #NORMAL} — 16×16 faces</li>
- * <li>{@link #BIG} — 24×24 faces</li>
- * <li>{@link #HUGE} — 32×32 faces, the gas giants</li>
- * </ul>
- */
+/** PlanetTier is the rendered-size tier used for planet holograms and ring textures. */
 public enum PlanetTier {
 
     TINY,
@@ -45,11 +32,6 @@ public enum PlanetTier {
         }
     }
 
-    /**
-     * How many distinct orbit-ring textures this tier ships (the ring set is indexed 1..count). TINY has no ring set.
-     *
-     * @return the ring-variant count for this tier (0 = no rings)
-     */
     public int ringVariantCount() {
         switch (this) {
             case TINY:
@@ -66,8 +48,8 @@ public enum PlanetTier {
     }
 
     /**
-     * The resource path (relative to {@code assets/tectech/textures/uss/rings/}) of this tier's ring set — ring
-     * variant {@code n} is {@code <dir>/<n>.png}.
+     * The resource path (relative to {@code assets/tectech/textures/uss/rings/}) of this tier's ring set: ring variant
+     * {@code n} is {@code <dir>/<n>.png}.
      *
      * @return the ring-set directory for this tier
      */

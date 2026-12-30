@@ -6,16 +6,7 @@ import tectech.voidcraft.uss.USSCapabilities;
 import tectech.voidcraft.uss.USSCommand;
 
 /**
- * Where the programming GUI (see {@link VoidcraftProgramGui}) reads the program from and sends its edits to.
- *
- * <p>
- * Two sources exist: the in-world CONTROLLER component (program in block NBT) and the digitized blueprint ITEM
- * (ship / base) in the player inventory (program in item NBT, see {@link VoidcraftProgramItemSource}).
- *
- * <p>
- * The source also reports the craft's CAPABILITY SET (the capability system) + a per-command STAT LINE (the
- * command tooltip): the GUI only offers the commands the craft can run, and every command row shows what the
- * craft actually does with it (its speed / mining power / scan power / siphon power / construction power).
+ * The source provides program rows, actions, command capabilities, and stat lines for the programming GUI.
  */
 public interface VoidcraftProgramSource {
 
@@ -25,28 +16,22 @@ public interface VoidcraftProgramSource {
      */
     List<String> getProgramRows();
 
-    /** The last server-side rejection reason ("" when none). */
     String getNote();
 
-    /**
-     * Apply one GUI action JSON (see {@link tectech.voidcraft.uss.USSProgramSync}). Runs on the server; must
-     * NEVER throw (bad action → rejection → the note is set).
-     */
     void applyAction(String actionJson);
 
-    /**
-     * The craft's COMMAND CAPABILITY SET (the capability system): which program commands the underlying ship /
-     * base can actually run (the GUI hides the rest and the server rejects edits outside it).
-     */
+    /** Returns the command capabilities supported by the underlying ship or base. */
     USSCapabilities getCommandCaps();
 
     /**
-     * The per-command STAT LINE for a command row's tooltip ("Speed: 3.2", "Mining power: 120", …; "" when the
-     * command has no stat or the craft has none of it). Indexed by command id (0..{@link USSCommand#MAX_ID}).
+     * Returns the stat line for a command row tooltip.
+     *
+     * @param commandId command id from 0 to {@link USSCommand#MAX_ID}
+     * @return the stat line, or an empty string when the stat is unavailable
      */
     String getCommandStatLine(int commandId);
 
-    /** The editor's title: the craft's name ("Voidcraft program" when it has none). */
+    /** Returns the editor title, with "Voidcraft program" as the default. */
     default String getTitle() {
         return "Voidcraft program";
     }

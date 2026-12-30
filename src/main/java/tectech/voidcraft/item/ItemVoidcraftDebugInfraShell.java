@@ -18,20 +18,14 @@ import tectech.TecTech;
 import tectech.voidcraft.uss.USSInfraBuild;
 
 /**
- * Debug items: right-clicking one on the UnstableSolarSystem machine injects a fixed fraction of an
- * infrastructure shell's capacity into that shell (no resource cost — the effect rides the debug item → effect
- * registry, the items themselves are inert).
- *
- * <p>
- * One instance per shell: the Stellar Injector and the Stellar Gravitational Lens build on the star; the
- * Continuum Stabilizer builds on the first ripple whose shell is not fully built (the click reveals that ripple).
- *
- * <p>
- * A plain stackable item with no block of its own.
+ * A fixed fraction of an infrastructure shell capacity is injected when a debug item is right-clicked on the
+ * UnstableSolarSystem machine. The effect registry has the effect from the debug item, and the item itself does not
+ * consume resources. Separate instances are registered for the Stellar Injector, the Stellar Gravitational Lens, and
+ * the Continuum Stabilizer. The Stabilizer target is the first ripple whose shell is not fully built. The first ripple
+ * is made visible by the click. Each item is a plain stackable item and does not place a block.
  */
 public final class ItemVoidcraftDebugInfraShell extends Item {
 
-    /** The fraction of the shell's capacity one click injects. */
     public static final double INJECT_FRACTION = 0.10;
 
     /** The dedicated 16×16 item icons. */
@@ -62,15 +56,17 @@ public final class ItemVoidcraftDebugInfraShell extends Item {
         setCreativeTab(TecTech.creativeTabTecTech);
     }
 
-    /** @return the infrastructure type this debug item injects into ({@link USSInfraBuild}) */
+    /** Returns the {@link USSInfraBuild} type for this item. */
     public int infraType() {
         return infraType;
     }
 
     /**
-     * @param capacity the shell's capacity
-     * @return the units one click injects for that capacity — round(capacity · {@link #INJECT_FRACTION}), at
-     *         least 1 for any non-zero capacity; 0 for a non-positive capacity
+     * Returns the injection amount for a capacity. The result is {@code Math.round(capacity * INJECT_FRACTION)} and is
+     * at least 1 for a positive capacity. The result is 0 for a non-positive capacity.
+     *
+     * @param capacity the shell capacity
+     * @return the injection amount
      */
     public static long injectAmountFor(long capacity) {
         if (capacity <= 0L) {

@@ -32,30 +32,25 @@ import tectech.voidcraft.machine.MTEAssemblerBase;
 import tectech.voidcraft.render.AssemblerScreenHologram;
 
 /**
- * The Voidcraft / Voidbase Assembler controller screen: the standard TecTech machine screen, widened, with the
- * terminal replaced by a live view of the build volume.
- *
- * <ul>
- * <li>Left: a turning hologram of the build (drag to turn it), the assembler's status, the build's size and what
- * digitizing it costs.</li>
- * <li>Right: the build's stats — each with a tooltip that breaks it down by source part — then every problem that
- * keeps it from being digitized and the warnings that don't, plus the assembly bay's own structure errors.</li>
- * </ul>
+ * Assembler controller screen with a live build-volume view.
  *
  * <p>
- * The server rebuilds the readout from a fresh scan once a second ({@link MTEAssemblerBase#readout()}); the client
- * computes the stats from the synced build ({@link AssemblerScreenView}).
+ * The left side has a turnable hologram, assembler status, build size, and digitizing cost. The right side has build
+ * stats, digitizing problems, warnings, and structure errors.
+ *
+ * <p>
+ * The server rebuilds the readout from a fresh scan once a second ({@link MTEAssemblerBase#readout()}). The client
+ * computes stats from the synced build ({@link AssemblerScreenView}).
  */
 public class AssemblerGui extends TTMultiblockBaseGui<MTEAssemblerBase> {
 
-    /** The hologram column's width, added to the standard screen width. */
+    /** The hologram column width is added to the standard screen width. */
     private static final int HOLO_COLUMN_W = 128;
     private static final int COLUMN_GAP = 4;
     /** The terminal row's height (the standard is 94 with the player inventory). */
     private static final int ROW_H = 150;
     private static final int HOLO_H = 108;
 
-    /** Fixed row slots: the list shows as many as the current view fills. */
     private static final int STAT_SLOTS = 24;
     private static final int PROBLEM_SLOTS = 16;
 
@@ -72,7 +67,6 @@ public class AssemblerGui extends TTMultiblockBaseGui<MTEAssemblerBase> {
         super(multiblock);
     }
 
-    /** The readout as an NBT-synced value (server: the machine's readout; client: the last one received). */
     private static final class ReadoutSyncValue extends GenericSyncValue<AssemblerReadout, ReadoutSyncValue> {
 
         ReadoutSyncValue(java.util.function.Supplier<AssemblerReadout> getter) {
@@ -179,7 +173,6 @@ public class AssemblerGui extends TTMultiblockBaseGui<MTEAssemblerBase> {
             .size(HOLO_COLUMN_W - 8, 10);
     }
 
-    /** The turning hologram of the build; dragging turns it by hand until the screen is reopened. */
     private final class HologramWidget extends Widget<HologramWidget> implements Interactable {
 
         private static final float SPIN_DEG_PER_MS = 360.0F / 18_000.0F;
@@ -257,7 +250,6 @@ public class AssemblerGui extends TTMultiblockBaseGui<MTEAssemblerBase> {
             .setEnabledIf(w -> shown.getAsBoolean());
     }
 
-    /** The i-th stat row: label left, value right, the source breakdown as its tooltip. */
     private IWidget statRow(int index) {
         IntFunction<AssemblerScreenView.StatRow> row = i -> {
             List<AssemblerScreenView.StatRow> rows = view().stats;
@@ -301,7 +293,6 @@ public class AssemblerGui extends TTMultiblockBaseGui<MTEAssemblerBase> {
         }
     }
 
-    /** The i-th problem or warning line (wrapped to the column). */
     private IWidget problemRow(int index) {
         IntFunction<AssemblerScreenView.Line> line = i -> {
             List<AssemblerScreenView.Line> lines = view().problems;

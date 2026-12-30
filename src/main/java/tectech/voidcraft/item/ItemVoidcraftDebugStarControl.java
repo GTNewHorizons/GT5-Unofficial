@@ -17,20 +17,17 @@ import cpw.mods.fml.relauncher.SideOnly;
 import tectech.TecTech;
 
 /**
- * Debug items: right-clicking one on the UnstableSolarSystem machine applies one of the star-control effects —
- * reveal random ripple points, set the star's size to the injector's cap, set the remaining lifespan, or force the
- * star's expiry now (no resource cost — the effects ride the debug item → effect registry, the items themselves
- * are inert).
- *
- * <p>
- * A plain stackable item with no block of its own.
+ * Star-control effects are applied when debug items are right-clicked on the UnstableSolarSystem machine. Random ripple
+ * points are revealed, the star size is set to the injector cap, the remaining lifespan is set, or star expiry is
+ * forced. The effect registry has each effect from the debug item, and the item itself does not consume resources. Each
+ * item is a plain stackable item and does not place a block.
  */
 public final class ItemVoidcraftDebugStarControl extends Item {
 
-    /** The ripple points one click of the ripple scanner reveals (random, unrevealed ones). */
+    /** The number of random, unrevealed ripple points revealed per click. */
     public static final int RIPPLES_PER_CLICK = 4;
 
-    /** The remaining lifespan (in seconds) one click of the lifespan setter sets. */
+    /** The remaining lifespan in seconds set by one click. */
     public static final long LIFESPAN_SECONDS = 60L;
 
     /** The dedicated 16×16 item icons. */

@@ -6,22 +6,19 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Where each of a build's stats comes from (plain Java, testable on the bare JVM).
+ * {@link VoidcraftStatBreakdown} is the source breakdown for a build's stats on a bare JVM. The breakdown is filled by
+ * {@link VoidcraftBlueprint#computeStats(VoidcraftStatBreakdown)} while the stats are summed, so the stat equals the
+ * sum of the parts. The source key for a full block is {@link #component}. The source key for a cover is
+ * {@link #cover}. The frame-face integrity source keys are {@link #FRAME_JOINED} and {@link #FRAME_EXPOSED}. Each part
+ * has a total and a count of contributing parts.
  *
  * <p>
- * Filled by {@link VoidcraftBlueprint#computeStats(VoidcraftStatBreakdown)} while it sums the stats, so the parts of
- * a stat always add up to the stat itself. Each part is keyed by its source: a full block
- * ({@link #component}), a cover ({@link #cover}), or one of the frame-face terms of the integrity model
- * ({@link #FRAME_JOINED}, {@link #FRAME_EXPOSED}); each part keeps its total and how many parts gave it.
- *
- * <p>
- * Engines that carry thrust but do not count toward it (aimed off the back face, or with their exhaust blocked by
- * the hull) are recorded as {@linkplain #notes notes} of {@link Stat#THRUST} — the thrust the build is losing — and
- * are not part of the stat's sum.
+ * Engines with thrust aimed away from the back face, or with exhaust blocked by the hull, are recorded as notes of
+ * {@link Stat#THRUST}. The lost thrust is recorded in the notes. The notes are excluded from the stat sum.
  */
 public final class VoidcraftStatBreakdown {
 
-    /** The stats a breakdown is kept for (the derived speed is not: it is thrust over mass). */
+    /** These stats are recorded by a breakdown. The derived speed is excluded because speed is thrust over mass. */
     public enum Stat {
         MASS,
         THRUST,
@@ -42,19 +39,19 @@ public final class VoidcraftStatBreakdown {
         FUEL_CAPACITY
     }
 
-    /** Source key of the integrity frames gain on faces joined to another frame. */
+    /** The source key for integrity gained on frame faces joined to another frame. */
     public static final String FRAME_JOINED = "frame_joined";
-    /** Source key of the integrity frames lose on faces exposed to empty space. */
+    /** The source key for integrity lost on frame faces exposed to empty space. */
     public static final String FRAME_EXPOSED = "frame_exposed";
-    /** Note key of the thrust of engines mounted on a face other than the back. */
+    /** The note key for thrust from engines mounted on a face other than the back. */
     public static final String ENGINES_MISAIMED = "engines_misaimed";
-    /** Note key of the thrust of back-facing engines whose exhaust the hull blocks. */
+    /** The note key for thrust from back-facing engines with exhaust blocked by the hull. */
     public static final String ENGINES_BLOCKED = "engines_blocked";
 
     private static final String COMPONENT_PREFIX = "c:";
     private static final String COVER_PREFIX = "v:";
 
-    /** One source's share of a stat: its total and the number of parts that gave it. */
+    /** Each source has a total and a count of contributing parts. */
     public static final class Part {
 
         private long amount;
@@ -72,17 +69,19 @@ public final class VoidcraftStatBreakdown {
     private final Map<Stat, Map<String, Part>> parts = new EnumMap<>(Stat.class);
     private final Map<Stat, Map<String, Part>> notes = new EnumMap<>(Stat.class);
 
-    /** @return the source key of a full block */
+    /** Returns the source key for a full block. */
     public static String component(VoidcraftComponent component) {
         return COMPONENT_PREFIX + component.name();
     }
 
-    /** @return the source key of a cover */
+    /** Returns the source key for a cover. */
     public static String cover(VoidcraftCoverComponent cover) {
         return COVER_PREFIX + cover.name();
     }
 
-    /** @return the full block a source key names, or null when it names something else */
+    /**
+     * Returns the full block for a source key. The result is null when the key has another source type.
+     */
     public static VoidcraftComponent componentOf(String source) {
         if (source == null || !source.startsWith(COMPONENT_PREFIX)) {
             return null;
@@ -94,7 +93,9 @@ public final class VoidcraftStatBreakdown {
         }
     }
 
-    /** @return the cover a source key names, or null when it names something else */
+    /**
+     * Returns the cover for a source key. The result is null when the key has another source type.
+     */
     public static VoidcraftCoverComponent coverOf(String source) {
         if (source == null || !source.startsWith(COVER_PREFIX)) {
             return null;
@@ -106,12 +107,12 @@ public final class VoidcraftStatBreakdown {
         }
     }
 
-    /** Record one part's contribution to a stat (zero contributions are not recorded). */
+    /** The contribution is recorded for a stat and source. Zero contributions are not recorded. */
     public void add(Stat stat, String source, long amount) {
         record(parts, stat, source, amount);
     }
 
-    /** Record a note on a stat: an amount the build is NOT getting (not part of the stat's sum). */
+    /** A note is recorded for an amount missing from the stat sum. */
     public void note(Stat stat, String source, long amount) {
         record(notes, stat, source, amount);
     }
@@ -126,19 +127,26 @@ public final class VoidcraftStatBreakdown {
         part.count++;
     }
 
-    /** @return the parts of a stat by source, in the order first seen (read-only; empty when nothing gives it) */
+    /**
+     * Returns the parts of a stat by source in first-seen order. The map is read-only and is empty when the stat has
+     * zero recorded parts.
+     */
     public Map<String, Part> parts(Stat stat) {
         Map<String, Part> map = parts.get(stat);
         return map == null ? Collections.emptyMap() : Collections.unmodifiableMap(map);
     }
 
-    /** @return the notes on a stat by source (read-only; empty when there are none) */
+    /**
+     * Returns the notes on a stat by source. The map is read-only and is empty when the stat has zero notes.
+     */
     public Map<String, Part> notes(Stat stat) {
         Map<String, Part> map = notes.get(stat);
         return map == null ? Collections.emptyMap() : Collections.unmodifiableMap(map);
     }
 
-    /** @return the sum of a stat's parts (equals the stat computed alongside the breakdown) */
+    /**
+     * Returns the sum of a stat's parts. The sum equals the stat computed alongside the breakdown.
+     */
     public long total(Stat stat) {
         long total = 0L;
         for (Part part : parts(stat).values()) {

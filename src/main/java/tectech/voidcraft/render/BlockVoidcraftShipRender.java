@@ -15,14 +15,7 @@ import cpw.mods.fml.common.registry.GameRegistry;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 
-/**
- * The invisible ship-hologram block (plan Phase 3): placed at the gateway (docked ship) or the USS anchor (ship in
- * flight), carrying the ship payload for {@link RenderVoidcraftShip}.
- *
- * <p>
- * Mirrors the legacy EoH render block (non-opaque, no collision, no drops, dedicated TE) but is an entirely
- * new block — none of the legacy render classes are touched.
- */
+/** The ship hologram block has legacy EoH render behavior and does not collide. */
 public class BlockVoidcraftShipRender extends Block {
 
     public BlockVoidcraftShipRender() {

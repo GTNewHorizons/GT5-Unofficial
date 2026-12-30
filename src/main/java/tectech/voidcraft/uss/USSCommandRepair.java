@@ -3,22 +3,24 @@ package tectech.voidcraft.uss;
 import net.minecraft.nbt.NBTTagCompound;
 
 /**
- * The REPAIR command (the repair work command) - restore integrity over time, drawing the executor's energy
- * buffer: one integrity per second of repair at the repair draw. A Voidbase runs this at its anchor (its program
- * is the digitized controller program): the target is the base itself (the default) or a ship standing at the
- * base. A Voidcraft SKIPs the command (a ship has no repair bay).
+ * The REPAIR command restores target integrity over time. Energy is drawn from the executor buffer.
  *
  * <p>
- * Long-running: begin probes ({@code repairStart} - FAILED when nothing can be repaired), tick accrues repair
- * ({@code repairTick} - DONE when the target's integrity is full, or the target left the shared location / was
- * lost).
+ * The repair rate is one integrity per second at the repair draw. A Voidbase runs the command at the base anchor. The
+ * target is the base itself by default or a ship at the base. A Voidcraft skips the command because the ship does not
+ * have a repair bay.
  *
- * Params: {@code target} (optional - empty or {@code SELF} = the executing entity itself; otherwise a fleet
- * index or name, resolved with the same pattern and shared-location rule as SEND / TAKE).
+ * <p>
+ * The command runs over time. {@code repairStart} fails when the target cannot be repaired. {@code repairTick}
+ * completes when target integrity is full or the target leaves the shared location or is lost.
+ *
+ * <p>
+ * The optional {@code target} parameter accepts empty, {@code SELF}, a fleet index, or a fleet name. Empty and
+ * {@code SELF} select the executing entity. Other values use the SEND and TAKE target resolution and shared-location
+ * rules.
  */
 public final class USSCommandRepair implements USSCommandHandler {
 
-    /** The target param that repairs the executing entity itself. */
     public static final String TARGET_SELF = "SELF";
 
     @Override

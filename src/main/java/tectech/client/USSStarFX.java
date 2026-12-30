@@ -19,9 +19,9 @@ import tectech.voidcraft.uss.USSStarType;
 import tectech.voidcraft.uss.USSSupernovaExplosion;
 
 /**
- * The client-side sparks of the supernova/hypernova show. The tile renderer reports which stars are mid-show
- * ({@link #registerShow}/{@link #unregisterShow}); the sparks emit here, from the client tick: one radial burst on
- * the tick the show crosses into detonation, plus a thin spray once per tick while the disc is expanding.
+ * The client emits sparks for supernova and hypernova shows. The tile renderer registers active shows through
+ * {@link #registerShow} and {@link #unregisterShow}. A radial burst occurs at detonation, and a thin spray occurs on
+ * each tick while the disc expands.
  */
 public class USSStarFX {
 
@@ -82,7 +82,7 @@ public class USSStarFX {
             for (int i = 0; i < EOHTileEntitySR.PARTICLE_BURST_COUNT; i++) {
                 spawnSpark(world, x, y, z, starRadius, EOHTileEntitySR.PARTICLE_BURST_SPEED_FACTOR, v);
             }
-            return; // the burst tick carries its own sparks — skip the per-tick spray
+            return; // the burst tick has sparks, so skip the per-tick spray
         }
         final float shellEnd = USSSupernovaExplosion.SHELL_TRAVEL_END[v];
         if (progress >= det && progress <= shellEnd && now != te.getExplosionLastSparkTick()) {
@@ -93,7 +93,9 @@ public class USSStarFX {
         }
     }
 
-    /** One spark: a uniform random direction from the star's surface, the class color mixed toward white. */
+    /**
+     * The spark direction is a uniform random direction from the star surface. The class color is mixed toward white.
+     */
     private void spawnSpark(World world, double x, double y, double z, double starRadius, float speedFactor,
         int variant) {
         final float theta = (float) (RANDOM.nextDouble() * 2.0 * Math.PI);
@@ -119,7 +121,9 @@ public class USSStarFX {
         Minecraft.getMinecraft().effectRenderer.addEffect(fx);
     }
 
-    /** One tint channel mixed toward white by {@link EOHTileEntitySR#PARTICLE_WHITE_MIX} (clamped to 0..255). */
+    /**
+     * Returns a tint channel mixed toward white by {@link EOHTileEntitySR#PARTICLE_WHITE_MIX} and clamped to 0..255.
+     */
     private static int mixTowardWhite(int channel) {
         final int out = (int) Math.floor(channel + (255 - channel) * EOHTileEntitySR.PARTICLE_WHITE_MIX);
         return out < 0 ? 0 : (out > 255 ? 255 : out);

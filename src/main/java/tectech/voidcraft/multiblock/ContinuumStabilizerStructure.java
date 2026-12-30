@@ -1,19 +1,20 @@
 package tectech.voidcraft.multiblock;
 
 /**
- * The Continuum Stabilizer's structure definition as plain shape data (kept free of MTE references so the
- * cell-count and anchor invariants are testable in a bare JVM).
+ * Plain shape data for the Continuum Stabilizer structure.
  *
  * <p>
- * The shape is authored as {@code shape[y][z]}: one row-string per vertical layer (y, bottom to top), each string
- * one depth slice of that layer (z, front plane to back), the string's characters the x axis (left to right) —
- * the same transpose convention as the other Voidcraft structures. {@code A} = the plain casing block,
- * {@code ~} = the controller anchor (the machine block itself, bottom-center).
+ * The shape data uses plain strings, so cell-count and anchor invariants are testable in a bare JVM.
  *
  * <p>
- * 5 wide × 7 tall × 5 deep: 175 cells = 1 controller + 174 casings. A WORLD-ONLY structure (built in-world
- * around a star; the assemblers reject a blueprint containing it). It is the smallest of the star-infrastructure
- * structures — one that binds to a single ripple point.
+ * The shape is authored as {@code shape[y][z]}. Each row string is one vertical layer from bottom to top. Each string
+ * is one depth slice from front to back. The string characters run left to right on the x axis. {@code A} is the plain
+ * casing block and {@code ~} is the controller anchor at the bottom center.
+ *
+ * <p>
+ * The structure is 5 wide, 7 tall, and 5 deep. The 175 cells comprise 1 controller and 174 casings. The Continuum
+ * Stabilizer is a world-only structure around a star, and assemblers reject blueprints that contain the structure. The
+ * structure binds to a single ripple point.
  */
 public final class ContinuumStabilizerStructure {
 
@@ -22,10 +23,10 @@ public final class ContinuumStabilizerStructure {
         { "AAAAA", "AAAAA", "AAAAA", "AAAAA", "AAAAA" }, { "AAAAA", "AAAAA", "AAAAA", "AAAAA", "AAAAA" },
         { "AAAAA", "AAAAA", "AAAAA", "AAAAA", "AAAAA" }, { "AAAAA", "AAAAA", "AAAAA", "AAAAA", "AAAAA" } };
 
-    /** Total structure cell count (every shape character, anchor included): 1 controller + 174 casings. */
+    /** The expected cell count includes the controller and all casings. */
     public static final int EXPECTED_CELLS = countCells(RAW_SHAPE);
 
-    /** The anchor ({@code ~}) cell's offset from the machine position: bottom-center (x 2, y 0, z 2). */
+    /** The anchor offset is the bottom-center cell position, x 2, y 0, z 2. */
     public static final int[] ANCHOR = findAnchor(RAW_SHAPE);
 
     private ContinuumStabilizerStructure() {}
@@ -62,10 +63,12 @@ public final class ContinuumStabilizerStructure {
     }
 
     /**
-     * The anchor ({@code ~}) cell's offset from the machine position, as (x, y, z): x = character index (left to
-     * right), y = layer index (bottom to top), z = slice index (front to back).
+     * The method returns the anchor offset as x, y, z from the machine position.
      *
-     * @throws IllegalStateException when the shape has no anchor, or more than one
+     * <p>
+     * The x axis runs left to right, the y axis runs bottom to top, and the z axis runs front to back.
+     *
+     * @throws IllegalStateException when the shape does not have exactly one anchor
      */
     public static int[] findAnchor(String[][] shape) {
         int[] anchor = null;

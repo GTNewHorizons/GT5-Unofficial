@@ -18,14 +18,14 @@ import tectech.TecTech;
 import tectech.voidcraft.uss.USSInfraBuild;
 
 /**
- * An infrastructure COMPONENT — the builder payload of the constructor-built infrastructure (the Stellar
- * Injector / Spacetime Continuum Stabilizer / Stellar Gravitational Lens).
+ * An infrastructure component is the builder payload for constructor-built infrastructure, including the Stellar
+ * Injector, Spacetime Continuum Stabilizer, and Stellar Gravitational Lens.
  *
  * <p>
- * A plain stackable item with no block of its own (the Power Satellite pattern): it rides ship cargo (the hold's
- * infrastructure axis — the constructor delivers it to the build site, the finished base's hold receives it at
- * spawn) and is consumed ONE PER BUILD INTERVAL by the matching infrastructure-builder component on a base
- * standing at the structure's target, joining the target's shell until its triangle capacity is reached.
+ * The item is stackable and is a plain item in the Power Satellite pattern. Ship cargo is the infrastructure axis. The
+ * item is delivered to the build site by the constructor, and the finished base receives the item at spawn. One item is
+ * consumed per build interval by the matching infrastructure-builder component while the base is at the structure
+ * target. The target shell is joined until triangle capacity is reached.
  */
 public final class ItemVoidcraftInfraComponent extends Item {
 
@@ -63,8 +63,8 @@ public final class ItemVoidcraftInfraComponent extends Item {
     }
 
     /**
-     * One component stack of the given infrastructure type (for the gateway pull + tests) — null for an unknown
-     * type.
+     * A component stack is created for the given infrastructure type for gateway pulls and tests. Null is returned for
+     * an unknown type.
      */
     public static ItemStack stack(int infraType) {
         switch (infraType) {
@@ -80,8 +80,8 @@ public final class ItemVoidcraftInfraComponent extends Item {
     }
 
     /**
-     * The infrastructure type of the given component stack — -1 when the stack is null or not an infrastructure
-     * component.
+     * The infrastructure type is returned for a component stack, and -1 is returned for a null stack or a different
+     * item type.
      */
     public static int typeOf(ItemStack stack) {
         if (stack == null || !(stack.getItem() instanceof ItemVoidcraftInfraComponent)) {

@@ -3,36 +3,30 @@ package tectech.voidcraft.uss;
 import gregtech.api.enums.Materials;
 
 /**
- * One ore entry of a {@link USSPlanetDefinition}: the element the planet holds, how much of it (in millions), and
- * its relative weight for weighted selection.
+ * Stores one planet ore type, reserve amount, and selection weight.
  *
  * <p>
- * Pure data — no game world, no Forge fluid objects — so it stays unit-testable in a bare JVM (the {@link Materials}
- * enum is plain registry data). The <em>meaning</em> of {@code amount} and {@code weight} (reserve size, selection
- * probability) is interpreted by the mining mechanism, which is deliberately NOT wired in yet — the registration
- * system only stores the numbers.
- *
- * <p>
- * Immutable: all fields are final and validated at construction.
+ * The registration stores these values without interpreting them. All fields are final and validated at construction.
  */
 public final class USSPlanetOre {
 
-    /** The element (GT material) this ore is. */
+    /** The GT material for this ore. */
     private final Materials oreType;
 
-    /** The amount of this ore on the planet, in millions (e.g. {@code 500} = 500 million). Unit-agnostic here. */
+    /** The reserve amount in millions. */
     private final long amount;
 
-    /** The relative weight for weighted selection (must be &gt; 0). */
+    /** The relative weight for weighted selection. */
     private final double weight;
 
     /**
-     * @param oreType the element (must not be null and not {@link Materials#_NULL})
-     * @param amount  the amount in millions (must be &gt;= 0)
-     * @param weight  the relative selection weight (must be &gt; 0 and finite)
+     * Creates an ore entry with validated values.
+     *
+     * @param oreType the GT material with a non-null value other than {@link Materials#_NULL}
+     * @param amount  the nonnegative reserve amount in millions
+     * @param weight  the positive finite selection weight
      * @throws NullPointerException     if {@code oreType} is null
-     * @throws IllegalArgumentException if {@code oreType} is {@link Materials#_NULL}, {@code amount} &lt; 0, or
-     *                                  {@code weight} is not a positive finite number
+     * @throws IllegalArgumentException if a value is invalid
      */
     public USSPlanetOre(Materials oreType, long amount, double weight) {
         if (oreType == null) {
@@ -52,23 +46,17 @@ public final class USSPlanetOre {
         this.weight = weight;
     }
 
-    /**
-     * @return the element of this ore (never null, never {@link Materials#_NULL}).
-     */
+    /** Returns the GT material. */
     public Materials getOreType() {
         return oreType;
     }
 
-    /**
-     * @return the amount of this ore on the planet, in millions (never negative).
-     */
+    /** Returns the reserve amount in millions. */
     public long getAmount() {
         return amount;
     }
 
-    /**
-     * @return the relative selection weight (always &gt; 0 and finite).
-     */
+    /** Returns the relative selection weight. */
     public double getWeight() {
         return weight;
     }

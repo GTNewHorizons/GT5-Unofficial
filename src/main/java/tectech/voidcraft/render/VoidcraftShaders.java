@@ -8,23 +8,23 @@ import gregtech.common.render.shader.VertexAttribute;
 import tectech.Reference;
 
 /**
- * The voidcraft effect shaders (the 3.3 core-profile-first convention with the 2.1 fallback):
+ * The voidcraft effect shaders use a 3.3 core profile first and a 2.1 fallback.
  *
  * <ul>
- * <li>{@code voidcraft_color} — a position-only, flat-color mesh, drawn through a per-draw model matrix: the scan
- * cube, the Voidbase site wireframes and fill, the assembler wireframes and scan planes, and the gateway
- * plane and tube.</li>
- * <li>{@code voidcraft_beam} — the mining / construction laser rod, positioned entirely in the shader (endpoints +
- * cross-section axes + half-width as uniforms) so one static VAO serves every beam.</li>
- * <li>{@code voidcraft_ripple} — the Explorer's camera-facing triangle billboards (center + camera axes + scale
- * as uniforms).</li>
- * <li>{@code voidcraft_portal} — the Dimensional Gateway's opening, a window into the system (see
- * {@link RenderGatewayPortal}).</li>
+ * <li>{@code voidcraft_color} is used for a position-only flat-color mesh through a per-draw model matrix. The scan
+ * cube, Voidbase site wireframes and fill, assembler wireframes and scan planes, and gateway plane and tube use this
+ * mesh.</li>
+ * <li>{@code voidcraft_beam} is used for the mining and construction laser rod. Endpoints, cross-section axes, and
+ * half-width are uniforms, so one static VAO is shared by every beam.</li>
+ * <li>{@code voidcraft_ripple} is used for camera-facing triangle billboards. Center, camera axes, and scale are
+ * uniforms.</li>
+ * <li>{@code voidcraft_portal} is used for the Dimensional Gateway opening through {@link RenderGatewayPortal}.</li>
+ * </ul>
  *
  * <p>
- * Re-baked by the resource-reload hook ({@link #reload()}) after the shared shaders have been re-baked; a re-bake
- * may change attribute locations, so every captured / cached VAO built against these (or the shared textured)
- * formats is discarded and rebuilt lazily on the next draw.
+ * The resource-reload hook ({@link #reload()}) re-bakes these shaders after the shared shaders are re-baked. Attribute
+ * locations can change, so captured VAOs against these formats or the shared textured formats are discarded and rebuilt
+ * lazily on the next draw.
  */
 public final class VoidcraftShaders {
 
@@ -132,7 +132,7 @@ public final class VoidcraftShaders {
         return ripple;
     }
 
-    /** @return the gateway portal shader (may be null or invalid; the portal then simply does not draw) */
+    /** The gateway portal shader is returned. The portal is not drawn when the shader is null or invalid. */
     public static ShaderHandle portal() {
         return portal;
     }

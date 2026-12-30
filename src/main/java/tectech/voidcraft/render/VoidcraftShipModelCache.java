@@ -8,15 +8,14 @@ import cpw.mods.fml.relauncher.SideOnly;
 import tectech.voidcraft.ship.VoidcraftBlueprint;
 
 /**
- * Client-side LRU cache of built ship holograms, keyed by blueprint identity (dimensions + component grid).
+ * The client cache has built ship holograms keyed by blueprint identity.
  *
  * <p>
- * A digitized ship's geometry (hull grid + per-face covers) never changes after digitization, so the VBO is
- * built once and reused for every render of that ship — docked, in flight, or across re-launches. The key is
- * {@link VoidcraftBlueprint#hashCode()}, which covers the cover grid as well.
+ * The cache key is {@link VoidcraftBlueprint#hashCode()}, which includes the component grid and covers. The blueprint
+ * geometry is fixed after digitization, and the VBO is built once and reused for docked and flying ships.
  *
  * <p>
- * Client main thread only (built during tile-entity rendering).
+ * The cache is used on the client main thread during tile entity rendering.
  */
 @SideOnly(Side.CLIENT)
 public final class VoidcraftShipModelCache {
@@ -60,7 +59,7 @@ public final class VoidcraftShipModelCache {
     }
 
     /**
-     * Drop every cached hologram (e.g. on a client world switch — the VBOs are bound to the client context).
+     * Drop every cached hologram (e.g. on a client world switch. the VBOs are bound to the client context).
      */
     public static void clear() {
         for (ShipModel model : CACHE.values()) {

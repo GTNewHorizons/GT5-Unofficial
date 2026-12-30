@@ -5,18 +5,18 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 
 /**
- * The Voidcraft Storage Bay's shared cargo pool: 16 slots (a 4×4 face) that mining ships deliver into and that
- * hatches move out of.
+ * Stores the shared cargo pool of the Voidcraft Storage Bay.
  *
  * <p>
- * The pool is deliberately <em>not</em> an {@code IInventory}: it is a plain stack array with merge-aware
- * insert/remove, so the bay MTE drives all bus traffic (input bus → pool, pool → output bus) in
- * {@code onPostTick} and the pool itself stays pure Java + NBT (unit-testable).
+ * The pool has 16 slots in a 4 by 4 face. Mining ships add items to the pool. Hatches remove items from the pool.
  *
  * <p>
- * Insertion is stack-aware: items merge into an existing compatible slot before taking an empty one (same item id,
- * same damage, no more than 64 per slot). Overflow that does not fit is simply not inserted — the caller keeps
- * the remainder (the bay re-pulls it from the input bus next tick).
+ * The pool does not implement {@code IInventory}. It uses a plain stack array with merge-aware insertion and removal.
+ * The bay MTE drives bus traffic in {@code onPostTick}, and the pool uses only Java and NBT types.
+ *
+ * <p>
+ * Insertion merges compatible items before using an empty slot. Items are limited to 64 per slot. Overflow remains with
+ * the caller. The bay retries the overflow from the input bus on the next tick.
  */
 public final class VoidcraftCargoPool {
 
@@ -42,7 +42,7 @@ public final class VoidcraftCargoPool {
      * Read a pool from NBT (tag written by {@link #writeToNBT()}).
      *
      * @param nbt the bay NBT (may be null)
-     * @return the pool (an empty pool for missing/corrupt data — never null)
+     * @return the pool (an empty pool for missing/corrupt data. never null)
      */
     public static VoidcraftCargoPool readFromNBT(NBTTagCompound nbt) {
         VoidcraftCargoPool pool = new VoidcraftCargoPool();
@@ -90,9 +90,7 @@ public final class VoidcraftCargoPool {
         return count == 0;
     }
 
-    /**
-     * True when every slot is full (no free space and no compatible stack left to merge into).
-     */
+    /** Returns true when the candidate cannot be inserted into any slot. */
     public boolean isFull(ItemStack candidate) {
         if (candidate == null) {
             return true;

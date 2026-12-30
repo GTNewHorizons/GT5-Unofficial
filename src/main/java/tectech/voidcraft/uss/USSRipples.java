@@ -5,52 +5,46 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * Spacetime-ripple field generation (the Explorer mechanic).
+ * {@link USSRipples} is the generator for the spacetime-ripple field of the Explorer mechanic. Each solar system has a
+ * uniform {@link #GRID_SIZE} by {@link #GRID_SIZE} by {@link #GRID_SIZE} point grid. The field is a pure function of
+ * the star type and seed. The same field is produced on server, client, and GUI. The ripple count is sampled
+ * inclusively from the star {@code spacetimeRipples} range. The ripple points are chosen by a seeded shuffle.
  *
  * <p>
- * Every solar system carries a uniformly spaced {@link #GRID_SIZE}×{@link #GRID_SIZE}×{@link #GRID_SIZE} point grid
- * (343 points). The field is a PURE function of (star type, seed) — the same inputs always yield the identical
- * field — so server, client, and GUI agree. The ripple COUNT is sampled inclusively from the star's
- * {@code spacetimeRipples} range ({@link USSStarDefinition#getRippleMin()}…{@link USSStarDefinition#getRippleMax()},
- * 0–128), and the ripple POINTS are chosen deterministically (seeded).
+ * Each grid point is assigned to one of {@link #NUM_SHELLS} shells by the radius from the grid center. Equal radial
+ * bands are used for the shells. The shell radii are evenly spaced from the star center. Every spot is a position
+ * within the solar system.
  *
  * <p>
- * <strong>Shell mapping.</strong> "Visually, the spots should be mapped to 3 different sphere shells with uniform
- * spacing." Each grid point is assigned to one of {@link #NUM_SHELLS} shells by its radius from the grid center
- * (three equal radial bands), and then placed on that shell's sphere — the shells sit at evenly-spaced radii
- * ({@link #shellRadius(int)}: {@code RIPPLE_SHELL_RADIUS/3, 2·/3, RIPPLE_SHELL_RADIUS}), all relative to the star
- * center ({@link USSPosition#starCenter()}), so every spot is a real position within the solar system.
- *
- * <p>
- * Bare-JVM safe + deterministic (a {@link Random} seeded by {@code seed} and a fixed salt — the
- * {@code java.util.Random(long)}
- * contract guarantees identical sequences on server and client).
+ * The field is bare-JVM safe and deterministic. A {@link Random} is seeded by {@code seed} and a fixed salt. The
+ * {@code java.util.Random(long)} contract is deterministic on server and client.
  *
  * @see USSRippleField
  * @see USSRipplePoint
  */
 public final class USSRipples {
 
-    /** The grid edge length: a 7×7×7 field (user spec). */
+    /** The grid edge length of the cubic field. */
     public static final int GRID_SIZE = 7;
-    /** The number of visual shells the grid is mapped onto (user spec: 3). */
+    /** The number of visual shells used for the radial mapping. */
     public static final int NUM_SHELLS = 3;
-    /** Total points in the field (7³ = 343). */
+    /** The total number of grid points. */
     public static final int POINT_COUNT = GRID_SIZE * GRID_SIZE * GRID_SIZE;
     /**
-     * The OUTERMOST shell radius in blocks (the inner shells are at ⅓ and ⅔ of this, evenly spaced). Chosen to sit
-     * comfortably inside the Voidcraft dome ({@code USSConstants.SPACE_SHELL_RADIUS} = 27.1) and across the planet
-     * orbit band (3..23.1).
+     * The outermost shell radius in blocks. Inner shell radii are evenly spaced fractions of this value. The radius is
+     * inside the Voidcraft dome and across the planet orbit band.
      */
     public static final double RIPPLE_SHELL_RADIUS = 24.0;
 
-    /** The star center in fleet-anchor coordinates — the origin of every ripple position. */
+    /**
+     * The star center in fleet-anchor coordinates. Every ripple position is relative to this center.
+     */
     private static final USSPosition STAR_CENTER = USSPosition.starCenter();
 
-    /** The maximum grid radius (a corner of the 7×7×7 cube, 3 from the center on each axis). */
+    /** The maximum grid radius from the center to a cube corner. */
     private static final double MAX_GRID_RADIUS = Math.sqrt(3.0) * (GRID_SIZE / 2.0);
 
-    /** Seed salt (the ASCII "USSRIPPE") so the field draws are independent of the planet/star size salts. */
+    /** The seed salt is the ASCII value USSRIPPE, independent of the planet and star size salts. */
     private static final long SALT = 0x5553535249505045L;
 
     private USSRipples() {
@@ -58,11 +52,11 @@ public final class USSRipples {
     }
 
     /**
-     * The render radius (in blocks, relative to the star center) of the given shell: the shells are at
-     * {@code RIPPLE_SHELL_RADIUS/3, 2·RIPPLE_SHELL_RADIUS/3, RIPPLE_SHELL_RADIUS} (evenly spaced).
+     * Returns the render radius in blocks for a shell. Shell radii are evenly spaced from the star center. The inner
+     * shell radii are fractions of the outermost radius. The shell index is for the innermost to outermost shell.
      *
-     * @param shell a shell index (0 = innermost … {@code NUM_SHELLS-1} = outermost)
-     * @return the shell radius in blocks (always &gt; 0 for a valid shell)
+     * @param shell the shell index for the radial shell
+     * @return the shell radius in blocks, which is positive for a valid shell
      */
     public static double shellRadius(int shell) {
         int s = Math.max(0, Math.min(NUM_SHELLS - 1, shell));
@@ -70,16 +64,13 @@ public final class USSRipples {
     }
 
     /**
-     * Generate a star system's spacetime-ripple field (the Explorer mechanic).
+     * Returns the star system spacetime-ripple field. The field is a pure function of the star type and seed. The
+     * ripple count is sampled inclusively from the star range, and the points are chosen by a seeded shuffle of the
+     * grid indices. The field is identical on server and client for the same star type and seed.
      *
-     * <p>
-     * A pure function of (star type, seed): the ripple COUNT is sampled inclusively from the star's
-     * {@code spacetimeRipples} range, and the ripple POINTS are chosen by a seeded shuffle of the 343 grid indices —
-     * so (starType, seed) yields exactly ONE fixed field and server/client agree.
-     *
-     * @param starType the star's type (null → {@link USSStarType#YELLOW_DWARF}, defensive)
-     * @param seed     any stable long (the USS ignition timestamp in practice)
-     * @return the field (never null; always the full 343-point grid, with {@code rippleCount} ripples)
+     * @param starType the star type, or null for the default yellow dwarf
+     * @param seed     any stable long, such as the USS ignition timestamp
+     * @return the full grid field, which is non-null
      */
     public static USSRippleField generate(USSStarType starType, long seed) {
         if (starType == null) {
@@ -90,10 +81,11 @@ public final class USSRipples {
         int rippleMax = star != null ? star.getRippleMax() : USSStarDefinition.MAX_RIPPLES;
 
         Random rng = new Random(seed ^ SALT);
-        // The ripple count is the FIRST draw — rippleMin…rippleMax inclusive (Random(long) contract → deterministic).
+        // The ripple count is the first random draw. The range from rippleMin to rippleMax is inclusive. The
+        // Random(long) contract is deterministic.
         int rippleCount = rippleMin + rng.nextInt(rippleMax - rippleMin + 1);
 
-        // Build the full 343-point grid (positions are pure — no RNG).
+        // Build the full point grid with pure positions and deterministic coordinates.
         List<USSRipplePoint> points = new ArrayList<>(POINT_COUNT);
         for (int z = 0; z < GRID_SIZE; z++) {
             for (int y = 0; y < GRID_SIZE; y++) {
@@ -103,10 +95,10 @@ public final class USSRipples {
                     double dy = y - GRID_SIZE / 2.0;
                     double dz = z - GRID_SIZE / 2.0;
                     double r = Math.sqrt(dx * dx + dy * dy + dz * dz);
-                    // Assign to a shell by the radial band (three equal bands), then place on that shell's sphere.
+                    // The point is assigned to a shell by the radial band and placed on the shell sphere.
                     int shell = (int) Math.min(NUM_SHELLS - 1, r * NUM_SHELLS / MAX_GRID_RADIUS);
                     double inv = (r > 0.0) ? 1.0 / r : 0.0;
-                    // The grid center (r=0) has no direction — give it the +Y axis so it still lands on a shell.
+                    // The positive Y axis is used for the grid center because the radial direction is undefined.
                     double dirX = dx * inv;
                     double dirY = (r > 0.0) ? dy * inv : 1.0;
                     double dirZ = dz * inv;
@@ -117,7 +109,8 @@ public final class USSRipples {
             }
         }
 
-        // Choose the ripple points: a seeded shuffle of the 343 indices, take the first `rippleCount`.
+        // The ripple points are chosen by a seeded shuffle of the grid indices. The first rippleCount indices are
+        // selected.
         List<Integer> order = new ArrayList<>(POINT_COUNT);
         for (int i = 0; i < POINT_COUNT; i++) {
             order.add(i);
@@ -129,7 +122,7 @@ public final class USSRipples {
             order.set(j, tmp);
         }
 
-        // Mark the chosen points as ripples.
+        // The chosen points are marked as ripples.
         boolean[] isRipple = new boolean[POINT_COUNT];
         for (int i = 0; i < rippleCount && i < POINT_COUNT; i++) {
             isRipple[order.get(i)] = true;

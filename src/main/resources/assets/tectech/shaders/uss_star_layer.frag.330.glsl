@@ -1,10 +1,13 @@
 #version 330 core
 
-// The USS star surface for ordinary stars: the star's high-resolution main texture x the class core tint (the
-// legacy look) with
-//  * a slow "boiling" warp of the texture lookup (3D noise on the sphere - seam-free, bounded in time),
-//  * limb darkening (multiplicative only, so the hues stay as saturated as the legacy layers),
-//  * a limb color shift toward the class shell color (the color the legacy outer shells used to add).
+// The USS star surface for ordinary stars uses the high-resolution main texture and class core tint.
+//
+// The class core tint has the legacy look.
+//
+// A slow "boiling" warp is applied to the texture lookup with bounded 3D noise on the sphere.
+//
+// Limb darkening is multiplicative. The limb color shift is toward the class shell color.
+//
 // The corona (uss_corona) supplies the glow beyond the rim.
 uniform sampler2D u_Texture;
 uniform vec4 u_Tint;
@@ -19,8 +22,10 @@ in vec2 v_TexCoord;
 in vec3 v_Pos;
 
 // --- uss_noise: hash-based 3D value noise + 4-octave fBm (shared by the USS star shaders) ---
-// Inputs stay small (unit-sphere positions x a few, bounded Lissajous drifts), so the float hash keeps its
-// precision for the whole session - no unbounded time term ever reaches it.
+//
+// Hash inputs use bounded unit-sphere positions and Lissajous drifts.
+//
+// Hash precision remains stable for the whole session.
 layout(location = 0) out vec4 fragColor;
 
 float uss_hash(vec3 p) {
@@ -58,7 +63,7 @@ float uss_fbm(vec3 p) {
     return sum / 0.9375;
 }
 
-// Soft exposure curve: overdriven light rolls off toward white instead of clipping to a flat blob.
+// Overdriven light approaches white. The exposure curve has a soft, non-flat rolloff.
 vec3 uss_tonemap(vec3 c, float exposure) {
     return vec3(1.0) - exp(-c * exposure);
 }
@@ -69,7 +74,7 @@ void main() {
     vec3 v = normalize(u_CameraLocal - v_Pos);
     float mu = clamp(dot(n, v), 0.0, 1.0);
 
-    // Bounded Lissajous drifts animate the warp field (never an unbounded time term in the noise input).
+    // The warp field uses bounded Lissajous drifts. The noise input has bounded values.
     float t = u_Time * 0.004;
     vec3 drift = vec3(sin(t * 1.3), cos(t * 0.9), sin(t * 0.7 + 1.0));
     vec2 warp = vec2(uss_noise(n * 3.0 + drift), uss_noise(n * 3.0 + drift.zxy + 7.1)) - 0.5;

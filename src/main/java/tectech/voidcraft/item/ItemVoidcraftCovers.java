@@ -26,16 +26,16 @@ import tectech.voidcraft.ship.VoidcraftEngineType;
 import tectech.voidcraft.ship.VoidcraftFuel;
 
 /**
- * The Voidcraft cover parts (one subtype per {@link VoidcraftCoverComponent}).
+ * Each Voidcraft cover part is a subtype of {@link VoidcraftCoverComponent}.
  *
  * <p>
- * Use by sneaking + right-click on any face of a Voidcraft hull block (standard GT cover interaction, remove with a
- * crowbar). Each cover adds its stats to the ship and — for the thruster nozzle — thrust, but only when mounted on
- * the ship's REAR face (the assembler side).
+ * A cover is mounted by sneaking and right-clicking a face of a Voidcraft hull block. The cover is removed with a
+ * crowbar. Cover stats are added to the ship. Thruster nozzle thrust is applied when the cover is mounted on the REAR
+ * face of the ship.
  *
  * <p>
- * Icons are the dedicated per-cover art ({@code tectech:iconsets/VC_COVER_*} — the same icons the mounted
- * cover face and the in-flight model use).
+ * Dedicated art is registered through {@code tectech:iconsets/VC_COVER_*}. The mounted cover face and the in-flight
+ * model use the same icons.
  */
 public final class ItemVoidcraftCovers extends Item {
 
@@ -48,12 +48,12 @@ public final class ItemVoidcraftCovers extends Item {
         setCreativeTab(TecTech.creativeTabTecTech);
     }
 
-    /** One cover stack (for recipes and tests). */
+    /** A single cover stack is created for recipes and tests. */
     public static ItemStack stack(VoidcraftCoverComponent cover) {
         return new ItemStack(INSTANCE, 1, cover.getId());
     }
 
-    /** The cover part for a damage value, or null. */
+    /** The cover part is returned for a damage value, or null is returned for an invalid value. */
     public static VoidcraftCoverComponent byDamage(int damage) {
         if (damage < 0 || damage >= VoidcraftCoverComponent.ALL.length) {
             return null;

@@ -1,7 +1,10 @@
 #version 120
 
-// The corona: soft additive glow beyond the star's limb, with outward-streaming noise streamers. Halo stars
-// instead get a thin bright ring hugging the silhouette. The star body's depth hides the quad inside the disc.
+// The corona has a soft additive glow beyond the star's limb.
+//
+// The glow has outward-streaming noise streamers. Halo stars have a thin bright ring at the silhouette.
+//
+// The quad inside the disc is hidden by the star body's depth.
 uniform float u_Time;
 uniform vec3 u_CoreColor;
 uniform vec3 u_ShellColor;
@@ -16,13 +19,14 @@ varying vec2 v_UV;
 void main() {
     float r = length(v_UV);
     if (r >= 1.0) discard;
-    float rn = r / u_Inner; // 1.0 at the star's limb
+    float rn = r / u_Inner; // The star's limb is at 1.0.
     if (rn < 0.9) discard;
     float d = max(rn - 1.0, 0.0);
     vec2 dir = v_UV / max(r, 0.0001);
 
-    // Outward-streaming streamers without an unbounded time term: two copies of the noise slide outward on
-    // phases half a cycle apart and cross-fade, so each one is invisible while it wraps around.
+    // The streamers use bounded phases. Two noise copies cross-fade.
+    //
+    // Each copy is invisible at the wrap point.
     float ph = fract(u_Time * 0.002);
     float ph2 = fract(ph + 0.5);
     float w = abs(1.0 - 2.0 * ph);

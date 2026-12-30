@@ -3,15 +3,7 @@ package tectech.voidcraft.ship;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * Lookup facade over the Voidcraft component catalog.
- *
- * <p>
- * The catalog is declared once in {@link VoidcraftComponent} (pass 23: two placeable full blocks — controller and
- * frame — plus seven cover-only function definitions); this registry centralizes meta-value lookups (the
- * world-scanning code in the Voidcraft Assembler only ever talks to this class) and the assembly-bay-tier →
- * max-component-tier gate.
- */
+/** Component lookups are available for Voidcraft ships. */
 public final class VoidcraftComponentRegistry {
 
     /** Number of catalog entries (the grid-value space: 1..COUNT). */
@@ -46,12 +38,7 @@ public final class VoidcraftComponentRegistry {
     }
 
     /**
-     * The highest component tier an assembler with the given assembly-bay tier may digitize: the bay tier itself
-     * (a tier-1 bay digitizes Mk I / UIV, tier 2 up to Mk II / UMV, tier 3 everything). A bigger bay is the upgrade
-     * path for both the build size and the technology level.
-     *
-     * @param bayTier the formed assembly-bay tier (0 = no bay formed)
-     * @return allowed max component tier (0..MAX_TIER; 0 digitizes nothing)
+     * @param bayTier the formed assembly-bay tier, or 0 when the bay is not formed
      */
     public static int maxTierForBay(int bayTier) {
         return Math.max(0, Math.min(MAX_TIER, bayTier));

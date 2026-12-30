@@ -17,16 +17,13 @@ import cpw.mods.fml.relauncher.SideOnly;
 import tectech.TecTech;
 
 /**
- * A Power Satellite — the infrastructure payload of the Satellite Rail Launcher (the Dyson Swarm pass).
- *
- * <p>
- * A plain stackable item with no block of its own: it rides ship cargo (the hold's infrastructure axis) and is
- * consumed ONE PER LAUNCH by a Satellite Rail Launcher on a station anchored to the star, joining the star's
- * satellite swarm (the Dyson Swarm shell the star renders while satellites are in orbit).
+ * A Power Satellite is the infrastructure payload of the Satellite Rail Launcher. The item is stored in ship cargo and
+ * is consumed once per launch by a launcher on a station anchored to the star. The satellite is added to the swarm at
+ * launch. The swarm is rendered by the star while satellites orbit. The item is stackable and does not place a block.
  */
 public final class ItemVoidcraftSatellite extends Item {
 
-    /** The dedicated 16×16 item icon (also the block-atlas name the inventory model uses). */
+    /** The item icon and block-atlas name used by the inventory model. */
     public static final String ICON_NAME = "tectech:iconsets/VC_ITEM_POWER_SATELLITE";
 
     public static ItemVoidcraftSatellite INSTANCE;
@@ -40,12 +37,12 @@ public final class ItemVoidcraftSatellite extends Item {
         setCreativeTab(TecTech.creativeTabTecTech);
     }
 
-    /** One satellite stack (for the gateway pull + tests). */
+    /** Returns one satellite stack for the gateway pull and tests. */
     public static ItemStack stack() {
         return new ItemStack(INSTANCE, 1);
     }
 
-    /** @return a 64-stack (the creative tab + recipe convenience) */
+    /** Returns a stack for creative and recipe use. */
     public static ItemStack stack(int count) {
         return new ItemStack(INSTANCE, count);
     }

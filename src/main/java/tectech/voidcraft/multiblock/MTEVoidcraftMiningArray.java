@@ -15,12 +15,14 @@ import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import tectech.voidcraft.ship.VoidcraftComponent;
 
 /**
- * The Voidcraft Mining Array — the reference multiblock component (3×3×2): one controller block (the stats
- * carrier) ringed by eight accent panels on its front face, nine plain casing blocks behind.
+ * Represents the Voidcraft Mining Array multiblock.
  *
  * <p>
- * Dormant in-world (its base class runs no recipe); its structure is validated by its own {@link #checkMachine},
- * and the assemblers digitize it (stats included) iff that structure is formed.
+ * The structure is three blocks wide, three blocks tall, and two blocks deep. The structure has one controller, eight
+ * accent panels, and nine plain casing blocks.
+ *
+ * <p>
+ * The base class does not run a recipe. The formed structure is converted into a blueprint with stats.
  */
 public class MTEVoidcraftMiningArray extends MTEVoidcraftMultiblockBase {
 

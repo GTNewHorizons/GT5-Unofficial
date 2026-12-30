@@ -10,20 +10,19 @@ import tectech.voidcraft.ship.VoidcraftComponent;
 import tectech.voidcraft.ship.VoidcraftCoverComponent;
 
 /**
- * Resolves each Voidcraft component's block texture exactly once and caches the result forever.
+ * Resolves and caches each Voidcraft component texture.
  *
  * <p>
- * <b>Why this class exists:</b> {@code Textures.BlockIcons.custom(name)} deduplicates its
- * {@code GTCustomBlockIconContainer}s in a name-keyed map — but {@code GTClient.onLoadComplete} calls
- * {@code Textures.BlockIcons.cleanup()}, which clears that map. Any lookup performed <em>after</em> that
- * (which is exactly when placed blocks are created, via {@code newMetaEntity}, or when a cover is mounted)
- * hands back a <em>fresh</em> container whose icon was never registered — the icon load phase has already
- * run — so {@code getIcon()} returns null and rendering NPEs in {@code GTIconFlipped}.
+ * {@code Textures.BlockIcons.custom(name)} deduplicates icons in a name-keyed map. {@code GTClient.onLoadComplete}
+ * calls {@code Textures.BlockIcons.cleanup()} and clears that map.
  *
  * <p>
- * Therefore: the texture must be resolved once, during the load phase (before the icon registration phase),
- * and that one {@link ITexture} must be reused everywhere forever. This cache is a plain static map that
- * {@code cleanup()} never touches, so it survives.
+ * Placed blocks and mounted covers resolve textures after that cleanup. Their icons were not registered during the icon
+ * load phase, so {@code getIcon()} returns null and rendering fails in {@code GTIconFlipped}.
+ *
+ * <p>
+ * Resolve each {@link ITexture} during the load phase and reuse the cached instance. {@code cleanup()} does not clear
+ * the static maps.
  */
 public final class VoidcraftTextures {
 
@@ -34,20 +33,28 @@ public final class VoidcraftTextures {
     private VoidcraftTextures() {}
 
     /**
-     * PASS 23: the Voidcraft Frame's mostly-transparent framebox texture (a per-face square frame with a
-     * fully-transparent interior — assembled from six faces it reads as a hollow wireframe box).
+     * The Voidcraft Frame texture.
+     *
+     * <p>
+     * Each face is a square frame with a transparent interior. Six faces form a hollow wireframe box.
      */
     public static final String FRAME_ICON_NAME = "tectech:iconsets/VC_FRAME";
 
-    /** The frame-tier block icons (Mk II = UMV, Mk III = UXV); Mk I (UIV) is {@link #FRAME_ICON_NAME}. */
+    /**
+     * The frame-tier block icons use UMV for Mk II and UXV for Mk III.
+     *
+     * <p>
+     * Mk I uses {@link #FRAME_ICON_NAME}.
+     */
     public static final String FRAME_2_ICON_NAME = "tectech:iconsets/VC_FRAME_2";
     public static final String FRAME_3_ICON_NAME = "tectech:iconsets/VC_FRAME_3";
 
     /**
-     * The Mk I / single-family cover icon basenames, in {@link VoidcraftCoverComponent#getId()} order (ids 0..16) —
-     * each cover has its OWN 16×16 icon (pass 24: the old {@code iconsets/EM_DIM_*} names pointed at the IORE
-     * dimension-block planet sheets — 16×64 multi-tile textures, which rendered squashed in-world and made covers
-     * like the armor plate look unrendered).
+     * Mk I and single-family cover icon basenames in {@link VoidcraftCoverComponent#getId()} order.
+     *
+     * <p>
+     * The ids run from 0 through 16. Each cover has a dedicated 16x16 icon. IORE planet sheets have 16x64 multi-tile
+     * layouts.
      */
     private static String baseIcon(VoidcraftCoverComponent mk1) {
         switch (mk1) {
@@ -83,9 +90,11 @@ public final class VoidcraftTextures {
     }
 
     /**
-     * Cover icon basenames in {@link VoidcraftCoverComponent#getId()} order (also exposed for the item icons): the Mk
-     * I and single-family covers use {@link #baseIcon}; a Mk II / Mk III variant has its own art, named after its Mk I
-     * icon plus {@code _MK2} / {@code _MK3} (e.g. {@code VC_COVER_POD_MK3}).
+     * Cover icon basenames in {@link VoidcraftCoverComponent#getId()} order.
+     *
+     * <p>
+     * Mk I and single-family covers use {@link #baseIcon}. Mk II and Mk III variants append {@code _MK2} or
+     * {@code _MK3} to the Mk I basename. The {@code VC_COVER_POD_MK3} basename names a Mk III cargo pod icon.
      */
     public static final String[] COVER_ICON_BASE = coverIconBases();
 
@@ -110,19 +119,21 @@ public final class VoidcraftTextures {
         return names;
     }
 
-    /** The controller's dedicated block icon (pass 24; was a planet-sheet squashed onto its faces). */
+    /** The controller's dedicated block icon. */
     public static final String CONTROLLER_ICON_NAME = "tectech:iconsets/VC_CONTROLLER";
 
-    /** Multiblock component block icons — one dedicated 16×16 icon per entry: {@code VC_MBLK_<entry name>}. */
+    /** Dedicated 16x16 multiblock component icons use this prefix. */
     public static final String MULTIBLOCK_ICON_PREFIX = "tectech:iconsets/VC_MBLK_";
 
     /**
-     * The face texture of a cover part — its own dedicated 16×16 icon (also used as the cover ITEM icon, so the
-     * inventory, the mounted face, and the in-flight model all show the same art).
+     * The cover part has a face texture and an item icon.
      *
      * <p>
-     * The first call must happen during the load phase (see {@link #resolveAll()}); later calls return the cached
-     * instance and must not re-resolve the name.
+     * Each cover has a dedicated 16x16 icon shared by inventory, mounted faces, and in-flight models.
+     *
+     * <p>
+     * The first call must happen during the load phase (see {@link #resolveAll()}). Later calls return the cached
+     * instance.
      */
     public static ITexture coverTexture(VoidcraftCoverComponent cover) {
         return COVER_TEXTURES
@@ -130,24 +141,25 @@ public final class VoidcraftTextures {
     }
 
     /**
-     * The registered block-atlas name of a cover's icon — for client code that needs the {@code IIcon} itself
-     * (UVs) rather than the {@link ITexture} (e.g. the in-flight ship model).
+     * The cover icon has a registered block-atlas name.
+     *
+     * <p>
+     * Client code uses this name for an {@code IIcon} and UVs.
      */
     public static String coverIconName(VoidcraftCoverComponent cover) {
         return COVER_ICON_NAMES[cover.getId()];
     }
 
     /**
-     * The shared block texture of a component, on all faces.
+     * The component has a shared block texture on all faces.
      *
      * <p>
-     * Pass 23/24: the two placeable blocks have their own icons (controller panel, framebox), and the seven
-     * cover-only catalog entries map to their cover part's icon (their face is what a mounted cover shows).
+     * The controller and frame have dedicated icons. Cover-only entries use the icon of the cover part that provides
+     * the entry.
      *
      * <p>
-     * The first call must happen during the load phase (e.g. when registering the component MTEs); that is when
-     * the icon container gets registered. Later calls simply return the cached instance — they must not
-     * re-resolve the name.
+     * The first call must happen during the load phase. Component MTE registration is one such call. Later calls return
+     * the cached instance.
      */
     public static ITexture componentTexture(VoidcraftComponent component) {
         return COMPONENT_TEXTURES.computeIfAbsent(
@@ -156,8 +168,10 @@ public final class VoidcraftTextures {
     }
 
     /**
-     * The registered block-atlas name of a component's icon — for client code that needs the {@code IIcon} itself
-     * (UVs) rather than the {@link ITexture} (e.g. the in-flight ship model).
+     * The component icon has a registered block-atlas name.
+     *
+     * <p>
+     * Client code uses this name for an {@code IIcon} and UVs.
      */
     public static String componentIconName(VoidcraftComponent component) {
         return resolveComponentIconName(component);
@@ -177,13 +191,13 @@ public final class VoidcraftTextures {
             return FRAME_3_ICON_NAME;
         }
         if (c == VoidcraftComponent.RESERVED_20) {
-            return FRAME_ICON_NAME; // the retired frame slot: inert, never placed
+            return FRAME_ICON_NAME; // retired frame slot is inert and is never placed
         }
         if (c.isMultiblock()) {
-            // Multiblock component block — its own dedicated 16×16 icon (VC_MBLK_<entry name>)
+            // Multiblock components use dedicated 16x16 icons named VC_MBLK_ plus the entry name.
             return MULTIBLOCK_ICON_PREFIX + c.name();
         }
-        // cover-only catalog entry — the icon of the cover part that provides this function
+        // Cover-only entries use the icon of the cover part that provides the function.
         for (VoidcraftCoverComponent cover : VoidcraftCoverComponent.ALL) {
             if (cover.getMirroredComponent() == c) {
                 return COVER_ICON_NAMES[cover.getId()];
@@ -193,11 +207,11 @@ public final class VoidcraftTextures {
     }
 
     /**
-     * Resolves every component and cover texture up front.
+     * Resolves every component and cover texture during the load phase.
      *
      * <p>
-     * Must be called during the load phase — before the icon registration phase — so the icon containers are
-     * actually registered. Idempotent; later calls only return cached textures.
+     * Call this method before the icon registration phase so the icon containers are registered. Later calls reuse
+     * cached textures.
      */
     public static void resolveAll() {
         for (VoidcraftComponent component : VoidcraftComponent.ALL) {

@@ -54,20 +54,7 @@ import tectech.voidcraft.ship.VoidcraftConstants;
 import tectech.voidcraft.ship.VoidcraftNbt;
 import tectech.voidcraft.uss.USSProgram;
 
-/**
- * What the Voidcraft Assembler and the Voidbase Assembler share: an assembly bay (see {@link AssemblyBayLayout})
- * whose controller looks out over the bay's build volume, scans it, validates the placed parts — full blocks plus the
- * covers on their faces — digitizes the build into an item and clears the part blocks.
- *
- * <p>
- * The subclasses supply the bay kind, the build rules ({@link #blueprintOf}, {@link #validateBuild}) and the item
- * the build becomes ({@link #outputItem}).
- *
- * <p>
- * The controller screen ({@link AssemblerGui}) shows the build live: a hologram, its stats and every problem that
- * keeps it from being digitized. The server builds that view from a scan at most once a second
- * ({@link #readout()}).
- */
+/** The assembler machine has build, scan, and digitizing behavior. */
 public abstract class MTEAssemblerBase extends TTMultiblockBase implements ISurvivalConstructable {
 
     private static final Logger LOGGER = LogManager.getLogger("Voidcraft Assembler");
@@ -78,17 +65,12 @@ public abstract class MTEAssemblerBase extends TTMultiblockBase implements ISurv
     /** Foreign blocks listed by name in the readout (the rest are counted). */
     private static final int MAX_FOREIGN_LISTED = 4;
 
-    /** The formed bay tier (1..3; 0 = not formed) - it sets the build volume. Persisted. */
     protected int bayTier = 0;
 
     // Digitized-but-not-yet-output build (persisted across chunk reloads)
     private @Nullable VoidcraftBlueprint pendingBuild;
     private long pendingCreatedAt;
 
-    /**
-     * The controller's stored program captured from the scanned build volume — written into the digitized item's NBT
-     * ({@link VoidcraftNbt#TAG_PROGRAM}) at output. Null = the controller had no program.
-     */
     private @Nullable NBTTagList pendingProgram;
 
     private @Nullable AssemblerReadout readout;
@@ -102,12 +84,10 @@ public abstract class MTEAssemblerBase extends TTMultiblockBase implements ISurv
         super(aName);
     }
 
-    // region what the subclasses supply
+    // region subclass contract
 
-    /** The assembly bay kind (it sets the build volume per tier). */
     protected abstract AssemblyBayLayout.Kind kind();
 
-    /** True for the Voidbase Assembler (station rules; drives the client visuals and the screen). */
     public abstract boolean isBaseAssembler();
 
     /** Build the blueprint of the scanned grids (ship or base rules). */
@@ -120,7 +100,6 @@ public abstract class MTEAssemblerBase extends TTMultiblockBase implements ISurv
     /** The item a digitized build becomes. */
     protected abstract ItemStack outputItem(VoidcraftBlueprint build, long createdAt, @Nullable NBTTagList program);
 
-    /** The machine type line and the guide page of the tooltip. */
     protected abstract String machineTypeKey();
 
     protected abstract String guidePage();
@@ -138,25 +117,18 @@ public abstract class MTEAssemblerBase extends TTMultiblockBase implements ISurv
         checkHasOutputBus(errors);
     }
 
-    /** The build volume's width at the current bay tier (tier 1 while unformed). */
     protected int scanWidth() {
         return kind().interior(Math.max(1, bayTier));
     }
 
-    /** The build volume's height at the current bay tier. */
     protected int scanHeight() {
         return kind().interior(Math.max(1, bayTier));
     }
 
-    /** The build volume's depth at the current bay tier. */
     protected int scanDepth() {
         return kind().depth(Math.max(1, bayTier));
     }
 
-    /**
-     * Highest component tier this assembler may digitize: its formed assembly-bay tier (tier-1 bay = Mk I / UIV,
-     * tier 2 = up to Mk II / UMV, tier 3 = everything).
-     */
     protected int maxComponentTier() {
         return VoidcraftComponentRegistry.maxTierForBay(bayTier);
     }
@@ -166,7 +138,9 @@ public abstract class MTEAssemblerBase extends TTMultiblockBase implements ISurv
         return mMaxProgresstime > 0 && mProgresstime < mMaxProgresstime;
     }
 
-    /** @return the digitizing progress in permille (0 when idle) */
+    /**
+     * @return the digitizing progress in permille (0 when idle)
+     */
     public int digitizeProgressPermille() {
         return isDigitizing() ? (int) (1000L * mProgresstime / mMaxProgresstime) : 0;
     }
@@ -181,10 +155,6 @@ public abstract class MTEAssemblerBase extends TTMultiblockBase implements ISurv
         return (long) parts * VoidcraftConstants.DIGITIZE_EU_PER_CELL;
     }
 
-    /**
-     * World position of the scan cell at (i, j, depth): i/j across the front face (centred on the controller), depth
-     * along the facing direction.
-     */
     private Vec3Impl scanCell(int i, int j, int depth) {
         Vec3Impl base = getPos();
         ForgeDirection front = getBaseMetaTileEntity().getFrontFacing();
@@ -210,13 +180,10 @@ public abstract class MTEAssemblerBase extends TTMultiblockBase implements ISurv
 
     // region scan
 
-    /** One scan of the build volume. */
     private static final class VolumeScan {
 
-        /** The build (untrimmed, foreign blocks left out); null when the grids were rejected. */
         @Nullable
         VoidcraftBlueprint blueprint;
-        /** A copy of the controller's program when it is a valid one, else null. */
         @Nullable
         NBTTagList program;
         /** The multiblock component controllers found (for the audit). */
@@ -227,16 +194,6 @@ public abstract class MTEAssemblerBase extends TTMultiblockBase implements ISurv
         boolean hasParts;
     }
 
-    /**
-     * Scan the build volume in front of the machine's front face.
-     *
-     * <p>
-     * Captures each part block (and its facing) plus every Voidcraft cover mounted on any of its six faces — covers
-     * are part of the build and contribute their stats. Multiblock component blocks (their own GT multiblocks) are
-     * captured too; each multiblock controller found is collected for the audit, which applies the component's stats
-     * only when its own structure is formed. Blocks that are neither air nor a Voidcraft part are left out of the grid
-     * and recorded as foreign — any foreign block fails the digitize.
-     */
     private VolumeScan scanVolume() {
         VolumeScan scan = new VolumeScan();
         World world = getBaseMetaTileEntity().getWorld();
@@ -293,9 +250,6 @@ public abstract class MTEAssemblerBase extends TTMultiblockBase implements ISurv
                             for (int worldSide = 0; worldSide < 6; worldSide++) {
                                 Cover cover = coverable.getCoverAtSide(ForgeDirection.getOrientation(worldSide));
                                 if (cover instanceof CoverVoidcraftComponent vc && vc.getComponent() != null) {
-                                    // The cover's side is stored in GRID space (the blueprint's depth axis is the
-                                    // assembler's front, not a world axis), so "back face" is the same grid side no
-                                    // matter which way the assembler itself faces.
                                     coverGrid[idx * 6 + VoidcraftBlueprint
                                         .toGridSide(front.offsetX, front.offsetY, front.offsetZ, worldSide)] = (byte) vc
                                             .getComponent()
@@ -304,8 +258,6 @@ public abstract class MTEAssemblerBase extends TTMultiblockBase implements ISurv
                             }
                         }
                     } else {
-                        // A multiblock component controller — its stats only count when its own structure is
-                        // formed (the audit forces the structure check).
                         scan.controllers.add(new MultiblockControllerRef(scanned, mte, mte.getBaseMetaTileEntity()));
                     }
                 }
@@ -319,7 +271,6 @@ public abstract class MTEAssemblerBase extends TTMultiblockBase implements ISurv
         return scan;
     }
 
-    /** The name a foreign block shows under (its item's name where it has one). */
     private static String blockName(World world, Block block, int x, int y, int z) {
         try {
             Item item = Item.getItemFromBlock(block);
@@ -332,10 +283,6 @@ public abstract class MTEAssemblerBase extends TTMultiblockBase implements ISurv
         }
     }
 
-    /**
-     * Clear the part blocks of a digitized build from the world (only cells that still hold a Voidcraft part MTE —
-     * classic full blocks or multiblock component blocks — so foreign blocks placed meanwhile are never destroyed).
-     */
     private void clearBuildBlocks() {
         World world = getBaseMetaTileEntity().getWorld();
         int width = scanWidth(), height = scanHeight(), depth = scanDepth();
@@ -368,8 +315,6 @@ public abstract class MTEAssemblerBase extends TTMultiblockBase implements ISurv
             pendingProgram = null;
             return SimpleCheckRecipeResult.ofFailure("voidcraft_scan_failed");
         }
-        // The multiblock components found in the volume: force each controller's own structure check, then audit
-        // (unformed structure / structure reaching beyond the volume → the scan fails with that error key).
         List<String> multiblockErrors = VoidcraftMultiblockRegistry.auditScan(scan.blueprint, scan.controllers);
         if (!multiblockErrors.isEmpty()) {
             pendingProgram = null;
@@ -392,7 +337,7 @@ public abstract class MTEAssemblerBase extends TTMultiblockBase implements ISurv
         mEUt = (int) -euPerTick;
         mEfficiencyIncrease = 10000;
         mMaxProgresstime = ticks;
-        readout = null; // the screen shows the digitize at once
+        readout = null;
         return SimpleCheckRecipeResult.ofSuccess("voidcraft_digitizing");
     }
 
@@ -403,9 +348,6 @@ public abstract class MTEAssemblerBase extends TTMultiblockBase implements ISurv
             afterRecipeCheckFailed();
             return;
         }
-        // The blocks are cleared NOW, but the blueprint was captured when digitizing started: re-scan and refuse to
-        // emit (and to clear anything) if the volume changed in between — blocks mined back out would otherwise be
-        // duplicated into the build, and blocks added meanwhile would be deleted without being part of it.
         VolumeScan current = scanVolume();
         if (current.blueprint == null || current.foreignCount > 0 || !pendingBuild.equals(current.blueprint.trim())) {
             LOGGER.warn("[Voidcraft] assembler: the build volume changed while digitizing — nothing digitized");
@@ -434,13 +376,8 @@ public abstract class MTEAssemblerBase extends TTMultiblockBase implements ISurv
 
     // region controller screen
 
-    /**
-     * The live view of the build volume for the controller screen: rebuilt from a fresh scan at most once a second
-     * (server side; the screen syncs it).
-     */
     public AssemblerReadout readout() {
         if (getBaseMetaTileEntity().isClientSide()) {
-            // the screen shows the server's readout; the client copy never scans (or forces structure checks)
             return readout != null ? readout : AssemblerReadout.empty();
         }
         long now = getBaseMetaTileEntity().getWorld()
@@ -467,7 +404,6 @@ public abstract class MTEAssemblerBase extends TTMultiblockBase implements ISurv
             if (scan.blueprint == null) {
                 errors.add(new Problem("voidcraft_scan_failed"));
             } else {
-                // The rules depend on the bay tier: an unformed bay has none to check against yet.
                 if (mMachine) {
                     for (String key : VoidcraftMultiblockRegistry.auditScan(scan.blueprint, scan.controllers)) {
                         errors.add(new Problem(key));
@@ -514,7 +450,7 @@ public abstract class MTEAssemblerBase extends TTMultiblockBase implements ISurv
 
     // endregion
 
-    // region client visuals (scan wireframe / scanning planes / preview hologram — see RenderVoidcraftAssembler)
+    // region client visuals (scan wireframe / scanning planes / preview hologram, see RenderVoidcraftAssembler)
 
     /**
      * The visuals' state, synced to the client in the machine's update byte: bit 0 formed, bit 1 digitizing, bits 2-3
@@ -541,8 +477,6 @@ public abstract class MTEAssemblerBase extends TTMultiblockBase implements ISurv
     @Override
     public void onPostTick(IGregTechTileEntity aBaseMetaTileEntity, long aTick) {
         super.onPostTick(aBaseMetaTileEntity, aTick);
-        // The visuals are drawn by the client from its own copy of the machine (the server syncs the state byte), so
-        // they show on dedicated servers too.
         if (aBaseMetaTileEntity.isClientSide()) {
             AssemblerVisuals.publish(
                 this,
@@ -630,7 +564,6 @@ public abstract class MTEAssemblerBase extends TTMultiblockBase implements ISurv
         return AssemblyBayStructure.tooltip(kind(), translateToLocal(machineTypeKey()), guidePage());
     }
 
-    /** The controller sits in the white hull of the control room's window wall (the TecTech screen on its front). */
     @Override
     public ITexture[] getTexture(IGregTechTileEntity aBaseMetaTileEntity, ForgeDirection side, ForgeDirection facing,
         int colorIndex, boolean aActive, boolean aRedstone) {
@@ -642,7 +575,6 @@ public abstract class MTEAssemblerBase extends TTMultiblockBase implements ISurv
         return new ITexture[] { hull };
     }
 
-    /** The hologram projector builds the control room plus the bay of the tier its stack size asks for (1..3). */
     @Override
     public void construct(ItemStack stackSize, boolean hintsOnly) {
         AssemblyBayLayout.Piece room = AssemblyBayLayout.roomPiece(kind());
@@ -689,9 +621,6 @@ public abstract class MTEAssemblerBase extends TTMultiblockBase implements ISurv
 
     @Override
     public boolean getDefaultHasMaintenanceChecks() {
-        // Like the Gateway/Bay: no meaningful energy flow in the vertical slice → the maintenance (damage/repair)
-        // system does not apply and a maintenance hatch would have nothing to service. Existing issues are
-        // auto-fixed on load.
         return false;
     }
 

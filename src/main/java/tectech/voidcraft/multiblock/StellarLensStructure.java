@@ -1,18 +1,13 @@
 package tectech.voidcraft.multiblock;
 
 /**
- * The Stellar Lens's structure definition as plain shape data (kept free of MTE references so the cell-count and
- * anchor invariants are testable in a bare JVM).
- *
- * <p>
- * The shape is authored as {@code shape[y][z]}: one row-string per vertical layer (y, bottom to top), each string
- * one depth slice of that layer (z, front plane to back), the string's characters the x axis (left to right) —
- * the same transpose convention as the other Voidcraft structures. {@code A} = the plain casing block,
- * {@code ~} = the controller anchor (the machine block itself, bottom-center).
- *
- * <p>
- * 7 wide × 12 tall × 7 deep: 588 cells = 1 controller + 587 casings. A WORLD-ONLY structure (built in-world
- * around a star; the assemblers reject a blueprint containing it); a passive visual around the star.
+ * {@link StellarLensStructure} defines the Stellar Lens structure as plain shape data for bare-JVM tests. The shape is
+ * indexed as {@code shape[y][z]}. The y axis is oriented from bottom to top. The z axis is oriented from front to back.
+ * Each string is oriented along x from left to right. {@code A} is the plain casing block, and {@code ~} is the
+ * controller anchor at bottom center. The structure is 7 blocks wide. The structure is 12 blocks tall. The structure is
+ * 7 blocks deep. The structure contains 588 cells. One cell is the controller, and 587 cells are casings. The structure
+ * is world-only and built in-world around a star. Blueprints containing the structure are rejected by assemblers. The
+ * structure is a passive visual around the star.
  */
 public final class StellarLensStructure {
 
@@ -30,16 +25,18 @@ public final class StellarLensStructure {
         { "AAAAAAA", "AAAAAAA", "AAAAAAA", "AAAAAAA", "AAAAAAA", "AAAAAAA", "AAAAAAA" },
         { "AAAAAAA", "AAAAAAA", "AAAAAAA", "AAAAAAA", "AAAAAAA", "AAAAAAA", "AAAAAAA" } };
 
-    /** Total structure cell count (every shape character, anchor included): 1 controller + 587 casings. */
+    /** The expected cell count includes every shape character and the anchor. */
     public static final int EXPECTED_CELLS = countCells(RAW_SHAPE);
 
-    /** The anchor ({@code ~}) cell's offset from the machine position: bottom-center (x 3, y 0, z 3). */
+    /**
+     * The {@code ~} anchor is at the bottom center. The anchor offset is x 3, y 0, z 3.
+     */
     public static final int[] ANCHOR = findAnchor(RAW_SHAPE);
 
     private StellarLensStructure() {}
 
     /**
-     * @return the total cell count of a shape (every character of every slice, including the anchor)
+     * Returns the total cell count of a shape. Every shape character and the anchor are included.
      */
     public static int countCells(String[][] shape) {
         int count = 0;
@@ -70,10 +67,10 @@ public final class StellarLensStructure {
     }
 
     /**
-     * The anchor ({@code ~}) cell's offset from the machine position, as (x, y, z): x = character index (left to
-     * right), y = layer index (bottom to top), z = slice index (front to back).
+     * Returns the anchor offset as x, y, z. The x axis is oriented from left to right. The y axis is oriented from
+     * bottom to top. The z axis is oriented from front to back.
      *
-     * @throws IllegalStateException when the shape has no anchor, or more than one
+     * @throws IllegalStateException if the shape has zero or multiple anchors
      */
     public static int[] findAnchor(String[][] shape) {
         int[] anchor = null;

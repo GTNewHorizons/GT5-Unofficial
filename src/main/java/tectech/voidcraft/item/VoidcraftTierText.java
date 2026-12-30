@@ -5,12 +5,12 @@ import net.minecraft.util.EnumChatFormatting;
 import gregtech.api.enums.GTValues;
 import tectech.voidcraft.ship.VoidcraftTier;
 
-/** Tooltip text for a {@link VoidcraftTier}: the mark plus its voltage in GregTech's tier colour. */
+/** Formats a {@link VoidcraftTier} mark and voltage in GregTech tier colors. */
 public final class VoidcraftTierText {
 
     private VoidcraftTierText() {}
 
-    /** "Mk II (UMV)" with the voltage in its GregTech tier colour, the rest in the given base colour. */
+    /** Formats the tier mark and voltage, using the GregTech tier color for the voltage. */
     public static String label(VoidcraftTier tier, EnumChatFormatting base) {
         return base + tier.mark()
             + " ("
@@ -21,7 +21,7 @@ public final class VoidcraftTierText {
             + ")";
     }
 
-    /** {@link #label(VoidcraftTier, EnumChatFormatting)} for a tier level (1..3), in gray. */
+    /** Formats a tier level from 1 to 3 in gray. */
     public static String label(int level) {
         return label(VoidcraftTier.of(level), EnumChatFormatting.GRAY);
     }

@@ -5,8 +5,10 @@ import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import tectech.voidcraft.ship.VoidcraftComponent;
 
 /**
- * A multiblock component controller found in the assembler's scan volume — its catalog entry and its in-world
- * MTE (the assemblers force the controller's own structure check on this tile during the scan audit).
+ * The assembler scan has a reference to each multiblock component controller.
+ *
+ * <p>
+ * The reference has the catalog entry, MTE, and tile.
  */
 public final class MultiblockControllerRef {
 

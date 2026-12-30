@@ -10,21 +10,20 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 
 /**
- * The star-expiry yield waiting for a Storage Bay (plain Java, testable on the bare JVM).
+ * The star-expiry yield waiting for a Storage Bay is plain Java and testable in a bare JVM.
  *
  * <p>
- * A dying star pays out millions of mB of Molten SpaceTime and Universium at once — far more than an output hatch
- * holds. The yield is therefore never pushed into hatches: it is held here, on the Eye of Harmony (saved with the
- * world), and handed to the Storage Bays docked on the structure as fast as they take it (their output hatches first,
- * then their fluid pool). Nothing is ever voided: what no bay takes stays here until one does, across star lives.
+ * A dying star has a payout of millions of mB of Molten SpaceTime and Universium at once. The payout exceeds an output
+ * hatch capacity. The yield is stored here on the Eye of Harmony and saved with the world. Docked Storage Bays take the
+ * yield through their output hatches first and then their fluid pools.
  *
  * <p>
- * Entries are keyed like the bay's fluid pool: a GT material name, prefixed {@code molten:} for the molten form (see
- * {@link #molten}).
+ * Yield remains here until a bay accepts the yield, including across star lives. Entries are keyed like the bay fluid
+ * pool: a GT material name, prefixed {@code molten:} for the molten form. See {@link #molten}.
  */
 public final class USSYieldBuffer {
 
-    /** The key prefix of a material's molten form. */
+    /** The key prefix is for a material's molten form. */
     public static final String MOLTEN_PREFIX = "molten:";
 
     private static final String TAG_ENTRIES = "vc_yield";
@@ -33,12 +32,12 @@ public final class USSYieldBuffer {
 
     private final Map<String, Long> pending = new LinkedHashMap<>();
 
-    /** @return the key of a material's molten form ({@code molten:<name>}) */
+    /** The method returns the key of a material's molten form, {@code molten:<name>}. */
     public static String molten(String materialName) {
         return MOLTEN_PREFIX + materialName;
     }
 
-    /** Add a yield (merges with what is already waiting of the same fluid). */
+    /** A yield is added and merged with the same fluid already waiting. */
     public void add(String key, long amount) {
         if (key == null || key.isEmpty() || amount <= 0L) {
             return;
@@ -47,11 +46,14 @@ public final class USSYieldBuffer {
     }
 
     /**
-     * Hand the waiting yield to a taker: for every entry, the taker accepts what it can (its return value, clamped
-     * to the offered amount) and the rest keeps waiting.
+     * The waiting yield is handed to a taker.
      *
-     * @param taker (key, amount) → mB accepted
-     * @return the mB handed over in total
+     * <p>
+     * For every entry, the taker accepts an amount clamped to the offered amount. The unaccepted remainder keeps
+     * waiting.
+     *
+     * @param taker a function from key and amount to mB accepted
+     * @return the total mB handed over by the taker
      */
     public long drain(ToLongBiFunction<String, Long> taker) {
         long moved = 0L;
@@ -75,7 +77,7 @@ public final class USSYieldBuffer {
         return pending.isEmpty();
     }
 
-    /** @return the waiting yield by key (read-only) */
+    /** The method returns the waiting yield by key as a read-only map. */
     public Map<String, Long> entries() {
         return Collections.unmodifiableMap(pending);
     }

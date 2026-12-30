@@ -54,48 +54,44 @@ import tectech.voidcraft.uss.USSPlanetCatalog;
 import tectech.voidcraft.uss.USSStarCatalog;
 
 /**
- * Voidcraft loader (the EoH rework).
+ * The Voidcraft loader registers items, machines, covers, and fuel fluids.
  *
  * <p>
  * Wired into {@code MainLoader}:
  * <ul>
  * <li>preLoad — cover item registration + cover item→component registry</li>
- * <li>load — the two full-block MTEs (controller + frame), the 8 covers, the Voidcraft Assembler MTE, and
- * the Unstable Solar System MTE</li>
- * <li>postLoad — the fuel fluids (the engine tank fluids + the reactor launch fee fluids — the load phase runs
- * before BartWorks' Werkstoff fluid registration, which is declared after:tectech)</li>
+ * <li>load — the two full-block MTEs (controller + frame), the 8 covers, the Voidcraft Assembler MTE, and the Unstable
+ * Solar System MTE</li>
+ * <li>postLoad — the fuel fluids (the engine tank fluids + the reactor launch fee fluids — the load phase runs before
+ * BartWorks' Werkstoff fluid registration, which is declared after:tectech)</li>
  * </ul>
  *
  * <p>
- * Covers are the PRIMARY components — all ship functionality comes from them. The only
- * placeable full blocks are the Voidcraft Controller and the Voidcraft Frame (a
- * mostly-transparent framebox). Full blocks live on the standard GT machine block (wrench-facing, per-face
- * texture slots, six cover slots); the assembler scan picks blocks + covers up.
+ * Covers are the primary ship components. The controller and frame are placeable full blocks. Full blocks use the
+ * standard GT machine block. The assembler scan reads blocks and covers.
  *
  * <p>
- * Recipes are intentionally absent: creative-mode testing is the working loop (standing user directive —
- * ignore recipes until explicitly asked).
+ * Recipes are absent for creative-mode testing.
  *
  * <p>
- * Master switch: {@code config/voidcraft.cfg} → {@code enabled=false} unregisters the whole module (see
- * {@link VoidcraftConfig}).
+ * Module registration is disabled by {@code enabled=false}. See {@link VoidcraftConfig}.
  *
  * <p>
- * No legacy Eye of Harmony class is touched here; this is a fully parallel machine.
+ * The legacy Eye of Harmony classes are unchanged.
  */
 public final class VoidcraftLoader {
 
     /**
      * The invisible ship-hologram block (docked ship above the gateway / ship in flight above the USS anchor). Created
-     * in the load phase; the block self-registers with Forge in its constructor.
+     * in the load phase. the block self-registers with Forge in its constructor.
      */
     public static BlockVoidcraftShipRender sBlockVoidcraftShipRender;
 
     /**
-     * The placeable full blocks have creative-tab items (controller + the three frame tiers) — every other
-     * classic function ships as a cover (see {@link ItemVoidcraftCovers}). The multiblock component entries
-     * (mining array controller + casings) register in {@link #registerMultiblockMTEs()}. The entry array is
-     * indexed by component meta.
+     * The placeable full blocks have creative-tab items (controller + the three frame tiers). every other classic
+     * function ships as a cover (see {@link ItemVoidcraftCovers}). The multiblock component entries (mining array
+     * controller + casings) register in {@link #registerMultiblockMTEs()}. The entry array is indexed by component
+     * meta.
      */
     private static final CustomItemList[] COMPONENT_ENTRIES = { CustomItemList.VoidcraftComponent_Controller, null,
         CustomItemList.VoidcraftComponent_Frame, null, null, null, null, null, null, null, null,
@@ -112,12 +108,10 @@ public final class VoidcraftLoader {
     private VoidcraftLoader() {}
 
     /**
-     * The machine-block item of a placeable component (the classic full blocks + the multiblock components) —
-     * for the voidbase assembler's parts list (the "block.<entry>" keys).
+     * Returns the placed block item for a placeable component.
      *
      * @param component the catalog entry
-     * @return the placed block's item, or null for cover-only entries (their parts list keys resolve through the
-     *         cover item instead)
+     * @return the placed block item, or null for a cover-only entry
      */
     @Nullable
     public static ItemStack blockItem(VoidcraftComponent component) {
@@ -142,12 +136,10 @@ public final class VoidcraftLoader {
             return;
         }
 
-        // The digitized ship item (non-stackable, NBT payload)
         ItemVoidcraft.run();
         CustomItemList.Voidcraft.set(ItemVoidcraft.INSTANCE);
         TecTech.LOGGER.info("Voidcraft item registered");
 
-        // The digitized Voidbase blueprint item (non-stackable, REUSABLE, NBT payload)
         ItemVoidbaseBlueprint.run();
         CustomItemList.VoidbaseBlueprint.set(ItemVoidbaseBlueprint.INSTANCE);
         TecTech.LOGGER.info("Voidbase blueprint item registered");
@@ -161,19 +153,13 @@ public final class VoidcraftLoader {
         VoidcraftCoverRegistry.markReady();
         TecTech.LOGGER.info("Voidcraft covers registered");
 
-        // The Power Satellite — the Satellite Rail Launcher's infrastructure payload (a plain item that rides
-        // ship cargo; no recipe, creative loop).
         ItemVoidcraftSatellite.run();
         CustomItemList.PowerSatellite.set(ItemVoidcraftSatellite.INSTANCE);
         TecTech.LOGGER.info("Power Satellite item registered");
 
-        // The infrastructure components — the constructor-built shells' builder payloads (plain items that ride
-        // ship cargo; no recipe, creative loop).
         ItemVoidcraftInfraComponent.run();
         TecTech.LOGGER.info("Infrastructure component items registered");
 
-        // Debug tool (item → effect registry): right-clicked on the UnstableSolarSystem machine, it injects a
-        // fixed fraction of the star's satellite capacity into the Dyson Swarm (no resource cost).
         ItemVoidcraftDebugDysonSwarm.run();
         VoidcraftDebugEffectRegistry.register(ItemVoidcraftDebugDysonSwarm.INSTANCE, (machine, player) -> {
             long capacity = machine.starSatelliteCapacity();
@@ -196,9 +182,6 @@ public final class VoidcraftLoader {
         });
         TecTech.LOGGER.info("Dyson Swarm debug item registered");
 
-        // Debug tool (item → effect registry): right-clicked on the UnstableSolarSystem machine, each injects a
-        // fixed fraction of its shell's capacity into the matching infrastructure shell (no resource cost) — the
-        // Stabilizer one also reveals the ripple it builds on (the first not-fully-built shell's ripple).
         ItemVoidcraftDebugInfraShell.run();
         VoidcraftDebugEffectRegistry
             .register(ItemVoidcraftDebugInfraShell.INJECTOR, (machine, player) -> debugInjectorEffect(player, machine));
@@ -210,9 +193,6 @@ public final class VoidcraftLoader {
             (machine, player) -> debugInfraShellInject(player, machine, USSInfraBuild.LENS, "lens"));
         TecTech.LOGGER.info("Infrastructure shell debug items registered");
 
-        // Debug tool (item → effect registry): right-clicked on the UnstableSolarSystem machine, it depletes a
-        // fixed fraction of the star's PRIMARY material reserve — the stellar evolution's depletion read (no
-        // resource cost).
         ItemVoidcraftDebugStarDepletion.run();
         VoidcraftDebugEffectRegistry.register(ItemVoidcraftDebugStarDepletion.INSTANCE, (machine, player) -> {
             long depleted = machine.debugDepleteStarPrimary(ItemVoidcraftDebugStarDepletion.DEPLETE_FRACTION);
@@ -234,9 +214,6 @@ public final class VoidcraftLoader {
         });
         TecTech.LOGGER.info("Star depletion debug item registered");
 
-        // Debug tools (item → effect registry): right-clicked on the UnstableSolarSystem machine — reveal random
-        // ripple points, set the star's size to the injector's cap, set the remaining lifespan, or force the
-        // star's expiry now (no resource cost).
         ItemVoidcraftDebugStarControl.run();
         VoidcraftDebugEffectRegistry.register(
             ItemVoidcraftDebugStarControl.RIPPLE_SCAN,
@@ -255,23 +232,21 @@ public final class VoidcraftLoader {
         // Star + planet DEFINITION catalogs (the registration-based passes): populate the bare-JVM registries that
         // USSPlanets.generate / USSPlanets.sampleStarSize / USSRipples.generate / USSShipCargo consult for planet
         // count, planet pools, star size ranges and ripple ranges. MUST run before any USS is ignited, scanned, or
-        // rendered — an empty USSPlanetRegistry makes USSPlanets.generate throw (no planets) and an empty
+        // rendered. an empty USSPlanetRegistry makes USSPlanets.generate throw (no planets) and an empty
         // USSStarRegistry degrades star size/ripple range to defensive defaults. (The unit tests register these in
-        // setUp; production has to do it here.)
+        // setUp. production has to do it here.)
         USSStarCatalog.registerAll();
         USSPlanetCatalog.registerAll();
         TecTech.LOGGER.info("Voidcraft star + planet catalogs registered");
     }
 
     /**
-     * One infrastructure-shell debug effect: injects 10% of the shell's capacity into the matching shell (the
-     * star's shell for the Injector / Lens, the next ripple's shell for the Stabilizer — which the effect
-     * reveals) and reports the result to the player.
+     * The infrastructure shell debug effect updates shell capacity. The result is sent to the player.
      *
      * @param player  the player who right-clicked
      * @param machine the machine right-clicked
-     * @param type    the infrastructure shell's type
-     * @param langKey the debug item's lang key prefix (name stem)
+     * @param type    the infrastructure shell type
+     * @param langKey the debug item language key prefix
      */
     private static void debugInfraShellInject(EntityPlayer player, MTEUnstableSolarSystem machine, int type,
         String langKey) {
@@ -287,7 +262,7 @@ public final class VoidcraftLoader {
             return;
         }
         if (!starShell && index < 0) {
-            // Stabilizer with an ignited star but no next ripple: every ripple's shell is already full.
+            // all ripple shells are full at this point
             player.addChatMessage(
                 new ChatComponentText(
                     StatCollector.translateToLocal("tt.voidcraft_debug_" + langKey + "_shell.saturated")));
@@ -325,10 +300,7 @@ public final class VoidcraftLoader {
     }
 
     /**
-     * The Stellar Injector's debug effect: while the star's shell is not fully built, one click injects 10% of the
-     * shell's capacity (the usual shell debug path); once the shell is fully built, each click runs ONE cycle of
-     * the size step — the star's size jumps one step toward the 1.5× cap (the injector's buffer is bypassed; the
-     * debug item is free).
+     * The Stellar Injector debug effect updates the star shell or star size. The result is sent to the player.
      *
      * @param player  the player who right-clicked
      * @param machine the machine right-clicked
@@ -359,8 +331,7 @@ public final class VoidcraftLoader {
     }
 
     /**
-     * The ripple scanner's debug effect: reveals up to {@link ItemVoidcraftDebugStarControl#RIPPLES_PER_CLICK}
-     * random unrevealed ripple points and reports the result to the player.
+     * The ripple scanner debug effect updates the revealed ripple points. The result is sent to the player.
      *
      * @param player  the player who right-clicked
      * @param machine the machine right-clicked
@@ -385,8 +356,7 @@ public final class VoidcraftLoader {
     }
 
     /**
-     * The star-size setter's debug effect: sets the star's size to the injector's cap and reports the result to
-     * the player.
+     * The star-size debug effect updates the star size. The result is sent to the player.
      *
      * @param player  the player who right-clicked
      * @param machine the machine right-clicked
@@ -409,8 +379,7 @@ public final class VoidcraftLoader {
     }
 
     /**
-     * The lifespan setter's debug effect: sets the star's remaining lifespan to
-     * {@link ItemVoidcraftDebugStarControl#LIFESPAN_SECONDS} seconds and reports the result to the player.
+     * The lifespan debug effect updates the remaining star lifespan. The result is sent to the player.
      *
      * @param player  the player who right-clicked
      * @param machine the machine right-clicked
@@ -428,8 +397,7 @@ public final class VoidcraftLoader {
     }
 
     /**
-     * The expiry trigger's debug effect: forces the star's expiry on the spot (the expiry pipeline runs
-     * immediately) and reports the result to the player.
+     * The expiry debug effect updates the star state. The result is sent to the player.
      *
      * @param player  the player who right-clicked
      * @param machine the machine right-clicked
@@ -453,25 +421,21 @@ public final class VoidcraftLoader {
             return;
         }
 
-        // Resolve every component/cover texture NOW (load phase, before the icon registration phase) so the
-        // icon containers get registered. Any later lookup (placed blocks via newMetaEntity, mounted covers)
-        // must hit this cache — re-resolving by name after GTClient.onLoadComplete's cleanup() would create
-        // unregistered containers and NPE at render time.
+        // Resolve every component/cover texture NOW (load phase, before the icon registration phase) so the icon
+        // containers get registered. Any later lookup (placed blocks via newMetaEntity, mounted covers) must hit this
+        // cache. re-resolving by name after GTClient.onLoadComplete's cleanup() would create unregistered containers
+        // and NPE at render time.
         VoidcraftTextures.resolveAll();
 
-        // The full-block MTEs (machine block) — controller (id 32058) + the three frame tiers (id 32060 / 32076 /
-        // 32077); everything else is a cover
         registerComponentMTEs();
 
-        // The multiblock components (GT multiblocks; machine-block MTEs, id = 32058 + catalog meta)
         registerMultiblockMTEs();
 
-        // The Assembly Bay Casing (the assemblers' bay + control room blocks) — before the assemblers, whose
-        // structure definitions reference it.
+        // The Assembly Bay Casing (the assemblers' bay + control room blocks). before the assemblers, whose structure
+        // definitions reference it.
         tectech.voidcraft.block.BlockAssemblyBayCasing.run();
         TecTech.LOGGER.info("Assembly Bay Casing registered");
 
-        // The Voidcraft Assembler multiblock
         CustomItemList.Machine_Multi_VoidcraftAssembler.set(
             new MTEVoidcraftAssembler(
                 gregtech.api.enums.MetaTileEntityIDs.VoidcraftAssembler.ID,
@@ -479,7 +443,6 @@ public final class VoidcraftLoader {
                 "Voidcraft Assembler").getStackForm(1L));
         TecTech.LOGGER.info("Voidcraft Assembler MTE registered");
 
-        // The Voidbase Assembler multiblock (15x15x15 build volume -> reusable Voidbase blueprint item)
         CustomItemList.Machine_Multi_VoidbaseAssembler.set(
             new MTEVoidbaseAssembler(
                 gregtech.api.enums.MetaTileEntityIDs.VoidbaseAssembler.ID,
@@ -487,8 +450,6 @@ public final class VoidcraftLoader {
                 "Voidbase Assembler").getStackForm(1L));
         TecTech.LOGGER.info("Voidbase Assembler MTE registered");
 
-        // The Unstable Solar System multiblock (parallel to the legacy Eye of Harmony) + its ignition
-        // controller item. Reserved ID 32057 (MetaTileEntityIDs.UnstableSolarSystem).
         ItemUSSController.run();
         TecTech.LOGGER.info("USS controller item registered");
 
@@ -499,8 +460,6 @@ public final class VoidcraftLoader {
                 "Unstable Solar System").getStackForm(1L));
         TecTech.LOGGER.info("Unstable Solar System MTE registered");
 
-        // The launch gateway (ship slot in the center) and the shared cargo storage bay, plus the
-        // invisible ship-hologram block + its tile entity (the actual digitized ship, rendered as a 3D model).
         CustomItemList.Machine_Multi_VoidcraftGateway.set(
             new MTEVoidcraftGateway(
                 gregtech.api.enums.MetaTileEntityIDs.VoidcraftGateway.ID,
@@ -522,11 +481,7 @@ public final class VoidcraftLoader {
     }
 
     private static void registerComponentMTEs() {
-        // Covers are the primary components — the only classic placeable full blocks are the
-        // controller + frame. The cover-only catalog entries (engine, cargo bay, mining centre, starlifter,
-        // scanner, fabricator, reactor) get NO MTE and NO item: they cannot be placed, and builds holding
-        // them as full blocks are rejected at the assembler with voidcraft_cover_only_component (no backwards
-        // compatibility — standing directive).
+        // cover-only entries are rejected as full blocks and return null from blockItem
         MTEVoidcraftComponent controller = new MTEVoidcraftComponent(
             gregtech.api.enums.MetaTileEntityIDs.VoidcraftComponent_Controller.ID,
             "voidcraft_component_controller",
@@ -556,10 +511,6 @@ public final class VoidcraftLoader {
     }
 
     private static void registerMultiblockMTEs() {
-        // Multiblock components — each is its own GT multiblock MTE with its own structure definition, and its
-        // catalog entry carries ALL of the component's stats (the existing catalog workflow). Registering one
-        // component: instantiate the MTEs (they self-register by id), set their creative-tab items, and wire the
-        // allowed-components table.
         MTEVoidcraftMiningArray miningArray = new MTEVoidcraftMiningArray(
             gregtech.api.enums.MetaTileEntityIDs.VoidcraftMiningArrayController.ID,
             "multimachine.em.voidcraft_mining_array",
@@ -579,8 +530,6 @@ public final class VoidcraftLoader {
         COMPONENT_ENTRIES[VoidcraftComponent.MINING_ARRAY_PANEL.getMeta()].set(panel.getStackForm(1L));
         VoidcraftMultiblockRegistry.register(miningArray);
 
-        // The Satellite Rail Launcher (station multiblock, 7x7x12): controller + its two casing blocks. Station-only
-        // (the ship assembler rejects it); the 7x7x12 footprint only fits the Voidbase Assembler's 15x15x15 volume.
         MTEVoidcraftSatelliteLauncher launcher = new MTEVoidcraftSatelliteLauncher(
             gregtech.api.enums.MetaTileEntityIDs.VoidcraftSatelliteLauncherController.ID,
             "multimachine.em.voidcraft_satellite_launcher",
@@ -600,11 +549,6 @@ public final class VoidcraftLoader {
         COMPONENT_ENTRIES[VoidcraftComponent.SATELLITE_LAUNCHER_PANEL.getMeta()].set(launcherPanel.getStackForm(1L));
         VoidcraftMultiblockRegistry.register(launcher);
 
-        // The star-infrastructure structures: the Stellar Injector (7x7x12), Continuum Stabilizer (5x5x7), Stellar
-        // Lens (7x7x12) and Stabilization Matrix (7x7x10), each a controller + one casing. Station-only, like the
-        // launcher: digitized by the Voidbase Assembler into a base blueprint, rejected from ship builds; the
-        // capability each provides (the injector / stabilizer / lens / matrix) is an internal of the Unstable
-        // Solar System, contributed by the base that carries it.
         MTEVoidcraftStellarInjector injector = new MTEVoidcraftStellarInjector(
             gregtech.api.enums.MetaTileEntityIDs.VoidcraftStellarInjector.ID,
             "multimachine.em.voidcraft_stellar_injector",
@@ -683,10 +627,11 @@ public final class VoidcraftLoader {
     // region fuel fluids (postLoad)
 
     /**
-     * The fuel fluids (the engine tanks + the reactor launch fees): the POST-init phase — BartWorks registers its
-     * Werkstoff fluids (Xenon) during its own init, which is declared {@code after:tectech}, so the load phase runs
-     * too early (WerkstoffLoader.fluids is still empty there). Both sides — the tooltips resolve fluid names
-     * client-side.
+     * The engine and reactor fuel fluids are resolved in the postLoad phase.
+     *
+     * <p>
+     * The BartWorks Werkstoff fluids are registered during the BartWorks init phase, which runs after the load phase.
+     * Fluid names are resolved on both sides for tooltips.
      */
     public static void postLoad() {
         if (!VoidcraftConfig.enabled) {

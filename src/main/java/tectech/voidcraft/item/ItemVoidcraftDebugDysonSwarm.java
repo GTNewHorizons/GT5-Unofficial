@@ -16,14 +16,7 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import tectech.TecTech;
 
-/**
- * Debug item: right-clicking it on the UnstableSolarSystem machine injects a fixed fraction of the star's
- * satellite capacity into the Dyson Swarm (no resource cost — the effect rides the debug item → effect
- * registry, the item itself is inert).
- *
- * <p>
- * A plain stackable item with no block of its own.
- */
+/** Satellite capacity is injected into the Dyson Swarm by the debug item. */
 public final class ItemVoidcraftDebugDysonSwarm extends Item {
 
     /** The fraction of the star's satellite capacity one click injects. */
@@ -44,8 +37,7 @@ public final class ItemVoidcraftDebugDysonSwarm extends Item {
     }
 
     /**
-     * @return the satellites one click injects for the given capacity — round(capacity ·
-     *         {@link #INJECT_FRACTION}), at least 1 for any non-zero capacity; 0 for a non-positive capacity
+     * @return the rounded fraction of capacity, at least 1 for positive capacity and 0 otherwise
      */
     public static long injectAmountFor(long capacity) {
         if (capacity <= 0L) {

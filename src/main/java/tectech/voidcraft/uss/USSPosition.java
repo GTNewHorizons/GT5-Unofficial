@@ -3,22 +3,21 @@ package tectech.voidcraft.uss;
 import net.minecraft.nbt.NBTTagCompound;
 
 /**
- * A point in the Voidcraft solar system (the stateful-position pass): the 3D position of a star, planet, or ship.
+ * The 3D position of a star, planet, or ship is stored in a USS position.
  *
  * <p>
- * <strong>Coordinate system.</strong> FLEET-ANCHOR coordinates (see {@link USSFleetOrbit}) — the same space the EoH
- * renderer and the ship-tracked orbit math already use, where the star center sits at {@code (0, STAR_CENTER_Y, 0)}
- * = {@code (0, -2, 0)}. Everything is in <em>blocks</em>, so the Euclidean distance between two positions is the
- * physical separation the ships fly across — "the notion of distance within the solar system."
+ * <strong>Coordinate system.</strong> Fleet-anchor coordinates are used through {@link USSFleetOrbit}, matching the EoH
+ * renderer and ship-tracked orbit math. The star center is at {@code (0, STAR_CENTER_Y, 0)}, which is
+ * {@code (0, -2, 0)}. All components are in blocks, so Euclidean distance is the physical separation flown by ships.
  *
  * <p>
- * <strong>Bare-JVM safe.</strong> Only three {@code double} components — no Forge objects — so the vector math,
- * the distance model, and the travel-time math (distance / speed) are unit-testable without a world or a live
- * renderer. NBT read/write is provided for persistence on the ship.
+ * <strong>Bare-JVM safe.</strong> The position has three {@code double} components and is bare-JVM safe. Vector math,
+ * distance, and travel-time math are unit-testable without a world or live renderer. NBT read and write are provided
+ * for persistence on the ship.
  *
  * <p>
- * The class is IMMUTABLE: every operation returns a new instance, so a ship's stored position is never mutated in
- * place (the state machine hands out a fresh position each tick).
+ * The position is immutable. Every operation returns a new instance, and the state machine hands out a fresh position
+ * each tick.
  */
 public final class USSPosition {
 
@@ -47,15 +46,14 @@ public final class USSPosition {
     }
 
     /**
-     * @return the origin {@code (0, 0, 0)} (the anchor point, not the star center)
+     * @return the origin at {@code (0, 0, 0)} in anchor coordinates
      */
     public static USSPosition zero() {
         return new USSPosition(0.0, 0.0, 0.0);
     }
 
     /**
-     * @return the star's center in anchor coordinates — {@code (0, STAR_CENTER_Y, 0)} = {@code (0, -2, 0)} (the
-     *         fixed position of the star; see {@link USSFleetOrbit#STAR_CENTER_Y})
+     * @return the star center in anchor coordinates through {@link USSFleetOrbit#STAR_CENTER_Y}
      */
     public static USSPosition starCenter() {
         return new USSPosition(0.0, USSFleetOrbit.STAR_CENTER_Y, 0.0);
@@ -74,9 +72,9 @@ public final class USSPosition {
     }
 
     /**
-     * The coordinate string: {@code "x;y;z"} — one {@link Double#toString} per component, semicolon-separated.
-     * The form the LOCATION value ({@link USSValue#location()}) resolves to: a ship broadcasts its position by
-     * writing this string into a USS variable slot.
+     * The coordinate string is {@code "x;y;z"}, with one {@link Double#toString} result per component and semicolon
+     * separators. The LOCATION value through {@link USSValue#location()} resolves to this string. The position is
+     * broadcast by a ship through a USS variable slot.
      *
      * @return e.g. {@code "1.5;-2.0;0.25"}
      */
@@ -87,10 +85,10 @@ public final class USSPosition {
     // region vector math
 
     /**
-     * The straight-line (Euclidean) distance to another position — "distance within the solar system" (in blocks).
+     * The straight-line Euclidean distance to another position is measured in blocks.
      *
-     * @param other the other position (null → 0, defensive)
-     * @return {@code sqrt((x-ox)² + (y-oy)² + (z-oz)²)} (always &ge; 0)
+     * @param other the other position, with null producing 0
+     * @return {@code sqrt((x-ox)² + (y-oy)² + (z-oz)²)} (always at least 0)
      */
     public double distanceTo(USSPosition other) {
         if (other == null) {
@@ -103,19 +101,19 @@ public final class USSPosition {
     }
 
     /**
-     * The distance from the origin {@code (0, 0, 0)} (the anchor point).
+     * The distance from the origin at {@code (0, 0, 0)} is measured in anchor blocks.
      *
-     * @return {@code sqrt(x² + y² + z²)} (always &ge; 0)
+     * @return {@code sqrt(x² + y² + z²)} (always at least 0)
      */
     public double length() {
         return Math.sqrt(x * x + y * y + z * z);
     }
 
     /**
-     * Linear interpolation toward another position.
+     * Linear interpolation toward another position is performed.
      *
      * @param other the target position
-     * @param t     the blend factor: {@code 0.0} → this, {@code 1.0} → other (not clamped — callers may overshoot)
+     * @param t     the blend factor from 0.0 to 1.0, with overshoot allowed
      * @return {@code this + (other - this) · t}
      */
     public USSPosition lerp(USSPosition other, double t) {
@@ -177,9 +175,9 @@ public final class USSPosition {
     }
 
     /**
-     * The dot product with another position (treated as a vector).
+     * The dot product with another position treated as a vector is returned.
      *
-     * @param other the other vector (null → 0, defensive)
+     * @param other the other vector, with null producing 0
      * @return {@code x·ox + y·oy + z·oz}
      */
     public double dot(USSPosition other) {
@@ -190,9 +188,9 @@ public final class USSPosition {
     }
 
     /**
-     * The cross product with another position (treated as vectors) — a vector perpendicular to both.
+     * The cross product with another position treated as a vector is a perpendicular vector.
      *
-     * @param other the other vector (null → zero, defensive)
+     * @param other the other vector, with null producing zero
      * @return {@code (y·oz - z·oy, z·ox - x·oz, x·oy - y·ox)}
      */
     public USSPosition cross(USSPosition other) {
@@ -206,9 +204,9 @@ public final class USSPosition {
     }
 
     /**
-     * A unit-length copy of this position (zero-safe: a zero vector returns itself).
+     * A unit-length copy is returned for the position, with a zero vector returned unchanged.
      *
-     * @return {@code this / |this|} (or this when |this| = 0)
+     * @return the normalized position, or the same position for a zero vector
      */
     public USSPosition normalize() {
         double len = length();

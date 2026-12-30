@@ -1,8 +1,12 @@
 #version 120
 
-// a_Position encodes a point of the laser rod: x is the 0..1 parameter along the
-// start -> end axis, (y, z) is the corner in {-1, 1} x {-1, 1} spanning the rod's
-// cross-section (unit axes u_P1 / u_P2, scaled by u_HalfWidth).
+// a_Position encodes a point of the laser rod.
+//
+// The x coordinate is the 0..1 parameter along the start-to-end axis.
+//
+// The y and z coordinates are corners in {-1, 1} x {-1, 1}.
+//
+// u_P1 and u_P2 are unit axes for the cross-section and are scaled by u_HalfWidth.
 attribute vec3 a_Position;
 
 uniform vec3 u_Start;

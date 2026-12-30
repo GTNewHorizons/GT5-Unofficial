@@ -2,18 +2,7 @@ package tectech.voidcraft.uss;
 
 import net.minecraft.nbt.NBTTagCompound;
 
-/**
- * One binary condition of a Voidcraft program (programming framework, Phase A): {@code left OP right} over
- * {@link USSValue}s.
- *
- * <p>
- * This class is the CONDITION DATA plus the pure comparison of already-resolved strings. Resolving a
- * {@link USSValue} against the ship's stats and the USS variable space is the executor context's job (Phase B) —
- * keeping it out here is what makes this bare-JVM testable.
- *
- * <p>
- * Immutable, NBT round-trip, null-safe (corrupt NBT → a safe default condition), no backwards-compat.
- */
+/** USSCondition is one binary comparison between two program values. */
 public final class USSCondition {
 
     private final USSValue left;
@@ -49,8 +38,8 @@ public final class USSCondition {
     /**
      * Pure comparison of two ALREADY-RESOLVED string values:
      * <ul>
-     * <li>EQ / NEQ: exact string comparison (case-sensitive); null sides count as {@code ""}.</li>
-     * <li>LT / GT: numeric comparison (trimmed {@code Double.parseDouble}); if either side is not a number the
+     * <li>EQ / NEQ: exact string comparison (case-sensitive). Null sides count as {@code ""}.</li>
+     * <li>LT / GT: numeric comparison (trimmed {@code Double.parseDouble}). If either side is not a number the
      * condition is false.</li>
      * </ul>
      */
@@ -74,7 +63,7 @@ public final class USSCondition {
         double x = parse(a);
         double y = parse(b);
         if (Double.isNaN(x) || Double.isNaN(y)) {
-            return 0; // not numeric → neither LT nor GT holds
+            return 0;
         }
         return Double.compare(x, y);
     }
@@ -99,7 +88,7 @@ public final class USSCondition {
 
     /**
      * @param nbt the compound as written by {@link #writeToNBT()} (may be null)
-     * @return the condition — NEVER null; corrupt NBT falls back to {@code "" EQ ""}
+     * @return the condition: NEVER null. Corrupt NBT falls back to {@code "" EQ ""}
      */
     public static USSCondition readFromNBT(NBTTagCompound nbt) {
         if (nbt == null) {

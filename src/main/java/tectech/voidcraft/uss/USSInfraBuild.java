@@ -6,34 +6,32 @@ import java.util.Map;
 import tectech.voidcraft.ship.VoidcraftComponent;
 
 /**
- * The constructor-built infrastructure (beyond the Dyson Swarm): the Stellar Injector, the Spacetime Continuum
- * Stabilizer and the Stellar Gravitational Lens — structures built AROUND A TARGET (the star or a spacetime
- * ripple point) by the Voidbase standing at that target: the base's infrastructure-builder components feed the
- * infrastructure cargo the constructor delivered, one structure unit per build interval, until the target's shell
- * capacity (its triangle count — see {@link USSInfraShell}) is reached. The Hyperdimensional Stabilization
- * Matrix is the one infrastructure that does NOT build a structure — it exists as a voidbase component and its
- * cell count is the stabilization weight.
+ * The Stellar Injector, Spacetime Continuum Stabilizer, and Stellar Gravitational Lens are constructor-built
+ * infrastructure beyond the Dyson Swarm. Each structure is built around a target, which is the star or a spacetime
+ * ripple point. Delivered infrastructure cargo is consumed one structure unit per build interval by
+ * infrastructure-builder components at the Voidbase until the target shell capacity is reached through
+ * {@link USSInfraShell}. The Hyperdimensional Stabilization Matrix is a Voidbase component whose cell count is the
+ * stabilization weight.
  *
  * <p>
- * One structure per target: the star hosts at most one of Dyson Swarm / Injector / Lens (mutually exclusive), a
- * ripple at most one of Stabilizer / Injector. A target's occupancy is the built COUNT (a partially built shell
- * already occupies the target).
+ * Each target has one structure. A star can have at most one of Dyson Swarm, Injector, or Lens, and a ripple can have
+ * at most one of Stabilizer or Injector. Occupancy is the built count, including a partially built shell.
  *
  * <p>
- * Bare JVM (strings + longs only — no MC types).
+ * The implementation is bare-JVM safe with strings and longs.
  */
 public final class USSInfraBuild {
 
-    /** The Stellar Injector (built around the star — or a ripple). */
+    /** The Stellar Injector is built around the star or a ripple. */
     public static final int INJECTOR = 0;
-    /** The Spacetime Continuum Stabilizer (built around a ripple). */
+    /** The Spacetime Continuum Stabilizer is built around a ripple. */
     public static final int STABILIZER = 1;
-    /** The Stellar Gravitational Lens (built around the star). */
+    /** The Stellar Gravitational Lens is built around the star. */
     public static final int LENS = 2;
 
-    /** Target kind: the USS's own star (no index). */
+    /** The target kind is the USS star. */
     public static final int TARGET_STAR = 0;
-    /** Target kind: a spacetime ripple point by field index (0..342). */
+    /** The target kind is a spacetime ripple point by field index from 0 to 342. */
     public static final int TARGET_RIPPLE = 1;
 
     private static final String[] NAMES = { "injector", "stabilizer", "lens" };
@@ -42,12 +40,12 @@ public final class USSInfraBuild {
         throw new AssertionError("Utility holder");
     }
 
-    /** @return true for a valid infrastructure type (INJECTOR / STABILIZER / LENS) */
+    /** Whether the infrastructure type is valid is returned for INJECTOR, STABILIZER, or LENS. */
     public static boolean isValidType(int type) {
         return type >= INJECTOR && type <= LENS;
     }
 
-    /** @return the type's block label ("INJECTOR" / "STABILIZER" / "LENS") */
+    /** The block label is returned for the infrastructure type. */
     public static String name(int type) {
         if (!isValidType(type)) {
             return "INFRA" + type;
@@ -55,7 +53,7 @@ public final class USSInfraBuild {
         return NAMES[type].toUpperCase();
     }
 
-    /** @return true when the type may be built around the given target kind */
+    /** Whether the type can be built around the target kind is returned. */
     public static boolean isValidTarget(int type, int targetKind) {
         switch (type) {
             case INJECTOR:
@@ -70,8 +68,8 @@ public final class USSInfraBuild {
     }
 
     /**
-     * The infrastructure PROGRESS key of (type, target): {@code <name>:star} or {@code <name>:ripple:<index>} —
-     * the {@link USSInfrastructure} key the structure built on that target counts under.
+     * The infrastructure progress key is formed as {@code <name>:star} or {@code <name>:ripple:<index>}. The
+     * {@link USSInfrastructure} key counts the structure built on that target.
      */
     public static String key(int type, int targetKind, int index) {
         if (type < 0 || type >= NAMES.length) {
@@ -84,8 +82,8 @@ public final class USSInfraBuild {
     }
 
     /**
-     * The key PREFIX of a type's progress keys (both target kinds share it) — the scan handle
-     * {@code "stabilizer:"} / {@code "injector:"} / {@code "lens:"}.
+     * The progress key prefix is shared by both target kinds through {@code "stabilizer:"}, {@code "injector:"}, or
+     * {@code "lens:"}.
      */
     public static String prefix(int type) {
         if (type < 0 || type >= NAMES.length) {
@@ -95,8 +93,8 @@ public final class USSInfraBuild {
     }
 
     /**
-     * The star-scale build capacity of the type: the triangle count of its shell at the star's render size
-     * (0 for a non-star-scale type).
+     * The star-scale build capacity is the triangle count of the shell at the star render size, with 0 for a
+     * non-star-scale type.
      */
     public static long starCapacity(int type, double starRenderSize) {
         switch (type) {
@@ -113,20 +111,20 @@ public final class USSInfraBuild {
         }
     }
 
-    /** The ripple-scale build capacity — a fixed small shell, shared by every ripple target. */
+    /** The ripple-scale build capacity is a fixed small shell shared by every ripple target. */
     public static long rippleCapacity() {
         return USSInfraShell.triangleCount(USSConstants.STABILIZER_SHELL_RADIUS, USSConstants.STABILIZER_TRIANGLE_EDGE);
     }
 
-    /** The build capacity of (type, target) at the given star render size. */
+    /** The build capacity is returned for the type and target at the given star render size. */
     public static long capacity(int type, int targetKind, double starRenderSize) {
         return targetKind == TARGET_STAR ? starCapacity(type, starRenderSize) : rippleCapacity();
     }
 
     /**
-     * Whether the target (kind + index) already carries a structure of ANOTHER type — one structure per target:
-     * the star's Dyson Swarm / Injector / Lens are mutually exclusive, a ripple's Stabilizer / Injector as well.
-     * The target's OWN type (a partially built shell) does not occupy it against itself.
+     * Whether another structure type occupies the target is returned. One structure is allowed per target, with
+     * mutually exclusive Dyson Swarm, Injector, or Lens at the star and Stabilizer or Injector at a ripple. A partially
+     * built shell of the same type is ignored for occupancy against itself.
      */
     public static boolean targetOccupiedByOther(USSInfrastructure infra, int type, int targetKind, int index) {
         if (infra == null || !isValidType(type)) {
@@ -165,16 +163,14 @@ public final class USSInfraBuild {
     }
 
     /**
-     * Whether the structure on (type, target) is FULLY BUILT (count reached the target's capacity) — a partial
-     * build renders but has no effect until complete.
+     * Whether the structure is fully built is returned when the count reaches target capacity. A partial build renders
+     * with an inactive effect until complete.
      */
     public static boolean isBuilt(USSInfrastructure infra, int type, int targetKind, int index, long capacity) {
         return capacity > 0L && infra != null && infra.count(key(type, targetKind, index)) >= capacity;
     }
 
-    /**
-     * Whether ANY target carries a FULLY BUILT structure of the given type (any ripple for a ripple-scale scan).
-     */
+    /** Whether any target has a fully built structure of the given type is returned. */
     public static boolean anyBuilt(USSInfrastructure infra, int type) {
         if (infra == null || !isValidType(type)) {
             return false;
@@ -195,15 +191,15 @@ public final class USSInfraBuild {
     }
 
     /**
-     * Of the system's ACTIVE scanned ripples, the count that carry a FULLY BUILT structure of the given
-     * ripple-scale type — the per-ripple stabilization count the expiry conversion reads. A ripple counts only
-     * when it is an actual ripple of the field, has been scanned, AND its shell has reached the ripple capacity.
+     * The count of active scanned ripples with a fully built structure of the given ripple-scale type is returned as
+     * the per-ripple stabilization count for expiry conversion. A ripple counts when the point is an actual field
+     * ripple, the point is scanned, and the point shell has reached ripple capacity.
      *
-     * @param field   the system's ripple field (null → 0).
-     * @param scanned the scanned point indices (null/empty → 0).
-     * @param infra   the system's infrastructure (null → 0).
-     * @param type    the ripple-scale infrastructure type (STABILIZER).
-     * @return the count (&ge; 0).
+     * @param field   the system ripple field, with null producing 0
+     * @param scanned the scanned point indices, with null or empty producing 0
+     * @param infra   the system infrastructure, with null producing 0
+     * @param type    the ripple-scale infrastructure type, STABILIZER
+     * @return the count, always at least 0
      */
     public static int builtOnActiveRipples(USSRippleField field, Collection<Integer> scanned, USSInfrastructure infra,
         int type) {
@@ -224,12 +220,12 @@ public final class USSInfraBuild {
     }
 
     /**
-     * The CONTINUUM STABILIZER's next build target: the first ripple (in ascending index order) whose shell is not
-     * FULLY BUILT — a saturated shell moves the target to the next ripple.
+     * The next build target for the Continuum Stabilizer is the first ripple in ascending index order whose shell is
+     * incomplete. A saturated shell moves the target to the next ripple.
      *
-     * @param infra         the system's infrastructure
-     * @param rippleIndices the ripple point indices (ascending)
-     * @return that ripple's index, -1 when every ripple's shell is full (or there are no ripples)
+     * @param infra         the system infrastructure
+     * @param rippleIndices the ripple point indices in ascending order
+     * @return the ripple index, or -1 when every ripple shell is full or the ripple list is empty
      */
     public static int firstIncompleteStabilizerRipple(USSInfrastructure infra, java.util.List<Integer> rippleIndices) {
         if (infra == null || rippleIndices == null) {
@@ -247,7 +243,7 @@ public final class USSInfraBuild {
         return -1;
     }
 
-    /** @return the voidbase component that BUILDS the given infrastructure type (the builder cell) */
+    /** The Voidbase component that builds the given infrastructure type is returned as the builder cell. */
     public static VoidcraftComponent builderComponent(int type) {
         switch (type) {
             case INJECTOR:

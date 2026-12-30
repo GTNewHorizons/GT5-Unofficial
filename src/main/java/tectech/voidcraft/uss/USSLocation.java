@@ -4,49 +4,44 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * The LOCATION of a ship inside the solar system (ship-to-ship cargo transfer, SEND / TAKE): the coarse zone the
- * ship is hovering in right now.
+ * The ship location is represented as a coarse zone in the solar system.
  *
  * <ul>
- * <li>{@link Kind#ORBIT} — one per planet: the ship hovers over / works that planet;</li>
- * <li>{@link Kind#STAR} — the star is its OWN location: only a ship actually at the star shares it (a fresh ship
- * holding at its launch gateway is NOT at the star, even though its hover body reads "star/none");</li>
- * <li>{@link Kind#RIPPLE} — one per ripple point: the ship is at that ripple site;</li>
- * <li>{@link Kind#SHIP} — the position of a fleet ship this ship has rendezvoused with (a {@code MOVE SHIP} nudge
- * cloud around it);</li>
- * <li>{@link Kind#NONE} — the ship sits at a non-body point (a fresh ship at its launch gateway, or a
- * rendezvous point whose anchor ship has already left). Such a ship shares a location only when another ship is
- * physically at the same point.</li>
+ * <li>{@link Kind#ORBIT} is a planet orbit. The ship is at that planet orbit.</li>
+ * <li>{@link Kind#STAR} is the star location when the effective point is at the star.</li>
+ * <li>{@link Kind#RIPPLE} is a ripple site. The ship is at that ripple site.</li>
+ * <li>{@link Kind#SHIP} is the fleet ship position in the rendezvous.</li>
+ * <li>{@link Kind#NONE} is a non-body point. A fresh ship at the launch gateway has this location. A rendezvous point
+ * whose anchor ship has left also has this location. Ships share this location when another ship is physically at the
+ * same point.</li>
  * </ul>
  *
  * <p>
- * SEND / TAKE requires the two ships to SHARE a location ({@link #shared}): the same orbit / star / ripple /
- * anchor ship — or one of the two ships within {@code USSConstants.SHIP_LOCATION_RADIUS} of the other's position
- * (the shared location is then that ship — which is either the target or the current ship).
+ * SEND and TAKE are allowed when the ships share a location or are within {@code USSConstants.SHIP_LOCATION_RADIUS} of
+ * each other. The shared location is the orbit, star, ripple, or anchor ship when those locations match.
  *
  * <p>
- * Bare JVM (positions + flags + a fleet snapshot list): the MTE passes in what it knows, the rules stay
- * unit-testable without Forge. The {@code point} argument is the ship's EFFECTIVE point: its position, or its
- * leg's destination while a WORK leg runs (a working ship hovers at the leg's destination; the server position
- * lags at the departure point until the leg completes).
+ * The rules use positions, flags, and a fleet snapshot list so they can be tested without Forge. The {@code point}
+ * argument is the effective ship point. The effective point is the ship position, or the leg destination while a WORK
+ * leg runs.
  */
 public final class USSLocation {
 
-    /** What kind of zone a location is. */
+    /** The kind of zone a location is. */
     public enum Kind {
-        /** A planet orbit (one location per planet). */
+        /** The ship is at a planet orbit. */
         ORBIT,
-        /** The star (its own location). */
+        /** The ship is at the star. */
         STAR,
-        /** A ripple site (one location per ripple point). */
+        /** The ship is at a ripple site. */
         RIPPLE,
-        /** A ship's position (the ship a ship has rendezvoused with). */
+        /** The ship is at a fleet ship in the rendezvous. */
         SHIP,
-        /** No body location (a non-body point such as the launch gateway). */
+        /** The ship is at a non-body point. */
         NONE
     }
 
-    /** One fleet ship in the rendezvous scan (its identity + where it is right now). */
+    /** The entry has a fleet ship identity and position for the rendezvous scan. */
     public static final class Entry {
 
         public final String uuid;
@@ -59,9 +54,9 @@ public final class USSLocation {
     }
 
     private final Kind kind;
-    /** ORBIT: the planet index; RIPPLE: the ripple point index. */
+    /** The index is the planet index for ORBIT and the ripple index for RIPPLE. */
     private final int index;
-    /** SHIP: the anchor ship's uuid. */
+    /** The anchor ship UUID is set for SHIP locations. */
     private final String shipUuid;
 
     private USSLocation(Kind kind, int index, String shipUuid) {
@@ -70,43 +65,53 @@ public final class USSLocation {
         this.shipUuid = shipUuid;
     }
 
-    /** @param planetIndex the planet's fleet index (&ge; 0; a star orbit is {@link #star()}) */
+    /**
+     * Returns an orbit location for a planet index.
+     *
+     * @param planetIndex the planet fleet index
+     */
     public static USSLocation orbit(int planetIndex) {
         return new USSLocation(Kind.ORBIT, Math.max(0, planetIndex), null);
     }
 
-    /** @return the star's location */
+    /** Returns the star location. */
     public static USSLocation star() {
         return new USSLocation(Kind.STAR, -1, null);
     }
 
-    /** @param rippleIndex the ripple point's index (&ge; 0) */
+    /**
+     * Returns a ripple location for a ripple point index.
+     *
+     * @param rippleIndex the ripple point index
+     */
     public static USSLocation ripple(int rippleIndex) {
         return new USSLocation(Kind.RIPPLE, Math.max(0, rippleIndex), null);
     }
 
     /**
-     * @param anchorUuid the anchor ship's uuid (the ship this one is at; never null/empty)
-     * @return the anchor ship's location
+     * Returns the location of an anchor ship.
+     *
+     * @param anchorUuid the anchor ship UUID
+     * @return the anchor ship location
      */
     public static USSLocation ship(String anchorUuid) {
         return new USSLocation(Kind.SHIP, -1, anchorUuid);
     }
 
-    /** @return no body location (a non-body point) */
+    /** Returns a non-body location. */
     public static USSLocation none() {
         return new USSLocation(Kind.NONE, -1, null);
     }
 
     /**
-     * Derive the location a ship is at right now.
+     * The current location is derived from the ship state and fleet snapshot.
      *
-     * @param bodyStatic the ship's static-body flag (true at a ripple point or a ship rendezvous)
-     * @param targetBody the ship's hover body descriptor (planet index / ripple index / -1 = star or none)
-     * @param point      the ship's effective point (its position; its leg's destination while a WORK leg runs)
-     * @param fleet      the fleet snapshot (all in-flight ships, this one included) for the rendezvous scan
-     * @param selfUuid   this ship's uuid (the scan skips it)
-     * @return the ship's location (never null)
+     * @param bodyStatic whether the ship is at a ripple point or rendezvous
+     * @param targetBody the hover body descriptor, with -1 for the star or a non-body point
+     * @param point      the effective ship point, or the leg destination during a WORK leg
+     * @param fleet      the fleet snapshot used for the rendezvous scan
+     * @param selfUuid   the UUID of the ship being located
+     * @return the derived location
      */
     public static USSLocation of(boolean bodyStatic, int targetBody, USSPosition point, List<Entry> fleet,
         String selfUuid) {
@@ -117,16 +122,14 @@ public final class USSLocation {
             if (targetBody >= 0) {
                 return orbit(targetBody);
             }
-            // Star or none: a ship hovers AT the star when its effective point is the star point (the gateway
-            // anchor sits 2.0 blocks from it — outside the tolerance — so a fresh gateway ship is NOT at the star).
+            // the gateway anchor is outside the star location tolerance
             USSPosition p = (point == null) ? USSPosition.zero() : point;
             if (p.distanceTo(USSPosition.starCenter()) <= USSConstants.STAR_LOCATION_TOLERANCE) {
                 return star();
             }
             return none();
         }
-        // A ship rendezvous (MOVE SHIP): the location is the fleet ship within the ship radius, if any — the
-        // cloud of ships around it share that ship's location; when the anchor has left, the point is orphaned.
+        // a rendezvous uses the nearest fleet ship within the ship location radius
         if (point == null) {
             return none();
         }
@@ -148,15 +151,13 @@ public final class USSLocation {
     }
 
     /**
-     * Whether two ships share a location (the SEND / TAKE co-location rule): the same orbit / star / ripple /
-     * anchor ship — or one within {@code USSConstants.SHIP_LOCATION_RADIUS} of the other (the shared location is
-     * then that ship; it is either the target or the current ship).
+     * Checks whether two ships can transfer cargo.
      *
-     * @param posA the first ship's position
-     * @param locA the first ship's location (from {@link #of})
-     * @param posB the second ship's position
-     * @param locB the second ship's location (from {@link #of})
-     * @return true when the two ships may transfer cargo
+     * @param posA the first ship position
+     * @param locA the first ship location
+     * @param posB the second ship position
+     * @param locB the second ship location
+     * @return true when the ships share a location or are within the ship location radius
      */
     public static boolean shared(USSPosition posA, USSLocation locA, USSPosition posB, USSLocation locB) {
         if (locA == null || locB == null) {
@@ -175,12 +176,12 @@ public final class USSLocation {
         return kind;
     }
 
-    /** @return the planet / ripple index (ORBIT / RIPPLE kinds; -1 otherwise) */
+    /** Returns the planet or ripple index, or -1 for other location kinds. */
     public int getIndex() {
         return index;
     }
 
-    /** @return the anchor ship's uuid (SHIP kind; null otherwise) */
+    /** Returns the anchor ship UUID for SHIP locations, or null for other location kinds. */
     public String getShipUuid() {
         return shipUuid;
     }

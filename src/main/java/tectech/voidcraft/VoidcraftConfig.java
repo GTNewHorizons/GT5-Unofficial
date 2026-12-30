@@ -8,19 +8,18 @@ import cpw.mods.fml.relauncher.FMLInjectionData;
 import tectech.TecTech;
 
 /**
- * Voidcraft rework configuration.
+ * The Voidcraft module configuration is stored in {@code config/voidcraft.cfg}.
  *
  * <p>
  * {@code config/voidcraft.cfg}:
  * <ul>
- * <li>{@code enabled} — master switch. When false the whole voidcraft module (components, covers, assembler,
- * Unstable Solar System, controller item) is unregistered. Default true.</li>
- * <li>{@code Assembler visuals/preview_enabled} — whether the assemblers draw the rotating preview hologram
- * of the build in their scan volume. Default true.</li>
- * <li>{@code Assembler visuals/preview_distance} — blocks behind the machine's back face where the preview
- * hologram floats. Default 1.5.</li>
- * <li>{@code Assembler visuals/preview_height} — blocks above the machine's top where the preview hologram
+ * <li>{@code enabled} — master switch. When false the whole voidcraft module (components, covers, assembler, Unstable
+ * Solar System, controller item) is unregistered. Default true.</li>
+ * <li>{@code Assembler visuals/preview_enabled} is the preview visibility setting. Default true.</li>
+ * <li>{@code Assembler visuals/preview_distance} — blocks behind the machine's back face where the preview hologram
  * floats. Default 1.5.</li>
+ * <li>{@code Assembler visuals/preview_height} — blocks above the machine's top where the preview hologram floats.
+ * Default 1.5.</li>
  * </ul>
  *
  * @see docs/Voidcraft_Implementation_Plan.md
@@ -30,18 +29,18 @@ public final class VoidcraftConfig {
     /** Master switch: when false the whole voidcraft module is unregistered. */
     public static boolean enabled = true;
 
-    /** Whether the assemblers draw the rotating preview hologram of the build in their scan volume. */
+    /** The rotating preview hologram is shown in the assembler scan volume when this field is true. */
     public static boolean assemblerPreviewEnabled = true;
 
     /**
-     * Whether the Unstable Solar System stars render with the shader pipeline (procedural surface, corona, shock
-     * front) instead of the legacy textured layers. Client-side only.
+     * Whether the Unstable Solar System stars render with the shader pipeline (procedural surface, corona, shock front)
+     * instead of the legacy textured layers. Client-side only.
      */
     public static boolean shadedStars = true;
 
     /**
-     * Whether the runtime diagnostics (ship legs, missions, launches, star lifecycle) are written to the game log —
-     * see {@link VoidcraftLog}. Off by default.
+     * Whether the runtime diagnostics (ship legs, missions, launches, star lifecycle) are written to the game log. see
+     * {@link VoidcraftLog}. Off by default.
      */
     public static boolean debugLogging = false;
 
@@ -59,7 +58,7 @@ public final class VoidcraftConfig {
             return;
         }
         initialized = true;
-        // Game dir via injection data (same pattern as goodgenerator.GGConfigLoader — works pre-init, no event needed).
+        // the game directory is read from injection data before initialization
         File gameDir = (File) FMLInjectionData.data()[6];
         Configuration config = new Configuration(new File(new File(gameDir, "config"), "voidcraft.cfg"));
         config.load();

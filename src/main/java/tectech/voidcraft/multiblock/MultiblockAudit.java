@@ -8,35 +8,29 @@ import java.util.List;
 import tectech.voidcraft.ship.VoidcraftComponent;
 
 /**
- * Pure audit of the multiblock component cells inside an assembler's scan volume (no world/MTE references —
- * testable in a bare JVM).
+ * The audit checks multiblock component cells in an assembler scan volume.
  *
  * <p>
- * Rules (per user spec):
+ * The audit uses plain data and is testable in a bare JVM.
  *
  * <ul>
- * <li>a component controller present in the volume whose own structure is NOT formed →
- * {@link #ERROR_INCOMPLETE} (the component has not been built as a multiblock — its stats do not apply).</li>
- * <li>a component whose controllers are ALL formed but whose cells in the volume are fewer than
- * {@code expectedCells × controllers} → {@link #ERROR_OUT_OF_VOLUME} (part of the structure sticks out of the
- * volume — digitizing would capture a broken component).</li>
- * <li>stray / extra casings (including casings without any controller) → no error: tolerated as inert mass (the
- * player can use them for decoration); they simply carry their small mass into the digitized stats.</li>
+ * <li>An incomplete component structure uses {@link #ERROR_INCOMPLETE}.</li>
+ * <li>A formed component uses {@link #ERROR_OUT_OF_VOLUME} when the volume has fewer than expectedCells times the
+ * controller count.</li>
+ * <li>Stray casings are tolerated as inert mass and add small mass to the digitized stats.</li>
  * </ul>
  */
 public final class MultiblockAudit {
 
-    /** Structure of a found component is not formed. */
+    /** The found component structure is incomplete. */
     public static final String ERROR_INCOMPLETE = "voidcraft_multiblock_incomplete";
 
-    /** A formed component's structure extends beyond the scanned volume. */
+    /** The formed component structure extends beyond the scanned volume. */
     public static final String ERROR_OUT_OF_VOLUME = "voidcraft_multiblock_out_of_volume";
 
     private MultiblockAudit() {}
 
-    /**
-     * One audited component type: its registration data plus the cell counts of a single scan.
-     */
+    /** The component audit has registration data and cell counts for one scan. */
     public static final class ComponentAudit {
 
         public final VoidcraftComponent controller;
@@ -59,13 +53,13 @@ public final class MultiblockAudit {
 
     /**
      * @param audits one {@link ComponentAudit} per component type found in the volume
-     * @return the error keys (empty when the volume is fine); each key appears at most once
+     * @return the unique error keys, or an empty list when the volume is fine
      */
     public static List<String> audit(Collection<ComponentAudit> audits) {
         List<String> errors = new ArrayList<>();
         for (ComponentAudit a : audits) {
             if (a.controllerCells <= 0) {
-                continue; // no controllers of this type in the volume: stray casings are tolerated (inert mass)
+                continue; // stray casings are tolerated as inert mass when this type has zero controllers
             }
             if (a.formedControllers < a.controllerCells) {
                 addOnce(errors, ERROR_INCOMPLETE);

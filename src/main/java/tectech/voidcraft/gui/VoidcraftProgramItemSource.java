@@ -20,17 +20,15 @@ import tectech.voidcraft.uss.USSCapabilities;
 import tectech.voidcraft.uss.USSCommand;
 
 /**
- * {@link VoidcraftProgramSource} for a digitized blueprint item (ship / base) in the player inventory: the
- * program is loaded from the item NBT at open; every accepted edit is applied on the server and written back
- * to the item in its inventory slot (the slot stack is replaced and the updated slot pushed to the client).
+ * The program source is backed by a digitized blueprint item in the player inventory.
  *
  * <p>
- * The capability set is DERIVED from the item itself (the capability system): a digitized SHIP item carries its
- * exact denormalized stats (speed / mining / scan / siphon / construction / logistics power), so the editor
- * offers exactly the commands that ship can run; a base item offers everything a voidcraft runs EXCEPT MOVE —
- * MINE / SCAN / SIPHON / CONSTRUCT / SEND / TAKE (its stats) + REPAIR (a repair bay in the blueprint) +
- * STABILIZE (a Stabilization Matrix component in the blueprint) — and never the MOVE capability (a base cannot
- * move).
+ * The program is loaded from the item NBT when the GUI opens. Each accepted edit is applied on the server and written
+ * back to the blueprint item in the inventory slot.
+ *
+ * <p>
+ * The capability set is derived from the item stats. A ship item has the commands for its denormalized stats. A base
+ * item has the commands computed from its blueprint stats and components. MOVE is not provided for a base.
  */
 public class VoidcraftProgramItemSource implements VoidcraftProgramSource {
 
@@ -49,8 +47,10 @@ public class VoidcraftProgramItemSource implements VoidcraftProgramSource {
     private final String title;
 
     /**
-     * @param data the GUI data (carries the player and the slot index of the blueprint item)
-     * @param item the blueprint item instance (ship / base) — used to verify the slot still holds it
+     * The program source is created for a blueprint item.
+     *
+     * @param data the GUI data with the player and blueprint slot index
+     * @param item the blueprint item used to verify the slot contents
      */
     public VoidcraftProgramItemSource(PlayerInventoryGuiData data, Item item) {
         this.data = data;
@@ -61,8 +61,8 @@ public class VoidcraftProgramItemSource implements VoidcraftProgramSource {
         String name = nbt == null ? "" : nbt.getString(VoidcraftNbt.TAG_NAME);
         this.title = !name.isEmpty() ? name : (stack == null ? "Voidcraft program" : stack.getDisplayName());
         this.store = new USSBlueprintProgram(nbt, caps);
-        // The stat lines (tooltips) are derived from the same source as the caps — read once here (the item's
-        // stats never change while the GUI is open).
+        // The stat lines (tooltips) are derived from the same source as the caps. read once here (the item's stats
+        // never change while the GUI is open).
         if (item instanceof ItemVoidcraft) {
             this.speed = VoidcraftNbt.readDouble(nbt, VoidcraftNbt.TAG_SPEED);
             this.miningPower = VoidcraftNbt.readLong(nbt, VoidcraftNbt.TAG_MINING);
@@ -174,7 +174,7 @@ public class VoidcraftProgramItemSource implements VoidcraftProgramSource {
     @Override
     public void applyAction(String actionJson) {
         if (data.isClient()) {
-            return; // server authoritative — actions only ever run here
+            return; // actions are applied on the server
         }
         if (store.applyAction(actionJson).ok) {
             writeBack();
@@ -219,8 +219,8 @@ public class VoidcraftProgramItemSource implements VoidcraftProgramSource {
     }
 
     /**
-     * Write the edited program back into the blueprint item in its inventory slot. Skipped when the item is no
-     * longer in the slot (the GUI was left open while the item was dropped / moved).
+     * The edited program is written to the blueprint item in the inventory slot. The write is skipped when the item has
+     * moved.
      */
     private void writeBack() {
         ItemStack cur = data.getUsedItemStack();

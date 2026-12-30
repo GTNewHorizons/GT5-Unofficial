@@ -3,15 +3,17 @@ package tectech.voidcraft;
 import org.apache.logging.log4j.Logger;
 
 /**
- * Voidcraft's runtime diagnostics (ship legs, missions, launches, star lifecycle): logged at INFO only when the
- * {@code debug_logging} config option is on, so a normal game log stays quiet. Warnings and errors are logged
- * directly, always.
+ * Runtime diagnostics for Voidcraft ship legs, missions, launches, and star lifecycle are logged at INFO when the
+ * {@code debug_logging} config option is enabled. A normal game log remains quiet. Warnings and errors are logged
+ * directly.
  */
 public final class VoidcraftLog {
 
     private VoidcraftLog() {}
 
-    /** Log at INFO when debug logging is enabled (a no-op otherwise; the arguments are not formatted). */
+    /**
+     * INFO logging is used when debug logging is enabled. Other cases are a no-op, and argument formatting is skipped.
+     */
     public static void info(Logger logger, String message, Object... args) {
         if (VoidcraftConfig.debugLogging && logger != null) {
             logger.info(message, args);

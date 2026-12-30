@@ -3,11 +3,10 @@ package tectech.voidcraft.ship;
 import net.minecraft.nbt.NBTTagCompound;
 
 /**
- * NBT (de)serialization of a {@link VoidcraftBlueprint} and its derived stats for the {@code ItemVoidcraft}.
+ * Serializes and deserializes a {@link VoidcraftBlueprint} and its derived stats for the {@code ItemVoidcraft}.
  *
  * <p>
- * Format versioned via {@link VoidcraftConstants#NBT_FORMAT_VERSION}; readers must reject unknown versions rather
- * than mis-parsing old/new payloads.
+ * The format version is stored in {@link VoidcraftConstants#NBT_FORMAT_VERSION}. Unknown versions are rejected.
  */
 public final class VoidcraftNbt {
 
@@ -22,7 +21,7 @@ public final class VoidcraftNbt {
     public static final String TAG_COVERS = "vc_covers";
     public static final String TAG_CREATED = "vc_created";
 
-    // Derived stats are stored denormalized so the item tooltip never needs to recompute them.
+    // derived stats are stored denormalized for the item tooltip
     public static final String TAG_MASS = "vc_mass";
     public static final String TAG_THRUST = "vc_thrust";
     public static final String TAG_SPEED = "vc_speed";
@@ -52,26 +51,36 @@ public final class VoidcraftNbt {
     // Programming framework (Phase C):
 
     /**
-     * NBTTagList: the ship's PROGRAM (a {@code USSProgram} node list — the controller's instruction list), carried
-     * in the ship item NBT at its top level (the assembler writes it from the controller block's stored program at
-     * build time; the ship's pilot runs it in flight). Absent = a ship without a program (it HOLDS at the origin).
+     * Stores the ship program as a {@code USSProgram} node list at the top level of the item NBT.
+     *
+     * <p>
+     * The assembler writes the program from the controller block.
+     *
+     * <p>
+     * An absent tag means that the ship program is empty and the ship remains at the origin.
      */
     public static final String TAG_PROGRAM = "vc_program";
 
-    // Voidbase construction (written by the gateway at a Constructor launch, read by the USS CONSTRUCT
-    // handler in flight):
+    // Voidbase construction (written by the gateway at a Constructor launch, read by the USS CONSTRUCT handler in
+    // flight):
 
     /**
-     * Compound: the base's blueprint payload — the blueprint ITEM's top-level NBT (a full voidcraft payload for
-     * the 15×15×15 base grid + derived stats + program), read with {@link #readBase}. The blueprint item itself
-     * stays in the gateway's blueprint slot (reusable — the ship carries a data copy).
+     * Stores the base blueprint payload in the ship item NBT.
+     *
+     * <p>
+     * The payload contains the full base grid, derived stats, and program. It is read with {@link #readBase()}. The
+     * blueprint item remains in the gateway slot, and the ship receives a data copy.
      */
     public static final String TAG_BUILD_BLUEPRINT = "vc_build_blueprint";
 
     /**
-     * Compound: the ship's cargo hold at launch ({@code CargoHold.writeToNBT} format) — the gateway's input-side
-     * dump (everything the user loaded on the input side but is not the ship item), written into the ship item's
-     * payload. The ship reads it at launch; absent = an empty hold at the payload's cargo capacity.
+     * Stores the cargo payload at launch.
+     *
+     * <p>
+     * The payload uses the {@code CargoHold.writeToNBT} format and contains the input-side cargo dump.
+     *
+     * <p>
+     * The ship reads the payload at launch. An absent tag means the cargo payload is empty.
      */
     public static final String TAG_HOLD = "vc_hold";
 
@@ -132,8 +141,8 @@ public final class VoidcraftNbt {
      * Read a blueprint back from a compound tag.
      *
      * @param nbt source tag
-     * @return the blueprint, or null if the tag is not a valid voidcraft payload (wrong version, missing keys,
-     *         corrupt grid)
+     * @return the blueprint, or null if the tag is not a valid voidcraft payload (wrong version, missing keys, corrupt
+     *         grid)
      */
     public static VoidcraftBlueprint read(NBTTagCompound nbt) {
         if (nbt == null || !nbt.hasKey(TAG_FORMAT)) {
@@ -172,11 +181,10 @@ public final class VoidcraftNbt {
     }
 
     /**
-     * Read a Voidbase blueprint back from a compound tag (the 15×15×15 base bounds, not the ship's 5×5×10).
+     * Reads a Voidbase blueprint from a compound tag with the 15×15×15 base bounds.
      *
      * @param nbt source tag
-     * @return the blueprint, or null if the tag is not a valid base payload (wrong version, missing keys, corrupt
-     *         grid)
+     * @return the blueprint, or null for an invalid base payload
      */
     public static VoidcraftBlueprint readBase(NBTTagCompound nbt) {
         if (nbt == null || !nbt.hasKey(TAG_FORMAT)) {
@@ -215,7 +223,7 @@ public final class VoidcraftNbt {
     }
 
     /**
-     * Read a stat back from a compound tag (null-safe; falls back to 0 for missing keys).
+     * Read a stat back from a compound tag (null-safe. falls back to 0 for missing keys).
      */
     public static long readLong(NBTTagCompound nbt, String key) {
         return nbt == null ? 0L : nbt.getLong(key);

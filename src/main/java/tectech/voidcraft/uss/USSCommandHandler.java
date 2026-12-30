@@ -3,43 +3,36 @@ package tectech.voidcraft.uss;
 import net.minecraft.nbt.NBTTagCompound;
 
 /**
- * A Voidcraft command handler (programming framework, Phase B — the modularity seam).
- *
- * <p>
- * A handler is a STATELESS singleton: per-ship, per-instruction state lives in the {@code state} compound the
- * executor hands in (it is persisted with the executor's cursor, so a handler survives save/reload).
- *
- * <ul>
- * <li>{@link #begin} — the node's first step. Return {@link USSCommandStatus#RUNNING} for long-running commands
- * (MOVE / WORK / WAIT) — the executor then polls {@link #tick} every tick until it reports otherwise — or
- * DONE / FAILED / STOP for immediate ones (WRITE / READ / STOP).</li>
- * <li>{@link #tick} — called every tick while the command is in flight. MOVE/WORK poll {@link
- * USSExecutionContext#legComplete()} (the legs tick in real time on the game side); WAIT counts down.</li>
- * </ul>
- *
- * <p>
- * Adding a command = one new handler class + {@link USSCommandRegistry#register} + an id in
- * {@link USSCommand}. The executor and the program format never change.
+ * {@link USSCommandHandler} is the stateless command handler seam. Per-instruction state is stored in the {@code state}
+ * compound supplied by the executor and persisted with the executor cursor. A command is started by {@link #begin}.
+ * MOVE, WORK, and WAIT return {@link USSCommandStatus#RUNNING}. WRITE, READ, and STOP return DONE, FAILED, or STOP. An
+ * active command is polled each tick by {@link #tick}. The leg completion is polled by MOVE and WORK through
+ * {@link USSExecutionContext#legComplete()}. The WAIT countdown is decremented. A handler, a
+ * {@link USSCommandRegistry#register} entry, and an id in {@link USSCommand} are required to add a command. The
+ * executor and program format remain unchanged when a command is added.
  */
 public interface USSCommandHandler {
 
-    /** @return the command id this handler serves (see {@link USSCommand}) */
+    /** Returns the command id for this implementation. */
     int commandId();
 
     /**
-     * @param ctx   the execution context (the game seam)
-     * @param node  the COMMAND node being executed (read its params here)
-     * @param state this instruction's private state (persisted with the executor; initially empty, reusable
-     *              across save/reload)
-     * @return RUNNING (in flight — the executor polls tick) / DONE / FAILED (skip) / STOP (terminate program)
+     * Starts a command with the execution context, node, and persistent state.
+     *
+     * @param ctx   the game execution context
+     * @param node  the command node and parameters
+     * @param state the instruction state persisted across save and reload
+     * @return RUNNING while the command is active, or DONE, FAILED, or STOP
      */
     USSCommandStatus begin(USSExecutionContext ctx, USSNode node, NBTTagCompound state);
 
     /**
-     * @param ctx   the execution context
-     * @param node  the COMMAND node still being executed
-     * @param state this instruction's private state (as persisted)
-     * @return RUNNING (keep polling) / DONE / FAILED / STOP
+     * Polls an active command with the execution context, node, and persistent state.
+     *
+     * @param ctx   the game execution context
+     * @param node  the active command node
+     * @param state the persisted instruction state
+     * @return RUNNING while polling continues, or DONE, FAILED, or STOP
      */
     USSCommandStatus tick(USSExecutionContext ctx, USSNode node, NBTTagCompound state);
 }

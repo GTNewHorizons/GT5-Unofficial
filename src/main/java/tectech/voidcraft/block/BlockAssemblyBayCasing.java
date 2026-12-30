@@ -18,9 +18,9 @@ import gregtech.common.blocks.ItemCasings;
 import gregtech.common.blocks.MaterialCasings;
 
 /**
- * The Assembly Bay Casing — the structure blocks of the Voidcraft and Voidbase assemblers' bays and control rooms
- * (see {@code AssemblyBayLayout}): white hull plating, deck plating, black frame, a light-blue light strip and the
- * hologram projector. Casing texture ids {@link #TEXTURE_ID_BASE} + meta (TecTech's texture page 7, slots 80+).
+ * The Assembly Bay Casing: the structure blocks of the Voidcraft and Voidbase assemblers' bays and control rooms (see
+ * {@code AssemblyBayLayout}): white hull plating, deck plating, black frame, a light-blue light strip and the hologram
+ * projector. Casing texture ids {@link #TEXTURE_ID_BASE} + meta (TecTech's texture page 7, slots 80+).
  */
 public class BlockAssemblyBayCasing extends BlockCasingsAbstract {
 
@@ -48,7 +48,7 @@ public class BlockAssemblyBayCasing extends BlockCasingsAbstract {
         super(ItemCasings.class, "gt.voidcraft_bay_casing", MaterialCasings.INSTANCE, METAS);
     }
 
-    /** Create and register the block (call once, in the load phase, before the assemblers are constructed). */
+    /** Create and register the block in the load phase before the assemblers are constructed. */
     public static void run() {
         if (INSTANCE == null) {
             INSTANCE = new BlockAssemblyBayCasing();

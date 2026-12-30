@@ -7,40 +7,32 @@ import java.util.List;
 import gregtech.api.enums.Materials;
 
 /**
- * The Voidcraft planet catalog — the 45 rendered planet textures, each registered into {@link USSPlanetRegistry}.
+ * The Voidcraft planet catalog registers 45 bundled planet textures in {@link USSPlanetRegistry}.
  *
  * <p>
- * Every planet is one of the bundled textures (see {@code assets/tectech/textures/uss/planets/}), sized by its
- * texture tier ({@link PlanetTier}: tiny 8×, small 12×, normal 16×, big 24×, huge 32×), and either a gas giant or a
- * rocky world. A planet's hologram scale is the tier's base scale with a ±10% variation (set by
- * {@link USSPlanetDefinition.Builder#tier(PlanetTier)}); its orbit-ring probability follows the gas-giant rule
- * (gas giants 50%, normal-and-larger non-giants 10%, tiny/small 0% — see
- * {@link USSPlanetDefinition#ringChance()}).
+ * Each planet uses a bundled texture and a size tier from tiny 8× to huge 32×. A planet is a gas giant or a rocky
+ * world. Hologram scale varies by up to 10% from the tier base. Gas giants have a 50% ring chance, normal and larger
+ * non-giants have 10%, and tiny and small worlds have 0%.
  *
  * <p>
- * All planets may orbit any star class; the per-star pool can be refined later (the star-registration reconciliation
- * pass). The ore sets are placeholders (3 materials each, amount {@value #DEFAULT_ORE_AMOUNT} million, weight
- * {@value #DEFAULT_ORE_WEIGHT}) to be rebalanced in game design.
+ * Planets may orbit any star class. Ore sets are placeholders with three materials each and will be rebalanced in game
+ * design.
  *
  * <p>
- * Every planet is assigned an <strong>orbit band</strong> ({@link USSOrbitBand}) that decides where it can spawn —
- * the hot/volcanic and inner rocky worlds the near band, the habitable and mid worlds the medium band, the gas
- * giants and heavy worlds the far band (see the per-planet {@code register} calls below). A band's slot count
- * (2/6/3) caps how many of that band's planets a system hosts.
+ * Each planet has an <strong>orbit band</strong> for the spawn region. The near band contains hot and inner rocky
+ * worlds. The medium band contains habitable and mid worlds. The far band contains gas giants and heavy worlds. Band
+ * slot counts are the maximum number of planets of that band in a system.
  *
  * <p>
- * Call {@link #registerAll()} once (idempotent) to populate the registry. Bare-JVM safe: only
- * {@link Materials}/{@link USSStarType}/{@link PlanetTier} data.
+ * Call {@link #registerAll()} once to populate the registry. The catalog uses only plain data and is testable in a bare
+ * JVM.
  */
 public final class USSPlanetCatalog {
 
-    /** Placeholder ore amount (in millions) for the catalog — rebalanced later. */
     public static final long DEFAULT_ORE_AMOUNT = 100L;
 
-    /** Placeholder ore weight for the catalog — rebalanced later. */
     public static final double DEFAULT_ORE_WEIGHT = 1.0;
 
-    /** Every star class (the catalog is star-agnostic; the per-star pool can be refined later). */
     private static final List<USSStarType> ALL_STARS = Arrays.asList(USSStarType.values());
 
     private static boolean registered;
@@ -50,7 +42,8 @@ public final class USSPlanetCatalog {
     }
 
     /**
-     * Register the 45 catalog planets into the {@link USSPlanetRegistry}. Idempotent — a second call is a no-op.
+     * The 45 catalog planets are registered in the {@link USSPlanetRegistry}. A second call leaves the registry
+     * unchanged.
      */
     public static synchronized void registerAll() {
         if (registered) {
@@ -58,7 +51,7 @@ public final class USSPlanetCatalog {
         }
         registered = true;
 
-        // TINY (8× faces) — the smallest rocky bodies, close in.
+        // Tiny rocky bodies with 8× faces are close to the star.
         register(
             USSOrbitBand.NEAR,
             "tiny_rock_1",
@@ -76,7 +69,7 @@ public final class USSPlanetCatalog {
             Materials.Copper,
             Materials.Tin);
 
-        // SMALL (12× faces) — small rocky worlds and the two named inner planets (hot and close to the star).
+        // Small rocky worlds and the named inner planets use 12× faces.
         register(
             USSOrbitBand.NEAR,
             "small_rock_1",
@@ -103,7 +96,7 @@ public final class USSPlanetCatalog {
             Materials.Copper,
             Materials.Tin);
 
-        // NORMAL (16× faces) — the common mid-tier worlds (medium band) and the mid gas giants (far band).
+        // Common mid-tier worlds use 16× faces in the medium band. Mid gas giants use the far band.
         for (int i = 1; i <= 9; i++) {
             register(
                 USSOrbitBand.MEDIUM,
@@ -132,7 +125,7 @@ public final class USSPlanetCatalog {
             Materials.Aluminium,
             Materials.Copper,
             Materials.Tin);
-        // Venus — the hot sulfur world, in.
+        // Venus is the hot sulfur world in the near band.
         register(
             USSOrbitBand.NEAR,
             "venus",
@@ -149,7 +142,7 @@ public final class USSPlanetCatalog {
             Materials.Magnesium,
             Materials.Lithium,
             Materials.Boron);
-        // The hot tidal world, in.
+        // The hot tidal world is in the near band.
         register(
             USSOrbitBand.NEAR,
             "tidal_hot",
@@ -159,7 +152,7 @@ public final class USSPlanetCatalog {
             Materials.Lead,
             Materials.Silicon);
 
-        // BIG (24× faces) — large rocky worlds (medium band), the mid gas giants and ice giants (far band).
+        // Large rocky worlds use 24× faces in the medium band. Mid gas giants and ice giants use the far band.
         for (int i = 1; i <= 4; i++) {
             register(
                 USSOrbitBand.MEDIUM,
@@ -205,7 +198,7 @@ public final class USSPlanetCatalog {
             Materials.Lithium,
             Materials.Boron);
 
-        // HUGE (32× faces) — the largest gas giants, at the system's edge.
+        // The largest gas giants use 32× faces at the system edge.
         for (int i = 1; i <= 4; i++) {
             register(
                 USSOrbitBand.FAR,
@@ -235,15 +228,13 @@ public final class USSPlanetCatalog {
     }
 
     /**
-     * Register one planet: its texture is {@code textures/uss/planets/<id>/stitched.png} (relative to the mod's
-     * texture root), sized by its tier, allowed around every star class, spawning in the given orbit band, and
-     * carrying the given placeholder ore set.
+     * One planet is registered with the planet texture, size tier, star access, orbit band, and placeholder ore set.
      *
-     * @param orbitBand the orbit band this planet spawns in (its orbit occupies one of the band's slots)
-     * @param id        the stable, registry-unique identifier (also the texture folder name)
-     * @param tier      the rendered-size tier (set by the texture resolution)
-     * @param gasGiant  whether this is a gas giant (affects the orbit-ring probability)
-     * @param materials the placeholder ore materials (3)
+     * @param orbitBand the orbit band where this planet spawns. The planet orbit occupies one band slot.
+     * @param id        the stable registry identifier, which is also the texture folder name
+     * @param tier      the rendered-size tier from the texture resolution
+     * @param gasGiant  whether this is a gas giant, which affects ring probability
+     * @param materials the placeholder ore materials, 3 entries
      */
     private static void register(USSOrbitBand orbitBand, String id, PlanetTier tier, boolean gasGiant,
         Materials... materials) {
@@ -265,8 +256,7 @@ public final class USSPlanetCatalog {
     }
 
     /**
-     * Test hook: reset the {@link #registered} flag so {@link #registerAll()} can run again after a
-     * {@link USSPlanetRegistry#clear()}.
+     * The registered flag is cleared so {@link #registerAll()} can run after {@link USSPlanetRegistry#clear()}.
      */
     public static synchronized void resetForTests() {
         registered = false;

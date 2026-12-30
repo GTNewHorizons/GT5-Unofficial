@@ -3,13 +3,12 @@ package tectech.voidcraft.uss;
 import net.minecraft.nbt.NBTTagCompound;
 
 /**
- * A Voidbase anchor: the in-USS body the station is built around. Any target a Voidcraft can reach - the star,
- * a system planet by index, or a spacetime ripple point by index (the same descriptors the pilot MOVE
- * resolution uses). The base sits at that body ship hover point and follows it (a planet anchor orbits with
- * the planet).
+ * The in-USS body where a station is built is identified by a Voidbase anchor. The body can be the star, a system
+ * planet by index, or a spacetime ripple point by index. These descriptors are shared with pilot MOVE resolution. The
+ * hover point is the body position, and a planet anchor orbits with the planet.
  *
  * <p>
- * Bare-JVM safe (NBT + primitives) for unit tests.
+ * The anchor is bare-JVM safe because NBT and primitives are used.
  */
 public final class USSBaseAnchor {
 
@@ -50,13 +49,12 @@ public final class USSBaseAnchor {
     }
 
     /**
-     * Convert a resolved MOVE target (the pilot hover: the target kind string + the resolved body index) into a
-     * Voidbase anchor - a CONSTRUCT always builds at the executor hover body.
+     * A Voidbase anchor is created from a resolved MOVE target. The construction body is the executor hover body.
      *
-     * @param kind  the MOVE target string (a {@link USSProgramDefaults} {@code TARGET_*} value)
-     * @param index the RESOLVED body index (planet i / ripple j; -1 for the star)
-     * @return the hover body anchor, or null when the target carries no build anchor ({@code SHIP} rendezvous,
-     *         {@code HOME}, or a hover that never resolved - a CONSTRUCT in that state SKIPs)
+     * @param kind  the MOVE target string, such as a {@link USSProgramDefaults} {@code TARGET_*} value
+     * @param index the resolved body index for a planet or ripple point, or -1 for the star
+     * @return the hover body anchor, or null for a {@code SHIP} rendezvous, {@code HOME}, or an unresolved hover. A
+     *         CONSTRUCT returns SKIP in those cases.
      */
     public static USSBaseAnchor fromMoveTarget(String kind, int index) {
         if (kind == null || kind.isEmpty()) {
@@ -75,14 +73,14 @@ public final class USSBaseAnchor {
         if (USSProgramDefaults.TARGET_RIPPLE.equals(kind) || USSProgramDefaults.TARGET_RIPPLE_UNSCANNED.equals(kind)) {
             return ripple(index);
         }
-        return null; // SHIP / HOME / anything else has no build anchor
+        return null; // A null anchor is returned for SHIP, HOME, and other targets
     }
 
     public int kind() {
         return kind;
     }
 
-    /** The body index (PLANET / RIPPLE); -1 for STAR. */
+    /** The body index is used for PLANET and RIPPLE, and -1 is used for STAR. */
     public int index() {
         return index;
     }
@@ -100,8 +98,8 @@ public final class USSBaseAnchor {
     }
 
     /**
-     * The MOVE target string this anchor's body corresponds to (the anchor descriptor a work leg completes
-     * with, see {@link USSPilotWorld#onWorkComplete}).
+     * The MOVE target string this anchor's body corresponds to (the anchor descriptor a work leg completes with, see
+     * {@link USSPilotWorld#onWorkComplete}).
      */
     public String targetKind() {
         switch (kind) {

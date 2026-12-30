@@ -5,62 +5,47 @@ import java.util.function.Supplier;
 import gregtech.api.enums.Materials;
 
 /**
- * A registered star: the definition of a star type in a Voidcraft system (the registration-based replacement for the
- * fixed {@link USSStarType} enum as the definition source).
+ * The fixed {@link USSStarType} enum is replaced by a registered star definition as the definition source.
  *
  * <p>
- * Each star is defined by an internal {@code id} (the unique registration key) plus these fields:
+ * Each star has a stable {@code id} and these fields:
  * <ol>
- * <li><b>Name method</b> — a string-returning function ({@link Supplier}) that produces the star's name (so names can
- * be generated procedurally per instance rather than fixed).</li>
- * <li><b>Type</b> — the <em>display</em> type name (e.g. "Blue Giant", "White Dwarf"). Distinct from the
- * {@code id}.</li>
- * <li><b>Size range</b> — a {@code [min, max]} pair of floats, each in {@code [0.0, 10.0]}.</li>
- * <li><b>Main / secondary / tertiary materials</b> — three {@link USSStarMaterial} slots (material + weight + fluid
- * capacity in millions of mB; a zero-capacity slot produces no fluid, so a star produces 1–3 fluids), primarily
- * fluids.</li>
- * <li><b>Luminosity</b> — a float in {@code [0.0, 10.0]}.</li>
- * <li><b>Planet range</b> — a {@code [min, max]} pair of ints, each in {@code [0, 16]} (how many planets the star
- * hosts).</li>
- * <li><b>Texture</b> — the texture reference (a string key for now).</li>
- * <li><b>Evolution target</b> — the {@code id} of the star this one evolves into, or null when it is a terminal
- * type.</li>
- * <li><b>Spacetime ripples</b> — a {@code [min, max]} pair of ints, each in {@code [0, 128]}: the range the system's
- * spacetime-ripple count is sampled from at creation (see {@link USSRipples}; the Explorer ships' target).</li>
- * <li><b>Color</b> — an opaque ARGB int: the color the star's render core is tinted with (what visually
- * distinguishes the star classes — e.g. yellow dwarf orange, white dwarf light blue, blue giant light blue).</li>
- * <li><b>Shell color</b> — an opaque ARGB int (0 = unset): the color the star's outer halo layers are tinted with
- * (the glow that fades out of the core; falls back to the core {@code color} when unset).</li>
- * <li><b>Render type</b> — the {@link USSStarRenderType} custom render treatment of the star (the extra geometry
- * the renderer draws on top of the shared three-layer sphere; default
- * {@link USSStarRenderType#STANDARD} — no extra geometry).</li>
+ * <li>A {@link Supplier} name method for procedural names.</li>
+ * <li>A display type name, distinct from the id.</li>
+ * <li>A size range from 0.0 to 10.0.</li>
+ * <li>Three {@link USSStarMaterial} slots with material, weight, and fluid capacity in millions of mB. A zero-capacity
+ * slot has zero fluid output, so a star produces one to three fluids.</li>
+ * <li>A luminosity from 0.0 to 10.0.</li>
+ * <li>A planet count range from 0 to 16.</li>
+ * <li>A texture reference string.</li>
+ * <li>An evolution target id, or null for a terminal type.</li>
+ * <li>A spacetime-ripple count range from 0 to 128, sampled at creation through {@link USSRipples}.</li>
+ * <li>An opaque ARGB core color for the per-class visual identity.</li>
+ * <li>An opaque ARGB shell color, with 0 for an unset value and fallback to the core color.</li>
+ * <li>A {@link USSStarRenderType} render treatment, defaulting to {@link USSStarRenderType#STANDARD}.</li>
  * </ol>
  *
  * <p>
- * Pure data + validation: no game world, no RNG, no Forge fluid/block objects — unit-testable in a bare JVM. The
- * registration system (see {@link USSStarRegistry}) stores these; the mechanics that CONSUME them (star evolution,
- * luminosity scaling, planet-count drawing) are wired in a later pass.
- *
- * <p>
- * Immutable: use {@link #builder()} to construct.
+ * The definition is immutable and is constructed through {@link #builder()}. The registration system through
+ * {@link USSStarRegistry} is the storage for pure data. The definition is unit-testable in a bare JVM.
  */
 public final class USSStarDefinition {
 
-    /** Minimum allowed size (user spec: 0.0–10.0). */
+    /** The minimum allowed size is defined by the validation contract. */
     public static final float MIN_SIZE = 0.0f;
-    /** Maximum allowed size (user spec: 0.0–10.0). */
+    /** The maximum allowed size is defined by the validation contract. */
     public static final float MAX_SIZE = 10.0f;
-    /** Minimum allowed luminosity (user spec: 0.0–10.0). */
+    /** The minimum allowed luminosity is defined by the validation contract. */
     public static final float MIN_LUMINOSITY = 0.0f;
-    /** Maximum allowed luminosity (user spec: 0.0–10.0). */
+    /** The maximum allowed luminosity is defined by the validation contract. */
     public static final float MAX_LUMINOSITY = 10.0f;
-    /** Minimum allowed planet count (user spec: 0–16). */
+    /** The minimum allowed planet count is defined by the validation contract. */
     public static final int MIN_PLANETS = 0;
-    /** Maximum allowed planet count (user spec: 0–16). */
+    /** The maximum allowed planet count is defined by the validation contract. */
     public static final int MAX_PLANETS = 16;
-    /** Minimum allowed spacetime-ripple count (user spec: 0–128, inclusive). */
+    /** The minimum allowed spacetime-ripple count is defined by the validation contract. */
     public static final int MIN_RIPPLES = 0;
-    /** Maximum allowed spacetime-ripple count (user spec: 0–128, inclusive). */
+    /** The maximum allowed spacetime-ripple count is defined by the validation contract. */
     public static final int MAX_RIPPLES = 128;
 
     /** Stable identifier (unique across the registry, e.g. {@code "main_sequence"}). */
@@ -95,35 +80,33 @@ public final class USSStarDefinition {
     /** Texture reference (field 7). */
     private final String texture;
 
-    /** Evolution target: the {@code id} of the star this one evolves into, or null (field 8). */
+    /** The evolution target id is the id of the next star in the chain, or null for a terminal type (field 8). */
     private final String evolutionTarget;
 
     /**
-     * Minimum spacetime-ripple count (field 9, in {@code [0, 128]}) — the lower bound of the star's
-     * {@code spacetimeRipples} range.
+     * The minimum spacetime-ripple count is the lower bound of the {@code spacetimeRipples} range (field 9).
      */
     private final int rippleMin;
     /**
-     * Maximum spacetime-ripple count (field 9, in {@code [0, 128]}), &gt;= {@link #rippleMin} — the upper bound of
-     * the star's {@code spacetimeRipples} range. The system's ripple count is sampled inclusively from this range
-     * at creation (see {@link USSRipples}).
+     * The maximum spacetime-ripple count is the upper bound of the {@code spacetimeRipples} range (field 9). The system
+     * ripple count is sampled inclusively from this range at creation through {@link USSRipples}.
      */
     private final int rippleMax;
 
     /**
-     * Opaque ARGB color the star's render core is tinted with (field 10) — the per-class visual identity (default
-     * white when unset).
+     * The opaque ARGB core color is the per-class visual identity (field 10), with white as the default when unset.
      */
     private final int color;
 
     /**
-     * Opaque ARGB color the star's outer halo layers are tinted with (field 11; 0 = unset → the core color).
+     * The opaque ARGB outer halo color is the shell color (field 11). The core color is the fallback for an unset
+     * value.
      */
     private final int shellColor;
 
     /**
-     * The custom render treatment of the star (field 12) — the extra geometry the renderer draws on top of the
-     * shared three-layer sphere (default {@link USSStarRenderType#STANDARD}).
+     * The custom render treatment is the extra geometry drawn on top of the shared three-layer sphere (field 12),
+     * defaulting to {@link USSStarRenderType#STANDARD}.
      */
     private final USSStarRenderType renderType;
 
@@ -263,30 +246,28 @@ public final class USSStarDefinition {
     }
 
     /**
-     * @return the {@code id} of the star this one evolves into, or null when it is a terminal type.
+     * @return the id of the next star in the chain, or null for a terminal type
      */
     public String getEvolutionTarget() {
         return evolutionTarget;
     }
 
     /**
-     * @return the opaque ARGB color the star's render core is tinted with (field 10).
+     * @return the opaque ARGB core color (field 10)
      */
     public int getColor() {
         return color;
     }
 
     /**
-     * @return the opaque ARGB color the star's outer halo layers are tinted with (field 11; 0 = unset, the halo
-     *         falls back to the core color).
+     * @return the opaque ARGB outer halo color (field 11), with the core color as the fallback for an unset value
      */
     public int getShellColor() {
         return shellColor;
     }
 
     /**
-     * @return the custom render treatment of the star (field 12; never null, default
-     *         {@link USSStarRenderType#STANDARD}).
+     * @return the custom render treatment (field 12), defaulting to {@link USSStarRenderType#STANDARD}
      */
     public USSStarRenderType getRenderType() {
         return renderType;
@@ -320,9 +301,7 @@ public final class USSStarDefinition {
             + "]";
     }
 
-    /**
-     * Fluent builder for {@link USSStarDefinition}. Validates on {@link #build()}.
-     */
+    /** A fluent builder validates and constructs {@link USSStarDefinition} through {@link #build()}. */
     public static final class Builder {
 
         private String id;
@@ -386,8 +365,8 @@ public final class USSStarDefinition {
 
         /**
          * @param material the main material (field 4)
-         * @param weight   its relative weight
-         * @param amount   its fluid capacity in millions of mB (0 = produces no fluid)
+         * @param weight   the relative weight
+         * @param amount   the fluid capacity in millions of mB, with zero fluid output at zero capacity
          * @return this builder
          */
         public Builder main(Materials material, double weight, long amount) {
@@ -397,8 +376,8 @@ public final class USSStarDefinition {
 
         /**
          * @param material the secondary material (field 4)
-         * @param weight   its relative weight
-         * @param amount   its fluid capacity in millions of mB (0 = produces no fluid)
+         * @param weight   the relative weight
+         * @param amount   the fluid capacity in millions of mB, with zero fluid output at zero capacity
          * @return this builder
          */
         public Builder secondary(Materials material, double weight, long amount) {
@@ -408,8 +387,8 @@ public final class USSStarDefinition {
 
         /**
          * @param material the tertiary material (field 4)
-         * @param weight   its relative weight
-         * @param amount   its fluid capacity in millions of mB (0 = produces no fluid)
+         * @param weight   the relative weight
+         * @param amount   the fluid capacity in millions of mB, with zero fluid output at zero capacity
          * @return this builder
          */
         public Builder tertiary(Materials material, double weight, long amount) {
@@ -459,7 +438,7 @@ public final class USSStarDefinition {
         }
 
         /**
-         * @param evolutionTarget the {@code id} of the star this one evolves into, or null (field 8)
+         * @param evolutionTarget the id of the next star in the chain, or null for a terminal type (field 8)
          * @return this builder
          */
         public Builder evolutionTarget(String evolutionTarget) {
@@ -468,7 +447,7 @@ public final class USSStarDefinition {
         }
 
         /**
-         * @param color the opaque ARGB color the star's render core is tinted with (field 10; default white)
+         * @param color the opaque ARGB core color (field 10), with white as the default
          * @return this builder
          */
         public Builder color(int color) {
@@ -477,8 +456,8 @@ public final class USSStarDefinition {
         }
 
         /**
-         * @param shellColor the opaque ARGB color the star's outer halo layers are tinted with (field 11; 0 = unset
-         *                   → the core color)
+         * @param shellColor the opaque ARGB outer halo color (field 11), with the core color as the fallback for an
+         *                   unset value
          * @return this builder
          */
         public Builder shellColor(int shellColor) {
@@ -487,8 +466,7 @@ public final class USSStarDefinition {
         }
 
         /**
-         * @param renderType the custom render treatment of the star (field 12; null →
-         *                   {@link USSStarRenderType#STANDARD})
+         * @param renderType the custom render treatment (field 12), defaulting to {@link USSStarRenderType#STANDARD}
          * @return this builder
          */
         public Builder renderType(USSStarRenderType renderType) {
@@ -502,7 +480,7 @@ public final class USSStarDefinition {
          * @return the immutable {@link USSStarDefinition}
          * @throws IllegalArgumentException if {@code id}/{@code type}/{@code texture} is blank, the name method is
          *                                  null, a size/luminosity bound is out of range, a planet bound is out of
-         *                                  range, a range is inverted, or a material slot is missing
+         *                                  range, a range is inverted, or a material slot is null
          */
         public USSStarDefinition build() {
             if (id == null || id.trim()

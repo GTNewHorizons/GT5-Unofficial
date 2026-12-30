@@ -12,34 +12,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
 
-/**
- * The ONE server-side entry for program edits from the Controller GUI (pass 33 UI, UI-2). Parses one ACTION
- * JSON and applies it with {@link USSProgramEditor}; the result carries the new program (accepted) or a
- * user-visible rejection reason. Pure — bare JVM testable (see {@code USSProgramSyncTest}).
- *
- * <p>
- * Action JSON (everything the GUI sends is text):
- * <ul>
- * <li>{@code {"op":"insert","path":[0],"index":1,"node":{"t":0,"c":0,"p":{"target":"HOME"}}}};</li>
- * <li>{@code {"op":"remove","path":[0]}};</li>
- * <li>{@code {"op":"move","path":[0],"up":true}};</li>
- * <li>{@code {"op":"copy","path":[0]}} (duplicate the block right after itself);</li>
- * <li>{@code {"op":"param","path":[0],"key":"target","value":"STAR"}} (literal), or
- * {@code {"op":"param","path":[0],"key":"value","var":17}} (assign a USS slot reference to a WRITE value), or
- * {@code {"op":"param","path":[0],"key":"value","loc":true}} (assign the LOCATION value — the ship's current
- * position — to a WRITE value);</li>
- * <li>{@code {"op":"count","path":[0],"value":5}};</li>
- * <li>{@code {"op":"cond","path":[0],"side":0,"lit":"x"}} | {@code …,"var":3} | {@code …,"stat":5} |
- * {@code …,"loc":true} (the LOCATION value);</li>
- * <li>{@code {"op":"condop","path":[0],"operator":"EQ"}} (EQ / NEQ / LT / GT);</li>
- * <li>{@code {"op":"apply","preset":"miner"|"starlifter"|"explorer"|"constructor"|"stabilizer"|"clear"}}.</li>
- * </ul>
- *
- * Node spec (the insert {@code node}): {@code {"t":0,"c":<cmdId>,"p":{…}}} |
- * {@code {"t":1|"t":2,"l":<value>,"op":<0-3>,"r":<value>,"b":[…]}} | {@code {"t":3,"n":N,"b":[…]}}.
- * Value spec: {@code {"k":0,"s":"lit"}} | {@code {"k":1,"v":17}} | {@code {"k":2,"st":5}} |
- * {@code {"k":3}} (LOCATION — the ship's current position).
- */
+/** USSProgramSync is the server-side entry for program-edit actions from the Controller GUI. */
 public final class USSProgramSync {
 
     /** The outcome of one action: the resulting program (accepted) or a user-visible rejection reason. */
@@ -66,18 +39,14 @@ public final class USSProgramSync {
 
     private USSProgramSync() {}
 
-    /**
-     * Apply one action JSON to {@code current}. NEVER mutates {@code current}; never throws (bad JSON →
-     * rejection).
-     */
     public static Outcome handle(USSProgram current, String actionJson) {
         return handle(current, actionJson, null);
     }
 
     /**
-     * Apply one action JSON to {@code current} with the craft's CAPABILITY SET (the capability system): inserts
-     * and copies of a command the craft cannot run, and preset applications the craft lacks, are rejected (the
-     * rejection message is user-visible in the GUI).
+     * Apply one action JSON to {@code current} with the craft's CAPABILITY SET (the capability system): inserts and
+     * copies of a command the craft cannot run, and preset applications the craft lacks, are rejected (the rejection
+     * message is user-visible in the GUI).
      *
      * @param current    the program being edited (null = empty)
      * @param actionJson the action JSON (see the class javadoc)
@@ -181,8 +150,6 @@ public final class USSProgramSync {
                     return map(USSProgramEditor.setConditionSide(current, readPath(a.get("path")), left, value));
                 }
                 case "condop": {
-                    // NOTE: the operator field is "operator" — "op" is the action discriminator (Gson keeps the
-                    // LAST value for a duplicated key, so the two would collide).
                     JsonElement opvEl = a.get("operator");
                     USSConditionOp opv = opvEl == null ? null
                         : (opvEl.isJsonPrimitive() && ((JsonPrimitive) opvEl).isString()

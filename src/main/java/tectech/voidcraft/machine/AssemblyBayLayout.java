@@ -4,24 +4,11 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * The assembly bay structure shared by the Voidcraft and Voidbase assemblers — pure data (bare-JVM testable), one
- * generator for every kind and tier, so the in-world structure, its hint preview and the tests all come from the
- * same cells.
+ * AssemblyBayLayout defines the shared structure for Voidcraft and Voidbase assemblers.
  *
  * <p>
- * Local frame: x across, y up, z along the build axis; the controller sits at (0, 0, 0) facing +z.
- * <ul>
- * <li><b>Build volume</b> (free cells): {@code |x|, |y| <= h} and {@code 1 <= z <= D}, h = (interior - 1) / 2 — the
- * volume the assembler scans, centred on the controller and in front of it.</li>
- * <li><b>Bay</b> (per tier — it grows outward around the build volume): a hull at Chebyshev distance {@code s = h +
- * 1} from the axis with black edge beams, Quantum Glass walls and a glass skylight, a dashed light-blue runway on
- * the deck, white arches standing proud at {@code s + 1} every three blocks with light-blue tips, and an open
- * mouth framed by a glowing portal at {@code z = D + 1}.</li>
- * <li><b>Control room</b> (fixed per kind — identical at every tier): behind the controller ({@code z <= 0}), with a
- * glass window into the bay around the controller, a raised 3x3 hologram table (the projector at its centre)
- * under a glass skylight, chamfered top edges, a light-blue band, one row of hatch slots in the back wall and an
- * open doorway in the side wall.</li>
- * </ul>
+ * The local frame uses x across, y up, and z along the build axis. The controller is at the origin. Each tier defines a
+ * build volume, a bay hull, and a control room.
  */
 public final class AssemblyBayLayout {
 
@@ -46,7 +33,7 @@ public final class AssemblyBayLayout {
     public static final int ROOM_Y_MIN = -2;
     public static final int ROOM_Y_MAX = 3;
 
-    /** The hologram table's height (one block above the room floor) — the projector's y. */
+    /** The hologram table's height (one block above the room floor): the projector's y. */
     public static final int TABLE_Y = ROOM_Y_MIN + 1;
 
     /** Arch spacing along the bay. */
@@ -60,9 +47,7 @@ public final class AssemblyBayLayout {
 
         private final int[] interior;
         private final int[] depth;
-        /** The control room's half width (its walls at x = ±roomHalfWidth). */
         public final int roomHalfWidth;
-        /** The control room's depth (its back wall at z = -roomDepth). */
         public final int roomDepth;
 
         Kind(int[] interior, int[] depth, int roomHalfWidth, int roomDepth) {
@@ -72,17 +57,14 @@ public final class AssemblyBayLayout {
             this.roomDepth = roomDepth;
         }
 
-        /** @return the build volume's width and height at the tier (1..{@link #TIERS}) */
         public int interior(int tier) {
             return interior[checkTier(tier) - 1];
         }
 
-        /** @return the build volume's depth at the tier (1..{@link #TIERS}) */
         public int depth(int tier) {
             return depth[checkTier(tier) - 1];
         }
 
-        /** @return the z of the hologram table's centre (the middle of the room). */
         public int tableZ() {
             return -(roomDepth / 2);
         }
@@ -91,12 +73,11 @@ public final class AssemblyBayLayout {
     /** The number of bay tiers. */
     public static final int TIERS = 3;
 
-    /** One structure piece as StructureLib wants it: the shape plus the controller's offset inside it. */
     public static final class Piece {
 
         /** {@code shape[b][c]}: b = layer from the top, c = row from the front (the bay mouth), chars along a = x. */
         public final String[][] shape;
-        /** The controller's offsets in the shape (horizontal a, vertical b, depth c — StructureLib's checkPiece). */
+        /** The controller's offsets in the shape (horizontal a, vertical b, depth c: StructureLib's checkPiece). */
         public final int offsetA;
         public final int offsetB;
         public final int offsetC;
@@ -137,7 +118,6 @@ public final class AssemblyBayLayout {
 
     // region cells
 
-    /** The control room's cells (identical at every tier), keyed by {@link #key}. */
     public static Map<Long, Character> roomCells(Kind kind) {
         final Map<Long, Character> cells = new LinkedHashMap<>();
         final int r = kind.roomHalfWidth;
@@ -180,13 +160,13 @@ public final class AssemblyBayLayout {
                         c = DECK;
                     } else if (roof) {
                         if (Math.abs(x) <= 1 && Math.abs(z - tz) <= 1) {
-                            c = GLASS; // the skylight over the hologram table
+                            c = GLASS;
                         } else {
                             c = x == 0 ? LIGHT : HULL;
                         }
                     } else { // side walls
                         if (x == -r && (y == TABLE_Y || y == TABLE_Y + 1) && z == tz) {
-                            continue; // the doorway
+                            continue;
                         }
                         c = y == ROOM_Y_MAX - 1 ? LIGHT : HULL;
                     }
@@ -197,7 +177,6 @@ public final class AssemblyBayLayout {
         return cells;
     }
 
-    /** The bay's cells at the tier (1..{@link #TIERS}), keyed by {@link #key}. */
     public static Map<Long, Character> bayCells(Kind kind, int tier) {
         final Map<Long, Character> cells = new LinkedHashMap<>();
         final int h = (kind.interior(tier) - 1) / 2;
@@ -212,21 +191,21 @@ public final class AssemblyBayLayout {
                     final int ay = Math.abs(y);
                     final int m = Math.max(ax, ay);
                     final char c;
-                    if (m == s + 1) { // the arch flange
+                    if (m == s + 1) {
                         if (!rib || (ax == s + 1 && ay == s + 1)) {
-                            continue; // only at the ribs, with chamfered corners
+                            continue; // chamfered corners are only at the ribs
                         }
                         c = x == 0 || y == 0 ? LIGHT : (mouth ? FRAME : HULL);
                     } else if (m != s) {
-                        continue; // the build volume (and the open mouth): free
+                        continue;
                     } else if (mouth) {
-                        c = ax == ay ? FRAME : LIGHT; // the glowing portal ring
+                        c = ax == ay ? FRAME : LIGHT;
                     } else if (rib || (ax == s && ay == s)) {
                         c = FRAME;
                     } else if (y == -s) {
-                        c = x == 0 && z % 2 == 0 ? LIGHT : DECK; // the dashed runway
+                        c = x == 0 && z % 2 == 0 ? LIGHT : DECK;
                     } else if (y == s) {
-                        c = h == 0 ? LIGHT : (ax <= h - 1 ? GLASS : HULL); // the skylight
+                        c = h == 0 ? LIGHT : (ax <= h - 1 ? GLASS : HULL);
                     } else {
                         c = h == 0 || ay <= h - 1 ? GLASS : HULL;
                     }
@@ -249,7 +228,6 @@ public final class AssemblyBayLayout {
         return n;
     }
 
-    /** @return the whole structure's bounding size at the tier: {x (width), y (height), z (length)}. */
     public static int[] size(Kind kind, int tier) {
         final Map<Long, Character> all = new LinkedHashMap<>(roomCells(kind));
         all.putAll(bayCells(kind, tier));
@@ -270,21 +248,14 @@ public final class AssemblyBayLayout {
 
     // region StructureLib pieces
 
-    /** The control room as a StructureLib piece (it holds the controller and the hatch slots). */
     public static Piece roomPiece(Kind kind) {
         return toPiece(roomCells(kind));
     }
 
-    /** The bay at the tier as a StructureLib piece (no controller, no hatches). */
     public static Piece bayPiece(Kind kind, int tier) {
         return toPiece(bayCells(kind, tier));
     }
 
-    /**
-     * Lay cells out as a StructureLib shape: {@code shape[b][c]} with b = layer from the top, c = row from the front
-     * (the most +z row first), chars along x from the most -x column; unlisted cells are {@code ' '} (any block).
-     * The offsets are the controller's (0, 0, 0) position in that grid — it may lie outside the piece.
-     */
     static Piece toPiece(Map<Long, Character> cells) {
         int minX = 0, maxX = 0, minY = 0, maxY = 0, minZ = 0, maxZ = 0;
         boolean first = true;

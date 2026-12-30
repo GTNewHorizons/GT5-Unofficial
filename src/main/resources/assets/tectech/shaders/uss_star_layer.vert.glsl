@@ -1,8 +1,10 @@
 #version 120
 
-// One textured USS star layer: the UV sphere scaled + rotated by the model matrix (the legacy layer transform).
-// v_TexCoord keeps the legacy texture mapping; v_Pos (the unit-sphere point) drives the seam-free warp and the
-// view-dependent shading.
+// One textured USS star layer uses a UV sphere scaled and rotated by the model matrix.
+//
+// v_TexCoord has the legacy texture mapping.
+//
+// v_Pos is the unit-sphere point used for seam-free warp and view-dependent shading.
 attribute vec3 a_Position;
 attribute vec2 a_UV;
 

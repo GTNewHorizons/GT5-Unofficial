@@ -2,20 +2,11 @@ package tectech.voidcraft.uss;
 
 import net.minecraft.nbt.NBTTagCompound;
 
-/**
- * The WAIT command (programming framework, Phase B) — hold for a number of ticks (the ship keeps doing what it
- * is doing; legs are unaffected).
- *
- * <p>
- * Params: {@code ticks} (long, default 0 = no-op; clamped to a sane ceiling). In flight: begin returns RUNNING
- * with the remaining ticks in the state compound; tick() counts down one per tick (real time — WAIT is not
- * quantized to the node-step pace).
- */
+/** USSCommandWait defines a timed wait in program ticks. */
 public final class USSCommandWait implements USSCommandHandler {
 
     /** Param key: the wait duration in ticks. */
     public static final String PARAM_TICKS = "ticks";
-    /** Wait ceiling (a sanity bound against NBT garbage; ~68 years at 20 tps — no program should need more). */
     public static final long MAX_WAIT_TICKS = 2_147_483_647L;
     /** State key: the remaining ticks. */
     public static final String STATE_REMAINING = "t";

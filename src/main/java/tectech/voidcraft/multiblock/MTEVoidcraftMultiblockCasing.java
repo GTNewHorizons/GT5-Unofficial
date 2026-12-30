@@ -18,9 +18,9 @@ import tectech.voidcraft.VoidcraftTextures;
 import tectech.voidcraft.ship.VoidcraftComponent;
 
 /**
- * A "dumb" casing block of a Voidcraft multiblock component — a plain machine-block MTE with no GUI, no covers,
- * no stats of its own beyond the mass of its catalog entry. It exists so the component's structure can be built
- * (and prebuilt) in-world, and so the assemblers can whitelist and count its cells.
+ * A Voidcraft multiblock component uses a plain machine-block casing MTE with catalog mass and structure cells for
+ * assembler validation. The component structure can be built or prebuilt in-world, and assemblers can whitelist and
+ * count the casing cells.
  */
 public class MTEVoidcraftMultiblockCasing extends MetaTileEntity {
 
@@ -49,7 +49,7 @@ public class MTEVoidcraftMultiblockCasing extends MetaTileEntity {
         return new MTEVoidcraftMultiblockCasing(mName, component);
     }
 
-    /** The component icon on every face (uniform for now). */
+    /** The same component icon is used on every face. */
     @Override
     public ITexture[] getTexture(IGregTechTileEntity baseMetaTileEntity, ForgeDirection sideDirection,
         ForgeDirection facingDirection, int colorIndex, boolean active, boolean redstoneLevel) {
@@ -62,19 +62,19 @@ public class MTEVoidcraftMultiblockCasing extends MetaTileEntity {
         return true;
     }
 
-    /** Multiblock component blocks take no covers. */
+    /** Cover placement is unsupported for multiblock component blocks. */
     @Override
     public boolean allowCoverOnSide(ForgeDirection side, ItemStack coverItem) {
         return false;
     }
 
-    /** Hull part — mined with a wrench, like the other Voidcraft blocks. */
+    /** The hull part is mined with a wrench like other Voidcraft blocks. */
     @Override
     public byte getTileEntityBaseType() {
         return HarvestTool.WrenchLevel2.toTileEntityBaseType();
     }
 
-    /** No inventory on a casing block. */
+    /** Inventory insertion is disabled on a casing block. */
     @Override
     public boolean allowPutStack(IGregTechTileEntity aBaseMetaTileEntity, int aIndex, ForgeDirection side,
         ItemStack aStack) {
@@ -87,7 +87,7 @@ public class MTEVoidcraftMultiblockCasing extends MetaTileEntity {
         return false;
     }
 
-    /** No payload on a casing block. */
+    /** NBT payload loading is disabled on a casing block. */
     @Override
     public void loadNBTData(NBTTagCompound aNBT) {}
 

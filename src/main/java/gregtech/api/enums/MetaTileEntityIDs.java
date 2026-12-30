@@ -2093,21 +2093,17 @@ public enum MetaTileEntityIDs {
     GT_Framer_MV(32051),
     GT_Framer_HV(32052),
 
-    // Voidcraft (EoH rework, parallel machine to the legacy Eye of Harmony)
-    // NOTE: id allocation constraints:
-    // - ids must stay <= 32765 (GregTechAPI.METATILEENTITIES has Short.MAX_VALUE - 1 entries; 32766+ throws
-    // ArrayIndexOutOfBoundsException in CommonMetaTileEntity).
-    // - 32737..32760 are taken at runtime by goodgenerator's dynamic wire/cable registration
-    // (WireLumiium 32737+11, WireSignalium 32749+11 in CrackRecipeAdder.registerWire).
-    // Hence these live right after the GT_Framer block (32050-32052), in the large free gap below 32737.
+    // Voidcraft uses the free id gap after the GT_Framer block. Ids must stay <= 32765 because
+    // GregTechAPI.METATILEENTITIES has Short.MAX_VALUE - 1 entries. An id of 32766 or higher throws
+    // ArrayIndexOutOfBoundsException in CommonMetaTileEntity. Runtime wire and cable registration uses ids from 32737
+    // through 32760. WireLumiium starts at 32737 and WireSignalium starts at 32749 in CrackRecipeAdder.registerWire.
     VoidcraftAssembler(32053),
     VoidcraftGateway(32054),
     VoidcraftStorageBay(32055),
     VoidcraftExtractor(32056),
     UnstableSolarSystem(32057),
-    // Voidcraft component blocks (machine-block MTEs, one per VoidcraftComponent, same order). Pass 23: only the
-    // controller (32058) and the frame (32060, renamed from Utility) are placeable parts — the rest are the
-    // cover-only functions, kept registered for legacy in-flight ship rendering.
+    // Each Voidcraft component has one machine-block MTE in catalog order. Only the controller and frame are placeable
+    // parts. The remaining entries provide cover-only functions for legacy in-flight ship rendering.
     VoidcraftComponent_Controller(32058),
     VoidcraftComponent_Engine(32059),
     VoidcraftComponent_Frame(32060),
@@ -2117,30 +2113,29 @@ public enum MetaTileEntityIDs {
     VoidcraftComponent_SpacetimeScanner(32064),
     VoidcraftComponent_ConstructionArm(32065),
     VoidcraftComponent_Reactor(32066),
-    // The Voidbase Assembler (15x15x15 scan volume; digitizes immobile stations into reusable blueprints)
+    // The Voidbase Assembler has a 15x15x15 scan volume for station blueprints.
     VoidbaseAssembler(32067),
-    // Reserved for the cover-only solar panel entry (32058 + meta 10) — never registered (no MTE), keeps the
-    // 32058 + meta reservation table complete. (Meta 9's slot 32067 is taken by the Voidbase Assembler; the
-    // repair bay is cover-only too, so the collision is harmless.)
+    // Meta 10 reserves the cover-only solar panel entry without an MTE. The Voidbase Assembler takes slot 32067 for
+    // meta 9. The repair bay is cover-only too, so this reservation does not register a conflicting MTE.
     VoidcraftComponent_SolarPanel(32068),
-    // Voidcraft multiblock components (machine-block MTEs, one per catalog entry; id = 32058 + meta — the
-    // in-flight model's renderer contract). The Mining Array: controller + its two casing blocks.
+    // Multiblock components use one machine-block MTE per catalog entry. The renderer contract uses id 32058 plus the
+    // catalog meta for each entry. The Mining Array has a controller and two casing blocks.
     VoidcraftMiningArrayController(32069),
     VoidcraftMiningArrayCasing(32070),
     VoidcraftMiningArrayPanel(32071),
-    // 32072 is reserved for the cover-only Cargo Drone Bay entry (32058 + meta 14) — never registered (no MTE).
-    // The Satellite Rail Launcher (station multiblock, 7x7x12): controller + its two casing blocks.
+    // Meta 14 reserves the cover-only Cargo Drone Bay entry without an MTE. The Satellite Rail Launcher is a station
+    // multiblock with a 7x7x12 structure. The launcher has a controller and two casing blocks.
     VoidcraftSatelliteLauncherController(32073),
     VoidcraftSatelliteLauncherCasing(32074),
     VoidcraftSatelliteLauncherPanel(32075),
-    // Frame-tier hull blocks (Mk II / Mk III): placeable full blocks, id = 32058 + catalog meta (18 / 19).
+    // Frame tiers Mk II and Mk III are placeable full blocks. Frame tier ids are 32058 plus catalog metas 18 and 19.
     VoidcraftComponent_Frame2(32076),
     VoidcraftComponent_Frame3(32077),
-    // Reserved for the retired fourth frame tier's catalog slot (32058 + meta 20) — never registered (no MTE).
+    // Meta 20 reserves the unused fourth frame tier slot without an MTE.
     VoidcraftComponent_Reserved20(32078),
-    // The star-infrastructure structures (the world-only Stellar Injector / Continuum Stabilizer / Stellar Lens +
-    // the station-only Stabilization Matrix): controller + one casing per structure, id = 32058 + catalog meta
-    // (27..34).
+    // World-only structures are the Stellar Injector, Continuum Stabilizer, and Stellar Lens. The station-only
+    // Stabilization Matrix uses the same controller and casing pattern. Structure ids are 32058 plus catalog metas 27
+    // through 34.
     VoidcraftStellarInjector(32085),
     VoidcraftStellarInjectorCasing(32086),
     VoidcraftContinuumStabilizer(32087),

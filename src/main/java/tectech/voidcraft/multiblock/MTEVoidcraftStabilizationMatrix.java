@@ -15,11 +15,11 @@ import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import tectech.voidcraft.ship.VoidcraftComponent;
 
 /**
- * The Stabilization Matrix (7×7×10) — a Voidcraft multiblock component: one controller block (the stats carrier) and
- * 489 plain casing blocks. Dormant in-world (its base class runs no recipe); its structure is validated by its own
- * {@link #checkMachine}, and the assemblers digitize it (stats included) iff that structure is formed. The
- * stabilization it provides is an internal of the Unstable Solar System, contributed by the base that carries it —
- * never an in-world machine. Station-only: a ship build containing it is rejected.
+ * MTEVoidcraftStabilizationMatrix is a station-only Voidcraft multiblock component.
+ *
+ * <p>
+ * The base class does not run a recipe in-world. Structure validation uses {@link #checkMachine}. The component is an
+ * internal Unstable Solar System capability and cannot appear in a ship build.
  */
 public class MTEVoidcraftStabilizationMatrix extends MTEVoidcraftMultiblockBase {
 

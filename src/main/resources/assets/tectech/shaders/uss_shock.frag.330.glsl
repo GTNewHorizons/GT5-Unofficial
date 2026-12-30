@@ -1,8 +1,10 @@
 #version 330 core
 
-// The supernova shock front as an equatorial blast ring: a thin, bright leading edge broken into
-// Rayleigh-Taylor-like fingers, a filamentary glowing wake behind it, and a color that cools as the front
-// travels (blue-white -> the class color -> a dim ember red).
+// The supernova shock front is an equatorial blast ring.
+//
+// A thin bright leading edge has Rayleigh-Taylor-like fingers. A filamentary glowing wake is behind the front.
+//
+// The front color is blue-white, then the class color, and then a dim ember red as age increases.
 uniform float u_Time;
 uniform vec3 u_Color;
 uniform float u_Alpha;
@@ -13,8 +15,10 @@ uniform float u_Extent;
 in vec2 v_UV;
 
 // --- uss_noise: hash-based 3D value noise + 4-octave fBm (shared by the USS star shaders) ---
-// Inputs stay small (unit-sphere positions x a few, bounded Lissajous drifts), so the float hash keeps its
-// precision for the whole session - no unbounded time term ever reaches it.
+//
+// Hash inputs use bounded unit-sphere positions and Lissajous drifts.
+//
+// Hash precision remains stable for the whole session.
 layout(location = 0) out vec4 fragColor;
 
 float uss_hash(vec3 p) {
@@ -52,7 +56,7 @@ float uss_fbm(vec3 p) {
     return sum / 0.9375;
 }
 
-// Soft exposure curve: overdriven light rolls off toward white instead of clipping to a flat blob.
+// Overdriven light approaches white. The exposure curve has a soft, non-flat rolloff.
 vec3 uss_tonemap(vec3 c, float exposure) {
     return vec3(1.0) - exp(-c * exposure);
 }
@@ -61,7 +65,7 @@ vec3 uss_tonemap(vec3 c, float exposure) {
 void main() {
     float len = length(v_UV);
     if (len >= 1.0) discard;
-    float r = len * u_Extent; // 1.0 = the nominal shock radius
+    float r = len * u_Extent; // The nominal shock radius is at 1.0.
     vec2 dir = v_UV / max(len, 0.0001);
 
     float fingers = uss_fbm(vec3(dir * 5.0, u_Seed));

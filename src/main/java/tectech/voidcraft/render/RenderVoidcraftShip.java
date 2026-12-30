@@ -45,78 +45,64 @@ import tectech.voidcraft.uss.USSShipState;
 import tectech.voidcraft.uss.USSWorkKind;
 
 /**
- * Renders the ship fleet hologram (Phase 4 pass 5): the USS's WHOLE in-flight fleet (dozens–hundreds of ships, see
- * {@link USSConstants#MAX_SHIPS_PER_USS}) as face-culled block VBOs (see {@link ShipModelBuilder}) animated around
- * the Unstable Solar System — one invisible fleet anchor block carries the entry list (payload + state +
- * gateway/hover rel per ship), and this renderer draws every entry.
+ * {@link RenderVoidcraftShip} renders the in-flight ship fleet as face-culled block VBOs around the Unstable Solar
+ * System. The fleet can contain dozens to hundreds of ships. One invisible fleet anchor block has the entry list and
+ * per-ship payload, state, and gateway or hover relation. Every entry is drawn by the renderer.
  *
  * <p>
- * Animation is fully client-side: the server writes each entry's state on every transition, and the client
- * advances a local progress value per leg using the same {@link USSConstants#legTicks} durations the server ticks
- * with (both read the ship speed / mining power from the payload NBT), so no per-tick sync is needed.
+ * Animation is client-side. The server writes entry state on every transition. Local leg progress is advanced by the
+ * client with the same {@link USSConstants#legTicks} durations as the server, using ship speed and mining power from
+ * payload NBT. Per-tick synchronization is therefore unnecessary.
  *
  * <ul>
- * <li>DOCKED — hovers at the anchor (near the star)</li>
- * <li>OUTBOUND — gateway → hover point (the per-mission target's live position, inside the space shell)</li>
- * <li>MINING — hovers 0.5 blocks above the target planet (Starlifters 2.5 above the star), nose forward (keeps
- * the arrival heading — it does not turn to face the body), tracking its rendered position</li>
- * <li>RETURNING — hover point → gateway</li>
+ * <li>DOCKED ships hover at the anchor near the star.</li>
+ * <li>OUTBOUND ships travel from a gateway to the hover point. The live target position is inside the space shell.</li>
+ * <li>MINING ships hover above the target body, keep the arrival heading, and track their rendered position.</li>
+ * <li>RETURNING ships travel from the hover point to a gateway.</li>
  * </ul>
  *
  * <p>
- * <strong>Dynamic destinations (pass 7):</strong> each entry carries a mission TARGET (a planet index or
- * {@code -1} for the star, chosen by the USS at launch), and the fleet TE carries the system's planet specs +
- * star size. The hover point is resolved client-side every frame — the planet's LIVE rendered position (the exact
- * orbit math of {@code EOHRenderingUtils.renderUSSOrbits}, see {@link USSFleetOrbit#planetAnchorPosition}) — so
- * the ship hovers precisely above the planet it sees, and the OUTBOUND/RETURNING legs continuously re-aim at
- * where the planet IS, not where it was at launch.
+ * Dynamic destinations are resolved client-side every frame. Each entry has a mission target, and the fleet tile entity
+ * has planet specifications and star size. The hover point is resolved from the live rendered planet position through
+ * {@code EOHRenderingUtils.renderUSSOrbits} and {@link USSFleetOrbit#planetAnchorPosition}. OUTBOUND and RETURNING legs
+ * are continuously aimed at the current planet position.
  *
  * <p>
- * Swarm spread: with a large fleet every ship would otherwise stack at its target's hover point. Each ship
- * instead hovers at a stable per-ship offset around that point ({@link USSFleetOrbit#offsetFor}) — deterministic,
- * shell-bounded, computed client-side from the per-launch SEED the USS assigned (unique per flight even for
- * duplicated ship items; the item UUID is only the legacy fallback).
+ * Each ship has a stable per-ship offset around the target hover point through {@link USSFleetOrbit#offsetFor}. The
+ * offset is deterministic, shell-bounded, and computed client-side from the per-launch seed. The item UUID is only a
+ * legacy fallback.
  *
  * <p>
- * Orientation: the nose (the ship's visual front — the blueprint's FAR end, grid +Z, the end built AWAY from the
- * assembler; pass 24 flip) follows the
- * flight: direction of travel on OUTBOUND/RETURNING, and the ship keeps that ARRIVAL heading while MINING (pass
- * 10: it does not rotate to face the body being worked), unrotated while DOCKED. Heading changes are eased per
- * ship (keyed by the per-launch seed), so the flip on the RETURNING leg reads as a deliberate turn (there is no
- * constant display spin).
+ * The ship nose is oriented along the flight direction on OUTBOUND and RETURNING legs. MINING has the arrival heading
+ * without rotation to face the body, and DOCKED has an unrotated heading. Heading changes are eased per ship using the
+ * per-launch seed, so the RETURNING flip is a deliberate turn without a constant display spin.
  *
  * <p>
- * <strong>Effects:</strong> while a MINE or SIPHON leg is in its MINING state, a thin additive laser rod
- * runs from the ship's middle to the body's middle (fading over the leg's ends — see {@link VoidcraftShipFx});
- * while a ship moves (OUTBOUND / RETURNING), a fading tube trail runs behind it, opposite its travel direction:
- * 9 sections, alpha 0.7 at the ship fading by one step per section so the last is still visible, total length
- * scaled by the ship's speed, colored by the ship's engine type (standard yellow, ion/xenon light blue, fusion
- * white, antimatter purple).
- * A CONSTRUCT leg builds at the site (it fires no mining beam, per user spec).
+ * Effects are a thin additive laser rod for MINE and SIPHON legs and a fading tube trail for OUTBOUND and RETURNING
+ * legs. The trail has nine sections. The trail fades by section, scales with ship speed, and uses the engine type
+ * color. The mining beam is absent for CONSTRUCT legs.
  */
 @SideOnly(Side.CLIENT)
 public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
 
     /**
-     * Hologram scale: each ship cell renders at this fraction of a normal block — the ships are distant specks on
-     * their flight path (user request: "very small" — 1/16 originally, pass 10: even smaller, 1/48 = 3× smaller).
+     * The hologram scale is the fraction of a normal block used for each distant ship cell.
      */
     private static final double CELL_SIZE = 1.0 / 48.0;
 
     /**
-     * Heading ease time constant (ticks): the ship turns toward its target heading with an exponential approach
-     * ({@code 1 - e^(-dt/τ)}), so a heading change (e.g. the flip between the outbound and returning legs) reads
-     * as a deliberate maneuver over ~2 seconds instead of an instant snap.
+     * The heading ease time constant in ticks is used for an exponential approach to the target heading. A leg flip
+     * becomes a deliberate maneuver over about two seconds.
      */
     private static final double HEADING_EASE_TICKS = 8.0;
 
-    /** Scratch model matrix (the render thread is single; one instance serves every per-draw upload). */
+    /** Scratch model matrix for the single render thread. One instance is used for every per-draw upload. */
     private static final Matrix4f MODEL_MATRIX = new Matrix4f();
 
     /**
-     * Cached per-gateway geometry (keyed by the gateway's anchor-relative block coords): the event-plane disc +
-     * the opaque tube, baked ONCE in ANCHOR-LOCAL coordinates and positioned per frame by the model matrix
-     * (translation to the anchor block center) — the same cached-VAO pattern as the ship hulls.
+     * Cached per-gateway geometry is keyed by anchor-relative block coordinates. The event-plane disc and opaque tube
+     * are baked once in anchor-local coordinates and positioned per frame by the model matrix. The same cached-VAO
+     * pattern is used as for ship hulls.
      */
     private static final class GatewayGeometry {
 
@@ -131,7 +117,9 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
 
     private static final Map<String, GatewayGeometry> GATEWAY_GEOS = new HashMap<String, GatewayGeometry>();
 
-    /** Clears the cached gateway geometry (also called on resource reload, where VAOs are deleted outright). */
+    /**
+     * Cached gateway geometry is cleared. The same method is called on resource reload, when VAOs are deleted outright.
+     */
     public static void releaseGeometry() {
         for (GatewayGeometry geo : GATEWAY_GEOS.values()) {
             geo.plane.delete();
@@ -140,44 +128,42 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
         GATEWAY_GEOS.clear();
     }
 
-    /** Per-ship animation phase (last seen state + the tick it was first seen, plus the eased heading). */
+    /** Per-ship animation phase has the last seen state, first-seen tick, and eased heading. */
     private static final class LegPhase {
 
         int lastState = -1;
-        // Phase C (programming framework): the leg id last seen — legs of the SAME state (a program doing MOVE →
-        // MOVE) must each animate from their own start, so the progress phase resets on the leg id, not the state.
+        // The last seen leg id distinguishes legs of the same state. Each leg has a separate start, and the progress
+        // phase is keyed by the leg id rather than the state.
         int lastLegId = -1;
-        // Pass 29 (subtick-smooth flight): the tick the state was first seen, as a FRACTIONAL render time
-        // (worldTime + partialTicks) — so leg progress advances smoothly within a tick, like the planets' orbit.
+        // The state first-seen tick is worldTime plus partialTicks as a fractional render time. Leg progress is
+        // advanced smoothly within each tick.
         double startTick = -1.0;
         double yaw = 0.0;
         double pitch = 0.0;
         boolean headingInit = false;
         double lastFrame = -1.0;
-        // Pass 32: the ship's last rendered position (fleet-anchor coords) — the visual start point of its next
-        // travel leg. A return leg departs from the LIVE hover above the body the ship just worked, not from the
-        // server's static launch-time-resolved point (a planet that has orbited since launch can sit on the
-        // opposite side of the system — lerping from the stale point read as a teleport). See renderShip.
+        // The last rendered position is in fleet-anchor coordinates and is the visual start point of the next travel
+        // leg. The ship starts a return leg from the live hover above the body just worked. The static
+        // launch-time-resolved point is a different position. A planet that has orbited since launch can be on the
+        // opposite side of the system. Lerping from the stale point would teleport the ship. See `renderShip()`.
         double lastX = 0.0;
         double lastY = 0.0;
         double lastZ = 0.0;
         boolean hasLastPos = false;
-        // FIX (flight desync): a travel leg lerps from a FIXED start point (the ship's position at the leg's
-        // FIRST frame) to its destination, with cumulative progress as t. Using the LIVE lastPos (updated every
-        // frame) as the lerp start made it self-referential — pos_N = lerp(pos_{N-1}, dest, progress_N) with
-        // CUMULATIVE progress — which converged the ship to the destination in a few seconds while the counter
-        // ran the full leg. The start is captured once (see renderShip) and held for the whole leg.
+        // A travel leg lerps from a fixed start point to the destination with cumulative progress. The start point is
+        // the ship position at the leg first frame. Self-referential interpolation and early arrival are avoided by
+        // capturing the start once in renderShip. The start is fixed for the whole leg.
         double legStartX = 0.0;
         double legStartY = 0.0;
         double legStartZ = 0.0;
         boolean hasLegStart = false;
     }
 
-    /** Per-ship animation phases, keyed by the ship's UUID (stable across fleet pushes and chunk reloads). */
+    /** Per-ship animation phases are keyed by ship UUID, stable across fleet pushes and chunk reloads. */
     private final Map<String, LegPhase> phases = new HashMap<String, LegPhase>();
 
     /**
-     * UUIDs present in the fleet last frame — a ship that REAPPEARS (relaunched after completion) gets a fresh phase.
+     * UUIDs present in the fleet last frame. A ship that reappears after completion has a fresh phase.
      */
     private final Set<String> seenUuids = new HashSet<String>();
 
@@ -186,9 +172,9 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
         if (!(tileEntity instanceof TileEntityVoidcraftShip)) {
             return;
         }
-        // Guard against ghost TE renders: 1.7.10 only rebuilds its client tile-entity render list when chunks
-        // load/unload, NOT when a block is removed. So if the anchor block is gone (USS destroyed, fleet cleared)
-        // the stale TE would otherwise keep rendering until a chunk event. Skip it.
+        // Ghost TE renders are guarded because the client tile-entity render list is rebuilt only on chunk load and
+        // unload in 1.7.10. Block removal is a separate event. A stale TE would otherwise render until a chunk event
+        // when the anchor block is gone. The invalid or missing anchor is skipped.
         if (tileEntity.isInvalid() || tileEntity.getWorldObj() == null
             || tileEntity.getWorldObj()
                 .getBlock(tileEntity.xCoord, tileEntity.yCoord, tileEntity.zCoord)
@@ -197,29 +183,29 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
         }
         TileEntityVoidcraftShip fleet = (TileEntityVoidcraftShip) tileEntity;
         List<NBTTagCompound> ships = fleet.getShips();
-        // The Explorer pass: the revealed spacetime ripples render even when NO ship is in flight (the ripples are a
-        // property of the revealed solar system, not of the fleet) — skip only when there is nothing at all to draw.
+        // Revealed spacetime ripples are rendered when the fleet is empty. Ripples are a property of the revealed solar
+        // system rather than the fleet. The early return is used only when every collection is empty.
         List<float[]> ripples = fleet.getRevealedRipples();
-        // Phase D: the Voidbase construction sites + standing bases render from this same anchor.
+        // Voidbase construction sites and standing bases are rendered from the same anchor.
         List<NBTTagCompound> sites = fleet.getBaseSites();
         List<NBTTagCompound> bases = fleet.getBases();
-        // The system's gateways (the MTE registers each locked-on gateway machine): a permanent part of the system
-        // view — they render even when no ship is in flight.
+        // The system gateways are registered by the MTE for each locked-on gateway machine. The gateways are a
+        // permanent part of the system view and are rendered even when the fleet is empty.
         List<int[]> gateways = fleet.getGateways();
         if (ships.isEmpty() && ripples.isEmpty() && sites.isEmpty() && bases.isEmpty() && gateways.isEmpty()) {
             return;
         }
-        // The shaders are (re)baked by the resource-reload hook before the first render pass — a missing bake
-        // (GL context hiccup) simply skips this frame's draw instead of failing the render loop.
+        // Shaders are rebaked by the resource-reload hook before the first render pass. A missing bake after a GL
+        // context hiccup is handled by a skipped frame draw instead of a failed render loop.
         if (!VoidcraftShaders.ready() || !SharedShaders.ready()) {
             return;
         }
 
         long worldTime;
         if (fleet.getUssOrbitTime() > 0L) {
-            // The USS virtual orbit clock (synced by the fleet TE): advance from the last sync at the normal rate
-            // so the planet phases match the star render TE (the clock only ever runs faster than the world
-            // during a stellar-acceleration second, which the machine re-syncs every tick of).
+            // The USS virtual orbit clock is synced by the fleet TE. The clock is advanced from the last sync at the
+            // normal rate so planet phases are matched to the star render TE. The clock runs faster than world time
+            // only during a stellar-acceleration second, and the machine re-syncs every tick of that second.
             worldTime = fleet.getUssOrbitTime() + (tileEntity.getWorldObj()
                 .getTotalWorldTime() - fleet.getUssSyncedWorldTime());
         } else {
@@ -230,65 +216,61 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
             worldTime = 0;
         }
 
-        // 1.7.10's TileEntityRendererDispatcher passes the block's CORNER in camera-relative coordinates
-        // (xCoord − staticPlayerX — NO +0.5); every special renderer centers itself (vanilla's beacon, and EoH's
-        // own EOHTileEntitySR:43). Our whole anchor-relative frame (star center at (0,−2,0), the planets' live
-        // orbit positions, the beam endpoints, the exhaust) is defined about the anchor block's CENTER — so
-        // center it here, once. Without this the entire ship/beam system sits (−0.5,−0.5,−0.5) off the EoH's
-        // star-centered geometry: the ships hover 0.87 off their bodies and the mining beam ends ~0.87 blocks
-        // away from the visible planet/star center ("right length, wrong direction" — the user's playtest).
+        // The block corner is provided in camera-relative coordinates by 1.7.10. The usual +0.5 center offset is
+        // absent. Center offsets are applied by special renderers. This anchor-relative frame is defined about the
+        // anchor block center, so the renderer adds 0.5 to x, y, and z once. The centering aligns ships and beams with
+        // the star-centered geometry and the visible body center.
         x += 0.5;
         y += 0.5;
         z += 0.5;
 
-        // Cheap bounded reset: discard stale phases for ships that left the fleet (completed, destroyed, or a
-        // chunk unload dropped them out of seenUuids) — both collections stay bounded by the live fleet size.
+        // Stale phases are discarded for ships that left the fleet. Both collections are bounded by the live fleet
+        // size.
         if (phases.size() > ships.size() * 2 + 64) {
             phases.clear();
             seenUuids.clear();
         }
 
-        // The Explorer pass: the revealed ripples — a pulsating dark-blue transparent TRIANGLE at each point. They
-        // live in the same anchor frame as the star/ships (the centered (x, y, z) above), so they render in the same
-        // pass. Drawn first (behind the ships) so the fleet stays legible.
+        // Revealed ripples are pulsating dark-blue transparent triangles at each point. The triangles are in the same
+        // anchor frame as the star and ships and are drawn first behind the ships so the fleet is legible.
         renderRipples(ripples, x, y, z, worldTime);
 
-        // The infrastructure-builder pass: the ripple-scale infrastructure shells — a small gray triangle shell
-        // with dark purple cores at each revealed ripple carrying a built Continuum Stabilizer (the same anchor
-        // frame as the revealed ripples; drawn behind the ships like the ripples).
+        // Ripple-scale infrastructure shells are small gray triangle shells with dark purple cores at each revealed
+        // ripple with a built Continuum Stabilizer. The shells are in the same anchor frame as the revealed ripples and
+        // are drawn behind the ships like the ripples.
         renderRippleInfraShells(fleet.getRippleInfraShells(), x, y, z, worldTime);
 
-        // Pass 7: the system the fleet works (specs + star size ride with the fleet TE — no world lookups) —
-        // fetched before the Voidbase renders: a PLANET-anchored site/base tracks the planet's live orbit.
+        // System specifications and star size are in the fleet TE and are resolved from the TE data. The specifications
+        // and star size are fetched before the Voidbase is rendered so a PLANET-anchored site or base is aligned with
+        // the live planet orbit.
         List<TileEntityEyeOfHarmony.PlanetSpec> planets = fleet.getSystemPlanets();
         float starSize = fleet.getStarSize();
 
-        // The rendered (camera-relative) position of every fleet member this frame, keyed by uuid — filled by the
-        // bases and the ships as they place, read by the cargo-transfer beams once both endpoints are known.
+        // The rendered camera-relative position of every fleet member this frame is keyed by UUID. The bases and ships
+        // fill the map as they place. Cargo-transfer beam endpoints are resolved from the map once both endpoints are
+        // known.
         Map<String, double[]> transferPositions = new HashMap<String, double[]>();
 
-        // Phase D: the Voidbase construction sites (gray wireframe + progressive fill) and the standing bases
-        // (static models) — drawn before the ships so the fleet renders on top of them.
+        // Voidbase construction sites use a gray wireframe with progressive fill, and standing bases use static models.
+        // The sites and bases are drawn before the ships so the fleet is on top.
         renderSites(sites, planets, starSize, x, y, z, worldTime, partialTicks);
         renderBases(fleet, bases, planets, starSize, x, y, z, worldTime, partialTicks, transferPositions);
 
-        // Gateway render pass: a star-facing opaque TUBE (0.1 blocks deep) with a flat 25% cyan event plane in its
-        // bore,
-        // at the DOME EDGE in each system gateway's direction, embedded 0.25 blocks into the shell — the visual
-        // spawn/arrival point for the ship animations (the actual gateway machine sits outside the dome). The
-        // gateways are a permanent part of the system (one per locked-on gateway machine, independent of the fleet
-        // ship list), so they draw here — before the ships-empty early return — so the dome shows its gates even
-        // with no ship in flight. Drawn before the ships so the fleet renders on top.
+        // Gateway render pass: a star-facing opaque tube 0.1 blocks deep has a flat 25% cyan event plane in the tube
+        // bore, at the dome edge in each gateway direction and embedded 0.25 blocks into the shell. This is the visual
+        // spawn and arrival point for ship animations, and the actual gateway machine is outside the dome. Gateways are
+        // a permanent part of the system. Each locked-on gateway machine has one gateway, independent of the fleet ship
+        // list. The gateways are drawn before the ships so gates are visible on the dome even when the fleet is empty.
         for (int[] gw : gateways) {
             renderGateway(new double[] { gw[0], gw[1], gw[2] }, x, y, z);
         }
 
         if (ships.isEmpty()) {
-            return; // only ripples, Voidbase renders and gateways were present — done
+            return; // only ripples, Voidbase renders, and gateways are present. The render is done.
         }
 
-        // Cargo transfer (SEND / TAKE) beams: the gray rods are drawn once every fleet member is placed (a transfer's
-        // endpoints are ships and/or bases, so neither is known while a single member is being drawn).
+        // Cargo transfer SEND and TAKE beams are gray rods drawn once every fleet member is placed. Transfer endpoints
+        // are ships and bases, and the endpoints are unknown while a single member is being drawn.
         for (int i = 0; i < ships.size(); i++) {
             renderShip(
                 fleet,
@@ -309,17 +291,18 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
     }
 
     /**
-     * The cargo transfer beams (SEND / TAKE): a gray rod from the executing member's rendered position to the
-     * target's rendered position, for each in-flight transfer — queued into the same world-last beam pass as the
-     * mining (cyan) and construction (orange) lasers. A transfer whose source did not render this frame (not in
-     * the fleet, or off-screen) is skipped; a STAR-target transfer (the Stellar Injector's buffer) ends at the
-     * star center instead of a rendered ship.
+     * Cargo transfer beams are gray rods from the executing member rendered position to the target rendered position
+     * for each in-flight transfer. The beams are queued into the same world-last beam pass as mining and construction
+     * lasers. A transfer whose source is absent from this frame render is skipped. A STAR-target transfer is ended at
+     * the star center instead of a rendered ship.
      *
-     * @param transfers         the in-flight transfer entries (executing + target uuids, or the star flag) from
-     *                          the fleet TE
-     * @param transferPositions the rendered (camera-relative) position of every ship this frame, keyed by uuid
-     * @param x,                y, z the fleet anchor block center in camera-relative coordinates (the star endpoint)
-     * @param worldTime         the world's total tick count (drives the beam's pulse)
+     * @param transfers         the in-flight transfer entries with executing and target UUIDs or the star flag from the
+     *                          fleet TE
+     * @param transferPositions the rendered camera-relative position map keyed by ship UUID for this frame
+     * @param x                 the fleet anchor block center x in camera-relative coordinates
+     * @param y                 the fleet anchor block center y in camera-relative coordinates
+     * @param z                 the fleet anchor block center z in camera-relative coordinates
+     * @param worldTime         the world total tick count, which drives the beam pulse
      */
     private static void renderTransferBeams(List<NBTTagCompound> transfers, Map<String, double[]> transferPositions,
         double x, double y, double z, long worldTime) {
@@ -338,7 +321,7 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
                 target = transferPositions.get(transfer.getString(TileEntityVoidcraftShip.TAG_TRANSFER_TARGET));
             }
             if (target == null) {
-                continue; // the ship did not render this frame
+                continue; // the ship is absent from this frame render
             }
             queueBeam(
                 source,
@@ -352,20 +335,21 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
     }
 
     /**
-     * The revealed spacetime ripples (the Explorer pass): each is a camera-facing (billboard) equilateral TRIANGLE in
-     * a pulsating dark blue, semi-transparent — the "spacetime ripple" reading. The pulse (size + alpha) is a function
-     * of world time, so every client animates it identically without any per-tick sync.
+     * Revealed spacetime ripples are camera-facing billboard equilateral triangles in pulsating dark blue and
+     * semi-transparency. The pulse size and alpha are functions of world time, so every client animates the pulse
+     * identically without per-tick sync.
      *
      * <p>
-     * Drawn through the ripple shader ({@link VoidcraftShaders#ripple()}): the triangle is billboarded in the
-     * vertex stage with the camera's right/up axes read from the model-view matrix (so it always faces the
-     * player, regardless of where it sits on a shell). Culling is off (billboard winding), blend is standard
-     * alpha (transparent, NOT additive glow), and depth writes are off (a pure overlay, still depth-TESTED so
-     * opaque geometry correctly occludes it).
+     * The ripple shader {@link VoidcraftShaders#ripple()} billboards the triangle in the vertex stage with camera right
+     * and up axes read from the model-view matrix. The triangle is player-facing regardless of shell position. Culling
+     * is off for billboard winding, blending is standard alpha rather than additive glow, and depth writes are off for
+     * a pure overlay. Depth testing remains on so opaque geometry correctly occludes the triangle.
      *
-     * @param ripples   the revealed ripple positions — each {@code [x, y, z]} in fleet-anchor blocks (never null)
-     * @param x,y,z     the anchor block CENTER in camera-relative coordinates (the ripple positions are added to it)
-     * @param worldTime the world's total tick count (drives the pulse)
+     * @param ripples   the revealed ripple positions, each {@code [x, y, z]} in fleet-anchor blocks, which is non-null
+     * @param x         the anchor block center x in camera-relative coordinates
+     * @param y         the anchor block center y in camera-relative coordinates
+     * @param z         the anchor block center z in camera-relative coordinates
+     * @param worldTime the world total tick count, which drives the pulse
      */
     private static void renderRipples(List<float[]> ripples, double x, double y, double z, long worldTime) {
         if (ripples == null || ripples.isEmpty()) {
@@ -376,31 +360,27 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
         final boolean depthMaskOn = GL11.glGetBoolean(GL11.GL_DEPTH_WRITEMASK);
         GL11.glDisable(GL11.GL_CULL_FACE);
         GL11.glEnable(GL11.GL_BLEND);
-        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA); // standard alpha (transparent)
+        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA); // the blend function is GL_SRC_ALPHA and
+                                                                          // GL_ONE_MINUS_SRC_ALPHA
         GL11.glDepthMask(false);
         try {
-            // Camera-facing basis (billboard): the camera's RIGHT and UP axes in world space are the first two
-            // ROWS of the model-view matrix's rotation part — (m00,m01,m02) = (buf[0],buf[4],buf[8]) and
-            // (m10,m11,m12) = (buf[1],buf[5],buf[9]). (The first two COLUMNS are the images of the world X/Y
-            // axes, correct only for an unrotated camera — that made the triangles tilt with the world instead
-            // of tracking the camera.)
-            //
-            // The FLOAT matrix overload + org.lwjgl.BufferUtils (the FrameMatrices pattern) — the double variant
-            // (glGetDouble into a java.nio.DoubleBuffer) is rejected by this LWJGL build ("DoubleBuffer is not
-            // direct"). The read is additionally guarded: the effect degrades to a fixed world-up orientation
-            // rather than crashing the game over a GL/environment quirk.
+            // Camera-facing basis: the camera RIGHT and UP axes in world space are the first two ROWS of the model-view
+            // matrix rotation part. The first two COLUMNS are world axis images and are correct only for an unrotated
+            // camera. The FLOAT matrix overload and BufferUtils are used. The double variant is rejected by this LWJGL
+            // build. The read is guarded. A GL or environment issue leaves the triangle in a fixed world-up
+            // orientation. The render continues.
             double rx = 1.0, ry = 0.0, rz = 0.0, ux = 0.0, uy = 1.0, uz = 0.0;
             try {
                 FloatBuffer mv = BufferUtils.createFloatBuffer(16);
                 GL11.glGetFloat(GL11.GL_MODELVIEW_MATRIX, mv);
                 mv.rewind();
                 double[] m = new double[6];
-                m[0] = mv.get(0); // m00 → right.x
-                m[1] = mv.get(4); // m01 → right.y
-                m[2] = mv.get(8); // m02 → right.z
-                m[3] = mv.get(1); // m10 → up.x
-                m[4] = mv.get(5); // m11 → up.y
-                m[5] = mv.get(9); // m12 → up.z
+                m[0] = mv.get(0); // m00 is right.x
+                m[1] = mv.get(4); // m01 is right.y
+                m[2] = mv.get(8); // m02 is right.z
+                m[3] = mv.get(1); // m10 is up.x
+                m[4] = mv.get(5); // m11 is up.y
+                m[5] = mv.get(9); // m12 is up.z
                 rx = m[0];
                 ry = m[1];
                 rz = m[2];
@@ -408,16 +388,16 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
                 uy = m[4];
                 uz = m[5];
             } catch (Throwable t) {
-                // any buffer/GL quirk — keep the fixed frame; the triangle still renders (just world-oriented)
+                // The fixed frame is kept for a buffer or GL issue. The triangle still renders in world orientation.
             }
 
-            // The pulse: a gentle sinusoid over world time (size + alpha breathe together).
+            // The pulse is a gentle sinusoid over world time. Size and alpha are pulsed together.
             double pulse = 0.5 + 0.5 * Math.sin(worldTime / 20.0);
-            double s = 0.10 + 0.03 * pulse; // triangle circumradius in blocks (0.10 … 0.13)
-            float alpha = (float) (0.40 + 0.10 * pulse); // subtle pulsating transparency (0.40 … 0.50)
+            double s = 0.10 + 0.03 * pulse; // triangle circumradius in blocks
+            float alpha = (float) (0.40 + 0.10 * pulse); // the alpha value is pulsed with the triangle size
 
-            // One draw per ripple: the shared unit triangle (VoidcraftGeometry.rippleTriangle), positioned by the
-            // ripple shader (center + camera axes + scale) in the camera-relative frame of this pass.
+            // One draw is issued per ripple with the shared unit triangle. The ripple shader positions the triangle
+            // with center, camera axes, and scale in the camera-relative frame of this pass.
             final ShaderHandle shader = VoidcraftShaders.ripple();
             shader.use();
             GL20.glUniform3f(shader.loc(VoidcraftShaders.RIPPLE_RIGHT), (float) rx, (float) ry, (float) rz);
@@ -431,7 +411,8 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
                     (float) (y + r[1]),
                     (float) (z + r[2]));
                 GL20.glUniform1f(shader.loc(VoidcraftShaders.RIPPLE_SCALE), (float) s);
-                GL20.glUniform4f(shader.loc(VoidcraftShaders.RIPPLE_COLOR), 0.08F, 0.22F, 0.95F, alpha); // dark blue
+                GL20.glUniform4f(shader.loc(VoidcraftShaders.RIPPLE_COLOR), 0.08F, 0.22F, 0.95F, alpha); // the tint is
+                                                                                                         // dark blue
                 triangle.render();
             }
             ShaderProgram.clear();
@@ -443,17 +424,19 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
     }
 
     /**
-     * The ripple-scale infrastructure shells (the infrastructure-builder pass): the Continuum Stabilizer built
-     * around a revealed spacetime ripple point — a small triangle shell (gray panels, dark purple cores,
-     * {@link USSConstants#STABILIZER_SHELL_RADIUS} around the ripple) filling with its count/capacity.
+     * Ripple-scale infrastructure shells are for the Continuum Stabilizer built around a revealed spacetime ripple
+     * point. Each shell is a small triangle shell with gray panels and dark purple cores, with
+     * {@link USSConstants#STABILIZER_SHELL_RADIUS} around the ripple and fill based on count and capacity.
      *
      * <p>
-     * Same frame as {@link #renderRipples}: each shell is centered on its ripple point (the fleet-anchor block
-     * center + the entry's offset) in camera-relative coordinates.
+     * The shells use the same frame as {@link #renderRipples}. Each shell is centered on the corresponding ripple point
+     * in camera-relative coordinates, using the fleet-anchor block center and the entry offset.
      *
-     * @param shells    each {@code [x, y, z, count, capacity]} in fleet-anchor blocks (never null)
-     * @param x,y,z     the anchor block CENTER in camera-relative coordinates
-     * @param worldTime the world's total tick count (drives the shells' spin)
+     * @param shells    each {@code [x, y, z, count, capacity]} in fleet-anchor blocks, which is non-null
+     * @param x         the anchor block center x in camera-relative coordinates
+     * @param y         the anchor block center y in camera-relative coordinates
+     * @param z         the anchor block center z in camera-relative coordinates
+     * @param worldTime the world total tick count, which drives the shell spin
      */
     private static void renderRippleInfraShells(List<float[]> shells, double x, double y, double z, long worldTime) {
         if (shells == null || shells.isEmpty()) {
@@ -476,39 +459,38 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
     }
 
     /**
-     * Offset of the visual gate center along the dome normal, in blocks. NEGATIVE = toward the star center, so
-     * the gate is EMBEDDED in the shell (0.25 blocks inside the surface).
+     * The visual gate center is offset along the dome normal in blocks. NEGATIVE = toward the star center, so the gate
+     * is EMBEDDED in the shell (0.25 blocks inside the surface).
      */
     private static final double GATEWAY_INWARD_OFFSET = -0.25;
 
-    /** Gateway tube outer radius — ~0.25 blocks outer diameter. */
+    /** The gateway tube has an outer radius in blocks. */
     public static final double GATEWAY_OUTER_RADIUS = 0.125;
-    /** Gateway tube bore radius (the flat event plane fills it); wall thickness = outer − bore. */
+    /** The gateway tube bore radius is the inner radius of the flat event plane. */
     public static final double GATEWAY_BORE_RADIUS = 0.105;
-    /** Half the tube depth along the star-facing axis — 0.1 blocks long. */
+    /** The gateway tube half depth is measured along the star-facing axis. */
     public static final double GATEWAY_TUBE_HALF_DEPTH = 0.05;
-    /** Radial segments of the tube / event-plane circle. */
+    /** The gateway tube and event plane have radial segments. */
     public static final int GATEWAY_SEGMENTS = 32;
-    /** The tube's solid color (0x060606). */
+    /** The gateway tube has a solid dark gray color. */
     public static final float GATEWAY_TUBE_GRAY = 6.0F / 255.0F;
-    /** The event plane's opacity. */
+    /** The gateway event plane has an opacity value. */
     public static final float GATEWAY_PLANE_ALPHA = 0.25F;
 
     /**
-     * The visual gateway center — the dome-surface point in the gateway's direction
-     * ({@link USSFleetOrbit#gatewayEdgePoint}) pushed {@link #GATEWAY_INWARD_OFFSET} along the dome normal
-     * (toward the star). Shared by the gateway render below and the ship-animation anchor in
-     * {@link #renderShip}, so the ships spawn/return exactly at the gate.
+     * The visual gateway center is the dome-surface point in the gateway direction through
+     * {@link USSFleetOrbit#gatewayEdgePoint}, and is offset by {@link #GATEWAY_INWARD_OFFSET} along the dome normal
+     * toward the star. The gateway render and ship-animation anchor in {@link #renderShip} use the same center.
      *
-     * @param gw the ACTUAL gateway position (fleet-anchor blocks)
-     * @return the gate center (a FRESH array; the gateway itself in the degenerate star-center case)
+     * @param gw the actual gateway position in fleet-anchor blocks
+     * @return a fresh gate center array, or the gateway position in the degenerate star-center case
      */
     private static double[] gatewayAnchor(double[] gw) {
         double[] surface = USSFleetOrbit.gatewayEdgePoint(gw);
         double nx = surface[0], ny = surface[1] - USSFleetOrbit.STAR_CENTER_Y, nz = surface[2];
         double nlen = Math.sqrt(nx * nx + ny * ny + nz * nz);
         if (nlen < 1e-9) {
-            // Degenerate: the gateway sits AT the star center — no direction, keep the point as-is.
+            // The gateway is at the star center, so the direction is absent and the point is kept as-is.
             return new double[] { surface[0], surface[1], surface[2] };
         }
         return new double[] { surface[0] + (nx / nlen) * GATEWAY_INWARD_OFFSET,
@@ -516,34 +498,32 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
     }
 
     /**
-     * A small STARGATE-style gateway at the space-dome edge in the gateway's direction:
+     * A small STARGATE-style gateway is rendered at the space-dome edge in the gateway direction.
      * <ul>
-     * <li>an OPAQUE TUBE (a short cylinder: outer radius 0.125, bore 0.105 — 0.1 blocks long along the gate
-     * axis, very dark gray 0x060606) — outer wall + bore wall + both end caps — whose axis is the dome
-     * normal, so the gate face POINTS AT THE STAR (a FIXED orientation, NOT a camera billboard);</li>
-     * <li>a FLAT CYAN EVENT PLANE at the tube center, 25% opacity — the "event horizon" the ships pass through.</li>
+     * <li>An opaque tube has outer and bore walls and both end caps. The tube axis is the dome normal, and the gate
+     * face is star-facing with a fixed orientation rather than a camera billboard.</li>
+     * <li>A flat cyan event plane is at the tube center with 25% opacity.</li>
      * </ul>
-     * The gate sits {@link #GATEWAY_INWARD_OFFSET} (−0.25) along the dome normal — embedded in the shell, toward
-     * the star.
+     * The gate is offset by {@link #GATEWAY_INWARD_OFFSET} along the dome normal. The gate is embedded in the shell
+     * toward the star.
      *
      * <p>
-     * The geometry (event plane + tube) is baked once per gateway position in ANCHOR-LOCAL coordinates into VAOs
-     * (see {@link #GATEWAY_GEOS}) and positioned per frame by the model matrix (translation to the anchor block
-     * center in camera-relative coordinates — the 1.7.10 TE render pass passes a camera-rotation-only modelview,
-     * so the camera-relative translation is the position). Drawn through the flat-color shader: the cyan plane
-     * first (standard alpha, 25%, depth writes off — a pure overlay, still depth-TESTED so real geometry
-     * occludes it), the opaque tube second (solid draw, depth writes on). Culling is off (the tube is
-     * double-sided).
+     * The event plane and tube are baked once per gateway position in anchor-local coordinates into VAOs through
+     * {@link #GATEWAY_GEOS} and positioned per frame by the model matrix in camera-relative coordinates. The cyan plane
+     * is drawn first with standard alpha and depth writes off, and the opaque tube is drawn second with depth writes
+     * on. Culling is off because the tube is double-sided.
      *
-     * @param gw    the ACTUAL gateway position (fleet-anchor blocks) — projected onto the dome here
-     * @param x,y,z the anchor block CENTER in camera-relative coordinates
+     * @param gw the actual gateway position in fleet-anchor blocks, projected onto the dome here
+     * @param x  the anchor block center x in camera-relative coordinates
+     * @param y  the anchor block center y in camera-relative coordinates
+     * @param z  the anchor block center z in camera-relative coordinates
      */
     private static void renderGateway(double[] gw, double x, double y, double z) {
         final String key = gw[0] + "," + gw[1] + "," + gw[2];
         GatewayGeometry geo = GATEWAY_GEOS.get(key);
         if (geo == null) {
-            // Bound the cache: each anchor carries few gateways (one per system gateway direction) — past the cap
-            // the entries are stale (a rebuilt or destroyed system) and are discarded with the rest.
+            // The cache is bounded because each anchor has few gateways. Entries beyond the cap are stale and are
+            // discarded with the rest.
             if (GATEWAY_GEOS.size() > 64) {
                 releaseGeometry();
             }
@@ -556,10 +536,9 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
         final boolean depthMaskOn = GL11.glGetBoolean(GL11.GL_DEPTH_WRITEMASK);
         final boolean alphaTestOn = GL11.glIsEnabled(GL11.GL_ALPHA_TEST);
         GL11.glDisable(GL11.GL_CULL_FACE);
-        // The world pass leaves GL_ALPHA_TEST on at a 0.5 GL_GREATER reference (the vanilla block-cutout
-        // state); the 0.25-alpha event plane would be discarded by it, leaving the bore an open hole. The
-        // plane and the flat-color tube are custom blended overlays, not cutout textures: draw them with the
-        // test disabled.
+        // The world pass leaves GL_ALPHA_TEST on at a 0.5 GL_GREATER reference. The 0.25-alpha event plane would be
+        // discarded by that test. The plane and flat-color tube are custom blended overlays, so the test is disabled
+        // for them.
         GL11.glDisable(GL11.GL_ALPHA_TEST);
         try {
             final ShaderHandle shader = VoidcraftShaders.color();
@@ -567,13 +546,13 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
             shader.uploadModel(
                 MODEL_MATRIX.identity()
                     .translate((float) x, (float) y, (float) z));
-            // 1) The CYAN EVENT PLANE.
+            // 1) The cyan event plane is drawn.
             GL20.glUniform4f(shader.loc(VoidcraftShaders.COLOR_COLOR), 0.0F, 1.0F, 1.0F, GATEWAY_PLANE_ALPHA);
             GL11.glEnable(GL11.GL_BLEND);
             GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
             GL11.glDepthMask(false);
             geo.plane.render();
-            // 2) The OPAQUE TUBE on top of the plane (the world blend state, depth writes on).
+            // 2) The opaque tube is drawn on top of the plane with the world blend state and depth writes on.
             GL20.glUniform4f(
                 shader.loc(VoidcraftShaders.COLOR_COLOR),
                 GATEWAY_TUBE_GRAY,
@@ -593,13 +572,13 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
     }
 
     /**
-     * Bakes the gateway's two meshes (event-plane disc + the opaque tube: outer wall, bore wall, both end caps)
-     * in ANCHOR-LOCAL coordinates (the gate point, no anchor-block translation) into VAOs.
+     * The event-plane disc and opaque tube are baked in anchor-local coordinates into VAOs. The gate point is used
+     * without anchor-block translation.
      */
     private static GatewayGeometry buildGatewayGeometry(double[] gw) {
         double[] center = gatewayAnchor(gw);
-        // The gate axis = the dome normal at the gateway point (outward from the star center) — the gate face
-        // points at the star. Degenerate (gateway at the star center): any axis is equally valid.
+        // The gate axis is the dome normal at the gateway point, outward from the star center, and the gate face is
+        // star-facing. A gateway at the star center is degenerate, and any axis is valid.
         double[] surface = USSFleetOrbit.gatewayEdgePoint(gw);
         double nx = surface[0], ny = surface[1] - USSFleetOrbit.STAR_CENTER_Y, nz = surface[2];
         double nlen = Math.sqrt(nx * nx + ny * ny + nz * nz);
@@ -612,7 +591,8 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
             ny /= nlen;
             nz /= nlen;
         }
-        // Anchor-LOCAL gate center (the anchor-block translation is applied per frame by the model matrix).
+        // The anchor-local gate center is used here, and the anchor-block translation is applied per frame by the model
+        // matrix.
         double cx = center[0], cy = center[1], cz = center[2];
 
         final double RO = GATEWAY_OUTER_RADIUS;
@@ -621,21 +601,23 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
         final int SEGS = GATEWAY_SEGMENTS;
         final double TAU = 2.0 * Math.PI;
 
-        // An orthonormal basis (u, v) in the gate plane (perpendicular to the axis n), built with two cross
-        // products from a helper axis that is not parallel to n (world up, or world X when n ≈ ±Y).
+        // An orthonormal basis in the gate plane is perpendicular to the axis and is built with two cross products from
+        // a helper axis that is not parallel to the gate axis.
         double ax = 0.0, ay = 1.0, az = 0.0;
         if (Math.abs(ny) > 0.99) {
             ax = 1.0;
             ay = 0.0;
         }
-        double ux = ay * nz - az * ny, uy = az * nx - ax * nz, uz = ax * ny - ay * nx; // u = a × n
+        // u is the cross product of a and n
+        double ux = ay * nz - az * ny, uy = az * nx - ax * nz, uz = ax * ny - ay * nx;
         double ulen = Math.sqrt(ux * ux + uy * uy + uz * uz);
         ux /= ulen;
         uy /= ulen;
         uz /= ulen;
-        double vx = ny * uz - nz * uy, vy = nz * ux - nx * uz, vz = nx * uy - ny * ux; // v = n × u
+        // v is the cross product of n and u
+        double vx = ny * uz - nz * uy, vy = nz * ux - nx * uz, vz = nx * uy - ny * ux;
 
-        // 1) The event plane: a flat disc at the tube center — a triangle fan around the center.
+        // 1) The event plane is a flat disc at the tube center. The disc is built as a triangle fan around the center.
         final MeshBuilder planeMesh = MeshBuilder.of(VoidcraftShaders.color(), SEGS * 3);
         for (int i = 0; i < SEGS; i++) {
             planeMesh.triangleVertex(cx, cy, cz, 0, 0);
@@ -646,10 +628,10 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
         }
         final IVertexArrayObject plane = planeMesh.build();
 
-        // 2) The tube: SEGS quads per ring (outer wall, bore wall) + SEGS quads per end cap annulus.
+        // 2) The tube has quads per ring for the outer and bore walls, plus quads per end cap annulus.
         final MeshBuilder tubeMesh = MeshBuilder.of(VoidcraftShaders.color(), (2 * SEGS + 2 * SEGS) * 6);
         final double[] a = new double[3], b = new double[3], c = new double[3], d = new double[3];
-        // a) the OUTER WALL (radius RO): a ring between the two end faces.
+        // a) The outer wall has a ring between the two end faces.
         for (int i = 0; i < SEGS; i++) {
             ringPoint(cx, cy, cz, ux, uy, uz, vx, vy, vz, nx, ny, nz, RO, -H, TAU * i / SEGS, a);
             ringPoint(cx, cy, cz, ux, uy, uz, vx, vy, vz, nx, ny, nz, RO, +H, TAU * i / SEGS, b);
@@ -660,7 +642,7 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
             tubeMesh.vertex(c[0], c[1], c[2], 0, 0);
             tubeMesh.vertex(d[0], d[1], d[2], 0, 0);
         }
-        // b) the BORE WALL (radius RI): the inner surface of the tube.
+        // b) The bore wall is the inner surface of the tube.
         for (int i = 0; i < SEGS; i++) {
             ringPoint(cx, cy, cz, ux, uy, uz, vx, vy, vz, nx, ny, nz, RI, -H, TAU * i / SEGS, a);
             ringPoint(cx, cy, cz, ux, uy, uz, vx, vy, vz, nx, ny, nz, RI, +H, TAU * i / SEGS, b);
@@ -671,7 +653,7 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
             tubeMesh.vertex(c[0], c[1], c[2], 0, 0);
             tubeMesh.vertex(d[0], d[1], d[2], 0, 0);
         }
-        // c) the END CAPS: the annulus at each end face (a ring between the bore and outer circles).
+        // c) The end caps are annuli at each end face. A ring lies between the bore and outer circles.
         for (int side = -1; side <= 1; side += 2) {
             for (int i = 0; i < SEGS; i++) {
                 ringPoint(cx, cy, cz, ux, uy, uz, vx, vy, vz, nx, ny, nz, RI, side * H, TAU * i / SEGS, a);
@@ -687,7 +669,7 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
         return new GatewayGeometry(plane, tubeMesh.build());
     }
 
-    /** One point of the gateway ring: {@code center + (u·cos a + v·sin a)·radius + n·axisOffset}. */
+    /** The gateway ring point is center plus radial and axis offsets. */
     private static final double[] RING = new double[3];
 
     private static void ringPoint(double cx, double cy, double cz, double ux, double uy, double uz, double vx,
@@ -706,18 +688,14 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
         if (payload == null) {
             return;
         }
-        // Pass 26 (the travel-time rendering fix): the ACTUAL travel distance, now synced by the server in the
-        // entry (TAG_ENTRY_TDIST). The client previously read "vc_tdist" off the PAYLOAD, where it was never
-        // written, so distance was 0 and every travel leg animated at the minimum floor — the ship zipped across
-        // the system in ~1 s while the server ticked its real (minutes-long) duration, and the working-state
-        // beam/scan never had a visible window. getDouble returns 0.0 for a missing tag (legacy entry → minimum,
-        // the old behaviour, kept as the safe fallback).
+        // The actual travel distance is synced by the server in the entry tag. A missing tag returns 0.0 as the safe
+        // fallback for legacy entries. The client uses the fallback for the leg duration.
         double travelDistance = entry.getDouble(TileEntityVoidcraftShip.TAG_ENTRY_TDIST);
-        // The command-split pass: the current leg's WORK KIND (the work command that started it) — a work leg's
-        // duration depends on the KIND (mines at mining power, scans at scan power, siphons at siphon power), so
-        // the client must derive the SAME duration the server ticks for a ship with several work capabilities.
+        // The current leg work kind is the work command that started the leg. Leg duration depends on the kind, so the
+        // client duration is derived from the same rules as the server duration for a ship with several work
+        // capabilities.
         int workKind = entry.getInteger(TileEntityVoidcraftShip.TAG_ENTRY_WORK_KIND);
-        // The ship's speed in this system (the server's, synced in the entry; the stat speed for an older entry).
+        // The ship speed in this system is synced in the entry. An older entry uses the payload stat speed.
         double shipSpeed = entry.hasKey(TileEntityVoidcraftShip.TAG_ENTRY_SPEED)
             ? entry.getDouble(TileEntityVoidcraftShip.TAG_ENTRY_SPEED)
             : VoidcraftNbt.readDouble(payload, VoidcraftNbt.TAG_SPEED);
@@ -738,15 +716,14 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
         if (gwArr == null || gwArr.length != 3) {
             return;
         }
-        // Pass 7: the mission target — a planet index into the system (or -1 = the star; missing tag = legacy
-        // entry → the star). The destination itself is derived below from the system specs + star size.
+        // The mission target is a planet index into the system, or the star for a missing tag or legacy entry. The
+        // destination is derived from system specs and star size.
         int target = entry.hasKey(TileEntityVoidcraftShip.TAG_ENTRY_TARGET)
             ? entry.getInteger(TileEntityVoidcraftShip.TAG_ENTRY_TARGET)
             : -1;
 
-        // Per-ship identity (pass 5.1): the USS-assigned per-launch SEED is primary — duplicated ship items share
-        // the item's vc_uuid, and keying phases/spread on the UUID made all duplicates stack at one spot and
-        // corrupt each other's leg progress. Seed 0 (legacy save) or a corrupt entry falls back to the UUID.
+        // The USS-assigned per-launch seed is the primary identity. Duplicated ship items share the item UUID. The
+        // animation phase and spread are keyed by the seed. Seed 0 or a corrupt entry falls back to the UUID.
         int seed = entry.getInteger(TileEntityVoidcraftShip.TAG_ENTRY_SEED);
         String key;
         double[] spread;
@@ -755,74 +732,69 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
             spread = USSFleetOrbit.offsetFor(seed);
         } else {
             String uuid = payload.getString(VoidcraftNbt.TAG_UUID);
-            key = uuid.isEmpty() ? "i" + index : uuid; // corrupt-entry guard (ships are always launched with a UUID)
+            key = uuid.isEmpty() ? "i" + index : uuid; // corrupt entries are guarded because ships are always launched
+                                                       // with a UUID
             spread = USSFleetOrbit.offsetFor(uuid);
         }
-        // Pass 7: the dynamic destination — the body the ship works (fleet-anchor coords): its planet's LIVE
-        // rendered position (the exact orbit math the star renderer draws it with), or the star center for a
-        // Starlifter / legacy entry. Re-evaluated every frame, so the ship tracks the orbiting planet and the
-        // OUTBOUND/RETURNING legs aim at where the planet IS right now (user: "the target is dynamic based on
-        // the planets rendered location").
+        // The dynamic destination is the body the ship works in fleet-anchor coordinates. The planet live rendered
+        // position uses the same orbit math as the star renderer, or the star center for a Starlifter or legacy entry.
+        // The destination is re-evaluated every frame so OUTBOUND and RETURNING legs are aimed at the current planet
+        // position.
         float renderTime = (float) worldTime + partialTicks;
-        // Pass 29 (user: "the planet rendering is applying some kind of subtick manipulation to smooth the
-        // movement — can the same thing be used with the Voidcraft rendering to make them fly smoother?"): the
-        // ship's leg progress now uses the SAME fractional render time (worldTime + partialTicks) instead of the
-        // whole-tick worldTime, so the flight glides between per-tick positions exactly like the planets do. A
-        // double (NOT float) so the sub-tick fraction survives large world times (float would drop it).
+        // Ship leg progress uses the same fractional render time as the planets, worldTime plus partialTicks, so flight
+        // glides between per-tick positions. A double is used so the sub-tick fraction is preserved for large world
+        // times.
         double shipRenderTime = (double) worldTime + partialTicks;
-        // Programming framework (Phase C): the server tells us whether the hover body is a FIXED point (a ripple
-        // point, a ship rendezvous — TAG_ENTRY_STATIC, resolved into TAG_ENTRY_DEST) or a LIVE body (a planet that
-        // keeps orbiting — the client tracks it). The target is decided by the ship's PROGRAM (MOVE target).
+        // The hover body is marked by the server as fixed, such as a ripple point or ship rendezvous, or live, such as
+        // an orbiting planet. The target is decided by the ship program MOVE target.
         boolean staticBody = entry.getBoolean(TileEntityVoidcraftShip.TAG_ENTRY_STATIC);
         double[] body;
         double hoverAbove;
         if (staticBody && entry.hasKey(TileEntityVoidcraftShip.TAG_ENTRY_DEST)) {
             NBTTagCompound dest = entry.getCompoundTag(TileEntityVoidcraftShip.TAG_ENTRY_DEST);
-            // The server wrote this with USSPosition.writeToNBT (keys vc_pos_x/vc_pos_y/vc_pos_z) — read it back
-            // with the SAME reader (a bare getDouble("x") silently returns 0.0 for the missing keys, which sent
-            // ships hovering at (0,0,0) instead of their target).
+            // USSPosition.writeToNBT stores the position with keys vc_pos_x, vc_pos_y, and vc_pos_z.
+            // USSPosition.readFromNBT reads the same keys. A missing key returns 0.0, so the position falls back to the
+            // origin.
             USSPosition destPos = USSPosition.readFromNBT(dest);
             body = new double[] { destPos.x(), destPos.y(), destPos.z() };
-            hoverAbove = 0.0; // hover AT the fixed point (the scan target / rendezvous), no surface offset
+            hoverAbove = 0.0; // the hover point is the fixed point for a scan target or rendezvous, with zero surface
+                              // offset
         } else {
-            // Pass 7: the dynamic destination — the body the ship works (fleet-anchor coords): its planet's LIVE
-            // rendered position (the exact orbit math the star renderer draws it with), or the star center for a
-            // star target / legacy entry. Re-evaluated every frame, so the ship tracks the orbiting planet.
+            // The dynamic destination is the live rendered planet position in fleet-anchor coordinates, or the star
+            // center for a star target or legacy entry. The destination is re-evaluated every frame so the ship is
+            // aligned with the orbiting planet.
             body = targetBody(target, planets, starSize, renderTime);
             boolean isPlanet = target >= 0 && planets != null && target < planets.size();
-            // Pass 8: "0.5 blocks above that planet" = 0.5 above the SURFACE. Pass 9: the rendered planet is a unit
-            // CUBE of size spec.scale (±0.5·scale), so hovering a flat 0.5 above the CENTER would put the ship
-            // INSIDE the planets and depth-occlude the miner beam.
+            // Hover height is measured above the planet surface. The rendered planet is a unit cube of size spec.scale,
+            // so a flat 0.5 above the center is inside the planet and the miner beam is depth-occluded.
             hoverAbove = isPlanet ? USSConstants.HOVER_ABOVE_PLANET + 0.5 * planets.get(target).scale
                 : USSConstants.HOVER_ABOVE_STAR;
         }
 
-        // Phase C: the ship's CURRENT position (fleet-anchor coords — the server's truth): its launch origin at
-        // launch, then the last leg's endpoint. On a travel leg this is the leg's START (the client lerps from
-        // it — a fresh ship departs from the gateway exactly as before, a MOVE→MOVE leg departs from the previous
-        // body); while HOLDING (HOVERING) the ship renders here.
+        // The ship current position in fleet-anchor coordinates is the server truth. The position is the launch origin
+        // at launch, then the last leg endpoint. The position is the leg start for a travel leg, and the client lerps
+        // from the position. In the hover state, the ship is rendered at the position.
         double[] entryPos = null;
         if (entry.hasKey(TileEntityVoidcraftShip.TAG_ENTRY_POS)) {
             USSPosition p = USSPosition.readFromNBT(entry.getCompoundTag(TileEntityVoidcraftShip.TAG_ENTRY_POS));
             entryPos = new double[] { p.x(), p.y(), p.z() };
         }
-        // Phase C: the leg identity — the client resets its leg-progress phase when this changes (legs of the SAME
-        // state must each animate from their own start).
+        // The client leg-progress phase has a new start for a new leg identity. Legs of the same state each animate
+        // from a separate start.
         int legId = entry.hasKey(TileEntityVoidcraftShip.TAG_ENTRY_LEG_ID)
             ? entry.getInteger(TileEntityVoidcraftShip.TAG_ENTRY_LEG_ID)
             : -1;
 
-        // Swarm spread: each ship hovers at its own stable spot AROUND the shared hover point, so a large fleet
-        // reads as a swarm around its target instead of a stack (USSFleetOrbit keeps it inside the space shell).
+        // Each ship has a stable spot around the shared hover point through swarm spread. The spread is inside the
+        // space shell through USSFleetOrbit, and a large fleet is a swarm instead of a stack.
         double[] gw = { gwArr[0], gwArr[1], gwArr[2] };
-        // Gateway render pass (user: the gateway sits OUTSIDE the space dome and is not a good-looking animation
-        // anchor): the VISUAL gateway is the gate center in the gateway's direction — where the dark gray ring
-        // + cyan event plane render and where the ships spawn/return (round 3: the gate sits 0.25 blocks
-        // INSIDE the shell, toward the star). gw stays the server's truth; gwRender is the gate center.
+        // The visual gateway is the gate center in the gateway direction. The dark gray ring and cyan event plane are
+        // rendered at the gate center, and ships spawn and return at the gate center. The gate is inside the shell
+        // toward the star. The server gateway position is the truth, and the gate center is the render position.
         double[] gwRender = gatewayAnchor(gw);
         double[] hover = { body[0] + spread[0], body[1] + hoverAbove + spread[1], body[2] + spread[2] };
-        // A ship working a planet ORBITS it (user: the ships were static when attached to a planet): its satellite
-        // orbit around the planet's live position — the same law the server resolves the work point with.
+        // A ship with a planet work target has a satellite orbit around the live planet position. The orbit uses the
+        // same law as the server work point.
         TileEntityEyeOfHarmony.PlanetSpec orbitSpec = (!staticBody && target >= 0
             && planets != null
             && target < planets.size()) ? planets.get(target) : null;
@@ -830,43 +802,39 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
         if (orbitSpec != null) {
             hover = satellite(body, orbitSpec, orbitSeed, shipRenderTime);
         }
-        // Gateway render pass: a FRESH ship is still at its launch origin — the server writes the SAME point to
-        // TAG_ENTRY_POS (launch origin) and TAG_ENTRY_GW_REL (gateway) — so it must spawn at, and depart from,
-        // the DOME-EDGE gateway render (inside the shell), not the actual dome-external gateway block. A
-        // finished ship (entryPos = its last body, elsewhere) is unaffected.
+        // A fresh ship remains at the launch origin. The server writes the same point to TAG_ENTRY_POS and
+        // TAG_ENTRY_GW_REL, so the ship spawn and departure use the dome-edge gateway render inside the shell. The
+        // actual dome-external gateway block is a separate position. A finished ship with a last body elsewhere is
+        // unaffected.
         boolean atGateway = (entryPos == null)
             || (entryPos[0] - gw[0]) * (entryPos[0] - gw[0]) + (entryPos[1] - gw[1]) * (entryPos[1] - gw[1])
                 + (entryPos[2] - gw[2]) * (entryPos[2] - gw[2]) < 1e-12;
-        // The leg's start point (Phase C): the ship's current position when the leg is a travel leg, else the
-        // gateway (legacy entry without a position).
+        // The leg start point is the ship current position for a travel leg, or the gateway for a legacy entry without
+        // a position.
         double[] legFrom = (entryPos != null && !atGateway) ? entryPos : gwRender;
 
         LegPhase phase = phases.get(key);
         if (phase == null || !seenUuids.contains(key)) {
-            // Fresh appearance (first frame, chunk reload, or a RELAUNCHED ship after its previous mission
-            // completed): reset the leg progress, or a stale startTick would jump the ship.
+            // The new phase has an unset start tick, so leg progress starts from the current render time. This phase is
+            // used on the first frame, chunk reload, and a relaunched ship after mission completion.
             phase = new LegPhase();
             phases.put(key, phase);
         }
 
-        // Pass 32 (user: "the ships teleport much closer to the gateway when doing the rotation to face the
-        // return leg — the planet they were mining was at the opposite side of the system"): a travel leg departs
-        // from where the ship was LAST SEEN (this key's final rendered position — for a work leg, the live hover
-        // above the orbiting body), not from the server's static entryPos. entryPos is the leg's start point as
-        // RESOLVED AT LAUNCH; a planet keeps orbiting, so by the time the return leg begins the resolved point can
-        // sit on the opposite side of the system from where the ship visibly worked, and lerping from it read as
-        // a teleport. A fresh ship (no last-seen position yet) departs from the gateway, as before.
+        // The last seen rendered position for this key is the travel leg departure point, or the live hover above the
+        // orbiting body for a work leg. The static launch-resolved entry position is not used. The planet is orbiting,
+        // so the resolved point can be on the opposite side of the system when the return leg begins. Lerping from that
+        // point would teleport the ship. A fresh ship without a last-seen position has the gateway as the departure
+        // point.
         if (phase.hasLastPos) {
             legFrom = new double[] { phase.lastX, phase.lastY, phase.lastZ };
         }
 
-        // FIX (flight desync): capture the travel leg's start ONCE — on the leg's first frame — and hold it for
-        // the whole leg. The "new leg" condition is identical to legProgress's `fresh` (and is evaluated BEFORE
-        // legProgress runs this frame, so both see the same previous-frame phase state). This breaks the
-        // self-referential lerp (see the legStart field): the leg now lerps FIXED start → destination with the
-        // cumulative progress as t, advancing at exactly the server's leg rate instead of converging in seconds.
-        // Pass 32 is preserved: a return leg still departs from where the ship was last seen (the live hover
-        // above the body it just worked), because that is exactly legFrom on the leg's first frame.
+        // The travel leg start is captured once on the leg first frame and is fixed for the whole leg. The new leg
+        // condition is the same as legProgress fresh and is evaluated before legProgress runs, so the phase state is
+        // the same for both evaluations. Self-referential interpolation is avoided, and the leg lerps from a fixed
+        // start to the destination with cumulative progress at the server leg rate. A return leg still departs from the
+        // last seen live hover.
         boolean travelLeg = (state == USSShipState.OUTBOUND || state == USSShipState.RETURNING);
         if (travelLeg && (phase.lastState != state.getId() || phase.lastLegId != legId || phase.startTick < 0)) {
             phase.legStartX = legFrom[0];
@@ -878,12 +846,9 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
             ? new double[] { phase.legStartX, phase.legStartY, phase.legStartZ }
             : legFrom;
 
-        // Pass 11 (user: "the bobbing is a bit aggressive now — remove it completely, it doesn't make much sense
-        // for the ships to go up and down"): no vertical bob — ships hold a fixed hover altitude.
-        // Phase C: travel legs lerp from the LEG'S START (travelFrom — the ship's position at the leg's first
-        // frame: the gateway for a fresh ship, the previous body for a MOVE→MOVE leg) to their end point (the
-        // body / the gateway). legProgress advances the per-leg phase, so it is called ONCE per frame and its
-        // value shared between the lerp and the trail's length ramp.
+        // Ships have a fixed hover altitude and a steady vertical position. Travel legs lerp from the leg start to the
+        // end point. The per-leg phase is advanced by legProgress once per frame, and the value is shared between the
+        // lerp and trail length ramp.
         double travelProgress = travelLeg
             ? legProgress(phase, payload, shipSpeed, travelDistance, shipRenderTime, state, legId, workKind)
             : 0.0;
@@ -893,23 +858,20 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
                 pos = lerp(travelFrom, hover, travelProgress);
                 break;
             case RETURNING:
-                // Gateway render pass: the return leg ends at the DOME-EDGE gateway render (the gray circle),
-                // not the actual (dome-external) gateway block.
+                // The return leg endpoint is the dome-edge gateway render. The actual dome-external gateway block is a
+                // separate position.
                 pos = lerp(travelFrom, gwRender, travelProgress);
                 break;
             case MINING:
-                // Work the body: hover just above it (0.5 over the planet SURFACE / 2.5 over the star / AT the
-                // fixed point), fixed altitude (pass 11: the vertical bob is gone), nose forward (pass 10: the ship
-                // keeps its arrival heading — it does not turn to face the body; headingFor).
+                // The body is worked with the hover point just above the body, a fixed altitude, and the arrival
+                // heading forward. The ship does not rotate to face the body.
                 pos = new double[] { hover[0], hover[1], hover[2] };
                 break;
             case HOVERING:
-                // Phase C: the program ended via STOP (or there is none) — the ship HOLDS at its current position
-                // (a fresh ship: the gateway; a finished one: its last body) + its swarm spread. Gateway render
-                // pass: a fresh ship holds at the DOME-EDGE gateway render (inside the shell), not the actual
-                // (dome-external) gateway block.
-                // A ship holding at a planet keeps orbiting it (the live satellite orbit, not the frozen arrival
-                // point).
+                // The program ended through STOP or is absent. The ship position is the current position plus swarm
+                // spread. A fresh ship position is the dome-edge gateway render inside the shell. A finished ship
+                // position is the last body. A ship in the hover state at a planet has the live satellite orbit rather
+                // than the frozen arrival point.
                 if (orbitSpec != null && entryPos != null && !atGateway) {
                     pos = new double[] { hover[0], hover[1], hover[2] };
                 } else {
@@ -920,22 +882,21 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
                 break;
             case DOCKED:
             default:
-                // Hover just above the anchor (the fleet anchor carries no docked ship; kept for completeness).
-                // Pass 11: the bob is gone — a fixed hover height.
+                // Hover just above the anchor for completeness. The vertical bob is gone and hover height is fixed.
                 pos = new double[] { 0.0, 0.9, 0.0 };
                 break;
         }
 
-        // Pass 32: remember this frame's rendered position — the ship's next travel leg departs from here, so
-        // MINING→RETURNING and HOVERING→OUTBOUND transitions are seamless (no teleport to a stale resolved
-        // point). On a leg's first frame legProgress returns 0, so the ship starts EXACTLY where it was seen.
+        // This frame rendered position is remembered for the next travel leg departure. MINING to RETURNING and
+        // HOVERING to OUTBOUND transitions are seamless instead of a teleport to a stale resolved point. legProgress
+        // returns 0 for the first frame of a leg, so the ship starts at the last seen position.
         phase.lastX = pos[0];
         phase.lastY = pos[1];
         phase.lastZ = pos[2];
         phase.hasLastPos = true;
 
-        // Ship-to-ship transfer beams: register this ship's rendered position under its uuid (the server's
-        // transfer identity) so both endpoints of a transfer resolve once the whole fleet has been placed.
+        // Ship-to-ship transfer beams: the rendered position is registered under the ship UUID (the server transfer
+        // identity) so both endpoints of a transfer resolve once the whole fleet has been placed.
         String transferUuid = entry.getString(TileEntityVoidcraftShip.TAG_ENTRY_FLIGHT_ID);
         if (!transferUuid.isEmpty()) {
             transferPositions.put(transferUuid, new double[] { x + pos[0], y + pos[1], z + pos[2] });
@@ -943,8 +904,8 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
 
         double yaw = 0.0;
         double pitch = 0.0;
-        // Phase C: the heading is the leg's direction (legFrom → leg end) — OUTBOUND/RETURNING travel it, MINING
-        // keeps the arrival heading, HOVERING holds the current attitude.
+        // The heading is the leg direction from legFrom to the leg end. OUTBOUND and RETURNING have the leg direction,
+        // MINING has the arrival heading, and HOVERING has the current attitude.
         double[] legTo = (state == USSShipState.RETURNING) ? gwRender : hover;
         double[] heading;
         boolean orbiting = orbitSpec != null
@@ -964,7 +925,7 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
             if (dt < 0.0) {
                 dt = 0.0;
             } else if (dt > 20.0) {
-                dt = 20.0; // clamp lag-spike steps (a tab-in after a pause must not whip the nose around)
+                dt = 20.0; // lag-spike steps are clamped because a nose whip is possible after a pause
             }
             if (!phase.headingInit) {
                 phase.yaw = targetYaw;
@@ -973,7 +934,8 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
             } else if (dt > 0.0) {
                 double k = 1.0 - Math.exp(-dt / HEADING_EASE_TICKS);
                 double dyaw = targetYaw - phase.yaw;
-                dyaw = (dyaw % 360.0 + 540.0) % 360.0 - 180.0; // shortest arc
+                // the angular delta is wrapped into the range minus 180 to 180
+                dyaw = (dyaw % 360.0 + 540.0) % 360.0 - 180.0;
                 phase.yaw += dyaw * k;
                 phase.pitch += (targetPitch - phase.pitch) * k;
             }
@@ -981,23 +943,20 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
             yaw = phase.yaw;
             pitch = phase.pitch;
         } else if (phase.headingInit) {
-            // No target heading (HOVERING/DOCKED, or degenerate geometry — the hover point did not move this
-            // frame, so legFrom and legTo coincide and the direction is undefined): HOLD the current attitude.
-            // (Drawing identity here instead would snap the ship to its default facing for that frame.)
+            // The target heading is absent for HOVERING or DOCKED, or for degenerate geometry where the hover point did
+            // not move and legFrom and legTo coincide. The current attitude is unchanged because drawing identity is a
+            // snap to a default facing for that frame.
             yaw = phase.yaw;
             pitch = phase.pitch;
         }
 
-        // The model matrix: translate to the ship position, scale to hologram cell size, orient, and center. The cell
-        // CUBES span 0..n on each axis (cells are indexed 0..n-1, each occupying [i, i+1]) — the VOLUME center
-        // n/2, not the cell-center centroid (n−1)/2, must land on the ship's position: centering the centroid
-        // leaves the hull offset half a cell along every model axis, off the line of travel for any non-diagonal
-        // heading. Orientation: headingFor returns (yaw, pitch) in DEGREES; JOML's rotate()
-        // takes RADIANS (the codebase-wide convention — every other JOML caller wraps its degrees in
-        // Math.toRadians). The derivation applies YAW to the model first, then PITCH, i.e. the model rotation is
-        // R_pitch * R_yaw (yaw on the right, applied to the vertex first). JOML post-multiplies each rotate()
-        // call, so PITCH must be issued first and YAW second (yaw-then-pitch yields R_yaw * R_pitch, which points
-        // the nose off-target for any diagonal direction).
+        // The model matrix is used to translate to the ship position, scale to hologram cell size, orient, and center.
+        // Cell cubes span 0..n on each axis, with cells indexed 0..n-1 and each occupying [i, i+1]. The volume center
+        // n/2 is aligned with the ship position. The cell-center centroid (n-1)/2 is a different point. The hull is
+        // offset half a cell along every model axis when the centroid is centered, and is off the line of travel for a
+        // non-diagonal heading. headingFor returns yaw and pitch in degrees, while JOML rotate takes radians. Yaw is
+        // applied to the model first, then pitch, so the model rotation is R_pitch * R_yaw. JOML post-multiplies each
+        // rotate call, so pitch is issued first and yaw second.
         final Matrix4f matrix = MODEL_MATRIX.identity()
             .translate((float) (x + pos[0]), (float) (y + pos[1]), (float) (z + pos[2]))
             .scale((float) CELL_SIZE)
@@ -1005,20 +964,18 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
             .rotate((float) Math.toRadians(yaw), 0.0F, 1.0F, 0.0F)
             .translate(-(model.width / 2.0F), -(model.height / 2.0F), -(model.depth / 2.0F));
 
-        // Culling off for the ship: the hull is a hollow shell of blocks plus thin cover quads, and we cannot
-        // assume every face's winding from the outside — the back sides are depth-occluded by the cube volume,
-        // so disabling culling only guarantees the faces we want (covers included) actually draw. Blending off:
-        // the hull is opaque (every block atlas pixel is fully opaque), and blending would inherit whatever
-        // blend FUNC an earlier tile-entity renderer in the same pass left active (an ambient additive
-        // (SRC_ALPHA, ONE) makes an alpha-1.0 fragment read as "slightly transparent": dst = src + dst, the
-        // star layer behind bleeds through — visible from the camera angles that look at the ship against the
-        // star). Blend OFF is immune to the function and matches the legacy unblended hull look.
+        // Culling is off for the ship because the hull is a hollow shell of blocks plus thin cover quads, and every
+        // face winding cannot be assumed from outside. Back sides are depth-occluded by the cube volume, so disabling
+        // culling guarantees the wanted faces, covers included, actually draw. Blending is off because the hull is
+        // opaque. An earlier tile-entity renderer in the same pass could leave an additive blend function active. An
+        // alpha-1.0 fragment would then look slightly transparent, and the star layer would be visible through the
+        // fragment. Blend off is immune to the function and matches the legacy unblended hull look.
         final boolean cullEnabled = GL11.glIsEnabled(GL11.GL_CULL_FACE);
         final boolean blendEnabled = GL11.glIsEnabled(GL11.GL_BLEND);
-        // Depth state asserted, not inherited (test ON, LEQUAL, writes ON): the ship's far faces must
-        // occlude the near ones within this single VAO draw, and this pass runs behind every other
-        // tile-entity renderer — the same ambient-state hazard the cull/blend asserts above defend
-        // against (the beam pass below carries the same depth discipline for the same reason).
+        // Depth state is asserted rather than inherited: test on, LEQUAL, writes on. The ship far faces are required to
+        // occlude the near ones within this single VAO draw, and this pass is behind every other tile-entity renderer.
+        // The same ambient-state hazard is defended against by the cull and blend assertions, and the beam pass below
+        // uses the same depth discipline.
         final boolean depthTestEnabled = GL11.glIsEnabled(GL11.GL_DEPTH_TEST);
         final int depthFunc = GL11.glGetInteger(GL11.GL_DEPTH_FUNC);
         final boolean depthMaskEnabled = GL11.glGetBoolean(GL11.GL_DEPTH_WRITEMASK);
@@ -1046,11 +1003,10 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
             RenderState.restore(GL11.GL_CULL_FACE, cullEnabled);
         }
 
-        // Pass 8: the mining laser — a thin glowing rod from the MIDDLE of the ship to the MIDDLE of the body it
-        // works (user spec), on the MINE and SIPHON legs during the MINING state, fading in over the leg's start
-        // and out over its end (VoidcraftShipFx.beamFade) so OUTBOUND→MINING→RETURNING reads as the beam
-        // engaging and releasing. A CONSTRUCT leg builds at the site (its own orange beam); a SCAN leg scans (its
-        // own cube).
+        // The mining laser is a thin glowing rod from the middle of the ship to the middle of the worked body on MINE
+        // and SIPHON legs during MINING. The rod fades in over the leg start and out over the leg end through
+        // VoidcraftShipFx.beamFade, so OUTBOUND to MINING to RETURNING is a beam engaging and releasing sequence. A
+        // CONSTRUCT leg has a site build and an orange beam. A SCAN leg has a scan and a cube.
         if (state == USSShipState.MINING && (workKind == USSWorkKind.MINE || workKind == USSWorkKind.SIPHON)) {
             double fade = VoidcraftShipFx.beamFade(
                 legProgress(
@@ -1070,29 +1026,30 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
                     worldTime,
                     0.15,
                     0.75,
-                    1.0); // the mining cyan
+                    1.0); // the tint is mining cyan
             }
         }
 
-        // The CONSTRUCTION laser: while a CONSTRUCT leg runs at one of the sites and its Constructor seed is this
-        // ship's per-launch seed, a thin ORANGE rod runs from the ship to the site's wireframe center (the same
-        // rod as the mining beam, in the construction color), fading in over the leg's start and out over its end.
-        // The server paces the leg (constructTicksPerItem * parts) and syncs its total - the client animates that
-        // duration locally (the leg id re-syncs the fleet on start/end).
+        // The construction laser is used while a CONSTRUCT leg is active at one of the sites and the site Constructor
+        // seed is the same as this ship per-launch seed. A thin orange rod is drawn from the ship to the site wireframe
+        // center, using the same rod as the mining beam in the construction color and fading in over the leg start and
+        // out over the leg end. The server leg pacing and total are synced, and that duration is animated locally by
+        // the client. The leg id re-syncs the fleet on start and end.
         if (seed != 0 && sites != null && !sites.isEmpty()) {
-            // Cheap bounded reset: discard stale phases for Constructors that left the fleet.
+            // Stale phases are discarded for Constructors that left the fleet.
             if (SITE_CONSTRUCT_PHASES.size() > sites.size() * 2 + 64) {
                 SITE_CONSTRUCT_PHASES.clear();
             }
             for (int i = 0; i < sites.size(); i++) {
                 NBTTagCompound siteEntry = sites.get(i);
                 if (siteEntry.getInteger(TileEntityVoidcraftShip.TAG_SITE_CONSTRUCT_SEED) != seed) {
-                    continue; // another Constructor owns this site's leg
+                    continue; // this site leg is assigned to another Constructor
                 }
                 int constructLeg = siteEntry.getInteger(TileEntityVoidcraftShip.TAG_SITE_CONSTRUCT_LEG);
                 long constructTotal = siteEntry.getLong(TileEntityVoidcraftShip.TAG_SITE_CONSTRUCT_TOTAL);
                 if (constructLeg <= 0 || constructTotal <= 0L) {
-                    continue; // no active leg (the leg finished and the site still stands, or a base took its place)
+                    continue; // the leg is inactive because the leg finished or the site is complete and a base is in
+                              // place
                 }
                 BasePhase constructPhase = SITE_CONSTRUCT_PHASES.get(seed);
                 if (constructPhase == null) {
@@ -1114,35 +1071,29 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
                         worldTime,
                         1.0,
                         0.6,
-                        0.15); // the construction orange
+                        0.15); // the tint is construction orange
                 }
                 break;
             }
         }
 
-        // The Explorer pass (user spec: "a small visual effect — maybe a rotating, transparent cube around the ship
-        // while scanning — would help identifying the ships"): a transparent cube surrounds the Explorer during its
-        // work leg — for an Explorer the MINING state IS the scan. Pass 26 (user: "make the rendering only work
-        // during the 'working' state"): the beam and the scan cube are WORKING-state effects; the reason they
-        // previously "only sometimes showed" was the client animating every leg at the minimum travel time (the
-        // ship zipped through states), so the working leg was reached almost instantly and the effect had no
-        // visible window. Now that the client uses the ACTUAL travel time (see legProgress), the ship holds each
-        // leg for its real duration and the working-state effects render for their full length. Keyed on the leg's
-        // work KIND (SCAN) rather than the ship, so it also shows for the rare all-points-scanned fallback
-        // (target -1). Pass 26 also
-        // de-rotated it (user: "it's a 'twisted' cube, it should be a cube") — see renderScanCube.
+        // A transparent cube surrounds the Explorer during a work leg. For an Explorer the MINING state is the scan.
+        // The beam and scan cube are WORKING-state effects. The client uses the actual travel time through legProgress,
+        // so each leg has the real duration and the working-state effects are rendered for the full length. The cube is
+        // keyed on the leg work kind SCAN rather than the ship, so the cube is also rendered for the rare
+        // all-points-scanned fallback target -1. The cube is de-rotated through renderScanCube.
         if (state == USSShipState.MINING && workKind == USSWorkKind.SCAN) {
-            // Pass 28 (user: "the cube itself should be half the size") + pass 31 (user: "make the cube half the
-            // size — it can be quite small around the ship"): 0.25× the pass-26/27 wrap radius.
+            // The scan cube size is 0.25 times the wrap radius used by earlier passes.
             double half = (Math.max(0.75, 0.5 * model.maxAxis() * CELL_SIZE + 0.25)) * 0.25;
-            // Pass 31: shipRenderTime (worldTime + partialTicks, FRACTIONAL) drives the size pulse and the spin.
+            // shipRenderTime is the fractional worldTime plus partialTicks, and the size pulse and spin are driven by
+            // shipRenderTime.
             renderScanCube(new double[] { x + pos[0], y + pos[1], z + pos[2] }, shipRenderTime, half, seed);
         }
 
-        // The thruster trail: on the legs the ship actually moves (OUTBOUND / RETURNING — not while it hovers
-        // on the body), a fading tube trail runs BEHIND the ship, opposite the leg's direction of travel. Queued
-        // for the world-last pass with the beams: a trail drawn in the tile-entity pass would be overpainted by
-        // the space shell, which renders later in the same pass.
+        // The thruster trail is used on legs where the ship actually moves, OUTBOUND and RETURNING. HOVERING on the
+        // body uses a different effect. A fading tube trail is behind the ship and opposite the leg direction of
+        // travel. The trail is queued for the world-last pass with the beams because the space shell is rendered later
+        // in the same pass. Trail overpaint is possible.
         if (travelLeg) {
             VoidcraftEngineType engine = VoidcraftEngineType
                 .byId(VoidcraftNbt.readInt(payload, VoidcraftNbt.TAG_ENGINE));
@@ -1153,8 +1104,8 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
                 double tdz = trailLegTo[2] - travelFrom[2];
                 double chord = Math.sqrt(tdx * tdx + tdy * tdy + tdz * tdz);
                 if (chord > 1e-9) {
-                    // The rendered speed in blocks/tick: the leg distance over the SAME leg duration the server
-                    // ticks with (the trail's length scales with it).
+                    // The rendered speed in blocks per tick is the leg distance over the same leg duration as the
+                    // server, and the trail length is scaled by the speed.
                     double speed = shipSpeed;
                     long leg = USSConstants.legTicks(
                         state,
@@ -1168,19 +1119,18 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
                     final double dirNX = tdx / chord;
                     final double dirNY = tdy / chord;
                     final double dirNZ = tdz / chord;
-                    // The trail's head is the model's BACK-FACE CENTER: the model is volume-centered on the
-                    // ship's position (the model matrix), so the hull's rear face sits depth/2 cells (at the
-                    // hologram scale) behind it along the model's own nose axis — the EASED orientation, which
-                    // lags the leg's chord while the ship turns, so the chord direction does not generally point
-                    // at the back face.
+                    // The trail head is the model back-face center. The model is volume-centered on the ship position
+                    // in the model matrix, so the hull rear face is depth/2 cells behind the ship at the hologram scale
+                    // along the model nose axis. The eased orientation is behind the leg chord while the ship turns, so
+                    // the chord direction is not generally the back face direction.
                     double trailBack = model.depth / 2.0 * CELL_SIZE;
                     double yawRad = Math.toRadians(yaw);
                     double pitchRad = Math.toRadians(pitch);
                     double noseX = Math.sin(yawRad);
                     double noseY = -Math.sin(pitchRad) * Math.cos(yawRad);
                     double noseZ = Math.cos(pitchRad) * Math.cos(yawRad);
-                    // The trail grows out over the first and shrinks in over the last of the leg (the ship
-                    // "speeds up" out of the gateway and "slows down" into it) — the leg progress drives it.
+                    // The trail length is increased over the first part of the leg and decreased over the last part.
+                    // The change is driven by leg progress.
                     double trailLen = VoidcraftShipFx.trailLength(blocksPerTick)
                         * VoidcraftShipFx.trailLengthScale(travelProgress);
                     if (trailLen > 0.0) {
@@ -1201,22 +1151,21 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
     }
 
     /**
-     * The laser queue: the beam endpoints (mining + construction lasers) are captured here during the tile-entity
-     * pass and drawn once per frame in the {@code RenderWorldLastEvent} pass ({@link BeamWorldLastRenderer}) — the
-     * one moment when all opaque geometry (the world, the planets, the ships and bases, the EoH space shell) has
-     * already rendered and written its depth. A beam drawn there composites over the starfield in any tile-entity
-     * draw order (a beam drawn earlier in the frame is overpainted by a shell that renders later), and, writing no
-     * depth of its own, leaves nothing behind for the shell to fail its depth test against (a depth-writing beam
-     * would leave an unpainted window in the shell). Each entry: start xyz, end xyz, fade, worldTime, r, g, b.
+     * Beam endpoints are captured by the laser queue during the tile-entity pass and are drawn once per frame in the
+     * {@code RenderWorldLastEvent} pass through {@link BeamWorldLastRenderer}. In the world-last pass, all opaque
+     * geometry, including the world, planets, ships, bases, and EoH space shell, has depth data. A beam drawn there
+     * composites over the starfield in any tile-entity draw order. A beam drawn earlier in the frame is overpainted by
+     * a shell rendered later in the frame. The beam is rendered with depth writes disabled, so the shell depth test is
+     * unaffected by beam depth. Each entry has start xyz, end xyz, fade, worldTime, r, g, b.
      */
     private static final List<double[]> BEAM_QUEUE = new ArrayList<double[]>();
 
     /**
-     * The steady glow of the ship-to-ship cargo transfer beam (SEND / TAKE): a moderate gray, calmer than the
-     * mining (cyan) and construction (orange) beams.
+     * The steady glow of the ship-to-ship cargo transfer beam is moderate gray, calmer than the mining cyan and
+     * construction orange beams.
      */
     public static final double TRANSFER_BEAM_FADE = 0.5;
-    /** The transfer beam's gray (r = g = b — a neutral gray, no color cast). */
+    /** The transfer beam has neutral gray color with no color cast. */
     public static final double TRANSFER_BEAM_GRAY = 0.6;
 
     private static void queueBeam(double[] start, double[] end, double fade, long worldTime, double red, double green,
@@ -1227,22 +1176,21 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
     }
 
     /**
-     * The thruster-trail queue: filled by {@link #renderShip} while a ship moves (the OUTBOUND / RETURNING legs)
-     * and drawn once per frame in the {@code RenderWorldLastEvent} pass ({@link BeamWorldLastRenderer}) — the
-     * same pass as the beams, for the same reason (the full depth buffer is written by then, so the hull and the
-     * bodies occlude the trail and nothing drawn later can overpaint it). Each entry: head xyz (the model's back-face
-     * center — the model is volume-centered on the ship's position, so the rear face sits depth/2 cells behind
-     * it), the unit direction of travel, the total length in blocks,
-     * and the engine's trail color r/g/b.
+     * The thruster-trail queue is filled by {@link #renderShip} during OUTBOUND or RETURNING legs and is drawn once per
+     * frame in the {@code RenderWorldLastEvent} pass through {@link BeamWorldLastRenderer}. The same pass as the beams
+     * is used because the full depth buffer is written by then, so the hull and bodies are required to occlude the
+     * trail and the trail is visible after later draws. Each entry has head xyz, the model back-face center with the
+     * model volume-centered on the ship position, the unit direction of travel, the total length in blocks, and the
+     * engine trail color r/g/b.
      */
     private static final List<double[]> TRAIL_QUEUE = new ArrayList<double[]>();
 
-    /** The trail tube's radius, in blocks. */
+    /** The trail tube has a radius in blocks. */
     public static final double TRAIL_TUBE_RADIUS = 0.003;
 
     /**
-     * Each trail section's length × this factor — the sections overlap so the boundary ring between two
-     * separately-drawn sections cannot crack under rasterization.
+     * Each trail section length is multiplied by this factor. The sections overlap so the boundary ring between two
+     * separately-drawn sections is protected from rasterization cracks.
      */
     public static final double TRAIL_SECTION_OVERLAP = 1.01;
 
@@ -1252,8 +1200,8 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
     }
 
     /**
-     * The trail color per engine type (user spec): the standard nozzle is yellow, the xenon ion thruster light
-     * blue, the fusion torch white, the antimatter engine purple.
+     * The trail color is assigned per engine type: standard nozzle yellow, xenon ion thruster light blue, fusion torch
+     * white, and antimatter engine purple.
      */
     private static float[] trailColor(VoidcraftEngineType engine) {
         switch (engine) {
@@ -1270,19 +1218,17 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
     }
 
     /**
-     * Draws the queued lasers ({@link #BEAM_QUEUE}) in the {@code RenderWorldLastEvent} pass, once per frame. The
-     * event fires with the world's modelview still active and the captured endpoints are in the same
-     * camera-relative frame the tile-entity pass used, so the rod shader draws them with the identity model
-     * matrix.
+     * Queued lasers are drawn in the {@code RenderWorldLastEvent} pass once per frame. The world modelview is still
+     * active for the event, and the captured endpoints are in the same camera-relative frame as the tile-entity pass,
+     * so the identity model matrix is used by the rod shader.
      *
      * <p>
-     * Each beam is the shared rod VAO ({@link VoidcraftGeometry#beamRod()}), positioned entirely by the beam
-     * shader (endpoints + cross-section axes + half-width), in a bright cyan with additive blending and a gentle
-     * pulse — the classic "laser" reading. Culling is off (the rod's winding must not fight the world's
-     * GL_CULL_FACE) and depth writes are off — the beams are drawn in the world-last pass, after every opaque
-     * geometry has written its depth, so the depth test alone gives the correct picture (the planet's surface
-     * and the hull occlude the part of the rod behind them, the starfield shows behind it) and no later opaque
-     * draw can overpaint it.
+     * Each beam uses the shared rod VAO {@link VoidcraftGeometry#beamRod()} and is positioned entirely by the beam
+     * shader with endpoints, cross-section axes, and half-width. The beam is bright cyan with additive blending and a
+     * gentle pulse, giving the classic laser reading. Culling is off because the rod winding is unsupported by the
+     * world cull face, and depth writes are off. The beams are drawn in the world-last pass after every opaque geometry
+     * has written depth, so the depth test alone is sufficient for the correct picture. The planet surface and hull are
+     * required to occlude the part of the rod behind them, and the rod is visible after later opaque draws.
      */
     @SideOnly(Side.CLIENT)
     public static class BeamWorldLastRenderer {
@@ -1307,7 +1253,8 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
                 GL11.glDepthFunc(GL11.GL_LEQUAL);
                 GL11.glDisable(GL11.GL_CULL_FACE);
                 GL11.glEnable(GL11.GL_BLEND);
-                GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE); // additive — the beam glows instead of washing out
+                GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE); // additive blending is used so the beam glows without
+                                                                  // washing out
                 GL11.glDepthMask(false);
 
                 final ShaderHandle shader = VoidcraftShaders.beam();
@@ -1320,7 +1267,7 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
                     final double[] basis = VoidcraftShipFx
                         .beamBasis(new double[] { b[0], b[1], b[2] }, new double[] { b[3], b[4], b[5] });
                     if (basis == null) {
-                        continue; // endpoints coincide — degenerate geometry, nothing to draw
+                        continue; // the endpoints coincide, and the beam draw is skipped
                     }
                     GL20.glUniform3f(shader.loc(VoidcraftShaders.BEAM_START), (float) b[0], (float) b[1], (float) b[2]);
                     GL20.glUniform3f(shader.loc(VoidcraftShaders.BEAM_END), (float) b[3], (float) b[4], (float) b[5]);
@@ -1344,10 +1291,10 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
                     rod.render();
                 }
 
-                // The thruster trails (the same pass, for the same reason as the beams): 9 tube sections per
-                // trail, section i covering [i, i+1) of the length back from the ship's head. Standard alpha
-                // (each section's alpha IS its fade step — not the beams' additive glow); the world pass's
-                // 0.5 GL_GREATER alpha-test reference would discard the low-alpha sections, so the test is off
+                // The thruster trails use the same pass and reason as the beams. Each trail has 9 tube sections.
+                // Section i covers the length from i to i+1 back from the ship head. The endpoint i+1 is excluded.
+                // Standard alpha is used. Each section alpha is the fade step. The beams use additive glow. Low-alpha
+                // sections would be discarded by the world pass 0.5 GL_GREATER alpha-test reference, so the test is off
                 // for the trail.
                 if (!TRAIL_QUEUE.isEmpty()) {
                     GL11.glDisable(GL11.GL_ALPHA_TEST);
@@ -1360,14 +1307,14 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
                         final double dirX = tr[3];
                         final double dirY = tr[4];
                         final double dirZ = tr[5];
-                        // The yaw/pitch pair maps +Z onto the travel direction (the headingFor convention):
-                        // pitch about X, then yaw about Y (JOML post-multiplies each rotate).
+                        // The yaw and pitch pair is used to map +Z onto the travel direction with the headingFor
+                        // convention: pitch about X, then yaw about Y. JOML post-multiplies each rotate.
                         final double yaw = Math.atan2(dirX, Math.sqrt(dirY * dirY + dirZ * dirZ));
                         final double pitch = -Math.atan2(dirY, dirZ);
                         final double section = tr[6] / VoidcraftShipFx.TRAIL_SECTIONS;
-                        // The sections overlap by a quarter of a section length (their shared boundary ring is
-                        // the edge of two separate meshes, which rasterization can crack) and are drawn
-                        // tail-first, so the BRIGHTER section always covers the overlap sliver.
+                        // The sections overlap by a quarter of a section length because the shared boundary ring is the
+                        // edge of two separate meshes and rasterization can crack that edge. The sections are drawn
+                        // tail-first so the brighter section is always on top of the overlap sliver.
                         final double sectionLen = section * TRAIL_SECTION_OVERLAP;
                         for (int s = VoidcraftShipFx.TRAIL_SECTIONS - 1; s >= 0; s--) {
                             final double alpha = VoidcraftShipFx.trailSectionAlpha(s);
@@ -1381,9 +1328,9 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
                                 (float) tr[8],
                                 (float) tr[9],
                                 (float) alpha);
-                            // The scale is issued LAST (JOML applies it to the vertex first, in the tube's
-                            // local axes): a scale issued before the rotations would act in world axes and
-                            // squash the tube along the travel direction for any non-vertical flight.
+                            // The scale is issued last because the scale is applied to the vertex first by JOML in the
+                            // tube local axes. A scale issued before the rotations would be in world axes. The earlier
+                            // scale would compress the tube along the travel direction for any non-vertical flight.
                             colorShader.uploadModel(
                                 MODEL_MATRIX.identity()
                                     .translate(
@@ -1410,36 +1357,36 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
         }
     }
 
-    /** One full size-BREATH cycle, in ticks — ~3 s per pulse (a slow, gentle breathing, not a strobe). */
+    /** One full scan size-breath cycle is measured in ticks and is a slow, gentle pulse rather than a strobe. */
     private static final double SCAN_PULSE_PERIOD_TICKS = 60.0;
-    /** Breathing AMPLITUDE: the half-size oscillates ±10% about the base. */
+    /** The breathing amplitude has a half-size oscillation of plus or minus 10 percent about the base. */
     private static final double SCAN_PULSE_AMPLITUDE = 0.80;
-    /** One full SPIN about the world up (Y) axis, in ticks — ~24 s per revolution (a slow, steady turn). */
+    /** One full spin about the world up Y axis is measured in ticks and is a slow, steady turn. */
     private static final double SCAN_SPIN_PERIOD_TICKS = 240.0;
     private static final double SCAN_TWO_PI = 2.0 * Math.PI;
 
     /**
-     * The Explorer's scanning effect: a translucent, additive-glow cube around the ship while it scans — an
-     * energy halo that glows against any background (space or planet surface).
+     * The Explorer scanning effect is a translucent, additive-glow cube around the ship during a scan. The cube is an
+     * energy halo with a glow visible against space or a planet surface.
      *
      * <p>
-     * The field is a LIVING halo: (a) it gently BREATHES — its size oscillates ±10% on a ~3-second sine
-     * ({@link #SCAN_PULSE_PERIOD_TICKS} / {@link #SCAN_PULSE_AMPLITUDE}); (b) it SPINS slowly about the world
-     * up (Y) axis (one revolution per {@link #SCAN_SPIN_PERIOD_TICKS}) in a static 45°-on-all-three-axes pose —
-     * the cube's corner points up, reading as a diamond; the spin is issued first (the world-space transform)
-     * so the whole diamond turns about the vertical axis. The fractional render time drives (a) and (b), so
-     * they animate smoothly frame-to-frame.
+     * The scan field is a translucent halo. The size of the scan field gently oscillates by plus or minus 10 percent on
+     * a sine through {@link #SCAN_PULSE_PERIOD_TICKS} and {@link #SCAN_PULSE_AMPLITUDE}. The cube spins slowly about
+     * the world up Y axis through {@link #SCAN_SPIN_PERIOD_TICKS} in a static 45-degree pose on all three axes. The
+     * cube corner is up, giving a diamond reading. The spin is issued first as the world-space transform so the whole
+     * diamond is turned about the vertical axis. Fractional render time is used for the size pulse and spin for smooth
+     * frame-to-frame animation.
      *
      * <p>
-     * Drawn through the flat-color shader ({@link VoidcraftShaders#color()}) with the unit cube: cull OFF
-     * (winding-independent), ADDITIVE blend (the glow pattern of the beams), depth WRITES off (a pure
-     * overlay; it is still depth-TESTED, so the dome/shell occlusion stays correct).
+     * The unit cube is drawn through the flat-color shader {@link VoidcraftShaders#color()} with culling off for
+     * winding independence, additive blending for the beam glow pattern, and depth writes off for a pure overlay. Depth
+     * testing remains on so dome and shell occlusion is correct.
      *
-     * @param center     the cube center in the anchor frame (the ship's current position)
-     * @param renderTime fractional render time in TICKS ({@code worldTime + partialTicks}) — drives the size
-     *                   pulse and the spin about the up axis
+     * @param center     the cube center in the anchor frame at the ship current position
+     * @param renderTime fractional render time in ticks, {@code worldTime + partialTicks}, which is used for the size
+     *                   pulse and spin about the up axis
      * @param half       the cube half-size in blocks
-     * @param seed       the per-launch seed (unused — the field is a pure function of renderTime)
+     * @param seed       the per-launch seed, which is unused because the field is a pure function of renderTime
      */
     private static void renderScanCube(double[] center, double renderTime, double half, int seed) {
         final boolean cullOn = GL11.glIsEnabled(GL11.GL_CULL_FACE);
@@ -1447,17 +1394,16 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
         final boolean depthMaskOn = GL11.glGetBoolean(GL11.GL_DEPTH_WRITEMASK);
         GL11.glDisable(GL11.GL_CULL_FACE);
         GL11.glEnable(GL11.GL_BLEND);
-        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE); // additive — the scan field GLOWS, visible against any
-                                                          // background
+        // Additive blending is used for a scan field glow visible against any background.
+        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE);
         GL11.glDepthMask(false);
         try {
-            // The pose: spin about the world UP (Y) axis (issued first — the world-space transform, so the whole
-            // diamond turns about the vertical axis), then the static 45°-on-all-three-axes pose (the gem shape).
-            // JOML's rotate() takes RADIANS (spinDeg is degrees).
+            // The pose is issued first as a spin about the world UP Y axis in world space, then a static 45-degree pose
+            // on all three axes is applied for the gem shape. JOML rotate takes radians, and spinDeg is degrees.
             final double spinDeg = (renderTime * (360.0 / SCAN_SPIN_PERIOD_TICKS)) % 360.0;
-            // The size: a smooth ±10% breathing driven by the fractional render time (one cycle per
-            // SCAN_PULSE_PERIOD_TICKS ≈ 3 s) — the field reads as alive, not a frozen box. (renderTime % period
-            // keeps the sine argument small even for huge world times.)
+            // The size is a smooth plus or minus 10 percent breathing driven by fractional render time. One cycle takes
+            // SCAN_PULSE_PERIOD_TICKS ticks. The cycle lasts about 3 seconds. The field pulses over time. The
+            // renderTime modulo period is used so the sine argument is small even for huge world times.
             final double phase = (renderTime % SCAN_PULSE_PERIOD_TICKS) / SCAN_PULSE_PERIOD_TICKS;
             final double h = half * (1.0 + SCAN_PULSE_AMPLITUDE * Math.sin(SCAN_TWO_PI * phase));
             final Matrix4f matrix = MODEL_MATRIX.identity()
@@ -1483,27 +1429,22 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
     }
 
     /**
-     * Local leg progress in [0, 1], derived from the same leg duration the server ticks with.
+     * Local leg progress in the range 0 to 1 is derived from the same leg duration as the server.
      *
-     * @param travelDistance the ship's ACTUAL travel distance in fleet-anchor blocks (the entry's
-     *                       {@code TAG_ENTRY_TDIST}, written by the server). Pass 26: this used to be read off the
-     *                       PAYLOAD as
-     *                       "vc_tdist", where it was never written — so distance was 0 and every travel leg animated at
-     *                       the
-     *                       minimum floor. Now the real distance is passed in and the client animates each leg for its
-     *                       true
-     *                       length (matching the server's tick duration).
-     * @param renderTime     the current render time as a FRACTIONAL tick (worldTime + partialTicks, a double for
-     *                       sub-tick precision). Pass 29 (user: "the planet rendering uses subtick smoothing — use the
-     *                       same for
-     *                       the Voidcraft so they fly smoother"): progress is now a continuous function of frame time
-     *                       instead of
-     *                       whole ticks, so the ship glides between the per-tick positions exactly like the planets'
-     *                       orbit does.
+     * @param phase          the per-ship animation phase
+     * @param payload        the ship payload NBT
+     * @param speed          the ship speed
+     * @param travelDistance the actual ship travel distance in fleet-anchor blocks from the server-written entry
+     *                       TAG_ENTRY_TDIST
+     * @param renderTime     the current render time as a fractional tick, worldTime plus partialTicks, using a double
+     *                       for sub-tick precision
+     * @param state          the current ship state
+     * @param legId          the current leg id
+     * @param workKind       the current work kind
      */
     private double legProgress(LegPhase phase, NBTTagCompound payload, double speed, double travelDistance,
         double renderTime, USSShipState state, int legId, int workKind) {
-        // Phase C: a new leg id resets the progress even for the SAME state (MOVE → MOVE legs of one program).
+        // A new leg id is used to reset progress even for the same state, such as MOVE to MOVE legs of one program.
         boolean fresh = phase.lastState != state.getId() || phase.lastLegId != legId || phase.startTick < 0;
         if (fresh) {
             phase.lastState = state.getId();
@@ -1513,8 +1454,8 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
         long mining = VoidcraftNbt.readLong(payload, VoidcraftNbt.TAG_MINING);
         long scan = VoidcraftNbt.readLong(payload, VoidcraftNbt.TAG_SCAN);
         long siphon = VoidcraftNbt.readLong(payload, VoidcraftNbt.TAG_STARLIFTER);
-        // The command-split pass: the work leg's duration is KIND-AWARE (the work command that started the leg
-        // picks the table) — the client must match the server's duration or the hover/leg progress drifts.
+        // The work leg duration is kind-aware, using the table selected by the work command that started the leg. The
+        // client duration is required to match the server duration, or hover and leg progress is inconsistent.
         long leg = USSConstants.legTicks(state, travelDistance, speed, workKind, mining, scan, siphon);
         if (leg <= 0) {
             return 1.0;
@@ -1523,15 +1464,14 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
     }
 
     /**
-     * The center of the body a ship works, in fleet-anchor coordinates (pass 7): the planet at {@code target}'s
-     * LIVE rendered position — the exact orbit math {@code EOHRenderingUtils.renderUSSOrbits} uses (radius
-     * 0.2 + distance + 0.2·starSize, angle orbitSpeed·0.1·time, tilts xAngle/zAngle — see
-     * {@link USSFleetOrbit#planetAnchorPosition}) — or the star center (the anchor sits 2 above the star block,
-     * so the star center is at (0, -2, 0) in anchor coordinates).
+     * The center of the body a ship works is returned in fleet-anchor coordinates. For a planet target, the live
+     * rendered position uses the same orbit math as {@code EOHRenderingUtils.renderUSSOrbits}. The same radius, angle,
+     * and tilt formulas are used through {@link USSFleetOrbit#planetAnchorPosition}. For a star target, the star center
+     * is returned at 0, -2, 0 in anchor coordinates because the anchor sits 2 above the star block.
      *
      * <p>
-     * Stale-target guards (defensive, no compat needed): an out-of-range index or an empty system resolves to
-     * the star — the ship still works something sensible.
+     * Defensive stale-target guards resolve an out-of-range index or an empty system to the star, so the ship has a
+     * sensible work target.
      */
     private static double[] targetBody(int target, List<TileEntityEyeOfHarmony.PlanetSpec> planets, float starSize,
         float time) {
@@ -1544,50 +1484,49 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
     }
 
     /**
-     * Target heading {yawDeg, pitchDeg} for the given state, or null for no rotation (DOCKED / degenerate
-     * geometry).
+     * The target heading is returned as yawDeg and pitchDeg for the given state, or null for no rotation in DOCKED or
+     * degenerate geometry.
      *
      * <p>
-     * The intended facing d (the direction of travel — pass 10: also kept on the MINING leg, the ship does not
-     * turn to face the body) is the ship's NOSE direction: pass 24 puts the nose on the model +Z side (the
-     * blueprint's FAR end, away from the assembler — a player builds the ship pointing away from the machine), so
-     * the rotation maps the model +Z axis straight onto d. Applying yaw (around +Y) then pitch (around +X) maps
-     * +Z onto (dx,dy,dz) exactly via: yaw = atan2(dx, sqrt(dy²+dz²)), pitch = −atan2(dy, dz) (derivation:
-     * R_x(φ)·R_y(θ)·ẑ = (sinθ, −cosθ·sinφ, cosθ·cosφ); the pass-10 asin form was only exact for level or vertical
-     * flight).
+     * The intended facing is the ship nose direction of travel, also kept on the MINING leg without turning to face the
+     * body. The nose is on the model +Z side, the blueprint far end away from the assembler, so the model +Z axis is
+     * mapped straight onto the intended facing. Yaw around +Y is applied then pitch around +X. Yaw and pitch are
+     * computed with atan2 from the direction components.
      */
     private double[] headingFor(double[] legFrom, double[] legTo, USSShipState state) {
         switch (state) {
             case OUTBOUND:
             case RETURNING:
             case MINING:
-                // The leg's direction of travel (legFrom → legTo). MINING (the work leg) keeps the ARRIVAL
-                // heading — pass 10 (user: "the ships don't need to rotate to face the object they are mining"):
-                // the ship hovers nose forward while it works the body instead of pitching down at it; the
-                // RETURNING leg's target heading still flips it around with the eased turn.
+                // The leg direction of travel is legFrom to legTo. MINING has the arrival heading without rotation to
+                // face the body, and the RETURNING leg target heading still has an eased reversal.
                 break;
             default:
-                return null; // HOVERING / DOCKED: hold the current attitude (the ship is not moving)
+                // HOVERING and DOCKED have the current attitude because the ship is not moving
+                return null;
         }
         double dx = legTo[0] - legFrom[0];
         double dy = legTo[1] - legFrom[1];
         double dz = legTo[2] - legFrom[2];
-        // Pass 24: the nose is on the model +Z side (the blueprint's far end, away from the assembler) — aim +Z
-        // straight at the intended facing d. (The pass-10 negation mapped the nose to the assembler end, which
-        // playtested as the nozzle "facing the front".)
+        // The nose is on the model +Z side, the blueprint far end away from the assembler. The +Z axis is aimed
+        // straight at the intended facing.
         double len = Math.sqrt(dx * dx + dy * dy + dz * dz);
         if (len < 1e-6) {
-            return null; // gateway on top of the hover point (degenerate) — no heading
+            // the gateway is on top of the hover point, so the geometry is degenerate and the heading is absent
+            return null;
         }
         double yaw = Math.toDegrees(Math.atan2(dx, Math.sqrt(dy * dy + dz * dz)));
         double pitch = -Math.toDegrees(Math.atan2(dy, dz));
         return new double[] { yaw, pitch };
     }
 
-    /** How far ahead (ticks) an orbiting ship looks to aim its nose along the orbit. */
+    /** The orbit heading lead is measured ahead in ticks for an orbiting ship nose. */
     private static final double ORBIT_HEADING_LEAD_TICKS = 10.0;
 
-    /** A ship's point on its satellite orbit around a planet (fleet-anchor coords) — see USSFleetOrbit. */
+    /**
+     * The satellite orbit point of a ship around a planet is returned in fleet-anchor coordinates through
+     * USSFleetOrbit.
+     */
     private static double[] satellite(double[] body, TileEntityEyeOfHarmony.PlanetSpec spec, long seed, double time) {
         USSPosition p = USSFleetOrbit.satellitePoint(
             USSPosition.of(body[0], body[1], body[2]),
@@ -1605,10 +1544,10 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
     }
 
     /**
-     * The anchor hover point of a Voidbase render entry (Phase D, fleet-anchor coords) — the same protocol the
-     * ship entries use: STAR (target -1) and PLANET i (target i) resolve LIVE (a planet keeps orbiting, so a
-     * planet-anchored site/base tracks it), RIPPLE j is a STATIC fixed point (the server resolved it; the
-     * client renders exactly there, no hover offset).
+     * The Voidbase anchor hover point is returned in fleet-anchor coordinates using the same protocol as ship entries.
+     * STAR target -1 and PLANET target i have live positions, with a planet-anchored site or base aligned with the
+     * orbiting planet. RIPPLE target j is a static fixed point resolved by the server, and the client renders exactly
+     * there with zero hover offset.
      */
     private static double[] anchorHoverPoint(NBTTagCompound entry, List<TileEntityEyeOfHarmony.PlanetSpec> planets,
         float starSize, double renderTime) {
@@ -1623,7 +1562,8 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
         double[] body = targetBody(target, planets, starSize, (float) renderTime);
         boolean isPlanet = target >= 0 && planets != null && target < planets.size();
         if (isPlanet) {
-            // The station orbits its planet: the same satellite orbit the server places the base/site on.
+            // The station has a satellite orbit around the planet. The orbit uses the same law as the server base and
+            // site placement.
             TileEntityEyeOfHarmony.PlanetSpec spec = planets.get(target);
             USSPosition center = USSPosition.of(body[0], body[1], body[2]);
             USSPosition orbit = USSFleetOrbit.satellitePoint(
@@ -1639,11 +1579,11 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
     }
 
     /**
-     * The Voidbase CONSTRUCTION SITES (Phase D): each renders a gray WIREFRAME BOX at its anchor hover point
-     * (sized from the site blueprint's dimensions, gently pulsating) with a semi-transparent FILL box that grows
-     * with the site's progress (the parts filling in). Both are unit geometry (the shared line-box and cube
-     * VAOs) scaled by the model matrix, drawn through the flat-color shader: culling OFF, standard alpha blend,
-     * depth writes OFF (pure overlays, still depth-TESTED so the bodies occlude them).
+     * Voidbase construction sites are rendered as a gray wireframe box at the anchor hover point. The dimensions are
+     * read from the site blueprint, and a gentle pulse is applied. A semi-transparent fill box is scaled by site
+     * progress as parts fill in. Both use unit geometry and the shared line-box and cube VAOs. The model matrix scales
+     * the geometry through the flat-color shader. Culling is off, standard alpha blending is used, and depth writes are
+     * off for pure overlays. Depth testing remains on so bodies are required to occlude the overlays.
      */
     private static void renderSites(List<NBTTagCompound> sites, List<TileEntityEyeOfHarmony.PlanetSpec> planets,
         float starSize, double x, double y, double z, long worldTime, float partialTicks) {
@@ -1678,12 +1618,12 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
                 double px = x + pos[0];
                 double py = y + pos[1];
                 double pz = z + pos[2];
-                // Box half-extents: the blueprint's cell span at the hologram scale + a small margin, quartered
-                // (0.25x).
+                // Box half-extents are the blueprint cell span at the hologram scale plus a small margin. The sum is
+                // quartered by 0.25.
                 double sx = 0.25 * (0.5 * w * CELL_SIZE + 0.3);
                 double sy = 0.25 * (0.5 * h * CELL_SIZE + 0.3);
                 double sz = 0.25 * (0.5 * d * CELL_SIZE + 0.3);
-                // Wireframe: a gentle time-driven alpha pulse (deterministic — every client pulses identically).
+                // The wireframe has a gentle time-driven alpha pulse, and every client has an identical pulse.
                 GL20.glUniform4f(
                     shader.loc(VoidcraftShaders.COLOR_COLOR),
                     0.55F,
@@ -1696,7 +1636,7 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
                         .scale((float) sx, (float) sy, (float) sz));
                 VoidcraftGeometry.unitCubeLines()
                     .render();
-                // Progressive fill: a translucent box scaled by the site's progress (the parts filling in).
+                // Progressive fill is a translucent box scaled by site progress as parts fill in.
                 if (progress > 0.001) {
                     GL20.glUniform4f(shader.loc(VoidcraftShaders.COLOR_COLOR), 0.42F, 0.42F, 0.42F, 0.16F);
                     shader.uploadModel(
@@ -1716,8 +1656,8 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
     }
 
     /**
-     * The client-side animation phase of one base's mining beam (keyed by the base seed): a new mining-leg id
-     * resets the beam fade's progress (the same pattern as the ships' {@link LegPhase}).
+     * The client-side animation phase of one base mining beam is keyed by the base seed. A new mining-leg id is used to
+     * reset the beam fade progress in the same pattern as the ships {@link LegPhase}.
      */
     private static final class BasePhase {
 
@@ -1725,23 +1665,24 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
         double startTick = -1.0;
     }
 
-    // Per-base mining-beam phases (client render thread only).
+    // Per-base mining-beam phases are for the client render thread only.
     private static final Map<Integer, BasePhase> BASE_PHASES = new HashMap<Integer, BasePhase>();
 
     /**
-     * Per-Constructor CONSTRUCT-beam phases (client render thread only), keyed by the Constructor's per-launch
-     * seed (the same key the site entry's CONSTRUCT seed pairs on) - a new leg id resets the beam fade's progress.
+     * Per-Constructor CONSTRUCT-beam phases are for the client render thread only and are keyed by the Constructor
+     * per-launch seed, the same key as the site entry CONSTRUCT seed. A new leg id is used to reset the beam fade
+     * progress.
      */
     private static final Map<Integer, BasePhase> SITE_CONSTRUCT_PHASES = new HashMap<Integer, BasePhase>();
 
     /**
-     * The standing VoidBASES (Phase D): each renders its blueprint as a STATIC hologram model at its anchor
-     * hover point — the same transform pipeline as the ships (hologram scale + model centering), with no travel
-     * animation (a base sits at its anchor). The model is tinted red as its integrity drops (white at full,
-     * deep red near burnout) so a failing station reads from across the system. While the base's program runs
-     * a WORK mining leg (the entry's mining-leg id > 0, the station has mining power), a mining laser is drawn
-     * from the base to the anchor body — the same beam the ships fire, fading in/out over the leg
-     * (VoidcraftShipFx.beamFade).
+     * Standing Voidbases are rendered as a static hologram model of their blueprint at the anchor hover point. The same
+     * transform pipeline as ships is used with hologram scale and model centering. A base is at the anchor, so travel
+     * animation is not used. The model is tinted red as integrity drops, white at full and deep red near burnout, so a
+     * failing station is visible from across the system. A mining laser is drawn when the base program has a WORK
+     * mining leg and the mining-leg id is greater than 0 and mining power is on the station. The laser goes from the
+     * base to the anchor body. The laser uses the same beam as ships and fades in and out over the leg through
+     * VoidcraftShipFx.beamFade.
      */
     private static void renderBases(TileEntityVoidcraftShip fleet, List<NBTTagCompound> bases,
         List<TileEntityEyeOfHarmony.PlanetSpec> planets, float starSize, double x, double y, double z, long worldTime,
@@ -1750,13 +1691,14 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
             return;
         }
         double renderTime = (double) worldTime + partialTicks;
-        // Cheap bounded reset: discard stale phases for bases that left the fleet (decommissioned mid-mining).
+        // Stale phases are discarded for bases that left the fleet, including decommissioning during mining.
         if (BASE_PHASES.size() > bases.size() * 2 + 64) {
             BASE_PHASES.clear();
         }
         for (NBTTagCompound entry : bases) {
             NBTTagCompound payload = entry.getCompoundTag(TileEntityVoidcraftShip.TAG_ENTRY_PAYLOAD);
-            // A BASE payload (15x15x15, cover components included) — the base reader, not the ship reader.
+            // A BASE payload has a 15 by 15 by 15 blueprint with cover components and is read by the base reader rather
+            // than the ship reader.
             VoidcraftBlueprint blueprint = fleet.getBaseBlueprint(entry);
             if (blueprint == null) {
                 continue;
@@ -1766,8 +1708,8 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
                 continue;
             }
             double[] pos = anchorHoverPoint(entry, planets, starSize, renderTime);
-            // Transfer beams with the base at either endpoint: register its rendered position under its uuid
-            // (the server's transfer identity), the same map the ships fill in renderShip.
+            // Transfer beams with the base at either endpoint have the rendered position registered under the base
+            // UUID. The base UUID is the server transfer identity. The same map is filled by ships in renderShip.
             String transferUuid = entry.getString(TileEntityVoidcraftShip.TAG_ENTRY_FLIGHT_ID);
             if (!transferUuid.isEmpty()) {
                 transferPositions.put(transferUuid, new double[] { x + pos[0], y + pos[1], z + pos[2] });
@@ -1776,21 +1718,20 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
             long maxIntegrity = entry.getLong(TileEntityVoidcraftShip.TAG_BASE_INTEGRITY_MAX);
             float f = maxIntegrity > 0 ? (float) Math.max(0.0, Math.min(1.0, (double) integrity / maxIntegrity)) : 1.0F;
             float tint = 0.35F + 0.65F * f;
-            // The model matrix: translate to the base position, scale to hologram cell size, center the model (cells
-            // span
-            // 0..n-1 on each axis) — a base sits at its anchor, no travel rotation.
+            // The model matrix is used to translate to the base position, scale to hologram cell size, and center the
+            // model with cells spanning 0..n-1 on each axis. A base is at the anchor with no travel rotation.
             final Matrix4f matrix = MODEL_MATRIX.identity()
                 .translate((float) (x + pos[0]), (float) (y + pos[1]), (float) (z + pos[2]))
                 .scale((float) CELL_SIZE)
                 .translate(-(model.width - 1) / 2.0F, -(model.height - 1) / 2.0F, -(model.depth - 1) / 2.0F);
-            // Culling off for the base (the hull is a hollow shell of blocks plus thin cover quads — the same
-            // reasoning as the ships). Blending off: the base is opaque, and blending would inherit an ambient
-            // (possibly additive) blend FUNC from an earlier tile-entity renderer, making the opaque hull read
-            // as semi-transparent against the star layer.
+            // Culling is off for the base because the hull is a hollow shell of blocks plus thin cover quads. The same
+            // reasoning applies to ships. Blending is off because the base is opaque. An earlier tile-entity renderer
+            // could leave a blend function active. When an additive blend function is active, the opaque hull looks
+            // semi-transparent against the star layer.
             final boolean cullEnabled = GL11.glIsEnabled(GL11.GL_CULL_FACE);
             final boolean blendEnabled = GL11.glIsEnabled(GL11.GL_BLEND);
-            // Depth state asserted, not inherited (test ON, LEQUAL, writes ON) — the same ambient-state
-            // hazard as the ship draw above: the base's far faces must occlude the near ones within the
+            // Depth state is asserted rather than inherited: test on, LEQUAL, writes on. The same ambient-state hazard
+            // is present in the ship draw, and the base far faces are required to occlude the near ones within the
             // single VAO draw.
             final boolean depthTestEnabled = GL11.glIsEnabled(GL11.GL_DEPTH_TEST);
             final int depthFunc = GL11.glGetInteger(GL11.GL_DEPTH_FUNC);
@@ -1819,9 +1760,10 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
                 RenderState.restore(GL11.GL_CULL_FACE, cullEnabled);
             }
 
-            // The mining laser (the ship beam, same GL discipline): while the base's program runs a WORK mining
-            // leg (mining-leg id > 0) and the station has mining power, a rod runs from the base to the anchor
-            // body's center (a star anchor: the star center — a static/fixed anchor has no body, no beam).
+            // The mining laser uses the same GL discipline as the ship beam. A rod is drawn when the base program has a
+            // WORK mining leg and the mining-leg id is greater than 0 and mining power is on the station. The rod goes
+            // from the base to the anchor body center. A star anchor has the star center, and a static fixed anchor has
+            // an absent body and an absent beam.
             int miningLeg = entry.getInteger(TileEntityVoidcraftShip.TAG_BASE_MINING_LEG);
             if (miningLeg > 0 && !entry.getBoolean(TileEntityVoidcraftShip.TAG_ENTRY_STATIC)) {
                 long mining = VoidcraftNbt.readLong(payload, VoidcraftNbt.TAG_MINING);
@@ -1836,8 +1778,9 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
                         phase.lastLegId = miningLeg;
                         phase.startTick = renderTime;
                     }
-                    // The server mines for mineTicks(mining) machine ticks (USSConstants - the shared table);
-                    // the client animates that duration locally (the leg id re-syncs the fleet on start/end).
+                    // The server mining duration is mineTicks(mining) machine ticks from the USSConstants shared table.
+                    // That duration is animated locally by the client, and the leg id is used to re-sync the fleet on
+                    // start and end.
                     long leg = USSConstants.mineTicks(mining);
                     double progress = (leg > 0) ? Math.min(1.0, (renderTime - phase.startTick) / (double) leg) : 1.0;
                     double fade = VoidcraftShipFx.beamFade(progress);
@@ -1853,7 +1796,7 @@ public class RenderVoidcraftShip extends TileEntitySpecialRenderer {
                             worldTime,
                             0.15,
                             0.75,
-                            1.0); // the mining cyan
+                            1.0); // the tint is mining cyan
                     }
                 }
             }

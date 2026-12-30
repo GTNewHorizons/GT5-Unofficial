@@ -14,13 +14,7 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import tectech.voidcraft.ship.VoidcraftComponent;
 
-/**
- * The Continuum Stabilizer (5×5×7) — a Voidcraft multiblock component: one controller block (the stats carrier) and
- * 174 plain casing blocks. Dormant in-world (its base class runs no recipe); its structure is validated by its own
- * {@link #checkMachine}, and the assemblers digitize it (stats included) iff that structure is formed. The ripple
- * stabilization the component provides is an internal of the Unstable Solar System, contributed by the base that
- * carries it — never an in-world machine. Station-only: a ship build containing it is rejected.
- */
+/** The Continuum Stabilizer is a 5 by 5 by 7 multiblock with one controller and 174 casings. */
 public class MTEVoidcraftContinuumStabilizer extends MTEVoidcraftMultiblockBase {
 
     public static final IStructureDefinition<MTEVoidcraftContinuumStabilizer> STRUCTURE_DEFINITION = IStructureDefinition

@@ -3,12 +3,10 @@ package tectech.voidcraft.uss;
 import net.minecraft.nbt.NBTTagCompound;
 
 /**
- * The STOP command (programming framework, Phase B) — terminate the program right now (any remaining nodes are
- * dropped). The ship HOLDS in place — no implicit return, no delivery (user decision #2: "programming the ship
- * is part of the challenge").
+ * Stops the program immediately and drops remaining nodes.
  *
  * <p>
- * Params: none. Immediate (STOP at begin).
+ * The ship remains in place without an implicit return or delivery.
  */
 public final class USSCommandStop implements USSCommandHandler {
 
@@ -24,6 +22,6 @@ public final class USSCommandStop implements USSCommandHandler {
 
     @Override
     public USSCommandStatus tick(USSExecutionContext ctx, USSNode node, NBTTagCompound state) {
-        return USSCommandStatus.DONE; // begin already terminated the program — tick is unreachable
+        return USSCommandStatus.DONE; // begin() stops the program, so tick() is unreachable
     }
 }

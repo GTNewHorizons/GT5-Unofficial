@@ -1,7 +1,10 @@
 #version 120
 
-// The faint spherical part of the blast: a Fresnel rim (bright where the shell is seen edge-on, transparent
-// where it is seen face-on) broken up by noise, so the expanding ejecta read as a gas bubble, not a solid ball.
+// The faint spherical part of the blast uses a Fresnel rim and noise.
+//
+// The rim is bright at edge-on angles and transparent at face-on angles.
+//
+// The expanding ejecta have a gas-bubble shape with noise breakup.
 uniform vec3 u_Color;
 uniform float u_Alpha;
 uniform float u_Age;

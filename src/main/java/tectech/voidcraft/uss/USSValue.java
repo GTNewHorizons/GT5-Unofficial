@@ -3,36 +3,35 @@ package tectech.voidcraft.uss;
 import net.minecraft.nbt.NBTTagCompound;
 
 /**
- * One program VALUE of a Voidcraft program (programming framework, Phase A).
- *
- * <p>
- * User spec: "the value is always a string". A value is one of four kinds:
+ * {@link USSValue} is one string value in a Voidcraft program. A value has one of four kinds:
  * <ul>
- * <li>{@link Kind#LITERAL} — a fixed string (at most {@link USSProgram#MAX_LITERAL_LENGTH} characters);</li>
- * <li>{@link Kind#VAR} — a slot (0..255) of the USS global variable space (the external in/out channel);</li>
- * <li>{@link Kind#STAT} — a ship stat id (the executor's stat registry, Phase B);</li>
- * <li>{@link Kind#LOCATION} — the ship's current position, resolved at execution time to its coordinate string
- * (the "Current location" value — broadcast a location through the variable space).</li>
+ * <li>{@link Kind#LITERAL} is a fixed string of at most {@link USSProgram#MAX_LITERAL_LENGTH} characters.</li>
+ * <li>{@link Kind#VAR} is a slot from 0 to 255 in the USS global variable space. The slot is used as an external input
+ * and output channel.</li>
+ * <li>{@link Kind#STAT} is a ship stat id from the executor stat registry.</li>
+ * <li>{@link Kind#LOCATION} is the current position of the ship. The position is resolved at execution time to a
+ * coordinate string for the Current location value.</li>
  * </ul>
  *
  * <p>
- * Immutable, NBT round-trip, null-safe reads (corrupt → a safe literal, no backwards-compat) and pure (no
- * Minecraft runtime) — unit-testable in a bare JVM (see {@code USSValueTest}).
+ * Values are immutable and have NBT round trips. Corrupt NBT is replaced by a safe literal, and reads are null-safe.
+ * The value class is pure and bare-JVM safe and does not depend on the Minecraft runtime. {@code USSValueTest} covers
+ * the value class.
  */
 public final class USSValue {
 
     /** The value kind (persisted as a stable id). */
     public enum Kind {
 
-        /** A fixed string. */
+        /** A fixed string value. */
         LITERAL(0),
-        /** A USS variable slot (0..255). */
+        /** A USS variable slot from 0 to 255. */
         VAR(1),
-        /** A ship stat id (Phase B registry). */
+        /** A ship stat id from the executor registry. */
         STAT(2),
         /**
-         * The ship's current position — resolved at execution time to the position's coordinate string (see
-         * {@link USSPosition#coordString()}); the "Current location" value.
+         * The current position of the ship is resolved at execution time to the coordinate string from
+         * {@link USSPosition#coordString()}.
          */
         LOCATION(3);
 
@@ -67,7 +66,8 @@ public final class USSValue {
     }
 
     /**
-     * @param value the literal string (null → {@code ""}; truncated to {@link USSProgram#MAX_LITERAL_LENGTH})
+     * @param value the literal string, or an empty string for null. Long strings are truncated to
+     *              {@link USSProgram#MAX_LITERAL_LENGTH}
      */
     public static USSValue literal(String value) {
         String s = value == null ? "" : value;
@@ -92,8 +92,8 @@ public final class USSValue {
     }
 
     /**
-     * @return the LOCATION value — resolves at execution time to the ship's current position (its coordinate
-     *         string; see {@link USSPosition#coordString()})
+     * Returns the location value. The location is resolved at execution time to the current position coordinate string
+     * of the ship from {@link USSPosition#coordString()}.
      */
     public static USSValue location() {
         return new USSValue(Kind.LOCATION, "", 0, 0);
@@ -131,8 +131,11 @@ public final class USSValue {
     }
 
     /**
-     * @param nbt the compound as written by {@link #writeToNBT()} (may be null)
-     * @return the value — NEVER null; a missing kind or corrupt NBT falls back to an empty literal
+     * Returns the value read from an NBT compound. The result is never null. The empty literal is returned for a
+     * missing kind or corrupt NBT.
+     *
+     * @param nbt the compound as written by {@link #writeToNBT()}, or null
+     * @return the value
      */
     public static USSValue readFromNBT(NBTTagCompound nbt) {
         if (nbt == null) {
@@ -140,7 +143,7 @@ public final class USSValue {
         }
         Kind kind = Kind.byId(nbt.getInteger("k"));
         if (kind == null) {
-            return literal(nbt.getString("s")); // unknown kind → treat whatever string is there as the literal
+            return literal(nbt.getString("s")); // The stored string is used as a literal for an unknown kind
         }
         switch (kind) {
             case VAR:

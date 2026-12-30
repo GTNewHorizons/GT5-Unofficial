@@ -42,15 +42,13 @@ import tectech.voidcraft.ship.VoidcraftNbt;
 import tectech.voidcraft.uss.USSItemCargo;
 
 /**
- * The digitized Voidbase - a single, non-stackable, REUSABLE item carrying the station blueprint grid (up to
- * 15x15x15), the derived stats, the parts list and the controller program. The Voidbase Assembler outputs it;
- * the Unstable Solar System gateway keeps it in its blueprint slot and copies the blueprint data into each
- * Constructor it launches (the item itself is never consumed - one blueprint builds as many
- * stations as the player has parts for).
+ * A digitized Voidbase blueprint, derived stats, parts list, and controller program are stored in a single
+ * non-stackable reusable item. The blueprint grid is up to 15x15x15. The Voidbase Assembler outputs the item. The item
+ * is retained by the Unstable Solar System gateway in a blueprint slot, and blueprint data is copied into each launched
+ * Constructor. The item is reusable, so one blueprint can build multiple stations with available parts.
  *
  * <p>
- * The station "lives" inside this item NBT (the same VoidcraftNbt payload format as the Voidcraft item - see
- * {@link VoidcraftNbt#readBase}).
+ * The station payload uses the {@link VoidcraftNbt#readBase} format shared with the Voidcraft item.
  */
 public class ItemVoidbaseBlueprint extends Item implements IGuiHolder<PlayerInventoryGuiData> {
 
@@ -68,14 +66,13 @@ public class ItemVoidbaseBlueprint extends Item implements IGuiHolder<PlayerInve
     }
 
     /**
-     * Build the voidbase blueprint item for a digitized base.
+     * A blueprint item is built for a digitized base.
      *
-     * @param blueprint validated base blueprint
-     * @param name      display name stored in the payload
-     * @param uuid      stable identity
-     * @param createdAt epoch millis
-     * @param program   the controller stored program node list (USSProgram NBT), or null when the controller
-     *                  had none
+     * @param blueprint the validated base blueprint
+     * @param name      the display name stored in the payload
+     * @param uuid      the stable identity
+     * @param createdAt the epoch milliseconds
+     * @param program   the controller program node list in USSProgram NBT, or null for an empty controller program
      * @return the item, ready for output
      */
     public static ItemStack fromBlueprint(VoidcraftBlueprint blueprint, String name, String uuid, long createdAt,
@@ -91,8 +88,8 @@ public class ItemVoidbaseBlueprint extends Item implements IGuiHolder<PlayerInve
     }
 
     /**
-     * @param stack an item stack
-     * @return the base blueprint stored in it, or null if the payload is missing/corrupt
+     * @param stack the item stack
+     * @return the base blueprint stored in the stack, or null for a missing or corrupt payload
      */
     public static VoidcraftBlueprint getBlueprint(ItemStack stack) {
         if (stack == null || !(stack.getItem() instanceof ItemVoidbaseBlueprint)) {
@@ -101,13 +98,14 @@ public class ItemVoidbaseBlueprint extends Item implements IGuiHolder<PlayerInve
         return VoidcraftNbt.readBase(stack.getTagCompound());
     }
 
-    /** Random identity for freshly digitized bases. */
+    /** A random identity is created for freshly digitized bases. */
     public static String newUuid() {
         return UUID.randomUUID()
             .toString();
     }
 
-    // Non-stackable via setMaxStackSize(1) in the constructor (1.7.10 has no isStackable()).
+    // The item is non-stackable through {@code setMaxStackSize(1)} in the constructor. Minecraft 1.7.10 uses
+    // {@code isStackable()}.
 
     @Override
     public boolean isFull3D() {
@@ -115,7 +113,7 @@ public class ItemVoidbaseBlueprint extends Item implements IGuiHolder<PlayerInve
     }
 
     /**
-     * Whether this is an "empty blueprint" (no payload) - used to reject gateways and show a distinct tooltip.
+     * The empty-blueprint state is used to reject gateways and show a distinct tooltip.
      */
     public static boolean isEmptyBlueprint(ItemStack stack) {
         if (stack == null || stack.getItem() != INSTANCE) {
@@ -168,8 +166,8 @@ public class ItemVoidbaseBlueprint extends Item implements IGuiHolder<PlayerInve
                 "item.tm.voidbase_blueprint.integrity",
                 NumberFormatUtil.formatNumber(integrity)));
 
-        // Shift (keyboard-poll, the GT ISecondaryDescribable pattern): the required components - the
-        // Constructor's parts list, one line per part.
+        // Shift keyboard polling follows the GT ISecondaryDescribable pattern. The required components are the
+        // Constructor parts list, with one line per part.
         if (GTUtility.isClient() && Keyboard.isKeyDown(Keyboard.KEY_LSHIFT)) {
             Map<String, Long> components = blueprint.partsList();
             if (components.isEmpty()) {
@@ -189,10 +187,9 @@ public class ItemVoidbaseBlueprint extends Item implements IGuiHolder<PlayerInve
         }
     }
 
-    // region program editor GUI — right-clicking the digitized item in hand opens the same editor as the controller
-    // block
+    // region program editor GUI. Right-clicking the digitized item opens the same editor as the controller block.
 
-    /** Marks a same-tick block right-click (see {@link #openProgramEditor}) on both sides. */
+    /** A same-tick block right-click is marked on both sides through {@link #openProgramEditor}. */
     private static final String BLOCK_USE_TICK_KEY = "vc_program_editor_block_use_tick";
 
     @Override
@@ -204,8 +201,8 @@ public class ItemVoidbaseBlueprint extends Item implements IGuiHolder<PlayerInve
     }
 
     /**
-     * Right-clicking the digitized blueprint in hand (in the AIR, not sneaking) opens the program editor. Block
-     * right-clicks are left untouched (the gateway blueprint launch flow is block-driven).
+     * The program editor opens for an air right-click with the digitized blueprint when the player is standing. Block
+     * right-clicks remain unchanged because the gateway blueprint launch flow is block-driven.
      */
     @Override
     public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
@@ -219,8 +216,8 @@ public class ItemVoidbaseBlueprint extends Item implements IGuiHolder<PlayerInve
         if (player.isSneaking() || isEmptyBlueprint(stack)) {
             return false;
         }
-        // 1.7.10 sends a second USE_ITEM packet for a block right-click the block did not consume (same tick) —
-        // only an AIR right-click opens the editor.
+        // A second USE_ITEM packet is sent by Minecraft 1.7.10 for a block right-click with same-tick consumption
+        // handling. Only an AIR right-click opens the editor.
         if (world.getTotalWorldTime() == player.getEntityData()
             .getLong(BLOCK_USE_TICK_KEY)) {
             return false;

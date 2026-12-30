@@ -25,36 +25,20 @@ import tectech.voidcraft.ship.VoidcraftComponent;
 import tectech.voidcraft.ship.VoidcraftCoverComponent;
 
 /**
- * Builds the ship hologram VAO from a {@link VoidcraftBlueprint} (client only).
+ * Builds the ship hologram VAO from a blueprint on the client thread.
  *
  * <p>
- * Every occupied blueprint cell is drawn as direct face quads textured with the component's own block-atlas icon
- * — the same art the in-world block face and the item use — into a single captured {@link IVertexArrayObject} in
- * the shared textured shader's vertex format (position + UV), one draw call at render time. Covers mounted on a
- * visible face are added as thin textured quads just outside that face (the cover's own icon from the block
- * atlas).
- *
- * <p>
- * The icons are read LIVE from the block atlas by their registered name. Two other resolution routes exist and
- * both fail this use case: the machine block's {@code getIcon(side, meta)} returns one generic LV machine
- * texture for every meta, and the MTE's cached {@code ITexture} can hold an icon whose container was never
- * registered (a name resolved after GT's {@code cleanup()} — see the {@code VoidcraftTextures} javadoc). Either
- * way the failure is silent: the face simply never gets drawn. A name missing from the atlas instead logs once.
- *
- * <p>
- * Face culling is precomputed from the grid itself: a face touching an occupied neighbor cell is hidden
- * (all ship components are opaque machine blocks), and fully enclosed cells are skipped entirely.
- *
- * <p>
- * Must be called on the client main thread (texture binding + tessellator capture).
+ * Occupied cells become textured face quads in one captured vertex array. Covers add quads just outside visible hull
+ * faces. Icons are read from the block atlas by registered name. Face culling is precomputed from occupied neighbor
+ * cells.
  */
 @SideOnly(Side.CLIENT)
 public final class ShipModelBuilder {
 
-    /** Cover quads sit this far outside the hull face. */
+    /** Distance in blocks that cover quads sit outside the hull face. */
     public static final float COVER_QUAD_OFFSET = 0.003f;
 
-    /** One warning per missing icon name per session. */
+    /** Missing icon names already warned about in this session. */
     private static final Set<String> WARNED_MISSING_ICONS = new HashSet<>();
 
     private ShipModelBuilder() {
@@ -62,17 +46,16 @@ public final class ShipModelBuilder {
     }
 
     /**
-     * Build the hologram for this blueprint.
+     * Builds the hologram for a blueprint.
      *
-     * @param blueprint the digitized ship (w/h/d + component grid)
-     * @return the built model (never null — an empty grid yields an empty model, which renders nothing)
+     * @param blueprint the ship dimensions and component grid
+     * @return the built model or an empty model for an empty grid
      */
     public static ShipModel build(VoidcraftBlueprint blueprint) {
         int w = blueprint.width;
         int h = blueprint.height;
         int d = blueprint.depth;
 
-        // Occupancy (grid value 0 = empty).
         boolean[][][] occupied = new boolean[w][h][d];
         for (int x = 0; x < w; x++) {
             for (int y = 0; y < h; y++) {
@@ -82,7 +65,6 @@ public final class ShipModelBuilder {
             }
         }
 
-        // Per-cell face visibility (neighbor occupied → hide the shared face).
         ShipRenderFacesInfo[][][] faces = new ShipRenderFacesInfo[w][h][d];
         int visibleCells = 0;
         for (int x = 0; x < w; x++) {
@@ -116,12 +98,11 @@ public final class ShipModelBuilder {
         TextureMap textureMap = (TextureMap) mc.getTextureManager()
             .getTexture(TextureMap.locationBlocksTexture);
 
+        // direct capture requires GL_QUADS rather than the default point mode
         Tessellator tessellator = TessellatorManager.startCapturingDirect(captureFormat());
-        // DirectTessellator.uploadToVBO only routes through VertexOptimizer.optimizeQuads when the tessellator's
-        // drawMode is GL_QUADS; it defaults to 0 (GL_POINTS), which uploads the whole model as a point list.
         tessellator.startDrawingQuads();
         try {
-            // Pass 1: the hull cells — one quad per visible face, the component's own icon from the block atlas.
+            // hull faces
             for (int x = 0; x < w; x++) {
                 for (int y = 0; y < h; y++) {
                     for (int z = 0; z < d; z++) {
@@ -132,7 +113,7 @@ public final class ShipModelBuilder {
                         VoidcraftComponent component = VoidcraftComponent.fromGridValue(blueprint.grid[cell])
                             .orElse(null);
                         if (component == null) {
-                            continue; // corrupt grid value (blueprint validation rejects these)
+                            continue;
                         }
                         String iconName = VoidcraftTextures.componentIconName(component);
                         IIcon icon = textureMap.getAtlasSprite(iconName);
@@ -146,8 +127,7 @@ public final class ShipModelBuilder {
                 }
             }
 
-            // Pass 2: the covers — one textured quad per mounted cover on a visible face, floating just outside
-            // the hull (COVER_QUAD_OFFSET).
+            // cover faces
             for (int x = 0; x < w; x++) {
                 for (int y = 0; y < h; y++) {
                     for (int z = 0; z < d; z++) {
@@ -167,25 +147,21 @@ public final class ShipModelBuilder {
         }
     }
 
-    /**
-     * The vertex format the ship model is captured into: the shared textured shader's format (position + UV,
-     * in that shader's attribute order). The direct tessellator writes only the elements present in the format
-     * (a normal for the hull faces is dropped), and the model is drawn with that shader.
-     */
+    /** Returns the shared textured shader vertex format for model capture. */
     private static VertexFormat captureFormat() {
         if (SharedShaders.ready()) {
             return SharedShaders.textured()
                 .vertexFormat();
         }
-        // The shaders are not (re)loaded yet — capture nothing meaningful; the capture stays a no-op empty VAO
-        // and the next resource reload re-bakes the shader and clears the model cache.
+        // the empty capture is rebuilt after the next shader reload
         return DefaultVertexFormat.POSITION_TEXTURE_NORMAL;
     }
 
     /**
-     * Draw a cover quad on every VISIBLE face of the cell that has a mounted cover. The quad sits just outside
-     * the hull face and is textured with the cover's own icon, so the in-flight ship shows exactly what the
-     * in-world face shows.
+     * Draws cover quads on visible faces of a cell.
+     *
+     * <p>
+     * Each cover quad uses the cover icon and sits just outside the hull face.
      */
     private static void renderCovers(Tessellator tess, VoidcraftBlueprint blueprint, int cell, ShipRenderFacesInfo info,
         TextureMap textureMap) {
@@ -194,15 +170,14 @@ public final class ShipModelBuilder {
         for (int side = 0; side < 6; side++) {
             int coverValue = blueprint.coverGrid[cell * 6 + side];
             if (coverValue == 0 || !visible[side]) {
-                continue; // no cover, or buried in the hull (not an exposed face)
+                continue;
             }
             VoidcraftCoverComponent cover = VoidcraftCoverComponent.fromGridValue(coverValue)
                 .orElse(null);
             if (cover == null) {
-                continue; // corrupt grid value
+                continue;
             }
-            // the icon lives in the block atlas (GTCustomBlockIconContainer) — read the live IIcon by its
-            // registered name (avoids the BlockIcons dedup-map, which cleanup() clears)
+            // read the live icon by the registered atlas name
             String iconName = VoidcraftTextures.coverIconName(cover);
             IIcon icon = textureMap.getAtlasSprite(iconName);
             if (icon == null || isMissingSprite(icon)) {
@@ -214,11 +189,10 @@ public final class ShipModelBuilder {
     }
 
     /**
-     * One quad per VISIBLE face of the unit cube (the caller has already translated to the cell), UVs from the
-     * component icon. Faces carrying a mounted cover are skipped: the cover pass draws that face itself (same
-     * footprint, floating COVER_QUAD_OFFSET along the normal) — with the model CELL_SIZE-scaled, a hull quad
-     * behind the cover sits under a depth-buffer step at range, so the pair z-fights; the cover alone reads the
-     * face.
+     * Draws one hull quad for each visible face without a mounted cover.
+     *
+     * <p>
+     * A covered face uses only the cover quad to avoid depth fighting.
      */
     private static void renderHullFaces(Tessellator tess, VoidcraftBlueprint blueprint, int cell,
         ShipRenderFacesInfo info, IIcon icon) {
@@ -243,12 +217,13 @@ public final class ShipModelBuilder {
     }
 
     /**
-     * One quad on the unit cube's {@code side} face, {@code offset} along the face normal (the caller has already
-     * translated to the cell), UVs from the icon, upright when the face is viewed from outside (side faces: world
-     * +Y up; top/bottom: arbitrary orientation).
+     * Draws one unit-cube face with icon UVs and a normal offset.
+     *
+     * <p>
+     * The caller translates to the cell first.
      */
     private static void renderFace(Tessellator tess, int side, IIcon icon, float offset) {
-        // unit-cube corners of the face, in draw order (corner i takes UV pair i) — (x, y, z)
+        // face corners in draw order with matching UV pairs
         final float[][] C;
         final float[] N;
         switch (side) {
@@ -279,8 +254,8 @@ public final class ShipModelBuilder {
         }
         float u0 = icon.getMinU();
         float u1 = icon.getMaxU();
-        float v0 = icon.getMinV(); // icon top
-        float v1 = icon.getMaxV(); // icon bottom
+        float v0 = icon.getMinV();
+        float v1 = icon.getMaxV();
         float[] UV = { u0, v1, u1, v1, u1, v0, u0, v0 };
         for (int i = 0; i < 4; i++) {
             tess.addVertexWithUV(
@@ -293,8 +268,10 @@ public final class ShipModelBuilder {
     }
 
     /**
-     * {@code getAtlasSprite} falls back to the atlas' missing-image sprite instead of returning null — the
-     * fallback is the unregistered-icon case (a face that would otherwise be drawn checkerboard).
+     * Detects the atlas missing-image sprite.
+     *
+     * <p>
+     * The atlas returns this sprite instead of null for an unregistered icon.
      */
     private static boolean isMissingSprite(IIcon icon) {
         return icon instanceof TextureAtlasSprite && ((TextureAtlasSprite) icon).getIconName()
@@ -312,9 +289,7 @@ public final class ShipModelBuilder {
         return x + w * (y + h * z);
     }
 
-    /**
-     * Build an empty VAO (no vertices) so callers never see null.
-     */
+    /** Builds an empty vertex array. */
     private static IVertexArrayObject emptyVao() {
         Tessellator tessellator = TessellatorManager.startCapturingDirect(captureFormat());
         return TessellatorManager.stopCapturingDirectToVBO(VertexBufferType.IMMUTABLE);

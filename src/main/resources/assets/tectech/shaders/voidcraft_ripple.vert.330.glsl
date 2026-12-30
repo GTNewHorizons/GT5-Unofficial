@@ -1,8 +1,10 @@
 #version 330 core
 
-// a_Position holds the billboard triangle in local plane coordinates (x, y, z = 0):
-// an equilateral triangle of circumradius 1 (apex up). u_Right / u_Up are the
-// camera's right and up axes, so the triangle always faces the camera.
+// The billboard triangle has local plane coordinates in a_Position with x, y, and z = 0.
+//
+// The triangle is equilateral with circumradius 1 and apex up.
+//
+// u_Right and u_Up are the camera's right and up axes. The billboard orientation is camera-facing.
 in vec3 a_Position;
 
 uniform vec3 u_Center;

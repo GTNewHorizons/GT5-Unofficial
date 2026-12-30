@@ -2,25 +2,7 @@ package tectech.voidcraft.uss;
 
 import net.minecraft.nbt.NBTTagCompound;
 
-/**
- * What a Voidcraft is flying toward (the stateful-position pass): a star, a planet, or ANOTHER ship.
- *
- * <p>
- * "Voidcraft should be able to fly to any of the three [star, planets, voidcraft]. Voidcraft hold a target, which
- * determines how they are moving." The target is the ship's destination:
- * <ul>
- * <li>{@link Kind#STAR} — the star center (Starlifters' natural work point).</li>
- * <li>{@link Kind#PLANET} — a system planet (index into the system's planet list); the ship orbits it on its own
- * seeded satellite orbit (see {@link USSFleetOrbit#satellitePoint}).</li>
- * <li>{@link Kind#SHIP} — another ship in the fleet (identified by its per-launch seed); the targeting ship
- * nudges itself to hover near it without overlapping (see {@link USSFleetOrbit#nudge}).</li>
- * </ul>
- *
- * <p>
- * Bare-JVM safe (an enum + two ints) and NBT-serializable so it persists on the ship. The KIND is the routing
- * discriminator; the two payload ints are only meaningful for their matching kind (the other is ignored, defaulted
- * to 0) so the NBT shape stays flat.
- */
+/** A ship target is a star, planet, or another ship with NBT-serializable state. */
 public final class USSTarget {
 
     /** The kind of body a ship can target. */
@@ -77,14 +59,14 @@ public final class USSTarget {
     }
 
     /**
-     * @return the planet index (for {@link Kind#PLANET}); 0 otherwise
+     * @return the planet index (for {@link Kind#PLANET}). 0 otherwise
      */
     public int planetIndex() {
         return (kind == Kind.PLANET) ? payloadA : 0;
     }
 
     /**
-     * @return the targeted ship's per-launch seed (for {@link Kind#SHIP}); 0 otherwise
+     * @return the targeted ship's per-launch seed (for {@link Kind#SHIP}). 0 otherwise
      */
     public int shipSeed() {
         return (kind == Kind.SHIP) ? payloadA : 0;

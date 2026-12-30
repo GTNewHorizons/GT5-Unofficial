@@ -5,72 +5,63 @@ import java.util.Arrays;
 import net.minecraft.nbt.NBTTagCompound;
 
 /**
- * The DEFAULT PROGRAM CHIPS (user spec: "include 'default program chips' that apply a basic program to the
- * controller when right-clicking the controller. For miner, starlifter, explorer — others come later").
+ * Creates default programs for common controller tasks.
  *
  * <p>
- * Each chip is the same shape — MOVE to the work target → the work command → MOVE HOME (delivery
- * happens on the return leg) — differing in target and work command:
+ * Each basic program moves to a work target, runs one work command, and moves home. The available programs are:
  * <ul>
- * <li>Miner → {@link #TARGET_NEAREST_PLANET} + MINE</li>
- * <li>Starlifter → {@link #TARGET_STAR} + SIPHON</li>
- * <li>Explorer → {@link #TARGET_RIPPLE_UNSCANNED} + SCAN</li>
+ * <li>Miner programs use {@link #TARGET_NEAREST_PLANET} and {@link USSCommand#MINE}.</li>
+ * <li>Starlifter programs use {@link #TARGET_STAR} and {@link USSCommand#SIPHON}.</li>
+ * <li>Explorer programs use {@link #TARGET_RIPPLE_UNSCANNED} and {@link USSCommand#SCAN}.</li>
  * </ul>
  *
  * <p>
- * Pure data + NBT — the right-click wiring that applies them to the controller is Phase C. Bare-JVM testable
- * (see {@code USSProgramDefaultsTest}).
+ * These objects contain program data and NBT. The right-click wiring is outside this class.
  */
 public final class USSProgramDefaults {
 
-    /** MOVE param key: the target (one of the {@code TARGET_*} strings). */
+    /** Target key for the MOVE parameter. */
     public static final String PARAM_TARGET = "target";
-    /** MOVE param key: the target index (PLANET / RIPPLE / SHIP). */
+    /** Target index key for PLANET, RIPPLE, or SHIP. */
     public static final String PARAM_INDEX = "index";
-    /** SEND / TAKE param key: the amount in cargo units (default -1 = ALL). */
+    /** Amount key for SEND and TAKE. The value -1 selects all. */
     public static final String PARAM_AMOUNT = "amount";
-    /** SEND / TAKE param key: the material name filter (default "*" = match all). */
+    /** Material filter key for SEND and TAKE. */
     public static final String PARAM_FILTER = "filter";
 
-    // MOVE target values (the string content of the PARAM_TARGET param).
-    /** The star (Starlifter work point). */
+    /** Selects the star as the work target. */
     public static final String TARGET_STAR = "STAR";
-    /** A specific planet, by index (the PARAM_INDEX param). */
+    /** Selects a specific planet by index. */
     public static final String TARGET_PLANET = "PLANET";
-    /** The planet nearest the ship's current position. */
+    /** Selects the planet nearest to the ship. */
     public static final String TARGET_NEAREST_PLANET = "NEAREST_PLANET";
     /**
-     * A RANDOM planet of the current USS (pass-33 UI argument helper "Random planet"): one planet index is picked
-     * at resolution time (the world side — the same one-shot pick as {@code RIPPLE_UNSCANNED}); the resolved index
-     * is what the WORK leg then mines.
+     * Selects one random planet at resolution time. The selected index is the work target.
      */
     public static final String TARGET_RANDOM_PLANET = "RANDOM_PLANET";
-    /** A specific ripple point, by index (the PARAM_INDEX param). */
+    /** Selects a specific ripple point by index. */
     public static final String TARGET_RIPPLE = "RIPPLE";
-    /** A random still-unscanned ripple point (the Explorer's scan target). */
+    /** Selects a random unscanned ripple point for the Explorer program. */
     public static final String TARGET_RIPPLE_UNSCANNED = "RIPPLE_UNSCANNED";
-    /** A specific in-flight ship, by index (the PARAM_INDEX param). */
+    /** Selects a specific in-flight ship by index. */
     public static final String TARGET_SHIP = "SHIP";
-    /** Home — the launch origin / gateway anchor ("Leave the USS"; delivery happens on the return leg). */
+    /** Selects the launch origin as the home target. */
     public static final String TARGET_HOME = "HOME";
 
     /**
-     * SEND / TAKE target: the first fleet ship (fleet order) that is not in transit, shares the executing
-     * ship's location, and is a viable counterparty — carrying cargo for {@code TAKE} (the hauler case —
-     * {@code TAKE -1 * NEARBY} grabs everything from a ship that parked at the same spot), free hold space for
-     * {@code SEND}.
+     * Selects a nearby fleet ship at the same location that is not in transit.
+     *
+     * <p>
+     * The ship has cargo for {@code TAKE} or free capacity for {@code SEND}.
      */
     public static final String TARGET_NEARBY = "NEARBY";
 
-    /** Miner chip: go to the nearest planet, mine, come home. */
+    /** Creates the miner program. */
     public static USSProgram miner() {
         return basic(TARGET_NEAREST_PLANET, USSCommand.MINE);
     }
 
-    /**
-     * Constructor chip: go to the anchor target (nearest planet by default — the player edits the target and index
-     * to the build site), construct (create or fill the Voidbase construction site there), come home.
-     */
+    /** Creates a program that moves to the build site, constructs, and returns home. */
     public static USSProgram constructor() {
         NBTTagCompound to = new NBTTagCompound();
         to.setString(PARAM_TARGET, TARGET_NEAREST_PLANET);
@@ -83,20 +74,17 @@ public final class USSProgramDefaults {
                 USSNode.command(USSCommand.MOVE, home)));
     }
 
-    /** Starlifter chip: go to the star, siphon, come home. */
+    /** Creates the starlifter program. */
     public static USSProgram starlifter() {
         return basic(TARGET_STAR, USSCommand.SIPHON);
     }
 
-    /** Explorer chip: go to a random unscanned ripple, scan, come home. */
+    /** Creates the explorer program. */
     public static USSProgram explorer() {
         return basic(TARGET_RIPPLE_UNSCANNED, USSCommand.SCAN);
     }
 
-    /**
-     * Stabilizer chip: a single STABILIZE window at the default length (a Voidbase runs it at its anchor — no MOVE
-     * legs; the window is the node's {@code ticks} param).
-     */
+    /** Creates a program that stabilizes at the anchor for the default duration. */
     public static USSProgram stabilizer() {
         NBTTagCompound p = new NBTTagCompound();
         p.setLong(USSCommandStabilize.PARAM_TICKS, USSConstants.STABILIZE_DEFAULT_TICKS);
@@ -104,23 +92,21 @@ public final class USSProgramDefaults {
     }
 
     /**
-     * Derive the default chip from the covers mounted on the controller block (user spec: "default program chips
-     * that apply a basic program to the controller when right-clicking the controller. For miner, starlifter,
-     * explorer"). The controller block's covers declare what it IS:
+     * Selects a default program from controller covers.
+     *
      * <ul>
-     * <li>a SCANNER_DISH cover → the Explorer chip;</li>
-     * <li>a STAR_SIPHON cover → the Starlifter chip;</li>
-     * <li>a MINING_ARRAY cover (or no recognizable cover at all) → the Miner chip (the default).</li>
+     * <li>The Explorer program is selected by a {@code SCANNER_DISH} cover.</li>
+     * <li>The Starlifter program is selected by a {@code STAR_SIPHON} cover.</li>
+     * <li>The Miner program is selected by a {@code MINING_ARRAY} cover or no recognizable cover.</li>
      * </ul>
      *
      * <p>
-     * Priority when several are mounted: Explorer &gt; Starlifter &gt; Miner (the scanner is the rarer, more
-     * deliberate build).
+     * Explorer takes priority over Starlifter. Starlifter takes priority over Miner.
      *
-     * @param scannerDish true when the controller block carries a SCANNER_DISH cover
-     * @param starSiphon  true when it carries a STAR_SIPHON cover
-     * @param miningArray true when it carries a MINING_ARRAY cover (kept for clarity; the Miner is the default)
-     * @return the derived chip program (never null)
+     * @param scannerDish true when the controller has a {@code SCANNER_DISH} cover
+     * @param starSiphon  true when the controller has a {@code STAR_SIPHON} cover
+     * @param miningArray true when the controller has a {@code MINING_ARRAY} cover
+     * @return the selected program
      */
     public static USSProgram chip(boolean scannerDish, boolean starSiphon, boolean miningArray) {
         if (scannerDish) {

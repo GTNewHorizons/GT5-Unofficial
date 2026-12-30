@@ -1,13 +1,19 @@
 #version 120
 
-// A window into the system. The view ray through each fragment is expressed in the opening's own frame (across,
-// up, in) and projected onto planes far behind the opening, so the starfield and the star shift with real parallax
-// as the player moves: the opening behaves like a hole into deep space, not a painted picture.
+// A window into the system.
 //
-//   u_In        unit vector into the opening (toward the Eye of Harmony)
-//   u_Right/Up  half-extent vectors of the opening (their directions span it)
-//   u_Star      the system's star colour (rgb) and presence (a = 0: no star, the window shows empty space)
-//   u_Time      seconds (twinkle, nebula drift)
+// The view ray through each fragment is expressed in the opening's frame (across, up, in).
+//
+// The ray is projected onto planes far behind the opening.
+//
+// The starfield and the star shift with real parallax as the player moves.
+//
+// The opening behaves like a hole into deep space.
+//
+//   u_In        unit vector into the opening toward the Eye of Harmony
+//   u_Right/Up  half-extent vectors of the opening
+//   u_Star      system star colour (rgb) and presence (a = 0 is empty space)
+//   u_Time      seconds for twinkle and nebula drift
 //   u_Seed      per-gateway value in [0, 1)
 
 varying vec3 v_Ray;
@@ -48,7 +54,9 @@ float fbm(vec2 p) {
     return v;
 }
 
-// One layer of stars on a plane: cells of the projected coordinate, at most one star per cell.
+// One layer of stars on a plane uses cells of the projected coordinate.
+//
+// Each cell has at most one star.
 vec3 starLayer(vec2 p, float density, float seed) {
     vec2 cell = floor(p * density);
     vec2 local = fract(p * density) - 0.5;
@@ -90,7 +98,9 @@ void main() {
     col += starLayer(p * 0.6, 7.0, 23.0) * 0.8;
     col += starLayer(p * 1.0, 5.0, 37.0);
 
-    // The system's star, far inside straight through the opening: a white core, a coloured halo, a wide glow.
+    // The system's star is far inside straight through the opening.
+    //
+    // The star has a white core, a coloured halo, and a wide glow.
     if (present > 0.0) {
         float core = exp(-pow(r / 0.045, 2.0));
         float halo = exp(-pow(r / 0.16, 2.0));
@@ -101,7 +111,7 @@ void main() {
         col += starRgb * glow * 0.18;
     }
 
-    // The opening's rim: darker toward the frame (depth), with a thin shimmering energy edge.
+    // The opening's rim is darker toward the frame (depth) and has a thin shimmering energy edge.
     float edge = max(abs(v_Uv.x), abs(v_Uv.y));
     col *= mix(1.0, 0.45, smoothstep(0.7, 1.0, edge));
     vec3 rimTint = mix(vec3(0.35, 0.65, 1.0), starRgb, 0.5 * present);

@@ -8,97 +8,75 @@ import java.util.Optional;
 import tectech.voidcraft.ship.VoidcraftStatBreakdown.Stat;
 
 /**
- * A Voidcraft blueprint: the placed component grid (with per-cell facing), the per-face cover grid, and the stats
- * derived from them.
+ * Stores the placed component grid with per-cell facing and per-face covers.
  *
  * <p>
- * Grid encodings (all {@code index = x + width * (y + height * z)}):
- *
- * <ul>
- * <li>{@link #grid}: 0 = empty cell, otherwise {@link VoidcraftComponent#toGridValue()} (component meta + 1).</li>
- * <li>{@link #facingGrid}: 0 = empty cell, otherwise {@code ForgeDirection ordinal + 1} (1..6) — the facing the
- * component block was placed with. A cell without facing data is treated as facing DOWN (the MTE default facing).</li>
- * <li>{@link #coverGrid}: length {@code cells * 6}, {@code index = cell * 6 + side}, 0 = no cover, otherwise
- * {@link VoidcraftCoverComponent#toGridValue()} (cover id + 1).</li>
- * </ul>
+ * Grid index is x + width * (y + height * z).
  *
  * <p>
- * This is the exact payload stored inside an {@code ItemVoidcraft} (see {@link VoidcraftNbt}).
+ * Grid and facing arrays have length width * height * depth. Cover arrays have length cells * 6.
  *
  * <p>
- * <b>Component model (pass 23).</b> Covers are the primary components: the ONLY placeable full blocks are the
- * {@link VoidcraftComponent#CONTROLLER}, the frame tiers ({@link VoidcraftComponent#FRAME},
- * {@link VoidcraftComponent#FRAME_2}, {@link VoidcraftComponent#FRAME_3}) and the multiblock blocks; every other
- * catalog entry is cover-only, and a cell holding one fails
- * validation ({@code voidcraft_cover_only_component}). A ship needs at least one frame hull block
- * ({@code voidcraft_no_frame}) — the blocks whose faces accept the covers that carry all ship functionality. All
- * frames of a ship must be the SAME tier ({@code voidcraft_frame_tier_mismatch}); a frame tier only accepts covers
- * of its own tier or lower ({@code voidcraft_cover_tier_too_high}).
+ * Grid value 0 is empty. Other values are component values plus one.
  *
  * <p>
- * <b>Integrity model (frame rework).</b> Each frame block contributes its tier's base integrity plus a per-face
- * term: a frame side facing another frame side adds {@code FRAME_FACE_INTEGRITY_BONUS}, a side exposed to air
- * (outside the volume or facing an empty cell) removes {@code FRAME_FACE_INTEGRITY_PENALTY}, a side facing the
- * controller or a multiblock block contributes nothing. A cover mounted on a frame side that faces a frame is an
- * "internal component" — the ship is invalid ({@code voidcraft_internal_component}). A ship with total integrity
- * &lt;= 0 is invalid ({@code voidcraft_integrity_too_low}).
+ * Facing value 0 is empty. Other values are ForgeDirection ordinals plus one.
  *
  * <p>
- * <b>Thrust model (pass 18/19, pass 23, pass 24 flip).</b> Thrust is a <em>single value</em>, not directional.
- * The assembler scans the volume in FRONT of its machine, so grid +Z is the FAR end (away from the assembler) and
- * grid −Z is the assembler side. A player builds the ship pointing away from the machine, so the FAR end (grid +Z)
- * is the ship's NOSE — in flight the ship travels away from where it was built and the cockpit leads (see
- * {@code RenderVoidcraftShip.headingFor}). The ship's BACK is the assembler side (grid −Z, {@link #BACK_FACE}).
- * Thrust comes ONLY from ENGINE covers (all four families: the fuel-less baseline nozzles plus the fuel-burning
- * Ion / Fusion Torch / Antimatter types) mounted on that back face (exhaust out the rear). Thrust = the plain sum
- * of those magnitudes. A ship may mount exactly ONE engine family ({@code voidcraft_engine_mismatch}).
+ * Missing facing data uses ForgeDirection DOWN.
  *
  * <p>
- * (Pass 18/20 had this inverted — nose on the assembler side, nozzle on the far end — which playtested as "the
- * nozzle has to face the front of the ship". Pass 24 flips the whole convention.)
+ * Cover grid index is cell * 6 + side. Cover value 0 represents an empty face.
  *
  * <p>
- * A thruster that does NOT face the back fails validation ({@code voidcraft_thruster_wrong_facing}), and a
- * back-facing thruster needs the {@link #EXHAUST_CLEARANCE} blocks directly on its exhaust side (grid −Z, toward
- * the assembler) free of Voidcraft blocks — a Voidcraft block there (the hull between the nozzle and the open
- * exhaust) blocks the thruster (zero thrust from it) and fails validation ({@code voidcraft_engine_blocked}).
- * The assembler machine and air on that side are not Voidcraft blocks, so a nozzle on the near end is always clear.
- * Both reasons surface in the assembler GUI.
+ * Cover values are cover ids plus one.
  *
  * <p>
- * This class is pure Java (no Minecraft types) so the stat math stays unit-testable outside a game world.
+ * The blueprint is the payload stored in {@code ItemVoidcraft}.
+ *
+ * <p>
+ * The controller, frame tiers, and multiblock blocks are placeable full blocks.
+ *
+ * <p>
+ * Other catalog entries are cover-only.
+ *
+ * <p>
+ * A valid ship has one frame hull block and one engine family.
+ *
+ * <p>
+ * All frames have one tier. The maximum cover tier is the frame tier.
+ *
+ * <p>
+ * Frame integrity combines a tier base with per-face bonuses and penalties.
+ *
+ * <p>
+ * Thrust comes from engine covers on the back face with a clear exhaust path.
+ *
+ * <p>
+ * Thrust is the plain sum of unblocked engine cover magnitudes on the back face.
+ *
+ * <p>
+ * Grid +Z is the ship nose. Grid -Z is the assembler side and the back face.
+ *
+ * <p>
+ * The class uses pure Java so stat math can run outside a game world.
  */
 public final class VoidcraftBlueprint {
 
-    /**
-     * The ship's BACK face, as a ForgeDirection ordinal: NORTH (ordinal 2, −Z — the assembler side).
-     *
-     * <p>
-     * Pass 24 (flipped): the assembler scans the volume in front of its machine, so grid +Z is the FAR end (away
-     * from the assembler) and grid −Z is the assembler side. A player builds the ship pointing away from the
-     * machine, so the FAR end (grid +Z) is the ship's NOSE — in flight the ship travels away from where it was
-     * built (see {@code RenderVoidcraftShip.headingFor}). The rear is the assembler side, and a thruster fires
-     * the ship forward when mounted on a cell's NORTH (−Z) face.
-     */
+    /** The back face used by engine covers. */
     public static final int BACK_FACE = 2;
 
-    /**
-     * Default thruster clearance (each engine family has its own: {@link VoidcraftEngineType#exhaustLength()}): a
-     * back-facing thruster fires out its BACK face (grid −Z, the assembler side). It needs the cells directly on
-     * that exhaust side (grid −Z, toward the assembler) free of
-     * Voidcraft blocks, otherwise the thruster is blocked and contributes nothing. The assembler machine and air
-     * out there are not Voidcraft blocks, so a nozzle on the near end (z=0) is always clear.
-     */
+    /** Default exhaust clearance for engine families. */
     public static final int EXHAUST_CLEARANCE = 5;
 
     public final int width;
     public final int height;
     public final int depth;
-    /** Component grid, length == width * height * depth. */
+    /** Stores component values indexed by cell. */
     public final byte[] grid;
-    /** Per-cell facing, length == grid.length (0 = empty cell, 1..6 = ForgeDirection ordinal + 1). */
+    /** Stores per-cell facing values. */
     public final byte[] facingGrid;
-    /** Per-face covers, length == grid.length * 6 (0 = no cover, 1..8 = cover id + 1). */
+    /** Stores per-face cover values. */
     public final byte[] coverGrid;
 
     private VoidcraftBlueprint(int width, int height, int depth, byte[] grid, byte[] facingGrid, byte[] coverGrid) {
@@ -112,28 +90,28 @@ public final class VoidcraftBlueprint {
     }
 
     /**
-     * Create a blueprint from a raw grid (no facing, no covers).
+     * Creates a blueprint from a raw component grid.
      *
-     * @param width  grid width (1..MAX_DIM_X)
-     * @param height grid height (1..MAX_DIM_Y)
-     * @param depth  grid depth (1..MAX_DIM_Z)
-     * @param grid   grid values (0 = empty, 1..9 = component); must be exactly width*height*depth long
-     * @throws IllegalArgumentException if dimensions are out of range or the grid length mismatches
+     * @param width  the grid width
+     * @param height the grid height
+     * @param depth  the grid depth
+     * @param grid   component values with length width * height * depth
+     * @throws IllegalArgumentException if dimensions or grid length are invalid
      */
     public static VoidcraftBlueprint of(int width, int height, int depth, byte[] grid) {
         return of(width, height, depth, grid, null, null);
     }
 
     /**
-     * Create a blueprint from raw grids.
+     * Creates a blueprint from raw grids.
      *
-     * @param width      grid width (1..MAX_DIM_X)
-     * @param height     grid height (1..MAX_DIM_Y)
-     * @param depth      grid depth (1..MAX_DIM_Z)
-     * @param grid       grid values (0 = empty, 1..9 = component); must be exactly width*height*depth long
-     * @param facingGrid per-cell facing (null = none, otherwise length cells; 0 = empty cell, 1..6 = ordinal + 1)
-     * @param coverGrid  per-face covers (null = none, otherwise length cells * 6; 0 = none, 1..8 = cover id + 1)
-     * @throws IllegalArgumentException if dimensions, lengths or values are invalid
+     * @param width      the grid width
+     * @param height     the grid height
+     * @param depth      the grid depth
+     * @param grid       the component values
+     * @param facingGrid per-cell facing values, or null
+     * @param coverGrid  per-face cover values, or null
+     * @throws IllegalArgumentException if dimensions, lengths, or values are invalid
      */
     public static VoidcraftBlueprint of(int width, int height, int depth, byte[] grid, byte[] facingGrid,
         byte[] coverGrid) {
@@ -150,30 +128,28 @@ public final class VoidcraftBlueprint {
     }
 
     /**
-     * Create a Voidbase blueprint from a raw grid (no facing, no covers).
+     * Creates a Voidbase blueprint from a raw component grid.
      *
-     * @param width  grid width (1..MAX_BASE_DIM)
-     * @param height grid height (1..MAX_BASE_DIM)
-     * @param depth  grid depth (1..MAX_BASE_DIM)
-     * @param grid   grid values (0 = empty, 1..11 = component); must be exactly width*height*depth long
-     * @throws IllegalArgumentException if dimensions are out of range or the grid length mismatches
+     * @param width  the base grid width
+     * @param height the base grid height
+     * @param depth  the base grid depth
+     * @param grid   component values with length width * height * depth
+     * @throws IllegalArgumentException if dimensions or grid length are invalid
      */
     public static VoidcraftBlueprint ofBase(int width, int height, int depth, byte[] grid) {
         return ofBase(width, height, depth, grid, null, null);
     }
 
     /**
-     * Create a Voidbase blueprint from raw grids (the 15×15×15 volume —
-     * {@link VoidcraftConstants#MAX_BASE_DIM}). A base is an immobile station: the ship's structural rules apply,
-     * but the thruster rules do not (see {@link #validateForBase}).
+     * Creates a Voidbase blueprint from raw grids.
      *
-     * @param width      grid width (1..MAX_BASE_DIM)
-     * @param height     grid height (1..MAX_BASE_DIM)
-     * @param depth      grid depth (1..MAX_BASE_DIM)
-     * @param grid       grid values (0 = empty, 1..11 = component); must be exactly width*height*depth long
-     * @param facingGrid per-cell facing (null = none, otherwise length cells; 0 = empty cell, 1..6 = ordinal + 1)
-     * @param coverGrid  per-face covers (null = none, otherwise length cells * 6; 0 = none, 1..10 = cover id + 1)
-     * @throws IllegalArgumentException if dimensions, lengths or values are invalid
+     * @param width      the base grid width
+     * @param height     the base grid height
+     * @param depth      the base grid depth
+     * @param grid       the component values
+     * @param facingGrid per-cell facing values, or null
+     * @param coverGrid  per-face cover values, or null
+     * @throws IllegalArgumentException if dimensions, lengths, or values are invalid
      */
     public static VoidcraftBlueprint ofBase(int width, int height, int depth, byte[] grid, byte[] facingGrid,
         byte[] coverGrid) {
@@ -190,24 +166,18 @@ public final class VoidcraftBlueprint {
     }
 
     /**
-     * Map a cover's WORLD-facing ordinal into the blueprint's GRID-side ordinal.
+     * Maps a world-facing cover ordinal to a grid-side ordinal.
      *
      * <p>
-     * The grid's +Z axis is the assembler's FRONT direction, while cover ordinals are world directions — so a
-     * cover's meaning relative to the ship/station depends on how the assembler faces. This maps it into grid
-     * space with the same basis as the assembler scan (grid +X / grid +Y = the scan's in-plane axes, grid +Z =
-     * the front itself), so a cover pointing TOWARD the assembler becomes grid side 2 ({@link #BACK_FACE}) for
-     * every assembler orientation.
+     * Grid +Z is the assembler front direction. Cover ordinals use world directions.
      *
-     * @param frontX    the assembler front direction, x component (one of the six unit axes)
-     * @param frontY    the assembler front direction, y component
-     * @param frontZ    the assembler front direction, z component
-     * @param worldSide the cover's world-facing ordinal (ForgeDirection: 0 DOWN, 1 UP, 2 NORTH, 3 SOUTH, 4
-     *                  WEST, 5 EAST)
-     * @return the grid-side ordinal (0..5) of the same direction
+     * @param frontX    the assembler front x component
+     * @param frontY    the assembler front y component
+     * @param frontZ    the assembler front z component
+     * @param worldSide the world-facing ForgeDirection ordinal
+     * @return the grid-side ordinal
      */
     public static int toGridSide(int frontX, int frontY, int frontZ, int worldSide) {
-        // grid basis in world coordinates (mirrors the assembler scan's a1/a2; grid +Z is the front itself)
         final int[] ex, ey;
         if (frontY != 0) {
             ex = new int[] { 1, 0, 0 };
@@ -220,33 +190,32 @@ public final class VoidcraftBlueprint {
             ey = new int[] { 0, 1, 0 };
         }
         final int[] ez = { frontX, frontY, frontZ };
-        // MC world direction of the cover's facing ordinal
         final int[] d;
         switch (worldSide) {
             case 0:
-                d = new int[] { 0, -1, 0 }; // DOWN
+                d = new int[] { 0, -1, 0 };
                 break;
             case 1:
-                d = new int[] { 0, 1, 0 }; // UP
+                d = new int[] { 0, 1, 0 };
                 break;
             case 2:
-                d = new int[] { 0, 0, -1 }; // NORTH
+                d = new int[] { 0, 0, -1 };
                 break;
             case 3:
-                d = new int[] { 0, 0, 1 }; // SOUTH
+                d = new int[] { 0, 0, 1 };
                 break;
             case 4:
-                d = new int[] { -1, 0, 0 }; // WEST
+                d = new int[] { -1, 0, 0 };
                 break;
             default:
-                d = new int[] { 1, 0, 0 }; // EAST
+                d = new int[] { 1, 0, 0 };
                 break;
         }
         int gx = d[0] * ex[0] + d[1] * ex[1] + d[2] * ex[2];
         int gy = d[0] * ey[0] + d[1] * ey[1] + d[2] * ey[2];
         int gz = d[0] * ez[0] + d[1] * ez[1] + d[2] * ez[2];
         if (gz != 0) {
-            return gz > 0 ? 3 : 2; // +Z (away) / -Z (toward the assembler = the ship's back)
+            return gz > 0 ? 3 : 2;
         }
         if (gy != 0) {
             return gy > 0 ? 1 : 0;
@@ -265,7 +234,7 @@ public final class VoidcraftBlueprint {
         }
         for (byte b : grid) {
             if (b == 0) {
-                continue; // empty cell
+                continue;
             }
             if (VoidcraftComponent.fromGridValue(b)
                 .isEmpty()) {
@@ -277,7 +246,7 @@ public final class VoidcraftBlueprint {
         }
         for (byte b : facingGrid == null ? new byte[0] : facingGrid) {
             if (b == 0) {
-                continue; // empty cell
+                continue;
             }
             if (b < 1 || b > 6) {
                 throw new IllegalArgumentException("Unknown facing value: " + b);
@@ -288,7 +257,7 @@ public final class VoidcraftBlueprint {
         }
         for (byte b : coverGrid == null ? new byte[0] : coverGrid) {
             if (b == 0) {
-                continue; // no cover
+                continue;
             }
             if (VoidcraftCoverComponent.fromGridValue(b)
                 .isEmpty()) {
@@ -304,32 +273,30 @@ public final class VoidcraftBlueprint {
             coverGrid == null ? null : coverGrid.clone());
     }
 
-    /** @return index of a cell in the base grid */
     public int cellIndex(int x, int y, int z) {
         return x + width * (y + height * z);
     }
 
-    /** @return index of a face in the cover grid */
     public int coverIndex(int cell, int side) {
         return cell * 6 + side;
     }
 
-    /** @return the facing ordinal (0..5) stored for a cell; 0 (DOWN) when the cell is empty or has no facing data */
     public int facingOf(int cell) {
         byte b = facingGrid[cell];
         return b == 0 ? 0 : b - 1;
     }
 
-    /** @return the cover mounted on a cell's face (empty when none) */
     public Optional<VoidcraftCoverComponent> coverOf(int cell, int side) {
         return VoidcraftCoverComponent.fromGridValue(coverGrid[cell * 6 + side]);
     }
 
     /**
-     * Trim fully-empty outer layers down to the minimal bounding box of the placed components.
-     * Facing and cover data travel with their cell.
+     * Returns a blueprint trimmed to occupied cells.
      *
-     * @return the trimmed blueprint (this instance if nothing changed)
+     * <p>
+     * Facing and cover data move with their cells.
+     * 
+     * @return the trimmed blueprint, or this instance when unchanged
      */
     public VoidcraftBlueprint trim() {
         int minX = width, maxX = -1, minY = height, maxY = -1, minZ = depth, maxZ = -1;
@@ -348,7 +315,7 @@ public final class VoidcraftBlueprint {
             }
         }
         if (maxX < 0) {
-            return this; // completely empty — keep as-is, validation will reject it
+            return this;
         }
         int tw = maxX - minX + 1, th = maxY - minY + 1, td = maxZ - minZ + 1;
         byte[] trimmed = new byte[tw * th * td];
@@ -368,9 +335,6 @@ public final class VoidcraftBlueprint {
         return new VoidcraftBlueprint(tw, th, td, trimmed, trimmedFacing, trimmedCovers);
     }
 
-    /**
-     * @return total number of parts: occupied cells + mounted covers
-     */
     public int componentCount() {
         int count = 0;
         for (byte b : grid) {
@@ -383,8 +347,10 @@ public final class VoidcraftBlueprint {
     }
 
     /**
-     * @param component the component to count (base grid only)
-     * @return how many of it are in the grid
+     * Returns the number of one component in the base grid.
+     *
+     * @param component the component to count
+     * @return the component count
      */
     public int count(VoidcraftComponent component) {
         int count = 0;
@@ -396,8 +362,10 @@ public final class VoidcraftBlueprint {
     }
 
     /**
+     * Returns the number of one cover mounted on faces.
+     *
      * @param cover the cover to count
-     * @return how many of it are mounted on faces
+     * @return the cover count
      */
     public int countCover(VoidcraftCoverComponent cover) {
         int count = 0;
@@ -409,9 +377,10 @@ public final class VoidcraftBlueprint {
     }
 
     /**
-     * @param family a cover function family (the catalog entry its covers mirror,
-     *               {@link VoidcraftCoverComponent#getFamily()})
-     * @return how many covers of that function, of any mark, are mounted on faces
+     * Returns the number of covers in one function family.
+     *
+     * @param family the component family
+     * @return the family cover count
      */
     public int countCoverFamily(VoidcraftComponent family) {
         int count = 0;
@@ -425,10 +394,7 @@ public final class VoidcraftBlueprint {
         return count;
     }
 
-    /**
-     * @return the integrity the REPAIR command restores per second: the sum of the mounted repair bays' rates
-     *         (Mk I 1, Mk II 4, Mk III 16); 0 when the build carries no repair bay.
-     */
+    /** Returns the repair rate restored per second by mounted repair bays. */
     public long repairRate() {
         long total = 0L;
         for (byte b : coverGrid) {
@@ -442,10 +408,10 @@ public final class VoidcraftBlueprint {
     }
 
     /**
-     * Sum of one stat over all components in the base grid.
+     * Returns one stat summed over base-grid components.
      *
-     * @param stat one of the {@link VoidcraftComponent} stat getters
-     * @return total
+     * @param stat the stat getter
+     * @return the total
      */
     public long total(java.util.function.ToLongFunction<VoidcraftComponent> stat) {
         long total = 0;
@@ -459,10 +425,10 @@ public final class VoidcraftBlueprint {
     }
 
     /**
-     * @return the ship's single thrust value (pass 18/20/23): the sum of the thrust of every ENGINE cover (all four
-     *         families) mounted on the ship's BACK ({@link #BACK_FACE}) that is not blocked
-     *         ({@link #isExhaustBlocked(int)}). Engines mounted on any other face, or blocked by the ship's own
-     *         hull, contribute nothing. (Pass 23: engines are covers only — there is no block engine.)
+     * Returns the sum of unblocked engine thrust on the back face.
+     *
+     * <p>
+     * Engines on other faces and blocked exhaust paths add zero thrust.
      */
     public long totalThrust() {
         long total = 0;
@@ -477,23 +443,10 @@ public final class VoidcraftBlueprint {
     }
 
     /**
-     * Pass 24: is the thruster at {@code cell} blocked?
+     * Returns whether a Voidcraft block blocks the exhaust path.
      *
      * <p>
-     * The thruster fires out its BACK face (grid −Z, the assembler side — {@link #BACK_FACE}). The cells directly on
-     * that EXHAUST side (grid −Z, toward the assembler), as many as its family's exhaust length
-     * ({@link VoidcraftEngineType#exhaustLength()}, 0 for the exhaust-less Light Sail and Field Drive), must be free
-     * of Voidcraft component blocks. "Empty" = no Voidcraft block; the assembler
-     * machine and any air out there are NOT Voidcraft blocks, so they never block the exhaust. A Voidcraft block in
-     * any of those 5 cells (i.e. the hull is between the nozzle and the open exhaust) blocks the thruster.
-     *
-     * <p>
-     * A nozzle on the ship's near end (grid z=0, the assembler end) always has a clear exhaust — its exhaust cells
-     * are outside the hull (toward the assembler), so it contributes thrust with no clearance requirement.
-     *
-     * @param cell     the thruster's cell index
-     * @param thruster the engine cover on the cell's back face
-     * @return true if any of the blocks in the thruster's exhaust plume is a Voidcraft block
+     * The required exhaust cells are determined by the engine family exhaust length.
      */
     private boolean isExhaustBlocked(int cell, VoidcraftCoverComponent thruster) {
         int x = cell % width;
@@ -505,7 +458,7 @@ public final class VoidcraftBlueprint {
         for (int dz = 1; dz <= length; dz++) {
             int z2 = z - dz;
             if (z2 < 0) {
-                break; // toward the assembler = air / the assembler machine, which never blocks the exhaust
+                break;
             }
             if (grid[x + width * (y + height * z2)] != 0) {
                 return true;
@@ -514,13 +467,6 @@ public final class VoidcraftBlueprint {
         return false;
     }
 
-    /**
-     * The cell directly on the given face of {@code cell}, or -1 when that face is on the bounding volume (air).
-     *
-     * @param cell the cell index
-     * @param side the face side (ForgeDirection ordinal: 0 DOWN, 1 UP, 2 NORTH, 3 SOUTH, 4 WEST, 5 EAST)
-     * @return the neighbouring cell index, or -1
-     */
     private int neighborCell(int cell, int side) {
         int x = cell % width;
         int y = (cell / width) % height;
@@ -534,10 +480,6 @@ public final class VoidcraftBlueprint {
         return nx + width * (ny + height * nz);
     }
 
-    /**
-     * @return the frame tier in use by the grid's frame blocks (all frames one tier — validation enforces it),
-     *         or 0 when the grid holds no frame.
-     */
     private int frameTierInUse() {
         for (VoidcraftComponent frame : new VoidcraftComponent[] { VoidcraftComponent.FRAME, VoidcraftComponent.FRAME_2,
             VoidcraftComponent.FRAME_3 }) {
@@ -548,9 +490,7 @@ public final class VoidcraftBlueprint {
         return 0;
     }
 
-    /**
-     * @return how many frame blocks (of ANY tier) are in the grid.
-     */
+    /** Returns the number of frame blocks in the base grid. */
     public int countFrames() {
         int count = 0;
         for (byte b : grid) {
@@ -564,34 +504,35 @@ public final class VoidcraftBlueprint {
     }
 
     /**
-     * Compute the ship's stats from the component and cover grids.
+     * Returns stats computed from component and cover grids.
      *
      * <p>
-     * Thrust is a single value: every back-facing engine cover ({@link #BACK_FACE}) that is not blocked
-     * ({@link #isExhaustBlocked(int)}) counts; anything aimed elsewhere or blocked by the hull contributes
-     * nothing — see {@link #totalThrust()}.
+     * Thrust sums unblocked engine covers on {@link #BACK_FACE}.
      *
      * <p>
-     * Integrity: flat sums for the controller, covers and multiblock blocks, plus the per-FACE model for frames —
-     * each frame block adds its tier's base integrity, then per side: facing a frame adds
-     * {@code FRAME_FACE_INTEGRITY_BONUS}, facing air (out of bounds or an empty cell) removes
-     * {@code FRAME_FACE_INTEGRITY_PENALTY}, facing the controller or a multiblock block contributes nothing.
+     * Frame integrity adds a tier base and per-face terms.
      *
      * <p>
-     * Fuel / engines: {@code engineType} is the single engine family present (NONE id when there are no engine
-     * covers), {@code thrusterCount} the number of its engine covers (drives the per-thruster travel draws),
-     * {@code fuelCapacity} the sum of the Fuel Storage covers' mB capacities.
+     * Facing a frame adds {@code FRAME_FACE_INTEGRITY_BONUS}.
+     *
+     * <p>
+     * Facing air subtracts {@code FRAME_FACE_INTEGRITY_PENALTY}.
+     *
+     * <p>
+     * Controller and multiblock faces use the flat component term.
+     *
+     * <p>
+     * Fuel capacity sums Fuel Storage covers. Engine type and thruster count describe mounted engines.
      */
     public VoidcraftStats computeStats() {
         return computeStats(null);
     }
 
     /**
-     * {@link #computeStats()}, recording where each stat comes from.
+     * Returns stats with a contribution breakdown.
      *
-     * @param breakdown receives every part's contribution as it is summed (see {@link VoidcraftStatBreakdown}); may
-     *                  be null
-     * @return the stats
+     * @param breakdown the contribution receiver, or null
+     * @return the computed stats
      */
     public VoidcraftStats computeStats(VoidcraftStatBreakdown breakdown) {
         final VoidcraftStatBreakdown bd = breakdown == null ? new VoidcraftStatBreakdown() : breakdown;
@@ -605,9 +546,6 @@ public final class VoidcraftBlueprint {
 
         for (int cell = 0; cell < grid.length; cell++) {
             if (grid[cell] != 0) {
-                // Pass 23: full blocks are the controller and the frame tiers — structural mass.
-                // ALL function stats (thrust, cargo, mining, scan, construction, starlifter, energy) come from
-                // the covers mounted on their faces.
                 VoidcraftComponent component = VoidcraftComponent.fromGridValue(grid[cell])
                     .orElseThrow();
                 String source = VoidcraftStatBreakdown.component(component);
@@ -633,7 +571,6 @@ public final class VoidcraftBlueprint {
                 energyDraw += component.getEnergyDraw();
                 energyGen += component.getEnergyGen();
                 if (component.isFrame()) {
-                    // Frame integrity = tier base + the per-face model (frame side vs air / frame / other block).
                     integrity += component.getIntegrity();
                     for (int side = 0; side < 6; side++) {
                         int neighbour = neighborCell(cell, side);
@@ -749,9 +686,7 @@ public final class VoidcraftBlueprint {
             frameTierInUse());
     }
 
-    /**
-     * Highest tier in use (base components and covers).
-     */
+    /** Returns the highest component or cover tier in use. */
     public int maxTier() {
         int max = 0;
         for (byte b : grid) {
@@ -776,43 +711,38 @@ public final class VoidcraftBlueprint {
     }
 
     /**
-     * Validate the blueprint as a digitizable ship.
+     * Validates a digitizable ship.
      *
      * <p>
-     * Pass 23 rules: only the controller and the frame tiers are placeable full blocks — a cell holding any
-     * cover-only component fails with {@code voidcraft_cover_only_component}, and the ship needs at least one
-     * frame hull block ({@code voidcraft_no_frame}). All frames of a ship must be the same tier
-     * ({@code voidcraft_frame_tier_mismatch}); a frame tier only accepts covers of its own tier or lower
-     * ({@code voidcraft_cover_tier_too_high}). A cover on a frame side that faces a frame is an internal component
-     * — invalid ({@code voidcraft_internal_component}).
+     * Cover-only components are rejected in full-block cells.
      *
      * <p>
-     * Engine rules: every engine cover (all four families) must be mounted on the ship's BACK face
-     * ({@link #BACK_FACE}, the assembler side), and a back-facing engine needs the {@link #EXHAUST_CLEARANCE}
-     * blocks directly on its exhaust side (grid −Z, toward the assembler) free of Voidcraft blocks. A ship may
-     * carry exactly ONE engine family ({@code voidcraft_engine_mismatch}). A violation breaks the digitization and
-     * is reported in the assembler GUI:
+     * All frames use one tier. Frame-mounted covers use the frame tier or a lower tier.
      *
-     * <ul>
-     * <li>{@code voidcraft_no_engine} — no engine cover at all</li>
-     * <li>{@code voidcraft_thruster_wrong_facing} — an engine does not face the back</li>
-     * <li>{@code voidcraft_engine_blocked} — a Voidcraft block sits on the exhaust side of a back-facing engine
-     * (within 5 cells, i.e. the hull is between the engine and the open exhaust toward the assembler)</li>
-     * <li>{@code voidcraft_engine_mismatch} — the ship carries covers of more than one engine family</li>
-     * <li>{@code voidcraft_cover_only_component} — a full-block cell holds a cover-only part (pass 23)</li>
-     * <li>{@code voidcraft_no_frame} — no frame hull block (pass 23)</li>
-     * <li>{@code voidcraft_frame_tier_mismatch} — frames of more than one tier on one ship</li>
-     * <li>{@code voidcraft_cover_tier_too_high} — a cover on a frame face exceeds that frame's tier</li>
-     * <li>{@code voidcraft_internal_component} — a cover on a frame face that faces a frame</li>
-     * <li>{@code voidcraft_integrity_too_low} — the ship's total integrity is &lt;= 0 (the frame face model
-     * penalizes exposed sides; hollow frames can bleed to nothing)</li>
-     * <li>{@code voidcraft_launcher_station_only} — a station-only infrastructure controller (the Satellite Rail
-     * Launcher or one of the four star-infrastructure components) is on the grid (bases, not ships)</li>
-     * </ul>
+     * <p>
+     * Engine covers use the back face and have a clear exhaust path.
      *
-     * @param maxComponentTier highest component/cover tier the assembler (circuit) may digitize
-     * @param errorsOut        receives failure reason keys (e.g. {@code voidcraft_no_engine}); may be null
-     * @return true if the blueprint is a valid ship
+     * <p>
+     * A ship uses exactly one engine family.
+     *
+     * <p>
+     * The blocked exhaust key is {@code voidcraft_engine_blocked}.
+     *
+     * <p>
+     * Engine keys are {@code voidcraft_engine_mismatch} and {@code voidcraft_thruster_wrong_facing}.
+     *
+     * <p>
+     * Tier and integrity keys are {@code voidcraft_cover_tier_too_high} and {@code voidcraft_integrity_too_low}.
+     *
+     * <p>
+     * The frame mismatch key is {@code voidcraft_frame_tier_mismatch}.
+     *
+     * <p>
+     * Structural keys are {@code voidcraft_cover_only_component} and {@code voidcraft_no_frame}.
+     *
+     * @param maxComponentTier the highest tier the assembler can digitize
+     * @param errorsOut        the failure key list, or null
+     * @return true when the blueprint is a valid ship
      */
     public boolean validate(int maxComponentTier, List<String> errorsOut) {
         List<String> errors = errorsOut == null ? new ArrayList<>() : errorsOut;
@@ -828,7 +758,6 @@ public final class VoidcraftBlueprint {
             ok = false;
         }
 
-        // Pass 23: covers are primary — only the controller and the frame tiers are placeable full blocks.
         boolean coverOnlyPresent = false;
         for (byte b : grid) {
             if (b != 0 && VoidcraftComponent.fromGridValue(b)
@@ -848,8 +777,6 @@ public final class VoidcraftBlueprint {
             ok = false;
         }
 
-        // Frame tier uniformity: all frames of a ship the same tier (multiblock blocks and the controller are
-        // exempt — only frame entries take part).
         int frameTier = -1;
         boolean frameTierMismatch = false;
         for (byte b : grid) {
@@ -877,8 +804,6 @@ public final class VoidcraftBlueprint {
             ok = false;
         }
 
-        // Station-only infrastructure (the Satellite Rail Launcher and the four star-infrastructure components)
-        // operates from a base anchored to the star — a ship build containing it is rejected outright.
         if (count(VoidcraftComponent.SATELLITE_LAUNCHER) > 0 || count(VoidcraftComponent.STELLAR_INJECTOR) > 0
             || count(VoidcraftComponent.CONTINUUM_STABILIZER) > 0
             || count(VoidcraftComponent.STELLAR_LENS) > 0
@@ -887,8 +812,6 @@ public final class VoidcraftBlueprint {
             ok = false;
         }
 
-        // Frame face audit: a cover may only mount on a frame face of a tier the frame can host, and never on a
-        // frame face that faces another frame (an "internal" component).
         boolean coverTierTooHigh = false;
         boolean internalComponent = false;
         for (int cell = 0; cell < grid.length; cell++) {
@@ -899,7 +822,7 @@ public final class VoidcraftBlueprint {
             VoidcraftComponent component = VoidcraftComponent.fromGridValue(value)
                 .orElseThrow();
             if (!component.isFrame()) {
-                continue; // covers on the controller face are not tier-gated by a frame
+                continue;
             }
             for (int side = 0; side < 6; side++) {
                 int coverValue = coverGrid[cell * 6 + side];
@@ -929,8 +852,6 @@ public final class VoidcraftBlueprint {
             ok = false;
         }
 
-        // Engine audit: every engine cover (all four families) on the back face with a clear exhaust path, and
-        // exactly one engine family per ship.
         boolean hasEngine = false;
         boolean wrongFacing = false;
         boolean blocked = false;
@@ -991,31 +912,14 @@ public final class VoidcraftBlueprint {
     }
 
     /**
-     * Validate the blueprint as a digitizable Voidbase (an immobile station): the ship's structural rules — part
-     * count, exactly one controller, cover-only parts, at least one frame, frame tier uniformity, the per-frame
-     * cover tier gate and the internal-component rule, tier — WITHOUT the thruster rules, but with engine covers
-     * FORBIDDEN outright (a base cannot fly; any thruster on the grid is rejected, not inert).
+     * Validates a digitizable Voidbase.
      *
      * <p>
-     * Failure reason keys (assembler GUI):
+     * Structural rules match ship validation. Engine covers are forbidden on a base.
      *
-     * <ul>
-     * <li>{@code voidcraft_too_small} — fewer than {@link VoidcraftConstants#MIN_COMPONENT_COUNT} parts</li>
-     * <li>{@code voidcraft_controller_count} — not exactly one controller</li>
-     * <li>{@code voidcraft_cover_only_component} — a full-block cell holds a cover-only part</li>
-     * <li>{@code voidcraft_no_frame} — no frame hull block</li>
-     * <li>{@code voidcraft_frame_tier_mismatch} — frames of more than one tier on one station</li>
-     * <li>{@code voidcraft_cover_tier_too_high} — a cover on a frame face exceeds that frame's tier</li>
-     * <li>{@code voidcraft_internal_component} — a cover on a frame face that faces a frame</li>
-     * <li>{@code voidcraft_integrity_too_low} — the station's total integrity is &lt;= 0</li>
-     * <li>{@code voidcraft_tier_too_high} — a part exceeds the assembler circuit tier</li>
-     * <li>{@code voidbase_thruster_forbidden} — an engine cover of any family is on the grid (bases are immobile)
-     * </li>
-     * </ul>
-     *
-     * @param maxComponentTier highest component/cover tier the assembler (circuit) may digitize
-     * @param errorsOut        receives failure reason keys; may be null
-     * @return true if the blueprint is a valid base
+     * @param maxComponentTier the highest tier the assembler can digitize
+     * @param errorsOut        the failure key list, or null
+     * @return true when the blueprint is a valid base
      */
     public boolean validateForBase(int maxComponentTier, List<String> errorsOut) {
         List<String> errors = errorsOut == null ? new ArrayList<>() : errorsOut;
@@ -1077,7 +981,6 @@ public final class VoidcraftBlueprint {
             ok = false;
         }
 
-        // Frame face audit (same rule as ships): covers only on tier-permitted frame faces, never facing a frame.
         boolean coverTierTooHigh = false;
         boolean internalComponent = false;
         for (int cell = 0; cell < grid.length; cell++) {
@@ -1144,12 +1047,9 @@ public final class VoidcraftBlueprint {
     }
 
     /**
-     * The base's complete parts list: exactly how many of each part go into constructing it — the placeable blocks
-     * (controller/frame) from the base grid and every cover from the cover grid.
-     *
-     * @return a stable-ordered map (blocks in component meta order, then covers in cover id order);
-     *         key = {@code "block.<component name>"} or {@code "cover.<cover name>"} (the enum name — the stable
-     *         string identity convention), value = required count (≥ 1)
+     * Returns required parts in stable catalog order.
+     * 
+     * @return part counts keyed by block or cover name
      */
     public java.util.Map<String, Long> partsList() {
         java.util.LinkedHashMap<String, Long> map = new java.util.LinkedHashMap<>();
@@ -1169,12 +1069,12 @@ public final class VoidcraftBlueprint {
     }
 
     /**
-     * The reactor launch fuel this ship must pay at the Gateway before it may launch: per reactor cover type, the
-     * count of mounted units times the cover's per-unit fuel (in mB). Reactor types mix freely (a ship with 2
-     * fusion + 1 antimatter reactors pays both). Ships without reactors yield an empty map.
+     * Returns reactor fuel required for launch.
      *
-     * @return a stable-ordered map (cover catalog order): key = the reactor cover, value = required mB (≥ 1). The
-     *         fluid identity of each cover's fuel lives in the runtime registry (the blueprint is plain Java).
+     * <p>
+     * Mounted reactor counts multiply by per-unit fuel.
+     * 
+     * @return fuel requirements keyed by reactor cover
      */
     public java.util.Map<VoidcraftCoverComponent, Long> reactorLaunchFuel() {
         java.util.LinkedHashMap<VoidcraftCoverComponent, Long> map = new java.util.LinkedHashMap<>();
@@ -1190,23 +1090,17 @@ public final class VoidcraftBlueprint {
         return java.util.Collections.unmodifiableMap(map);
     }
 
-    /**
-     * Copy of the base grid (safe to mutate).
-     */
+    /** Returns a mutable copy of the component grid. */
     public byte[] copyGrid() {
         return grid.clone();
     }
 
-    /**
-     * Copy of the facing grid (safe to mutate).
-     */
+    /** Returns a mutable copy of the facing grid. */
     public byte[] copyFacingGrid() {
         return facingGrid.clone();
     }
 
-    /**
-     * Copy of the cover grid (safe to mutate).
-     */
+    /** Returns a mutable copy of the cover grid. */
     public byte[] copyCoverGrid() {
         return coverGrid.clone();
     }

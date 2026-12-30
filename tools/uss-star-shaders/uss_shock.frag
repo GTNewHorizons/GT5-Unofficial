@@ -1,8 +1,10 @@
 #version 120
 
-// The supernova shock front as an equatorial blast ring: a thin, bright leading edge broken into
-// Rayleigh-Taylor-like fingers, a filamentary glowing wake behind it, and a color that cools as the front
-// travels (blue-white -> the class color -> a dim ember red).
+// The supernova shock front is an equatorial blast ring.
+//
+// A thin bright leading edge has Rayleigh-Taylor-like fingers. A filamentary glowing wake is behind the front.
+//
+// The front color is blue-white, then the class color, and then a dim ember red as age increases.
 uniform float u_Time;
 uniform vec3 u_Color;
 uniform float u_Alpha;
@@ -17,7 +19,7 @@ varying vec2 v_UV;
 void main() {
     float len = length(v_UV);
     if (len >= 1.0) discard;
-    float r = len * u_Extent; // 1.0 = the nominal shock radius
+    float r = len * u_Extent; // The nominal shock radius is at 1.0.
     vec2 dir = v_UV / max(len, 0.0001);
 
     float fingers = uss_fbm(vec3(dir * 5.0, u_Seed));

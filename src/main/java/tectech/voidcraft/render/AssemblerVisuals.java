@@ -10,36 +10,14 @@ import net.minecraftforge.common.util.ForgeDirection;
 import gregtech.api.metatileentity.MetaTileEntity;
 import tectech.voidcraft.machine.AssemblyBayLayout;
 
-/**
- * Per-assembler client visuals: an immutable state snapshot published by the assemblers' CLIENT copies from their
- * {@code onPostTick} (the server syncs the state in the machine's update byte) and consumed by
- * {@link RenderVoidcraftAssembler}. A snapshot not refreshed for {@link #STALE_TICKS} (the chunk unloaded, the machine
- * removed) is dropped.
- *
- * <p>
- * The dimension id is stored instead of a world reference: in singleplayer the server MTE lives in the
- * {@code WorldServer} while the render thread reads the {@code WorldClient} — two different objects for the
- * same dimension — so identity checks against the rendered world would always skip the snapshot. The render
- * handler skips snapshots from other dimensions.
- *
- * <p>
- * The geometry helpers ({@link #scanAxes}, {@link #scanCell}, {@link #gridIndex}, {@link #planeDepths},
- * {@link #tableOffset}) are the single source of truth for the scan volume's placement — they mirror the
- * assemblers' own scan basis exactly (the machine's front face spanned by two perpendicular axes, the
- * build volume extending in front of it).
- */
+/** Assembler render state stores dimension ids for identity checks against the rendered world. */
 public final class AssemblerVisuals {
 
-    /**
-     * Immutable per-assembler state.
-     */
     public static final class Snapshot {
 
         /** The machine's dimension id (the render handler skips machines of other dimensions). */
         public final int dimensionId;
-        /** The machine this snapshot describes (registry key). */
         public final MetaTileEntity machine;
-        /** Controller block position — the scan volume origin. */
         public final int x, y, z;
         /** Machine front direction, ForgeDirection ordinal. */
         public final int facing;
@@ -47,7 +25,6 @@ public final class AssemblerVisuals {
         public final int volumeX, volumeY, volumeZ;
         /** True for the voidbase assembler (15×15×15 volume), false for the voidcraft (5×5×10). */
         public final boolean base;
-        /** The assembler's own structure is formed and valid. */
         public final boolean machineValid;
         /** The assembler is actively digitizing (work bar running). */
         public final boolean scanning;
@@ -68,7 +45,6 @@ public final class AssemblerVisuals {
             this.scanning = scanning;
         }
 
-        /** True when other describes the same state (used for change detection in {@link #publish}). */
         public boolean equalsState(Snapshot other) {
             return other != null && dimensionId == other.dimensionId
                 && x == other.x
@@ -93,8 +69,6 @@ public final class AssemblerVisuals {
     static final long STALE_TICKS = 40L;
 
     /**
-     * Publish (refresh) this machine's snapshot — called every tick from the assembler's client copy.
-     *
      * @param worldTime the client world's tick (the staleness clock)
      */
     public static void publish(MetaTileEntity machine, int dimensionId, int x, int y, int z, int facing, int volumeX,
@@ -118,10 +92,6 @@ public final class AssemblerVisuals {
         return current();
     }
 
-    /**
-     * Publish this machine's snapshot when its state changed. Called from the assembler's onPostTick
-     * (server side only).
-     */
     public static void publish(MetaTileEntity machine, int dimensionId, int x, int y, int z, int facing, int volumeX,
         int volumeY, int volumeZ, boolean base, boolean machineValid, boolean scanning) {
         Snapshot next = new Snapshot(
@@ -161,9 +131,7 @@ public final class AssemblerVisuals {
     // ---- scan volume geometry (mirrors the assemblers' scanCell) ----
 
     /**
-     * The two axes spanning the front face for the given front direction (the assembler's scan-plane basis):
-     * facing up/down → the build plane is horizontal X-Z (a1 = +X, a2 = +Z); facing east/west → vertical Y-Z
-     * (a1 = +Y, a2 = +Z); facing north/south → vertical X-Y (a1 = +X, a2 = +Y).
+     * The scan-plane axes use X-Z for up and down, Y-Z for east and west, and X-Y for north and south.
      *
      * @param frontOrdinal the machine's front direction (ForgeDirection ordinal)
      * @return {a1x, a1y, a1z, a2x, a2y, a2z}
@@ -185,9 +153,6 @@ public final class AssemblerVisuals {
     }
 
     /**
-     * World position (block corner, integer) of the scan cell at (i, j, depth): i/j in [-half, half] across
-     * the front face, depth in [1, volumeZ] along the front, relative to the controller block position.
-     *
      * @return {x, y, z}
      */
     public static double[] scanCell(int i, int j, int depth, int bx, int by, int bz, int frontOrdinal, double[] axes) {
@@ -198,9 +163,6 @@ public final class AssemblerVisuals {
     }
 
     /**
-     * Blueprint grid index of the scan cell (i, j, depth) — axis 0 = a1 (i), axis 1 = a2 (j), axis 2 = depth,
-     * the same order the assemblers' scan writes.
-     *
      * @param half   scan cross-section half size ((volumeSize - 1) / 2)
      * @param width  grid width (a1 axis size)
      * @param height grid height (a2 axis size)
@@ -210,10 +172,6 @@ public final class AssemblerVisuals {
     }
 
     /**
-     * Depth (in blocks from the controller block) of the two scanning planes at sweep phase t ∈ [0, 1]: at
-     * t = 0 the planes sit at both volume ends, at t = 1 they meet in the middle, then they return to the
-     * ends (smooth ping-pong sweep, t = (1 − cos(2π·phase)) / 2 on the render side).
-     *
      * @return {near plane, far plane}
      */
     public static double[] planeDepths(double t, int depth) {
@@ -222,17 +180,8 @@ public final class AssemblerVisuals {
     }
 
     /**
-     * World offset of the hologram table's top surface (its centre) from the controller block centre: the table
-     * stands in the middle of the control room behind the controller ({@link AssemblyBayLayout.Kind#tableZ()}),
-     * its top half a block above its own block centre at {@link AssemblyBayLayout#TABLE_Y}.
-     * <ul>
-     * <li>Horizontal-facing machine: behind the controller, at the table-top height.</li>
-     * <li>Vertical-facing machine (the room's "up" is a horizontal axis then): straight behind the controller along
-     * the front axis, at the room's centre depth — the hologram floats in the room.</li>
-     * </ul>
-     *
      * @param frontOrdinal the machine's front direction
-     * @param base         a Voidbase Assembler (else a Voidcraft Assembler) — the two control rooms differ in depth
+     * @param base         a Voidbase Assembler (else a Voidcraft Assembler), the two control rooms differ in depth
      * @return {dx, dy, dz}
      */
     public static double[] tableOffset(int frontOrdinal, boolean base) {
