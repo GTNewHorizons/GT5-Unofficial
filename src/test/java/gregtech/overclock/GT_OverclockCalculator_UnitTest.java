@@ -3,14 +3,19 @@ package gregtech.overclock;
 import static gregtech.api.enums.GTValues.V;
 import static gregtech.api.enums.GTValues.VP;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.time.Duration;
+import java.util.Random;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import gregtech.api.enums.TierEU;
 import gregtech.api.util.GTUtility;
@@ -688,6 +693,21 @@ class GT_OverclockCalculator_UnitTest {
         assertEquals(4300, justEnough.getConsumption(), messageEUt);
     }
 
+    @ParameterizedTest
+    @ValueSource(longs = { 8, 32, 2_147_483_640L, 8_589_934_592L })
+    void laserOverclockOfAFreeRecipeEnds(long voltage) {
+        assertTimeoutPreemptively(Duration.ofSeconds(5), () -> {
+            OverclockCalculator calculator = new OverclockCalculator().setRecipeEUt(0)
+                .setEUt(voltage)
+                .setDuration(100)
+                .setLaserOC(true);
+            assertEquals(1, calculator.calculateMultiplierUnderOneTick(), messageDuration);
+            calculator.calculate();
+            assertEquals(100, calculator.getDuration(), messageDuration);
+            assertEquals(0, calculator.getConsumption(), messageEUt);
+        });
+    }
+
     static Stream<Arguments> laserSubLvRecipeParameters() {
         return Stream.of(
             // The 32 EU/t floor applies to the tier ratio only, never to the consumption base
@@ -794,5 +814,170 @@ class GT_OverclockCalculator_UnitTest {
         assertEquals(1, calculator.getDuration(), messageDuration);
         assertEquals(190_556_406L, calculator.getConsumption(), messageEUt);
         assertTrue(calculator.getConsumption() <= V[9] * 1024 / slices);
+    }
+
+    static Stream<Arguments> listParallelBudgets() {
+        final Stream<Arguments> boundaries = Stream
+            .of(Arguments.of(0L, 0L, 0D), Arguments.of(1L, 1L, 1D), Arguments.of(Long.MAX_VALUE, 1L, 1D));
+        final Random random = new Random(1);
+        final Stream<Arguments> generated = Stream
+            .generate(() -> Arguments.of(V[random.nextInt(15)], 1L + random.nextInt(4096), random.nextDouble() * 2))
+            .limit(50);
+        return Stream.concat(boundaries, generated);
+    }
+
+    @ParameterizedTest
+    @MethodSource("listParallelBudgets")
+    void parallelBudgetHasTheValuesOfTheLastPin(long voltage, long amperage, double discount) {
+        final OverclockCalculator calculator = new OverclockCalculator().setEUt(V[3])
+            .setAmperage(2)
+            .setEUtDiscount(0.5)
+            .pinParallelBudget()
+            .copy()
+            .setEUt(voltage)
+            .setAmperage(amperage)
+            .setEUtDiscount(discount)
+            .pinParallelBudget()
+            .setEUt(V[4])
+            .setAmperage(3)
+            .setEUtDiscount(0.25);
+        assertEquals(voltage * amperage, calculator.getAvailableEUt());
+        assertEquals(discount, calculator.getEUtDiscount());
+    }
+
+    static Stream<OverclockCalculator> listHeatCalculators() {
+        final Stream<OverclockCalculator> boundaries = Stream.of(
+            createHeatCalculator(0, 0, V[1], 1),
+            createHeatCalculator(1800, 3599, V[5], 1024),
+            createHeatCalculator(1800, 3600, V[5], 1024),
+            createHeatCalculator(3600, 1800, V[5], 1024),
+            createHeatCalculator(0, Integer.MAX_VALUE, V[14], Integer.MAX_VALUE));
+        final Random random = new Random(2);
+        final Stream<OverclockCalculator> generated = Stream
+            .generate(
+                () -> createHeatCalculator(
+                    random.nextInt(14_000),
+                    random.nextInt(14_000),
+                    V[1 + random.nextInt(14)],
+                    1 + random.nextInt(1_000_000)))
+            .limit(100);
+        return Stream.concat(boundaries, generated);
+    }
+
+    private static OverclockCalculator createHeatCalculator(int recipeHeat, int machineHeat, long voltage,
+        int duration) {
+        return new OverclockCalculator().setRecipeEUt(VP[1])
+            .setEUt(voltage)
+            .setDuration(duration)
+            .setHeatOC(true)
+            .setRecipeHeat(recipeHeat)
+            .setMachineHeat(machineHeat);
+    }
+
+    @ParameterizedTest
+    @MethodSource("listHeatCalculators")
+    void heatOverclockQuartersTheDurationByDefault(OverclockCalculator calculator) {
+        calculator.calculate();
+        final int heatOverclocks = calculator.getPerformedHeatOverclocks();
+        final int regularOverclocks = calculator.getPerformedOverclocks() - heatOverclocks;
+        assertTrue(heatOverclocks >= 0 && regularOverclocks >= 0);
+        final double speed = Math.pow(4, heatOverclocks) * Math.pow(2, regularOverclocks);
+        assertEquals((int) Math.max(calculator.getRecipeDuration() / speed, 1), calculator.getDuration());
+    }
+
+    @ParameterizedTest
+    @MethodSource("listHeatCalculators")
+    void heatOverclockWithTheRegularFactorIsARegularOverclock(OverclockCalculator calculator) {
+        final OverclockCalculator withoutHeat = calculator.copy()
+            .setHeatOC(false)
+            .calculate();
+        calculator.setDurationDecreasePerHeatOC(calculator.getDurationDecreasePerOC())
+            .calculate();
+        assertEquals(withoutHeat.getDuration(), calculator.getDuration());
+        assertEquals(withoutHeat.getConsumption(), calculator.getConsumption());
+        assertEquals(0, withoutHeat.getPerformedHeatOverclocks());
+    }
+
+    @ParameterizedTest
+    @MethodSource("listHeatCalculators")
+    void laserAndDisabledOverclocksDoNotPerformHeatOverclocks(OverclockCalculator calculator) {
+        assertEquals(
+            0,
+            calculator.copy()
+                .setLaserOC(true)
+                .calculate()
+                .getPerformedHeatOverclocks());
+        assertEquals(
+            0,
+            calculator.setNoOverclock(true)
+                .calculate()
+                .getPerformedHeatOverclocks());
+    }
+
+    @ParameterizedTest
+    @ValueSource(doubles = { 0, -Double.MIN_VALUE, -4 })
+    void heatOverclockFactorMustBePositive(double factor) {
+        final OverclockCalculator calculator = new OverclockCalculator();
+        assertThrows(IllegalArgumentException.class, () -> calculator.setDurationDecreasePerHeatOC(factor));
+    }
+
+    static Stream<Arguments> listSettingSeeds() {
+        final Random random = new Random(3);
+        return Stream.concat(
+            Stream.of(
+                Arguments.of(0, 0D, false),
+                Arguments.of(1, 1D, true),
+                Arguments.of(Integer.MAX_VALUE, Double.MAX_VALUE, true)),
+            Stream
+                .generate(
+                    () -> Arguments.of(random.nextInt(Integer.MAX_VALUE), random.nextDouble(), random.nextBoolean()))
+                .limit(50));
+    }
+
+    @ParameterizedTest
+    @MethodSource("listSettingSeeds")
+    void copyReturnsEachSetting(int count, double factor, boolean isOn) {
+        final double positiveFactor = factor + 1;
+        final OverclockCalculator calculator = new OverclockCalculator().setRecipeEUt(count)
+            .setDuration(count)
+            .setEUt(count)
+            .setAmperage(count)
+            .setEUtDiscount(factor)
+            .setDurationModifier(factor)
+            .setEUtIncreasePerOC(positiveFactor)
+            .setDurationDecreasePerOC(positiveFactor)
+            .setDurationDecreasePerHeatOC(positiveFactor)
+            .setMaxOverclocks(count)
+            .setMaxRegularOverclocks(count)
+            .setMaxTierSkips(count)
+            .setNoOverclock(isOn)
+            .setAmperageOC(isOn)
+            .setLaserOC(isOn)
+            .setHeatOC(isOn)
+            .setHeatDiscount(isOn)
+            .setRecipeHeat(count)
+            .setMachineHeat(count)
+            .setHeatDiscountMultiplier(factor)
+            .copy();
+        assertEquals(count, calculator.getRecipeEUt());
+        assertEquals(count, calculator.getRecipeDuration());
+        assertEquals(count, calculator.getEUt());
+        assertEquals(count, calculator.getAmperage());
+        assertEquals(factor, calculator.getEUtModifier());
+        assertEquals(factor, calculator.getDurationModifier());
+        assertEquals(positiveFactor, calculator.getEUtIncreasePerOC());
+        assertEquals(positiveFactor, calculator.getDurationDecreasePerOC());
+        assertEquals(positiveFactor, calculator.getDurationDecreasePerHeatOC());
+        assertEquals(count, calculator.getMaxOverclocks());
+        assertEquals(count, calculator.getMaxRegularOverclocks());
+        assertEquals(count, calculator.getMaxTierSkips());
+        assertEquals(isOn, calculator.isNoOverclock());
+        assertEquals(isOn, calculator.isAmperageOC());
+        assertEquals(isOn, calculator.isLaserOC());
+        assertEquals(isOn, calculator.isHeatOC());
+        assertEquals(isOn, calculator.isHeatDiscount());
+        assertEquals(count, calculator.getRecipeHeat());
+        assertEquals(count, calculator.getMachineHeat());
+        assertEquals(factor, calculator.getHeatDiscountMultiplier());
     }
 }
