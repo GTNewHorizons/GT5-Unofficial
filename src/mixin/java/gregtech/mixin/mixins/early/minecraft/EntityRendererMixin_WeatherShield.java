@@ -18,7 +18,8 @@ public abstract class EntityRendererMixin_WeatherShield {
     @WrapOperation(
         method = "renderRainSnow",
         at = @At(value = "INVOKE", target = "Lnet/minecraft/world/World;getPrecipitationHeight(II)I", ordinal = 0),
-        require = 0)
+        require = 0,
+        expect = 0)
     private int gt5u$worldShieldHeight(World world, int x, int z, Operation<Integer> original) {
         return ClientWeatherShields.rainFloor(world, x, z, original.call(world, x, z));
     }
@@ -26,7 +27,8 @@ public abstract class EntityRendererMixin_WeatherShield {
     @WrapOperation(
         method = "addRainParticles",
         at = @At(value = "INVOKE", target = "Lnet/minecraft/world/World;getPrecipitationHeight(II)I", ordinal = 0),
-        require = 0)
+        require = 0,
+        expect = 0)
     private int gt5u$worldSplashHeight(World world, int x, int z, Operation<Integer> original) {
         return ClientWeatherShields.splashHeight(world, x, z, original.call(world, x, z));
     }
@@ -38,7 +40,8 @@ public abstract class EntityRendererMixin_WeatherShield {
             target = "Lnet/minecraft/client/multiplayer/WorldClient;getPrecipitationHeight(II)I",
             ordinal = 0,
             remap = true),
-        require = 0)
+        require = 0,
+        expect = 0)
     private int gt5u$shieldHeight(WorldClient world, int x, int z, Operation<Integer> original) {
         return ClientWeatherShields.rainFloor(world, x, z, original.call(world, x, z));
     }
@@ -50,7 +53,8 @@ public abstract class EntityRendererMixin_WeatherShield {
             target = "Lnet/minecraft/client/multiplayer/WorldClient;getPrecipitationHeight(II)I",
             ordinal = 0,
             remap = true),
-        require = 0)
+        require = 0,
+        expect = 0)
     private int gt5u$splashHeight(WorldClient world, int x, int z, Operation<Integer> original) {
         return ClientWeatherShields.splashHeight(world, x, z, original.call(world, x, z));
     }
