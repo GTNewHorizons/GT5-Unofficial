@@ -15,6 +15,7 @@ import com.gtnewhorizon.gtnhlib.color.ColorResource;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
+import gregtech.api.items.armor.MechArmorAugmentRegistries.ArmorType;
 
 @SideOnly(Side.CLIENT)
 public final class AugmentModel {
@@ -37,20 +38,22 @@ public final class AugmentModel {
 
     public enum Anchor {
 
-        HEAD(false),
-        BODY(false),
-        RIGHT_ARM(false),
-        LEFT_ARM(false),
-        RIGHT_BOOT(false),
-        LEFT_BOOT(false),
-        WAIST(true),
-        RIGHT_LEG(true),
-        LEFT_LEG(true);
+        HEAD(ArmorType.Helmet),
+        BODY(ArmorType.Chestplate),
+        RIGHT_ARM(ArmorType.Chestplate),
+        LEFT_ARM(ArmorType.Chestplate),
+        RIGHT_BOOT(ArmorType.Boots),
+        LEFT_BOOT(ArmorType.Boots),
+        WAIST(ArmorType.Leggings),
+        RIGHT_LEG(ArmorType.Leggings),
+        LEFT_LEG(ArmorType.Leggings);
 
+        final ArmorType armorType;
         final boolean leggings;
 
-        Anchor(boolean leggings) {
-            this.leggings = leggings;
+        Anchor(ArmorType armorType) {
+            this.armorType = armorType;
+            this.leggings = armorType == ArmorType.Leggings;
         }
     }
 
@@ -256,6 +259,12 @@ public final class AugmentModel {
 
     boolean isLit(float ticks) {
         return blinkPeriod <= 0 || ticks % blinkPeriod < blinkLength;
+    }
+
+    boolean isShownOn(ArmorType type) {
+        if (visorColor != null && type == ArmorType.Helmet) return true;
+        return shapes.stream()
+            .anyMatch(shape -> shape.anchor.armorType == type);
     }
 
     List<Shape> shapes() {

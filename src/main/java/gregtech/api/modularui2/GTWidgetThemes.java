@@ -14,7 +14,6 @@ import com.cleanroommc.modularui.drawable.GuiTextures;
 import com.cleanroommc.modularui.drawable.Rectangle;
 import com.cleanroommc.modularui.theme.SelectableTheme;
 import com.cleanroommc.modularui.theme.SlotTheme;
-import com.cleanroommc.modularui.theme.TextFieldTheme;
 import com.cleanroommc.modularui.theme.WidgetTheme;
 import com.cleanroommc.modularui.theme.WidgetThemeKey;
 import com.cleanroommc.modularui.theme.WidgetThemeParser;
@@ -64,18 +63,14 @@ public final class GTWidgetThemes {
         .defaultHoverTheme(null)
         .register();
 
-    public static WidgetThemeKey<WidgetTheme> MODIFICATION_TABLE_SCREEN = IThemeApi.FALLBACK
-        .createSubKey("modificationTableScreen");
-    public static WidgetThemeKey<WidgetTheme> MODIFICATION_TABLE_SCREEN_TITLE = IThemeApi.FALLBACK
-        .createSubKey("modificationTableScreenTitle");
-    public static WidgetThemeKey<WidgetTheme> MODIFICATION_TABLE_SCREEN_BUTTON = IThemeApi.BUTTON
-        .createSubKey("modificationTableScreen");
-    public static WidgetThemeKey<SelectableTheme> MODIFICATION_TABLE_SCREEN_TOGGLE = IThemeApi.TOGGLE_BUTTON
-        .createSubKey("modificationTableScreen");
-    public static WidgetThemeKey<SlotTheme> MODIFICATION_TABLE_SCREEN_SLOT = IThemeApi.ITEM_SLOT
-        .createSubKey("modificationTableScreen");
-    public static WidgetThemeKey<TextFieldTheme> MODIFICATION_TABLE_SCREEN_TEXT_FIELD = IThemeApi.TEXT_FIELD
-        .createSubKey("modificationTableScreen");
+    public static WidgetThemeKey<WidgetTheme> MODIFICATION_TABLE_LABEL = registerThemedTexture(
+        "modificationTableLabel");
+    public static WidgetThemeKey<WidgetTheme> MODIFICATION_TABLE_LABEL_DISABLED = registerThemedTexture(
+        "modificationTableLabelDisabled");
+    public static WidgetThemeKey<WidgetTheme> MODIFICATION_TABLE_BUTTON_DANGER = registerThemedButton(
+        "modificationTableButtonDanger");
+    public static WidgetThemeKey<WidgetTheme> MODIFICATION_TABLE_BUTTON_ON = registerThemedButton(
+        "modificationTableButtonOn");
 
     public static WidgetThemeKey<WidgetTheme> BACKGROUND_POPUP = registerThemedTexture("backgroundPopup");
     public static WidgetThemeKey<WidgetTheme> BACKGROUND_TITLE = registerThemedTexture("backgroundTitle");
@@ -83,13 +78,6 @@ public final class GTWidgetThemes {
     public static WidgetThemeKey<WidgetTheme> BACKGROUND_TERMINAL = themeApi
         .widgetThemeKeyBuilder("backgroundTerminal", WidgetTheme.class)
         .defaultTheme(new WidgetTheme(0, 0, GTGuiTextures.BACKGROUND_TERMINAL, Color.WHITE.main, 0xFAFAFA, false, 0))
-        .defaultHoverTheme(null)
-        .register();
-
-    public static WidgetThemeKey<WidgetTheme> BACKGROUND_MODIFICATION_TABLE_CIRCUIT = themeApi
-        .widgetThemeKeyBuilder("backgroundModificationTableCircuit", WidgetTheme.class)
-        .defaultTheme(
-            new WidgetTheme(0, 0, GTGuiTextures.MODIFICATION_TABLE_CIRCUIT, Color.WHITE.main, 0xFAFAFA, false, 0))
         .defaultHoverTheme(null)
         .register();
 

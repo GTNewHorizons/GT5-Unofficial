@@ -14,11 +14,17 @@ import gregtech.api.items.armor.behaviors.BehaviorName;
 @SideOnly(Side.CLIENT)
 public final class ArmorRenderContext {
 
+    private static boolean displayed;
+
     private Entity entity;
     private float ticks;
     private float scale;
     private boolean newTick;
     private Predicate<BehaviorName> activeBehaviors = behavior -> false;
+
+    public static void setDisplayed(boolean displayed) {
+        ArmorRenderContext.displayed = displayed;
+    }
 
     void update(Entity entity, float ticks, float scale, boolean newTick) {
         this.entity = entity;
@@ -29,6 +35,10 @@ public final class ArmorRenderContext {
 
     void setActiveBehaviors(Predicate<BehaviorName> activeBehaviors) {
         this.activeBehaviors = activeBehaviors;
+    }
+
+    public boolean isDisplayed() {
+        return displayed;
     }
 
     public Entity entity() {

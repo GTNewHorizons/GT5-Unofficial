@@ -7,25 +7,30 @@ public final class GTTextureIds {
     public static final String BACKGROUND_FOUNDRY = "gregtech:bg_foundry";
     public static final String BACKGROUND_NANOCHIP = "gregtech:bg_nanochip";
     public static final String BACKGROUND_COKE_OVEN = "gregtech:bg_coke_oven";
+    public static final String BACKGROUND_MODIFICATION_TABLE = "gregtech:bg_modification_table";
 
     public static final String BACKGROUND_POPUP_STANDARD = "gregtech:bg_popup_standard";
     public static final String BACKGROUND_POPUP_STEAM = "gregtech:bg_popup_%s";
     public static final String BACKGROUND_POPUP_FOUNDRY = "gregtech:bg_popup_foundry";
     public static final String BACKGROUND_POPUP_NANOCHIP = "gregtech:bg_popup_nanochip";
+    public static final String BACKGROUND_POPUP_MODIFICATION_TABLE = "gregtech:bg_popup_modification_table";
 
     public static final String BACKGROUND_TITLE_STANDARD = "gregtech:bg_title_standard";
     public static final String BACKGROUND_TITLE_STEAM = "gregtech:bg_title_%s";
     public static final String BACKGROUND_TITLE_FOUNDRY = "gregtech:bg_title_foundry";
     public static final String BACKGROUND_TITLE_NANOCHIP = "gregtech:bg_title_nanochip";
+    public static final String BACKGROUND_TITLE_MODIFICATION_TABLE = "gregtech:bg_title_modification_table";
+    public static final String BACKGROUND_LABEL_MODIFICATION_TABLE = "gregtech:bg_label_modification_table";
+    public static final String BACKGROUND_LABEL_MODIFICATION_TABLE_DISABLED = "gregtech:bg_label_modification_table_disabled";
 
     public static final String BACKGROUND_TERMINAL_TECTECH = "gregtech:bg_terminal_tectech";
-    public static final String BACKGROUND_MODIFICATION_TABLE_CIRCUIT = "gregtech:bg_modification_table_circuit";
     public static final String BACKGROUND_DRONE_CAMERA = "gregtech:bg_drone_camera";
 
     public static final String SLOT_ITEM_STANDARD = "gregtech:slot_item_standard";
     public static final String SLOT_ITEM_STEAM = "gregtech:slot_item_%s";
     public static final String SLOT_ITEM_FOUNDRY = "gregtech:slot_item_foundry";
     public static final String SLOT_ITEM_NANOCHIP = "gregtech:slot_item_nanochip";
+    public static final String SLOT_ITEM_MODIFICATION_TABLE = "gregtech:slot_item_modification_table";
 
     public static final String SLOT_FLUID_STANDARD = "gregtech:slot_fluid_standard";
     public static final String SLOT_FLUID_STEAM = "gregtech:slot_fluid_%s";
@@ -75,6 +80,8 @@ public final class GTTextureIds {
     public static final String BUTTON_MODIFICATION_TABLE = "gregtech:button_modification_table";
     public static final String BUTTON_MODIFICATION_TABLE_HOVER = "gregtech:button_modification_table_hover";
     public static final String BUTTON_MODIFICATION_TABLE_SELECTED = "gregtech:button_modification_table_selected";
+    public static final String BUTTON_MODIFICATION_TABLE_DANGER = "gregtech:button_modification_table_danger";
+    public static final String BUTTON_MODIFICATION_TABLE_DANGER_HOVER = "gregtech:button_modification_table_danger_hover";
     public static final String TEXT_FIELD_MODIFICATION_TABLE = "gregtech:text_field_modification_table";
     public static final String BUTTON_NANOCHIP = "gregtech:button_nanochip";
 

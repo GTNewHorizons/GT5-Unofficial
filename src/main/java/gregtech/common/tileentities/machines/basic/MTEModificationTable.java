@@ -7,6 +7,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.StringJoiner;
 import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 
 import net.minecraft.entity.player.EntityPlayer;
@@ -84,7 +85,6 @@ public class MTEModificationTable extends MetaTileEntity implements IMTERenderer
     private final ArmorState[] cachedStates = new ArmorState[PIECES];
 
     private int selected = ArmorType.Chestplate.ordinal();
-    private boolean applyAll;
     private int installedAugments = 0;
     private @Nullable IntConsumer installListener;
     private EntityPlayer user;
@@ -265,7 +265,6 @@ public class MTEModificationTable extends MetaTileEntity implements IMTERenderer
     }
 
     public void openFor(EntityPlayer player, boolean client) {
-        applyAll = false;
         armorHandler = new WornArmorHandler(player);
         if (armorHandler.getStackInSlot(selected) == null && firstFilledPiece() >= 0) {
             selected = firstFilledPiece();
@@ -317,53 +316,84 @@ public class MTEModificationTable extends MetaTileEntity implements IMTERenderer
         return installedAugments;
     }
 
-    public boolean isApplyAll() {
-        return applyAll;
-    }
-
-    public void setApplyAll(boolean applyAll) {
-        this.applyAll = applyAll;
-    }
-
     public int getColor(MechArmorCosmetics.Channel channel) {
         ItemStack armor = getArmorStack();
         return armor == null ? MechArmorCosmetics.DEFAULT : MechArmorCosmetics.getColor(armor, channel);
     }
 
-    public void setColor(MechArmorCosmetics.Channel channel, int color) {
-        for (int piece : colorTargets()) {
+    public void setColor(MechArmorCosmetics.Channel channel, int color, boolean everyPiece) {
+        for (int piece : colorTargets(everyPiece)) {
             ItemStack armor = armorHandler.getStackInSlot(piece);
             MechArmorCosmetics.setColor(armor, channel, color);
             setPiece(piece, armor);
         }
     }
 
+    public void resetColors() {
+        for (int piece : colorTargets(true)) {
+            ItemStack armor = armorHandler.getStackInSlot(piece);
+            for (MechArmorCosmetics.Channel channel : MechArmorCosmetics.Channel.VALUES) {
+                MechArmorCosmetics.setColor(armor, channel, MechArmorCosmetics.DEFAULT);
+            }
+            setPiece(piece, armor);
+        }
+    }
+
+    public boolean hasLights() {
+        return PIECE_TYPES[selected] != ArmorType.Helmet || getHelmetStyle() != MechArmorStyle.Helmet.NO_VISOR;
+    }
+
+    public boolean areLightsOff() {
+        return MechArmorCosmetics.areLightsOff(getArmorStack());
+    }
+
+    public void setLightsOff(boolean off, boolean everyPiece) {
+        for (int piece : colorTargets(everyPiece)) {
+            ItemStack armor = armorHandler.getStackInSlot(piece);
+            MechArmorCosmetics.setLightsOff(armor, off);
+            setPiece(piece, armor);
+        }
+    }
+
+    private @Nullable ItemStack getPiece(ArmorType type) {
+        return armorHandler.getStackInSlot(type.ordinal());
+    }
+
     public MechArmorStyle.Helmet getHelmetStyle() {
-        return MechArmorStyle.getHelmet(getArmorStack());
+        return MechArmorStyle.getHelmet(getPiece(ArmorType.Helmet));
     }
 
     public void setHelmetStyle(MechArmorStyle.Helmet style) {
-        ItemStack armor = getArmorStack();
-        if (armor == null || PIECE_TYPES[selected] != ArmorType.Helmet) return;
-        MechArmorStyle.setHelmet(armor, style);
-        setPiece(selected, armor);
+        editPiece(ArmorType.Helmet, armor -> MechArmorStyle.setHelmet(armor, style));
     }
 
     public MechArmorStyle.Sleeves getSleevesStyle() {
-        return MechArmorStyle.getSleeves(getArmorStack());
+        return MechArmorStyle.getSleeves(getPiece(ArmorType.Chestplate));
     }
 
     public void setSleevesStyle(MechArmorStyle.Sleeves style) {
-        ItemStack armor = getArmorStack();
-        if (armor == null || PIECE_TYPES[selected] != ArmorType.Chestplate) return;
-        MechArmorStyle.setSleeves(armor, style);
-        setPiece(selected, armor);
+        editPiece(ArmorType.Chestplate, armor -> MechArmorStyle.setSleeves(armor, style));
     }
 
-    private List<Integer> colorTargets() {
+    public boolean hasPart(MechArmorStyle.Part part) {
+        return !MechArmorStyle.isPartRemoved(getPiece(part.getArmorType()), part);
+    }
+
+    public void togglePart(MechArmorStyle.Part part) {
+        editPiece(part.getArmorType(), armor -> MechArmorStyle.setPartRemoved(armor, part, hasPart(part)));
+    }
+
+    private void editPiece(ArmorType type, Consumer<ItemStack> edit) {
+        ItemStack armor = getPiece(type);
+        if (armor == null) return;
+        edit.accept(armor);
+        setPiece(type.ordinal(), armor);
+    }
+
+    private List<Integer> colorTargets(boolean everyPiece) {
         List<Integer> targets = new ArrayList<>();
         for (int piece = 0; piece < PIECES; piece++) {
-            if (piece != selected && !applyAll) continue;
+            if (piece != selected && !everyPiece) continue;
             ArmorState state = cachedState(piece);
             if (state != null && (piece == selected || state.frame != null)) targets.add(piece);
         }
@@ -382,22 +412,24 @@ public class MTEModificationTable extends MetaTileEntity implements IMTERenderer
             && MechArmorCosmetics.isHidden(getArmorStack(), augment.augment);
     }
 
-    public void toggleHidden(AugmentCategory category, int column) {
+    public void toggleHidden(int index) {
+        if (index < 0 || index >= AUGMENT_SLOTS_COUNT) return;
+        ItemStack stack = augmentsSlotHandler.getStackInSlot(index);
         ItemStack armor = getArmorStack();
-        ArmorState state = getArmorState();
-        if (armor == null || state == null) return;
-        Augments augment = state.augments.get(ObjectIntPair.of(category, column));
-        if (augment == null) return;
-        MechArmorCosmetics.setHidden(armor, augment, !MechArmorCosmetics.isHidden(armor, augment));
+        if (armor == null || stack == null || !(stack.getItem() instanceof ItemAugment item)) return;
+        MechArmorCosmetics.setHidden(armor, item.augment, !MechArmorCosmetics.isHidden(armor, item.augment));
         setPiece(selected, armor);
     }
 
-    public void setAllHidden(boolean hidden) {
-        ItemStack armor = getArmorStack();
-        ArmorState state = getArmorState();
-        if (armor == null || state == null) return;
-        for (Augments augment : state.augments.values()) MechArmorCosmetics.setHidden(armor, augment, hidden);
-        setPiece(selected, armor);
+    public void setAllHidden(boolean hidden, boolean everyPiece) {
+        for (int piece = 0; piece < PIECES; piece++) {
+            if (piece != selected && !everyPiece) continue;
+            ArmorState state = cachedState(piece);
+            if (state == null || state.augments.isEmpty()) continue;
+            ItemStack armor = armorHandler.getStackInSlot(piece);
+            for (Augments augment : state.augments.values()) MechArmorCosmetics.setHidden(armor, augment, hidden);
+            setPiece(piece, armor);
+        }
     }
 
     public boolean hasFrame() {

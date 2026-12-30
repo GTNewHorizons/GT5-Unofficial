@@ -16,6 +16,7 @@ import org.lwjgl.opengl.GL11;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
+import gregtech.api.items.armor.MechArmorAugmentRegistries.ArmorType;
 import gregtech.api.items.armor.MechArmorAugmentRegistries.Augments;
 import gregtech.api.items.armor.behaviors.BehaviorName;
 import gregtech.api.util.ColorUtils;
@@ -48,6 +49,11 @@ public final class MechArmorAugmentModels {
         for (Augments augment : augments) {
             BY_AUGMENT.put(augment, model);
         }
+    }
+
+    public static boolean isShownOn(Augments augment, ArmorType type) {
+        AugmentModel model = get(augment);
+        return model != null && model.isShownOn(type);
     }
 
     static AugmentModel get(Augments augment) {
@@ -169,6 +175,7 @@ public final class MechArmorAugmentModels {
     }
 
     private static float gravityDeploy(ArmorRenderContext context) {
+        if (context.isDisplayed()) return 1F;
         Entity entity = context.entity();
         if (entity == null) return 0F;
         float ticks = context.ticks();
@@ -236,7 +243,7 @@ public final class MechArmorAugmentModels {
             rightWing.rotateAngleZ = -flap;
 
             float bob = 0.5F - 0.5F * MathHelper.cos(ticks * (float) Math.PI / 18F);
-            GL11.glTranslatef(0F, (-13F - bob) * scale, 0F);
+            GL11.glTranslatef(0F, (-11F - bob) * scale, 0F);
             GL11.glRotatef(-(ticks % 96F) / 96F * 360F, 0F, 1F, 0F);
             GL11.glTranslatef(-5F * scale, 0F, 0F);
             GL11.glScalef(0.35F, 0.35F, 0.35F);
