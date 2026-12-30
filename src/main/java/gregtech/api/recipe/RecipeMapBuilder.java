@@ -26,7 +26,6 @@ import codechicken.nei.recipe.HandlerInfo;
 import gregtech.api.gui.modularui.FallbackableSteamTexture;
 import gregtech.api.gui.modularui.GTUITextures;
 import gregtech.api.gui.modularui.SteamTexture;
-import gregtech.api.objects.overclockdescriber.OverclockDescriber;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTRecipeBuilder;
 import gregtech.api.util.MethodsReturnNonnullByDefault;
@@ -477,13 +476,13 @@ public final class RecipeMapBuilder<B extends RecipeMapBackend> {
     }
 
     /**
-     * Sets NEI recipe handler to use a custom filter method {@link OverclockDescriber#canHandle} to limit the shown
-     * recipes when searching recipes with recipe catalyst. Without calling this method, the voltage of the recipe is
-     * the only factor to filter recipes by default.
+     * Sets NEI recipe handler to use a custom filter method {@link NeiRecipeView#canHandle} to limit the shown recipes
+     * when searching recipes with recipe catalyst. Without calling this method, the voltage of the recipe is the only
+     * factor to filter recipes by default.
      * <p>
-     * This method on its own doesn't do anything. You need to bind custom {@link OverclockDescriber} object to machines
-     * that will be shown as recipe catalysts for this recipemap by implementing
-     * {@link gregtech.api.interfaces.tileentity.IOverclockDescriptionProvider}.
+     * This method on its own doesn't do anything. You need to bind custom {@link NeiRecipeView} object to machines that
+     * will be shown as recipe catalysts for this recipemap by implementing
+     * {@link gregtech.api.interfaces.tileentity.INeiRecipeViewProvider}.
      */
     public RecipeMapBuilder<B> useCustomFilterForNEI() {
         neiPropertiesBuilder.useCustomFilter();

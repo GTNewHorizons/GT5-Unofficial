@@ -1,5 +1,7 @@
 package gregtech.api.recipe;
 
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -29,6 +31,7 @@ import com.gtnewhorizons.modularui.common.widget.SlotWidget;
 import codechicken.nei.NEIClientUtils;
 import codechicken.nei.PositionedStack;
 import codechicken.nei.recipe.GuiRecipe;
+import gregtech.GTMod;
 import gregtech.api.enums.TieredVariant;
 import gregtech.api.gui.GUIColorOverride;
 import gregtech.api.gui.modularui.GTUITextures;
@@ -220,11 +223,23 @@ public class RecipeMapFrontend {
     }
 
     protected void drawEnergyInfo(RecipeDisplayInfo recipeInfo) {
-        recipeInfo.overclockDescriber.drawEnergyInfo(recipeInfo);
+        recipeInfo.neiRecipeView.drawEnergyInfo(recipeInfo);
     }
 
     protected void drawDurationInfo(RecipeDisplayInfo recipeInfo) {
-        recipeInfo.overclockDescriber.drawDurationInfo(recipeInfo);
+        final int durationTicks = recipeInfo.calculator.getDuration();
+        if (durationTicks <= 0) return;
+
+        final double durationSeconds = 0.05d * durationTicks;
+        if (GTMod.proxy.mNEIRecipeSecondMode && durationSeconds > 1.0d) {
+            recipeInfo.drawText(
+                StatCollector
+                    .translateToLocalFormatted("GT5U.nei.display.duration.seconds", formatNumber(durationSeconds)));
+        } else {
+            recipeInfo.drawText(
+                StatCollector
+                    .translateToLocalFormatted("GT5U.nei.display.duration.ticks", formatNumber(durationTicks)));
+        }
     }
 
     protected void drawSpecialInfo(RecipeDisplayInfo recipeInfo) {

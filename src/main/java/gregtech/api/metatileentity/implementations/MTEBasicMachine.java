@@ -85,11 +85,10 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.modularui.IAddGregtechLogo;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.interfaces.tileentity.IOverclockDescriptionProvider;
+import gregtech.api.interfaces.tileentity.INeiRecipeViewProvider;
 import gregtech.api.interfaces.tileentity.RecipeMapWorkable;
-import gregtech.api.objects.overclockdescriber.EUOverclockDescriber;
-import gregtech.api.objects.overclockdescriber.OverclockDescriber;
 import gregtech.api.recipe.BasicUIProperties;
+import gregtech.api.recipe.NeiRecipeView;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.util.ColorUtils;
@@ -119,7 +118,7 @@ import mcp.mobius.waila.overlay.tooltiprenderers.TTRenderStack;
  * Machine
  */
 public abstract class MTEBasicMachine extends MTEBasicTank implements RecipeMapWorkable, IConfigurationCircuitSupport,
-    IOverclockDescriptionProvider, IAddGregtechLogo, INonConsumedItemDisplay, IPhysicalCircuitDisplay {
+    INeiRecipeViewProvider, IAddGregtechLogo, INonConsumedItemDisplay, IPhysicalCircuitDisplay {
 
     /**
      * return values for checkRecipe()
@@ -140,7 +139,7 @@ public abstract class MTEBasicMachine extends MTEBasicTank implements RecipeMapW
     public int mProgresstime = 0, mMaxProgresstime = 0, mEUt = 0, mOutputBlocked = 0;
     public ForgeDirection mMainFacing = ForgeDirection.WEST;
     public FluidStack mOutputFluid;
-    protected OverclockDescriber overclockDescriber;
+    protected NeiRecipeView neiRecipeView;
     @SideOnly(Side.CLIENT)
     protected GTSoundLoop activitySoundLoop;
 
@@ -183,7 +182,7 @@ public abstract class MTEBasicMachine extends MTEBasicTank implements RecipeMapW
         mInputSlotCount = Math.max(0, aInputSlotCount);
         mOutputItems = new ItemStack[Math.max(0, aOutputSlotCount)];
         mAmperage = aAmperage;
-        overclockDescriber = createOverclockDescriber();
+        neiRecipeView = createNeiRecipeView();
     }
 
     /**
@@ -202,7 +201,7 @@ public abstract class MTEBasicMachine extends MTEBasicTank implements RecipeMapW
         mInputSlotCount = Math.max(0, aInputSlotCount);
         mOutputItems = new ItemStack[Math.max(0, aOutputSlotCount)];
         mAmperage = aAmperage;
-        overclockDescriber = createOverclockDescriber();
+        neiRecipeView = createNeiRecipeView();
     }
 
     /**
@@ -214,7 +213,7 @@ public abstract class MTEBasicMachine extends MTEBasicTank implements RecipeMapW
         mInputSlotCount = Math.max(0, aInputSlotCount);
         mOutputItems = new ItemStack[Math.max(0, aOutputSlotCount)];
         mAmperage = aAmperage;
-        overclockDescriber = createOverclockDescriber();
+        neiRecipeView = createNeiRecipeView();
         // In world basic machine have mMainFacing UNKNOWN for rotation fixes.
         // During placement, mFacing initially mean main facing.
         // This is then written to mMainFacing when the block is initialized.
@@ -237,8 +236,8 @@ public abstract class MTEBasicMachine extends MTEBasicTank implements RecipeMapW
     /**
      * To be called by the constructor to initialize this instance's overclock behavior
      */
-    protected OverclockDescriber createOverclockDescriber() {
-        return new EUOverclockDescriber(mTier, mAmperage);
+    protected NeiRecipeView createNeiRecipeView() {
+        return NeiRecipeView.ofEU(mTier, mAmperage);
     }
 
     protected boolean isValidMainFacing(ForgeDirection side) {
@@ -732,13 +731,10 @@ public abstract class MTEBasicMachine extends MTEBasicTank implements RecipeMapW
     }
 
     /**
-     * Calculates overclock based on {@link #overclockDescriber}.
+     * Calculates overclock based on {@link #neiRecipeView}.
      */
     protected void calculateCustomOverclock(GTRecipe recipe) {
-        OverclockCalculator calculator = overclockDescriber.createCalculator(
-            new OverclockCalculator().setRecipeEUt(recipe.mEUt)
-                .setDuration(recipe.mDuration),
-            recipe);
+        OverclockCalculator calculator = neiRecipeView.createCalculator(recipe);
         calculator.calculate();
         mEUt = (int) calculator.getConsumption();
         mMaxProgresstime = calculator.getDuration();
@@ -1479,8 +1475,8 @@ public abstract class MTEBasicMachine extends MTEBasicTank implements RecipeMapW
 
     @Nonnull
     @Override
-    public OverclockDescriber getOverclockDescriber() {
-        return overclockDescriber;
+    public NeiRecipeView getNeiRecipeView() {
+        return neiRecipeView;
     }
 
     // GUI stuff
@@ -1712,15 +1708,11 @@ public abstract class MTEBasicMachine extends MTEBasicTank implements RecipeMapW
         }
         final String transferRectTooltip;
         if (isSteampowered()) {
-            transferRectTooltip = translateToLocalFormatted(
-                NEI_TRANSFER_STEAM_TOOLTIP,
-                overclockDescriber.getTierString());
+            transferRectTooltip = translateToLocalFormatted(NEI_TRANSFER_STEAM_TOOLTIP, neiRecipeView.tierLabel());
         } else {
-            transferRectTooltip = translateToLocalFormatted(
-                NEI_TRANSFER_VOLTAGE_TOOLTIP,
-                overclockDescriber.getTierString());
+            transferRectTooltip = translateToLocalFormatted(NEI_TRANSFER_VOLTAGE_TOOLTIP, neiRecipeView.tierLabel());
         }
-        widget.setNEITransferRect(transferRectID, new Object[] { overclockDescriber }, transferRectTooltip);
+        widget.setNEITransferRect(transferRectID, new Object[] { neiRecipeView }, transferRectTooltip);
         return widget;
     }
 

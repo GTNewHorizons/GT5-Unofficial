@@ -35,14 +35,12 @@ import gregtech.api.gui.modularui.GTUITextures;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.objects.overclockdescriber.EUOverclockDescriber;
 import gregtech.api.recipe.BasicUIProperties;
+import gregtech.api.recipe.NeiRecipeView;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.util.GTModHandler;
-import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
-import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.WorldSpawnedEventBuilder.ParticleEventBuilder;
 import gregtech.common.gui.modularui.singleblock.base.MTEBasicMachineBaseGui;
 
@@ -511,20 +509,28 @@ public class MTEBasicMachineWithRecipe extends MTEBasicMachine {
     public MTEBasicMachineWithRecipe setMachineAmperage(int amperage) {
         if (amperage < 1) throw new IllegalArgumentException("Machine amperage must be at least 1");
         this.mAmperage = amperage;
-        refreshMachineOverclockDescriber();
+        refreshNeiRecipeView();
         return this;
     }
 
     public MTEBasicMachineWithRecipe setMachineEUtMultiplier(int multiplier) {
         if (multiplier < 1) throw new IllegalArgumentException("Machine EU/t multiplier must be at least 1");
         this.mMachineEUtMultiplier = multiplier;
-        refreshMachineOverclockDescriber();
+        refreshNeiRecipeView();
         return this;
     }
 
-    private void refreshMachineOverclockDescriber() {
-        this.overclockDescriber = mMachineEUtMultiplier == 1 ? createOverclockDescriber()
-            : new MachineEUtMultiplierOverclockDescriber(mTier, mAmperage, mMachineEUtMultiplier);
+    private void refreshNeiRecipeView() {
+        final NeiRecipeView recipeView = createNeiRecipeView();
+        if (mMachineEUtMultiplier == 1) {
+            this.neiRecipeView = recipeView;
+            return;
+        }
+
+        final int multiplier = mMachineEUtMultiplier;
+        this.neiRecipeView = recipeView.withCalculator(
+            (template, recipe) -> recipeView.calculator()
+                .apply(template.setRecipeEUt(saturatingMultiply(recipe.mEUt, multiplier)), recipe));
     }
 
     private static long saturatingMultiply(long value, int multiplier) {
@@ -533,21 +539,6 @@ public class MTEBasicMachineWithRecipe extends MTEBasicMachine {
             return value > 0 ? Long.MAX_VALUE : Long.MIN_VALUE;
         }
         return result;
-    }
-
-    private static final class MachineEUtMultiplierOverclockDescriber extends EUOverclockDescriber {
-
-        private final int multiplier;
-
-        private MachineEUtMultiplierOverclockDescriber(byte tier, int amperage, int multiplier) {
-            super(tier, amperage);
-            this.multiplier = multiplier;
-        }
-
-        @Override
-        public OverclockCalculator createCalculator(OverclockCalculator template, GTRecipe recipe) {
-            return super.createCalculator(template.setRecipeEUt(saturatingMultiply(recipe.mEUt, multiplier)), recipe);
-        }
     }
 
     @Override

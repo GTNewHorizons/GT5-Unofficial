@@ -12,7 +12,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
 
-import gregtech.api.objects.overclockdescriber.OverclockDescriber;
+import gregtech.api.recipe.NeiRecipeView;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.util.FieldsAreNonnullByDefault;
 import gregtech.api.util.GTRecipe;
@@ -41,7 +41,7 @@ public class RecipeDisplayInfo {
      * When user looks up usage for machine, NEI will show all the recipes that the machine can process, taking tier of
      * the machine into consideration. This object can be used to show info around overclocked EU/t and duration.
      */
-    public final OverclockDescriber overclockDescriber;
+    public final NeiRecipeView neiRecipeView;
 
     /**
      * Pre-built overclock calculator, used for drawing OC information. Do not calculate it again.
@@ -55,11 +55,11 @@ public class RecipeDisplayInfo {
 
     private final int neiTextColorOverride;
 
-    RecipeDisplayInfo(GTRecipe recipe, RecipeMap<?> recipeMap, OverclockDescriber overclockDescriber,
+    RecipeDisplayInfo(GTRecipe recipe, RecipeMap<?> recipeMap, NeiRecipeView neiRecipeView,
         OverclockCalculator calculator, int descriptionYOffset, int neiTextColorOverride) {
         this.recipe = recipe;
         this.recipeMap = recipeMap;
-        this.overclockDescriber = overclockDescriber;
+        this.neiRecipeView = neiRecipeView;
         this.calculator = calculator;
         this.yPos = descriptionYOffset;
         this.neiTextColorOverride = neiTextColorOverride;
