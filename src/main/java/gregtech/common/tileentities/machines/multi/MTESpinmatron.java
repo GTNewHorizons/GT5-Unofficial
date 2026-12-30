@@ -64,6 +64,11 @@ import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.items.MetaGeneratedTool;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.knob.StructureKnobs;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
 import gregtech.api.recipe.RecipeMap;
@@ -77,13 +82,11 @@ import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.IGTHatchAdder;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.shutdown.ShutDownReason;
 import gregtech.api.util.shutdown.ShutDownReasonRegistry;
 import gregtech.common.blocks.BlockCasings12;
 import gregtech.common.gui.modularui.multiblock.MTESpinmatronGui;
 import gregtech.common.items.MetaGeneratedTool01;
-import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.tools.ToolTurbineHuge;
 import gregtech.common.tools.ToolTurbineLarge;
 import gregtech.common.tools.ToolTurbineNormal;
@@ -113,7 +116,6 @@ public class MTESpinmatron extends MTEExtendedPowerMultiBlockBase<MTESpinmatron>
     public double mode = 1.0; // i think it has to be a double cuz slider. 0 = speed, 1 = normal, 2 = heavy
     public int RP = 0;
     public double speed = BASE_SPEED;
-    public double euMultiplier = 1.0D;
     private final int horizontalOffset = 8; // base offset for tier 1
     private final int verticalOffset = 8; // base offset for tier 2
     private final int depthOffset = 2;
@@ -140,6 +142,34 @@ public class MTESpinmatron extends MTEExtendedPowerMultiBlockBase<MTESpinmatron>
 
     private boolean staticAnimations = false;
     // spotless:off
+
+    private static final Knob<Integer> SPIN_MODE = Knob.ofInt("gregtech:spinmatron_mode", 0, 2);
+    private static final Knob<Boolean> TIER2_FLUID = Knob.ofBoolean("gregtech:spinmatron_tier2_fluid");
+    private static final Knob<Integer> ROTOR_LEVELS = Knob.ofInt("gregtech:spinmatron_rotor_levels", 0, 64);
+    public static final MachineSpec<MTESpinmatron> SPEC = MachineSpec.machineBuilder(MTESpinmatron.class)
+        .knob(SPIN_MODE, machine -> (int) machine.mode)
+        .knob(TIER2_FLUID, machine -> machine.tier2Fluid)
+        .knob(ROTOR_LEVELS, MTESpinmatron::getSumRotorLevels)
+        .knob(Knobs.EXOTIC_ENERGY_HATCH, machine -> !machine.mExoticEnergyHatches.isEmpty() || machine.debugEnergyPresent)
+        .when(Knobs.EXOTIC_ENERGY_HATCH, false, stats -> stats.voltage((machine, knobs) -> GTUtility.roundUpVoltage(knobs.maxInputVoltage())).amperage((machine, knobs) -> 1))
+        .unlimitedTierSkips()
+        .euUsage(BASE_EU_MODIFIER)
+        .when(SPIN_MODE, 0, stats -> stats.speed(LIGHT_MODE_SPEED))
+        .when(SPIN_MODE, 1, stats -> stats.speed(BASE_SPEED))
+        .when(SPIN_MODE, 2, stats -> stats.speed(BASE_SPEED).euUsage(HEAVY_MODE_EU_MULTIPLIER))
+        .parallels((machine, knobs) -> getMaxParallel(knobs, knobs.get(SPIN_MODE) == 2))
+        // the machine overclocks one tier above the energy hatch
+        .recipeRule("gt.spec.spinmatron.overclocks", (machine, knobs, calculator, recipe) -> calculator.setMaxOverclocks(knobs.get(SPIN_MODE) == 2 ? Integer.MAX_VALUE : GTUtility.getTier(knobs.voltage()) - GTUtility.getTier(recipe.mEUt) + 1))
+        .requires("gt.spec.spinmatron.mode", (machine, knobs, recipe) -> {
+            final int spinMode = knobs.get(SPIN_MODE);
+            final int tierDifference = GTUtility.getTier(knobs.voltage()) - GTUtility.getTier(recipe.mEUt);
+            if (spinMode == 0 && tierDifference < LIGHT_MODE_TIER_OFFSET) return CheckRecipeResultRegistry.NO_RECIPE;
+            if (spinMode == 2 && !knobs.get(TIER2_FLUID)) return SimpleCheckRecipeResult.ofFailure("invalidfluidsup");
+        
+            final boolean needsHeavyMode = recipe.getMetadataOrDefault(CentrifugeRecipeKey.INSTANCE, Boolean.FALSE);
+            return needsHeavyMode && spinMode != 2 ? CheckRecipeResultRegistry.NO_RECIPE : CheckRecipeResultRegistry.SUCCESSFUL;
+        })
+        .build();
 
     private static final IStructureDefinition<MTESpinmatron> STRUCTURE_DEFINITION = StructureDefinition.<MTESpinmatron>builder()
         .addShape(
@@ -395,19 +425,13 @@ public class MTESpinmatron extends MTEExtendedPowerMultiBlockBase<MTESpinmatron>
                 new ResourceLocation("gregtech", "spinmatron"),
                 ImmutableMap.<String, Object>builder()
                     .put("slots_per_tier", TURBINE_SLOTS_PER_TIER)
-                    .put("parallels", PARALLELS_PER_ROTOR_LEVEL)
-                    .put("speed", Math.round(BASE_SPEED * 100))
-                    .put("eu_eff", Math.round(BASE_EU_MODIFIER * 100))
                     .put("fluid_per_tier", FLUID_PER_RECIPE_TIER)
                     .put("tier2_mult", TIER2_FLUID_PARALLEL_MULTIPLIER)
-                    .put("light_speed", 100)
                     .put("light_offset", LIGHT_MODE_TIER_OFFSET)
                     .put("heavy_div", HEAVY_MODE_PARALLEL_DIVISOR)
-                    .put("heavy_eu", HEAVY_MODE_EU_MULTIPLIER)
                     .build())
             .addSeparator()
             .addSupportAny()
-            .addUnlimitedTierSkips()
             .addSeparator()
             .addInfo(
                 EnumChatFormatting.DARK_RED + "" + EnumChatFormatting.ITALIC + "" + EnumChatFormatting.BOLD
@@ -445,7 +469,7 @@ public class MTESpinmatron extends MTEExtendedPowerMultiBlockBase<MTESpinmatron>
             .addStructureInfo("")
             .addStructureFooter(StatCollector.translateToLocal("gt.mbtt.structure.rotors_go_in_controller"))
             .addMasterChannel(StatCollector.translateToLocal("channels.gregtech.master.structuretier"))
-            .addSubChannel(GTStructureChannels.BOROGLASS)
+            .addSubChannel(StructureKnobs.GLASS)
             .toolTipFinisher();
         // spotless:on
         return tt;
@@ -562,16 +586,6 @@ public class MTESpinmatron extends MTEExtendedPowerMultiBlockBase<MTESpinmatron>
     }
 
     @Override
-    protected void setProcessingLogicPower(ProcessingLogic logic) {
-        logic.setMaxParallel(getTrueParallel());
-        logic.setUnlimitedTierSkips();
-        if (mExoticEnergyHatches.isEmpty() && !debugEnergyPresent) {
-            logic.setAvailableVoltage(GTUtility.roundUpVoltage(this.getMaxInputVoltage()));
-            logic.setAvailableAmperage(1L);
-        } else super.setProcessingLogicPower(logic);
-    }
-
-    @Override
     protected ProcessingLogic createProcessingLogic() {
         return new ProcessingLogic() {
 
@@ -580,21 +594,8 @@ public class MTESpinmatron extends MTEExtendedPowerMultiBlockBase<MTESpinmatron>
             protected CheckRecipeResult validateRecipe(@NotNull GTRecipe recipe) {
                 final int recipeTier = GTUtility.getTier(recipe.mEUt);
                 amountToDrain = Math.max(1, recipeTier) * FLUID_PER_RECIPE_TIER;
-                euMultiplier = 1;
                 if (!checkFluid(5 * amountToDrain)) return SimpleCheckRecipeResult.ofFailure("invalidfluidsup");
-                if (mode == 0.0 && GTUtility.getTier(getAverageInputVoltage()) - recipeTier < LIGHT_MODE_TIER_OFFSET)
-                    return CheckRecipeResultRegistry.NO_RECIPE;
-                if (mode == 2.0) {
-                    if (!tier2Fluid) return SimpleCheckRecipeResult.ofFailure("invalidfluidsup");
-                    euMultiplier = HEAVY_MODE_EU_MULTIPLIER;
-                }
-
-                if (recipe.getMetadataOrDefault(CentrifugeRecipeKey.INSTANCE, Boolean.FALSE) && mode != 2.0)
-                    return CheckRecipeResultRegistry.NO_RECIPE;
-
                 getSpeed();
-                setSpeedBonus(1.0D / speed);
-                setEuModifier(BASE_EU_MODIFIER * euMultiplier);
                 return super.validateRecipe(recipe);
             }
 
@@ -602,14 +603,6 @@ public class MTESpinmatron extends MTEExtendedPowerMultiBlockBase<MTESpinmatron>
             protected @NotNull CheckRecipeResult onRecipeStart(@NotNull GTRecipe recipe) {
                 setTurbineActive();
                 return super.onRecipeStart(recipe);
-            }
-
-            @NotNull
-            @Override
-            protected OverclockCalculator createOverclockCalculator(@NotNull GTRecipe recipe) { // implements Hatch+1 OC
-                int overclocks = (mode == 2.0) ? Integer.MAX_VALUE
-                    : GTUtility.getTier(getAverageInputVoltage()) - GTUtility.getTier(recipe.mEUt) + 1;
-                return super.createOverclockCalculator(recipe).setMaxOverclocks(overclocks);
             }
         };
     }
@@ -630,6 +623,17 @@ public class MTESpinmatron extends MTEExtendedPowerMultiBlockBase<MTESpinmatron>
 
         Materials material = MetaGeneratedTool.getPrimaryMaterial(aStack);
         return material != null && material.mToolSpeed > 0;
+    }
+
+    private static int getMaxParallel(KnobValues knobs, boolean isHeavy) {
+        int parallels = PARALLELS_PER_ROTOR_LEVEL * knobs.get(ROTOR_LEVELS);
+        if (knobs.get(TIER2_FLUID)) {
+            parallels = (int) Math.floor(parallels * TIER2_FLUID_PARALLEL_MULTIPLIER);
+        }
+        if (isHeavy) {
+            parallels /= HEAVY_MODE_PARALLEL_DIVISOR;
+        }
+        return Math.max(1, parallels);
     }
 
     private int getSumRotorLevels() {
@@ -696,20 +700,6 @@ public class MTESpinmatron extends MTEExtendedPowerMultiBlockBase<MTESpinmatron>
                 setTurbineInactive();
             }
         }
-    }
-
-    @Override
-    public int getMaxParallelRecipes() {
-
-        getRP(); // updates RP
-        int parallels = RP;
-        if (tier2Fluid) {
-            parallels = (int) Math.floor(parallels * TIER2_FLUID_PARALLEL_MULTIPLIER);
-        }
-        if (mode == 2.0) {
-            parallels /= HEAVY_MODE_PARALLEL_DIVISOR;
-        }
-        return parallels > 0 ? parallels : 1; // if its 1, something messed up lol, just a failsafe in case i mess up
     }
 
     @Override

@@ -60,7 +60,10 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.MachineMode;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.knob.StructureKnobs;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.modularui2.GTGuiTextures;
 import gregtech.api.objects.XSTR;
@@ -72,8 +75,6 @@ import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
-import gregtech.common.misc.GTStructureChannels;
 import it.unimi.dsi.fastutil.ints.Int2LongMap;
 import it.unimi.dsi.fastutil.ints.Int2LongOpenHashMap;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
@@ -86,6 +87,8 @@ public class MTEIntegratedOreFactory extends MTEExtendedPowerMultiBlockBase<MTEI
     implements ISurvivalConstructable, ICasingTextureProvider {
 
     private static final long RECIPE_EUT = 30;
+    /** A placed machine has the ore count of the last run. */
+    private static final Knob<Integer> ORE_COUNT = Knob.ofInt("gregtech:ore_factory_ore_count", 1, Integer.MAX_VALUE);
     private static final int LUBRICANT_PER_ORE = 2;
     private static final int WATER_PER_ORE = 200;
     private static final String STRUCTURE_PIECE_MAIN = "main";
@@ -94,16 +97,28 @@ public class MTEIntegratedOreFactory extends MTEExtendedPowerMultiBlockBase<MTEI
     private static final int OFFSET_Y = 6;
     private static final int OFFSET_Z = 1;
 
-    private static final UITexture[] MODE_ICONS = { GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_IOF_MACERATOR, // mac wash
-        // thermal
-        // mac
-        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_IOF_WASHER, // mac wash mac centri
-        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_IOF_CENTRIFUGE, // mac mac centri
-        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_IOF_SIFTER, // mac wash sift
-        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_IOF_BATH, // mac chem mac centri
-        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_IOF_THERMAL, // mac chem thermal mac
-        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_IOF_FORGE, // forge forge simplewash
-    };
+    /** Mode N is {@link ProcessingMode} constant N. */
+    private static final List<MachineMode> MODES = List.of(
+        createOreFactoryMode(0, GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_IOF_MACERATOR),
+        createOreFactoryMode(1, GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_IOF_WASHER),
+        createOreFactoryMode(2, GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_IOF_CENTRIFUGE),
+        createOreFactoryMode(3, GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_IOF_SIFTER),
+        createOreFactoryMode(4, GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_IOF_BATH),
+        createOreFactoryMode(5, GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_IOF_THERMAL),
+        createOreFactoryMode(6, GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_IOF_FORGE));
+
+    public static final MachineSpec<MTEIntegratedOreFactory> SPEC = MachineSpec
+        .machineBuilder(MTEIntegratedOreFactory.class)
+        .modes(MODES)
+        .knob(ORE_COUNT, machine -> machine.maxParallel)
+        .noOverclocks()
+        .setting(
+            "gt.spec.ore_factory.recipe",
+            (machine, knobs, calculator) -> calculator.setRecipeEUt(RECIPE_EUT)
+                .setDuration(getRecipeTickTime(ProcessingMode.fromOrdinal(MODES.indexOf(knobs.mode())))))
+        .parallels(
+            (machine, knobs) -> Math.min(GTUtility.safeInt(knobs.maxInputEu() / RECIPE_EUT), knobs.get(ORE_COUNT)))
+        .build();
 
     private static final IStructureDefinition<MTEIntegratedOreFactory> STRUCTURE_DEFINITION = StructureDefinition
         .<MTEIntegratedOreFactory>builder()
@@ -161,7 +176,6 @@ public class MTEIntegratedOreFactory extends MTEExtendedPowerMultiBlockBase<MTEI
             Materials.GraniteRed.getDust(1)));
 
     private ItemStack[] midProduct;
-    private ProcessingMode mode = ProcessingMode.MAC_WASH_THERMAL_MAC;
     private boolean doesVoidStone = false;
     private final XSTR random = new XSTR();
 
@@ -349,7 +363,7 @@ public class MTEIntegratedOreFactory extends MTEExtendedPowerMultiBlockBase<MTEI
         }
         midProduct = tOres.toArray(new ItemStack[0]);
 
-        switch (mode) {
+        switch (getProcessingMode()) {
             case MAC_WASH_THERMAL_MAC -> {
                 macerate(isOre);
                 wash(isCrushedOre);
@@ -397,7 +411,7 @@ public class MTEIntegratedOreFactory extends MTEExtendedPowerMultiBlockBase<MTEI
         this.mEfficiency = 10000 - (getIdealStatus() - getRepairStatus()) * 1000;
         this.mEfficiencyIncrease = 10000;
         this.mOutputItems = midProduct;
-        this.mMaxProgresstime = getRecipeTickTime(this.mode);
+        this.mMaxProgresstime = getRecipeTickTime(getProcessingMode());
         this.lEUt = fixedEUt;
 
         lastParallel = effectiveParallel;
@@ -413,11 +427,6 @@ public class MTEIntegratedOreFactory extends MTEExtendedPowerMultiBlockBase<MTEI
             || isThermal.contains(id)
             || isCrushedOre.contains(id)
             || isOre.contains(id);
-    }
-
-    @Override
-    protected ProcessingLogic createProcessingLogic() {
-        return new ProcessingLogic().setMaxParallelSupplier(this::getTrueParallel);
     }
 
     @Override
@@ -627,12 +636,6 @@ public class MTEIntegratedOreFactory extends MTEExtendedPowerMultiBlockBase<MTEI
         midProduct = midProductList.toArray(new ItemStack[0]);
     }
 
-    // needed for MTEMultiBlockBase WAILA parallel tag to work
-    @Override
-    public int getMaxParallelRecipes() {
-        return maxParallel;
-    }
-
     // Parallels are automatical
     @Override
     public boolean supportsPowerPanel() {
@@ -685,7 +688,7 @@ public class MTEIntegratedOreFactory extends MTEExtendedPowerMultiBlockBase<MTEI
             .addInputHatch("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_stainless_steel_casing"), 1)
             .addOutputBus("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_stainless_steel_casing"), 1)
             .addStructureInfo("")
-            .addSubChannel(GTStructureChannels.BOROGLASS)
+            .addSubChannel(StructureKnobs.GLASS)
             .toolTipFinisher();
         return tt;
     }
@@ -711,7 +714,7 @@ public class MTEIntegratedOreFactory extends MTEExtendedPowerMultiBlockBase<MTEI
                 .encode("GT5U.infodata.integrated_ore_factory.parallelism", getMaxParallelRecipes()));
         info.add(IGregTechDeviceInformation.encode("GT5U.machines.oreprocessor.void", doesVoidStone));
         info.add("GT5U.multiblock.runningMode");
-        info.addAll(getDisplayMode(mode));
+        info.addAll(getDisplayMode(getProcessingMode()));
         return info.toArray(new String[0]);
     }
 
@@ -742,8 +745,8 @@ public class MTEIntegratedOreFactory extends MTEExtendedPowerMultiBlockBase<MTEI
             GTUtility.sendChatTrans(aPlayer, "GT5U.machines.oreprocessor.void", doesVoidStone);
             return;
         }
-        mode = mode.next();
-        GTUtility.sendChatTrans(aPlayer, "GT5U.MULTI_MACHINE_CHANGE", getDisplayModeComponent(mode));
+        setMachineMode(nextMachineMode());
+        GTUtility.sendChatTrans(aPlayer, "GT5U.MULTI_MACHINE_CHANGE", getDisplayModeComponent(getProcessingMode()));
     }
 
     /**
@@ -765,36 +768,30 @@ public class MTEIntegratedOreFactory extends MTEExtendedPowerMultiBlockBase<MTEI
         return result;
     }
 
-    @Override
-    public int getMachineMode() {
-        return mode.ordinal();
+    private ProcessingMode getProcessingMode() {
+        return ProcessingMode.fromOrdinal(getMachineMode());
     }
 
-    @Override
-    public void setMachineMode(int idx) {
-        mode = ProcessingMode.fromOrdinal(idx);
-    }
-
-    @Override
-    public String getMachineModeName() {
-        return String.join("\n", getDisplayMode(mode));
-    }
-
-    @Override
-    protected @NotNull MTEMultiBlockBaseGui<?> getGui() {
-        return super.getGui().withMachineModeIcons(MODE_ICONS);
+    private static MachineMode createOreFactoryMode(int index, UITexture icon) {
+        return new MachineMode(null, "gt.spec.ore_factory.mode." + index, icon);
     }
 
     @Override
     public void loadNBTData(NBTTagCompound aNBT) {
-        mode = ProcessingMode.fromOrdinal(aNBT.getInteger("mode"));
         doesVoidStone = aNBT.getBoolean("doesVoidStone");
         super.loadNBTData(aNBT);
     }
 
+    // TODO remove after 2.10
+    @Override
+    protected void migrateMachineModeNBT(NBTTagCompound aNBT) {
+        if (!aNBT.hasKey("mode")) return;
+        aNBT.setInteger("machineMode", aNBT.getInteger("mode"));
+        aNBT.removeTag("mode");
+    }
+
     @Override
     public void saveNBTData(NBTTagCompound aNBT) {
-        aNBT.setInteger("mode", mode.ordinal());
         aNBT.setBoolean("doesVoidStone", doesVoidStone);
         super.saveNBTData(aNBT);
     }
@@ -817,7 +814,9 @@ public class MTEIntegratedOreFactory extends MTEExtendedPowerMultiBlockBase<MTEI
     @Override
     public void getExtraWailaNBT(EntityPlayerMP player, TileEntity tile, NBTTagCompound tag, World world, int x, int y,
         int z) {
-        tag.setInteger("machineMode", mode.ordinal());
+        // getExtraWailaBody() writes one line per step of the mode
+        tag.removeTag("modeKey");
+        tag.setInteger("machineMode", getMachineMode());
         tag.setBoolean("doesVoidStone", doesVoidStone);
     }
 
@@ -848,10 +847,6 @@ public class MTEIntegratedOreFactory extends MTEExtendedPowerMultiBlockBase<MTEI
                 return VALUES[ordinal];
             }
             return ProcessingMode.MAC_WASH_THERMAL_MAC;
-        }
-
-        public ProcessingMode next() {
-            return fromOrdinal(this.ordinal() + 1);
         }
     }
 

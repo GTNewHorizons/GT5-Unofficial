@@ -21,16 +21,11 @@ import static gregtech.api.util.GTStructureUtility.ofFrame;
 import java.util.ArrayList;
 import java.util.List;
 
-import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
-import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
-
-import org.jetbrains.annotations.NotNull;
 
 import com.google.common.collect.ImmutableMap;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
@@ -47,29 +42,48 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
-import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.recipe.metadata.CentrifugeRecipeKey;
 import gregtech.api.render.RenderOverlay;
 import gregtech.api.structure.error.StructureError;
-import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.GTUtilityClient;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.common.pollution.PollutionConfig;
 import gtPlusPlus.core.material.MaterialsAlloy;
-import mcp.mobius.waila.api.IWailaConfigHandler;
-import mcp.mobius.waila.api.IWailaDataAccessor;
 
 @IMetaTileEntity.SkipGenerateDescription
 public class MTEIndustrialCentrifuge extends MTEExtendedPowerMultiBlockBase<MTEIndustrialCentrifuge>
     implements ISurvivalConstructable, ICasingTextureProvider {
 
     private static final String MOMENTUM_NBT = "momentum";
+
+    private static final double EU_EFFICIENCY = 0.9D;
+    private static final double MOMENTUM_MAX = 100D;
+    // momentum grows while the centrifuge runs
+    private static final Knob<Integer> MOMENTUM = Knob
+        .ofInt("gregtech:centrifuge_momentum", 0, (int) MOMENTUM_MAX, momentum -> momentum + "%");
+    public static final MachineSpec<MTEIndustrialCentrifuge> SPEC = MachineSpec
+        .machineBuilder(MTEIndustrialCentrifuge.class)
+        .knob(MOMENTUM, machine -> machine.momentum)
+        .euUsage(EU_EFFICIENCY)
+        .speed((machine, knobs) -> getSpeedWithMomentum(knobs.get(MOMENTUM)))
+        .parallels(
+            (machine,
+                knobs) -> (int) (getParallelsPerTier(knobs.get(MOMENTUM)) * GTUtility.getTier(knobs.maxInputVoltage())))
+        .requires(
+            "gt.spec.centrifuge.no_heavy_recipes",
+            (machine, knobs, recipe) -> recipe.getMetadataOrDefault(CentrifugeRecipeKey.INSTANCE, Boolean.FALSE)
+                ? CheckRecipeResultRegistry.NO_RECIPE
+                : CheckRecipeResultRegistry.SUCCESSFUL)
+        .showInWaila(MOMENTUM)
+        .build();
+
     private static IStructureDefinition<MTEIndustrialCentrifuge> STRUCTURE_DEFINITION = null;
     private static final String STRUCTURE_PIECE_MAIN = "main";
     protected final List<RenderOverlay.OverlayTicket> overlayTickets = new ArrayList<>();
@@ -81,9 +95,6 @@ public class MTEIndustrialCentrifuge extends MTEExtendedPowerMultiBlockBase<MTEI
     private static final int BASE_PARALLEL_PER_TIER = 4;
     private static final double SPEED = 2.0D;
     private static final double EXTRA_SPEED = 1.0D;
-    private static final double EU_EFFICIENCY = 0.9D;
-
-    private static final double MOMENTUM_MAX = 100D;
 
     private static final int TICKS_FOR_MOMENTUM_DECAY = 5;
     private static final int MOMENTUM_DECAY_AMOUNT = 2;
@@ -193,11 +204,6 @@ public class MTEIndustrialCentrifuge extends MTEExtendedPowerMultiBlockBase<MTEI
             .addMarkdown(
                 new ResourceLocation("gregtech", "industrial-centrifuge"),
                 ImmutableMap.<String, Object>builder()
-                    .put("base_parallels", (int) getParallelsPerTier(0))
-                    .put("max_parallels", (int) getParallelsPerTier((int) MOMENTUM_MAX))
-                    .put("min_speed", (1.0D / getSpeedWithMomentum(0)) * 100)
-                    .put("max_speed", (1.0D / getSpeedWithMomentum((int) MOMENTUM_MAX)) * 100)
-                    .put("eu_eff", EU_EFFICIENCY * 100)
                     .put("momentum_max", MOMENTUM_MAX)
                     .put("momentum_gain", MOMENTUM_GAIN_PER_SEC)
                     .put("momentum_decay", MOMENTUM_DECAY_PER_SEC)
@@ -217,33 +223,8 @@ public class MTEIndustrialCentrifuge extends MTEExtendedPowerMultiBlockBase<MTEI
         return tt;
     }
 
-    @Override
-    protected ProcessingLogic createProcessingLogic() {
-        return new ProcessingLogic() {
-
-            @Override
-            protected @NotNull CheckRecipeResult validateRecipe(@NotNull GTRecipe recipe) {
-                // ensures heavy mode recipes cannot run
-                if (recipe.getMetadataOrDefault(CentrifugeRecipeKey.INSTANCE, Boolean.FALSE))
-                    return CheckRecipeResultRegistry.NO_RECIPE;
-                return super.validateRecipe(recipe);
-            }
-        }.setEuModifier(EU_EFFICIENCY)
-            .setSpeedBonusSupplier(this::getSpeedWithMomentum)
-            .setMaxParallelSupplier(this::getTrueParallel);
-    }
-
-    private double getSpeedWithMomentum() {
-        return getSpeedWithMomentum(momentum);
-    }
-
     private static double getSpeedWithMomentum(int momentum) {
-        return 1.0D / (SPEED + EXTRA_SPEED * momentum / MOMENTUM_MAX);
-    }
-
-    @Override
-    public int getMaxParallelRecipes() {
-        return (int) (getParallelsPerTier(momentum) * GTUtility.getTier(this.getMaxInputVoltage()));
+        return SPEED + EXTRA_SPEED * momentum / MOMENTUM_MAX;
     }
 
     public static double getParallelsPerTier(int momentum) {
@@ -387,19 +368,5 @@ public class MTEIndustrialCentrifuge extends MTEExtendedPowerMultiBlockBase<MTEI
     @Override
     public boolean supportsBatchMode() {
         return true;
-    }
-
-    @Override
-    public void getExtraWailaNBT(EntityPlayerMP player, TileEntity tile, NBTTagCompound tag, World world, int x, int y,
-        int z) {
-        tag.setInteger("momentum", momentum);
-    }
-
-    @Override
-    public void getExtraWailaBody(ItemStack itemStack, List<String> list, NBTTagCompound tag,
-        IWailaDataAccessor accessor, IWailaConfigHandler config) {
-        list.add(
-            StatCollector
-                .translateToLocalFormatted("GT5U.Centrifuge.momentum", formatNumber(tag.getInteger("momentum"))));
     }
 }

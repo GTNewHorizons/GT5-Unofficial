@@ -11,24 +11,16 @@ import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
 import static gregtech.api.util.GTStructureUtility.ofFrame;
 
 import java.util.Arrays;
-import java.util.Collection;
 import java.util.List;
 
-import javax.annotation.Nonnull;
-
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
-import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
-
-import org.jetbrains.annotations.NotNull;
 
 import com.google.common.collect.ImmutableMap;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
@@ -42,29 +34,28 @@ import gregtech.api.enums.Materials;
 import gregtech.api.enums.MetaTileEntityIDs;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.Textures;
-import gregtech.api.gui.modularui.GTUITextures;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.MachineMode;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.knob.StructureKnobs;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchMagnet;
 import gregtech.api.modularui2.GTGuiTextures;
-import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
-import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.recipe.check.SimpleCheckRecipeResult;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrorRegistry;
-import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.common.blocks.BlockCasings10;
-import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import gregtech.common.items.MetaGeneratedItem01;
-import gregtech.common.misc.GTStructureChannels;
 
 @IMetaTileEntity.SkipGenerateDescription
 public class MTEIndustrialElectromagneticSeparator
@@ -80,13 +71,13 @@ public class MTEIndustrialElectromagneticSeparator
         Tengam(256, 0.5D, 2.5D, true);
 
         final int maxParallel;
-        final double euModifier, speedBoost;
+        final double euModifier, speed;
         final boolean supportsExotic;
 
-        MagnetTiers(int maxParallel, double euModifier, double speedBoost, boolean supportsExotic) {
+        MagnetTiers(int maxParallel, double euModifier, double speed, boolean supportsExotic) {
             this.maxParallel = maxParallel;
             this.euModifier = euModifier;
-            this.speedBoost = 1.0D / speedBoost;
+            this.speed = speed;
             this.supportsExotic = supportsExotic;
         }
 
@@ -94,7 +85,7 @@ public class MTEIndustrialElectromagneticSeparator
             String tooltip = StatCollector.translateToLocalFormatted(
                 "gt.magnet.tooltip.base",
                 EnumChatFormatting.LIGHT_PURPLE,
-                Math.round((1F / m.speedBoost * 100) - 100),
+                Math.round(m.speed * 100 - 100),
                 EnumChatFormatting.DARK_PURPLE,
                 Math.round(m.euModifier * 100),
                 EnumChatFormatting.AQUA,
@@ -117,10 +108,37 @@ public class MTEIndustrialElectromagneticSeparator
     private MTEHatchMagnet mMagHatch = null;
     private MagnetTiers magnetTier = null;
 
-    private static final int MACHINEMODE_SEPARATOR = 0;
-    private static final int MACHINEMODE_POLARIZER = 1;
+    private static final MachineMode SEPARATOR = new MachineMode(
+        RecipeMaps.electroMagneticSeparatorRecipes,
+        "GT5U.INDUSTRIAL_ELECTROMAGNETIC_SEPARATOR.mode.0",
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_SEPARATOR);
+    private static final MachineMode POLARIZER = new MachineMode(
+        RecipeMaps.polarizerRecipes,
+        "GT5U.INDUSTRIAL_ELECTROMAGNETIC_SEPARATOR.mode.1",
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_POLARIZER);
 
     private static final String STRUCTURE_PIECE_MAIN = "main";
+
+    private static final Knob<MagnetTiers> MAGNET = Knob
+        .ofValuesOrNone("gregtech:electromagnet", () -> Arrays.asList(MagnetTiers.values()), MagnetTiers::name);
+    public static final MachineSpec<MTEIndustrialElectromagneticSeparator> SPEC = MachineSpec
+        .machineBuilder(MTEIndustrialElectromagneticSeparator.class)
+        .modes(SEPARATOR, POLARIZER)
+        .knob(MAGNET, MTEIndustrialElectromagneticSeparator::findMagnet)
+        .knob(Knobs.EXOTIC_ENERGY_HATCH, machine -> !machine.mExoticEnergyHatches.isEmpty())
+        .euUsage((machine, knobs) -> knobs.get(MAGNET) == null ? 1 : knobs.get(MAGNET).euModifier)
+        .speed((machine, knobs) -> knobs.get(MAGNET) == null ? 1 : knobs.get(MAGNET).speed)
+        .parallels((machine, knobs) -> knobs.get(MAGNET) == null ? 1 : knobs.get(MAGNET).maxParallel)
+        .requires("gt.spec.electromagnetic_separator.magnet", (machine, knobs, recipe) -> {
+            final MagnetTiers magnet = knobs.get(MAGNET);
+            if (magnet == null) return SimpleCheckRecipeResult.ofFailure("electromagnet_missing");
+            if (knobs.get(Knobs.EXOTIC_ENERGY_HATCH) && !magnet.supportsExotic) {
+                return SimpleCheckRecipeResult.ofFailure("electromagnet_insufficient");
+            }
+            return CheckRecipeResultRegistry.SUCCESSFUL;
+        })
+        .build();
+
     private static final IStructureDefinition<MTEIndustrialElectromagneticSeparator> STRUCTURE_DEFINITION = StructureDefinition
         .<MTEIndustrialElectromagneticSeparator>builder()
         .addShape(
@@ -217,7 +235,7 @@ public class MTEIndustrialElectromagneticSeparator
             .addInputBus("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_casing"), 1)
             .addOutputBus("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_casing"), 1)
             .addStructureInfo("")
-            .addSubChannel(GTStructureChannels.BOROGLASS)
+            .addSubChannel(StructureKnobs.GLASS)
             .toolTipFinisher();
         // spotless:on
         return tt;
@@ -262,42 +280,7 @@ public class MTEIndustrialElectromagneticSeparator
 
     @Override
     protected ProcessingLogic createProcessingLogic() {
-        return new ProcessingLogic() {
-
-            @NotNull
-            @Override
-            protected CheckRecipeResult validateRecipe(@Nonnull GTRecipe recipe) {
-                findMagnet();
-                if (magnetTier != null) {
-                    if (!mExoticEnergyHatches.isEmpty() && !magnetTier.supportsExotic)
-                        return SimpleCheckRecipeResult.ofFailure("electromagnet_insufficient");
-                    euModifier = magnetTier.euModifier;
-                    speedBoost = magnetTier.speedBoost;
-                    return CheckRecipeResultRegistry.SUCCESSFUL;
-                }
-                return SimpleCheckRecipeResult.ofFailure("electromagnet_missing");
-            }
-        }.noRecipeCaching()
-            .setMaxParallelSupplier(this::getTrueParallel);
-    }
-
-    @Override
-    public int getMaxParallelRecipes() {
-        findMagnet();
-        if (magnetTier != null) return magnetTier.maxParallel;
-        return 1;
-    }
-
-    @Override
-    public RecipeMap<?> getRecipeMap() {
-        return (machineMode == MACHINEMODE_POLARIZER) ? RecipeMaps.polarizerRecipes
-            : RecipeMaps.electroMagneticSeparatorRecipes;
-    }
-
-    @Nonnull
-    @Override
-    public Collection<RecipeMap<?>> getAvailableRecipeMaps() {
-        return Arrays.asList(RecipeMaps.polarizerRecipes, RecipeMaps.electroMagneticSeparatorRecipes);
+        return new ProcessingLogic().noRecipeCaching();
     }
 
     @Override
@@ -305,18 +288,15 @@ public class MTEIndustrialElectromagneticSeparator
         return -10;
     }
 
+    // TODO remove after 2.10
     @Override
-    public void loadNBTData(NBTTagCompound aNBT) {
-        if (aNBT.hasKey("polarizerMode")) {
-            machineMode = aNBT.getBoolean("polarizerMode") ? MACHINEMODE_POLARIZER : MACHINEMODE_SEPARATOR;
-            aNBT.removeTag("polarizerMode");
-        }
-        super.loadNBTData(aNBT);
-    }
-
-    @Override
-    public boolean supportsMachineModeSwitch() {
-        return true;
+    protected void migrateMachineModeNBT(NBTTagCompound aNBT) {
+        if (!aNBT.hasKey("polarizerMode")) return;
+        aNBT.setInteger(
+            "machineMode",
+            SPEC.modes()
+                .indexOf(aNBT.getBoolean("polarizerMode") ? POLARIZER : SEPARATOR));
+        aNBT.removeTag("polarizerMode");
     }
 
     @Override
@@ -328,26 +308,9 @@ public class MTEIndustrialElectromagneticSeparator
     }
 
     @Override
-    public void setMachineModeIcons() {
-        machineModeIcons.add(GTUITextures.OVERLAY_BUTTON_MACHINEMODE_SEPARATOR);
-        machineModeIcons.add(GTUITextures.OVERLAY_BUTTON_MACHINEMODE_POLARIZER);
-    }
-
-    @Override
-    public String getMachineModeKey() {
-        return "GT5U.INDUSTRIAL_ELECTROMAGNETIC_SEPARATOR.mode." + machineMode;
-    }
-
-    @Override
     public void clearHatches() {
         super.clearHatches();
         mExoticEnergyHatches.clear();
-    }
-
-    @Override
-    public void getExtraWailaNBT(EntityPlayerMP player, TileEntity tile, NBTTagCompound tag, World world, int x, int y,
-        int z) {
-        tag.setString("mode", getMachineModeName());
     }
 
     @Override
@@ -365,7 +328,7 @@ public class MTEIndustrialElectromagneticSeparator
         return true;
     }
 
-    private void findMagnet() {
+    private MagnetTiers findMagnet() {
         magnetTier = null;
         if (mMagHatch != null) {
             ItemStack aSlot = mMagHatch.getStackInSlot(0);
@@ -381,6 +344,7 @@ public class MTEIndustrialElectromagneticSeparator
             }
 
         }
+        return magnetTier;
     }
 
     public static boolean isValidElectromagnet(ItemStack aMagnet) {
@@ -401,12 +365,5 @@ public class MTEIndustrialElectromagneticSeparator
             }
         }
         return false;
-    }
-
-    @Override
-    protected @NotNull MTEMultiBlockBaseGui<?> getGui() {
-        return new MTEMultiBlockBaseGui<>(this).withMachineModeIcons(
-            GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_SEPARATOR,
-            GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_POLARIZER);
     }
 }

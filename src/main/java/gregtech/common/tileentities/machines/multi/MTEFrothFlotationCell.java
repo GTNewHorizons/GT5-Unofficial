@@ -25,7 +25,6 @@ import net.minecraftforge.oredict.OreDictionary;
 
 import org.jetbrains.annotations.NotNull;
 
-import com.google.common.collect.ImmutableMap;
 import com.gtnewhorizon.gtnhlib.item.ItemStackNBT;
 import com.gtnewhorizon.structurelib.alignment.IAlignmentLimits;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
@@ -44,6 +43,7 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
@@ -85,6 +85,11 @@ public class MTEFrothFlotationCell extends MTEExtendedPowerMultiBlockBase<MTEFro
         { "           ", "  BB       ", "           ", " DWWWWWWWD ", " CCCCCCCCC " },
         { "           ", "           ", "           ", "  DDWWWDD  ", "  CCCCCCC  " },
         { "           ", "           ", "           ", "    DDD    ", "   CCCCC   " } };
+
+    public static final MachineSpec<MTEFrothFlotationCell> SPEC = MachineSpec
+        .machineBuilder(MTEFrothFlotationCell.class)
+        .perfectOverclocks()
+        .build();
 
     private static final IStructureDefinition<MTEFrothFlotationCell> STRUCTURE_DEFINITION = StructureDefinition
         .<MTEFrothFlotationCell>builder()
@@ -133,9 +138,7 @@ public class MTEFrothFlotationCell extends MTEExtendedPowerMultiBlockBase<MTEFro
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.flotation_cell"))
-            .addMarkdown(
-                new ResourceLocation("gregtech", "froth-flotation-cell"),
-                ImmutableMap.<String, Object>builder().build())
+            .addMarkdown(new ResourceLocation("gregtech", "froth-flotation-cell"))
             .addPollutionAmount(getPollutionPerSecond(null))
             .beginStructureBlock(11, 5, 11, false)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_2nd_layer"))
@@ -279,7 +282,7 @@ public class MTEFrothFlotationCell extends MTEExtendedPowerMultiBlockBase<MTEFro
                 }
                 return null;
             }
-        }.enablePerfectOverclock();
+        };
     }
 
     /*

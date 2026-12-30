@@ -55,14 +55,15 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.knob.StructureKnobs;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.structure.error.StructureError;
-import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.pollution.PollutionConfig;
 import gregtech.common.tileentities.machines.IDualInputHatch;
 import gtPlusPlus.core.util.minecraft.ItemUtils;
@@ -97,6 +98,23 @@ public class MTEIndustrialMacerator extends MTEExtendedPowerMultiBlockBase<MTEIn
     private static final double SPEED_T1 = 1.6D;
     private static final double SPEED_T2 = SPEED_T1 * (2 * 2);
 
+    private static final Knob<Boolean> UPGRADE_CHIP = Knob.ofBoolean("gregtech:maceration_upgrade_chip")
+        .inItem("gt.knob.place.controller", chip -> chip ? GregtechItemList.Maceration_Upgrade_Chip.get(1) : null);
+    public static final MachineSpec<MTEIndustrialMacerator> SPEC = MachineSpec
+        .machineBuilder(MTEIndustrialMacerator.class)
+        .knob(UPGRADE_CHIP, machine -> machine.controllerTier == 2)
+        .when(
+            UPGRADE_CHIP,
+            false,
+            stats -> stats.speed(SPEED_T1)
+                .parallelsPerVoltageTierFromLv(PARALLEL_T1))
+        .when(
+            UPGRADE_CHIP,
+            true,
+            stats -> stats.speed(SPEED_T2)
+                .parallelsPerVoltageTierFromLv(PARALLEL_T2))
+        .build();
+
     // Lazy allocation since GTPP blocks are not loaded during init
     private static IStructureDefinition<MTEIndustrialMacerator> STRUCTURE_DEFINITION = null;
 
@@ -120,8 +138,6 @@ public class MTEIndustrialMacerator extends MTEExtendedPowerMultiBlockBase<MTEIn
             .addMarkdown(
                 new ResourceLocation("gregtech", "industrial-maceration-stack"),
                 ImmutableMap.<String, Object>builder()
-                    .put("parallel_base", PARALLEL_T1)
-                    .put("speed_base", SPEED_T1 * 100)
                     .put(
                         "chip",
                         GregtechItemList.Maceration_Upgrade_Chip.get(1)
@@ -147,7 +163,7 @@ public class MTEIndustrialMacerator extends MTEExtendedPowerMultiBlockBase<MTEIn
             .addCasing("6", Casings.GrateMachineCasing.getLocalizedName(), false)
             .addStructureInfo("")
             .addMasterChannel(StatCollector.translateToLocal("channels.gregtech.master.structuretier"))
-            .addSubChannel(GTStructureChannels.BOROGLASS)
+            .addSubChannel(StructureKnobs.GLASS)
             .toolTipFinisher();
         return tt;
     }
@@ -406,16 +422,7 @@ public class MTEIndustrialMacerator extends MTEExtendedPowerMultiBlockBase<MTEIn
 
     @Override
     protected ProcessingLogic createProcessingLogic() {
-        return new ProcessingLogic().noRecipeCaching()
-            .setMaxParallelSupplier(this::getTrueParallel)
-            .setSpeedBonusSupplier(this::getSpeedBonus);
-    }
-
-    @Override
-    public int getMaxParallelRecipes() {
-        final long tVoltage = getMaxInputVoltage();
-        final byte tTier = (byte) Math.max(1, GTUtility.getTier(tVoltage));
-        return Math.max(1, (controllerTier == 1 ? PARALLEL_T1 : PARALLEL_T2) * tTier);
+        return new ProcessingLogic().noRecipeCaching();
     }
 
     @Override
@@ -490,9 +497,5 @@ public class MTEIndustrialMacerator extends MTEExtendedPowerMultiBlockBase<MTEIn
         if (b == Casings.MacerationStackCasing.getBlock() && m == Casings.MacerationStackCasing.getBlockMeta())
             return 2;
         return null;
-    }
-
-    public double getSpeedBonus() {
-        return 1.0D / (structureTier == 2 ? SPEED_T2 : SPEED_T1);
     }
 }
