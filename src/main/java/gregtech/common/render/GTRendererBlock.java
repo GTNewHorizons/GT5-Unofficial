@@ -50,6 +50,7 @@ import gregtech.api.render.RenderOverlay;
 import gregtech.api.render.SBRContextHolder;
 import gregtech.api.util.GTUtility;
 import gregtech.common.blocks.BlockMachines;
+import gregtech.common.blocks.BlockModificationTableTop;
 import gregtech.mixin.interfaces.accessors.TesselatorAccessor;
 
 @ThreadSafeISBRH(perThread = true)
@@ -363,6 +364,10 @@ public class GTRendererBlock implements ISimpleBlockRenderingHandler {
     @Override
     public boolean renderWorldBlock(IBlockAccess aWorld, int aX, int aY, int aZ, Block aBlock, int aModelID,
         RenderBlocks aRenderer) {
+        if (aBlock instanceof BlockModificationTableTop) {
+            return aRenderer.hasOverrideBlockTexture()
+                && renderWorldBlock(aWorld, aX, aY - 1, aZ, GregTechAPI.sBlockMachines, aModelID, aRenderer);
+        }
         final ISBRWorldContext ctx = sbrContextHolder.getSBRWorldContext(aX, aY, aZ, aBlock, aModelID, aRenderer);
         final boolean b = renderInWorld(aWorld, aX, aY, aZ, aBlock, ctx);
         ctx.doCleanup();

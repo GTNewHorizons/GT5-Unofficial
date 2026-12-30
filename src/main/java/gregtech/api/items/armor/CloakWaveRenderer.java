@@ -42,7 +42,6 @@ public final class CloakWaveRenderer {
     private static final float GLOW_B = 1.0F;
     private static final float FRONT_START = -GRADIENT - 0.25F;
     private static final float FRONT_END = 2.3F;
-    private static final short[] NO_FRAME_COLOR = { -1 };
     private static final float TILT_REACH = 0.2F;
     private static final float[] BODY_HEIGHTS = { 0.0F, 2.1F };
     private static final float[][] SLOT_HEIGHTS = { { 1.4F, 2.15F }, { 0.65F, 2.1F }, { 0.3F, 1.6F },
@@ -164,7 +163,7 @@ public final class CloakWaveRenderer {
         }
 
         if (heights[0] > front + GRADIENT + TILT_REACH) return;
-        if (model instanceof ModelMechArmor mech) mech.setColor(NO_FRAME_COLOR);
+        if (model instanceof ModelMechArmor mech) mech.hideOverlays();
 
         GL11.glEnable(GL11.GL_CLIP_PLANE1);
         GL11.glEnable(GL11.GL_CULL_FACE);

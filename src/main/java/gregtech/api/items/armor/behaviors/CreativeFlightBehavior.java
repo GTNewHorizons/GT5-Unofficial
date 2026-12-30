@@ -12,6 +12,8 @@ public class CreativeFlightBehavior implements IArmorBehavior {
 
     public static final CreativeFlightBehavior INSTANCE = new CreativeFlightBehavior();
 
+    private static final double ENERGY_PER_TICK = 75;
+
     protected CreativeFlightBehavior() {/**/}
 
     @Override
@@ -23,7 +25,7 @@ public class CreativeFlightBehavior implements IArmorBehavior {
     public void onArmorTick(@NotNull ArmorContext context) {
         EntityPlayer player = context.getPlayer();
 
-        boolean hasEnergy = !player.capabilities.isFlying || context.drainEnergy(75);
+        boolean hasEnergy = !player.capabilities.isFlying || context.drainEnergy(ENERGY_PER_TICK);
 
         if (hasEnergy) {
             player.fallDistance = 0;
@@ -33,7 +35,8 @@ public class CreativeFlightBehavior implements IArmorBehavior {
                 player.sendPlayerAbilities();
             }
 
-            if (context.isBehaviorActive(Levitation)) {
+            if (context.isBehaviorActive(Levitation) && context.getArmorState()
+                .canDrainEnergy(ENERGY_PER_TICK)) {
                 player.capabilities.isFlying = true;
             }
         } else if (!player.capabilities.isCreativeMode) {

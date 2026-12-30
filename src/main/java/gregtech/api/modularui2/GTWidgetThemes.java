@@ -63,6 +63,15 @@ public final class GTWidgetThemes {
         .defaultHoverTheme(null)
         .register();
 
+    public static WidgetThemeKey<WidgetTheme> MODIFICATION_TABLE_LABEL = registerThemedTexture(
+        "modificationTableLabel");
+    public static WidgetThemeKey<WidgetTheme> MODIFICATION_TABLE_LABEL_DISABLED = registerThemedTexture(
+        "modificationTableLabelDisabled");
+    public static WidgetThemeKey<WidgetTheme> MODIFICATION_TABLE_BUTTON_DANGER = registerThemedButton(
+        "modificationTableButtonDanger");
+    public static WidgetThemeKey<WidgetTheme> MODIFICATION_TABLE_BUTTON_ON = registerThemedButton(
+        "modificationTableButtonOn");
+
     public static WidgetThemeKey<WidgetTheme> BACKGROUND_POPUP = registerThemedTexture("backgroundPopup");
     public static WidgetThemeKey<WidgetTheme> BACKGROUND_TITLE = registerThemedTexture("backgroundTitle");
     public static WidgetThemeKey<WidgetTheme> BACKGROUND_COLOR_SWATCH = registerThemedTexture("backgroundColorSwatch");

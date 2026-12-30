@@ -10,7 +10,9 @@ import static tectech.Reference.MODID;
 
 import java.util.stream.IntStream;
 
+import com.cleanroommc.modularui.api.GuiAxis;
 import com.cleanroommc.modularui.drawable.ColorType;
+import com.cleanroommc.modularui.drawable.TabTexture;
 import com.cleanroommc.modularui.drawable.UITexture;
 
 import bartworks.MainMod;
@@ -2455,6 +2457,244 @@ public final class GTGuiTextures {
         .build();
 
     // endregion machine modes
+
+    public static final UITexture MODIFICATION_TABLE_BACKGROUND = UITexture.builder()
+        .location(GregTech.ID, "gui/modification_table/background")
+        .imageSize(198, 203)
+        .adaptable(4)
+        .canApplyTheme()
+        .name(GTTextureIds.BACKGROUND_MODIFICATION_TABLE)
+        .build();
+    public static final UITexture MODIFICATION_TABLE_POPUP = UITexture.builder()
+        .location(GregTech.ID, "gui/modification_table/popup")
+        .imageSize(195, 136)
+        .adaptable(4)
+        .canApplyTheme()
+        .name(GTTextureIds.BACKGROUND_POPUP_MODIFICATION_TABLE)
+        .build();
+    public static final UITexture MODIFICATION_TABLE_TITLE = UITexture.builder()
+        .location(GregTech.ID, "gui/modification_table/title")
+        .imageSize(28, 28)
+        .adaptable(4)
+        .canApplyTheme()
+        .name(GTTextureIds.BACKGROUND_TITLE_MODIFICATION_TABLE)
+        .build();
+    public static final UITexture MODIFICATION_TABLE_LABEL = UITexture.builder()
+        .location(GregTech.ID, "gui/modification_table/label")
+        .imageSize(15, 11)
+        .nonOpaque()
+        .adaptable(7, 0)
+        .canApplyTheme()
+        .name(GTTextureIds.BACKGROUND_LABEL_MODIFICATION_TABLE)
+        .build();
+    public static final UITexture MODIFICATION_TABLE_LABEL_DISABLED = UITexture.builder()
+        .location(GregTech.ID, "gui/modification_table/label_disabled")
+        .imageSize(15, 11)
+        .nonOpaque()
+        .adaptable(7, 0)
+        .canApplyTheme()
+        .name(GTTextureIds.BACKGROUND_LABEL_MODIFICATION_TABLE_DISABLED)
+        .build();
+    public static final UITexture MODIFICATION_TABLE_ARMOR_WINDOW = UITexture.builder()
+        .location(GregTech.ID, "gui/modification_table/armor_window")
+        .fullImage()
+        .canApplyTheme()
+        .build();
+    public static final UITexture MODIFICATION_TABLE_BOARD = UITexture.builder()
+        .location(GregTech.ID, "gui/modification_table/board")
+        .fullImage()
+        .canApplyTheme()
+        .build();
+    public static final UITexture MODIFICATION_TABLE_BOARD_VISIBILITY = UITexture.builder()
+        .location(GregTech.ID, "gui/modification_table/board_visibility")
+        .fullImage()
+        .canApplyTheme()
+        .build();
+    public static final TabTexture MODIFICATION_TABLE_TAB = TabTexture.of(
+        UITexture.builder()
+            .location(GregTech.ID, "gui/modification_table/tabs")
+            .fullImage()
+            .canApplyTheme()
+            .build(),
+        GuiAxis.X,
+        true,
+        26,
+        22,
+        3);
+    public static final UITexture MODIFICATION_TABLE_BUTTON = UITexture.builder()
+        .location(GregTech.ID, "gui/modification_table/button")
+        .imageSize(22, 18)
+        .adaptable(2)
+        .canApplyTheme()
+        .name(GTTextureIds.BUTTON_MODIFICATION_TABLE)
+        .build();
+    public static final UITexture MODIFICATION_TABLE_BUTTON_HOVER = UITexture.builder()
+        .location(GregTech.ID, "gui/modification_table/button_hover")
+        .imageSize(22, 18)
+        .adaptable(2)
+        .canApplyTheme()
+        .name(GTTextureIds.BUTTON_MODIFICATION_TABLE_HOVER)
+        .build();
+    public static final UITexture MODIFICATION_TABLE_BUTTON_SELECTED = UITexture.builder()
+        .location(GregTech.ID, "gui/modification_table/button_selected")
+        .imageSize(22, 18)
+        .adaptable(2)
+        .canApplyTheme()
+        .name(GTTextureIds.BUTTON_MODIFICATION_TABLE_SELECTED)
+        .build();
+    public static final UITexture MODIFICATION_TABLE_BUTTON_DANGER = UITexture.builder()
+        .location(GregTech.ID, "gui/modification_table/button_danger")
+        .imageSize(22, 18)
+        .adaptable(2)
+        .canApplyTheme()
+        .name(GTTextureIds.BUTTON_MODIFICATION_TABLE_DANGER)
+        .build();
+    public static final UITexture MODIFICATION_TABLE_BUTTON_DANGER_HOVER = UITexture.builder()
+        .location(GregTech.ID, "gui/modification_table/button_danger_hover")
+        .imageSize(22, 18)
+        .adaptable(2)
+        .canApplyTheme()
+        .name(GTTextureIds.BUTTON_MODIFICATION_TABLE_DANGER_HOVER)
+        .build();
+    public static final UITexture MODIFICATION_TABLE_TEXT_FIELD = UITexture.builder()
+        .location(GregTech.ID, "gui/modification_table/text_field")
+        .imageSize(8, 8)
+        .adaptable(1)
+        .canApplyTheme()
+        .name(GTTextureIds.TEXT_FIELD_MODIFICATION_TABLE)
+        .build();
+    public static final UITexture MODIFICATION_TABLE_SLOT = UITexture.builder()
+        .location(GregTech.ID, "gui/modification_table/slot")
+        .imageSize(18, 18)
+        .adaptable(1)
+        .canApplyTheme()
+        .name(GTTextureIds.SLOT_ITEM_MODIFICATION_TABLE)
+        .build();
+    public static final UITexture MODIFICATION_TABLE_SLOT_PART = UITexture.builder()
+        .location(GregTech.ID, "gui/modification_table/slot_part")
+        .imageSize(18, 18)
+        .adaptable(1)
+        .canApplyTheme()
+        .build();
+    public static final UITexture MODIFICATION_TABLE_SLOT_PROTECTION = UITexture.builder()
+        .location(GregTech.ID, "gui/modification_table/slot_protection")
+        .imageSize(18, 18)
+        .adaptable(1)
+        .canApplyTheme()
+        .build();
+    public static final UITexture MODIFICATION_TABLE_SLOT_MOVEMENT = UITexture.builder()
+        .location(GregTech.ID, "gui/modification_table/slot_movement")
+        .imageSize(18, 18)
+        .adaptable(1)
+        .canApplyTheme()
+        .build();
+    public static final UITexture MODIFICATION_TABLE_SLOT_UTILITY = UITexture.builder()
+        .location(GregTech.ID, "gui/modification_table/slot_utility")
+        .imageSize(18, 18)
+        .adaptable(1)
+        .canApplyTheme()
+        .build();
+    public static final UITexture MODIFICATION_TABLE_SLOT_PRISMATIC = UITexture.builder()
+        .location(GregTech.ID, "gui/modification_table/slot_prismatic")
+        .imageSize(18, 18)
+        .adaptable(1)
+        .canApplyTheme()
+        .build();
+    public static final UITexture MODIFICATION_TABLE_SLOT_LOCKED = UITexture.builder()
+        .location(GregTech.ID, "gui/modification_table/slot_locked")
+        .fullImage()
+        .canApplyTheme()
+        .build();
+    public static final UITexture MODIFICATION_TABLE_CATEGORY_PROTECTION = UITexture.builder()
+        .location(GregTech.ID, "gui/modification_table/category_protection")
+        .fullImage()
+        .canApplyTheme()
+        .build();
+    public static final UITexture MODIFICATION_TABLE_CATEGORY_MOVEMENT = UITexture.builder()
+        .location(GregTech.ID, "gui/modification_table/category_movement")
+        .fullImage()
+        .canApplyTheme()
+        .build();
+    public static final UITexture MODIFICATION_TABLE_CATEGORY_UTILITY = UITexture.builder()
+        .location(GregTech.ID, "gui/modification_table/category_utility")
+        .fullImage()
+        .canApplyTheme()
+        .build();
+    public static final UITexture MODIFICATION_TABLE_CATEGORY_PRISMATIC = UITexture.builder()
+        .location(GregTech.ID, "gui/modification_table/category_prismatic")
+        .fullImage()
+        .canApplyTheme()
+        .build();
+    public static final UITexture MODIFICATION_TABLE_CHEVRONS = UITexture.builder()
+        .location(GregTech.ID, "gui/modification_table/chevrons")
+        .fullImage()
+        .canApplyTheme()
+        .build();
+    public static final UITexture MODIFICATION_TABLE_ICON_WRENCH = UITexture.builder()
+        .location(GregTech.ID, "gui/modification_table/icon_wrench")
+        .fullImage()
+        .canApplyTheme()
+        .build();
+    public static final UITexture MODIFICATION_TABLE_ICON_PALETTE = UITexture.builder()
+        .location(GregTech.ID, "gui/modification_table/icon_palette")
+        .fullImage()
+        .canApplyTheme()
+        .build();
+    public static final UITexture MODIFICATION_TABLE_ICON_AUGMENT = UITexture.builder()
+        .location(GregTech.ID, "gui/modification_table/icon_augment")
+        .fullImage()
+        .canApplyTheme()
+        .build();
+    public static final UITexture MODIFICATION_TABLE_ICON_VISIBILITY = UITexture.builder()
+        .location(GregTech.ID, "gui/modification_table/icon_visibility")
+        .fullImage()
+        .canApplyTheme()
+        .build();
+    public static final UITexture MODIFICATION_TABLE_ICON_EJECT = UITexture.builder()
+        .location(GregTech.ID, "gui/modification_table/icon_eject")
+        .fullImage()
+        .canApplyTheme()
+        .build();
+    public static final UITexture MODIFICATION_TABLE_ICON_EJECT_ALL = UITexture.builder()
+        .location(GregTech.ID, "gui/modification_table/icon_eject_all")
+        .fullImage()
+        .canApplyTheme()
+        .build();
+    public static final UITexture MODIFICATION_TABLE_ICON_FRAME = UITexture.builder()
+        .location(GregTech.ID, "gui/modification_table/icon_frame")
+        .fullImage()
+        .canApplyTheme()
+        .build();
+    public static final UITexture MODIFICATION_TABLE_ICON_CORE = UITexture.builder()
+        .location(GregTech.ID, "gui/modification_table/icon_core")
+        .fullImage()
+        .canApplyTheme()
+        .build();
+    public static final UITexture MODIFICATION_TABLE_ICON_HIDDEN = UITexture.builder()
+        .location(GregTech.ID, "gui/modification_table/icon_hidden")
+        .fullImage()
+        .canApplyTheme()
+        .build();
+    public static final UITexture MODIFICATION_TABLE_EMPTY_HELMET = UITexture.builder()
+        .location("minecraft", "items/empty_armor_slot_helmet")
+        .fullImage()
+        .canApplyTheme()
+        .build();
+    public static final UITexture MODIFICATION_TABLE_EMPTY_CHESTPLATE = UITexture.builder()
+        .location("minecraft", "items/empty_armor_slot_chestplate")
+        .fullImage()
+        .canApplyTheme()
+        .build();
+    public static final UITexture MODIFICATION_TABLE_EMPTY_LEGGINGS = UITexture.builder()
+        .location("minecraft", "items/empty_armor_slot_leggings")
+        .fullImage()
+        .canApplyTheme()
+        .build();
+    public static final UITexture MODIFICATION_TABLE_EMPTY_BOOTS = UITexture.builder()
+        .location("minecraft", "items/empty_armor_slot_boots")
+        .fullImage()
+        .canApplyTheme()
+        .build();
 
     // region kubatech
     public static final UITexture OVERLAY_EEC_WEAPON_PRESERVATION_ON = UITexture.builder()

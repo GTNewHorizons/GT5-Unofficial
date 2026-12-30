@@ -11,7 +11,8 @@ public enum AugmentIconSlot {
     ARMS,
     WAIST,
     LEGS,
-    FEET;
+    FEET,
+    OVERLAY;
 
     public static final AugmentIconSlot[] VALUES = values();
 }

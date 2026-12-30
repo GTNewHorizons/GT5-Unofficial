@@ -7,17 +7,22 @@ import java.util.Map;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 
+import com.cleanroommc.modularui.api.IThemeApi;
+import com.cleanroommc.modularui.utils.JsonBuilder;
+
 import gregtech.api.enums.Dyes;
 import gregtech.api.enums.TieredVariant;
 
-/**
- * Holds all the {@link GTGuiTheme}s registered.
- */
 public final class GTGuiThemes {
 
     public static void init() {
         TIERED_VARIANTS.put(TieredVariant.STANDARD, STANDARD);
     }
+
+    private static final int MODIFICATION_TABLE_TEXT = 0xFFC9D3E2;
+    private static final int MODIFICATION_TABLE_TEXT_TITLE = 0xFFDBE6F4;
+    private static final int MODIFICATION_TABLE_TEXT_LIT = 0xFFCDF1FF;
+    private static final int MODIFICATION_TABLE_TEXT_DISABLED = 0xFF54687A;
 
     public static final GTGuiTheme STANDARD = GTGuiTheme.builder("gregtech:standard")
         .panel(GTTextureIds.BACKGROUND_STANDARD)
@@ -207,6 +212,53 @@ public final class GTGuiThemes {
         .themedTexture(GTWidgetThemes.PICTURE_LOGO.getFullName(), GTTextureIds.PICTURE_INTERGALACTIC_LOGO)
         .build();
 
+    public static final GTGuiTheme MODIFICATION_TABLE = GTGuiTheme.builder("gregtech:modification_table")
+        .parent(STANDARD)
+        .panel(GTTextureIds.BACKGROUND_MODIFICATION_TABLE)
+        .itemSlot(GTTextureIds.SLOT_ITEM_MODIFICATION_TABLE)
+        .themedTexture(GTWidgetThemes.BACKGROUND_POPUP.getFullName(), GTTextureIds.BACKGROUND_POPUP_MODIFICATION_TABLE)
+        .themedTexture(GTWidgetThemes.BACKGROUND_TITLE.getFullName(), GTTextureIds.BACKGROUND_TITLE_MODIFICATION_TABLE)
+        .themedTexture(GTWidgetThemes.BACKGROUND_COLOR_SWATCH.getFullName(), GTTextureIds.SLOT_ITEM_MODIFICATION_TABLE)
+        .button(
+            GTTextureIds.BUTTON_MODIFICATION_TABLE,
+            GTTextureIds.BUTTON_MODIFICATION_TABLE_HOVER,
+            MODIFICATION_TABLE_TEXT,
+            false)
+        .widgetTheme(
+            IThemeApi.TOGGLE_BUTTON.getFullName(),
+            () -> texturedText(GTTextureIds.BUTTON_MODIFICATION_TABLE, MODIFICATION_TABLE_TEXT)
+                .add("background:hover", texture(GTTextureIds.BUTTON_MODIFICATION_TABLE_HOVER))
+                .add("selectedBackground", texture(GTTextureIds.BUTTON_MODIFICATION_TABLE_SELECTED))
+                .add("selectedBackground:hover", texture(GTTextureIds.BUTTON_MODIFICATION_TABLE_SELECTED))
+                .add("selectedColor", Dyes.dyeWhite.toInt())
+                .add("selectedIconColor", Dyes.dyeWhite.toInt())
+                .add("selectedTextColor", MODIFICATION_TABLE_TEXT_LIT)
+                .add("selectedTextShadow", false))
+        .widgetTheme(
+            GTWidgetThemes.MODIFICATION_TABLE_BUTTON_ON.getFullName(),
+            () -> texturedText(GTTextureIds.BUTTON_MODIFICATION_TABLE_SELECTED, MODIFICATION_TABLE_TEXT_LIT)
+                .add("background:hover", texture(GTTextureIds.BUTTON_MODIFICATION_TABLE_SELECTED)))
+        .widgetTheme(
+            GTWidgetThemes.MODIFICATION_TABLE_BUTTON_DANGER.getFullName(),
+            () -> texturedText(GTTextureIds.BUTTON_MODIFICATION_TABLE_DANGER, MODIFICATION_TABLE_TEXT_TITLE)
+                .add("background:hover", texture(GTTextureIds.BUTTON_MODIFICATION_TABLE_DANGER_HOVER)))
+        .widgetTheme(
+            IThemeApi.TEXT_FIELD.getFullName(),
+            () -> texturedText(GTTextureIds.TEXT_FIELD_MODIFICATION_TABLE, MODIFICATION_TABLE_TEXT_LIT))
+        .widgetTheme(
+            GTWidgetThemes.MODIFICATION_TABLE_LABEL.getFullName(),
+            () -> texturedText(GTTextureIds.BACKGROUND_LABEL_MODIFICATION_TABLE, MODIFICATION_TABLE_TEXT_LIT))
+        .widgetTheme(
+            GTWidgetThemes.MODIFICATION_TABLE_LABEL_DISABLED.getFullName(),
+            () -> texturedText(
+                GTTextureIds.BACKGROUND_LABEL_MODIFICATION_TABLE_DISABLED,
+                MODIFICATION_TABLE_TEXT_DISABLED))
+        .color(Dyes.dyeWhite.toInt())
+        .textColor(MODIFICATION_TABLE_TEXT)
+        .customTextColor(GTWidgetThemes.TEXT_TITLE.getFullName(), MODIFICATION_TABLE_TEXT_TITLE)
+        .customTextColor(GTWidgetThemes.DISPLAY_TEXT_WHITE.getFullName(), MODIFICATION_TABLE_TEXT_LIT)
+        .build();
+
     public static final GTGuiTheme NANOCHIP = GTGuiTheme.builder("nanochip")
         .parent(STANDARD)
         .panel(GTTextureIds.BACKGROUND_NANOCHIP)
@@ -229,4 +281,15 @@ public final class GTGuiThemes {
         .parent(STANDARD)
         .themedTexture(GTWidgetThemes.PICTURE_LOGO.getFullName(), GTTextureIds.PICTURE_BW_LOGO_STANDARD)
         .build();
+
+    private static JsonBuilder texturedText(String textureId, int textColor) {
+        return new JsonBuilder().add("background", texture(textureId))
+            .add("textColor", textColor)
+            .add("textShadow", false);
+    }
+
+    private static JsonBuilder texture(String textureId) {
+        return new JsonBuilder().add("type", "texture")
+            .add("id", textureId);
+    }
 }
