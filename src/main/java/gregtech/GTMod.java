@@ -66,6 +66,7 @@ import gregtech.api.enums.Mods;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.StoneType;
 import gregtech.api.gui.modularui.GTUIInfos;
+import gregtech.api.logic.knob.StructureKnob;
 import gregtech.api.metatileentity.BaseMetaPipeEntity;
 import gregtech.api.modularui2.GTGuiTextures;
 import gregtech.api.modularui2.GTGuiTheme;
@@ -99,7 +100,6 @@ import gregtech.common.config.Worldgen;
 import gregtech.common.misc.GTDebugCommand;
 import gregtech.common.misc.GTMiscCommand;
 import gregtech.common.misc.GTPowerfailCommand;
-import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.misc.spaceprojects.commands.SPCommand;
 import gregtech.common.misc.spaceprojects.commands.SPMCommand;
 import gregtech.common.misc.spaceprojects.commands.SpaceProjectCommand;
@@ -407,7 +407,7 @@ public class GTMod {
             HoloInventory.init();
         }
 
-        GTStructureChannels.register();
+        StructureKnob.registerChannelDescriptions();
 
         LHECoolantRegistry.registerBaseCoolants();
 

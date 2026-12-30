@@ -18,9 +18,9 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.api.enums.TAE;
 import gregtech.api.enums.Textures;
+import gregtech.api.logic.knob.StructureKnobs;
 import gregtech.api.render.TextureFactory;
 import gregtech.common.blocks.MaterialCasings;
-import gregtech.common.misc.GTStructureChannels;
 import gtPlusPlus.xmod.gregtech.api.enums.GregtechItemList;
 import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
 import gtPlusPlus.xmod.gregtech.common.tileentities.machines.multi.storage.MTEPowerSubStation;
@@ -74,7 +74,7 @@ public class GregtechMetaCasingBlocks3 extends GregtechMetaCasingBlocksAbstract 
         GregtechItemList.Casing_Containment.set(new ItemStack(this, 1, 15));
 
         for (int i = 4; i < 9; i++) {
-            GTStructureChannels.PSS_CELL.registerAsIndicator(new ItemStack(this, 1, i), i - 2);
+            StructureKnobs.PSS_CELL.registerAsIndicator(new ItemStack(this, 1, i), i - 2);
         }
     }
 

@@ -14,9 +14,9 @@ import net.minecraft.util.StatCollector;
 
 import gregtech.api.enums.TAE;
 import gregtech.api.enums.Textures;
+import gregtech.api.logic.knob.StructureKnobs;
 import gregtech.api.render.TextureFactory;
 import gregtech.common.blocks.MaterialCasings;
-import gregtech.common.misc.GTStructureChannels;
 import gtPlusPlus.xmod.gregtech.api.enums.GregtechItemList;
 import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
 import gtPlusPlus.xmod.gregtech.common.tileentities.machines.multi.storage.MTEPowerSubStation;
@@ -85,7 +85,7 @@ public class GregtechMetaCasingBlocks2 extends GregtechMetaCasingBlocksAbstract 
 
         GregtechItemList.Casing_PLACEHOLDER_TreeFarmer.set(new ItemStack(this, 1, 15)); // Tree Farmer Textures
 
-        GTStructureChannels.PSS_CELL.registerAsIndicator(new ItemStack(this, 1, 7), 1);
+        StructureKnobs.PSS_CELL.registerAsIndicator(new ItemStack(this, 1, 7), 1);
     }
 
     @Override

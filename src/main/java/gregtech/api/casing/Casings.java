@@ -11,6 +11,7 @@ import net.minecraft.util.StatCollector;
 
 import org.apache.commons.lang3.tuple.Pair;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import com.gtnewhorizon.gtnhlib.util.data.BlockSupplier;
 import com.gtnewhorizon.structurelib.structure.IStructureElement;
@@ -25,6 +26,7 @@ import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Mods;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.render.TextureFactory;
+import gregtech.api.structure.IStructureInstance;
 import gregtech.api.structure.IStructureProvider;
 import gregtech.api.structure.ISuperChestAcceptor;
 import gregtech.api.util.GTStructureUtility;
@@ -424,9 +426,7 @@ public enum Casings implements ICasing {
                     ((IStructureProvider<?>)multi).getStructureInstance().setCasingTier(context.getGroup(), tier);
                 },
                 (T multi) -> {
-                    int tier = ((IStructureProvider<?>)multi).getStructureInstance().getCasingTier(context.getGroup(), -1);
-
-                    return tier == -1 ? null : tier;
+                    return readCasingTier(multi, context.getGroup());
                 });
         }
 
@@ -470,9 +470,7 @@ public enum Casings implements ICasing {
                     ((IStructureProvider<?>)multi).getStructureInstance().setCasingTier(context.getGroup(), tier);
                 },
                 (T multi) -> {
-                    int tier = ((IStructureProvider<?>)multi).getStructureInstance().getCasingTier(context.getGroup(), -1);
-
-                    return tier == -1 ? null : tier;
+                    return readCasingTier(multi, context.getGroup());
                 });
         }
 
@@ -1211,6 +1209,15 @@ public enum Casings implements ICasing {
     @Override
     public boolean isTiered() {
         return false;
+    }
+
+    private static @Nullable Integer readCasingTier(Object multi, ICasingGroup group) {
+        final IStructureInstance<?> instance = ((IStructureProvider<?>) multi).getStructureInstance();
+        // prototype MTEs don't have a structure instance
+        if (instance == null) return null;
+
+        final int tier = instance.getCasingTier(group, -1);
+        return tier == -1 ? null : tier;
     }
 
     private static int gt(int page, int id) {

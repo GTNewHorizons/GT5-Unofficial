@@ -52,9 +52,9 @@ import gregtech.api.enums.Mods;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.ITexture;
+import gregtech.api.logic.knob.StructureKnobs;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.util.GTOreDictUnificator;
-import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.tileentities.generators.MTEDieselGenerator;
 import kekztech.common.blocks.BlockTFFTStorageField;
 
@@ -431,17 +431,15 @@ public class Loaders {
 
         Block[] fieldRestrictionCoils = { FRF_Coil_1, FRF_Coil_2, FRF_Coil_3, FRF_Coil_4 };
         for (int i = 0; i < fieldRestrictionCoils.length; i++) {
-            GTStructureChannels.FIELD_RESTRICTION_COIL
-                .registerAsIndicator(new ItemStack(fieldRestrictionCoils[i]), i + 1);
+            StructureKnobs.FIELD_RESTRICTION_COIL.registerAsIndicator(new ItemStack(fieldRestrictionCoils[i]), i + 1);
         }
 
-        GTStructureChannels.PRASS_UNIT_CASING.registerAsIndicator(new ItemStack(impreciseUnitCasing), 1);
+        StructureKnobs.PRECISE_UNIT_CASING.registerAsIndicator(new ItemStack(impreciseUnitCasing), 1);
         for (int i = 1; i < 6; i++) {
-            GTStructureChannels.PRASS_UNIT_CASING
-                .registerAsIndicator(new ItemStack(preciseUnitCasing, 1, i - 1), i + 1);
+            StructureKnobs.PRECISE_UNIT_CASING.registerAsIndicator(new ItemStack(preciseUnitCasing, 1, i - 1), i + 1);
         }
         for (int i = 0; i < 14; i++) {
-            GTStructureChannels.COMPONENT_ASSEMBLYLINE_CASING
+            StructureKnobs.COMPONENT_CASING
                 .registerAsIndicator(new ItemStack(componentAssemblylineCasing, 1, i), i + 1);
         }
     }

@@ -9,10 +9,10 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.IIcon;
 
 import gregtech.api.enums.Textures;
+import gregtech.api.logic.knob.StructureKnobs;
 import gregtech.api.render.TextureFactory;
 import gregtech.common.blocks.BlockCasingsAbstract;
 import gregtech.common.blocks.MaterialCasings;
-import gregtech.common.misc.GTStructureChannels;
 import tectech.thing.CustomItemList;
 
 @SuppressWarnings("SpellCheckingInspection")
@@ -38,7 +38,7 @@ public class SpacetimeCompressionFieldCasing extends BlockCasingsAbstract {
         }
 
         for (int i = 0; i < MAX_BLOCK_TIER; i++) {
-            GTStructureChannels.EOH_COMPRESSION.registerAsIndicator(new ItemStack(this, 1, i), i + 1);
+            StructureKnobs.EOH_COMPRESSION.registerAsIndicator(new ItemStack(this, 1, i), i + 1);
         }
 
         CustomItemList.SpacetimeCompressionFieldGeneratorTier0.set(new ItemStack(this, 1, 0));

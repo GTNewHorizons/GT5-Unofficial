@@ -39,7 +39,7 @@ import cpw.mods.fml.relauncher.SideOnly;
 import goodgenerator.loader.Loaders;
 import gregtech.api.GregTechAPI;
 import gregtech.api.enums.VoltageIndex;
-import gregtech.common.misc.GTStructureChannels;
+import gregtech.api.logic.knob.StructureKnobs;
 import tectech.thing.block.BlockGodforgeGlass;
 import tectech.thing.block.BlockQuantumGlass;
 
@@ -127,8 +127,7 @@ public class GlassTier {
             for (Pair<Block, Integer> glass : mainGlass) {
                 glassList.add(glass);
                 glassToTierAndIndex.put(glass, Pair.of(getGlassBlockTier(glass.getLeft(), glass.getRight()), ctr));
-                GTStructureChannels.BOROGLASS
-                    .registerAsIndicator(new ItemStack(glass.getLeft(), 1, glass.getRight()), ctr);
+                StructureKnobs.GLASS.registerAsIndicator(new ItemStack(glass.getLeft(), 1, glass.getRight()), ctr);
                 ctr++;
             }
             for (Map.Entry<Pair<Integer, Integer>, Pair<Block, Integer>> entry : tierToGlass.entrySet()) {
@@ -142,8 +141,7 @@ public class GlassTier {
                         entry.getKey()
                             .getLeft(),
                         ctr));
-                GTStructureChannels.BOROGLASS
-                    .registerAsIndicator(new ItemStack(glass.getLeft(), 1, glass.getRight()), ctr);
+                StructureKnobs.GLASS.registerAsIndicator(new ItemStack(glass.getLeft(), 1, glass.getRight()), ctr);
                 ctr++;
             }
             // Re-add the highest tier borosilicate to the end of the list so the max slider value is maximum tier glass

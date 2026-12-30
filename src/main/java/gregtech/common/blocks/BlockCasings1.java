@@ -18,9 +18,9 @@ import gregtech.api.interfaces.IBlockWithClientMeta;
 import gregtech.api.interfaces.IBlockWithTextures;
 import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.ITexture;
+import gregtech.api.logic.knob.StructureKnobs;
 import gregtech.api.render.TextureFactory;
 import gregtech.common.data.GTCoilTracker;
-import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.render.GTRendererBlock;
 
 /**
@@ -61,7 +61,7 @@ public class BlockCasings1 extends BlockCasingsAbstract
         register(15, ItemList.Casing_Coil_Superconductor);
 
         for (int i = 0; i < 10; i++) {
-            GTStructureChannels.TIER_MACHINE_CASING.registerAsIndicator(new ItemStack(this, 1, i), i + 1);
+            StructureKnobs.MACHINE_CASING.registerAsIndicator(new ItemStack(this, 1, i), i + 1);
         }
     }
 

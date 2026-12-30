@@ -72,6 +72,7 @@ import gregtech.api.interfaces.IHeatingCoil;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.interfaces.tileentity.ITurnable;
+import gregtech.api.logic.knob.StructureKnobs;
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.metatileentity.implementations.MTEMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTETieredMachineBlock;
@@ -79,7 +80,6 @@ import gregtech.common.blocks.BlockCasings5;
 import gregtech.common.blocks.BlockCyclotronCoils;
 import gregtech.common.blocks.BlockFrameBox;
 import gregtech.common.blocks.ItemMachines;
-import gregtech.common.misc.GTStructureChannels;
 import gregtech.crossmod.liquidlogged.WaterlogHelper;
 import gtPlusPlus.core.material.Material;
 import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap;
@@ -945,7 +945,7 @@ public class GTStructureUtility {
         Function<T, Integer> getter) {
         return triggerItemTransform(
             GTStructureUtility::capGlassStack,
-            GTStructureChannels.BOROGLASS.use(lazy(t -> chainAllGlassesImpl(notSet, setter, getter))));
+            StructureKnobs.GLASS.use(lazy(t -> chainAllGlassesImpl(notSet, setter, getter))));
     }
 
     private static <T> IStructureElement<T> chainAllGlassesImpl(int notSet, BiConsumer<T, Integer> setter,
@@ -1033,7 +1033,7 @@ public class GTStructureUtility {
 
     public static <T> IStructureElement<T> chainItemPipeCasings(int notSet, BiConsumer<T, Integer> setter,
         Function<T, Integer> getter) {
-        return GTStructureChannels.ITEM_PIPE_CASING.use(
+        return StructureKnobs.ITEM_PIPE_CASING.use(
             lazy(
                 t -> ofBlocksTiered(
                     GTStructureUtility::getItemPipeCasingTier,
@@ -1069,7 +1069,7 @@ public class GTStructureUtility {
 
     public static <T> IStructureElement<T> chainFluidPipeCasings(int notSet, BiConsumer<T, Integer> setter,
         Function<T, Integer> getter) {
-        return GTStructureChannels.PIPE_CASING.use(
+        return StructureKnobs.PIPE_CASING.use(
             lazy(
                 t -> ofBlocksTiered(
                     GTStructureUtility::getFluidPipeCasingTier,
@@ -1095,7 +1095,7 @@ public class GTStructureUtility {
 
     public static <T> IStructureElement<T> chainAllCasings(int notSet, BiConsumer<T, Integer> setter,
         Function<T, Integer> getter) {
-        return GTStructureChannels.TIER_CASING.use(
+        return StructureKnobs.CASING_TIER.use(
             lazy(
                 t -> ofBlocksTiered(
                     CasingTier::getCasingBlockTier,
