@@ -241,6 +241,13 @@ public class MTEAssemblyLine extends MTEExtendedPowerMultiBlockBase<MTEAssemblyL
         Map<GTUtility.ItemId, ItemStack> inputsFromME = getStoredInputsFromME();
         Map<Fluid, FluidStack> fluidsFromME = getStoredFluidsFromME();
 
+        // ME input collection removes invalid buses. Report a full output before missing inputs
+        boolean checkOutputs = protectsExcessItem() && !canDumpAnyItemToME();
+        if (!checkOutputs
+            && (mInputBusses.isEmpty() || RecipeAssemblyLine.getInputStack(mInputBusses.get(0)) == null)) {
+            return CheckRecipeResultRegistry.NO_RECIPE;
+        }
+
         for (RecipeAssemblyLine tRecipe : availableRecipes) {
             // So here we check against the recipe found on the data stick.
             // If we run into missing buses/hatches or bad inputs, we go to the next data stick.
@@ -273,7 +280,7 @@ public class MTEAssemblyLine extends MTEExtendedPowerMultiBlockBase<MTEAssemblyL
                 maxParallel = GTUtility.safeInt((long) maxParallel * getMaxBatchSize(), 0);
             }
 
-            if (protectsExcessItem()) {
+            if (checkOutputs) {
                 VoidProtectionHelper voidProtectionHelper = new VoidProtectionHelper();
                 voidProtectionHelper.setMachine(this)
                     .setItemOutputs(new ItemStack[] { tRecipe.mOutput })
