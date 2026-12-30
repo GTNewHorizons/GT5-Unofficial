@@ -130,6 +130,7 @@ import gregtech.common.tileentities.machines.basic.MTEMonsterRepellent;
 import gregtech.common.tileentities.machines.basic.MTENameRemover;
 import gregtech.common.tileentities.machines.basic.MTEPotionBrewer;
 import gregtech.common.tileentities.machines.basic.MTEPump;
+import gregtech.common.tileentities.machines.basic.MTEQuarry;
 import gregtech.common.tileentities.machines.basic.MTEReplicator;
 import gregtech.common.tileentities.machines.basic.MTERockBreaker;
 import gregtech.common.tileentities.machines.basic.MTEScanner;
@@ -1816,6 +1817,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
             .set(new MTEMiner(MINER_MV.ID, "basicmachine.miner.tier.02", "Good Miner", 2).getStackForm(1L));
         ItemList.Machine_HV_Miner
             .set(new MTEMiner(MINER_HV.ID, "basicmachine.miner.tier.03", "Advanced Miner", 3).getStackForm(1L));
+        ItemList.Machine_Quarry.set(new MTEQuarry(QUARRY.ID, "basicmachine.quarry", "Quarry").getStackForm(1L));
     }
 
     private static void registerPump() {

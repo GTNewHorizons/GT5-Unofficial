@@ -1555,6 +1555,7 @@ public enum ItemList implements IItemContainer {
     Machine_LV_Miner,
     Machine_MV_Miner,
     Machine_HV_Miner,
+    Machine_Quarry,
 
     Machine_IndustrialApiary,
     IndustrialApiary_Upgrade_Frame,

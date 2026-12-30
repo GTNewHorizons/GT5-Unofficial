@@ -450,6 +450,11 @@ public class Gregtech {
         @Config.RequiresMcRestart
         public int ticksBetweenSounds;
 
+        @Config.Comment("If true, removes the crafting recipe of the Quarry. Quarries that already exist keep working.")
+        @Config.DefaultBoolean(false)
+        @Config.RequiresMcRestart
+        public boolean disableQuarryRecipe;
+
         @Config.Comment("This will set the blacklist for the world accelerator in TE mode.")
         @Config.DefaultStringList({ "com.rwtema.extrautils.tileentity.enderquarry.TileEntityEnderQuarry",
             "advsolar.common.tiles.TileEntityUltimateSolarPanel", "advsolar.common.tiles.TileEntitySolarPanel",
