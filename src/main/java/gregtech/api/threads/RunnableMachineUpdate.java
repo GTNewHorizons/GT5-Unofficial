@@ -21,16 +21,16 @@ import it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 
-public class MachineUpdate {
+public class RunnableMachineUpdate {
 
     // used by runner thread
-    protected final UpdateManager manager;
+    protected final RunnableUpdateManager manager;
     protected final int initialX, initialY, initialZ;
     protected final World world;
     protected final LongSet visited = new LongOpenHashSet();
     protected final LongArrayFIFOQueue tQueue = new LongArrayFIFOQueue();
 
-    MachineUpdate(UpdateManager manager, World aWorld, int posX, int posY, int posZ) {
+    RunnableMachineUpdate(RunnableUpdateManager manager, World aWorld, int posX, int posY, int posZ) {
         this.manager = manager;
         this.world = aWorld;
         this.initialX = posX;
@@ -97,7 +97,7 @@ public class MachineUpdate {
                 }
             }
 
-            // Check for connected cables-likes and create CableUpdate for them.
+            // Check for connected cables-likes and create RunnableCableUpdate for them.
             // Requires a full list of visited machines to avoid missing not-yet-visited connections
             // and a full list of BMPEs to avoid false-positives (e.g. cable runs)
             for (var cable : adjacentCableList) {

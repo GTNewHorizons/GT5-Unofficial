@@ -24,14 +24,14 @@ import gregtech.api.interfaces.tileentity.IEnergyConnected;
 import gregtech.api.metatileentity.BaseMetaPipeEntity;
 import gregtech.api.metatileentity.BaseMetaTileEntity;
 import gregtech.api.metatileentity.implementations.MTECable;
-import gregtech.api.threads.UpdateManager;
+import gregtech.api.threads.RunnableUpdateManager;
 import gregtech.common.GTProxy;
 import gregtech.common.covers.Cover;
 import ic2.api.energy.tile.IEnergySink;
 
 class EnergyConsumerLifecycleTest {
 
-    private final UpdateManager updateManager = new UpdateManager();
+    private final RunnableUpdateManager updateManager = new RunnableUpdateManager();
     private GTProxy previousProxy;
 
     @BeforeEach
@@ -39,7 +39,7 @@ class EnergyConsumerLifecycleTest {
         BaseMetaPipeEntity.clearManagedCables();
         previousProxy = GTMod.proxy;
         GTMod.proxy = mock(GTProxy.class);
-        when(GTMod.proxy.getUpdateManager()).thenReturn(updateManager);
+        when(GTMod.proxy.getRunnableUpdateManager()).thenReturn(updateManager);
     }
 
     @AfterEach

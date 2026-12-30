@@ -11,9 +11,9 @@ import gregtech.api.interfaces.tileentity.IMachineBlockUpdateable;
 import gregtech.api.metatileentity.BaseMetaPipeEntity;
 import gregtech.api.metatileentity.implementations.MTECable;
 
-public class CableUpdate extends MachineUpdate {
+public class RunnableCableUpdate extends RunnableMachineUpdate {
 
-    CableUpdate(UpdateManager manager, World aWorld, int posX, int posY, int posZ) {
+    RunnableCableUpdate(RunnableUpdateManager manager, World aWorld, int posX, int posY, int posZ) {
         super(manager, aWorld, posX, posY, posZ);
     }
 

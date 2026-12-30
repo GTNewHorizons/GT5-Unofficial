@@ -125,7 +125,7 @@ import gregtech.api.objects.GTChunkManager;
 import gregtech.api.objects.GTUODimensionList;
 import gregtech.api.objects.ItemData;
 import gregtech.api.recipe.RecipeMaps;
-import gregtech.api.threads.UpdateManager;
+import gregtech.api.threads.RunnableUpdateManager;
 import gregtech.api.util.GTBlockMap;
 import gregtech.api.util.GTChunkAssociatedData;
 import gregtech.api.util.GTClientPreference;
@@ -353,7 +353,7 @@ public class GTProxy implements IFuelHandler {
     // Locking
     public final ReentrantLock TICK_LOCK = new ReentrantLock();
 
-    private final UpdateManager updateManager = new UpdateManager();
+    private final RunnableUpdateManager updateManager = new RunnableUpdateManager();
     private final ConcurrentMap<UUID, GTClientPreference> mClientPrefernces = new ConcurrentHashMap<>();
     public final Int2ObjectOpenHashMap<Pollution> dimensionWisePollution = new Int2ObjectOpenHashMap<>(16);
     /** A fast lookup for players. */
@@ -1706,7 +1706,7 @@ public class GTProxy implements IFuelHandler {
         }
     }
 
-    public UpdateManager getUpdateManager() {
+    public RunnableUpdateManager getRunnableUpdateManager() {
         return updateManager;
     }
 
