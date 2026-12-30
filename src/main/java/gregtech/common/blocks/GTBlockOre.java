@@ -42,6 +42,7 @@ import gregtech.api.events.OreInteractEvent;
 import gregtech.api.interfaces.IBlockWithTextures;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.ITextureBuilder;
+import gregtech.api.interfaces.tileentity.IGregtechWailaProvider;
 import gregtech.api.items.GTGenericBlock;
 import gregtech.api.render.BoundedTextureCache;
 import gregtech.api.render.TextureFactory;
@@ -53,8 +54,11 @@ import gregtech.common.ores.GTOreAdapter;
 import gregtech.common.ores.OreInfo;
 import gregtech.common.render.GTRendererBlock;
 import gregtech.nei.NEIGTConfig;
+import mcp.mobius.waila.api.IWailaConfigHandler;
+import mcp.mobius.waila.api.IWailaDataAccessor;
 
-public class GTBlockOre extends GTGenericBlock implements IBlockWithTextures, IBlockWithCustomSound {
+public class GTBlockOre extends GTGenericBlock
+    implements IBlockWithTextures, IBlockWithCustomSound, IGregtechWailaProvider {
 
     public final List<StoneType> stoneTypes;
     private final BoundedTextureCache textureCache = new BoundedTextureCache();
@@ -323,6 +327,11 @@ public class GTBlockOre extends GTGenericBlock implements IBlockWithTextures, IB
             return GTOreAdapter.INSTANCE.getBlock(info)
                 .getBlockMeta();
         }
+    }
+
+    @Override
+    public ItemStack getWailaStack(IWailaDataAccessor accessor, IWailaConfigHandler config) {
+        return new ItemStack(this, 1, damageDropped(accessor.getMetadata()));
     }
 
     @Override

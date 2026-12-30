@@ -58,7 +58,10 @@ public class GTPacketClearPowerfail extends GTPacket {
 
     @Override
     public void setINetHandler(INetHandler handler) {
-        sender = ((NetHandlerPlayServer) handler).playerEntity;
+        // Packet is used bidirectionally in GTPowerfailTracker, so guard the cast
+        if (handler instanceof NetHandlerPlayServer server) {
+            sender = server.playerEntity;
+        }
     }
 
     @Override

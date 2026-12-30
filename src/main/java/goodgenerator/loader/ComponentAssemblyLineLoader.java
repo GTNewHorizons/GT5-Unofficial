@@ -280,7 +280,7 @@ public class ComponentAssemblyLineLoader {
         for (var copper : new Materials[] { Copper, AnnealedCopper }) {
             GTValues.RA.stdBuilder()
                 .modifiedByVariant(AlteredPricing)
-                .recipeID("coal/mv_motor" + copper.getName())
+                .recipeID("coal/mv_motor_" + copper.getName())
                 .itemOutputs(Electric_Motor_MV.get(64))
                 .itemInputsUnsafe(
                     get(stickLong, SteelMagnetic, 24),
