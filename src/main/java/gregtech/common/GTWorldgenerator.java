@@ -214,6 +214,10 @@ public class GTWorldgenerator implements IWorldGenerator {
         }
     }
 
+    public static void clearPendingTasks() {
+        PENDING_TASKS.clear();
+    }
+
     public static boolean isOreChunk(int chunkX, int chunkZ) {
         if (getOregenPattern() == OregenPattern.EQUAL_SPACING) {
             return Math.floorMod(chunkX, 3) == 1 && Math.floorMod(chunkZ, 3) == 1;

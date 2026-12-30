@@ -926,6 +926,7 @@ public class GTProxy implements IFuelHandler {
         networkAnalyzerPlayerTracker.clear();
         cooperativeScheduler.clear();
         runnableUpdateManager.clear();
+        GTWorldgenerator.clearPendingTasks();
         // spotless:off
         if (wirelessChargerManager != null) {
             FMLCommonHandler.instance().bus().unregister(wirelessChargerManager);
