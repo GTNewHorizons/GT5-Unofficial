@@ -178,7 +178,7 @@ public class GTRecipe implements Comparable<GTRecipe> {
         mFakeRecipe = aRecipe.mFakeRecipe;
         mEnabled = aRecipe.mEnabled;
         mHidden = aRecipe.mHidden;
-        metadataStorage = EmptyRecipeMetadataStorage.INSTANCE;
+        metadataStorage = aRecipe.metadataStorage;
         owners = aRecipe.owners == null ? null : new ArrayList<>(aRecipe.owners);
         reloadOwner();
     }

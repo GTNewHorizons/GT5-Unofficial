@@ -3,6 +3,7 @@ package gregtech.api.util;
 import java.util.function.Supplier;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 public class OverclockCalculator {
 
@@ -43,6 +44,8 @@ public class OverclockCalculator {
     protected int maxRegularOverclocks = Integer.MAX_VALUE;
     /** How many overclocks have been performed */
     protected int overclocks = 0;
+    /** {@link #overclocks} includes the heat overclocks. */
+    protected int heatOverclocks = 0;
     /** Should we actually try to calculate overclocking */
     protected boolean noOverclock;
     /** The parallel the machine actually used. */
@@ -53,8 +56,9 @@ public class OverclockCalculator {
     protected int recipeHeat = 0;
     /** The heat the machine has when starting the recipe */
     protected int machineHeat = 0;
+    protected boolean isRecipeHeatSet;
     /** How much the duration should be divided by for each HEAT_OVERCLOCK_THRESHOLD above recipe heat */
-    protected final double durationDecreasePerHeatOC = 4;
+    protected double durationDecreasePerHeatOC = 4;
     /** Whether to enable overclocking with heat like the EBF every HEAT_OVERCLOCK_THRESHOLD heat difference */
     protected boolean heatOC;
     /** Whether to enable heat discounts every HEAT_DISCOUNT_THRESHOLD heat difference */
@@ -66,6 +70,17 @@ public class OverclockCalculator {
         * 100;
     /** The value used for discount final eut per HEAT_DISCOUNT_THRESHOLD heat */
     protected double heatDiscountExponent = DEFAULT_HEAT_DISCOUNT_EXPONENT;
+
+    // Recipe and parallel inputs
+    /** Changes a copy from {@link #forRecipe} with numbers of the recipe that {@link #forRecipe} doesn't read */
+    @Nullable
+    protected RecipeRule recipeRule;
+    /** {@link #pinParallelBudget} sets the EU/t budget of {@link ParallelHelper} */
+    @Nullable
+    protected Long parallelBudgetEUt;
+    /** {@link #pinParallelBudget} sets the EU/t multiplier of {@link ParallelHelper} */
+    @Nullable
+    protected Double parallelBudgetDiscount;
 
     // Results
     /** variable to check whether the overclocks have been calculated */
@@ -151,10 +166,14 @@ public class OverclockCalculator {
         return this;
     }
 
-    /** Sets the starting heat of the recipe */
+    /**
+     * Sets the starting heat of the recipe. {@link #forRecipe} then keeps the starting heat in place of the recipe's
+     * heat.
+     */
     @Nonnull
     public OverclockCalculator setRecipeHeat(int recipeHeat) {
         this.recipeHeat = recipeHeat;
+        this.isRecipeHeatSet = true;
         return this;
     }
 
@@ -240,6 +259,19 @@ public class OverclockCalculator {
     }
 
     /**
+     * Sets the amount that the duration would be divided by per heat overclock.
+     *
+     * @throws IllegalArgumentException if {@code durationDecreasePerHeatOC} is 0 or less
+     */
+    @Nonnull
+    public OverclockCalculator setDurationDecreasePerHeatOC(double durationDecreasePerHeatOC) {
+        if (durationDecreasePerHeatOC <= 0)
+            throw new IllegalArgumentException("Duration decrease per heat overclock must be above 0");
+        this.durationDecreasePerHeatOC = durationDecreasePerHeatOC;
+        return this;
+    }
+
+    /**
      * Sets the maximum number of overclocks that can be performed, regardless of how much power is available. Negative
      * values are rounded up to 0.
      */
@@ -285,6 +317,74 @@ public class OverclockCalculator {
         return this;
     }
 
+    /** {@link #forRecipe} calls {@code recipeRule} on the copy after setting the numbers of the recipe. */
+    @Nonnull
+    public OverclockCalculator setRecipeRule(RecipeRule recipeRule) {
+        this.recipeRule = recipeRule;
+        return this;
+    }
+
+    /**
+     * Fixes the EU/t budget and the EU/t multiplier that {@link ParallelHelper} reads at their values now. A later
+     * {@link #setEUt}, {@link #setAmperage} or {@link #setEUtDiscount} then changes only the overclock.
+     */
+    @Nonnull
+    public OverclockCalculator pinParallelBudget() {
+        this.parallelBudgetEUt = machineVoltage * machineAmperage;
+        this.parallelBudgetDiscount = eutModifier;
+        return this;
+    }
+
+    /**
+     * Returns a copy with the EU/t and the duration of {@code recipe}, and the heat of {@code recipe} when heat is on.
+     */
+    @Nonnull
+    public OverclockCalculator forRecipe(@Nonnull GTRecipe recipe) {
+        final OverclockCalculator calculator = copy().setRecipeEUt(recipe.mEUt)
+            .setDuration(recipe.mDuration);
+        // COIL_HEAT is stored in mSpecialValue
+        final boolean readsRecipeHeat = (heatOC || heatDiscount) && !isRecipeHeatSet;
+        if (readsRecipeHeat) calculator.recipeHeat = recipe.mSpecialValue;
+
+        return recipeRule == null ? calculator : recipeRule.apply(calculator, recipe);
+    }
+
+    /** Returns a copy of the settings without the results. */
+    @Nonnull
+    public OverclockCalculator copy() {
+        final OverclockCalculator copy = new OverclockCalculator();
+        copy.recipeEUt = recipeEUt;
+        copy.machineVoltage = machineVoltage;
+        copy.machineAmperage = machineAmperage;
+        copy.duration = duration;
+        copy.durationUnderOneTickSupplier = durationUnderOneTickSupplier;
+        copy.parallel = parallel;
+        copy.maxTierSkip = maxTierSkip;
+
+        copy.eutModifier = eutModifier;
+        copy.durationModifier = durationModifier;
+        copy.eutIncreasePerOC = eutIncreasePerOC;
+        copy.durationDecreasePerOC = durationDecreasePerOC;
+        copy.laserOC = laserOC;
+        copy.amperageOC = amperageOC;
+        copy.maxOverclocks = maxOverclocks;
+        copy.maxRegularOverclocks = maxRegularOverclocks;
+        copy.noOverclock = noOverclock;
+
+        copy.recipeHeat = recipeHeat;
+        copy.machineHeat = machineHeat;
+        copy.isRecipeHeatSet = isRecipeHeatSet;
+        copy.durationDecreasePerHeatOC = durationDecreasePerHeatOC;
+        copy.heatOC = heatOC;
+        copy.heatDiscount = heatDiscount;
+        copy.heatDiscountExponent = heatDiscountExponent;
+
+        copy.recipeRule = recipeRule;
+        copy.parallelBudgetEUt = parallelBudgetEUt;
+        copy.parallelBudgetDiscount = parallelBudgetDiscount;
+        return copy;
+    }
+
     /** Set actually performed parallel */
     public OverclockCalculator setCurrentParallel(int currentParallel) {
         this.currentParallel = currentParallel;
@@ -296,6 +396,99 @@ public class OverclockCalculator {
     /** @return Current parallel */
     public int getCurrentParallel() {
         return currentParallel;
+    }
+
+    public int getParallel() {
+        return parallel;
+    }
+
+    public double getEUtDiscount() {
+        return parallelBudgetDiscount != null ? parallelBudgetDiscount : eutModifier;
+    }
+
+    public long getAvailableEUt() {
+        return parallelBudgetEUt != null ? parallelBudgetEUt : machineVoltage * machineAmperage;
+    }
+
+    // `getEUtDiscount()` returns the multiplier of the parallel budget after `pinParallelBudget()`
+    public double getEUtModifier() {
+        return eutModifier;
+    }
+
+    public long getRecipeEUt() {
+        return recipeEUt;
+    }
+
+    public int getRecipeDuration() {
+        return duration;
+    }
+
+    public long getEUt() {
+        return machineVoltage;
+    }
+
+    public long getAmperage() {
+        return machineAmperage;
+    }
+
+    public double getDurationModifier() {
+        return durationModifier;
+    }
+
+    public double getEUtIncreasePerOC() {
+        return eutIncreasePerOC;
+    }
+
+    public double getDurationDecreasePerOC() {
+        return durationDecreasePerOC;
+    }
+
+    public double getDurationDecreasePerHeatOC() {
+        return durationDecreasePerHeatOC;
+    }
+
+    public int getMaxOverclocks() {
+        return maxOverclocks;
+    }
+
+    public int getMaxRegularOverclocks() {
+        return maxRegularOverclocks;
+    }
+
+    public int getMaxTierSkips() {
+        return maxTierSkip;
+    }
+
+    public boolean isNoOverclock() {
+        return noOverclock;
+    }
+
+    public boolean isAmperageOC() {
+        return amperageOC;
+    }
+
+    public boolean isLaserOC() {
+        return laserOC;
+    }
+
+    public boolean isHeatOC() {
+        return heatOC;
+    }
+
+    public boolean isHeatDiscount() {
+        return heatDiscount;
+    }
+
+    public int getRecipeHeat() {
+        return recipeHeat;
+    }
+
+    public int getMachineHeat() {
+        return machineHeat;
+    }
+
+    public double getHeatDiscountMultiplier() {
+        return heatDiscountExponent;
     }
 
     /** @return The consumption after overclock has been calculated */
@@ -322,6 +515,14 @@ public class OverclockCalculator {
         return overclocks;
     }
 
+    /** @throws IllegalStateException if {@link #calculate} didn't run */
+    public int getPerformedHeatOverclocks() {
+        if (!calculated) {
+            throw new IllegalStateException("Tried to get performed heat overclocks before calculating");
+        }
+        return heatOverclocks;
+    }
+
     public static long getMaxAllowedRecipeEUt(long machineVoltage, int maxTierSkip) {
         if (maxTierSkip == Integer.MAX_VALUE) return Long.MAX_VALUE;
         return (long) Math.floor(machineVoltage * GTUtility.powInt(4, maxTierSkip));
@@ -329,6 +530,14 @@ public class OverclockCalculator {
 
     public long getMaxAllowedRecipeEUt() {
         return getMaxAllowedRecipeEUt(this.machineVoltage, this.maxTierSkip);
+    }
+
+    /** Returns the recipe power limit for pattern matching from the voltage, the amperage and the tier skips. */
+    public long getPatternMaxRecipeEUt() {
+        if (machineVoltage == 0 && machineAmperage == 0) return Long.MAX_VALUE;
+        final boolean overflows = machineAmperage > 0 && machineVoltage > Long.MAX_VALUE / machineAmperage;
+        final long budget = overflows ? Long.MAX_VALUE : machineVoltage * machineAmperage;
+        return Math.min(budget, getMaxAllowedRecipeEUt());
     }
 
     public boolean hasDurationUnderOneTickSupplier() {
@@ -361,6 +570,8 @@ public class OverclockCalculator {
     }
 
     private ResultLaserOCs calculateLaserOCs(double recipePower, double machinePower) {
+        if (recipePower <= 0) return new ResultLaserOCs(0, 0, 0);
+
         final double powForTiers = Math.max(recipePower, 32);
         int regularOCs;
         if (eutIncreasePerOC == 4) regularOCs = (int) Math
@@ -426,7 +637,7 @@ public class OverclockCalculator {
         overclocks = Math.max(overclocks, 0);
 
         // Split overclocks into heat-based and regular overclocks.
-        int heatOverclocks = Math.min(heatOC ? getHeatSurplus() / HEAT_OVERCLOCK_THRESHOLD : 0, overclocks);
+        heatOverclocks = Math.min(heatOC ? getHeatSurplus() / HEAT_OVERCLOCK_THRESHOLD : 0, overclocks);
         int regularOverclocks = overclocks - heatOverclocks;
 
         // Adjust power consumption and processing time based on overclocks.
@@ -533,5 +744,17 @@ public class OverclockCalculator {
         } else {
             return (int) GTUtility.log4((long) (power / Math.max(compareBase, 32.0)));
         }
+    }
+
+    /**
+     * Sets the numbers of a machine that depend on the recipe beyond the EU/t, the duration, and the heat, such as
+     * overclocks counted from the recipe tier. A rule reads only the recipe and the values that the lambda captured
+     * from the knobs of the machine.
+     */
+    @FunctionalInterface
+    public interface RecipeRule {
+
+        @Nonnull
+        OverclockCalculator apply(@Nonnull OverclockCalculator calculator, @Nonnull GTRecipe recipe);
     }
 }
