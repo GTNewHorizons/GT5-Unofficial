@@ -1,15 +1,15 @@
 package gregtech.common.powergoggles;
 
-import static gregtech.api.enums.GTValues.NW;
-
 import java.util.List;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.network.play.client.C08PacketPlayerBlockPlacement;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
@@ -19,14 +19,14 @@ import baubles.api.BaubleType;
 import baubles.api.IBauble;
 import baubles.common.container.InventoryBaubles;
 import baubles.common.lib.PlayerHandler;
-import gregtech.api.interfaces.INetworkUpdatableItem;
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.items.GTGenericItem;
-import gregtech.api.net.GTPacketUpdateItem;
 import gregtech.api.util.GTUtility;
 import gregtech.common.powergoggles.handlers.PowerGogglesEventHandler;
 
-public class ItemPowerGoggles extends GTGenericItem implements IBauble, INetworkUpdatableItem {
+public class ItemPowerGoggles extends GTGenericItem implements IBauble {
 
     private final PowerGogglesEventHandler EVENT_HANDLER = PowerGogglesEventHandler.getInstance();
 
@@ -36,12 +36,18 @@ public class ItemPowerGoggles extends GTGenericItem implements IBauble, INetwork
 
     @Override
     // Links the goggles to the right clicked LSC
-    // This is only called by the client and when a block is right clicked. onItemRightClick called if false returned
+    // Called by both server and client when a block is right clicked. onItemRightClick called if false returned
     public boolean onItemUseFirst(ItemStack stack, EntityPlayer player, World world, int x, int y, int z,
         int ordinalSide, float hitX, float hitY, float hitZ) {
         // Shift right click -> Player wants to unlink goggles so skip to onItemRightClick
         if (player.isSneaking()) {
             return false;
+        }
+
+        // Returning true stops the client using the block or equipping the goggles, but also stops it sending the click
+        if (world.isRemote) {
+            sendClick(player, x, y, z, ordinalSide, hitX, hitY, hitZ);
+            return true;
         }
 
         TileEntity tileEntity = world.getTileEntity(x, y, z);
@@ -51,8 +57,17 @@ public class ItemPowerGoggles extends GTGenericItem implements IBauble, INetwork
         }
 
         linkGoggles(stack, x, y, z, player, tileEntity);
+        GTUtility.sendChatTrans(player, "GT5U.power_goggles.link_lsc.s", x, y, z);
 
         return true;
+    }
+
+    @SideOnly(Side.CLIENT)
+    private void sendClick(EntityPlayer player, int x, int y, int z, int side, float hitX, float hitY, float hitZ) {
+        Minecraft.getMinecraft()
+            .getNetHandler()
+            .addToSendQueue(
+                new C08PacketPlayerBlockPlacement(x, y, z, side, player.inventory.getCurrentItem(), hitX, hitY, hitZ));
     }
 
     private void linkGoggles(ItemStack stack, int x, int y, int z, EntityPlayer player, TileEntity tileEntity) {
@@ -66,9 +81,6 @@ public class ItemPowerGoggles extends GTGenericItem implements IBauble, INetwork
         tag.setString("dimName", ((IGregTechTileEntity) tileEntity).getWorld().provider.getDimensionName());
         stack.setTagCompound(tag);
         setEnchantmentData(oldStack, stack);
-        NW.sendToServer(new GTPacketUpdateItem(tag));
-
-        GTUtility.sendChatTrans(player, "GT5U.power_goggles.link_lsc", x, y, z);
     }
 
     @Override
@@ -194,12 +206,6 @@ public class ItemPowerGoggles extends GTGenericItem implements IBauble, INetwork
 
     @Override
     public boolean canUnequip(ItemStack itemstack, EntityLivingBase player) {
-        return true;
-    }
-
-    @Override
-    public boolean receive(ItemStack stack, EntityPlayerMP player, NBTTagCompound tag) {
-        stack.setTagCompound(tag);
         return true;
     }
 }

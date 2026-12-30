@@ -20,22 +20,30 @@ import com.gtnewhorizon.gtnhlib.util.CoordinatePacker;
 
 import appeng.api.util.IOrientable;
 import appeng.tile.AEBaseTile;
+import gregtech.api.enums.HarvestTool;
 import gregtech.api.enums.ToolboxSlot;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.metatileentity.implementations.MTECable;
 import gregtech.api.metatileentity.implementations.MTEFluidPipe;
 import gregtech.api.metatileentity.implementations.MTEHatchMaintenance;
 import gregtech.api.metatileentity.implementations.MTEItemPipe;
+import gregtech.api.metatileentity.implementations.MTETransformer;
 import gregtech.api.util.GTUtility;
 import gregtech.common.items.toolbox.pickblock.CoverableAction;
-import gregtech.common.items.toolbox.pickblock.EnderIOAction;
 import gregtech.common.items.toolbox.pickblock.ForceDeselectAction;
 import gregtech.common.items.toolbox.pickblock.IDeciderAction;
-import gregtech.common.items.toolbox.pickblock.MaintenanceHatchAction;
+import gregtech.common.items.toolbox.pickblock.MultipleClassAction;
 import gregtech.common.items.toolbox.pickblock.PickResults;
-import gregtech.common.items.toolbox.pickblock.ProjectRedAction;
-import gregtech.common.items.toolbox.pickblock.RailcraftAction;
 import gregtech.common.items.toolbox.pickblock.SimpleAction;
+import gregtech.common.items.toolbox.pickblock.deciders.EnderIOAction;
+import gregtech.common.items.toolbox.pickblock.deciders.MaintenanceHatchAction;
+import gregtech.common.items.toolbox.pickblock.deciders.ProjectRedAction;
+import gregtech.common.items.toolbox.pickblock.deciders.RailcraftAction;
+import gregtech.common.tileentities.machines.MTEHatchCraftingInputME;
+import gregtech.common.tileentities.machines.MTEHatchInputBusME;
+import gregtech.common.tileentities.machines.MTEHatchInputME;
+import gregtech.common.tileentities.machines.outputme.MTEHatchOutputBusME;
+import gregtech.common.tileentities.machines.outputme.MTEHatchOutputME;
 import ic2.api.tile.IWrenchable;
 
 /**
@@ -78,6 +86,17 @@ public class ToolboxPickBlockDecider {
         new CoverableAction<>(MTEFluidPipe.class, ToolboxSlot.WRENCH),
         new CoverableAction<>(MTEItemPipe.class, ToolboxSlot.WRENCH),
         new CoverableAction<>(MTECable.class, ToolboxSlot.WIRE_CUTTER),
+        new CoverableAction<>(MTETransformer.class, ToolboxSlot.WRENCH, ToolboxSlot.SOFT_MALLET),
+
+        new MultipleClassAction(
+            ImmutableSet.of(MTEHatchCraftingInputME.class, MTEHatchInputBusME.class, MTEHatchInputME.class),
+            ToolboxSlot.WRENCH,
+            ToolboxSlot.WIRE_CUTTER),
+        new MultipleClassAction(
+            ImmutableSet.of(MTEHatchOutputME.class, MTEHatchOutputBusME.class),
+            ToolboxSlot.WRENCH,
+            ToolboxSlot.WIRE_CUTTER,
+            ToolboxSlot.SCREWDRIVER),
 
         // Fallback for GT machines
         new CoverableAction<>(IMetaTileEntity.class, ToolboxSlot.WRENCH),
@@ -153,6 +172,13 @@ public class ToolboxPickBlockDecider {
                     }
                 }
 
+                if (block.getHarvestTool(player.worldObj.getBlockMetadata(position.blockX, position.blockY, position.blockZ)) instanceof final String harvestTool) {
+                    if (HarvestTool.WrenchLevel0.getHarvestTool().equals(harvestTool)) {
+                        return new PickResults(ToolboxSlot.WRENCH, packedCoordinates);
+                    } else if (HarvestTool.CutterLevel0.getHarvestTool().equals(harvestTool)) {
+                        return new PickResults(ToolboxSlot.WIRE_CUTTER, packedCoordinates);
+                    }
+                }
             }
         }
 

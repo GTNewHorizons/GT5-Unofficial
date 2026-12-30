@@ -8,11 +8,12 @@ import com.google.common.io.ByteArrayDataInput;
 
 import gregtech.api.net.GTPacket;
 import gregtech.api.net.GTPacketTypes;
+import gregtech.api.net.IClientboundPacket;
 import gregtech.common.networkanalyzer.NetworkAnalyzerData;
 import gregtech.common.networkanalyzer.events.WorldOverlayRenderer;
 import io.netty.buffer.ByteBuf;
 
-public class GTPacketNetworkAnalyzer extends GTPacket {
+public class GTPacketNetworkAnalyzer extends GTPacket implements IClientboundPacket {
 
     private NetworkAnalyzerData data;
 
