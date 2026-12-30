@@ -40,7 +40,7 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
@@ -76,6 +76,11 @@ public class MTEIndustrialFishingPond extends MTEExtendedPowerMultiBlockBase<MTE
     private static IStructureDefinition<MTEIndustrialFishingPond> STRUCTURE_DEFINITION;
     private int casingAmount;
     private boolean needsWaterFill = false;
+
+    public static final MachineSpec<MTEIndustrialFishingPond> SPEC = MachineSpec
+        .machineBuilder(MTEIndustrialFishingPond.class)
+        .parallels((machine, knobs) -> 2 * (GTUtility.getTier(knobs.maxInputVoltage()) + 1))
+        .build();
 
     public MTEIndustrialFishingPond(final int aID, final String aName, final String aNameRegional) {
         super(aID, aName, aNameRegional);
@@ -221,14 +226,10 @@ public class MTEIndustrialFishingPond extends MTEExtendedPowerMultiBlockBase<MTE
         return false;
     }
 
+    // `powerPanelMaxParallel` doesn't apply to the fishing pond
     @Override
-    protected ProcessingLogic createProcessingLogic() {
-        return new ProcessingLogic().setMaxParallelSupplier(this::getMaxParallelRecipes);
-    }
-
-    @Override
-    public int getMaxParallelRecipes() {
-        return (2 * (GTUtility.getTier(this.getMaxInputVoltage()) + 1));
+    protected int getPowerPanelParallelLimit() {
+        return Integer.MAX_VALUE;
     }
 
     @Override

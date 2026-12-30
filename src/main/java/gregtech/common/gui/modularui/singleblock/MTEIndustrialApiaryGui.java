@@ -216,7 +216,7 @@ public class MTEIndustrialApiaryGui extends MTEBasicMachineBaseGui<MTEIndustrial
                 .tooltipAutoUpdate(true)
                 .tooltipBuilder(tooltip -> {
                     final String energyreq = formatNumber(
-                        (int) ((float) MTEIndustrialApiary.baseEUtUsage * energyModSyncer.getFloatValue()
+                        (int) ((float) MTEIndustrialApiary.BASE_EU_PER_TICK * energyModSyncer.getFloatValue()
                             * accelerationSyncer.getIntValue()) + additionalEnergySyncer.getIntValue());
                     // The localization in Forestry is written like this.
                     final String Temp = AlleleManager.climateHelper.toDisplay(temperatureSyncer.getValue());

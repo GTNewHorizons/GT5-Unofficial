@@ -20,6 +20,7 @@
 
 package kubatech.tileentity.gregtech.multiblock;
 
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.getFluidUnit;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.isAir;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
@@ -92,6 +93,9 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.knob.StructureKnobs;
+import gregtech.api.logic.spec.MachineSpec;
+import gregtech.api.logic.spec.Stat;
 import gregtech.api.metatileentity.implementations.MTEHatchEnergy;
 import gregtech.api.metatileentity.implementations.MTEHatchOutputBus;
 import gregtech.api.recipe.check.CheckRecipeResult;
@@ -103,9 +107,10 @@ import gregtech.api.structure.error.StructureErrors;
 import gregtech.api.util.GTStructureUtility;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.VoidProtectionHelper;
+import gregtech.api.util.tooltip.TooltipHelper;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
-import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.tileentities.machines.outputme.MTEHatchOutputBusME;
 import kubatech.api.eig.EIGBucket;
 import kubatech.api.eig.EIGBucketFactoryRegistry;
@@ -129,6 +134,8 @@ public class MTEExtremeIndustrialGreenhouse extends KubaTechGTMultiBlockBase<MTE
     private static final int EIG_SEED_CAPACITY_PER_SLOT = 64;
     private static final int EIG_MAX_FERTILIZER_PER_SEED = 2;
     private static final double EIG_FERTILIZER_BONUS_MULTIPLIER = 2.0d;
+    private static final int EIG_BASE_CYCLE_TICKS = 100;
+    private static final int EIG_MAX_SPEED = 5;
 
     private static final String[] SETUP_PHASE_KEYS = { "kubatech.gui.text.operating", "kubatech.gui.text.input",
         "kubatech.gui.text.output" };
@@ -244,6 +251,22 @@ public class MTEExtremeIndustrialGreenhouse extends KubaTechGTMultiBlockBase<MTE
         .addElement('d', ofChain(ofBlock(TILLED_DIRT_BLOCK, 0), ofBlock(DIRT_BLOCK, 0)))
         .addElement('w', ofChain(ofAnyWater(false), isAir()))
         .build();
+    private static final Stat<OverclockCalculator> SEED_SLOTS = new Stat<>(
+        "kubatech.seed_slots",
+        0,
+        Double::sum,
+        (calculator, slots) -> calculator.setParallel((int) slots),
+        slots -> TooltipHelper.coloredText(formatNumber(slots), TooltipHelper.PARALLEL_COLOR));
+    public static final MachineSpec<MTEExtremeIndustrialGreenhouse> SPEC = MachineSpec
+        .machineBuilder(MTEExtremeIndustrialGreenhouse.class)
+        .stat(SEED_SLOTS, (machine, knobs) -> {
+            final int tierAboveMin = knobs.inputEuTier() - EIG_BALANCE_REGULAR_MODE_MIN_TIER;
+            return tierAboveMin < 0 ? 0 : EIG_SLOTS_STARTING * Math.pow(EIG_SLOTS_PER_TIER_MULTIPLIER, tierAboveMin);
+        })
+        .speed(
+            (machine, knobs) -> Math
+                .clamp(knobs.inputEuTier() - EIG_BALANCE_REGULAR_MODE_MIN_TIER + 1, 1, EIG_MAX_SPEED))
+        .build();
 
     @Override
     public IStructureDefinition<MTEExtremeIndustrialGreenhouse> getStructureDefinition() {
@@ -326,9 +349,6 @@ public class MTEExtremeIndustrialGreenhouse extends KubaTechGTMultiBlockBase<MTE
 
         Map<String, Object> ttVars = new HashMap<>();
         ttVars.put("minVoltageTier", voltageTooltipFormatted(EIG_BALANCE_REGULAR_MODE_MIN_TIER));
-        ttVars.put("minVoltageTierMinus1", voltageTooltipFormatted(EIG_BALANCE_REGULAR_MODE_MIN_TIER - 1));
-        ttVars.put("startingSlotCount", EIG_SLOTS_STARTING);
-        ttVars.put("slotPerTierMultiplier", EIG_SLOTS_PER_TIER_MULTIPLIER);
         ttVars.put("seedCapacityPerSlot", EIG_SEED_CAPACITY_PER_SLOT);
         ttVars.put("maxFertilizerUsagePerSeed", EIG_MAX_FERTILIZER_PER_SEED);
         ttVars.put("fertilizerBonus", String.format("%.0f%%", EIG_FERTILIZER_BONUS_MULTIPLIER * 100));
@@ -348,7 +368,7 @@ public class MTEExtremeIndustrialGreenhouse extends KubaTechGTMultiBlockBase<MTE
             .addOutputBus("1+", anyCasingText(), 1)
             .addStructureInfo("")
             .addStructureFooter(StatCollector.translateToLocal("kubatech.multiblock.ExtremeIndustrialGreenhouse.footer"))
-            .addSubChannel(GTStructureChannels.BOROGLASS)
+            .addSubChannel(StructureKnobs.GLASS)
             .toolTipFinisher();
         // spotless:on
         return tt;
@@ -664,9 +684,7 @@ public class MTEExtremeIndustrialGreenhouse extends KubaTechGTMultiBlockBase<MTE
      * Updates the max seed counts of the machine
      */
     private void updateSeedLimits() {
-        int tierAboveMin = getVoltageTier() - EIG_BALANCE_REGULAR_MODE_MIN_TIER;
-        this.maxSeedTypes = tierAboveMin < 0 ? 0
-            : EIG_SLOTS_STARTING * (int) Math.pow(EIG_SLOTS_PER_TIER_MULTIPLIER, tierAboveMin);
+        this.maxSeedTypes = createCalculator(readKnobs()).getParallel();
         this.maxSeedCount = this.maxSeedTypes * EIG_SEED_CAPACITY_PER_SLOT;
     }
 
@@ -855,7 +873,10 @@ public class MTEExtremeIndustrialGreenhouse extends KubaTechGTMultiBlockBase<MTE
 
         // compute drops based on the drop tracker
         this.guiDropTracker = new EIGDropTable();
-        this.mMaxProgresstime = Math.max(20, 100 / Math.max(1, tier - 3)); // Min 1 s
+        this.mMaxProgresstime = createCalculator(readKnobs()).setDuration(EIG_BASE_CYCLE_TICKS)
+            .setNoOverclock(true)
+            .calculate()
+            .getDuration();
         for (EIGBucket bucket : this.buckets) {
             bucket.addProgress(multiplier, this.guiDropTracker);
         }

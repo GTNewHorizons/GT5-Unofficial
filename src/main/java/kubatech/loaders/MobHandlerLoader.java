@@ -23,6 +23,7 @@ package kubatech.loaders;
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static gregtech.api.enums.Mods.InfernalMobs;
 import static kubatech.tileentity.gregtech.multiblock.MTEExtremeEntityCrusher.DIAMOND_SPIKES_DAMAGE;
+import static kubatech.tileentity.gregtech.multiblock.MTEExtremeEntityCrusher.INFERNAL_POWER_MULTIPLIER;
 import static kubatech.tileentity.gregtech.multiblock.MTEExtremeEntityCrusher.MOB_SPAWN_INTERVAL;
 
 import java.lang.reflect.InvocationTargetException;
@@ -150,7 +151,7 @@ public class MobHandlerLoader {
 
                 if (InfernalMobs.isModLoaded()) {
                     InfernalMobsCore infernalMobsCore = InfernalMobsCore.instance();
-                    if (recipe.infernalityAllowed && mEUt * 8 <= MTE.getMaxInputEu()
+                    if (recipe.infernalityAllowed && mEUt * INFERNAL_POWER_MULTIPLIER <= MTE.getMaxInputEu()
                         && !infernalMobsCore.getDimensionBlackList()
                             .contains(world.provider.dimensionId)) {
                         int p = 0;
@@ -183,7 +184,7 @@ public class MobHandlerLoader {
                                 infernalstack.getItem()
                                     .getItemEnchantability());
                             stacks.add(infernalstack);
-                            MTE.lEUt *= 8L;
+                            MTE.lEUt *= INFERNAL_POWER_MULTIPLIER;
                             MTE.mMaxProgresstime *= mods * infernalMobsCore.getMobModHealthFactor();
                         }
                     }

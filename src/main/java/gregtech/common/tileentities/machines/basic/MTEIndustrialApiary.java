@@ -30,6 +30,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Queue;
+import java.util.stream.IntStream;
 
 import net.minecraft.block.Block;
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -85,6 +86,8 @@ import forestry.plugins.PluginApiculture;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.OCMethod;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.knob.KnobValues;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.metatileentity.implementations.MTEBasicMachine;
 import gregtech.api.render.TextureFactory;
@@ -92,6 +95,7 @@ import gregtech.api.util.GTApiaryModifier;
 import gregtech.api.util.GTApiaryUpgrade;
 import gregtech.api.util.GTItemTransfer;
 import gregtech.api.util.GTUtility;
+import gregtech.api.util.OverclockCalculator;
 import gregtech.common.gui.modularui.singleblock.MTEIndustrialApiaryGui;
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
@@ -100,11 +104,17 @@ public class MTEIndustrialApiary extends MTEBasicMachine
     implements IBeeHousing, IBeeHousingInventory, IErrorLogic, IBeeModifier, IBeeListener {
 
     public static final int beeCycleLength = 550;
-    public static final int baseEUtUsage = 37;
     private static final int queen = 5;
     private static final int drone = 6;
     private static final int upgradeSlot = drone + 1;
     private static final int upgradeSlotCount = 4;
+    public static final float TIER_PRODUCTION_BONUS = 8f;
+    public static final int BASE_EU_PER_TICK = 37;
+    private static final int MIN_QUEEN_TICKS = 100;
+    private static final int MATING_TICKS = 100;
+    public static final List<UpgradeSlot> UPGRADE_SLOTS = IntStream.rangeClosed(1, upgradeSlotCount)
+        .mapToObj(UpgradeSlot::createSlot)
+        .toList();
 
     private int mSpeed = 0;
     private boolean mLockedSpeed = true;
@@ -326,7 +336,8 @@ public class MTEIndustrialApiary extends MTEBasicMachine
                     final GTUtility.ItemId id = GTUtility.ItemId.createNoCopy(entry.getKey());
                     drops.merge(
                         id,
-                        Bee.getFinalChance(entry.getValue(), speed, prodMod, 8f) * (float) entry.getKey().stackSize
+                        Bee.getFinalChance(entry.getValue(), speed, prodMod, TIER_PRODUCTION_BONUS)
+                            * (float) entry.getKey().stackSize
                             * cycles,
                         Float::sum);
                     dropstacks.computeIfAbsent(id, k -> entry.getKey());
@@ -336,7 +347,8 @@ public class MTEIndustrialApiary extends MTEBasicMachine
                     final GTUtility.ItemId id = GTUtility.ItemId.createNoCopy(entry.getKey());
                     drops.merge(
                         id,
-                        Bee.getFinalChance(entry.getValue() / 2f, speed, prodMod, 8f) * (float) entry.getKey().stackSize
+                        Bee.getFinalChance(entry.getValue() / 2f, speed, prodMod, TIER_PRODUCTION_BONUS)
+                            * (float) entry.getKey().stackSize
                             * cycles,
                         Float::sum);
                     dropstacks.computeIfAbsent(id, k -> entry.getKey());
@@ -347,7 +359,7 @@ public class MTEIndustrialApiary extends MTEBasicMachine
                             final GTUtility.ItemId id = GTUtility.ItemId.createNoCopy(entry.getKey());
                             drops.merge(
                                 id,
-                                Bee.getFinalChance(entry.getValue(), speed, prodMod, 8f)
+                                Bee.getFinalChance(entry.getValue(), speed, prodMod, TIER_PRODUCTION_BONUS)
                                     * (float) entry.getKey().stackSize
                                     * cycles,
                                 Float::sum);
@@ -404,34 +416,26 @@ public class MTEIndustrialApiary extends MTEBasicMachine
                 // Overclock
 
                 usedBeeLife = cycles * (float) beeCycleLength;
-                this.mMaxProgresstime = (int) usedBeeLife;
-                final int timeMaxDivider = this.mMaxProgresstime / 100;
-                final int usedDivider = 1 << this.mSpeed;
-                int actualDivider = usedDivider;
-                this.mMaxProgresstime /= Math.min(actualDivider, timeMaxDivider);
-                actualDivider /= Math.min(actualDivider, timeMaxDivider);
-                for (ItemStack output : outputs) output.stackSize *= actualDivider;
+                final OverclockCalculator queenRun = createQueenCalculator(usedBeeLife, energyMod, mSpeed).calculate();
+                mMaxProgresstime = queenRun.getDuration();
+                final int outputMultiplier = computeOutputMultiplier(usedBeeLife, mSpeed);
+                for (ItemStack output : outputs) output.stackSize *= outputMultiplier;
 
                 this.mOutputQueue.addAll(outputs);
 
                 pollinationDelay = Math.max((int) (this.mMaxProgresstime / cycles), 20); // don't run too often
 
                 this.mProgresstime = 0;
-                this.mEUt = (int) ((float) baseEUtUsage * this.energyMod * usedDivider);
-                if (usedDivider == 2) this.mEUt += 32;
-                else if (usedDivider > 2) this.mEUt += (32 * (usedDivider << (this.mSpeed - 2)));
+                this.mEUt = (int) queenRun.getConsumption();
             } else {
                 // Breeding time
 
                 retrievingPollenInThisOperation = true; // Don't pollinate when breeding
 
-                this.mMaxProgresstime = 100;
+                final OverclockCalculator matingRun = createMatingCalculator(energyMod, mSpeed).calculate();
+                this.mMaxProgresstime = matingRun.getDuration();
                 this.mProgresstime = 0;
-                final int useddivider = Math.min(100, 1 << this.mSpeed);
-                this.mMaxProgresstime /= useddivider;
-                this.mEUt = (int) ((float) baseEUtUsage * this.energyMod * useddivider);
-                if (useddivider == 2) this.mEUt += 32;
-                else if (useddivider > 2) this.mEUt += (32 * (useddivider << (this.mSpeed - 2)));
+                this.mEUt = (int) matingRun.getConsumption();
 
                 final IBee princess = beeRoot.getMember(getQueen());
                 usedQueenBee = princess;
@@ -1062,16 +1066,65 @@ public class MTEIndustrialApiary extends MTEBasicMachine
     private boolean isRetrievingPollen = false;
     private int maxspeed = 0;
 
-    public void updateModifiers() {
-        final GTApiaryModifier mods = new GTApiaryModifier();
+    private KnobValues readKnobs() {
+        KnobValues knobs = new KnobValues();
         for (int i = 0; i < upgradeSlotCount; i++) {
-            final ItemStack s = getStackInSlot(upgradeSlot + i);
-            if (s == null) continue;
-            if (GTApiaryUpgrade.isUpgrade(s)) {
-                final GTApiaryUpgrade upgrade = GTApiaryUpgrade.getUpgrade(s);
-                upgrade.applyModifiers(mods, s);
-            }
+            final ItemStack stack = getUpgrade(i);
+            final GTApiaryUpgrade upgrade = GTApiaryUpgrade.getUpgrade(stack);
+            final UpgradeSlot slot = UPGRADE_SLOTS.get(i);
+            knobs = knobs.with(slot.upgrade(), upgrade)
+                .with(slot.count(), upgrade == null ? 1 : stack.stackSize);
         }
+        return knobs;
+    }
+
+    /** @throws IllegalArgumentException when {@code knobs} doesn't have a value for a knob of {@link #UPGRADE_SLOTS} */
+    public static GTApiaryModifier computeModifiers(KnobValues knobs) {
+        final GTApiaryModifier modifiers = new GTApiaryModifier();
+        for (UpgradeSlot slot : UPGRADE_SLOTS) {
+            final GTApiaryUpgrade upgrade = knobs.get(slot.upgrade());
+            if (upgrade != null) upgrade.applyModifiers(modifiers, knobs.get(slot.count()));
+        }
+        return modifiers;
+    }
+
+    /**
+     * Returns the calculator of the life of a queen. The time of the life falls by half for each step of the speed
+     * setting. The time doesn't fall below {@link #MIN_QUEEN_TICKS}, and past that time
+     * {@link #computeOutputMultiplier} doubles the products of the queen for each step.
+     */
+    public static OverclockCalculator createQueenCalculator(float lifeTicksAtSpeedZero, float energyModifier,
+        int speed) {
+        final int ticks = (int) lifeTicksAtSpeedZero / computeTimeDivider(lifeTicksAtSpeedZero, speed);
+        return createRunCalculator(ticks, energyModifier, 1 << speed, speed);
+    }
+
+    public static int computeOutputMultiplier(float lifeTicksAtSpeedZero, int speed) {
+        return (1 << speed) / computeTimeDivider(lifeTicksAtSpeedZero, speed);
+    }
+
+    public static OverclockCalculator createMatingCalculator(float energyModifier, int speed) {
+        final int acceleration = Math.min(MATING_TICKS, 1 << speed);
+        return createRunCalculator(MATING_TICKS / acceleration, energyModifier, acceleration, speed);
+    }
+
+    private static int computeTimeDivider(float lifeTicksAtSpeedZero, int speed) {
+        return Math.clamp((int) lifeTicksAtSpeedZero / MIN_QUEEN_TICKS, 1, 1 << speed);
+    }
+
+    private static OverclockCalculator createRunCalculator(int ticks, float energyModifier, int acceleration,
+        int speed) {
+        int euPerTick = (int) (BASE_EU_PER_TICK * energyModifier * acceleration);
+        if (acceleration == 2) euPerTick += 32;
+        else if (acceleration > 2) euPerTick += 32 * (acceleration << (speed - 2));
+
+        return new OverclockCalculator().setRecipeEUt(euPerTick)
+            .setDuration(ticks)
+            .setNoOverclock(true);
+    }
+
+    public void updateModifiers() {
+        final GTApiaryModifier mods = computeModifiers(readKnobs());
 
         terrorityMod = mods.territory;
         mutationMod = mods.mutation;
@@ -1266,7 +1319,8 @@ public class MTEIndustrialApiary extends MTEBasicMachine
             prodModifier += beeRoot.getBeekeepingMode(world)
                 .getBeeModifier()
                 .getProductionModifier(genome, prodModifier);
-            float dummyProduction = 100f * Bee.getFinalChance(0.01f, genome.getSpeed(), prodModifier, 8f);
+            float dummyProduction = 100f
+                * Bee.getFinalChance(0.01f, genome.getSpeed(), prodModifier, TIER_PRODUCTION_BONUS);
             tag.setFloat("dummyProduction", dummyProduction);
         }
         if (hasErrors()) {
@@ -1328,5 +1382,26 @@ public class MTEIndustrialApiary extends MTEBasicMachine
     @Override
     public ModularPanel buildUI(PosGuiData guiData, PanelSyncManager syncManager, UISettings uiSettings) {
         return new MTEIndustrialApiaryGui(this, getUIProperties()).build(guiData, syncManager, uiSettings);
+    }
+
+    /** The upgrade in a slot is {@code null} for an empty slot. */
+    public record UpgradeSlot(Knob<GTApiaryUpgrade> upgrade, Knob<Integer> count) {
+
+        private static UpgradeSlot createSlot(int number) {
+            // the highest `GTApiaryUpgrade.getMaxNumber()`. The constructor of `GTApiaryUpgrade` reads the items of the
+            // upgrades, and the items aren't registered when this class loads
+            final int MAX_UPGRADE_COUNT = 16;
+            final Knob<GTApiaryUpgrade> upgrade = Knob
+                .ofValuesOrNone(
+                    "gregtech:apiary_upgrade_" + number,
+                    () -> List.of(GTApiaryUpgrade.values()),
+                    value -> value.get(1)
+                        .getDisplayName())
+                .inItem("gt.knob.place.upgrade_slot", value -> value.get(1));
+            final Knob<Integer> count = Knob.ofInt("gregtech:apiary_upgrade_count_" + number, 1, MAX_UPGRADE_COUNT)
+                .upTo(upgrade, value -> value == null ? 1 : value.getMaxNumber())
+                .countOf(upgrade);
+            return new UpgradeSlot(upgrade, count);
+        }
     }
 }

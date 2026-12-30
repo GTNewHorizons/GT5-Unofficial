@@ -20,6 +20,7 @@
 
 package kubatech.tileentity.gregtech.multiblock;
 
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.isAir;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlockAnyMeta;
@@ -37,7 +38,6 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_DISTILLATION_
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_DISTILLATION_TOWER_ACTIVE_GLOW;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_DISTILLATION_TOWER_GLOW;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
-import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
 import static gregtech.api.util.GTStructureUtility.ofAnyWater;
 import static gregtech.api.util.GTStructureUtility.ofOreDictBlockMap;
 import static gregtech.api.util.GTUtility.validMTEList;
@@ -100,6 +100,10 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.knob.StructureKnobs;
+import gregtech.api.logic.spec.MachineSpec;
+import gregtech.api.logic.spec.Stat;
 import gregtech.api.metatileentity.implementations.MTEHatchEnergy;
 import gregtech.api.metatileentity.implementations.MTEHatchInputBus;
 import gregtech.api.recipe.check.CheckRecipeResult;
@@ -115,8 +119,9 @@ import gregtech.api.util.GTUtility;
 import gregtech.api.util.GTUtility.ItemId;
 import gregtech.api.util.ItemEjectionHelper;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.api.util.OverclockCalculator;
+import gregtech.api.util.tooltip.TooltipHelper;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
-import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.tileentities.machines.IRecipeProcessingAwareHatch;
 import gregtech.common.tileentities.machines.MTEHatchCraftingInputME;
 import gregtech.common.tileentities.machines.MTEHatchInputBusME;
@@ -128,7 +133,6 @@ import kubatech.gui.modularui2.MTEMegaIndustrialApiaryGui;
 public class MTEMegaIndustrialApiary extends KubaTechGTMultiBlockBase<MTEMegaIndustrialApiary>
     implements ISurvivalConstructable, ICasingTextureProvider {
 
-    protected int glassTier = -1;
     protected int mCasing = 0;
     public int mMaxSlots = 0;
     private boolean needsWaterFill = false;
@@ -160,10 +164,17 @@ public class MTEMegaIndustrialApiary extends KubaTechGTMultiBlockBase<MTEMegaInd
 
     protected static final ItemStack royalJelly = PluginApiculture.items.royalJelly.getItemStack(1);
 
-    // Only used to check and consume inputs; swarmer timing and outputs are handled in checkProcessing().
-    private static final GTRecipe SWARMER_JELLY_RECIPE = GTRecipeBuilder.empty()
+    private static final double NORMAL_MODE_EU_USAGE = 0.99;
+    private static final GTRecipe NORMAL_RUN = GTRecipeBuilder.empty()
+        .eut(GTValues.V[NORMAL_MODE_VOLTAGE_INDEX])
+        .duration(NORMAL_PROCESSING_TICKS)
+        .build()
+        .orElseThrow();
+    private static final GTRecipe SWARMER_RUN = GTRecipeBuilder.empty()
         .itemInputsUnsafe(GTUtility.copyAmountUnsafe(SWARMER_JELLY_COST, royalJelly))
         .nbtSensitive()
+        .eut(GTValues.V[SWARMER_MODE_VOLTAGE_INDEX] - 2L)
+        .duration(SWARMER_PROCESSING_TICKS)
         .build()
         .orElseThrow();
 
@@ -215,7 +226,7 @@ public class MTEMegaIndustrialApiary extends KubaTechGTMultiBlockBase<MTEMegaInd
                         .map(s -> s.replaceAll("[^F]", " "))
                         .toArray(String[]::new))
                 .toArray(String[][]::new))
-        .addElement('A', chainAllGlasses(-1, (te, t) -> te.glassTier = t, te -> te.glassTier))
+        .addElement('A', StructureKnobs.GLASS.element())
         .addElement('B', ofChain(ofBlockAnyMeta(Blocks.dirt, 0), ofBlock(Blocks.grass, 0)))
         .addElement(
             'G',
@@ -246,6 +257,32 @@ public class MTEMegaIndustrialApiary extends KubaTechGTMultiBlockBase<MTEMegaInd
                 return true;
             }
         })
+        .build();
+    public static final Knob<Boolean> SWARMER_MODE = Knob.ofBoolean("kubatech:mega_apiary_swarmer_mode");
+    private static final Stat<OverclockCalculator> BEE_SLOTS = new Stat<>(
+        "kubatech.bee_slots",
+        0,
+        Double::sum,
+        (calculator, slots) -> calculator.setParallel((int) slots),
+        slots -> TooltipHelper.coloredText(formatNumber(slots), TooltipHelper.PARALLEL_COLOR));
+    public static final MachineSpec<MTEMegaIndustrialApiary> SPEC = MachineSpec
+        .machineBuilder(MTEMegaIndustrialApiary.class)
+        .knob(StructureKnobs.GLASS)
+        .knob(SWARMER_MODE, machine -> machine.mSecondaryMode == MODE_SECONDARY_SWARMER)
+        .totalInputVoltage()
+        .when(
+            SWARMER_MODE,
+            false,
+            stats -> stats
+                .stat(BEE_SLOTS, (machine, knobs) -> knobs.maxInputEu() / GTValues.V[NORMAL_MODE_VOLTAGE_INDEX])
+                .euUsage(NORMAL_MODE_EU_USAGE)
+                .noOverclocks())
+        .when(
+            SWARMER_MODE,
+            true,
+            stats -> stats.stat(
+                BEE_SLOTS,
+                (machine, knobs) -> Math.min(1, knobs.maxInputEu() / GTValues.V[NORMAL_MODE_VOLTAGE_INDEX])))
         .build();
 
     public MTEMegaIndustrialApiary(int aID, String aName, String aNameRegional) {
@@ -492,7 +529,7 @@ public class MTEMegaIndustrialApiary extends KubaTechGTMultiBlockBase<MTEMegaInd
             .addOutputBus("1+", anyCasingText(), 1)
             .addStructureInfo("")
             .addStructureFooter(StatCollector.translateToLocal("kubatech.multiblock.MegaIndustrialApiary.footer"))
-            .addSubChannel(GTStructureChannels.BOROGLASS)
+            .addSubChannel(StructureKnobs.GLASS)
             .toolTipFinisher();
         return tt;
     }
@@ -574,10 +611,7 @@ public class MTEMegaIndustrialApiary extends KubaTechGTMultiBlockBase<MTEMegaInd
     }
 
     private void updateMaxSlots() {
-        long v = this.getMaxInputEu();
-        if (v < GTValues.V[NORMAL_MODE_VOLTAGE_INDEX]) mMaxSlots = 0;
-        else if (mSecondaryMode == 0) mMaxSlots = (int) (v / GTValues.V[NORMAL_MODE_VOLTAGE_INDEX]);
-        else mMaxSlots = 1;
+        mMaxSlots = createCalculator(readKnobs()).getParallel();
     }
 
     @Override
@@ -772,20 +806,24 @@ public class MTEMegaIndustrialApiary extends KubaTechGTMultiBlockBase<MTEMegaInd
                             productionModifier);
                     }
 
-                    this.lEUt = -(long) ((double) GTValues.V[NORMAL_MODE_VOLTAGE_INDEX] * (double) mMaxSlots * 0.99d);
+                    final OverclockCalculator run = createCalculator(readKnobs()).forRecipe(NORMAL_RUN)
+                        .calculate();
+                    this.lEUt = -run.getConsumption();
                     this.mEfficiency = (10000 - (getIdealStatus() - getRepairStatus()) * 1000);
                     this.mEfficiencyIncrease = 10000;
-                    this.mMaxProgresstime = NORMAL_PROCESSING_TICKS;
+                    this.mMaxProgresstime = run.getDuration();
                     this.mOutputItems = drainDropProgress();
                 } else { // SWARMER mode
-                    boolean check_swarmer_jelly = SWARMER_JELLY_RECIPE
+                    boolean hasSwarmerJelly = SWARMER_RUN
                         .isRecipeInputEqual(true, null, getStoredInputs().toArray(new ItemStack[0]));
-                    if (!check_swarmer_jelly) {
+                    if (!hasSwarmerJelly) {
                         this.updateSlots();
                         return CheckRecipeResultRegistry.NO_RECIPE;
                     }
-                    calculateOverclock(GTValues.V[SWARMER_MODE_VOLTAGE_INDEX] - 2L, SWARMER_PROCESSING_TICKS);
-                    if (this.lEUt > 0) this.lEUt = -this.lEUt;
+                    final OverclockCalculator run = createCalculator(readKnobs()).forRecipe(SWARMER_RUN)
+                        .calculate();
+                    this.lEUt = -run.getConsumption();
+                    this.mMaxProgresstime = run.getDuration();
                     this.mEfficiency = (10000 - (getIdealStatus() - getRepairStatus()) * 1000);
                     this.mEfficiencyIncrease = 10000;
                     this.mOutputItems = new ItemStack[] { beeGroups.values()
@@ -891,7 +929,6 @@ public class MTEMegaIndustrialApiary extends KubaTechGTMultiBlockBase<MTEMegaInd
     @Override
     public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
         needsWaterFill = false;
-        glassTier = -1;
         mCasing = 0;
         flowerCheckingMap = new HashMap<>(flowerRequiredMap);
         if (!checkPiece(STRUCTURE_PIECE_MAIN, 7, 8, 0, errors)) {
@@ -901,7 +938,7 @@ public class MTEMegaIndustrialApiary extends KubaTechGTMultiBlockBase<MTEMegaInd
         }
         missingFlowers = !flowerCheckingMap.isEmpty();
         for (MTEHatchEnergy hatchEnergy : this.mEnergyHatches) {
-            if (this.glassTier < hatchEnergy.getTierForStructure()) {
+            if (getKnob(StructureKnobs.GLASS, -1) < hatchEnergy.getTierForStructure()) {
                 errors.add(StructureErrors.glassTierNotEnough(hatchEnergy.mTier));
                 break;
             }

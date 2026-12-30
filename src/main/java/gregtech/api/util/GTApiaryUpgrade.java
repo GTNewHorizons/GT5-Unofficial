@@ -209,8 +209,8 @@ public enum GTApiaryUpgrade {
         return maxnumber;
     }
 
-    public void applyModifiers(GTApiaryModifier mods, ItemStack stack) {
-        if (applier != null) applier.accept(mods, stack.stackSize);
+    public void applyModifiers(GTApiaryModifier mods, int count) {
+        if (applier != null) applier.accept(mods, count);
     }
 
     public ItemStack get(int count) {
