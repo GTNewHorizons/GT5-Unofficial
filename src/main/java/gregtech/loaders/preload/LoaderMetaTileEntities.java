@@ -135,6 +135,7 @@ import gregtech.common.tileentities.machines.basic.MTERockBreaker;
 import gregtech.common.tileentities.machines.basic.MTEScanner;
 import gregtech.common.tileentities.machines.basic.MTETeleporter;
 import gregtech.common.tileentities.machines.basic.MTETurboCharger;
+import gregtech.common.tileentities.machines.basic.MTEWeatherShield;
 import gregtech.common.tileentities.machines.basic.MTEWorldAccelerator;
 import gregtech.common.tileentities.machines.long_distance.MTELongDistancePipelineFluid;
 import gregtech.common.tileentities.machines.long_distance.MTELongDistancePipelineItem;
@@ -1827,6 +1828,24 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
     private static void registerTeleporter() {
         ItemList.Teleporter
             .set(new MTETeleporter(TELEPORTER.ID, "basicmachine.teleporter", "Teleporter", 9).getStackForm(1L));
+    }
+
+    private static void registerWeatherShields() {
+        ItemList.WeatherShield_LV.set(
+            new MTEWeatherShield(WEATHER_SHIELD_LV.ID, "basicmachine.weathershield.tier.01", "LV Weather Shield", 1)
+                .getStackForm(1L));
+        ItemList.WeatherShield_MV.set(
+            new MTEWeatherShield(WEATHER_SHIELD_MV.ID, "basicmachine.weathershield.tier.02", "MV Weather Shield", 2)
+                .getStackForm(1L));
+        ItemList.WeatherShield_HV.set(
+            new MTEWeatherShield(WEATHER_SHIELD_HV.ID, "basicmachine.weathershield.tier.03", "HV Weather Shield", 3)
+                .getStackForm(1L));
+        ItemList.WeatherShield_EV.set(
+            new MTEWeatherShield(WEATHER_SHIELD_EV.ID, "basicmachine.weathershield.tier.04", "EV Weather Shield", 4)
+                .getStackForm(1L));
+        ItemList.WeatherShield_IV.set(
+            new MTEWeatherShield(WEATHER_SHIELD_IV.ID, "basicmachine.weathershield.tier.05", "IV Weather Shield", 5)
+                .getStackForm(1L));
     }
 
     private static void registerMonsterRepellator() {
@@ -8972,6 +8991,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
         registerPump();
         registerTeleporter();
         registerMonsterRepellator();
+        registerWeatherShields();
         registerMagLevPylon();
         registerAdvancedSeismicProspector();
         registerMicrowaveEnergyTransmitter();
