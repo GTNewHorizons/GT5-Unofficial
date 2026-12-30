@@ -4643,7 +4643,7 @@ public class AssemblerRecipes implements Runnable {
         // Void hatch
         {
             GTValues.RA.stdBuilder()
-                .itemInputs(ItemList.Hatch_Output_LV.get(1), getModItem(UtilitiesInExcess.ID, "trash_can_fluid", 1L, 1))
+                .itemInputs(ItemList.Hatch_Output_LV.get(1), getModItem(UtilitiesInExcess.ID, "trash_can_fluid", 1L, 0))
                 .itemOutputs(ItemList.Hatch_Void.get(1))
                 .duration(20 * SECONDS)
                 .eut(TierEU.RECIPE_LV)
