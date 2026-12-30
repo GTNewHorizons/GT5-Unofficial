@@ -75,13 +75,27 @@ public class GTWorkAreaRenderer {
 
         GL11.glLineWidth(2.0F);
 
-        for (var area : ClientWeatherShields.areas(mc.theWorld)) {
-            if (area.previewBase() == 0) continue;
-            GL11.glPushMatrix();
-            GL11.glTranslated(area.x() + 0.5, area.y() + 0.5, area.z() + 0.5);
-            drawShieldGrid(area.previewBase(), 0x43EF73);
-            drawShieldGrid(area.previewBase() * 4, 0x42CBFF);
-            GL11.glPopMatrix();
+        var areas = ClientWeatherShields.areas(mc.theWorld);
+        if (!areas.isEmpty()) {
+            float rain = mc.theWorld.provider.hasNoSky ? 0 : mc.theWorld.getRainStrength(event.partialTicks);
+            double phase = (mc.theWorld.getTotalWorldTime() % 60 + event.partialTicks) / 60.0;
+            GL11.glPushAttrib(GL11.GL_ENABLE_BIT);
+            GL11.glDisable(GL11.GL_ALPHA_TEST);
+            for (var area : areas) {
+                if (area.previewBase() == 0 && (rain <= 0 || area.radius() == 0)) continue;
+                double x = area.x() + 0.5;
+                double y = area.y() + 0.5;
+                double z = area.z() + 0.5;
+                GL11.glPushMatrix();
+                GL11.glTranslated(x, y, z);
+                if (area.previewBase() > 0) {
+                    WeatherShieldPulse.drawPreview(area.previewBase(), phase);
+                } else {
+                    WeatherShieldPulse.draw(area, areas, cameraX - x, cameraY - y, cameraZ - z, phase, rain);
+                }
+                GL11.glPopMatrix();
+            }
+            GL11.glPopAttrib();
         }
 
         final List<IWorkAreaProvider> providers = WorkAreaProviderRegistry.getActiveProvidersSnapshot();
@@ -142,31 +156,6 @@ public class GTWorkAreaRenderer {
         if (event.world.isRemote) {
             WorkAreaProviderRegistry.clear();
         }
-    }
-
-    private static void drawShieldGrid(int radius, int color) {
-        int segments = Math.max(32, radius);
-        int rings = segments / 4;
-        Tessellator lines = Tessellator.instance;
-        lines.startDrawing(GL11.GL_LINES);
-        lines.setColorRGBA_I(color, 115);
-        for (int i = 0; i < segments; i++) {
-            double angle = 2 * Math.PI * i / segments;
-            double next = 2 * Math.PI * (i + 1) / segments;
-            double cos = Math.cos(angle), sin = Math.sin(angle);
-            double nextCos = Math.cos(next), nextSin = Math.sin(next);
-            double r = radius, y = 0;
-            for (int j = 1; j <= rings; j++) {
-                lines.addVertex(r * cos, y, r * sin);
-                lines.addVertex(r * nextCos, y, r * nextSin);
-                lines.addVertex(r * cos, y, r * sin);
-                double elevation = Math.PI * j / (2 * rings);
-                r = radius * Math.cos(elevation);
-                y = radius * Math.sin(elevation);
-                lines.addVertex(r * cos, y, r * sin);
-            }
-        }
-        lines.draw();
     }
 
     private void drawWorkAreaFaces(@NotNull AxisAlignedBB box) {

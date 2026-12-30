@@ -109,6 +109,7 @@ import gregtech.client.GTMouseEventHandler;
 import gregtech.client.GTPowerfailRenderer;
 import gregtech.client.GTWorkAreaRenderer;
 import gregtech.client.SeekingOggCodec;
+import gregtech.client.WeatherShieldRain;
 import gregtech.client.handler.CondensateAnimationTickHandler;
 import gregtech.client.renderer.entity.RenderDrone;
 import gregtech.client.renderer.entity.RenderPowderBarrel;
@@ -468,6 +469,7 @@ public class GTClient extends GTProxy {
             if (!Minecraft.getMinecraft()
                 .isGamePaused()) {
                 mAnimationTick++;
+                WeatherShieldRain.tick(Minecraft.getMinecraft(), mAnimationTick);
             }
         }
     }
