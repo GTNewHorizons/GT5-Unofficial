@@ -15,7 +15,6 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_MASS_SOLIDIFI
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_MASS_SOLIDIFIER_ACTIVE_GLOW;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_MASS_SOLIDIFIER_GLOW;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
-import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
 
 import java.util.List;
 import java.util.Set;
@@ -23,14 +22,10 @@ import java.util.stream.Collectors;
 
 import javax.annotation.Nonnull;
 
-import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
-import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.FluidStack;
 
@@ -48,6 +43,10 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.knob.StructureKnobs;
+import gregtech.api.logic.spec.MachineSpec;
+import gregtech.api.logic.spec.Stat;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchEnergy;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
@@ -62,11 +61,8 @@ import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.common.blocks.BlockCasings10;
-import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.tileentities.machines.IDualInputInventoryWithPattern;
 import gtPlusPlus.xmod.gregtech.api.metatileentity.implementations.MTEHatchSolidifier;
-import mcp.mobius.waila.api.IWailaConfigHandler;
-import mcp.mobius.waila.api.IWailaDataAccessor;
 
 @IMetaTileEntity.SkipGenerateDescription
 public class MTEMassSolidifier extends MTEExtendedPowerMultiBlockBase<MTEMassSolidifier>
@@ -84,9 +80,18 @@ public class MTEMassSolidifier extends MTEExtendedPowerMultiBlockBase<MTEMassSol
 
     private double speedup = 1.0D;
     private int runningTickCounter = 0;
-    private int glassTier = -1;
     private final static int MAX_CASINGS = 77;
     private final static int MIN_CASINGS = MAX_CASINGS - 53; // = 24.
+
+    private static final Knob<Double> SPEEDUP = Knob
+        .ofValues("gregtech:mass_solidifier_speedup", List.of(1.0D, MAX_SPEEDUP), String::valueOf);
+    public static final MachineSpec<MTEMassSolidifier> SPEC = MachineSpec.machineBuilder(MTEMassSolidifier.class)
+        .knob(SPEEDUP, machine -> machine.speedup)
+        .speed((machine, knobs) -> knobs.get(SPEEDUP))
+        .euUsage(EU_MODIFIER)
+        .parallelsPerVoltageTier(PARALLELS_PER_TIER)
+        .showInWaila(Stat.SPEED)
+        .build();
 
     private static final IStructureDefinition<MTEMassSolidifier> STRUCTURE_DEFINITION = StructureDefinition
         .<MTEMassSolidifier>builder()
@@ -100,7 +105,7 @@ public class MTEMassSolidifier extends MTEExtendedPowerMultiBlockBase<MTEMassSol
                     { "bdddb", "a c a", "accca", "a c a", "accca", "a c a", "accca", "a c a", "bdddb" },
                     { "bb~bb", "bdbdb", "bbbbb", "bdbdb", "bbbbb", "bdbdb", "bbbbb", "bdbdb", "bbbbb" } }))
         // spotless:off
-        .addElement('a', chainAllGlasses(-1, (te, t) -> te.glassTier = t, te -> te.glassTier))
+        .addElement('a', StructureKnobs.GLASS.element())
         .addElement(
             'b',
             buildHatchAdder(MTEMassSolidifier.class)
@@ -161,12 +166,10 @@ public class MTEMassSolidifier extends MTEExtendedPowerMultiBlockBase<MTEMassSol
             .addMarkdown(
                 new ResourceLocation("gregtech", "mass-solidifier"),
                 ImmutableMap.<String, Object>builder()
-                    .put("parallels", formatNumber(PARALLELS_PER_TIER))
                     .put("min_speedup", formatNumber(100))
                     .put("max_speedup", formatNumber(MAX_SPEEDUP * 100))
                     .put("speed_increase", formatNumber(DECAY_RATE * 200))
                     .put("speed_decrease", formatNumber(DECAY_RATE * 400))
-                    .put("eu_modifier", formatNumber(EU_MODIFIER * 100))
                     .build())
             .beginStructureBlock(5, 6, 9, false)
             .addEnergyHatchGlassTier()
@@ -183,7 +186,7 @@ public class MTEMassSolidifier extends MTEExtendedPowerMultiBlockBase<MTEMassSol
             .addMiscHatch("1+", StatCollector.translateToLocal("gt.mbtt.structure.input_or_solidifier_hatch"), StatCollector.translateToLocal("gt.mbtt.structure.any_solidifier_casing"), 1)
             .addOutputBus("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_solidifier_casing"), 1)
             .addStructureInfo("")
-            .addSubChannel(GTStructureChannels.BOROGLASS)
+            .addSubChannel(StructureKnobs.GLASS)
             .toolTipFinisher();
         // spotless:on
         return tt;
@@ -251,10 +254,9 @@ public class MTEMassSolidifier extends MTEExtendedPowerMultiBlockBase<MTEMassSol
     @Override
     public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
         casingAmount = 0;
-        glassTier = -1;
         if (!checkPiece(STRUCTURE_PIECE_MAIN, HORIZONTAL_OFFSET, VERTICAL_OFFSET, DEPTH_OFFSET, errors)) return;
         for (MTEHatchEnergy mEnergyHatch : this.mEnergyHatches) {
-            if (mEnergyHatch.getTierForStructure() > glassTier) {
+            if (mEnergyHatch.getTierForStructure() > getKnob(StructureKnobs.GLASS, -1)) {
                 errors.add(StructureErrorRegistry.ENERGY_TIER_EXCEED_GLASS);
                 break;
             }
@@ -293,9 +295,7 @@ public class MTEMassSolidifier extends MTEExtendedPowerMultiBlockBase<MTEMassSol
                 }
                 return false;
             }
-        }.setMaxParallelSupplier(this::getTrueParallel)
-            .setEuModifier(EU_MODIFIER)
-            .setSpeedBonusSupplier(this::getSpeedBonus);
+        };
     }
 
     @Nonnull
@@ -325,11 +325,6 @@ public class MTEMassSolidifier extends MTEExtendedPowerMultiBlockBase<MTEMassSol
         return lastResult;
     }
 
-    @Override
-    public int getMaxParallelRecipes() {
-        return PARALLELS_PER_TIER * GTUtility.getTier(this.getMaxInputVoltage());
-    }
-
     public double getSpeedBonus() {
         return 1.0D / speedup;
     }
@@ -357,21 +352,6 @@ public class MTEMassSolidifier extends MTEExtendedPowerMultiBlockBase<MTEMassSol
     @Override
     public boolean supportsInputSeparation() {
         return true;
-    }
-
-    @Override
-    public void getExtraWailaNBT(EntityPlayerMP player, TileEntity tile, NBTTagCompound tag, World world, int x, int y,
-        int z) {
-        tag.setFloat("speedup", (float) speedup);
-    }
-
-    @Override
-    public void getExtraWailaBody(ItemStack itemStack, List<String> list, NBTTagCompound tag,
-        IWailaDataAccessor accessor, IWailaConfigHandler config) {
-        list.add(
-            StatCollector.translateToLocal("GT5U.multiblock.speed") + ": "
-                + EnumChatFormatting.WHITE
-                + String.format("%.1f%%", 100 * tag.getFloat("speedup")));
     }
 
 }

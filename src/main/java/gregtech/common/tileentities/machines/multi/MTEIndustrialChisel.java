@@ -25,7 +25,6 @@ import net.minecraftforge.common.util.ForgeDirection;
 
 import org.apache.commons.lang3.ArrayUtils;
 
-import com.google.common.collect.ImmutableMap;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -41,6 +40,8 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.StructureKnobs;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchInputBus;
 import gregtech.api.recipe.RecipeMap;
@@ -51,7 +52,6 @@ import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.pollution.PollutionConfig;
 import gregtech.common.tileentities.machines.IDualInputHatch;
 import gregtech.common.tileentities.machines.IDualInputInventory;
@@ -69,6 +69,13 @@ public class MTEIndustrialChisel extends MTEExtendedPowerMultiBlockBase<MTEIndus
     private static final int OFFSET_Y = 2;
     private static final int OFFSET_Z = 0;
     private static final String STRUCTURE_PIECE_MAIN = "main";
+
+    public static final MachineSpec<MTEIndustrialChisel> SPEC = MachineSpec.machineBuilder(MTEIndustrialChisel.class)
+        .speed(3)
+        .euUsage(0.75)
+        .parallelsPerVoltageTier(16)
+        .build();
+
     private static IStructureDefinition<MTEIndustrialChisel> STRUCTURE_DEFINITION = null;
     private static ResourceLocation sChiselSound = null;
 
@@ -92,10 +99,7 @@ public class MTEIndustrialChisel extends MTEExtendedPowerMultiBlockBase<MTEIndus
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.chisel"))
-            .addBulkMachineInfo(16, 3f, 0.75f)
-            .addMarkdown(
-                new ResourceLocation("gregtech", "industrial-chisel"),
-                ImmutableMap.<String, Object>builder().build())
+            .addMarkdown(new ResourceLocation("gregtech", "industrial-chisel"))
             .addPollutionAmount(getPollutionPerSecond(null))
             .beginStructureBlock(7, 5, 5, false)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_left_3rd_layer"))
@@ -112,7 +116,7 @@ public class MTEIndustrialChisel extends MTEExtendedPowerMultiBlockBase<MTEIndus
             .addMiscHatch("1+", StatCollector.translateToLocal("gt.mbtt.structure.input_or_chisel_bus"), StatCollector.translateToLocal("gt.mbtt.structure.any_printer_casing"), 1)
             .addOutputBus("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_printer_casing"), 1)
             .addStructureInfo("")
-            .addSubChannel(GTStructureChannels.BOROGLASS)
+            .addSubChannel(StructureKnobs.GLASS)
             .toolTipFinisher();
         // spotless:on
         return tt;
@@ -220,10 +224,7 @@ public class MTEIndustrialChisel extends MTEExtendedPowerMultiBlockBase<MTEIndus
                 }
                 return super.validateRecipe(recipe);
             }
-        }.noRecipeCaching()
-            .setSpeedBonus(1.0D / 3.0D)
-            .setEuModifier(0.75D)
-            .setMaxParallelSupplier(this::getTrueParallel);
+        }.noRecipeCaching();
     }
 
     @Override
@@ -398,11 +399,6 @@ public class MTEIndustrialChisel extends MTEExtendedPowerMultiBlockBase<MTEIndus
     @Override
     protected void sendStartMultiBlockSoundLoop() {
         sendLoopStart(PROCESS_START_SOUND_INDEX);
-    }
-
-    @Override
-    public int getMaxParallelRecipes() {
-        return (16 * GTUtility.getTier(this.getMaxInputVoltage()));
     }
 
     private static ResourceLocation getChiselSound() {
