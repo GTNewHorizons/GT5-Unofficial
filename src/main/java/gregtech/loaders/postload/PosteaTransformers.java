@@ -129,6 +129,10 @@ public class PosteaTransformers implements Runnable {
 
         ItemStackReplacementManager.addSimpleReplacement("IC2:itemScrap", 0, ItemList.Scrap.get(1));
         ItemStackReplacementManager.addSimpleReplacement("IC2:itemScrapbox", 0, ItemList.Scrapbox.get(1));
+
+        ItemStackReplacementManager.addSimpleReplacement("IC2:itemTinCan", ItemList.TinCan_Empty.get(1));
+        ItemStackReplacementManager.addSimpleReplacement("IC2:itemTinCanFilled", 0, ItemList.TinCan_Filled.get(1));
+        ItemStackReplacementManager.addSimpleReplacement("IC2:itemTinCanFilled", ItemList.TinCan_Spoiled.get(1));
     }
 
     private void registerIC2BlocksTransformer() {
