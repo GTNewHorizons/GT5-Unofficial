@@ -38,22 +38,32 @@ import gregtech.api.interfaces.INEIPreviewModifier;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.items.MetaGeneratedTool;
-import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
+import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.knob.TurbineRotor;
+import gregtech.api.logic.spec.MachineSpec;
+import gregtech.api.metatileentity.implementations.MTEGeneratorMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchDynamo;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.render.RenderOverlay;
 import gregtech.api.structure.error.StructureError;
+import gregtech.api.util.FuelCalculator;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.GTUtilityClient;
 import gregtech.api.util.TurbineStatCalculator;
 import gregtech.api.util.shutdown.ShutDownReasonRegistry;
 import gregtech.common.items.MetaGeneratedTool01;
 
-public abstract class MTELargeTurbineBase extends MTEExtendedPowerMultiBlockBase<MTELargeTurbineBase>
+public abstract class MTELargeTurbineBase extends MTEGeneratorMultiBlockBase<MTELargeTurbineBase>
     implements ISurvivalConstructable, INEIPreviewModifier {
 
     private static final String STRUCTURE_PIECE_MAIN = "main";
+
+    public static final MachineSpec<MTELargeTurbineBase> SPEC = MachineSpec.generatorBuilder(MTELargeTurbineBase.class)
+        .knob(Knobs.TURBINE_ROTOR, machine -> TurbineRotor.of(machine.getControllerSlot()))
+        .knob(Knobs.LOOSE_FIT, machine -> machine.looseFit)
+        .build();
+
     private static final ClassValue<IStructureDefinition<MTELargeTurbineBase>> STRUCTURE_DEFINITION = new ClassValue<>() {
 
         @Override
@@ -95,7 +105,6 @@ public abstract class MTELargeTurbineBase extends MTEExtendedPowerMultiBlockBase
     protected int storedFluid = 0;
     protected int counter = 0;
     protected boolean looseFit = false;
-    protected int overflowMultiplier = 0;
     protected long maxPower = 0;
 
     protected final List<RenderOverlay.OverlayTicket> overlayTickets = new ArrayList<>();
@@ -218,7 +227,6 @@ public abstract class MTELargeTurbineBase extends MTEExtendedPowerMultiBlockBase
                 baseEff = useLegacyEfficiencyScaling() ? (int) turbine.getBaseEfficiency()
                     : (int) (100 * turbine.getBaseEfficiency());
                 optFlow = (int) turbine.getOptimalFlow();
-                overflowMultiplier = turbine.getOverflowEfficiency();
 
                 if (optFlow <= 0 || baseEff <= 0) {
                     stopMachine(ShutDownReasonRegistry.NONE);
@@ -229,9 +237,9 @@ public abstract class MTELargeTurbineBase extends MTEExtendedPowerMultiBlockBase
             }
         }
 
-        int newPower = fluidIntoPower(tFluids, turbine);
-        int difference = GTUtility.safeInt((long) newPower - this.lEUt);
-        int maxChangeAllowed = Math.max(10, GTUtility.safeInt((long) Math.abs(difference) / 100));
+        long newPower = Math.min(fluidIntoPower(tFluids, readFuelCalculator()), getMaximumOutput());
+        long difference = newPower - this.lEUt;
+        long maxChangeAllowed = Math.max(10, Math.abs(difference) / 100);
 
         if (Math.abs(difference) > maxChangeAllowed) {
             this.lEUt += maxChangeAllowed * (difference > 0 ? 1 : -1);
@@ -250,24 +258,7 @@ public abstract class MTELargeTurbineBase extends MTEExtendedPowerMultiBlockBase
         }
     }
 
-    public abstract int fluidIntoPower(ArrayList<FluidStack> aFluids, TurbineStatCalculator turbine);
-
-    /**
-     * Override to customize overflow efficiency calculation.
-     * Not used by all subclasses, legacy turbines bake this into fluidIntoPower directly.
-     */
-    protected float getOverflowEfficiency(int totalFlow, int actualOptimalFlow, int overflowMultiplier) {
-        return 1.0f;
-    }
-
-    public long getMaximumOutput() {
-        long aTotal = 0;
-        for (MTEHatchDynamo aDynamo : validMTEList(mDynamoHatches)) {
-            long aVoltage = aDynamo.maxEUOutput();
-            aTotal = aDynamo.maxAmperesOut() * aVoltage;
-        }
-        return aTotal;
-    }
+    public abstract long fluidIntoPower(List<FluidStack> aFluids, FuelCalculator fuelCalculator);
 
     @Override
     public int getDamageToComponent(ItemStack aStack) {

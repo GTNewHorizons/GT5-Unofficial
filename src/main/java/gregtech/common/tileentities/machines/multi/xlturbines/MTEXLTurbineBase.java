@@ -49,17 +49,23 @@ import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.items.MetaGeneratedTool;
-import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.knob.TurbineRotor;
+import gregtech.api.logic.spec.MachineSpec;
+import gregtech.api.metatileentity.implementations.MTEGeneratorMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.structure.error.StructureError;
+import gregtech.api.util.FuelCalculator;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.TurbineStatCalculator;
 import gregtech.api.util.shutdown.ShutDownReason;
 import gregtech.api.util.shutdown.ShutDownReasonRegistry;
 import gregtech.common.gui.modularui.multiblock.MTEXLTurbineGui;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
+import gregtech.common.tileentities.machines.multi.turbines.TurbineOutput;
 import gregtech.common.tools.ToolTurbine;
 import gregtech.common.tools.ToolTurbineHuge;
 import gregtech.common.tools.ToolTurbineLarge;
@@ -68,7 +74,7 @@ import gregtech.common.tools.ToolTurbineSmall;
 import gtPlusPlus.core.util.math.MathUtils;
 import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
 
-public abstract class MTEXLTurbineBase extends MTEExtendedPowerMultiBlockBase<MTEXLTurbineBase>
+public abstract class MTEXLTurbineBase extends MTEGeneratorMultiBlockBase<MTEXLTurbineBase>
     implements ISurvivalConstructable, ICasingTextureProvider {
 
     private static final String STRUCTURE_PIECE_MAIN = "main";
@@ -80,6 +86,15 @@ public abstract class MTEXLTurbineBase extends MTEExtendedPowerMultiBlockBase<MT
     /** Liters of regular steam that one liter of dense steam replaces. */
     protected static final int DENSE_STEAM_RATIO = 1000;
     private static final String TURBINE_HOLDER_NBT = "turbineHolder";
+    private static final Knob<Integer> TURBINE_COUNT = Knob.ofInt("gregtech:xl_turbine_count", 0, TURBINE_SLOTS);
+
+    public static final MachineSpec<MTEXLTurbineBase> SPEC = MachineSpec.generatorBuilder(MTEXLTurbineBase.class)
+        .knob(Knobs.TURBINE_ROTOR, machine -> TurbineRotor.of(machine.getPrimaryTurbine()))
+        .knob(Knobs.LOOSE_FIT, machine -> machine.looseFit)
+        .knob(TURBINE_COUNT, MTEXLTurbineBase::getLoadedTurbineCount)
+        .showInWaila(TURBINE_COUNT)
+        .build();
+
     private static final ClassValue<IStructureDefinition<MTEXLTurbineBase>> STRUCTURE_DEFINITION = new ClassValue<>() {
 
         @Override
@@ -172,7 +187,6 @@ public abstract class MTEXLTurbineBase extends MTEExtendedPowerMultiBlockBase<MT
 
     protected int baseEff = 0;
     protected long optFlow = 0;
-    protected long euPerTurbine = 0;
     protected double realOptFlow = 0;
     protected int storedFluid = 0;
     protected int counter = 0;
@@ -205,11 +219,6 @@ public abstract class MTEXLTurbineBase extends MTEExtendedPowerMultiBlockBase<MT
             hatches.add(Muffler);
         }
         return hatches;
-    }
-
-    @Override
-    public boolean supportsPowerPanel() {
-        return false;
     }
 
     @Override
@@ -491,7 +500,7 @@ public abstract class MTEXLTurbineBase extends MTEExtendedPowerMultiBlockBase<MT
             }
 
             // How much the turbine should be producing with this flow
-            long newPower = fluidIntoPower(tFluids, turbine);
+            long newPower = fluidIntoPower(tFluids, readFuelCalculator());
             long difference = newPower - this.lEUt; // difference between current output and new output
 
             // Magic numbers: can always change by at least 10 eu/t, but otherwise by at most 1 percent of the
@@ -535,7 +544,7 @@ public abstract class MTEXLTurbineBase extends MTEExtendedPowerMultiBlockBase<MT
             }
             return false;
         }
-        if (getMaxParallelRecipes() == 0) {
+        if (getLoadedTurbineCount() == 0) {
             return validateTurbinesForProcessing();
         }
 
@@ -577,12 +586,7 @@ public abstract class MTEXLTurbineBase extends MTEExtendedPowerMultiBlockBase<MT
         }
     }
 
-    @Override
-    public int getMaxParallelRecipes() {
-        return getLoadedTurbineCount();
-    }
-
-    abstract long fluidIntoPower(ArrayList<FluidStack> aFluids, TurbineStatCalculator turbine);
+    abstract long fluidIntoPower(List<FluidStack> aFluids, FuelCalculator fuelCalculator);
 
     @Override
     public int getDamageToComponent(ItemStack aStack) {
@@ -591,7 +595,7 @@ public abstract class MTEXLTurbineBase extends MTEExtendedPowerMultiBlockBase<MT
 
     @Override
     public int getMaxEfficiency(ItemStack aStack) {
-        return this.getMaxParallelRecipes() == TURBINE_SLOTS ? 10000 : 0;
+        return getLoadedTurbineCount() == TURBINE_SLOTS ? 10000 : 0;
     }
 
     @Override
@@ -764,7 +768,7 @@ public abstract class MTEXLTurbineBase extends MTEExtendedPowerMultiBlockBase<MT
     }
 
     public int getSpeedMultiplier() {
-        return 16;
+        return TurbineOutput.XL_THROUGHPUT;
     }
 
     public int getMaintenanceThreshold() {

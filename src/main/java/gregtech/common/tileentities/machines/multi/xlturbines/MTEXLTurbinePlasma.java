@@ -8,6 +8,7 @@ import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
 import static gregtech.api.util.GTStructureUtility.ofFrame;
 
 import java.util.ArrayList;
+import java.util.List;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
@@ -26,17 +27,23 @@ import gregtech.api.enums.OrePrefixes;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.items.MetaGeneratedTool;
+import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.knob.StructureKnobs;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.recipe.maps.FuelBackend;
+import gregtech.api.util.FuelCalculator;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.TurbineStatCalculator;
 import gregtech.api.util.shutdown.ShutDownReasonRegistry;
-import gregtech.common.misc.GTStructureChannels;
+import gregtech.common.tileentities.machines.multi.turbines.TurbineFuel;
+import gregtech.common.tileentities.machines.multi.turbines.TurbineOutput;
 import gtPlusPlus.core.util.math.MathUtils;
 
 @IMetaTileEntity.SkipGenerateDescription
@@ -47,6 +54,12 @@ public class MTEXLTurbinePlasma extends MTEXLTurbineBase {
     private static final int OFFSET_Y = 4;
     private static final int OFFSET_Z = 1;
     private static IStructureDefinition<MTEXLTurbineBase> STRUCTURE_DEFINITION = null;
+
+    public static final MachineSpec<MTEXLTurbinePlasma> SPEC = MachineSpec
+        .generatorBuilder(MTEXLTurbinePlasma.class, MTEXLTurbineBase.SPEC)
+        .add(TurbineOutput.ofXL(TurbineFuel.PLASMA))
+        .recipeRule(null, MTEXLTurbinePlasma::adjustForFuelGrade)
+        .build();
 
     public MTEXLTurbinePlasma(int aID, String aName, String aNameRegional) {
         super(aID, aName, aNameRegional);
@@ -193,21 +206,9 @@ public class MTEXLTurbinePlasma extends MTEXLTurbineBase {
             .addInputHatch("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_turbine_casing"), 1)
             .addOutputHatch("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_turbine_casing"), 1)
             .addStructureInfo("")
-            .addSubChannel(GTStructureChannels.BOROGLASS)
+            .addSubChannel(StructureKnobs.GLASS)
             .toolTipFinisher();
         return tt;
-    }
-
-    private int getFuelValue(FluidStack aLiquid) {
-        if (aLiquid == null) {
-            return 0;
-        }
-        GTRecipe tFuel = getRecipeMap().getBackend()
-            .findFuel(aLiquid);
-        if (tFuel != null) {
-            return tFuel.mSpecialValue;
-        }
-        return 0;
     }
 
     @Override
@@ -257,7 +258,6 @@ public class MTEXLTurbinePlasma extends MTEXLTurbineBase {
 
                     float aTotalBaseEff = turbine.getPlasmaEfficiency() * 10000;
                     float aTotalOptimalFlow = turbine.getOptimalPlasmaFlow() * getSpeedMultiplier();
-                    double aEUPerTurbine = turbine.getOptimalPlasmaEUt();
 
                     if (aTotalOptimalFlow < 0) {
                         aTotalOptimalFlow = 100;
@@ -269,7 +269,6 @@ public class MTEXLTurbinePlasma extends MTEXLTurbineBase {
                     flowMultipliers[2] = turbineMaterial.mPlasmaMultiplier;
                     baseEff = MathUtils.roundToClosestInt(aTotalBaseEff);
                     optFlow = MathUtils.roundToClosestInt(aTotalOptimalFlow);
-                    euPerTurbine = MathUtils.roundToClosestInt(aEUPerTurbine);
                     if (optFlow <= 0 || baseEff <= 0) {
                         stopMachine(ShutDownReasonRegistry.NONE);
                         return CheckRecipeResultRegistry.NO_FUEL_FOUND;
@@ -279,18 +278,7 @@ public class MTEXLTurbinePlasma extends MTEXLTurbineBase {
                 }
             }
 
-            long newPower = fluidIntoPower(tFluids, turbine);
-
-            int fuelValue = 0;
-            if (!tFluids.isEmpty()) {
-                fuelValue = getFuelValue(new FluidStack(tFluids.get(0), 0));
-            }
-            if (euPerTurbine > 0) {
-                float magicValue = (fuelValue * 0.005f) * (fuelValue * 0.005f);
-                float efficiencyLoss = Math.min(1.0f, magicValue / euPerTurbine);
-                newPower *= efficiencyLoss;
-            }
-
+            long newPower = fluidIntoPower(tFluids, readFuelCalculator());
             long difference = newPower - lEUt;
             int maxChangeAllowed = Math.max(200, GTUtility.safeInt(Math.abs(difference) / 5));
 
@@ -305,7 +293,7 @@ public class MTEXLTurbinePlasma extends MTEXLTurbineBase {
                 mEfficiency = 0;
                 return CheckRecipeResultRegistry.NO_FUEL_FOUND;
             } else {
-                mMaxProgresstime = 20;
+                mMaxProgresstime = TurbineFuel.PLASMA.runTicks;
                 mEfficiencyIncrease = 200;
                 return CheckRecipeResultRegistry.GENERATING;
             }
@@ -315,25 +303,27 @@ public class MTEXLTurbinePlasma extends MTEXLTurbineBase {
         }
     }
 
+    /** A fuel with few EU per litre loses output in a strong rotor. */
+    private static FuelCalculator adjustForFuelGrade(MTEXLTurbinePlasma machine, KnobValues knobs,
+        FuelCalculator calculator, GTRecipe fuel) {
+        final float rotorEUt = knobs.get(Knobs.TURBINE_ROTOR)
+            .getStats()
+            .getOptimalPlasmaEUt();
+        final double scaledValue = fuel.mSpecialValue * 0.005;
+        return calculator.setEfficiency(calculator.getEfficiency() * Math.min(1, scaledValue * scaledValue / rotorEUt));
+    }
+
     @Override
-    long fluidIntoPower(ArrayList<FluidStack> aFluids, TurbineStatCalculator turbine) {
+    long fluidIntoPower(List<FluidStack> aFluids, FuelCalculator fuelCalculator) {
         if (!aFluids.isEmpty()) {
-            int tEU = 0;
-            int actualOptimalFlow = 0;
-
             FluidStack firstFuelType = new FluidStack(aFluids.get(0), 0);
-            int fuelValue = getFuelValue(firstFuelType);
-            if (fuelValue <= 0) {
-                return 0;
-            }
+            GTRecipe recipe = getRecipeMap().getBackend()
+                .findFuel(firstFuelType);
+            if (recipe == null || recipe.mSpecialValue <= 0) return 0;
 
-            actualOptimalFlow = GTUtility.safeInt(
-                (long) ((getSpeedMultiplier()
-                    * (isLooseMode() ? turbine.getOptimalLoosePlasmaFlow() : turbine.getOptimalPlasmaFlow())
-                    * 20) / (double) fuelValue));
-            realOptFlow = actualOptimalFlow;
-
-            int remainingFlow = GTUtility.safeInt((long) (actualOptimalFlow * 1.25f));
+            final FuelCalculator fuel = fuelCalculator.forFuel(recipe);
+            realOptFlow = fuel.getFuelUse();
+            int remainingFlow = (int) fuel.getMaxFuelUse();
             int flow = 0;
             int totalFlow = 0;
 
@@ -359,17 +349,7 @@ public class MTEXLTurbinePlasma extends MTEXLTurbineBase {
                     addOutputPartial(output);
                 }
             }
-            if (totalFlow <= 0) return 0;
-            tEU = GTUtility.safeInt((long) ((fuelValue / 20D) * (double) totalFlow));
-
-            if (totalFlow != actualOptimalFlow) {
-                double efficiency = 1.0D - Math.abs((totalFlow - actualOptimalFlow) / (float) actualOptimalFlow);
-                tEU = (int) (tEU * efficiency);
-            }
-            tEU = GTUtility.safeInt(
-                (long) ((isLooseMode() ? turbine.getLoosePlasmaEfficiency() : turbine.getPlasmaEfficiency()) * tEU));
-
-            return tEU;
+            return fuel.computeEUt(totalFlow);
         }
         return 0;
     }

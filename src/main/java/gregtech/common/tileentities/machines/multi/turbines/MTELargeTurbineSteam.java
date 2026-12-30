@@ -7,7 +7,7 @@ import static gregtech.api.enums.Textures.BlockIcons.LARGETURBINE_NEW_EMPTY5;
 import static gregtech.api.enums.Textures.BlockIcons.MACHINE_CASINGS;
 import static gregtech.api.objects.XSTR.XSTR_INSTANCE;
 
-import java.util.ArrayList;
+import java.util.List;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
@@ -22,17 +22,22 @@ import gregtech.api.enums.OrePrefixes;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.render.TextureFactory;
+import gregtech.api.util.FuelCalculator;
 import gregtech.api.util.GTModHandler;
-import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.TurbineStatCalculator;
 
 @IMetaTileEntity.SkipGenerateDescription
 public class MTELargeTurbineSteam extends MTELargeTurbineBase {
 
     private int excessWater;
     private boolean achievement = false;
+
+    public static final MachineSpec<MTELargeTurbineSteam> SPEC = MachineSpec
+        .generatorBuilder(MTELargeTurbineSteam.class, MTELargeTurbineBase.SPEC)
+        .add(new TurbineOutput(TurbineFuel.STEAM, overflow -> 0.5 * overflow + 1, overflow -> overflow + 1))
+        .build();
 
     public MTELargeTurbineSteam(int aID, String aName, String aNameRegional) {
         super(aID, aName, aNameRegional);
@@ -107,13 +112,12 @@ public class MTELargeTurbineSteam extends MTELargeTurbineBase {
     }
 
     @Override
-    public int fluidIntoPower(ArrayList<FluidStack> aFluids, TurbineStatCalculator turbine) {
-        int tEU = 0;
+    public long fluidIntoPower(List<FluidStack> aFluids, FuelCalculator fuelCalculator) {
         int totalFlow = 0;
         int flow = 0;
 
-        this.realOptFlow = looseFit ? turbine.getOptimalLooseSteamFlow() : turbine.getOptimalSteamFlow();
-        int remainingFlow = GTUtility.safeInt((long) (realOptFlow * (0.5f * turbine.getOverflowEfficiency() + 1)));
+        this.realOptFlow = fuelCalculator.getFuelUse();
+        int remainingFlow = (int) fuelCalculator.getMaxFuelUse();
 
         storedFluid = 0;
         for (int i = 0; i < aFluids.size() && remainingFlow > 0; i++) {
@@ -141,43 +145,10 @@ public class MTELargeTurbineSteam extends MTELargeTurbineBase {
 
         if (totalFlow <= 0) return 0;
 
-        tEU = totalFlow;
         int waterToOutput = condenseSteam(totalFlow);
         addOutputPartial(GTModHandler.getDistilledWater(waterToOutput));
 
-        if (totalFlow == GTUtility.safeInt((long) realOptFlow)) {
-            tEU = GTUtility.safeInt(
-                (long) (tEU * (looseFit ? turbine.getLooseSteamEfficiency() : turbine.getSteamEfficiency()) * 0.5f));
-        } else {
-            float efficiency = getOverflowEfficiency(
-                totalFlow,
-                GTUtility.safeInt((long) realOptFlow),
-                overflowMultiplier);
-            tEU *= efficiency;
-            tEU = Math.max(
-                1,
-                GTUtility.safeInt(
-                    (long) (tEU * (looseFit ? turbine.getLooseSteamEfficiency() : turbine.getSteamEfficiency())
-                        * 0.5f)));
-        }
-
-        if (tEU > getMaximumOutput()) {
-            tEU = GTUtility.safeInt(getMaximumOutput());
-        }
-
-        return tEU;
-    }
-
-    @Override
-    protected float getOverflowEfficiency(int totalFlow, int actualOptimalFlow, int overflowMultiplier) {
-        float efficiency;
-        if (totalFlow > actualOptimalFlow) {
-            efficiency = 1.0f
-                - Math.abs((totalFlow - actualOptimalFlow)) / ((float) actualOptimalFlow * (overflowMultiplier + 1));
-        } else {
-            efficiency = 1.0f - Math.abs((totalFlow - actualOptimalFlow) / (float) actualOptimalFlow);
-        }
-        return efficiency;
+        return fuelCalculator.computeEUt(totalFlow);
     }
 
     @Override

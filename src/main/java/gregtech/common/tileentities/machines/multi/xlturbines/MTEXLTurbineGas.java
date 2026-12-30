@@ -7,7 +7,6 @@ import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
 import static gregtech.api.util.GTStructureUtility.ofFrame;
 import static gtPlusPlus.core.lib.GTPPCore.RANDOM;
 
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 
@@ -27,16 +26,18 @@ import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.knob.StructureKnobs;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.SimpleCheckRecipeResult;
 import gregtech.api.recipe.maps.FuelBackend;
+import gregtech.api.util.FuelCalculator;
 import gregtech.api.util.GTRecipe;
-import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.TurbineStatCalculator;
-import gregtech.common.misc.GTStructureChannels;
+import gregtech.common.tileentities.machines.multi.turbines.TurbineFuel;
+import gregtech.common.tileentities.machines.multi.turbines.TurbineOutput;
 
 @IMetaTileEntity.SkipGenerateDescription
 public class MTEXLTurbineGas extends MTEXLTurbineBase {
@@ -53,6 +54,11 @@ public class MTEXLTurbineGas extends MTEXLTurbineBase {
             Materials.Benzene.getFluid(0)
                 .getFluid());
     }
+
+    public static final MachineSpec<MTEXLTurbineGas> SPEC = MachineSpec
+        .generatorBuilder(MTEXLTurbineGas.class, MTEXLTurbineBase.SPEC)
+        .add(TurbineOutput.ofXL(TurbineFuel.GAS))
+        .build();
 
     public MTEXLTurbineGas(int aID, String aName, String aNameRegional) {
         super(aID, aName, aNameRegional);
@@ -200,7 +206,7 @@ public class MTEXLTurbineGas extends MTEXLTurbineBase {
             .addInputBus("0+", StatCollector.translateToLocal("gt.mbtt.structure.any_turbine_casing"), 1)
             .addInputHatch("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_turbine_casing"), 1)
             .addStructureInfo("")
-            .addSubChannel(GTStructureChannels.BOROGLASS)
+            .addSubChannel(StructureKnobs.GLASS)
             .toolTipFinisher();
         return tt;
     }
@@ -213,18 +219,6 @@ public class MTEXLTurbineGas extends MTEXLTurbineBase {
     @Override
     public int getPollutionPerSecond(ItemStack aStack) {
         return 4000;
-    }
-
-    private int getFuelValue(FluidStack aLiquid) {
-        if (aLiquid == null) {
-            return 0;
-        }
-        GTRecipe tFuel = getRecipeMap().getBackend()
-            .findFuel(aLiquid);
-        if (tFuel != null) {
-            return tFuel.mSpecialValue;
-        }
-        return 0;
     }
 
     @Override
@@ -254,34 +248,18 @@ public class MTEXLTurbineGas extends MTEXLTurbineBase {
     }
 
     @Override
-    long fluidIntoPower(ArrayList<FluidStack> aFluids, TurbineStatCalculator turbine) {
+    long fluidIntoPower(List<FluidStack> aFluids, FuelCalculator fuelCalculator) {
         if (!aFluids.isEmpty()) {
-            int tEU = 0;
-            int actualOptimalFlow = 0;
             FluidStack firstFuelType = new FluidStack(aFluids.get(0), 0); // Identify a SINGLE type of fluid to process.
             // Doesn't matter which one. Ignore the rest!
-            int fuelValue = getFuelValue(firstFuelType);
-            if (fuelValue <= 0) {
-                return 0;
-            }
+            GTRecipe recipe = getRecipeMap().getBackend()
+                .findFuel(firstFuelType);
+            if (recipe == null || recipe.mSpecialValue <= 0) return 0;
+            final FuelCalculator fuel = fuelCalculator.forFuel(recipe);
+            this.realOptFlow = fuel.getFuelUse();
 
-            if (turbine.getOptimalGasEUt() < fuelValue) {
-                // turbine too weak and/or fuel too powerful
-                // at least consume 1L
-                this.realOptFlow = 1;
-                // wastes the extra fuel and generates aOptFlow directly
-                depleteInput(new FluidStack(firstFuelType, 1));
-                this.storedFluid += 1;
-                return GTUtility.safeInt((long) (turbine.getOptimalGasEUt()));
-            }
-
-            actualOptimalFlow = GTUtility.safeInt(
-                (long) (getSpeedMultiplier()
-                    * ((isLooseMode() ? turbine.getOptimalLooseGasFlow() : turbine.getOptimalGasFlow()) / fuelValue)));
-            this.realOptFlow = actualOptimalFlow;
-
-            int remainingFlow = GTUtility.safeInt((long) (actualOptimalFlow * 1.25f)); // Allowed to use up to 125% of
-            // optimal flow.
+            // up to 125% of the optimal flow
+            int remainingFlow = (int) fuel.getMaxFuelUse();
             int flow = 0;
             int totalFlow = 0;
 
@@ -295,17 +273,7 @@ public class MTEXLTurbineGas extends MTEXLTurbineBase {
                     totalFlow += flow; // track total input used
                 }
             }
-            if (totalFlow <= 0) return 0;
-            tEU = GTUtility.safeInt((long) totalFlow * fuelValue);
-
-            if (totalFlow != actualOptimalFlow) {
-                float efficiency = 1.0f - Math.abs((totalFlow - actualOptimalFlow) / (float) actualOptimalFlow);
-                tEU *= efficiency;
-            }
-            tEU = GTUtility
-                .safeInt((long) (tEU * (isLooseMode() ? turbine.getLooseGasEfficiency() : turbine.getGasEfficiency())));
-
-            return tEU;
+            return fuel.computeEUt(totalFlow);
         }
         return 0;
     }

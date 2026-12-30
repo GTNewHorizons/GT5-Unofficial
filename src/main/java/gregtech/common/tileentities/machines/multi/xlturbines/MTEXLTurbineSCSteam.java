@@ -1,6 +1,6 @@
 package gregtech.common.tileentities.machines.multi.xlturbines;
 
-import java.util.ArrayList;
+import java.util.List;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
@@ -13,15 +13,23 @@ import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.knob.StructureKnobs;
+import gregtech.api.logic.spec.MachineSpec;
+import gregtech.api.util.FuelCalculator;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.TurbineStatCalculator;
-import gregtech.common.misc.GTStructureChannels;
+import gregtech.common.tileentities.machines.multi.turbines.TurbineFuel;
+import gregtech.common.tileentities.machines.multi.turbines.TurbineOutput;
 import gtPlusPlus.core.lib.GTPPCore;
 import gtPlusPlus.core.util.math.MathUtils;
 
 @IMetaTileEntity.SkipGenerateDescription
 public class MTEXLTurbineSCSteam extends MTEXLTurbineBase {
+
+    public static final MachineSpec<MTEXLTurbineSCSteam> SPEC = MachineSpec
+        .generatorBuilder(MTEXLTurbineSCSteam.class, MTEXLTurbineBase.SPEC)
+        .add(TurbineOutput.ofXL(TurbineFuel.HOT_STEAM))
+        .build();
 
     public MTEXLTurbineSCSteam(int aID, String aName, String aNameRegional) {
         super(aID, aName, aNameRegional);
@@ -71,23 +79,21 @@ public class MTEXLTurbineSCSteam extends MTEXLTurbineBase {
             .addInputHatch("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_turbine_casing"), 1)
             .addOutputHatch("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_turbine_casing"), 1)
             .addStructureInfo("")
-            .addSubChannel(GTStructureChannels.BOROGLASS)
+            .addSubChannel(StructureKnobs.GLASS)
             .toolTipFinisher();
         return tt;
     }
 
     @Override
-    long fluidIntoPower(ArrayList<FluidStack> aFluids, TurbineStatCalculator turbine) {
-        int tEU = 0;
+    long fluidIntoPower(List<FluidStack> aFluids, FuelCalculator fuelCalculator) {
         int totalFlow = 0;
         int flow = 0;
         int denseFlow = 0;
         int steamFlowForNextSteam = 0;
         boolean hasConsumedSteam = false;
 
-        realOptFlow = getSpeedMultiplier()
-            * (looseFit ? turbine.getOptimalLooseSteamFlow() : turbine.getOptimalSteamFlow());
-        int remainingFlow = MathUtils.safeInt((long) (realOptFlow * 1.25f));
+        realOptFlow = fuelCalculator.getFuelUse();
+        int remainingFlow = (int) fuelCalculator.getMaxFuelUse();
 
         storedFluid = 0;
         FluidStack tSCSteam = FluidRegistry.getFluidStack("supercriticalsteam", 1);
@@ -129,24 +135,12 @@ public class MTEXLTurbineSCSteam extends MTEXLTurbineBase {
             }
         }
         if (totalFlow <= 0) return 0;
-        tEU = totalFlow;
         if (isUsingDenseSteam) {
             addOutputPartial(Materials.DenseSuperheatedSteam.getGas((long) steamFlowForNextSteam));
         } else {
             addOutputPartial(FluidRegistry.getFluidStack("ic2superheatedsteam", totalFlow));
         }
-        if (totalFlow != realOptFlow) {
-            float efficiency = 1.0f - Math.abs((totalFlow - (float) realOptFlow) / (float) realOptFlow);
-            tEU *= efficiency;
-            tEU = Math.max(
-                1,
-                MathUtils.safeInt(
-                    (long) (tEU * (looseFit ? turbine.getLooseSteamEfficiency() : turbine.getSteamEfficiency()))));
-        } else {
-            tEU = MathUtils
-                .safeInt((long) (tEU * (looseFit ? turbine.getLooseSteamEfficiency() : turbine.getSteamEfficiency())));
-        }
-        return tEU;
+        return fuelCalculator.computeEUt(totalFlow);
     }
 
     @Override

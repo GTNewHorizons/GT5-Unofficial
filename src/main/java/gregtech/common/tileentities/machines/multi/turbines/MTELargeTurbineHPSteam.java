@@ -6,7 +6,7 @@ import static gregtech.api.enums.Textures.BlockIcons.LARGETURBINE_NEW_EMPTY5;
 import static gregtech.api.enums.Textures.BlockIcons.MACHINE_CASINGS;
 import static gregtech.api.objects.XSTR.XSTR_INSTANCE;
 
-import java.util.ArrayList;
+import java.util.List;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
@@ -21,16 +21,21 @@ import gregtech.api.enums.OrePrefixes;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.render.TextureFactory;
+import gregtech.api.util.FuelCalculator;
 import gregtech.api.util.GTModHandler;
-import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.TurbineStatCalculator;
 
 @IMetaTileEntity.SkipGenerateDescription
 public class MTELargeTurbineHPSteam extends MTELargeTurbineBase {
 
     public boolean achievement = false;
+
+    public static final MachineSpec<MTELargeTurbineHPSteam> SPEC = MachineSpec
+        .generatorBuilder(MTELargeTurbineHPSteam.class, MTELargeTurbineBase.SPEC)
+        .add(new TurbineOutput(TurbineFuel.HOT_STEAM, overflow -> 0.5 * overflow + 1.5, overflow -> overflow + 2))
+        .build();
 
     public MTELargeTurbineHPSteam(int aID, String aName, String aNameRegional) {
         super(aID, aName, aNameRegional);
@@ -98,14 +103,13 @@ public class MTELargeTurbineHPSteam extends MTELargeTurbineBase {
     }
 
     @Override
-    public int fluidIntoPower(ArrayList<FluidStack> aFluids, TurbineStatCalculator turbine) {
-        int tEU = 0;
+    public long fluidIntoPower(List<FluidStack> aFluids, FuelCalculator fuelCalculator) {
         int totalFlow = 0;
         int flow = 0;
 
-        this.realOptFlow = looseFit ? turbine.getOptimalLooseSteamFlow() : turbine.getOptimalSteamFlow();
+        this.realOptFlow = fuelCalculator.getFuelUse();
         // HP steam allows up to 300% optimal flow (vs 250% for normal steam)
-        int remainingFlow = GTUtility.safeInt((long) (realOptFlow * (0.5f * turbine.getOverflowEfficiency() + 1.5)));
+        int remainingFlow = (int) fuelCalculator.getMaxFuelUse();
 
         storedFluid = 0;
         for (int i = 0; i < aFluids.size() && remainingFlow > 0; i++) {
@@ -136,44 +140,10 @@ public class MTELargeTurbineHPSteam extends MTELargeTurbineBase {
 
         if (totalFlow <= 0) return 0;
 
-        tEU = totalFlow;
         // HP steam outputs regular steam instead of distilled water
         addOutputPartial(Materials.Steam.getGas(totalFlow));
 
-        if (totalFlow == GTUtility.safeInt((long) realOptFlow)) {
-            tEU = GTUtility
-                .safeInt((long) (tEU * (looseFit ? turbine.getLooseSteamEfficiency() : turbine.getSteamEfficiency())));
-        } else {
-            float efficiency = getOverflowEfficiency(
-                totalFlow,
-                GTUtility.safeInt((long) realOptFlow),
-                overflowMultiplier);
-            tEU *= efficiency;
-            tEU = Math.max(
-                1,
-                GTUtility.safeInt(
-                    (long) (tEU * (looseFit ? turbine.getLooseSteamEfficiency() : turbine.getSteamEfficiency()))));
-        }
-
-        if (tEU > getMaximumOutput()) {
-            tEU = GTUtility.safeInt(getMaximumOutput());
-        }
-
-        return tEU;
-    }
-
-    @Override
-    protected float getOverflowEfficiency(int totalFlow, int actualOptimalFlow, int overflowMultiplier) {
-        // HP steam is second least efficient after regular steam
-        // Uses overflowMultiplier + 2 instead of + 1 (steam) or * 3 + 1 (plasma)
-        float efficiency;
-        if (totalFlow > actualOptimalFlow) {
-            efficiency = 1.0f
-                - Math.abs((totalFlow - actualOptimalFlow)) / ((float) actualOptimalFlow * (overflowMultiplier + 2));
-        } else {
-            efficiency = 1.0f - Math.abs((totalFlow - actualOptimalFlow) / (float) actualOptimalFlow);
-        }
-        return efficiency;
+        return fuelCalculator.computeEUt(totalFlow);
     }
 
     @Override
