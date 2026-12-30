@@ -1,6 +1,8 @@
 package gregtech.api.util;
 
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
@@ -53,6 +55,7 @@ public final class WeatherShieldField {
     }
 
     public static boolean protects(World world, int x, int z) {
+        if (world.isRemote) return ClientWeatherShields.protects(world, x, z);
         Set<WeatherShieldField> active = fields.get(world);
         if (active == null) return false;
         for (WeatherShieldField field : active) {
@@ -63,6 +66,26 @@ public final class WeatherShieldField {
 
     public int radius() {
         return expanded ? expandedRadius : baseRadius;
+    }
+
+    public record Area(int x, int z, int radius) {
+
+        public boolean contains(int blockX, int blockZ) {
+            return radius > 0 && intersects(x, z, blockX, blockZ, radius);
+        }
+    }
+
+    public static List<Area> nearby(World world, int playerX, int playerZ) {
+        Set<WeatherShieldField> active = fields.get(world);
+        if (active == null || active.isEmpty()) return Collections.emptyList();
+        List<Area> areas = new ArrayList<>();
+        for (WeatherShieldField field : active) {
+            int reach = field.radius() + 64;
+            if (field.contains(playerX, playerZ, reach)) {
+                areas.add(new Area(field.x, field.z, field.radius()));
+            }
+        }
+        return areas;
     }
 
     boolean contains(int blockX, int blockZ, int radius) {

@@ -1,0 +1,28 @@
+package gregtech.mixin.mixins.early.minecraft;
+
+import net.minecraft.client.multiplayer.WorldClient;
+import net.minecraft.client.renderer.EntityRenderer;
+
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+
+import gregtech.api.util.ClientWeatherShields;
+
+@Mixin(EntityRenderer.class)
+public abstract class EntityRendererMixin_WeatherShield {
+
+    @WrapOperation(
+        method = { "renderRainSnow", "addRainParticles" },
+        at = @At(
+            value = "INVOKE",
+            target = "Lnet/minecraft/client/multiplayer/WorldClient;getPrecipitationHeight(II)I",
+            ordinal = 0,
+            remap = true),
+        require = 0)
+    private int gt5u$shieldHeight(WorldClient world, int x, int z, Operation<Integer> original) {
+        return ClientWeatherShields.protects(world, x, z) ? Integer.MAX_VALUE : original.call(world, x, z);
+    }
+}

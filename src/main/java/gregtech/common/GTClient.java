@@ -92,6 +92,7 @@ import gregtech.api.net.GTPacketClientPreference;
 import gregtech.api.net.GTPacketRequestOregenPattern;
 import gregtech.api.net.cape.GTPacketSetCape;
 import gregtech.api.render.RenderOverlay;
+import gregtech.api.util.ClientWeatherShields;
 import gregtech.api.util.ColorsMetadataSection;
 import gregtech.api.util.ColorsMetadataSectionSerializer;
 import gregtech.api.util.DataStickDisplay;
@@ -684,6 +685,7 @@ public class GTClient extends GTProxy {
         super.onWorldUnload(event);
         RenderOverlay.onWorldUnload(event.world);
         if (event.world.isRemote) {
+            ClientWeatherShields.clear(event.world);
             VacuumConveyorPipeClientStateManager.INSTANCE.clear();
         }
     }

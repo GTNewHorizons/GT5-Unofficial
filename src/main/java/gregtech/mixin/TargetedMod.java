@@ -10,6 +10,8 @@ public enum TargetedMod implements ITargetMod {
     ADVANCED_SOLAR_PANELS(null, "AdvancedSolarPanel"),
     ANGELICA("com.gtnewhorizons.angelica.loading.AngelicaTweaker", "angelica"),
     BIOMESOPLENTY(null, "BiomesOPlenty"),
+    DYNAMIC_SURROUNDINGS(null, "dsurround"),
+    FORESTRY(null, "Forestry"),
     EFR(null, "etfuturum"),
     GALACTICRAFT_CORE("micdoodle8.mods.galacticraft.core.asm.GCLoadingPlugin", "GalacticraftCore"),
     GT6("gregtech.asm.GT_ASM", "gregapi"),

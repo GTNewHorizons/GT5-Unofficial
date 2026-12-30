@@ -55,6 +55,7 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.DamageSource;
 import net.minecraft.world.gen.feature.WorldGenMinable;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.event.entity.EntityJoinWorldEvent;
 import net.minecraftforge.event.entity.living.EnderTeleportEvent;
 import net.minecraftforge.event.entity.player.ArrowLooseEvent;
@@ -121,6 +122,7 @@ import gregtech.api.items.armor.ArmorActionManager;
 import gregtech.api.items.armor.ArmorEventHandlers;
 import gregtech.api.metatileentity.BaseMetaPipeEntity;
 import gregtech.api.net.GTPacketMusicSystemData;
+import gregtech.api.net.GTPacketWeatherShields;
 import gregtech.api.objects.GTChunkManager;
 import gregtech.api.objects.GTUODimensionList;
 import gregtech.api.objects.ItemData;
@@ -1257,6 +1259,18 @@ public class GTProxy implements IFuelHandler {
     public void onChunkLoad(ChunkEvent.Load event) {
         for (Object tileEntity : event.getChunk().chunkTileEntityMap.values()) {
             if (tileEntity instanceof BaseMetaPipeEntity pipe) pipe.onChunkLoad();
+        }
+    }
+
+    @SubscribeEvent
+    public void syncWeatherShields(TickEvent.PlayerTickEvent event) {
+        if (event.side.isServer() && event.phase == TickEvent.Phase.END
+            && event.player instanceof EntityPlayerMP player
+            && player.ticksExisted % 5 == 0
+            && !player.isDead
+            && player.playerNetServerHandler != null
+            && !(player instanceof FakePlayer)) {
+            GTPacketWeatherShields.sync(player);
         }
     }
 

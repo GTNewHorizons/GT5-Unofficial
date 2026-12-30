@@ -15,6 +15,7 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.tileentity.ICoverable;
 import gregtech.api.interfaces.tileentity.IMachineProgress;
 import gregtech.api.util.GTUtility;
+import gregtech.api.util.WeatherShieldField;
 
 public class CoverDrain extends CoverLegacyData {
 
@@ -43,6 +44,7 @@ public class CoverDrain extends CoverLegacyData {
             if ((this.coverData < 3) && ((coverable instanceof IFluidHandler))) {
                 if ((coverSide == ForgeDirection.UP) && (coverable.getWorld()
                     .isRaining())
+                    && !WeatherShieldField.protects(coverable.getWorld(), coverable.getXCoord(), coverable.getZCoord())
                     && (coverable.getWorld()
                         .getPrecipitationHeight(coverable.getXCoord(), coverable.getZCoord()) - 2
                         < coverable.getYCoord())) {

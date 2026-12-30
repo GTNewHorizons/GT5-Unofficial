@@ -31,6 +31,7 @@ import cpw.mods.fml.common.registry.GameRegistry;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.api.objects.XSTR;
+import gregtech.api.util.WeatherShieldField;
 import gtPlusPlus.core.creative.AddToCreativeTab;
 import gtPlusPlus.core.util.math.MathUtils;
 
@@ -107,6 +108,7 @@ public class BlockHellFire extends BlockFire {
             }
 
             if (!flag && world.isRaining()
+                && !WeatherShieldField.protects(world, x, z)
                 && (world.canLightningStrikeAt(x, y, z) || world.canLightningStrikeAt(x - 1, y, z)
                     || world.canLightningStrikeAt(x + 1, y, z)
                     || world.canLightningStrikeAt(x, y, z - 1)
