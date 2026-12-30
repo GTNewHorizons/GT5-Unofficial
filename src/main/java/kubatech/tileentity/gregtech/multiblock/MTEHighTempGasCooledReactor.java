@@ -87,6 +87,7 @@ import gregtech.api.util.IGTHatchAdder;
 import gregtech.api.util.ItemEjectionHelper;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.scanner.SyncedChatText;
+import gregtech.api.util.shutdown.ShutDownReason;
 import gregtech.common.blocks.BlockCasings10;
 import gregtech.common.blocks.BlockCasings13;
 import gregtech.common.blocks.BlockCasings2;
@@ -676,12 +677,26 @@ public class MTEHighTempGasCooledReactor extends KubaTechGTMultiBlockBase<MTEHig
             if (remaining.stackSize == 0) continue;
 
             complete = false;
-            if (remaining.getItem() == HTGRItem.BURNED_TRISO) {
-                Materials material = HTGRItem.getItemMaterial(remaining);
-                if (material != null) mStoredBurnedFuels.merge(material, (double) remaining.stackSize, Double::sum);
-            }
+            returnBurnedFuel(remaining);
         }
         return complete;
+    }
+
+    @Override
+    public void stopMachine(@NotNull ShutDownReason reason) {
+        // The pending output was already deducted from the fuel buffer at the start of the burn
+        if (mOutputItems != null) {
+            for (ItemStack stack : mOutputItems) {
+                returnBurnedFuel(stack);
+            }
+        }
+        super.stopMachine(reason);
+    }
+
+    private void returnBurnedFuel(ItemStack stack) {
+        if (stack == null || stack.stackSize <= 0 || stack.getItem() != HTGRItem.BURNED_TRISO) return;
+        Materials material = HTGRItem.getItemMaterial(stack);
+        if (material != null) mStoredBurnedFuels.merge(material, (double) stack.stackSize, Double::sum);
     }
 
     @Override
@@ -691,7 +706,7 @@ public class MTEHighTempGasCooledReactor extends KubaTechGTMultiBlockBase<MTEHig
 
     @Override
     public boolean onRunningTick(ItemStack aStack) {
-        super.onRunningTick(aStack);
+        if (!super.onRunningTick(aStack)) return false;
 
         if (this.empty) {
             if (this.emptyticksnodiff > 20 && this.emptyticksnodiff % 20 != 0) {
