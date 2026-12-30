@@ -754,8 +754,6 @@ fog.debug.gravitonshardsetter.tooltip=Set the amount of available graviton shard
 
 fog.button.fuelconfig.tooltip=Меню конфигурации топлива
 fog.button.upgradetree.tooltip=Path of Celestial Transcendence
-fog.button.furnacemode.tooltip.01=Режим доменной печи
-fog.button.furnacemode.tooltip.02=Режим печи
 fog.button.magmattermode.tooltip.01=Режим кварк-глюонная плазма
 fog.button.magmattermode.tooltip.02=Режим магматерии
 fog.button.magmattermode.tooltip.03=Режим магматерии заблокирован, отсутствует улучшение
