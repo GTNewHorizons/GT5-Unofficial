@@ -45,6 +45,7 @@ import gregtech.api.casing.Casings;
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.Textures;
 import gregtech.api.enums.TickTime;
+import gregtech.api.enums.VoidingMode;
 import gregtech.api.enums.VoltageIndex;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
@@ -300,10 +301,14 @@ public class MTETargetChamber extends MTEBeamMultiBase<MTETargetChamber>
         return LanthanidesRecipeMaps.targetChamberRecipes;
     }
 
-    @NotNull
     @Override
     public boolean supportsVoidProtection() {
         return true;
+    }
+
+    @Override
+    public Set<VoidingMode> getAllowedVoidingModes() {
+        return VoidingMode.ITEM_ONLY_MODES;
     }
 
     @Override
