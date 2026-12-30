@@ -318,7 +318,7 @@ public class GTMod {
 
         GTPreLoad.loadConfig();
 
-        new Thread(new GTCapesLoader(), "GT Cape Loader").start();
+        new Thread(GTCapesLoader::load, "GT Cape Loader").start();
 
         // ModularUI
         GTGuis.registerFactories();

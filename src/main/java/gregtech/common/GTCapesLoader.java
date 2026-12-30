@@ -34,15 +34,14 @@ import gregtech.api.net.cape.GTPacketBroadcastCapes;
 
 @EventBusSubscriber
 @ParametersAreNonnullByDefault
-public class GTCapesLoader implements Runnable {
+public class GTCapesLoader {
 
     private static final Multimap<UUID, String> AVAILABLE_CAPES_UUID = HashMultimap.create();
     private static final Multimap<String, String> AVAILABLE_CAPES_NAME = HashMultimap.create();
     private static final Map<UUID, String> SELECTED_CAPES = new HashMap<>();
     private static final String[] DEV_CAPES = { "capedev", "cape_dev_code", "cape_dev_world" };
 
-    @Override
-    public void run() {
+    public static void load() {
         GT_FML_LOGGER.debug("GTMod: Downloading Cape List");
         downloadGTNHUUIDCapes();
         downloadGregoriusCapes();
