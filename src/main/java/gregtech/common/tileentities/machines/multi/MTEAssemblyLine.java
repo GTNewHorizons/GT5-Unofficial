@@ -51,6 +51,10 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.knob.Knobs;
+import gregtech.api.logic.knob.StructureKnobs;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.metatileentity.implementations.MTEHatchDataAccess;
@@ -63,13 +67,13 @@ import gregtech.api.structure.error.StructureErrors;
 import gregtech.api.util.AssemblyLineUtils;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTRecipe.RecipeAssemblyLine;
+import gregtech.api.util.GTRecipeBuilder;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.IGTHatchAdder;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.ParallelHelper;
 import gregtech.api.util.VoidProtectionHelper;
-import gregtech.common.misc.GTStructureChannels;
 
 @IMetaTileEntity.SkipGenerateDescription
 public class MTEAssemblyLine extends MTEExtendedPowerMultiBlockBase<MTEAssemblyLine>
@@ -90,7 +94,7 @@ public class MTEAssemblyLine extends MTEExtendedPowerMultiBlockBase<MTEAssemblyL
         .addShape(
             STRUCTURE_PIECE_LAST,
             transpose(new String[][] { { " ", "e", " " }, { "d", "l", "d" }, { "g", "m", "g" }, { "o", "i", "b" }, }))
-        .addChannel(GTStructureChannels.STRUCTURE_LENGTH.get(), 5, 16)
+        .addChannel(StructureKnobs.LENGTH.channel(), 5, 16)
         .addElement('G', ofBlock(GregTechAPI.sBlockCasings3, 10)) // grate machine casing
         .addElement('l', ofBlock(GregTechAPI.sBlockCasings2, 9)) // assembler machine casing
         .addElement('m', ofBlock(GregTechAPI.sBlockCasings2, 5)) // assembling line casing
@@ -129,6 +133,15 @@ public class MTEAssemblyLine extends MTEExtendedPowerMultiBlockBase<MTEAssemblyL
                 ofHatchAdder(MTEAssemblyLine::addOutputToMachineList, 16, 3)))
         .addElement('i', InputBus.newAny(16, 2, ForgeDirection.DOWN))
         .addElement('o', OutputBus.newAny(16, 1, ForgeDirection.DOWN))
+        .build();
+    public static final MachineSpec<MTEAssemblyLine> SPEC = MachineSpec.machineBuilder(MTEAssemblyLine.class)
+        .knob(Knobs.ENERGY_HATCH_COUNT, machine -> machine.mEnergyHatches.size())
+        .amperage((machine, knobs) -> knobs.maxInputAmperage())
+        .when(Knobs.ENERGY_HATCH_COUNT, 1, stats -> stats.noAmperageOverclocks())
+        .requires(
+            "gt.spec.assembly_line.recipe_voltage",
+            (machine, knobs, recipe) -> recipe.mEUt <= knobs.voltage() * 4 ? CheckRecipeResultRegistry.SUCCESSFUL
+                : CheckRecipeResultRegistry.insufficientPower(recipe.mEUt))
         .build();
 
     public MTEAssemblyLine(int aID, String aName, String aNameRegional) {
@@ -177,8 +190,8 @@ public class MTEAssemblyLine extends MTEExtendedPowerMultiBlockBase<MTEAssemblyL
             .addStructureInfo(EnumChatFormatting.WHITE + StatCollector.translateToLocalFormatted("gt.mbtt.structure.layer", 1) + " " + EnumChatFormatting.GRAY + StatCollector.translateToLocalFormatted("gt.mbtt.structure.layer_contents", Casings.SolidSteelMachineCasing.getLocalizedName(), StatCollector.translateToLocal("GT5U.MBTT.InputBus"), Casings.SolidSteelMachineCasing.getLocalizedName()))
             .addStructureInfo("")
             .addStructureFooter(StatCollector.translateToLocalFormatted("gt.mbtt.structure.slices_footer", 16))
-            .addSubChannel(GTStructureChannels.STRUCTURE_LENGTH)
-            .addSubChannel(GTStructureChannels.BOROGLASS)
+            .addSubChannel(StructureKnobs.LENGTH)
+            .addSubChannel(StructureKnobs.GLASS)
             .toolTipFinisher();
         // spotless:on
         return tt;
@@ -240,6 +253,8 @@ public class MTEAssemblyLine extends MTEExtendedPowerMultiBlockBase<MTEAssemblyL
         long maxAmp = getMaxInputAmps();
         Map<GTUtility.ItemId, ItemStack> inputsFromME = getStoredInputsFromME();
         Map<Fluid, FluidStack> fluidsFromME = getStoredFluidsFromME();
+        final KnobValues knobs = readKnobs();
+        final OverclockCalculator machineCalculator = createCalculator(knobs);
 
         for (RecipeAssemblyLine tRecipe : availableRecipes) {
             // So here we check against the recipe found on the data stick.
@@ -261,11 +276,12 @@ public class MTEAssemblyLine extends MTEExtendedPowerMultiBlockBase<MTEAssemblyL
 
             int originalMaxParallel = 1;
             maxParallel = originalMaxParallel;
-            OverclockCalculator calculator = new OverclockCalculator().setRecipeEUt(tRecipe.mEUt)
-                .setEUt(averageVoltage)
-                .setAmperage(maxAmp)
-                .setAmperageOC(mEnergyHatches.size() != 1)
-                .setDuration(tRecipe.mDuration)
+            final GTRecipe run = GTRecipeBuilder.empty()
+                .eut(tRecipe.mEUt)
+                .duration(tRecipe.mDuration)
+                .build()
+                .orElseThrow();
+            OverclockCalculator calculator = machineCalculator.forRecipe(run)
                 .setParallel(originalMaxParallel);
             maxParallel = GTUtility.safeInt((long) (maxParallel * calculator.calculateMultiplierUnderOneTick()), 0);
             int maxParallelBeforeBatchMode = maxParallel;
@@ -323,9 +339,9 @@ public class MTEAssemblyLine extends MTEExtendedPowerMultiBlockBase<MTEAssemblyL
                 GT_FML_LOGGER.info("All fluids accepted");
             }
 
-            // Recipe tier is limited to hatch tier + 1.
-            if (tRecipe.mEUt > averageVoltage * 4) {
-                result = CheckRecipeResultRegistry.insufficientPower(tRecipe.mEUt);
+            final CheckRecipeResult machineResult = validateRecipe(knobs, run);
+            if (!machineResult.wasSuccessful()) {
+                result = machineResult;
                 continue;
             }
 
@@ -468,7 +484,7 @@ public class MTEAssemblyLine extends MTEExtendedPowerMultiBlockBase<MTEAssemblyL
     @Override
     public void construct(ItemStack stackSize, boolean hintsOnly) {
         buildPiece(STRUCTURE_PIECE_FIRST, stackSize, hintsOnly, 0, 1, 0);
-        int tLength = GTStructureChannels.STRUCTURE_LENGTH.getValueLimited(stackSize, 5, 16);
+        int tLength = StructureKnobs.LENGTH.getValueLimited(stackSize, 5, 16);
         for (int i = 1; i < tLength; i++) {
             buildPiece(STRUCTURE_PIECE_LATER, stackSize, hintsOnly, -i, 1, 0);
         }
@@ -479,7 +495,7 @@ public class MTEAssemblyLine extends MTEExtendedPowerMultiBlockBase<MTEAssemblyL
         if (mMachine) return -1;
         int build = survivalBuildPiece(STRUCTURE_PIECE_FIRST, stackSize, 0, 1, 0, elementBudget, env, false, true);
         if (build >= 0) return build;
-        int tLength = GTStructureChannels.STRUCTURE_LENGTH.getValueLimited(stackSize, 5, 16);
+        int tLength = StructureKnobs.LENGTH.getValueLimited(stackSize, 5, 16);
         for (int i = 1; i < tLength; i++) {
             build = survivalBuildPiece(STRUCTURE_PIECE_LATER, stackSize, -i, 1, 0, elementBudget, env, false, true);
             if (build >= 0) return build;

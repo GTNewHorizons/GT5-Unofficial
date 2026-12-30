@@ -50,6 +50,11 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.knob.StructureKnob;
+import gregtech.api.logic.knob.StructureKnobs;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.GregTechTileClientEvents;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
@@ -63,10 +68,8 @@ import gregtech.api.structure.error.StructureErrors;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.ParallelHelper;
 import gregtech.api.util.recipe.SolarFactoryRecipeData;
-import gregtech.common.misc.GTStructureChannels;
 
 @IMetaTileEntity.SkipGenerateDescription
 public class MTESolarFactory extends MTEExtendedPowerMultiBlockBase<MTESolarFactory>
@@ -78,17 +81,17 @@ public class MTESolarFactory extends MTEExtendedPowerMultiBlockBase<MTESolarFact
     private static final int T3_MAX_DIRECT_TIER = VoltageIndex.UV;
     private static final double LOW_OUTPUT_MULT = 0.25D;
     private static final double HIGH_OUTPUT_MULT = 0.5D;
+    private static final int MAX_OUTPUT_MULT = 2;
 
     private static final int CASING_T1_INDEX = 49;
     private static final int CASING_T2_INDEX = 48;
     private static final int CASING_T3_INDEX = 183;
     int mTier;
     int casingAmount;
-    int casingTier;
     boolean hasEnoughCasings;
 
-    int outputMultiplierCap = 2;
-    double outputMultiplierSlope;
+    /** 0 without a wafer. */
+    private int waferTier = 1;
 
     // Left side represents the wafers to look for, right side represents their tier.
     public static ImmutableList<Pair<ItemStack, Integer>> validWafers = ImmutableList.of(
@@ -99,6 +102,32 @@ public class MTESolarFactory extends MTEExtendedPowerMultiBlockBase<MTESolarFact
         Pair.of(ItemList.Circuit_Silicon_Wafer5.get(1), 5),
         Pair.of(ItemList.Circuit_Silicon_Wafer6.get(1), 6),
         Pair.of(ItemList.Circuit_Silicon_Wafer7.get(1), 7));
+
+    private static final Knob<Integer> FACTORY_TIER = Knob.ofInt("gregtech:solar_factory_tier", 1, 3);
+    private static final StructureKnob<Integer> CASING_TIER = StructureKnobs.PRECISE_UNIT_CASING.range(0, 3)
+        .withBlock(tier -> new ItemStack(Loaders.preciseUnitCasing, 1, tier));
+    private static final Knob<Integer> WAFER_TIER = Knob.ofInt("gregtech:solar_factory_wafer_tier", 1, 7)
+        .inItem(
+            "gt.knob.place.input_bus",
+            tier -> validWafers.get(tier - 1)
+                .getLeft());
+    public static final MachineSpec<MTESolarFactory> SPEC = MachineSpec.machineBuilder(MTESolarFactory.class)
+        .knob(FACTORY_TIER, machine -> machine.mTier)
+        .knob(CASING_TIER)
+        .knob(WAFER_TIER, machine -> machine.waferTier)
+        .parallels((machine, knobs) -> getMaxParallel(knobs.get(FACTORY_TIER), knobs.get(CASING_TIER)))
+        .requires("gt.spec.solar_factory.wafer", (machine, knobs, recipe) -> {
+            final SolarFactoryRecipeData data = recipe.getMetadata(SolarFactoryRecipeDataKey.INSTANCE);
+            if (data == null || data.minimumWaferTier == 0) return CheckRecipeResultRegistry.SUCCESSFUL;
+            if (knobs.get(FACTORY_TIER) < data.tierRequired) {
+                return CheckRecipeResultRegistry.insufficientMachineTier(data.tierRequired);
+            }
+            final int waferTier = knobs.get(WAFER_TIER);
+            if (waferTier == 0) return SimpleCheckRecipeResult.ofFailure("no_wafer");
+            if (waferTier < data.minimumWaferTier) return SimpleCheckRecipeResult.ofFailure("low_wafer_tier");
+            return CheckRecipeResultRegistry.SUCCESSFUL;
+        })
+        .build();
 
     public MTESolarFactory(String aName) {
         super(aName);
@@ -116,6 +145,7 @@ public class MTESolarFactory extends MTEExtendedPowerMultiBlockBase<MTESolarFact
     private static final String STRUCTURE_TIER_1 = "t1";
     private static final String STRUCTURE_TIER_2 = "t2";
     private static final String STRUCTURE_TIER_3 = "t3";
+
     private static final IStructureDefinition<MTESolarFactory> STRUCTURE_DEFINITION = StructureDefinition
         .<MTESolarFactory>builder()
         .addShape(
@@ -184,28 +214,8 @@ public class MTESolarFactory extends MTEExtendedPowerMultiBlockBase<MTESolarFact
         // Black plutonium item pipe
         .addElement('H', ofBlock(GregTechAPI.sBlockCasings11, 7))
         // P for Precise Electronic Unit Casing ^-^
-        .addElement(
-            'P',
-            GTStructureChannels.PRASS_UNIT_CASING.use(
-                ofBlocksTiered(
-                    (block, meta) -> block == Loaders.preciseUnitCasing ? meta : null,
-                    ImmutableList.of(
-                        Pair.of(Loaders.preciseUnitCasing, 0),
-                        Pair.of(Loaders.preciseUnitCasing, 1),
-                        Pair.of(Loaders.preciseUnitCasing, 2),
-                        Pair.of(Loaders.preciseUnitCasing, 3)),
-                    -3,
-                    MTESolarFactory::setCasingTier,
-                    MTESolarFactory::getCasingTier)))
+        .addElement('P', CASING_TIER.element())
         .build();
-
-    public int getCasingTier() {
-        return casingTier;
-    }
-
-    public void setCasingTier(int i) {
-        casingTier = i;
-    }
 
     private void onCasingAdded() {
         casingAmount++;
@@ -218,14 +228,12 @@ public class MTESolarFactory extends MTEExtendedPowerMultiBlockBase<MTESolarFact
 
     @Override
     public void loadNBTData(NBTTagCompound aNBT) {
-        casingTier = aNBT.getInteger("casingTier");
         mTier = aNBT.getInteger("multiTier");
         super.loadNBTData(aNBT);
     }
 
     @Override
     public void saveNBTData(NBTTagCompound aNBT) {
-        aNBT.setInteger("casingTier", casingTier);
         aNBT.setInteger("multiTier", mTier);
         super.saveNBTData(aNBT);
     }
@@ -234,7 +242,6 @@ public class MTESolarFactory extends MTEExtendedPowerMultiBlockBase<MTESolarFact
     public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
         casingAmount = 0;
         hasEnoughCasings = false;
-        casingTier = -3;
         mTier = 0;
         if (checkPiece(STRUCTURE_TIER_1, 2, 4, 0, null)) {
             mTier = 1;
@@ -242,13 +249,13 @@ public class MTESolarFactory extends MTEExtendedPowerMultiBlockBase<MTESolarFact
         } else if (checkPiece(STRUCTURE_TIER_2, 4, 5, 0, null)) {
             mTier = 2;
             checkCasingMin(errors, casingAmount, 35);
-            if (casingTier < -1) {
+            if (getKnob(CASING_TIER, -3) < -1) {
                 errors.add(StructureErrors.of("GT5U.gui.text.structure_error.solar_factory_precise"));
             }
         } else if (checkPiece(STRUCTURE_TIER_3, 4, 8, 0, null)) {
             mTier = 3;
             checkCasingMin(errors, casingAmount, 50);
-            if (casingTier < -1) {
+            if (getKnob(CASING_TIER, -3) < -1) {
                 errors.add(StructureErrors.of("GT5U.gui.text.structure_error.solar_factory_precise"));
             }
         } else {
@@ -291,105 +298,89 @@ public class MTESolarFactory extends MTEExtendedPowerMultiBlockBase<MTESolarFact
         return 0;
     }
 
-    protected ItemStack[] calculateNewOutput(ItemStack currentOutput, int seed) {
-        outputMultiplierSlope = mTier >= 3 ? HIGH_OUTPUT_MULT : LOW_OUTPUT_MULT;
-        double calculatedMultiplier = Math.min((outputMultiplierSlope * seed) + 1, outputMultiplierCap);
-        int outputSize = (int) Math.floor(currentOutput.stackSize * calculatedMultiplier);
-        return new ItemStack[] { copyAmountUnsafe(outputSize, currentOutput) };
+    @Override
+    public GTRecipe adjustRecipe(KnobValues knobs, GTRecipe recipe) {
+        final SolarFactoryRecipeData data = recipe.getMetadata(SolarFactoryRecipeDataKey.INSTANCE);
+        final int waferTier = knobs.get(WAFER_TIER);
+        if (data == null || data.minimumWaferTier == 0 || waferTier == 0) return recipe;
+
+        final ItemStack wafer = validWafers.get(waferTier - 1)
+            .getLeft();
+        final GTRecipe adjusted = recipe.copy();
+        adjusted.mInputs = ArrayUtils.add(adjusted.mInputs, copyAmount(data.minimumWaferCount, wafer));
+
+        final int factoryTier = knobs.get(FACTORY_TIER);
+        if (factoryTier >= 2) {
+            final double multiplierPerTier = factoryTier >= 3 ? HIGH_OUTPUT_MULT : LOW_OUTPUT_MULT;
+            final double multiplier = 1 + multiplierPerTier * (waferTier - data.minimumWaferTier);
+            adjusted.mOutputChances = new int[] { (int) (10000 * Math.min(multiplier, MAX_OUTPUT_MULT)) };
+        }
+        return adjusted;
+    }
+
+    // `powerPanelMaxParallel` doesn't apply to the solar factory
+    @Override
+    protected int getPowerPanelParallelLimit() {
+        return Integer.MAX_VALUE;
     }
 
     @Override
     protected ProcessingLogic createProcessingLogic() {
         return new ProcessingLogic() {
 
-            ItemStack foundWaferStack;
-            int waferAmountInRecipe;
-            int foundWaferTier;
-            int minimumTierForRecipe;
-            boolean shouldMultiplyOutputs = true;
+            private ItemStack foundWafers;
 
-            private void findWaferStack() {
-                for (ItemStack items : inputItems) {
-                    for (Pair<ItemStack, Integer> pair : validWafers) {
-                        if (items.isItemEqual(pair.getLeft())) {
-                            foundWaferStack = items;
-                            foundWaferTier = pair.getRight();
-                            break;
-                        }
+            @Nonnull
+            @Override
+            protected GTRecipe adjustRecipeForInputs(@Nonnull GTRecipe recipe) {
+                foundWafers = null;
+                waferTier = 0;
+                for (ItemStack input : inputItems) {
+                    for (Pair<ItemStack, Integer> wafer : validWafers) {
+                        if (!input.isItemEqual(wafer.getLeft())) continue;
+                        foundWafers = input;
+                        waferTier = wafer.getRight();
                     }
                 }
+                return MTESolarFactory.this.adjustRecipe(readInputKnobs(), recipe);
             }
 
-            private void clearVars() {
-                foundWaferStack = null;
-                waferAmountInRecipe = 0;
-                foundWaferTier = 0;
-                minimumTierForRecipe = 0;
-                shouldMultiplyOutputs = true;
-            }
-
+            @Nonnull
             @Override
-            protected @NotNull CheckRecipeResult applyRecipe(@NotNull GTRecipe recipe, @NotNull ParallelHelper helper,
-                @NotNull OverclockCalculator calculator, @NotNull CheckRecipeResult result) {
-                result = super.applyRecipe(recipe, helper, calculator, result);
-                if (shouldMultiplyOutputs) {
-                    // We multiply outputs here since its after parallels are calculated, however this is after void
-                    // protection checks so void protection is not supported.
-                    outputItems = calculateNewOutput(outputItems[0], (foundWaferTier - minimumTierForRecipe));
-                }
-                clearVars();
-                return result;
+            protected KnobValues readInputKnobs() {
+                return knobs.with(WAFER_TIER, waferTier);
             }
 
             @NotNull
             @Override
             public CheckRecipeResult validateRecipe(@NotNull GTRecipe recipe) {
-                SolarFactoryRecipeData data = recipe.getMetadata(SolarFactoryRecipeDataKey.INSTANCE);
-                if (data == null || data.minimumWaferTier == 0) {
-                    shouldMultiplyOutputs = false;
-                    return CheckRecipeResultRegistry.SUCCESSFUL;
-                }
-                if (mTier < data.tierRequired) {
-                    return CheckRecipeResultRegistry.insufficientMachineTier(data.tierRequired);
-                }
-                if (mTier < 2) shouldMultiplyOutputs = false;
-                minimumTierForRecipe = data.minimumWaferTier;
-                waferAmountInRecipe = data.minimumWaferCount;
-                findWaferStack();
-                if (foundWaferStack == null) {
-                    clearVars();
-                    return SimpleCheckRecipeResult.ofFailure("no_wafer");
-                }
-                if (minimumTierForRecipe > foundWaferTier) {
-                    clearVars();
-                    return SimpleCheckRecipeResult.ofFailure("low_wafer_tier");
-                }
-                if (waferAmountInRecipe > foundWaferStack.stackSize) {
-                    clearVars();
-                    return SimpleCheckRecipeResult.ofFailure("not_enough_wafer");
-                }
-                return CheckRecipeResultRegistry.SUCCESSFUL;
-            }
+                final SolarFactoryRecipeData data = recipe.getMetadata(SolarFactoryRecipeDataKey.INSTANCE);
+                if (data == null || data.minimumWaferTier == 0) return CheckRecipeResultRegistry.SUCCESSFUL;
 
-            @Nonnull
-            private GTRecipe adjustRecipe(@Nonnull GTRecipe recipe) {
-                GTRecipe tRecipe = recipe.copy();
-                if (foundWaferStack != null) {
-                    tRecipe.mInputs = ArrayUtils.add(tRecipe.mInputs, copyAmount(waferAmountInRecipe, foundWaferStack));
-                }
-                return tRecipe;
+                return data.minimumWaferCount <= foundWafers.stackSize ? CheckRecipeResultRegistry.SUCCESSFUL
+                    : SimpleCheckRecipeResult.ofFailure("not_enough_wafer");
             }
 
             @NotNull
             @Override
             protected ParallelHelper createParallelHelper(@Nonnull GTRecipe recipe) {
-                return super.createParallelHelper(adjustRecipe(recipe));
+                final int chance = recipe.getOutputChance(0);
+                if (chance <= 10000) return super.createParallelHelper(recipe);
+
+                // void protection doesn't reserve space for the bonus of the wafer
+                final GTRecipe recipeWithoutBonus = recipe.copyShallow();
+                recipeWithoutBonus.mOutputChances = null;
+                return super.createParallelHelper(recipeWithoutBonus).setCustomItemOutputCalculation(parallel -> {
+                    final ItemStack output = recipe.mOutputs[0];
+                    final long amount = (long) output.stackSize * parallel * chance / 10000;
+                    return new ItemStack[] { copyAmountUnsafe((int) amount, output) };
+                });
             }
-        }.setMaxParallelSupplier(this::getMaxParallel);
+        };
     }
 
     protected int getMaxParallel() {
-        return getMaxParallel(mTier, casingTier);
+        return getMaxParallel(mTier, getKnob(CASING_TIER, -3));
     }
 
     // 2^(casingTier + 3)
@@ -449,8 +440,7 @@ public class MTESolarFactory extends MTEExtendedPowerMultiBlockBase<MTESolarFact
             .addCasing("6", Casings.BlackPlutoniumItemPipeCasing.getLocalizedName(), false)
             .addStructureInfo("")
             .addMasterChannel(StatCollector.translateToLocal("channels.gregtech.master.structuretier"))
-            .addSubChannel(GTStructureChannels.BOROGLASS)
-            .addSubChannel(GTStructureChannels.PRASS_UNIT_CASING)
+            .addSubChannel(StructureKnobs.GLASS)
             .toolTipFinisher();
         return tt;
     }

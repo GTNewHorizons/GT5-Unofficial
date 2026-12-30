@@ -3,13 +3,8 @@ package goodgenerator.blocks.tileEntity;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.*;
 import static gregtech.api.enums.HatchElement.*;
 import static gregtech.api.enums.Textures.BlockIcons.*;
-import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
 
 import java.util.List;
-import java.util.stream.Collectors;
-import java.util.stream.IntStream;
-
-import javax.annotation.Nonnull;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
@@ -17,9 +12,6 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
-
-import org.apache.commons.lang3.tuple.Pair;
-import org.jetbrains.annotations.NotNull;
 
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -39,29 +31,37 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.StructureKnob;
+import gregtech.api.logic.knob.StructureKnobs;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
-import gregtech.api.recipe.check.CheckRecipeResult;
-import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrors;
-import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTStructureUtility;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.OverclockCalculator;
-import gregtech.common.misc.GTStructureChannels;
 import gregtech.crossmod.ae2.PatternTargetKey.MaxSpecialValue;
 
 @IMetaTileEntity.SkipGenerateDescription
 public class MTEComponentAssemblyLine extends MTEExtendedPowerMultiBlockBase<MTEComponentAssemblyLine>
     implements ISurvivalConstructable, ICasingTextureProvider {
 
-    private int casingTier = -1;
-    private int glassTier = -1;
-    private double speedBonus;
     protected static final String STRUCTURE_PIECE_MAIN = "main";
+
+    private static final StructureKnob<Integer> CASING_TIER = StructureKnobs.COMPONENT_CASING
+        .withBlock(tier -> new ItemStack(Loaders.componentAssemblylineCasing, 1, tier));
+    public static final MachineSpec<MTEComponentAssemblyLine> SPEC = MachineSpec
+        .machineBuilder(MTEComponentAssemblyLine.class)
+        .knob(CASING_TIER)
+        .totalInputVoltage()
+        .recipeRule(
+            "gt.spec.component_assembly_line.speed",
+            (machine, knobs, calculator, recipe) -> calculator
+                .setDurationModifier(GTUtility.powInt(2, -(knobs.get(CASING_TIER) + 1 - recipe.mSpecialValue))))
+        .requiresRecipeTierAtMost(CASING_TIER, 1)
+        .build();
+
     private static final IStructureDefinition<MTEComponentAssemblyLine> STRUCTURE_DEFINITION = StructureDefinition
         .<MTEComponentAssemblyLine>builder()
         .addShape(
@@ -133,24 +133,14 @@ public class MTEComponentAssemblyLine extends MTEExtendedPowerMultiBlockBase<MTE
                     "A  HHH  A", "A       A", "MHHHHHHHM" },
                 { "         ", "         ", " HHHHHHH ", "HH     HH", "H       H", "H       H", "H       H",
                     "H       H", "H  KKK  H", "HHHHHHHHH" } })
-        .addElement('A', chainAllGlasses(-1, (te, t) -> te.glassTier = t, te -> te.glassTier))
+        .addElement('A', StructureKnobs.GLASS.element())
         .addElement('H', ofBlock(GregTechAPI.sBlockCasings8, 7))
         .addElement('C', ofBlock(GregTechAPI.sBlockCasings2, 5))
         .addElement('D', ofBlock(GregTechAPI.sBlockCasings2, 9))
         .addElement('G', ofBlock(GregTechAPI.sBlockCasings9, 0))
         .addElement('E', ofBlock(GregTechAPI.sBlockCasings9, 1))
         .addElement('F', ofBlock(GregTechAPI.sBlockCasings4, 1))
-        .addElement(
-            'B',
-            GTStructureChannels.COMPONENT_ASSEMBLYLINE_CASING.use(
-                ofBlocksTiered(
-                    (block, meta) -> block == Loaders.componentAssemblylineCasing ? meta : null,
-                    IntStream.range(0, 14)
-                        .mapToObj(i -> Pair.of(Loaders.componentAssemblylineCasing, i))
-                        .collect(Collectors.toList()),
-                    -1,
-                    MTEComponentAssemblyLine::setCasingTier,
-                    MTEComponentAssemblyLine::getCasingTier)))
+        .addElement('B', CASING_TIER.element())
         .addElement(
             'J',
             GTStructureUtility.buildHatchAdder(MTEComponentAssemblyLine.class)
@@ -221,7 +211,6 @@ public class MTEComponentAssemblyLine extends MTEExtendedPowerMultiBlockBase<MTE
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.component_assembler_coal"))
             .addMarkdown(new ResourceLocation("gregtech", "component-assembly-line"))
             .addSupportAny()
-            .addUnlimitedTierSkips()
             .beginStructureBlock(9, 10, 33, true)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_8th_layer"))
             .addCasing("516-646", StatCollector.translateToLocal("gt.blockcasings8.7.name"), false)
@@ -238,8 +227,7 @@ public class MTEComponentAssemblyLine extends MTEExtendedPowerMultiBlockBase<MTE
             .addInputHatch("0+", StatCollector.translateToLocal("gt.mbtt.structure.any_side_bottom_edge_casing"), 2)
             .addOutputBus("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_casing_at_conveyor_end"), 5)
             .addStructureInfo("")
-            .addSubChannel(GTStructureChannels.BOROGLASS)
-            .addSubChannel(GTStructureChannels.COMPONENT_ASSEMBLYLINE_CASING)
+            .addSubChannel(StructureKnobs.GLASS)
             .toolTipFinisher();
         // spotless:on
         return tt;
@@ -260,7 +248,7 @@ public class MTEComponentAssemblyLine extends MTEExtendedPowerMultiBlockBase<MTE
         System.arraycopy(origin, 0, ret, 0, origin.length);
         ret[origin.length] = IGregTechDeviceInformation.encode(
             "scanner.info.CASS.tier",
-            casingTier >= 0 ? GTValues.VN[casingTier + 1]
+            getKnob(CASING_TIER, -1) >= 0 ? GTValues.VN[getKnob(CASING_TIER, -1) + 1]
                 : StatCollector.translateToLocal("scanner.info.CASS.tier.none"));
         return ret;
     }
@@ -286,36 +274,7 @@ public class MTEComponentAssemblyLine extends MTEExtendedPowerMultiBlockBase<MTE
 
     @Override
     protected MaxSpecialValue getPatternRecipeFilter() {
-        return new MaxSpecialValue(casingTier + 1);
-    }
-
-    @Override
-    protected ProcessingLogic createProcessingLogic() {
-        return new ProcessingLogic() {
-
-            @NotNull
-            @Override
-            protected CheckRecipeResult validateRecipe(@NotNull GTRecipe recipe) {
-                if (!getPatternRecipeFilter().test(recipe)) {
-                    return CheckRecipeResultRegistry.insufficientMachineTier(recipe.mSpecialValue);
-                }
-                return CheckRecipeResultRegistry.SUCCESSFUL;
-            }
-
-            @Nonnull
-            @Override
-            protected OverclockCalculator createOverclockCalculator(@Nonnull GTRecipe recipe) {
-                speedBonus = GTUtility.powInt(2, -(casingTier + 1 - recipe.mSpecialValue));
-                return super.createOverclockCalculator(recipe).setDurationModifier(speedBonus);
-            }
-        };
-    }
-
-    @Override
-    protected void setProcessingLogicPower(ProcessingLogic logic) {
-        logic.setAvailableVoltage(getMaxInputEu());
-        logic.setAvailableAmperage(1);
-        logic.setUnlimitedTierSkips();
+        return new MaxSpecialValue(getKnob(CASING_TIER, -1) + 1);
     }
 
     @Override
@@ -325,20 +284,10 @@ public class MTEComponentAssemblyLine extends MTEExtendedPowerMultiBlockBase<MTE
         return survivalBuildPiece(STRUCTURE_PIECE_MAIN, stackSize, 4, 2, 0, realBudget, env, false, true);
     }
 
-    private void setCasingTier(int tier) {
-        this.casingTier = tier;
-    }
-
-    private int getCasingTier() {
-        return this.casingTier;
-    }
-
     @Override
     public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
-        this.casingTier = -1;
-        this.glassTier = -1;
         if (!checkPiece(STRUCTURE_PIECE_MAIN, 4, 2, 0, errors)) return;
-        if (this.glassTier < VoltageIndex.UV) {
+        if (getKnob(StructureKnobs.GLASS, -1) < VoltageIndex.UV) {
             errors.add(StructureErrors.glassTierNotEnough(VoltageIndex.UV));
         }
         checkHasAnyEnergy(errors);
@@ -374,13 +323,11 @@ public class MTEComponentAssemblyLine extends MTEExtendedPowerMultiBlockBase<MTE
     @Override
     public void saveNBTData(NBTTagCompound aNBT) {
         super.saveNBTData(aNBT);
-        aNBT.setInteger("casingTier", casingTier);
     }
 
     @Override
     public void loadNBTData(final NBTTagCompound aNBT) {
         super.loadNBTData(aNBT);
-        casingTier = aNBT.getInteger("casingTier");
         if (!aNBT.hasKey(INPUT_SEPARATION_NBT_KEY)) {
             inputSeparation = aNBT.getBoolean("mSeparate");
         }

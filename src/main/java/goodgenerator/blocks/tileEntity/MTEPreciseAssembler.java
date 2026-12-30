@@ -3,40 +3,25 @@ package goodgenerator.blocks.tileEntity;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.*;
 import static gregtech.api.enums.HatchElement.*;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
-import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
 import static gregtech.api.util.GTStructureUtility.ofFrame;
 import static gregtech.api.util.GTUtility.validMTEList;
 
-import java.util.Arrays;
-import java.util.Collection;
 import java.util.List;
-import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 
-import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import net.minecraft.block.Block;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
-import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
-import org.apache.commons.lang3.tuple.Pair;
-import org.jetbrains.annotations.NotNull;
-
-import com.google.common.collect.ImmutableList;
-import com.google.common.collect.ImmutableMap;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
-import com.gtnewhorizon.structurelib.structure.StructureUtility;
 import com.gtnewhorizons.modularui.api.math.Alignment;
 import com.gtnewhorizons.modularui.common.widget.DynamicPositionedColumn;
 import com.gtnewhorizons.modularui.common.widget.FakeSyncWidget;
@@ -59,27 +44,23 @@ import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.MachineMode;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.knob.StructureKnob;
+import gregtech.api.logic.knob.StructureKnobs;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.GregTechTileClientEvents;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.metatileentity.implementations.MTEHatchEnergy;
 import gregtech.api.modularui2.GTGuiTextures;
-import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
-import gregtech.api.recipe.check.CheckRecipeResult;
-import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrors;
-import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.OverclockCalculator;
-import gregtech.api.util.tooltip.TooltipHelper;
-import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
-import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.tileentities.machines.IDualInputHatch;
 import gregtech.crossmod.ae2.PatternTargetKey.MaxSpecialValue;
 
@@ -98,13 +79,40 @@ public class MTEPreciseAssembler extends MTEExtendedPowerMultiBlockBase<MTEPreci
 
     protected IStructureDefinition<MTEPreciseAssembler> multiDefinition = null;
     protected int casingAmount;
-    protected int casingTier;
-    protected int machineTier;
-    private static final int MACHINEMODE_PRECISE = 0;
-    private static final int MACHINEMODE_ASSEMBLER = 1;
     protected int energyHatchTier;
     private static final int CASING_INDEX = 1541;
-    private int glassTier = -1;
+    private static final MachineMode PRECISE = new MachineMode(
+        GoodGeneratorRecipeMaps.preciseAssemblerRecipes,
+        "GT5U.GTPP_MULTI_PRECISE_ASSEMBLER.mode.0",
+        GTGuiTextures.OVERLAY_BUTTON_PRECISE_MODE);
+    private static final MachineMode ASSEMBLER = new MachineMode(
+        RecipeMaps.assemblerRecipes,
+        "GT5U.GTPP_MULTI_PRECISE_ASSEMBLER.mode.1",
+        GTGuiTextures.OVERLAY_BUTTON_ASSEMBLER_MODE);
+
+    private static final StructureKnob<Integer> CASING_TIER = StructureKnobs.PRECISE_UNIT_CASING.withBlock(
+        tier -> tier < 0 ? new ItemStack(Loaders.impreciseUnitCasing)
+            : new ItemStack(Loaders.preciseUnitCasing, 1, tier));
+    private static final StructureKnob<Integer> MACHINE_TIER = StructureKnobs.MACHINE_CASING
+        .withBlock(tier -> new ItemStack(GregTechAPI.sBlockCasings1, 1, tier));
+    private static final Knob<Integer> ENERGY_HATCH_TIER = Knob
+        .ofInt("goodgenerator:precise_assembler_hatch_tier", 0, 14);
+
+    public static final MachineSpec<MTEPreciseAssembler> SPEC = MachineSpec.machineBuilder(MTEPreciseAssembler.class)
+        .modes(PRECISE, ASSEMBLER)
+        .knob(CASING_TIER)
+        .knob(MACHINE_TIER)
+        .knob(ENERGY_HATCH_TIER, machine -> machine.energyHatchTier)
+        .voltage(
+            "gt.spec.precise_assembler.voltage_limit",
+            (machine, knobs) -> getMachineVoltageLimit(knobs.get(MACHINE_TIER), knobs.get(ENERGY_HATCH_TIER)))
+        .noTierSkips()
+        .mode(PRECISE, stats -> stats.requiresRecipeTierAtMost(CASING_TIER, 1))
+        .mode(
+            ASSEMBLER,
+            stats -> stats.speed(2)
+                .parallelsDoublingPerTier(CASING_TIER, 16))
+        .build();
 
     public MTEPreciseAssembler(String name) {
         super(name);
@@ -128,47 +136,21 @@ public class MTEPreciseAssembler extends MTEExtendedPowerMultiBlockBase<MTEPreci
                             { "CCCC~CCCC", "CMMMMMMMC", "CMMMMMMMC", "CMMMMMMMC", "CCCCCCCCC" } }))
                 .addElement(
                     'C',
-                    GTStructureChannels.PRASS_UNIT_CASING.use(
-                        buildHatchAdder(MTEPreciseAssembler.class)
-                            .atLeast(
-                                InputBus,
-                                InputHatch,
-                                OutputBus,
-                                OutputHatch,
-                                Maintenance,
-                                Muffler,
-                                ExoticEnergy.or(Energy))
-                            .casingIndex(CASING_INDEX)
-                            .hint(1)
-                            .buildAndChain(
-                                onElementPass(
-                                    x -> x.casingAmount++,
-                                    StructureUtility.ofBlocksTiered(
-                                        MTEPreciseAssembler::getCasingBlockTier,
-                                        ImmutableList.of(
-                                            Pair.of(Loaders.impreciseUnitCasing, 0),
-                                            Pair.of(Loaders.preciseUnitCasing, 0),
-                                            Pair.of(Loaders.preciseUnitCasing, 1),
-                                            Pair.of(Loaders.preciseUnitCasing, 2),
-                                            Pair.of(Loaders.preciseUnitCasing, 3)),
-                                        -3,
-                                        MTEPreciseAssembler::setCasingTier,
-                                        MTEPreciseAssembler::getCasingTier)))))
+                    buildHatchAdder(MTEPreciseAssembler.class)
+                        .atLeast(
+                            InputBus,
+                            InputHatch,
+                            OutputBus,
+                            OutputHatch,
+                            Maintenance,
+                            Muffler,
+                            ExoticEnergy.or(Energy))
+                        .casingIndex(CASING_INDEX)
+                        .hint(1)
+                        .buildAndChain(onElementPass(x -> x.casingAmount++, CASING_TIER.element())))
                 .addElement('F', ofFrame(Materials.TungstenSteel))
-                .addElement('G', chainAllGlasses(-1, (te, t) -> te.glassTier = t, te -> te.glassTier))
-                .addElement(
-                    'M',
-                    GTStructureChannels.TIER_MACHINE_CASING.use(
-                        StructureUtility.ofBlocksTiered(
-                            (block, meta) -> (block == GregTechAPI.sBlockCasings1 && meta >= 0 && meta <= 9) ? meta
-                                : null,
-                            IntStream.range(0, 10)
-                                .mapToObj(
-                                    meta -> org.apache.commons.lang3.tuple.Pair.of(GregTechAPI.sBlockCasings1, meta))
-                                .collect(Collectors.toList()),
-                            -1,
-                            MTEPreciseAssembler::setMachineTier,
-                            MTEPreciseAssembler::getMachineTier)))
+                .addElement('G', StructureKnobs.GLASS.element())
+                .addElement('M', MACHINE_TIER.element())
                 .build();
         }
         return multiDefinition;
@@ -176,8 +158,6 @@ public class MTEPreciseAssembler extends MTEExtendedPowerMultiBlockBase<MTEPreci
 
     @Override
     public void loadNBTData(NBTTagCompound aNBT) {
-        casingTier = aNBT.getInteger("casingTier");
-        machineTier = aNBT.getInteger("machineTier");
         if (aNBT.hasKey("RunningMode")) {
             machineMode = aNBT.getInteger("RunningMode");
         }
@@ -186,8 +166,6 @@ public class MTEPreciseAssembler extends MTEExtendedPowerMultiBlockBase<MTEPreci
 
     @Override
     public void saveNBTData(NBTTagCompound aNBT) {
-        aNBT.setInteger("casingTier", casingTier);
-        aNBT.setInteger("machineTier", machineTier);
         super.saveNBTData(aNBT);
     }
 
@@ -195,67 +173,18 @@ public class MTEPreciseAssembler extends MTEExtendedPowerMultiBlockBase<MTEPreci
     public final void onScrewdriverRightClick(ForgeDirection side, EntityPlayer aPlayer, float aX, float aY, float aZ,
         ItemStack aTool) {
         setMachineMode(nextMachineMode());
-        GTUtility.sendChatTrans(aPlayer, "GT5U.GTPP_MULTI_PRECISE_ASSEMBLER.mode." + machineMode);
+        GTUtility.sendChatTrans(aPlayer, getMachineModeKey());
     }
 
     @Override
     protected MaxSpecialValue getPatternRecipeFilter() {
-        return machineMode == MACHINEMODE_PRECISE ? new MaxSpecialValue(casingTier + 1) : null;
+        return getCurrentMachineMode() == PRECISE ? new MaxSpecialValue(getKnob(CASING_TIER, -3) + 1) : null;
     }
 
-    @Override
-    protected ProcessingLogic createProcessingLogic() {
-        return new ProcessingLogic() {
-
-            @Nonnull
-            @Override
-            protected CheckRecipeResult validateRecipe(@Nonnull GTRecipe recipe) {
-                final MaxSpecialValue filter = getPatternRecipeFilter();
-                if (filter != null && !filter.test(recipe)) {
-                    return CheckRecipeResultRegistry.insufficientMachineTier(recipe.mSpecialValue);
-                }
-                return CheckRecipeResultRegistry.SUCCESSFUL;
-            }
-
-            @Nonnull
-            @Override
-            protected OverclockCalculator createOverclockCalculator(@Nonnull GTRecipe recipe) {
-                return super.createOverclockCalculator(recipe)
-                    .setDurationModifier(machineMode == MACHINEMODE_PRECISE ? 1 : 0.5);
-            }
-        }.setMaxParallelSupplier(this::getTrueParallel);
-    }
-
-    @Override
-    public int getMaxParallelRecipes() {
-        return machineMode == MACHINEMODE_PRECISE ? 1 : (int) GTUtility.powInt(2, 4 + (casingTier + 1));
-    }
-
-    @Override
-    protected void setProcessingLogicPower(ProcessingLogic logic) {
-        boolean useSingleAmp = !debugEnergyPresent && mEnergyHatches.size() == 1 && mExoticEnergyHatches.isEmpty();
-        logic.setAvailableVoltage(getMachineVoltageLimit());
-        logic.setAvailableAmperage(useSingleAmp ? 1 : getMaxInputAmps());
-        logic.setAmperageOC(true);
-        logic.setMaxTierSkips(0);
-    }
-
-    public long getMachineVoltageLimit() {
+    private static long getMachineVoltageLimit(int machineTier, int energyHatchTier) {
         if (machineTier < 0) return 0;
         if (machineTier >= 9) return GTValues.V[energyHatchTier];
         else return GTValues.V[Math.min(machineTier, energyHatchTier)];
-    }
-
-    @Override
-    public RecipeMap<?> getRecipeMap() {
-        return machineMode == MACHINEMODE_PRECISE ? GoodGeneratorRecipeMaps.preciseAssemblerRecipes
-            : RecipeMaps.assemblerRecipes;
-    }
-
-    @Nonnull
-    @Override
-    public Collection<RecipeMap<?>> getAvailableRecipeMaps() {
-        return Arrays.asList(GoodGeneratorRecipeMaps.preciseAssemblerRecipes, RecipeMaps.assemblerRecipes);
     }
 
     @Override
@@ -271,15 +200,12 @@ public class MTEPreciseAssembler extends MTEExtendedPowerMultiBlockBase<MTEPreci
 
     @Override
     public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
-        this.machineTier = -1;
         this.casingAmount = 0;
-        this.casingTier = -3;
-        this.glassTier = -1;
         this.energyHatchTier = 0;
         if (!checkPiece(mName, 4, 4, 0, errors)) return;
         energyHatchTier = checkEnergyHatchTier();
-        if (casingTier >= -1) {
-            reUpdate(CASING_INDEX + casingTier);
+        if (getKnob(CASING_TIER, -3) >= -1) {
+            reUpdate(CASING_INDEX + getKnob(CASING_TIER, -3));
         }
         getBaseMetaTileEntity().sendBlockEvent(GregTechTileClientEvents.CHANGE_CUSTOM_DATA, getUpdateData());
         checkCasingMin(errors, casingAmount, 42);
@@ -288,7 +214,7 @@ public class MTEPreciseAssembler extends MTEExtendedPowerMultiBlockBase<MTEPreci
         checkHasMufflerHatch(errors);
         checkHasInputBus(errors);
         checkHasOutputBus(errors);
-        if (glassTier < VoltageIndex.EV) {
+        if (getKnob(StructureKnobs.GLASS, -1) < VoltageIndex.EV) {
             errors.add(StructureErrors.glassTierNotEnough(VoltageIndex.EV));
         }
     }
@@ -298,9 +224,8 @@ public class MTEPreciseAssembler extends MTEExtendedPowerMultiBlockBase<MTEPreci
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.precise_assembler"))
-            .addMarkdown(new ResourceLocation("gregtech", "precise-assembler"), ImmutableMap.of("speed", TooltipHelper.speedText(2f)))
+            .addMarkdown(new ResourceLocation("gregtech", "precise-assembler"))
             .addSupportAny()
-            .addNoTierSkips()
             .addPollutionAmount(getPollutionPerSecond(null))
             .beginStructureBlock(9, 5, 5, true)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_bottom_center"))
@@ -315,9 +240,7 @@ public class MTEPreciseAssembler extends MTEExtendedPowerMultiBlockBase<MTEPreci
             .addInputHatch("0+", StatCollector.translateToLocal("gt.mbtt.structure.any_unit_casing"), 1)
             .addOutputBus("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_unit_casing"), 1)
             .addStructureInfo("")
-            .addSubChannel(GTStructureChannels.PRASS_UNIT_CASING)
-            .addSubChannel(GTStructureChannels.BOROGLASS)
-            .addSubChannel(GTStructureChannels.TIER_MACHINE_CASING)
+            .addSubChannel(StructureKnobs.GLASS)
             .toolTipFinisher();
         // spotless:on
         return tt;
@@ -342,22 +265,6 @@ public class MTEPreciseAssembler extends MTEExtendedPowerMultiBlockBase<MTEPreci
             tier = Math.max(tHatch.mTier, tier);
         }
         return tier;
-    }
-
-    public int getCasingTier() {
-        return casingTier;
-    }
-
-    public void setCasingTier(int i) {
-        casingTier = i;
-    }
-
-    public int getMachineTier() {
-        return machineTier;
-    }
-
-    public void setMachineTier(int i) {
-        machineTier = i;
     }
 
     @Nullable
@@ -401,24 +308,24 @@ public class MTEPreciseAssembler extends MTEExtendedPowerMultiBlockBase<MTEPreci
 
     @Override
     public byte getUpdateData() {
-        // Offset casingTier by +4 so all valid values (-3..3) map to (1..7),
-        // which fits within the 7-bit range preserved by the initial client sync.
-        return (byte) (casingTier + 4);
+        // Offset the casing tier by +4 so all valid values (-3..3) map to (1..7), which fits within the 7-bit range
+        // preserved by the initial client sync.
+        return (byte) (getKnob(CASING_TIER, -3) + 4);
     }
 
     @Override
     public void receiveClientEvent(byte aEventID, byte aValue) {
         super.receiveClientEvent(aEventID, aValue);
-        // Valid encoded range is 1–7 (casingTier -3..3 shifted by +4).
+        // Valid encoded range is 1–7 (casing tier -3..3 shifted by +4).
         if (aEventID == GregTechTileClientEvents.CHANGE_CUSTOM_DATA && aValue >= 1 && aValue <= 7) {
-            casingTier = aValue - 4;
+            setKnob(CASING_TIER, aValue - 4);
         }
     }
 
     @Override
     public ITexture[] getTexture(IGregTechTileEntity aBaseMetaTileEntity, ForgeDirection side, ForgeDirection facing,
         int colorIndex, boolean aActive, boolean aRedstone) {
-        int t = Math.max(getCasingTier(), -1);
+        int t = Math.max(getKnob(CASING_TIER, -3), -1);
         if (side == facing) {
             if (aActive) return new ITexture[] { Textures.BlockIcons.getCasingTextureForId(CASING_INDEX + t),
                 TextureFactory.builder()
@@ -444,25 +351,7 @@ public class MTEPreciseAssembler extends MTEExtendedPowerMultiBlockBase<MTEPreci
     }
 
     @Override
-    protected @NotNull MTEMultiBlockBaseGui<?> getGui() {
-        return new MTEMultiBlockBaseGui<>(this).withMachineModeIcons(
-            GTGuiTextures.OVERLAY_BUTTON_PRECISE_MODE,
-            GTGuiTextures.OVERLAY_BUTTON_ASSEMBLER_MODE);
-    }
-
-    @Override
-    public int nextMachineMode() {
-        if (machineMode == MACHINEMODE_ASSEMBLER) return MACHINEMODE_PRECISE;
-        return MACHINEMODE_ASSEMBLER;
-    }
-
-    @Override
     public boolean isInputSeparationEnabled() {
-        return true;
-    }
-
-    @Override
-    public boolean supportsMachineModeSwitch() {
         return true;
     }
 
@@ -474,17 +363,6 @@ public class MTEPreciseAssembler extends MTEExtendedPowerMultiBlockBase<MTEPreci
     @Override
     public boolean supportsVoidProtection() {
         return true;
-    }
-
-    @Override
-    public void getExtraWailaNBT(EntityPlayerMP player, TileEntity tile, NBTTagCompound tag, World world, int x, int y,
-        int z) {
-        tag.setString("mode", getMachineModeName());
-    }
-
-    @Override
-    public String getMachineModeKey() {
-        return "GT5U.GTPP_MULTI_PRECISE_ASSEMBLER.mode." + machineMode;
     }
 
     @SideOnly(Side.CLIENT)
@@ -499,13 +377,16 @@ public class MTEPreciseAssembler extends MTEExtendedPowerMultiBlockBase<MTEPreci
             .widget(
                 new TextWidget()
                     .setStringSupplier(
-                        () -> (machineTier > 0 && machineTier < 9) ? StatCollector.translateToLocalFormatted(
-                            "GT5U.multiblock.preciseassemblercasing",
-                            GTUtility.getColoredTierNameFromVoltage(GTValues.V[machineTier])) : "")
+                        () -> (getKnob(MACHINE_TIER, -1) > 0 && getKnob(MACHINE_TIER, -1) < 9)
+                            ? StatCollector.translateToLocalFormatted(
+                                "GT5U.multiblock.preciseassemblercasing",
+                                GTUtility.getColoredTierNameFromVoltage(GTValues.V[getKnob(MACHINE_TIER, -1)]))
+                            : "")
                     .setTextAlignment(Alignment.CenterLeft)
                     .setDefaultColor(COLOR_TEXT_WHITE.get())
-                    .setEnabled(ignored -> machineTier > 0 && machineTier < 9))
-            .widget(new FakeSyncWidget.IntegerSyncer(() -> machineTier, tier -> machineTier = tier));
+                    .setEnabled(ignored -> getKnob(MACHINE_TIER, -1) > 0 && getKnob(MACHINE_TIER, -1) < 9))
+            .widget(
+                new FakeSyncWidget.IntegerSyncer(() -> getKnob(MACHINE_TIER, -1), tier -> setKnob(MACHINE_TIER, tier)));
         super.drawTexts(screenElements, inventorySlot);
     }
 

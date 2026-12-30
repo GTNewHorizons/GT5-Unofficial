@@ -26,12 +26,9 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_ASSEMBLY_LINE
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_ASSEMBLY_LINE_ACTIVE_GLOW;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_ASSEMBLY_LINE_GLOW;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
-import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
 import static gregtech.api.util.GTUtility.validMTEList;
 
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -52,15 +49,11 @@ import net.minecraftforge.common.util.ForgeDirection;
 
 import org.jetbrains.annotations.NotNull;
 
-import com.google.common.collect.ImmutableMap;
 import com.gtnewhorizon.gtnhlib.item.ItemStackNBT;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
-import com.gtnewhorizons.modularui.api.screen.ModularWindow;
-import com.gtnewhorizons.modularui.api.screen.UIBuildContext;
-import com.gtnewhorizons.modularui.common.widget.FakeSyncWidget;
 
 import bartworks.API.enums.CircuitImprint;
 import bartworks.API.recipe.BartWorksRecipeMaps;
@@ -76,12 +69,16 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.MachineMode;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.StructureKnob;
+import gregtech.api.logic.knob.StructureKnobs;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEEnhancedMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
 import gregtech.api.metatileentity.implementations.MTEHatchInputBus;
-import gregtech.api.recipe.RecipeMap;
+import gregtech.api.modularui2.GTGuiTextures;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
@@ -93,7 +90,6 @@ import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.common.gui.modularui.multiblock.MTECircuitAssemblyLineGui;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
-import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.tileentities.machines.MTEHatchInputBusME;
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
@@ -103,8 +99,14 @@ public class MTECircuitAssemblyLine extends MTEEnhancedMultiBlockBase<MTECircuit
     implements ISurvivalConstructable, ICasingTextureProvider {
 
     private static final int CASING_INDEX = 16;
-    private static final int MACHINEMODE_CAL = 0;
-    private static final int MACHINEMODE_ASSEMBLER = 1;
+    private static final MachineMode CAL = new MachineMode(
+        BartWorksRecipeMaps.circuitAssemblyLineRecipes,
+        "GT5U.CIRCUIT_ASSEMBLY_LINE.mode.0",
+        GTGuiTextures.OVERLAY_BUTTON_CIRCUIT_ASSEMBLY_LINE_MODE);
+    private static final MachineMode ASSEMBLER = new MachineMode(
+        RecipeMaps.circuitAssemblerRecipes,
+        "GT5U.CIRCUIT_ASSEMBLY_LINE.mode.1",
+        GTGuiTextures.OVERLAY_BUTTON_CIRCUIT_ASSEMBLER_MODE);
 
     private static final String STRUCTURE_PIECE_FIRST = "first";
     private static final String STRUCTURE_PIECE_NEXT = "next";
@@ -116,9 +118,29 @@ public class MTECircuitAssemblyLine extends MTEEnhancedMultiBlockBase<MTECircuit
     protected static final String LENGTH_KEY = "Length";
 
     private int length;
-    private int glassTier = -1;
 
     private CircuitImprint circuitImprint;
+
+    private static final StructureKnob<Integer> LINE_LENGTH = StructureKnobs.LENGTH.range(2, 7);
+    public static final MachineSpec<MTECircuitAssemblyLine> SPEC = MachineSpec
+        .machineBuilder(MTECircuitAssemblyLine.class)
+        .modes(CAL, ASSEMBLER)
+        .knob(LINE_LENGTH, machine -> machine.length)
+        .perfectOverclocks()
+        .mode(
+            ASSEMBLER,
+            stats -> stats
+                .requires(
+                    "gt.spec.cal.assembler_length",
+                    (machine, knobs, recipe) -> knobs.get(LINE_LENGTH) < MINIMUM_CIRCUIT_ASSEMBLER_LENGTH
+                        ? SimpleCheckRecipeResult.ofFailure("not_enough_length")
+                        : CheckRecipeResultRegistry.SUCCESSFUL)
+                .requires(
+                    "gt.spec.cal.assembler_voltage",
+                    (machine, knobs, recipe) -> recipe.mEUt > knobs.maxInputVoltage() / 4
+                        ? CheckRecipeResultRegistry.insufficientVoltage(recipe.mEUt * 4L)
+                        : CheckRecipeResultRegistry.SUCCESSFUL))
+        .build();
 
     private static final IStructureDefinition<MTECircuitAssemblyLine> STRUCTURE_DEFINITION = StructureDefinition
         .<MTECircuitAssemblyLine>builder()
@@ -134,14 +156,14 @@ public class MTECircuitAssemblyLine extends MTEEnhancedMultiBlockBase<MTECircuit
         .addShape(
             STRUCTURE_PIECE_LAST,
             transpose(new String[][] { { "G", "G", "G" }, { "g", "l", "g" }, { "b", "o", "b" }, }))
-        .addChannel(GTStructureChannels.STRUCTURE_LENGTH.get(), 2, 7)
+        .addChannel(StructureKnobs.LENGTH.channel(), 2, 7)
         .addElement(
             'G',
             buildHatchAdder(MTECircuitAssemblyLine.class).atLeast(Energy)
                 .casingIndex(CASING_INDEX)
                 .hint(3)
                 .buildAndChain(GregTechAPI.sBlockCasings3, 10))
-        .addElement('g', chainAllGlasses(-1, (te, t) -> te.glassTier = t, te -> te.glassTier))
+        .addElement('g', StructureKnobs.GLASS.element())
         .addElement('l', ofBlock(GregTechAPI.sBlockCasings2, 5)) // assembly line casings
         .addElement(
             'b',
@@ -171,11 +193,7 @@ public class MTECircuitAssemblyLine extends MTEEnhancedMultiBlockBase<MTECircuit
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.circuit_assembly_line"))
-            .addMarkdown(
-                new ResourceLocation("gregtech", "circuit-assembly-line"),
-                ImmutableMap.<String, Object>builder()
-                    .put("min_length", MINIMUM_CIRCUIT_ASSEMBLER_LENGTH)
-                    .build())
+            .addMarkdown(new ResourceLocation("gregtech", "circuit-assembly-line"))
             .beginVariableStructureBlock(2, 7, 3, 3, 3, 3, false)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.first_slice_3rd_layer"))
             .addEnergyHatch("1", StatCollector.translateToLocalFormatted("gt.mbtt.structure.any_layer_casing", 3), 3)
@@ -197,7 +215,7 @@ public class MTECircuitAssemblyLine extends MTEEnhancedMultiBlockBase<MTECircuit
             .addStructureInfo("")
             .addStructureFooter(StatCollector.translateToLocalFormatted("gt.mbtt.structure.slices_footer", 7))
             .addMasterChannel(StatCollector.translateToLocal("channels.gregtech.master.length"))
-            .addSubChannel(GTStructureChannels.BOROGLASS)
+            .addSubChannel(StructureKnobs.GLASS)
             .toolTipFinisher();
         // spotless:on
         return tt;
@@ -287,7 +305,7 @@ public class MTECircuitAssemblyLine extends MTEEnhancedMultiBlockBase<MTECircuit
 
     @Override
     public void onLeftclick(IGregTechTileEntity aBaseMetaTileEntity, EntityPlayer aPlayer) {
-        if (machineMode == MACHINEMODE_CAL && !isImprinted() && getBaseMetaTileEntity().isServerSide()) {
+        if (getCurrentMachineMode() == CAL && !isImprinted() && getBaseMetaTileEntity().isServerSide()) {
             ItemStack heldItem = aPlayer.getHeldItem();
             if (imprintMachine(heldItem)) {
                 if (heldItem.stackSize <= 0) {
@@ -308,38 +326,13 @@ public class MTECircuitAssemblyLine extends MTEEnhancedMultiBlockBase<MTECircuit
     }
 
     @Override
-    public String getMachineModeKey() {
-        return "GT5U.CIRCUIT_ASSEMBLY_LINE.mode." + machineMode;
-    }
-
-    @Override
-    public RecipeMap<?> getRecipeMap() {
-        return switch (machineMode) {
-            case MACHINEMODE_CAL -> BartWorksRecipeMaps.circuitAssemblyLineRecipes;
-            case MACHINEMODE_ASSEMBLER -> RecipeMaps.circuitAssemblerRecipes;
-            default -> throw new IllegalStateException("Unexpected value: " + machineMode);
-        };
-    }
-
-    @Nonnull
-    @Override
-    public Collection<RecipeMap<?>> getAvailableRecipeMaps() {
-        return Arrays.asList(BartWorksRecipeMaps.circuitAssemblyLineRecipes, RecipeMaps.circuitAssemblerRecipes);
-    }
-
-    @Override
     protected ProcessingLogic createProcessingLogic() {
         return new ProcessingLogic() {
 
             @Override
             @Nonnull
             protected CheckRecipeResult validateRecipe(@Nonnull GTRecipe recipe) {
-                // limit CA mode recipes to hatch tier - 1
-                if (machineMode == MACHINEMODE_ASSEMBLER
-                    && recipe.mEUt > MTECircuitAssemblyLine.this.getMaxInputVoltage() / 4) {
-                    return CheckRecipeResultRegistry.insufficientVoltage(recipe.mEUt * 4L);
-                }
-                if (machineMode == MACHINEMODE_CAL) {
+                if (getCurrentMachineMode() == CAL) {
                     if (mInputBusses.size() < recipe.mInputs.length) {
                         return CheckRecipeResultRegistry.NO_RECIPE;
                     }
@@ -363,22 +356,15 @@ public class MTECircuitAssemblyLine extends MTEEnhancedMultiBlockBase<MTECircuit
                 }
                 return CheckRecipeResultRegistry.SUCCESSFUL;
             }
-        }.enablePerfectOverclock();
+        };
     }
 
     @NotNull
     @Override
     public CheckRecipeResult checkProcessing() {
-        switch (machineMode) {
-            case MACHINEMODE_CAL -> {
-                if (!this.imprintMachine(this.getControllerSlot())) {// Imprint check embedded in it
-                    return SimpleCheckRecipeResult.ofFailure("no_imprint");
-                }
-            }
-            case MACHINEMODE_ASSEMBLER -> {
-                if (length < MINIMUM_CIRCUIT_ASSEMBLER_LENGTH) {
-                    return SimpleCheckRecipeResult.ofFailure("not_enough_length");
-                }
+        if (getCurrentMachineMode() == CAL) {
+            if (!this.imprintMachine(this.getControllerSlot())) {// Imprint check embedded in it
+                return SimpleCheckRecipeResult.ofFailure("no_imprint");
             }
         }
         return super.checkProcessing();
@@ -387,7 +373,7 @@ public class MTECircuitAssemblyLine extends MTEEnhancedMultiBlockBase<MTECircuit
     @Override
     protected void setupProcessingLogic(ProcessingLogic logic) {
         super.setupProcessingLogic(logic);
-        if (machineMode == MACHINEMODE_CAL) logic.setSpecialSlotItem(this.circuitImprint.imprint.get(1));
+        if (getCurrentMachineMode() == CAL) logic.setSpecialSlotItem(this.circuitImprint.imprint.get(1));
     }
 
     @SideOnly(Side.CLIENT)
@@ -398,7 +384,7 @@ public class MTECircuitAssemblyLine extends MTEEnhancedMultiBlockBase<MTECircuit
 
     @Override
     public ArrayList<ItemStack> getStoredInputsForColor(Optional<Byte> color) {
-        if (machineMode == MACHINEMODE_ASSEMBLER) return super.getStoredInputsForColor(color);
+        if (getCurrentMachineMode() == ASSEMBLER) return super.getStoredInputsForColor(color);
 
         ArrayList<ItemStack> rList = new ArrayList<>();
         for (MTEHatchInputBus tHatch : validMTEList(mInputBusses)) {
@@ -492,9 +478,8 @@ public class MTECircuitAssemblyLine extends MTEEnhancedMultiBlockBase<MTECircuit
 
     @Override
     public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
-        this.glassTier = -1;
         if (!checkPiece(STRUCTURE_PIECE_FIRST, 0, 0, 0, errors)) return;
-        if (this.glassTier < VoltageIndex.EV) {
+        if (getKnob(StructureKnobs.GLASS, -1) < VoltageIndex.EV) {
             errors.add(StructureErrors.glassTierNotEnough(VoltageIndex.EV));
         }
         int recognizedLayers = checkMachine(true, errors);
@@ -537,7 +522,7 @@ public class MTECircuitAssemblyLine extends MTEEnhancedMultiBlockBase<MTECircuit
     @Override
     public void construct(ItemStack stackSize, boolean hintsOnly) {
         this.buildPiece(STRUCTURE_PIECE_FIRST, stackSize, hintsOnly, 0, 0, 0);
-        int tLength = GTStructureChannels.STRUCTURE_LENGTH.getValueLimited(stackSize, 2, 7);
+        int tLength = StructureKnobs.LENGTH.getValueLimited(stackSize, 2, 7);
 
         for (int i = 1; i < tLength; ++i) {
             this.buildPiece(STRUCTURE_PIECE_NEXT, stackSize, hintsOnly, -i, 0, 0);
@@ -550,7 +535,7 @@ public class MTECircuitAssemblyLine extends MTEEnhancedMultiBlockBase<MTECircuit
         int built;
         built = survivalBuildPiece(STRUCTURE_PIECE_FIRST, stackSize, 0, 0, 0, elementBudget, env, false, true);
         if (built >= 0) return built;
-        int tLength = GTStructureChannels.STRUCTURE_LENGTH.getValueLimited(stackSize, 2, 7);
+        int tLength = StructureKnobs.LENGTH.getValueLimited(stackSize, 2, 7);
 
         for (int i = 1; i < tLength - 1; ++i) {
             built = survivalBuildPiece(STRUCTURE_PIECE_NEXT_HINT, stackSize, -i, 0, 0, elementBudget, env, false, true);
@@ -584,16 +569,6 @@ public class MTECircuitAssemblyLine extends MTEEnhancedMultiBlockBase<MTECircuit
     }
 
     @Override
-    public void addUIWidgets(ModularWindow.Builder builder, UIBuildContext buildContext) {
-        super.addUIWidgets(builder, buildContext);
-        builder.widget(
-            new FakeSyncWidget.StringSyncer(
-                () -> this.circuitImprint != null ? this.circuitImprint.circuit.get(1)
-                    .getDisplayName() : "",
-                val -> {}));
-    }
-
-    @Override
     public boolean supportsVoidProtection() {
         return true;
     }
@@ -612,7 +587,7 @@ public class MTECircuitAssemblyLine extends MTEEnhancedMultiBlockBase<MTECircuit
     public boolean onWireCutterRightClick(ForgeDirection side, ForgeDirection wrenchingSide, EntityPlayer aPlayer,
         float aX, float aY, float aZ, ItemStack aTool) {
         if (!aPlayer.isSneaking()) {
-            if (machineMode == MACHINEMODE_CAL) return false;
+            if (getCurrentMachineMode() == CAL) return false;
             inputSeparation = !inputSeparation;
             GTUtility.sendChatTrans(
                 aPlayer,
@@ -625,27 +600,18 @@ public class MTECircuitAssemblyLine extends MTEEnhancedMultiBlockBase<MTECircuit
 
     @Override
     public boolean supportsInputSeparation() {
-        return switch (machineMode) {
-            case MACHINEMODE_CAL -> false;
-            case MACHINEMODE_ASSEMBLER -> true;
-            default -> throw new IllegalStateException("Unexpected value: " + machineMode);
-        };
-    }
-
-    @Override
-    public boolean supportsMachineModeSwitch() {
-        return true;
+        return getCurrentMachineMode() == ASSEMBLER;
     }
 
     @Override
     public boolean isInputSeparationEnabled() {
-        return machineMode == MACHINEMODE_ASSEMBLER && super.isInputSeparationEnabled();
+        return getCurrentMachineMode() == ASSEMBLER && super.isInputSeparationEnabled();
     }
 
     @Override
     public void getExtraWailaBody(ItemStack itemStack, List<String> list, NBTTagCompound tag,
         IWailaDataAccessor accessor, IWailaConfigHandler config) {
-        if (tag.hasKey("ImprintedWith") && tag.getInteger("modeId") == 0) {
+        if (tag.hasKey("ImprintedWith")) {
             list.add(
                 StatCollector.translateToLocalFormatted("tooltip.cal.imprintedWith", tag.getString("ImprintedWith")));
         }
@@ -655,18 +621,12 @@ public class MTECircuitAssemblyLine extends MTEEnhancedMultiBlockBase<MTECircuit
     public void getExtraWailaNBT(EntityPlayerMP player, TileEntity tile, NBTTagCompound tag, World world, int x, int y,
         int z) {
         String imprintedWith = this.getTypeForDisplay();
-        if (!imprintedWith.isEmpty()) tag.setString("ImprintedWith", imprintedWith);
-        tag.setString("mode", getMachineModeName());
-        tag.setInteger("modeId", machineMode);
+        if (machineMode == 0 && !imprintedWith.isEmpty()) tag.setString("ImprintedWith", imprintedWith);
     }
 
     @Override
     protected boolean supportsCraftingMEBuffer() {
-        return switch (machineMode) {
-            case MACHINEMODE_CAL -> false;
-            case MACHINEMODE_ASSEMBLER -> true;
-            default -> throw new IllegalStateException("Unexpected value: " + machineMode);
-        };
+        return getCurrentMachineMode() == ASSEMBLER;
     }
 
     @Override
