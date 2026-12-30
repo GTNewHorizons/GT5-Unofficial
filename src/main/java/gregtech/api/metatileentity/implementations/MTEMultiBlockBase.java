@@ -115,6 +115,7 @@ import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.metatileentity.BaseMetaTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
+import gregtech.api.recipe.RecipeEnvironmentRequirements;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
@@ -223,6 +224,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
      * A pending THROTTLED recipe-check push (ME restock, power trickle); deferred while the fail cooldown is active.
      */
     protected boolean recipeCheckThrottled = false;
+    private boolean waitingForRecipeEnvironment;
     /**
      * While {@code mTotalRunTime < this}, THROTTLED rechecks are deferred (the push flag is kept until it expires).
      * Set after a failed check to {@code now + MachineStats.machines.recipeCheckFailCooldown}; 0 means no cooldown.
@@ -444,11 +446,18 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
         if (supportsSingleRecipeLocking()) {
             mLockedToSingleRecipe = aNBT.getBoolean("mLockedToSingleRecipe");
             if (mLockedToSingleRecipe && aNBT.hasKey("mSingleRecipeCheck", Constants.NBT.TAG_COMPOUND)) {
-                SingleRecipeCheck c = loadSingleRecipeChecker(aNBT.getCompoundTag("mSingleRecipeCheck"));
-                if (c != null) mSingleRecipeCheck = c;
-                // the old recipe is gone. we disable the machine to prevent making garbage in case of shared inputs
-                // maybe use a better way to inform player in the future.
-                else getBaseMetaTileEntity().disableWorking();
+                NBTTagCompound recipeCache = aNBT.getCompoundTag("mSingleRecipeCheck");
+                int specialValue = recipeCache.getInteger("specialValue");
+                // Temporary cache reset, remove after one stable release with environment metadata
+                if (specialValue == -100 || specialValue == -200 || specialValue == -300) {
+                    mSingleRecipeCheck = null;
+                    aNBT.removeTag("mSingleRecipeCheck");
+                } else {
+                    SingleRecipeCheck c = loadSingleRecipeChecker(recipeCache);
+                    if (c != null) mSingleRecipeCheck = c;
+                    // An unrelated recipe change retains the existing shutdown behavior
+                    else getBaseMetaTileEntity().disableWorking();
+                }
             }
         }
         // Item NBT (e.g. from setItemNBT) may lack this key, keep the configured default then
@@ -658,7 +667,11 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
                 if (mMachine) {
                     checkMaintenance();
                     if (getRepairStatus() > 0) {
-                        runMachine(aBaseMetaTileEntity, aTick);
+                        if (mMaxProgresstime > 0 && !satisfiesActiveRecipeEnvironments()) {
+                            stopMachine(getEnvironmentShutdownReason());
+                        } else {
+                            runMachine(aBaseMetaTileEntity, aTick);
+                        }
                     } else if (aBaseMetaTileEntity.isAllowedToWork()) {
                         stopMachine(ShutDownReasonRegistry.NO_REPAIR);
                     }
@@ -755,6 +768,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
      * @return If successfully found recipe and/or started processing
      */
     protected final boolean checkRecipe() {
+        waitingForRecipeEnvironment = false;
         startRecipeProcessing();
         CheckRecipeResult result = checkProcessing();
         if (!CheckRecipeResultRegistry.isRegistered(result.getID())) {
@@ -771,12 +785,25 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
         // trickle). IMMEDIATE pushes ignore it, so only machines with throttleable sources are affected, and the
         // default of 0 keeps everything instant.
         if (success) {
+            waitingForRecipeEnvironment = false;
             recipeCheckCooldownUntil = 0;
         } else {
             int cooldown = MachineStats.machines.recipeCheckFailCooldown;
             recipeCheckCooldownUntil = cooldown > 0 ? mTotalRunTime + cooldown : 0;
         }
         return success;
+    }
+
+    // A later recipe or input bus can replace the displayed error during the same search
+    @ApiStatus.Internal
+    public final void requestEnvironmentRetry() {
+        waitingForRecipeEnvironment = true;
+    }
+
+    @Override
+    public void onRecipeEnvironmentChanged() {
+        super.onRecipeEnvironmentChanged();
+        scheduleRecipeCheckImmediate();
     }
 
     @Override
@@ -789,8 +816,8 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
     }
 
     protected boolean shouldCheckRecipeThisTick(long aTick) {
-        // Recipe checks are purely event-driven: hatches and config changes push via scheduleRecipeCheck(reason)
-        // instead of being polled on a periodic timer.
+        // Hatches and config changes schedule checks
+        // Environment-blocked recipes also retry below
         if (recipeCheckImmediately) {
             // An immediate push (new inputs, drained output, user/structure change) always runs, and covers any
             // pending throttled push too.
@@ -803,7 +830,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
             recipeCheckThrottled = false;
             return true;
         }
-        if (doPeriodicChecks) {
+        if (doPeriodicChecks || (waitingForRecipeEnvironment && mTotalRunTime >= recipeCheckCooldownUntil)) {
             // Perform more frequent recipe change after the machine just shuts down.
             long timeElapsed = mTotalRunTime - mLastWorkingTick;
 
@@ -851,6 +878,10 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
                 if (mMaxProgresstime > 0) {
                     incrementProgressTime();
                     if (mProgresstime >= mMaxProgresstime) {
+                        if (!satisfiesActiveRecipeEnvironments(true)) {
+                            stopMachine(getEnvironmentShutdownReason());
+                            return;
+                        }
                         // Record production data
                         if (!mMaintenanceHatches.isEmpty()
                             && mMaintenanceHatches.get(0) instanceof MTEHatchDroneDownLink ddl) {
@@ -875,6 +906,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
                         mOutputItems = null;
                         mProgresstime = 0;
                         mMaxProgresstime = 0;
+                        setActiveRecipeEnvironments(RecipeEnvironmentRequirements.EMPTY);
                         if (processingLogic != null) {
                             recipesDone += Math.max(processingLogic.getCurrentParallels(), lastParallel);
                         } else {
@@ -1646,6 +1678,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
             throw new RuntimeException(String.format("Reason %s is not registered for registry", reason.getID()));
         }
         mLastWorkingTick = mTotalRunTime;
+        setActiveRecipeEnvironments(RecipeEnvironmentRequirements.EMPTY);
         mOutputItems = null;
         mOutputFluids = null;
         mEUt = 0;
