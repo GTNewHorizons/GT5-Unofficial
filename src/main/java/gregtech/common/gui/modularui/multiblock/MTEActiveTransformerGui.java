@@ -31,11 +31,8 @@ public class MTEActiveTransformerGui extends TTMultiblockBaseGui<MTEActiveTransf
     }
 
     @Override
-    protected Flow createRightPanelGapRow(ModularPanel parent, PanelSyncManager syncManager) {
-        return Flow.row()
-            .coverChildrenWidth()
-            .fullHeight()
-            .child(createPowerPassButton());
+    protected boolean shouldDisplayParametersButtonInPanelGap() {
+        return false;
     }
 
     @Override
@@ -54,6 +51,7 @@ public class MTEActiveTransformerGui extends TTMultiblockBaseGui<MTEActiveTransf
             .width(18)
             .leftRel(1, -2, 1)
             .mainAxisAlignment(Alignment.MainAxis.END)
+            .child(createPowerPassButton())
             .child(createStructureUpdateButton(syncManager))
             .child(createPowerSwitchButton())
             .childIf(multiblock.doesBindPlayerInventory(), this::createControllerSlot);
@@ -96,7 +94,7 @@ public class MTEActiveTransformerGui extends TTMultiblockBaseGui<MTEActiveTransf
         return super.createTerminalTextWidget(syncManager, parent).child(
             IKey.lang("GT5U.gui.text.at_eu_transferred")
                 .asWidget()
-                .color(0xFF555555)
+                .widgetTheme(GTWidgetThemes.DISPLAY_TEXT_WHITE)
                 .fullWidth()
                 .marginBottom(2))
             .child(throughputColumn);
@@ -111,7 +109,7 @@ public class MTEActiveTransformerGui extends TTMultiblockBaseGui<MTEActiveTransf
             .child(
                 IKey.lang(headerLangKey)
                     .asWidget()
-                    .color(0xFFAAAAAA)
+                    .widgetTheme(GTWidgetThemes.DISPLAY_TEXT_WHITE)
                     .fullWidth())
             .child(IKey.dynamic(() -> {
                 int tier = hatchTierSyncer.getIntValue();
@@ -123,7 +121,7 @@ public class MTEActiveTransformerGui extends TTMultiblockBaseGui<MTEActiveTransf
                     TIER_COLORS[tier] + VN[tier]);
             })
                 .asWidget()
-                .color(0xFFAAAAAA)
+                .widgetTheme(GTWidgetThemes.DISPLAY_TEXT_WHITE)
                 .fullWidth());
     }
 }
