@@ -31,6 +31,7 @@ import gregtech.api.util.GTRecipe;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.extensions.ArrayExt;
 import gregtech.common.tileentities.machines.multi.nanochip.MTENanochipAssemblyModuleBase;
+import gregtech.common.tileentities.machines.multi.nanochip.util.CircuitCalibration;
 import gregtech.common.tileentities.machines.multi.nanochip.util.ModuleStructureDefinition;
 import gregtech.common.tileentities.machines.multi.nanochip.util.ModuleTypes;
 
@@ -151,10 +152,10 @@ public class MTEBiologicalCoordinationModule extends MTENanochipAssemblyModuleBa
     protected GTRecipe findRecipe(List<ItemStack> inputs) {
         RecipeMap<?> recipeMap = this.getRecipeMap();
         final List<FluidStack> fakeFluids = new ArrayList<>(getStoredFluids());
-        if (baseMulti.wetwareT3Active) {
+        if (baseMulti.currentThreshold == CircuitCalibration.WETWARE.tier3) {
             fakeFluids.add(Materials.GrowthMediumSterilized.getFluid(Integer.MAX_VALUE));
         }
-        if (baseMulti.bioT3Active) {
+        if (baseMulti.currentThreshold == CircuitCalibration.BIO.tier3) {
             fakeFluids.add(Materials.BioMediumSterilized.getFluid(Integer.MAX_VALUE));
         }
         FluidStack[] inputFluids = fakeFluids.toArray(new FluidStack[] {});
@@ -168,16 +169,17 @@ public class MTEBiologicalCoordinationModule extends MTENanochipAssemblyModuleBa
 
     @Override
     public GTRecipe transformRecipe(GTRecipe recipe) {
-        GTRecipe transformedRecipe = super.transformRecipe(recipe);
-        FluidStack[] fluidInputs = transformedRecipe.mFluidInputs;
+        final boolean isWetwareCalibrated = baseMulti.currentThreshold == CircuitCalibration.WETWARE.tier3;
+        final boolean isBioCalibrated = baseMulti.currentThreshold == CircuitCalibration.BIO.tier3;
+        FluidStack[] fluidInputs = recipe.mFluidInputs;
         for (int i = 0; i < fluidInputs.length; i++) {
             FluidStack stack = fluidInputs[i];
             if (stack == null) continue;
-            if (baseMulti.wetwareT3Active) fluidInputs[i].amount /= WETWARE_CATALYST_DIVISOR;
-            if (baseMulti.bioT3Active) fluidInputs[i] = null;
+            if (isWetwareCalibrated) fluidInputs[i].amount /= WETWARE_CATALYST_DIVISOR;
+            if (isBioCalibrated) fluidInputs[i] = null;
         }
-        transformedRecipe.setFluidInputs(ArrayExt.removeNullFluids(fluidInputs));
-        return transformedRecipe;
+        recipe.setFluidInputs(ArrayExt.removeNullFluids(fluidInputs));
+        return recipe;
     }
 
     @Override

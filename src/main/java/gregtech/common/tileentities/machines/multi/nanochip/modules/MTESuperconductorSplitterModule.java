@@ -13,11 +13,9 @@ import java.util.List;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.common.util.ForgeDirection;
-import net.minecraftforge.fluids.FluidStack;
 
 import org.jetbrains.annotations.NotNull;
 
-import com.google.common.collect.ImmutableMap;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 
 import gregtech.api.GregTechAPI;
@@ -28,7 +26,7 @@ import gregtech.api.enums.OrePrefixes;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.metatileentity.implementations.MTEHatchInput;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.recipe.check.CheckRecipeResult;
@@ -38,7 +36,6 @@ import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrors;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.shutdown.ShutDownReasonRegistry;
 import gregtech.common.tileentities.machines.multi.nanochip.MTENanochipAssemblyModuleBase;
 import gregtech.common.tileentities.machines.multi.nanochip.util.ModuleStructureDefinition;
 import gregtech.common.tileentities.machines.multi.nanochip.util.ModuleTypes;
@@ -47,8 +44,6 @@ import gregtech.common.tileentities.machines.multi.nanochip.util.ModuleTypes;
 public class MTESuperconductorSplitterModule extends MTENanochipAssemblyModuleBase<MTESuperconductorSplitterModule> {
 
     protected static final int COOLANT_CONSUMED_PER_SEC = 1000;
-
-    private MTEHatchInput coolantInputHatch;
 
     protected static final int SUPERCOND_SPLITTER_OFFSET_X = 3;
     protected static final int SUPERCOND_SPLITTER_OFFSET_Y = 7;
@@ -77,6 +72,12 @@ public class MTESuperconductorSplitterModule extends MTENanochipAssemblyModuleBa
         .addElement('E', ofFrame(Materials.Naquadria))
         // Nanochip Glass
         .addElement('F', Casings.NanochipComplexGlass.asElement())
+        .build();
+
+    // todo: maybe make this more interesting / use higher tier coolants for higher tier sc
+    public static final MachineSpec<MTESuperconductorSplitterModule> SPEC = MachineSpec
+        .machineBuilder(MTESuperconductorSplitterModule.class, MTENanochipAssemblyModuleBase.SPEC)
+        .runningFluid(() -> Materials.SuperCoolant.getFluid(COOLANT_CONSUMED_PER_SEC))
         .build();
 
     @Override
@@ -136,7 +137,6 @@ public class MTESuperconductorSplitterModule extends MTENanochipAssemblyModuleBa
 
     private void findCoolantHatch(List<StructureError> errors) {
         if (!mInputHatches.isEmpty()) {
-            coolantInputHatch = mInputHatches.get(0);
             if (mInputHatches.size() > 1) {
                 errors.add(
                     StructureErrors.hatchCount(ErrorType.TOO_MANY, HatchElement.InputHatch, mInputHatches.size(), 1));
@@ -146,33 +146,11 @@ public class MTESuperconductorSplitterModule extends MTENanochipAssemblyModuleBa
         }
     }
 
-    private int ticker = 0;
-
     @Override
     public @NotNull CheckRecipeResult validateRecipe(@NotNull GTRecipe recipe) {
         if (!this.depleteInput(Materials.SuperCoolant.getFluid(COOLANT_CONSUMED_PER_SEC), true))
             return SimpleCheckRecipeResult.ofFailure("invalidfluidsup");
         return super.validateRecipe(recipe);
-    }
-
-    @Override
-    public boolean onRunningTick(ItemStack aStack) {
-        if (!super.onRunningTick(aStack)) {
-            return false;
-        }
-
-        if (ticker % 20 == 0) {
-            FluidStack fluidToBeDrained = Materials.SuperCoolant.getFluid(COOLANT_CONSUMED_PER_SEC);
-            if (!drain(coolantInputHatch, fluidToBeDrained, true)) {
-                stopMachine(ShutDownReasonRegistry.outOfFluid(fluidToBeDrained));
-                return false;
-            }
-            ticker = 0;
-        }
-
-        ticker++;
-
-        return true;
     }
 
     /**
@@ -192,10 +170,7 @@ public class MTESuperconductorSplitterModule extends MTENanochipAssemblyModuleBa
     protected MultiblockTooltipBuilder createTooltip() {
         // spotless:off
         return new MultiblockTooltipBuilder().addMachineType(getModuleType().getMachineModeText())
-            .addMarkdown(
-                new ResourceLocation("gregtech", "nanochip-superconductor-splitter"),
-                // todo: maybe make this more interesting / use higher tier coolants for higher tier sc
-                ImmutableMap.of("coolant", COOLANT_CONSUMED_PER_SEC))
+            .addMarkdown(new ResourceLocation("gregtech", "nanochip-superconductor-splitter"))
             .beginStructureBlock(7, 10, 7, false)
             .addController(translateToLocal("GT5U.tooltip.nac.interface.structure.module_controller"))
             // Nanochip Reinforcement Casing
