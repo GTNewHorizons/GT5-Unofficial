@@ -1,6 +1,5 @@
 package gtPlusPlus.xmod.gregtech.common.tileentities.machines.multi.processing.advanced;
 
-import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofChain;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.onElementPass;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.transpose;
@@ -14,26 +13,18 @@ import static gregtech.api.enums.HatchElement.OutputHatch;
 import static gregtech.api.enums.HatchElement.PyrotheumHatch;
 import static gregtech.api.util.GTStructureUtility.activeCoils;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
-import static gregtech.api.util.GTStructureUtility.ofCoil;
-import static gregtech.api.util.GTUtility.validMTEList;
 
 import java.util.List;
 
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
-import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.FluidStack;
 
-import org.jetbrains.annotations.NotNull;
-
-import com.google.common.collect.ImmutableMap;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -42,35 +33,26 @@ import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.api.casing.Casings;
-import gregtech.api.enums.HeatingCoilLevel;
 import gregtech.api.enums.SoundResource;
 import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.StructureKnobs;
+import gregtech.api.logic.spec.MachineSpec;
+import gregtech.api.logic.spec.Stat;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
-import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
-import gregtech.api.recipe.check.CheckRecipeResult;
-import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrorRegistry;
-import gregtech.api.util.GTRecipe;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.OverclockCalculator;
-import gregtech.api.util.shutdown.ShutDownReasonRegistry;
-import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.pollution.PollutionConfig;
 import gregtech.crossmod.ae2.PatternTargetKey.MaxSpecialValue;
 import gtPlusPlus.xmod.gregtech.api.enums.GregtechItemList;
-import gtPlusPlus.xmod.gregtech.api.metatileentity.implementations.base.MTEHatchCustomFluidBase;
 import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
 import gtPlusPlus.xmod.thermalfoundation.fluid.TFFluids;
-import mcp.mobius.waila.api.IWailaConfigHandler;
-import mcp.mobius.waila.api.IWailaDataAccessor;
 
 @IMetaTileEntity.SkipGenerateDescription
 public class MTEAdvEBF extends MTEExtendedPowerMultiBlockBase<MTEAdvEBF>
@@ -78,6 +60,18 @@ public class MTEAdvEBF extends MTEExtendedPowerMultiBlockBase<MTEAdvEBF>
 
     /** Pyrotheum drained every second while running */
     private static final int PYROTHEUM_PER_SECOND = 10;
+
+    public static final MachineSpec<MTEAdvEBF> SPEC = MachineSpec.machineBuilder(MTEAdvEBF.class)
+        .knob(StructureKnobs.COIL)
+        .speed(2.2)
+        .euUsage(0.9)
+        .coilHeat(StructureKnobs.COIL)
+        .heatOverclocks()
+        .parallels(8)
+        .requiresRecipeHeat()
+        .runningFluid(() -> new FluidStack(TFFluids.fluidPyrotheum, PYROTHEUM_PER_SECOND))
+        .showInWaila(Stat.HEAT)
+        .build();
 
     private static IStructureDefinition<MTEAdvEBF> STRUCTURE_DEFINITION = null;
     // spotless:off
@@ -89,8 +83,6 @@ public class MTEAdvEBF extends MTEExtendedPowerMultiBlockBase<MTEAdvEBF>
     // spotless:on
     private static final String STRUCTURE_PIECE_MAIN = "main";
     private int casingAmount;
-
-    private HeatingCoilLevel coilLevel = HeatingCoilLevel.None;
 
     public MTEAdvEBF(int id, String langKey, String regionalName) {
         super(id, langKey, regionalName);
@@ -110,15 +102,7 @@ public class MTEAdvEBF extends MTEExtendedPowerMultiBlockBase<MTEAdvEBF>
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.blast_furnace_volcanus"))
-            .addStaticParallelInfo(8)
-            .addStaticSpeedInfo(2.2f)
-            .addStaticEuEffInfo(0.9f)
-            .addMarkdown(
-                new ResourceLocation("gregtech", "volcanus"),
-                ImmutableMap.of(
-                    "pyrotheum", formatNumber(PYROTHEUM_PER_SECOND),
-                    "discount_heat", formatNumber(OverclockCalculator.HEAT_DISCOUNT_THRESHOLD),
-                    "perfect_oc_heat", formatNumber(OverclockCalculator.HEAT_OVERCLOCK_THRESHOLD)))
+            .addMarkdown(new ResourceLocation("gregtech", "volcanus"))
             .addPollutionAmount(getPollutionPerSecond(null))
             .beginStructureBlock(3, 4, 3, true)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_bottom_center"))
@@ -132,7 +116,6 @@ public class MTEAdvEBF extends MTEExtendedPowerMultiBlockBase<MTEAdvEBF>
             .addOutputAny("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_casing"), 1)
             .addAir(StatCollector.translateToLocal("gt.mbtt.structure.interior"))
             .addStructureInfo("")
-            .addSubChannel(GTStructureChannels.HEATING_COIL)
             .toolTipFinisher();
         // spotless:on
         return tt;
@@ -160,10 +143,7 @@ public class MTEAdvEBF extends MTEExtendedPowerMultiBlockBase<MTEAdvEBF>
                             .hint(1)
                             .build(),
                         onElementPass(x -> ++x.casingAmount, Casings.VolcanusCasing.asElement())))
-                .addElement(
-                    'H',
-                    GTStructureChannels.HEATING_COIL
-                        .use(activeCoils(ofCoil(MTEAdvEBF::setCoilLevel, MTEAdvEBF::getCoilLevel))))
+                .addElement('H', activeCoils(StructureKnobs.COIL.element()))
                 .build();
         }
         return STRUCTURE_DEFINITION;
@@ -183,11 +163,10 @@ public class MTEAdvEBF extends MTEExtendedPowerMultiBlockBase<MTEAdvEBF>
     @Override
     public void checkMachine(IGregTechTileEntity igte, ItemStack stack, List<StructureError> errors) {
         casingAmount = 0;
-        setCoilLevel(HeatingCoilLevel.None);
         if (!checkPiece(STRUCTURE_PIECE_MAIN, 1, 3, 0, errors)) return;
         checkCasingMin(errors, casingAmount, 6);
 
-        if (getCoilLevel() == HeatingCoilLevel.None) {
+        if (getKnob(StructureKnobs.COIL) == null) {
             errors.add(StructureErrorRegistry.COIL_LEVEL_NOT_ENOUGH);
         }
 
@@ -231,31 +210,7 @@ public class MTEAdvEBF extends MTEExtendedPowerMultiBlockBase<MTEAdvEBF>
 
     @Override
     protected MaxSpecialValue getPatternRecipeFilter() {
-        return new MaxSpecialValue(getCoilLevel().getHeat());
-    }
-
-    @Override
-    protected ProcessingLogic createProcessingLogic() {
-        return new ProcessingLogic() {
-
-            @NotNull
-            @Override
-            protected CheckRecipeResult validateRecipe(@NotNull GTRecipe recipe) {
-                return getPatternRecipeFilter().test(recipe) ? CheckRecipeResultRegistry.SUCCESSFUL
-                    : CheckRecipeResultRegistry.insufficientHeat(recipe.mSpecialValue);
-            }
-
-            @NotNull
-            @Override
-            protected OverclockCalculator createOverclockCalculator(@NotNull GTRecipe recipe) {
-                return super.createOverclockCalculator(recipe).setHeatOC(true)
-                    .setHeatDiscount(true)
-                    .setRecipeHeat(recipe.mSpecialValue)
-                    .setMachineHeat((int) getCoilLevel().getHeat());
-            }
-        }.setSpeedBonus(1.0D / 2.2D)
-            .setEuModifier(0.9D)
-            .setMaxParallelSupplier(this::getTrueParallel);
+        return new MaxSpecialValue(getKnob(StructureKnobs.COIL).getHeat());
     }
 
     @Override
@@ -264,41 +219,10 @@ public class MTEAdvEBF extends MTEExtendedPowerMultiBlockBase<MTEAdvEBF>
     }
 
     @Override
-    public void onPostTick(IGregTechTileEntity igte, long tick) {
-        super.onPostTick(igte, tick);
-        // Try dry Pyrotheum after all other logic
-        if (this.mStartUpCheck < 0) {
-            if (this.mMaxProgresstime > 0 && this.mProgresstime != 0 || this.getBaseMetaTileEntity()
-                .hasWorkJustBeenEnabled()) {
-                if (tick % 20 == 0 || this.getBaseMetaTileEntity()
-                    .hasWorkJustBeenEnabled()) {
-                    if (!drainPyrotheum()) {
-                        this.causeMaintenanceIssue();
-                        this.stopMachine(
-                            ShutDownReasonRegistry
-                                .outOfFluid(new FluidStack(TFFluids.fluidPyrotheum, PYROTHEUM_PER_SECOND)));
-                    }
-                }
-            }
-        }
-    }
-
-    private boolean drainPyrotheum() {
-        FluidStack toDrain = new FluidStack(TFFluids.fluidPyrotheum, PYROTHEUM_PER_SECOND);
-        for (MTEHatch hatch : validMTEList(mPyrotheumHatches)) {
-            if (!(hatch instanceof MTEHatchCustomFluidBase pyroHatch)) continue;
-            if (pyroHatch.getBaseMetaTileEntity() == null) continue;
-            FluidStack drained = pyroHatch.drain(ForgeDirection.UNKNOWN, toDrain, true);
-            if (drained != null && drained.amount >= PYROTHEUM_PER_SECOND) {
-                return true;
-            }
-        }
+    protected boolean drainRunningFluid(FluidStack fluid) {
+        if (drainFromHatch(mPyrotheumHatches, fluid)) return true;
+        causeMaintenanceIssue();
         return false;
-    }
-
-    @Override
-    public int getMaxParallelRecipes() {
-        return 8;
     }
 
     @Override
@@ -316,14 +240,6 @@ public class MTEAdvEBF extends MTEExtendedPowerMultiBlockBase<MTEAdvEBF>
         if (!nbt.hasKey(INPUT_SEPARATION_NBT_KEY)) {
             inputSeparation = nbt.getBoolean("isBussesSeparate");
         }
-    }
-
-    public HeatingCoilLevel getCoilLevel() {
-        return coilLevel;
-    }
-
-    public void setCoilLevel(HeatingCoilLevel coilLevel) {
-        this.coilLevel = coilLevel;
     }
 
     @Override
@@ -345,19 +261,5 @@ public class MTEAdvEBF extends MTEExtendedPowerMultiBlockBase<MTEAdvEBF>
     @Override
     protected SoundResource getActivitySoundLoop() {
         return SoundResource.GT_MACHINES_ADV_EBF_LOOP;
-    }
-
-    @Override
-    public void getExtraWailaNBT(EntityPlayerMP player, TileEntity tile, NBTTagCompound tag, World world, int x, int y,
-        int z) {
-        tag.setInteger("heatingCapacity", (int) coilLevel.getHeat());
-    }
-
-    @Override
-    public void getExtraWailaBody(ItemStack itemStack, List<String> list, NBTTagCompound tag,
-        IWailaDataAccessor accessor, IWailaConfigHandler config) {
-        list.add(
-            StatCollector
-                .translateToLocalFormatted("GT5U.multiblock.heat", formatNumber(tag.getInteger("heatingCapacity"))));
     }
 }

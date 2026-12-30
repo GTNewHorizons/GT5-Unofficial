@@ -29,7 +29,6 @@ import static net.minecraft.util.StatCollector.translateToLocalFormatted;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -71,7 +70,12 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.MachineMode;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.knob.KnobValues;
+import gregtech.api.logic.knob.StructureKnobs;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.modularui2.GTGuiTextures;
 import gregtech.api.objects.ItemData;
 import gregtech.api.recipe.RecipeMap;
@@ -94,8 +98,6 @@ import gregtech.api.util.ParallelHelper;
 import gregtech.api.util.shutdown.ShutDownReason;
 import gregtech.api.util.shutdown.ShutDownReasonRegistry;
 import gregtech.api.util.shutdown.SimpleShutDownReason;
-import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
-import gregtech.common.misc.GTStructureChannels;
 import it.unimi.dsi.fastutil.objects.Object2LongOpenHashMap;
 import kubatech.api.arcfurnace.ArcFurnaceContext;
 import kubatech.api.arcfurnace.ArcFurnaceProcessingEvent;
@@ -117,6 +119,37 @@ public class MTEIndustrialArcFurnace extends KubaTechGTMultiBlockBase<MTEIndustr
     private static final int ARC_SURGE_CHANCE_PERCENT = 5;
     private static final int BLAST_MODE_POWER_MULTIPLIER = 16;
     private static final double ARC_SURGE_DAMAGE_THRESHOLD = 1d - (ARC_SURGE_DURABILITY_THRESHOLD_PERCENT / 100d);
+    private static final MachineMode NORMAL = new MachineMode(
+        arcFurnaceRecipes,
+        "kubatech.arcfurnace.mode.normal",
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_ARC);
+    private static final MachineMode BLAST = new MachineMode(
+        blastFurnaceRecipes,
+        "kubatech.arcfurnace.mode.blast",
+        GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_PLASMA_ARC);
+    private static final MachineMode ORE = new MachineMode(
+        furnaceRecipes,
+        "kubatech.arcfurnace.mode.ore",
+        GTGuiTextures.TT_OVERLAY_BUTTON_FURNACE_MODE);
+    /** The value is {@code null} when the electrode hatch is empty. */
+    private static final Knob<ArcFurnaceElectrode> ELECTRODE = Knob
+        .ofValuesOrNone(
+            "kubatech:arc_furnace_electrode",
+            () -> Arrays.asList(ArcFurnaceElectrode.values()),
+            electrode -> electrode.getUnlocalizedName() + ".name")
+        .inItem("gt.knob.place.electrode_hatch", electrode -> electrode.getElectrodeItem(1));
+    /** The parallel of the Infinity Electrode doubles after each run. */
+    private static final Knob<Integer> INFINITY_ELECTRODE_PARALLEL = Knob
+        .ofInt("kubatech:infinity_electrode_parallel", 1, Integer.MAX_VALUE);
+
+    public static final MachineSpec<MTEIndustrialArcFurnace> SPEC = MachineSpec
+        .machineBuilder(MTEIndustrialArcFurnace.class)
+        .modes(NORMAL, BLAST, ORE)
+        .knob(ELECTRODE, machine -> machine.electrode)
+        .knob(
+            INFINITY_ELECTRODE_PARALLEL,
+            machine -> ArcFurnaceElectrode.getInfinityTargetParallel(machine.getEffectState()))
+        .build();
 
     public MTEIndustrialArcFurnace(int aID, String aName, String aNameRegional) {
         super(aID, aName, aNameRegional);
@@ -135,24 +168,6 @@ public class MTEIndustrialArcFurnace extends KubaTechGTMultiBlockBase<MTEIndustr
     private MTEHatchElectrode electrodeHatch;
     private final List<MTEHatchElectrodeDetector> electrodeDetectorHatch = new ArrayList<>();
 
-    enum ArcFurnaceMode {
-
-        Normal,
-        Blast,
-        Ore;
-
-        static final ArcFurnaceMode[] modes = values();
-
-        ArcFurnaceMode next() {
-            return modes[(this.ordinal() + 1) % modes.length];
-        }
-
-        String getTransKey() {
-            return "kubatech.arcfurnace.mode." + this.name()
-                .toLowerCase();
-        }
-    }
-
     enum ArcFurnacePhase {
 
         Standby,
@@ -163,7 +178,6 @@ public class MTEIndustrialArcFurnace extends KubaTechGTMultiBlockBase<MTEIndustr
         static final ArcFurnacePhase[] values = values();
     }
 
-    private ArcFurnaceMode mode = ArcFurnaceMode.Normal;
     private ArcFurnacePhase phase = ArcFurnacePhase.Standby;
     private ArcFurnaceElectrode electrode = null;
     private int durabilityCostThisRun = 1;
@@ -186,6 +200,7 @@ public class MTEIndustrialArcFurnace extends KubaTechGTMultiBlockBase<MTEIndustr
     private static final byte LOOP_ARC_SOUND_INDEX = 12;
 
     private static final String STRUCTURE_PIECE_MAIN = "main";
+
     private static final IStructureDefinition<MTEIndustrialArcFurnace> STRUCTURE_DEFINITION = StructureDefinition
         .<MTEIndustrialArcFurnace>builder()
         .addShape(
@@ -221,7 +236,7 @@ public class MTEIndustrialArcFurnace extends KubaTechGTMultiBlockBase<MTEIndustr
                 .hint(1)
                 .buildAndChain(onElementPass(e -> e.mCasing++, Casings.SolidSteelMachineCasing.asElement())))
         .addElement('B', Casings.SteelPipeCasing.asElement())
-        .addElement('C', GTStructureChannels.HEATING_COIL.use(activeCoils(ofCoil((te, level) -> {
+        .addElement('C', StructureKnobs.COIL.use(activeCoils(ofCoil((te, level) -> {
             te.coilTier = level;
             return true;
         }, te -> te.coilTier))))
@@ -325,7 +340,6 @@ public class MTEIndustrialArcFurnace extends KubaTechGTMultiBlockBase<MTEIndustr
     @Override
     public void loadNBTData(NBTTagCompound aNBT) {
         super.loadNBTData(aNBT);
-        mode = ArcFurnaceMode.modes[aNBT.getInteger("mode")];
         phase = ArcFurnacePhase.values[aNBT.getInteger("phase")];
         lastCompletedStartupTick = aNBT.hasKey("lastCompletedStartupTick") ? aNBT.getLong("lastCompletedStartupTick")
             : -1;
@@ -348,10 +362,17 @@ public class MTEIndustrialArcFurnace extends KubaTechGTMultiBlockBase<MTEIndustr
         }
     }
 
+    // TODO remove after 2.10
+    @Override
+    protected void migrateMachineModeNBT(NBTTagCompound aNBT) {
+        if (!aNBT.hasKey("mode")) return;
+        aNBT.setInteger("machineMode", aNBT.getInteger("mode"));
+        aNBT.removeTag("mode");
+    }
+
     @Override
     public void saveNBTData(NBTTagCompound aNBT) {
         super.saveNBTData(aNBT);
-        aNBT.setInteger("mode", mode.ordinal());
         aNBT.setInteger("phase", phase.ordinal());
         aNBT.setLong("lastCompletedStartupTick", lastCompletedStartupTick);
         aNBT.setInteger("electrode", electrode == null ? -1 : electrode.ordinal());
@@ -401,7 +422,7 @@ public class MTEIndustrialArcFurnace extends KubaTechGTMultiBlockBase<MTEIndustr
             .addInputAny("1+", translateToLocal("gt.mbtt.structure.any_steel_machine_casing"), 1)
             .addOutputAny("1+", translateToLocal("gt.mbtt.structure.any_steel_machine_casing"), 1)
             .addStructureInfo("")
-            .addSubChannel(GTStructureChannels.HEATING_COIL)
+            .addSubChannel(StructureKnobs.COIL)
             .toolTipFinisher();
         // spotless:on
         return tt;
@@ -433,9 +454,9 @@ public class MTEIndustrialArcFurnace extends KubaTechGTMultiBlockBase<MTEIndustr
             GTUtility.sendChatTrans(aPlayer, "kubatech.chat.forbidden_while_running");
             return;
         }
-        mode = mode.next();
+        setMachineMode(nextMachineMode());
         GTUtility
-            .sendChatTrans(aPlayer, "kubatech.chat.mode.generic", new ChatComponentTranslation(mode.getTransKey()));
+            .sendChatTrans(aPlayer, "kubatech.chat.mode.generic", new ChatComponentTranslation(getMachineModeKey()));
     }
 
     @SideOnly(Side.CLIENT)
@@ -503,51 +524,6 @@ public class MTEIndustrialArcFurnace extends KubaTechGTMultiBlockBase<MTEIndustr
     }
 
     @Override
-    public RecipeMap<?> getRecipeMap() {
-        return mode == ArcFurnaceMode.Normal ? arcFurnaceRecipes
-            : (mode == ArcFurnaceMode.Blast ? blastFurnaceRecipes : furnaceRecipes);
-    }
-
-    @Override
-    public @NotNull Collection<RecipeMap<?>> getAvailableRecipeMaps() {
-        return Arrays.asList(arcFurnaceRecipes, blastFurnaceRecipes, furnaceRecipes);
-    }
-
-    @Override
-    public boolean supportsMachineModeSwitch() {
-        return true;
-    }
-
-    @Override
-    public int getMachineMode() {
-        return mode.ordinal();
-    }
-
-    @Override
-    public void setMachineMode(int index) {
-        mode = ArcFurnaceMode.modes[index];
-    }
-
-    @Override
-    public int nextMachineMode() {
-        return mode.next()
-            .ordinal();
-    }
-
-    @Override
-    public String getMachineModeName() {
-        return translateToLocal(mode.getTransKey());
-    }
-
-    @Override
-    protected @NotNull MTEMultiBlockBaseGui<?> getGui() {
-        return super.getGui().withMachineModeIcons(
-            GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_ARC,
-            GTGuiTextures.OVERLAY_BUTTON_MACHINEMODE_PLASMA_ARC,
-            GTGuiTextures.TT_OVERLAY_BUTTON_FURNACE_MODE);
-    }
-
-    @Override
     public boolean supportsSingleRecipeLocking() {
         return false;
     }
@@ -595,17 +571,44 @@ public class MTEIndustrialArcFurnace extends KubaTechGTMultiBlockBase<MTEIndustr
     }
 
     @Override
-    protected void setProcessingLogicPower(ProcessingLogic logic) {
-        if (electrode == null) return;
-        logic.setSpeedBonus(1d / electrode.speedModifier);
-        logic.setMaxParallel(electrode.parallelLimit);
-        logic.setOverclock(electrode.OCSpeedFactor, electrode.OCPowerFactor);
-        logic.setEuModifier(electrode.euModifier);
-        logic.setAvailableVoltage(getAverageInputVoltage());
-        logic.setAvailableAmperage(getMaxInputAmps());
-        logic.setMaxTierSkips(0);
-        logic.noRecipeCaching();
-        applySpecialEffect(new ArcFurnaceProcessingEvent.EventConfigureProcessing(this, logic));
+    public OverclockCalculator createCalculator(KnobValues knobs) {
+        final ArcFurnaceElectrode electrode = knobs.get(ELECTRODE);
+        if (electrode == null) return super.createCalculator(knobs);
+
+        final long voltage = knobs.voltage();
+        final OverclockCalculator calculator = new OverclockCalculator().setEUt(voltage)
+            .setAmperage(knobs.maxInputAmperage())
+            .setAmperageOC(true)
+            .setMaxTierSkips(0)
+            .setDurationModifier(1d / electrode.speedModifier)
+            .setParallel(electrode.parallelLimit)
+            .setDurationDecreasePerOC(electrode.OCSpeedFactor)
+            .setEUtIncreasePerOC(electrode.OCPowerFactor)
+            .setEUtDiscount(electrode.euModifier)
+            .setRecipeRule((recipeCalculator, recipe) -> {
+                final long voltageRatio = voltage / Math.max((long) recipe.mEUt, 32);
+                return recipeCalculator.setMaxOverclocks((int) GTUtility.log4(voltageRatio));
+            });
+        if (electrode != ArcFurnaceElectrode.InfinityElectrode) return calculator;
+
+        return calculator.setEUt(Long.MAX_VALUE)
+            .setAmperage(1)
+            .setParallel(knobs.get(INFINITY_ELECTRODE_PARALLEL));
+    }
+
+    @Override
+    public GTRecipe adjustRecipe(KnobValues knobs, GTRecipe recipe) {
+        if (knobs.mode() != BLAST) return recipe;
+
+        final long blastEUt = (long) recipe.mEUt * BLAST_MODE_POWER_MULTIPLIER;
+        return recipe.copy()
+            .setEUt((int) Math.min(blastEUt, Integer.MAX_VALUE));
+    }
+
+    // `powerPanelMaxParallel` doesn't apply to the parallel of the electrode
+    @Override
+    protected int getPowerPanelParallelLimit() {
+        return Integer.MAX_VALUE;
     }
 
     private void applySpecialEffect(ArcFurnaceProcessingEvent event) {
@@ -675,7 +678,7 @@ public class MTEIndustrialArcFurnace extends KubaTechGTMultiBlockBase<MTEIndustr
          * we set all the outputs and calculate additional overclock if it wasn't used up in the first phase and then
          * start processing with the normal logic of the machine
          */
-        if (phase == ArcFurnacePhase.Processing && mode == ArcFurnaceMode.Ore
+        if (phase == ArcFurnacePhase.Processing && getCurrentMachineMode() == ORE
             && mMaxProgresstime > 0
             && didOres != -1
             && (aTick % 5 == 0 || mProgresstime == 0)) {
@@ -735,7 +738,7 @@ public class MTEIndustrialArcFurnace extends KubaTechGTMultiBlockBase<MTEIndustr
                 mProgresstime = mMaxProgresstime - 1;
             }
         }
-        if (phase == ArcFurnacePhase.Processing && mode == ArcFurnaceMode.Ore
+        if (phase == ArcFurnacePhase.Processing && getCurrentMachineMode() == ORE
             && mProgresstime > 0
             && mProgresstime >= mMaxProgresstime - 1
             && !oreOutputs.isEmpty()) {
@@ -870,18 +873,7 @@ public class MTEIndustrialArcFurnace extends KubaTechGTMultiBlockBase<MTEIndustr
             @Override
             protected @NotNull Stream<GTRecipe> findRecipeMatches(@Nullable RecipeMap<?> map) {
                 Stream<GTRecipe> str = super.findRecipeMatches(map).limit(1);
-                if (mode == ArcFurnaceMode.Normal) return str;
-                if (mode == ArcFurnaceMode.Blast) {
-                    GTRecipe found = str.findAny()
-                        .orElse(null);
-                    if (found == null) return Stream.of();
-                    GTRecipe copy = found.copy()
-                        .setEUt(
-                            (int) Math
-                                .min((long) found.mEUt * (long) BLAST_MODE_POWER_MULTIPLIER, (long) Integer.MAX_VALUE));
-                    copy.mCanBeBuffered = false;
-                    return Stream.of(copy);
-                }
+                if (getCurrentMachineMode() != ORE) return str;
                 // ores
                 for (ItemStack inputItem : inputItems) {
                     ItemStack smeltedOutput = GTModHandler.getSmeltingOutput(inputItem, false, null);
@@ -949,7 +941,7 @@ public class MTEIndustrialArcFurnace extends KubaTechGTMultiBlockBase<MTEIndustr
                 CheckRecipeResult result = super.validateRecipe(recipe);
                 if (!result.wasSuccessful()) return result;
                 // check if we can even process anything
-                if (this.availableVoltage < recipe.mEUt)
+                if (getAverageInputVoltage() < recipe.mEUt)
                     return CheckRecipeResultRegistry.insufficientPower(recipe.mEUt);
                 if (phase == ArcFurnacePhase.Standby && !canOutputAll(recipe.mOutputs))
                     return CheckRecipeResultRegistry.ITEM_OUTPUT_FULL;
@@ -959,21 +951,22 @@ public class MTEIndustrialArcFurnace extends KubaTechGTMultiBlockBase<MTEIndustr
             }
 
             @Override
-            protected @NotNull OverclockCalculator createOverclockCalculator(@NotNull GTRecipe recipe) {
-                if (phase == ArcFurnacePhase.ArcIgnition || (mode == ArcFurnaceMode.Ore && recipe == fakeRecipe())) {
-                    return super.createOverclockCalculator(fakeRecipe()).setNoOverclock(true)
-                        .setAmperage(1)
-                        .setEUt(getMaxInputEu())
-                        .setEUtDiscount(1)
-                        .setDurationModifier(1);
-                }
-                OverclockCalculator calculator = super.createOverclockCalculator(recipe)
-                    .setMaxOverclocks((int) GTUtility.log4(this.availableVoltage / Math.max((long) recipe.mEUt, 32)));
-                ArcFurnaceProcessingEvent.EventConfigureOverclock event = new ArcFurnaceProcessingEvent.EventConfigureOverclock(
-                    MTEIndustrialArcFurnace.this,
-                    calculator);
-                applySpecialEffect(event);
-                return calculator;
+            protected @NotNull OverclockCalculator createCalculator(@NotNull GTRecipe recipe) {
+                final boolean isIgnition = phase == ArcFurnacePhase.ArcIgnition;
+                final boolean isOreRun = getCurrentMachineMode() == ORE && recipe == fakeRecipe();
+                if (!(isIgnition || isOreRun)) return super.createCalculator(recipe);
+
+                final OverclockCalculator calculator = super.createCalculator(fakeRecipe());
+                // `createParallelHelper()` splits the EU/t of the energy hatches for an ore recipe
+                if (!isIgnition) calculator.setEUt(getAverageInputVoltage())
+                    .setAmperage(getMaxInputAmps())
+                    .pinParallelBudget();
+                return calculator.setNoOverclock(true)
+                    .setAmperage(1)
+                    .setEUt(getMaxInputEu())
+                    .setEUtDiscount(1)
+                    .setDurationModifier(1)
+                    .setParallel(1);
             }
 
             @Override
@@ -986,7 +979,7 @@ public class MTEIndustrialArcFurnace extends KubaTechGTMultiBlockBase<MTEIndustr
                     GTRecipe ignitionRecipe = fakeRecipe();
                     final long use = (long) (getAverageInputVoltage() * 30d
                         / 32d
-                        * this.maxParallel
+                        * getMaxParallelRecipes()
                         * (electrode.startupPenalty + 1d)
                         * electrode.euModifier);
                     // we set here to generate insufficient power error
@@ -1000,15 +993,11 @@ public class MTEIndustrialArcFurnace extends KubaTechGTMultiBlockBase<MTEIndustr
                     ignitionRecipe.mEUt = event.eut;
                     ignitionRecipe.mDuration = event.duration;
                     startupRequiredPower = ignitionRecipe.mEUt;
-                    return super.createParallelHelper(ignitionRecipe).setAvailableEUt(getMaxInputEu())
-                        .setEUtModifier(1)
-                        .setConsumption(false)
-                        .setMaxParallel(1);
+                    return super.createParallelHelper(ignitionRecipe).setConsumption(false);
                 }
-                if (phase == ArcFurnacePhase.Processing && mode == ArcFurnaceMode.Ore && recipe == fakeRecipe()) {
+                if (phase == ArcFurnacePhase.Processing && getCurrentMachineMode() == ORE && recipe == fakeRecipe()) {
                     this.setBatchSize(1);
-                    return super.createParallelHelper(recipe).setConsumption(false)
-                        .setMaxParallel(1);
+                    return super.createParallelHelper(recipe).setConsumption(false);
                 }
 
                 ParallelHelper helper = super.createParallelHelper(recipe);
@@ -1017,7 +1006,7 @@ public class MTEIndustrialArcFurnace extends KubaTechGTMultiBlockBase<MTEIndustr
                 return helper;
             }
 
-        };
+        }.noRecipeCaching();
     }
 
     enum ArcFurnaceHatches implements IHatchElement<MTEIndustrialArcFurnace> {

@@ -52,14 +52,7 @@ public enum ArcFurnaceElectrode {
     }),
     TritaniumElectrode(8, Materials.Tritanium, 3d, 48, 2d, 4d, 1200, 1.1d, 2d),
     InfinityElectrode(9, Materials.Infinity, 4.2d, 1, 1d, 4d, 2000, 1d, 1d, event -> {
-        if (event instanceof ArcFurnaceProcessingEvent.EventConfigureProcessing configure) {
-            configure.processingLogic.setMaxParallel(getInfinityTargetParallel(configure.arcFurnace.getEffectState()));
-        } else if (event instanceof ArcFurnaceProcessingEvent.EventCreateParallelHelper parallelHelperEvent) {
-            parallelHelperEvent.parallelHelper.setAvailableEUt(Long.MAX_VALUE);
-        } else if (event instanceof ArcFurnaceProcessingEvent.EventConfigureOverclock configureOC) {
-            configureOC.overclockCalculator.setAmperage(1L);
-            configureOC.overclockCalculator.setEUt(Long.MAX_VALUE);
-        } else if (event instanceof ArcFurnaceProcessingEvent.EventRunCompleted completed) {
+        if (event instanceof ArcFurnaceProcessingEvent.EventRunCompleted completed) {
             NBTTagCompound state = completed.arcFurnace.getEffectState();
             int next = getInfinityTargetParallel(state);
             next = next > Integer.MAX_VALUE / 2 ? Integer.MAX_VALUE : next * 2;
@@ -211,7 +204,7 @@ public enum ArcFurnaceElectrode {
         }
     }
 
-    private static int getInfinityTargetParallel(NBTTagCompound state) {
+    public static int getInfinityTargetParallel(NBTTagCompound state) {
         int parallel = state.getInteger("infinityTargetParallel");
         if (parallel < 1) {
             parallel = 1;

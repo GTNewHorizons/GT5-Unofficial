@@ -12,7 +12,6 @@ import static gregtech.api.enums.HatchElement.OutputBus;
 import static gregtech.api.enums.HatchElement.OutputHatch;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.ofFrame;
-import static gregtech.api.util.GTUtility.validMTEList;
 import static gregtech.api.util.tooltip.TooltipHelper.anyCasingText;
 
 import java.util.List;
@@ -23,7 +22,6 @@ import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.FluidStack;
 
-import com.google.common.collect.ImmutableMap;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -39,16 +37,14 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
-import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.shutdown.ShutDownReasonRegistry;
 import gregtech.common.pollution.PollutionConfig;
 import gtPlusPlus.core.material.MaterialsAlloy;
-import gtPlusPlus.xmod.gregtech.api.metatileentity.implementations.base.MTEHatchCustomFluidBase;
 import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
 import gtPlusPlus.xmod.thermalfoundation.fluid.TFFluids;
 
@@ -65,6 +61,13 @@ public class MTECryogenicFreezer extends MTEExtendedPowerMultiBlockBase<MTECryog
     private static final double SPEED_BONUS = 3.0D;
     private static final double EU_MODIFIER = 0.9D;
     private static final int CRYOTHEUM_PER_SECOND = 10;
+
+    public static final MachineSpec<MTECryogenicFreezer> SPEC = MachineSpec.machineBuilder(MTECryogenicFreezer.class)
+        .speed(SPEED_BONUS)
+        .euUsage(EU_MODIFIER)
+        .parallels(PARALLELS)
+        .runningFluid(() -> new FluidStack(TFFluids.fluidCryotheum, CRYOTHEUM_PER_SECOND))
+        .build();
 
     private static IStructureDefinition<MTECryogenicFreezer> STRUCTURE_DEFINITION = null;
 
@@ -88,14 +91,7 @@ public class MTECryogenicFreezer extends MTEExtendedPowerMultiBlockBase<MTECryog
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gt.multiblock.VacuumFreezer.machine_type"))
-            .addStaticParallelInfo(PARALLELS)
-            .addStaticSpeedInfo((float)SPEED_BONUS)
-            .addStaticEuEffInfo((float)EU_MODIFIER)
-            .addMarkdown(
-                new ResourceLocation("gregtech", "cryogenic-freezer"),
-                ImmutableMap.<String, Object>builder()
-                    .put("cryotheum", CRYOTHEUM_PER_SECOND)
-                    .build())
+            .addMarkdown(new ResourceLocation("gregtech", "cryogenic-freezer"))
             .addPollutionAmount(getPollutionPerSecond(null))
             .beginStructureBlock(5, 4, 7, true)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_2nd_layer"))
@@ -204,15 +200,7 @@ public class MTECryogenicFreezer extends MTEExtendedPowerMultiBlockBase<MTECryog
 
     @Override
     protected ProcessingLogic createProcessingLogic() {
-        return new ProcessingLogic().noRecipeCaching()
-            .setSpeedBonus(1.0D / SPEED_BONUS)
-            .setEuModifier(EU_MODIFIER)
-            .setMaxParallelSupplier(this::getTrueParallel);
-    }
-
-    @Override
-    public int getMaxParallelRecipes() {
-        return PARALLELS;
+        return new ProcessingLogic().noRecipeCaching();
     }
 
     @Override
@@ -221,42 +209,9 @@ public class MTECryogenicFreezer extends MTEExtendedPowerMultiBlockBase<MTECryog
     }
 
     @Override
-    public void onPostTick(IGregTechTileEntity aBaseMetaTileEntity, long aTick) {
-        super.onPostTick(aBaseMetaTileEntity, aTick);
-        if (!mMachine) return;
-
-        if (this.mStartUpCheck < 0) {
-            if (this.mMaxProgresstime > 0 && this.mProgresstime != 0 || this.getBaseMetaTileEntity()
-                .hasWorkJustBeenEnabled()) {
-                if (aTick % 20 == 0 || this.getBaseMetaTileEntity()
-                    .hasWorkJustBeenEnabled()) {
-
-                    if (!drainCryotheum(CRYOTHEUM_PER_SECOND)) {
-                        this.causeMaintenanceIssue();
-                        this.stopMachine(
-                            ShutDownReasonRegistry
-                                .outOfFluid(new FluidStack(TFFluids.fluidCryotheum, CRYOTHEUM_PER_SECOND)));
-                    }
-
-                }
-            }
-        }
-    }
-
-    private boolean drainCryotheum(int amount) {
-        FluidStack toDrain = new FluidStack(TFFluids.fluidCryotheum, amount);
-
-        for (MTEHatch hatch : validMTEList(mCryotheumHatches)) {
-
-            if (!(hatch instanceof MTEHatchCustomFluidBase cryoHatch)) continue;
-
-            if (cryoHatch.getBaseMetaTileEntity() == null) continue;
-
-            FluidStack drained = cryoHatch.drain(ForgeDirection.UNKNOWN, toDrain, true);
-            if (drained != null && drained.amount >= amount) {
-                return true;
-            }
-        }
+    protected boolean drainRunningFluid(FluidStack fluid) {
+        if (drainFromHatch(mCryotheumHatches, fluid)) return true;
+        causeMaintenanceIssue();
         return false;
     }
 

@@ -62,6 +62,9 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.knob.Knob;
+import gregtech.api.logic.knob.StructureKnobs;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
 import gregtech.api.recipe.RecipeMap;
@@ -71,11 +74,9 @@ import gregtech.api.recipe.check.SimpleCheckRecipeResult;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.shutdown.ShutDownReasonRegistry;
 import gregtech.common.gui.modularui.multiblock.MTEEndothermicFridgeGui;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
-import gregtech.common.misc.GTStructureChannels;
 import gtPlusPlus.xmod.thermalfoundation.fluid.TFFluids;
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
@@ -94,6 +95,21 @@ public class MTEEndothermicFridge extends MTEExtendedPowerMultiBlockBase<MTEEndo
     private static final int VERTICAL_OFFSET = 12;
     private static final int DEPTH_OFFSET = 3;
     private static final int TEXTURE_ID = Casings.FridgeCasing.getTextureId();
+
+    private static final Knob<Float> SPEED_BOOST = Knob
+        .ofValues("gregtech:endothermic_speed_boost", List.of(1f, 1.5f), String::valueOf);
+    private static final Knob<Integer> FREEZER_TIER = Knob.ofInt("gregtech:endothermic_tier", 1, 2);
+    private static final Knob<Integer> BOOSTER_OVERCLOCKS = Knob.ofInt("gregtech:endothermic_booster_overclocks", 0, 3);
+    public static final MachineSpec<MTEEndothermicFridge> SPEC = MachineSpec.machineBuilder(MTEEndothermicFridge.class)
+        .knob(SPEED_BOOST, machine -> machine.speedBoost)
+        .knob(FREEZER_TIER, machine -> machine.machineTier)
+        .knob(BOOSTER_OVERCLOCKS, MTEEndothermicFridge::getBoosterOverclocks)
+        .totalInputVoltage()
+        .speed((machine, knobs) -> knobs.get(SPEED_BOOST))
+        .parallels((machine, knobs) -> Configuration.Multiblocks.megaMachinesMax)
+        .when(FREEZER_TIER, 2, stats -> stats.perfectOverclocks((machine, knobs) -> knobs.get(BOOSTER_OVERCLOCKS)))
+        .build();
+
     private static final IStructureDefinition<MTEEndothermicFridge> STRUCTURE_DEFINITION = StructureDefinition
         .<MTEEndothermicFridge>builder()
         .addShape(
@@ -173,7 +189,6 @@ public class MTEEndothermicFridge extends MTEExtendedPowerMultiBlockBase<MTEEndo
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         // spotless:off
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.vacuum_freezer"))
-            .addStaticParallelInfo(Configuration.Multiblocks.megaMachinesMax)
             .addMarkdown(
                 new ResourceLocation("gregtech", "endothermic-fridge"),
                 ImmutableMap.<String, Object>builder()
@@ -185,7 +200,6 @@ public class MTEEndothermicFridge extends MTEExtendedPowerMultiBlockBase<MTEEndo
                     .put("min_cryo", CRYOTHEUM_DRAIN_BASE)
                     .put("max_cryo", CRYOTHEUM_DRAIN_BASE * MAX_SPEED_BONUS)
                     .build())
-            .addUnlimitedTierSkips()
             .addSupportAny()
             .beginStructureBlock(23, 16, 23, true)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_4th_layer"))
@@ -210,7 +224,7 @@ public class MTEEndothermicFridge extends MTEExtendedPowerMultiBlockBase<MTEEndo
             .addCasing("143", Casings.FrostProofMachineCasing.getLocalizedName(), false)
             .addStructureInfo("")
             .addMasterChannel(StatCollector.translateToLocal("channels.gregtech.master.structuretier"))
-            .addSubChannel(GTStructureChannels.BOROGLASS)
+            .addSubChannel(StructureKnobs.GLASS)
             .toolTipFinisher();
         // spotless:on
         return tt;
@@ -394,13 +408,9 @@ public class MTEEndothermicFridge extends MTEExtendedPowerMultiBlockBase<MTEEndo
         }
     }
 
-    @Override
-    protected void setProcessingLogicPower(ProcessingLogic logic) {
-
-        logic.setSpeedBonus(1f / (speedBoost));
-        logic.setAvailableVoltage(this.getMaxInputEu());
-        logic.setAvailableAmperage(1);
-        logic.setUnlimitedTierSkips();
+    private int getBoosterOverclocks() {
+        final BoosterFluid boosterFluid = findBoosterFluid();
+        return boosterFluid == null ? 0 : boosterFluid.perfectOverclock;
     }
 
     @Override
@@ -414,29 +424,11 @@ public class MTEEndothermicFridge extends MTEExtendedPowerMultiBlockBase<MTEEndo
                         return SimpleCheckRecipeResult.ofFailure("invalidfluidsup");
                 }
 
+                if (machineTier != 1) currentBoosterFluid = findBoosterFluid();
                 return super.validateRecipe(recipe);
             }
 
-            @Override
-            protected @NotNull OverclockCalculator createOverclockCalculator(@NotNull GTRecipe recipe) {
-                if (machineTier == 1) {
-                    return super.createOverclockCalculator(recipe);
-                }
-                currentBoosterFluid = findBoosterFluid();
-                return super.createOverclockCalculator(recipe)
-                    .setMachineHeat(
-                        currentBoosterFluid == null ? 0
-                            : currentBoosterFluid.perfectOverclock * OverclockCalculator.HEAT_OVERCLOCK_THRESHOLD)
-                    .setRecipeHeat(0)
-                    .setHeatOC(true)
-                    .setHeatDiscount(false);
-            }
-        }.setMaxParallelSupplier(this::getTrueParallel);
-    }
-
-    @Override
-    public int getMaxParallelRecipes() {
-        return Configuration.Multiblocks.megaMachinesMax;
+        };
     }
 
     @Override

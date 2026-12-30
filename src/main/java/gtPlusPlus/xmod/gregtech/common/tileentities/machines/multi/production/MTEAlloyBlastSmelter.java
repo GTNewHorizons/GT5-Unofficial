@@ -18,8 +18,6 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
 
-import org.jetbrains.annotations.NotNull;
-
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -34,14 +32,12 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.logic.spec.MachineSpec;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
-import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.structure.error.StructureError;
-import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.common.pollution.PollutionConfig;
@@ -61,6 +57,11 @@ public class MTEAlloyBlastSmelter extends MTEExtendedPowerMultiBlockBase<MTEAllo
         { "BBB", "B-B", "BBB" },
         { "BBB", "B-B", "BBB" },
         { "A~A", "AAA", "AAA" } };
+
+    public static final MachineSpec<MTEAlloyBlastSmelter> SPEC = MachineSpec.machineBuilder(MTEAlloyBlastSmelter.class)
+        .requires("gt.spec.recipe_voltage_at_most", (machine, knobs, recipe) -> GTUtility.getTier(knobs.voltage()) < GTUtility.getTier(recipe.mEUt) ? CheckRecipeResultRegistry.insufficientVoltage(recipe.mEUt) : CheckRecipeResultRegistry.SUCCESSFUL)
+        .build();
+
     // spotless:on
     private static IStructureDefinition<MTEAlloyBlastSmelter> STRUCTURE_DEFINITION = null;
     private static final String STRUCTURE_PIECE_MAIN = "main";
@@ -172,20 +173,6 @@ public class MTEAlloyBlastSmelter extends MTEExtendedPowerMultiBlockBase<MTEAllo
     @Override
     public ITexture getCasingTexture() {
         return Casings.BlastSmelterCasing.getCasingTexture();
-    }
-
-    @Override
-    protected ProcessingLogic createProcessingLogic() {
-        return new ProcessingLogic() {
-
-            @NotNull
-            @Override
-            protected CheckRecipeResult validateRecipe(@NotNull GTRecipe recipe) {
-                if (GTUtility.getTier(getAverageInputVoltage()) < GTUtility.getTier(recipe.mEUt))
-                    return CheckRecipeResultRegistry.insufficientVoltage(recipe.mEUt);
-                return super.validateRecipe(recipe);
-            }
-        };
     }
 
     @Override
