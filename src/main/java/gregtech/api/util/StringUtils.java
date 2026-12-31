@@ -1,6 +1,7 @@
 package gregtech.api.util;
 
 import java.util.Arrays;
+import java.util.regex.Pattern;
 
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.StatCollector;
@@ -54,6 +55,8 @@ public class StringUtils {
     };
     // spotless:on
 
+    private static final Pattern FORMATTING_CODE_PATTERN = Pattern.compile("(?i)§[0-9A-FK-OR]");
+
     public static @NotNull String applyRainbow(@NotNull String str, int offset, String additional) {
         StringBuilder final_string = new StringBuilder();
         int i = offset;
@@ -86,6 +89,13 @@ public class StringUtils {
             return StatCollector.translateToLocal(key);
         }
         return StatCollector.translateToFallback(key);
+    }
+
+    // same as EnumChatFormatting.getTextWithoutFormattingCodes, which is client only
+    public static String getTextWithoutFormattingCodes(String text) {
+        return text == null ? null
+            : FORMATTING_CODE_PATTERN.matcher(text)
+                .replaceAll("");
     }
 
     public static String superscript(String input) {

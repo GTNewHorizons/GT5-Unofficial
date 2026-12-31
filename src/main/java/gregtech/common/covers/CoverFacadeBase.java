@@ -155,6 +155,11 @@ public abstract class CoverFacadeBase extends Cover {
     }
 
     @Override
+    protected void readSettingsDataFromNbt(NBTBase nbt) {
+        if (nbt instanceof NBTTagCompound tag) setFlags(tag.getByte("mFlags"));
+    }
+
+    @Override
     public void readDataFromPacket(ByteArrayDataInput byteData) {
         setFlags(byteData.readByte());
         setStack(GTByteBuffer.readItemStackFromGreggyByteBuf(byteData));

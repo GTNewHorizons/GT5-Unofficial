@@ -883,6 +883,8 @@ public class LoaderGTBlockFluid implements Runnable {
             OrePrefixes.block,
             gregtech.api.enums.Textures.BlockIcons.STORAGE_BLOCKS13);
 
+        GregTechAPI.registerStructureMetalMachineBlocks(Blocks.iron_block);
+
         GregTechAPI.sBlockReinforced = new BlockReinforced("gt.blockreinforced");
 
         GregTechAPI.sBlockSheetmetalGT = new BlockSheetMetal(

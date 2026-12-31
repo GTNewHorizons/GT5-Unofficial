@@ -10,7 +10,7 @@ import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.common.tileentities.machines.multi.MTEResearchCompleter;
 import io.netty.buffer.ByteBuf;
 
-public class GTPacketNodeInfo extends GTPacket {
+public class GTPacketNodeInfo extends GTPacket implements IClientboundPacket {
 
     private int mBlockX, mBlockY, mBlockZ, mDim, nodeDistance, nodeColor;
 

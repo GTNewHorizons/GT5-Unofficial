@@ -1,70 +1,37 @@
 package gtPlusPlus.xmod.gregtech.common.tileentities.automation;
 
-import static gtPlusPlus.core.lib.GTPPCore.sTesseractGeneratorOwnershipMap;
-import static gtPlusPlus.core.lib.GTPPCore.sTesseractTerminalOwnershipMap;
-
+import java.util.Objects;
 import java.util.UUID;
 
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.inventory.IInventory;
-import net.minecraft.inventory.ISidedInventory;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.ChatComponentTranslation;
-import net.minecraft.util.ChatStyle;
-import net.minecraft.util.EnumChatFormatting;
-import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
-import net.minecraftforge.fluids.Fluid;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.FluidTankInfo;
-import net.minecraftforge.fluids.IFluidHandler;
 
-import org.apache.commons.lang3.ArrayUtils;
-
-import gregtech.GTMod;
-import gregtech.api.enums.GTValues;
-import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.ITexture;
-import gregtech.api.interfaces.tileentity.IDigitalChest;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
+import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
-import gregtech.api.metatileentity.implementations.MTEBasicTank;
-import gregtech.api.render.TextureFactory;
-import gregtech.api.util.GTUtility;
-import gtPlusPlus.core.lib.GTPPCore;
-import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
-import gtPlusPlus.xmod.gregtech.common.helpers.tesseract.TesseractHelper;
 
-public class MTETesseractGenerator extends MTEBasicTank {
+@IMetaTileEntity.SkipGenerateDescription
+public class MTETesseractGenerator extends MTETesseractBase {
 
     public static int TESSERACT_ENERGY_COST_DIMENSIONAL = 512;
     public static int TESSERACT_ENERGY_COST = 128;
-    public byte isWorking = 0;
-    public int oFrequency = 0;
-    public int mNeededEnergy = 0;
-    public int mFrequency = 0;
-    public UUID mOwner;
+    private int workingTicks;
+    private long neededEnergy;
 
-    public MTETesseractGenerator(final int aID, final String aName, final String aNameRegional, final int aTier) {
-        super(aID, aName, aNameRegional, aTier, 3, "");
+    private UUID registeredOwner;
+    private int registeredFrequency;
+
+    public MTETesseractGenerator(int id, String name, String regionalName, int tier) {
+        super(id, name, regionalName, tier);
     }
 
-    public MTETesseractGenerator(final String aName, final int aTier, final String[] aDescription,
-        final ITexture[][][] aTextures) {
-        super(aName, aTier, 3, aDescription, aTextures);
-    }
-
-    @Override
-    public MetaTileEntity newMetaEntity(final IGregTechTileEntity aTileEntity) {
-        return new MTETesseractGenerator(this.mName, this.mTier, this.mDescriptionArray, this.mTextures);
+    public MTETesseractGenerator(String name, int tier, String[] description, ITexture[][][] textures) {
+        super(name, tier, description, textures);
     }
 
     @Override
-    public boolean isFacingValid(final ForgeDirection facing) {
-        return true;
+    public MetaTileEntity newMetaEntity(IGregTechTileEntity base) {
+        return new MTETesseractGenerator(getMetaName(), (int) getInputTier(), new String[0], mTextures);
     }
 
     @Override
@@ -73,25 +40,13 @@ public class MTETesseractGenerator extends MTEBasicTank {
     }
 
     @Override
-    public boolean isInputFacing(final ForgeDirection side) {
+    public boolean isInputFacing(ForgeDirection side) {
         return true;
     }
 
     @Override
-    public boolean isOutputFacing(final ForgeDirection side) {
-        return side == this.getBaseMetaTileEntity()
-            .getBackFacing();
-    }
-
-    @Override
-    public boolean isValidSlot(final int aIndex) {
-        return false;
-    }
-
-    @Override
     public long getMinimumStoredEU() {
-        return this.getBaseMetaTileEntity()
-            .getEUCapacity() / 2;
+        return getBaseMetaTileEntity().getEUCapacity() / 2;
     }
 
     @Override
@@ -105,658 +60,114 @@ public class MTETesseractGenerator extends MTEBasicTank {
     }
 
     @Override
-    public boolean ownerControl() {
-        return true;
-    }
-
-    @Override
-    public int getProgresstime() {
-        return (TesseractHelper.getGeneratorByFrequency(GTMod.proxy.getPlayerMP(mOwner), this.mFrequency) == this)
-            && (this.isWorking >= 20) ? 999 : 0;
-    }
-
-    @Override
-    public int maxProgresstime() {
-        return 1000;
-    }
-
-    @Override
-    public void saveNBTData(final NBTTagCompound aNBT) {
-        aNBT.setInteger("mFrequency", this.mFrequency);
-        if (mOwner != null) aNBT.setString("mOwner", mOwner.toString());
-    }
-
-    @Override
-    public void loadNBTData(final NBTTagCompound aNBT) {
-        this.mFrequency = aNBT.getInteger("mFrequency");
-        try {
-            this.mOwner = UUID.fromString(aNBT.getString("mOnwer"));
-        } catch (IllegalArgumentException ignored) {
-
-        }
-    }
-
-    @Override
     public void onConfigLoad() {
-        int J = 4;
-        TESSERACT_ENERGY_COST = 128 * J;
-        TESSERACT_ENERGY_COST_DIMENSIONAL = 512 * J;
+        TESSERACT_ENERGY_COST = 128 * 4;
+        TESSERACT_ENERGY_COST_DIMENSIONAL = 512 * 4;
     }
 
     @Override
     public void onServerStart() {
-        sTesseractGeneratorOwnershipMap.clear();
-        sTesseractTerminalOwnershipMap.clear();
+        TesseractRegistry.clear();
     }
 
     @Override
-    public boolean onRightclick(final IGregTechTileEntity aBaseMetaTileEntity, final EntityPlayer aPlayer,
-        final ForgeDirection side, final float aX, final float aY, final float aZ) {
+    protected MTETesseractGenerator getSource() {
+        return this;
+    }
 
-        if (this.mOwner == null) {
-            if (this.getBaseMetaTileEntity()
-                .getOwnerName() != null
-                && !this.getBaseMetaTileEntity()
-                    .getOwnerName()
-                    .isEmpty()) {
-                if (this.getBaseMetaTileEntity()
-                    .getOwnerName()
-                    .equalsIgnoreCase(aPlayer.getDisplayName())) {
-                    this.mOwner = GTMod.proxy.getPlayersUUID(
-                        this.getBaseMetaTileEntity()
-                            .getOwnerName());
-                }
-            }
-        }
+    @Override
+    protected String getNotOwnerKey() {
+        return "GT5U.chat.tesseract.generator.not_owner";
+    }
 
-        if (side == this.getBaseMetaTileEntity()
-            .getFrontFacing()) {
-            if (aPlayer.getUniqueID()
-                .compareTo(this.mOwner) == 0) {
-                final float[] tCoords = GTUtility.getClickedFacingCoords(side, aX, aY, aZ);
-                switch ((byte) ((byte) (int) (tCoords[0] * 2.0F) + (2 * (byte) (int) (tCoords[1] * 2.0F)))) {
-                    case 0:
-                        try {
-                            GTPPCore.sTesseractGeneratorOwnershipMap.get(mOwner)
-                                .remove(this.mFrequency);
-                        } catch (Exception ignored) {}
-                        this.mFrequency -= 1;
+    @Override
+    protected int getConnectionStatus() {
+        if (!isServerTile()) return DISCONNECTED;
+        MTETesseractGenerator generator = TesseractRegistry.get(ownerUuid, frequency);
+        if (generator != null && generator != this) return OCCUPIED;
+        return generator == this && workingTicks >= 20 ? CONNECTED : DISCONNECTED;
+    }
 
-                        break;
-                    case 1:
-                        try {
-                            GTPPCore.sTesseractGeneratorOwnershipMap.get(mOwner)
-                                .remove(this.mFrequency);
-                        } catch (Exception ignored) {}
-                        this.mFrequency += 1;
-                    default:
-                        // Utils.LOG_WARNING("Did not click the correct place.");
-                        break;
-                }
-                if (getGeneratorEntity(this.mFrequency) != null && getGeneratorEntity(this.mFrequency) != this) {
-                    sendOccupiedFrequency(aPlayer);
-                } else {
-                    GTUtility.sendChatTrans(aPlayer, "gtpp.infodata.tesseract_generator.frequency", this.mFrequency);
-                }
-            } else if (aPlayer.getUniqueID()
-                .compareTo(this.mOwner) != 0) {
-                    GTUtility.sendChatTrans(aPlayer, "GT5U.chat.tesseract.generator.not_owner");
-                }
-        }
+    public boolean isValidTesseractGenerator(String ownerName, boolean workIrrelevant) {
+        IGregTechTileEntity base = getBaseMetaTileEntity();
+        return isServerTile() && !base.isInvalidTileEntity()
+            && !base.isDead()
+            && base.getMetaTileEntity() == this
+            && base.isAllowedToWork()
+            && (ownerName == null || ownerName.equals(base.getOwnerName()))
+            && (workIrrelevant || workingTicks >= 20);
+    }
 
+    public boolean addEnergyConsumption(MTETesseractTerminal terminal) {
+        if (!isValidTesseractGenerator(null, true)) return false;
+        neededEnergy += getTransferEnergyCost(
+            terminal.getBaseMetaTileEntity()
+                .getWorld() != getBaseMetaTileEntity().getWorld());
         return true;
     }
 
-    private void sendOccupiedFrequency(EntityPlayer player) {
-        ChatComponentTranslation message = new ChatComponentTranslation(
-            "gtpp.infodata.tesseract_generator.frequency",
-            mFrequency);
-        message.appendText(" ")
-            .appendSibling(
-                new ChatComponentTranslation("GT5U.chat.tesseract.occupied")
-                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED)));
-        player.addChatMessage(message);
+    static long getTransferEnergyCost(boolean interDimensional) {
+        return 4L * (interDimensional ? TESSERACT_ENERGY_COST_DIMENSIONAL : TESSERACT_ENERGY_COST);
+    }
+
+    private void unregister() {
+        if (registeredOwner != null) {
+            TesseractRegistry.unregister(registeredOwner, registeredFrequency, this);
+            registeredOwner = null;
+        }
+    }
+
+    private void disconnect() {
+        unregister();
+        workingTicks = 0;
     }
 
     @Override
-    public void onScrewdriverRightClick(final ForgeDirection side, final EntityPlayer aPlayer, final float aX,
-        final float aY, final float aZ, ItemStack aTool) {
-        if (aPlayer.getUniqueID()
-            .compareTo(this.mOwner) == 0) {
-            if (side == this.getBaseMetaTileEntity()
-                .getFrontFacing()) {
-                final float[] tCoords = GTUtility.getClickedFacingCoords(side, aX, aY, aZ);
-                switch ((byte) ((byte) (int) (tCoords[0] * 2.0F) + (2 * (byte) (int) (tCoords[1] * 2.0F)))) {
-                    case 0 -> {
-                        try {
-                            GTPPCore.sTesseractGeneratorOwnershipMap.get(mOwner)
-                                .remove(this.mFrequency);
-                        } catch (Exception ignored) {}
-                        this.mFrequency -= 64;
-                    }
-                    case 1 -> {
-                        try {
-                            GTPPCore.sTesseractGeneratorOwnershipMap.get(mOwner)
-                                .remove(this.mFrequency);
-                        } catch (Exception ignored) {}
-                        this.mFrequency += 64;
-                    }
-                    case 2 -> {
-                        try {
-                            GTPPCore.sTesseractGeneratorOwnershipMap.get(mOwner)
-                                .remove(this.mFrequency);
-                        } catch (Exception ignored) {}
-                        this.mFrequency -= 512;
-                    }
-                    case 3 -> {
-                        try {
-                            GTPPCore.sTesseractGeneratorOwnershipMap.get(mOwner)
-                                .remove(this.mFrequency);
-                        } catch (Exception ignored) {}
-                        this.mFrequency += 512;
-                    }
-                }
-                if (getGeneratorEntity(this.mFrequency) != null && getGeneratorEntity(this.mFrequency) != this) {
-                    sendOccupiedFrequency(aPlayer);
-                } else {
-                    GTUtility.sendChatTrans(aPlayer, "gtpp.infodata.tesseract_generator.frequency", this.mFrequency);
-                }
-            }
-        } else {
-            GTUtility.sendChatTrans(aPlayer, "GT5U.chat.tesseract.generator.not_owner");
-        }
+    protected void onFrequencyChanged() {
+        disconnect();
     }
 
     @Override
-    public String[] getInfoData() {
-        final TileEntity tTileEntity = this.getBaseMetaTileEntity()
-            .getTileEntityAtSide(
-                this.getBaseMetaTileEntity()
-                    .getBackFacing());
-        if ((tTileEntity != null) && (this.getBaseMetaTileEntity()
-            .isAllowedToWork())
-            && ((tTileEntity instanceof IGregTechDeviceInformation))
-            && (((IGregTechDeviceInformation) tTileEntity).isGivingInformation())) {
-            return ((IGregTechDeviceInformation) tTileEntity).getInfoData();
-        }
-        return new String[] { "Tesseract Generator",
-            IGregTechDeviceInformation.encode("gtpp.infodata.tesseract_generator.frequency", this.mFrequency),
-            (getGeneratorEntity() == this) && (this.isWorking >= 20) ? "gtpp.infodata.tesseract_generator.status.active"
-                : "gtpp.infodata.tesseract_generator.status.inactive" };
-    }
-
-    @Override
-    public boolean isGivingInformation() {
-        return true;
-    }
-
-    public boolean isSendingInformation() {
-        final TileEntity tTileEntity = this.getBaseMetaTileEntity()
-            .getTileEntityAtSide(
-                this.getBaseMetaTileEntity()
-                    .getBackFacing());
-        if ((tTileEntity != null) && (this.getBaseMetaTileEntity()
-            .isAllowedToWork()) && ((tTileEntity instanceof IGregTechDeviceInformation))) {
-            return ((IGregTechDeviceInformation) tTileEntity).isGivingInformation();
-        }
-        return false;
-    }
-
-    @Override
-    public boolean isDigitalChest() {
-        final TileEntity tTileEntity = this.getBaseMetaTileEntity()
-            .getTileEntityAtSide(
-                this.getBaseMetaTileEntity()
-                    .getBackFacing());
-        if ((tTileEntity != null) && (this.getBaseMetaTileEntity()
-            .isAllowedToWork()) && ((tTileEntity instanceof IDigitalChest))) {
-            return ((IDigitalChest) tTileEntity).isDigitalChest();
-        }
-        return false;
-    }
-
-    @Override
-    public ItemStack[] getStoredItemData() {
-        final TileEntity tTileEntity = this.getBaseMetaTileEntity()
-            .getTileEntityAtSide(
-                this.getBaseMetaTileEntity()
-                    .getBackFacing());
-        if ((tTileEntity != null) && (this.getBaseMetaTileEntity()
-            .isAllowedToWork()) && ((tTileEntity instanceof IDigitalChest))) {
-            return ((IDigitalChest) tTileEntity).getStoredItemData();
-        }
-        return GTValues.emptyItemStackArray;
-    }
-
-    @Override
-    public void setItemCount(final int aCount) {
-        final TileEntity tTileEntity = this.getBaseMetaTileEntity()
-            .getTileEntityAtSide(
-                this.getBaseMetaTileEntity()
-                    .getBackFacing());
-        if ((tTileEntity != null) && (this.getBaseMetaTileEntity()
-            .isAllowedToWork()) && ((tTileEntity instanceof IDigitalChest))) {
-            ((IDigitalChest) tTileEntity).setItemCount(aCount);
-        }
-    }
-
-    @Override
-    public int getMaxItemCount() {
-        final TileEntity tTileEntity = this.getBaseMetaTileEntity()
-            .getTileEntityAtSide(
-                this.getBaseMetaTileEntity()
-                    .getBackFacing());
-        if ((tTileEntity != null) && (this.getBaseMetaTileEntity()
-            .isAllowedToWork()) && ((tTileEntity instanceof IDigitalChest))) {
-            return ((IDigitalChest) tTileEntity).getMaxItemCount();
-        }
-        return 0;
-    }
-
-    @Override
-    public boolean isItemValidForSlot(final int aIndex, final ItemStack aStack) {
-        final IInventory tTileEntity = this.getBaseMetaTileEntity()
-            .getIInventoryAtSide(
-                this.getBaseMetaTileEntity()
-                    .getBackFacing());
-        if ((tTileEntity == null) || (!this.getBaseMetaTileEntity()
-            .isAllowedToWork())) {
-            return false;
-        }
-        return tTileEntity.isItemValidForSlot(aIndex, aStack);
-    }
-
-    @Override
-    public int[] getAccessibleSlotsFromSide(final int ordinalSide) {
-        final IInventory tTileEntity = this.getBaseMetaTileEntity()
-            .getIInventoryAtSide(
-                this.getBaseMetaTileEntity()
-                    .getBackFacing());
-        if ((tTileEntity == null) || (!this.getBaseMetaTileEntity()
-            .isAllowedToWork())) {
-            return GTValues.emptyIntArray;
-        }
-        if ((tTileEntity instanceof ISidedInventory)) {
-            return ((ISidedInventory) tTileEntity).getAccessibleSlotsFromSide(ordinalSide);
-        }
-        final int[] rArray = new int[this.getSizeInventory()];
-        for (int i = 0; i < this.getSizeInventory(); i++) {
-            rArray[i] = i;
-        }
-        return rArray;
-    }
-
-    @Override
-    public boolean canInsertItem(final int aIndex, final ItemStack aStack, final int ordinalSide) {
-        final IInventory tTileEntity = this.getBaseMetaTileEntity()
-            .getIInventoryAtSide(
-                this.getBaseMetaTileEntity()
-                    .getBackFacing());
-        if ((tTileEntity == null) || (!this.getBaseMetaTileEntity()
-            .isAllowedToWork())) {
-            return false;
-        }
-        if ((tTileEntity instanceof ISidedInventory)) {
-            return ((ISidedInventory) tTileEntity).canInsertItem(aIndex, aStack, ordinalSide);
-        }
-        return true;
-    }
-
-    @Override
-    public boolean canExtractItem(final int aIndex, final ItemStack aStack, final int ordinalSide) {
-        final IInventory tTileEntity = this.getBaseMetaTileEntity()
-            .getIInventoryAtSide(
-                this.getBaseMetaTileEntity()
-                    .getBackFacing());
-        if ((tTileEntity == null) || (!this.getBaseMetaTileEntity()
-            .isAllowedToWork())) {
-            return false;
-        }
-        if ((tTileEntity instanceof ISidedInventory)) {
-            return ((ISidedInventory) tTileEntity).canExtractItem(aIndex, aStack, ordinalSide);
-        }
-        return true;
-    }
-
-    @Override
-    public int getSizeInventory() {
-        final IInventory tTileEntity = this.getBaseMetaTileEntity()
-            .getIInventoryAtSide(
-                this.getBaseMetaTileEntity()
-                    .getBackFacing());
-        if ((tTileEntity == null) || (!this.getBaseMetaTileEntity()
-            .isAllowedToWork())) {
-            return 0;
-        }
-        return tTileEntity.getSizeInventory();
-    }
-
-    @Override
-    public ItemStack getStackInSlot(final int aIndex) {
-        final IInventory tTileEntity = this.getBaseMetaTileEntity()
-            .getIInventoryAtSide(
-                this.getBaseMetaTileEntity()
-                    .getBackFacing());
-        if ((tTileEntity == null) || (!this.getBaseMetaTileEntity()
-            .isAllowedToWork())) {
-            return null;
-        }
-        return tTileEntity.getStackInSlot(aIndex);
-    }
-
-    @Override
-    public void setInventorySlotContents(final int aIndex, final ItemStack aStack) {
-        final IInventory tTileEntity = this.getBaseMetaTileEntity()
-            .getIInventoryAtSide(
-                this.getBaseMetaTileEntity()
-                    .getBackFacing());
-        if ((tTileEntity == null) || (!this.getBaseMetaTileEntity()
-            .isAllowedToWork())) {
-            return;
-        }
-        tTileEntity.setInventorySlotContents(aIndex, aStack);
-    }
-
-    @Override
-    public ItemStack decrStackSize(final int aIndex, final int aAmount) {
-        final IInventory tTileEntity = this.getBaseMetaTileEntity()
-            .getIInventoryAtSide(
-                this.getBaseMetaTileEntity()
-                    .getBackFacing());
-        if ((tTileEntity == null) || (!this.getBaseMetaTileEntity()
-            .isAllowedToWork())) {
-            return null;
-        }
-        return tTileEntity.decrStackSize(aIndex, aAmount);
-    }
-
-    @Override
-    public String getInventoryName() {
-        final IInventory tTileEntity = this.getBaseMetaTileEntity()
-            .getIInventoryAtSide(
-                this.getBaseMetaTileEntity()
-                    .getBackFacing());
-        if ((tTileEntity == null) || (!this.getBaseMetaTileEntity()
-            .isAllowedToWork())) {
-            return "";
-        }
-        return tTileEntity.getInventoryName();
-    }
-
-    @Override
-    public int getInventoryStackLimit() {
-        final IInventory tTileEntity = this.getBaseMetaTileEntity()
-            .getIInventoryAtSide(
-                this.getBaseMetaTileEntity()
-                    .getBackFacing());
-        if ((tTileEntity == null) || (!this.getBaseMetaTileEntity()
-            .isAllowedToWork())) {
-            return 0;
-        }
-        return tTileEntity.getInventoryStackLimit();
-    }
-
-    @Override
-    public boolean canFill(final ForgeDirection aSide, final Fluid aFluid) {
-        final IFluidHandler tTileEntity = this.getBaseMetaTileEntity()
-            .getITankContainerAtSide(
-                this.getBaseMetaTileEntity()
-                    .getBackFacing());
-        if ((tTileEntity == null) || (!this.getBaseMetaTileEntity()
-            .isAllowedToWork())) {
-            return false;
-        }
-        return tTileEntity.canFill(aSide, aFluid);
-    }
-
-    @Override
-    public boolean canDrain(final ForgeDirection aSide, final Fluid aFluid) {
-        final IFluidHandler tTileEntity = this.getBaseMetaTileEntity()
-            .getITankContainerAtSide(
-                this.getBaseMetaTileEntity()
-                    .getBackFacing());
-        if ((tTileEntity == null) || (!this.getBaseMetaTileEntity()
-            .isAllowedToWork())) {
-            return false;
-        }
-        return tTileEntity.canDrain(aSide, aFluid);
-    }
-
-    @Override
-    public FluidTankInfo[] getTankInfo(final ForgeDirection aSide) {
-        final IFluidHandler tTileEntity = this.getBaseMetaTileEntity()
-            .getITankContainerAtSide(
-                this.getBaseMetaTileEntity()
-                    .getBackFacing());
-        if ((tTileEntity == null) || (!this.getBaseMetaTileEntity()
-            .isAllowedToWork())) {
-            return GTValues.emptyFluidTankInfo;
-        }
-        return tTileEntity.getTankInfo(aSide);
-    }
-
-    @Override
-    public int fill(final ForgeDirection aDirection, final FluidStack aFluid, final boolean doFill) {
-        final IFluidHandler tTileEntity = this.getBaseMetaTileEntity()
-            .getITankContainerAtSide(
-                this.getBaseMetaTileEntity()
-                    .getBackFacing());
-        if ((tTileEntity == null) || (!this.getBaseMetaTileEntity()
-            .isAllowedToWork())) {
-            return 0;
-        }
-        return tTileEntity.fill(aDirection, aFluid, doFill);
-    }
-
-    @Override
-    public FluidStack drain(final ForgeDirection aDirection, final int maxDrain, final boolean doDrain) {
-        final IFluidHandler tTileEntity = this.getBaseMetaTileEntity()
-            .getITankContainerAtSide(
-                this.getBaseMetaTileEntity()
-                    .getBackFacing());
-        if ((tTileEntity == null) || (!this.getBaseMetaTileEntity()
-            .isAllowedToWork())) {
-            return null;
-        }
-        return tTileEntity.drain(aDirection, maxDrain, doDrain);
-    }
-
-    @Override
-    public FluidStack drain(final ForgeDirection aSide, final FluidStack aFluid, final boolean doDrain) {
-        final IFluidHandler tTileEntity = this.getBaseMetaTileEntity()
-            .getITankContainerAtSide(
-                this.getBaseMetaTileEntity()
-                    .getBackFacing());
-        if ((tTileEntity == null) || (!this.getBaseMetaTileEntity()
-            .isAllowedToWork())) {
-            return null;
-        }
-        return tTileEntity.drain(aSide, aFluid, doDrain);
-    }
-
-    public boolean addEnergyConsumption(final MTETesseractTerminal aTerminal) {
-        if (!this.getBaseMetaTileEntity()
-            .isAllowedToWork()) {
-            return false;
-        }
-        int J = (aTerminal.getBaseMetaTileEntity()
-            .getWorld()
-            == this.getBaseMetaTileEntity()
-                .getWorld() ? TESSERACT_ENERGY_COST : TESSERACT_ENERGY_COST_DIMENSIONAL);
-
-        J *= 4;
-
-        this.mNeededEnergy += J;
-
-        return true;
-    }
-
-    public boolean isValidTesseractGenerator(final String aOwnerName, final boolean aWorkIrrelevant) {
-        return (this.getBaseMetaTileEntity() != null) && (!this.getBaseMetaTileEntity()
-            .isInvalidTileEntity())
-            && (this.getBaseMetaTileEntity()
-                .isAllowedToWork())
-            && ((aOwnerName == null) || (this.getBaseMetaTileEntity()
-                .getOwnerName()
-                .equals(aOwnerName)))
-            && ((aWorkIrrelevant) || (this.isWorking >= 20));
-    }
-
-    @Override
-    public void onPostTick(IGregTechTileEntity aBaseMetaTileEntity, long aTick) {
-        // Utils.LOG_WARNING("Ticking Generator. 0");
-        if (this.getBaseMetaTileEntity()
-            .isServerSide()) {
-            // Utils.LOG_WARNING("Ticking Generator.");
-            // Set owner
-            if (GTMod.proxy.getPlayersUUID(
-                this.getBaseMetaTileEntity()
-                    .getOwnerName())
-                != null) {
-                if (this.mOwner == null) {
-                    this.mOwner = GTMod.proxy.getPlayersUUID(
-                        this.getBaseMetaTileEntity()
-                            .getOwnerName());
-                }
-            }
-
-            if (this.mFrequency != this.oFrequency) {
-                if (getGeneratorEntity() == this) {
-                    getGeneratorEntity(this.oFrequency);
-                    this.getBaseMetaTileEntity()
-                        .issueBlockUpdate();
-                }
-                this.oFrequency = this.mFrequency;
-            }
-            if ((this.getBaseMetaTileEntity()
-                .isAllowedToWork())
-                && (this.getBaseMetaTileEntity()
-                    .decreaseStoredEnergyUnits(this.mNeededEnergy, false))) {
-                // Utils.LOG_WARNING("Can Work & Has Energy");
-                if ((getGeneratorEntity(this.mFrequency) == null)
-                    || (!getGeneratorEntity(this.mFrequency).isValidTesseractGenerator(null, true))) {
-                    // Utils.LOG_WARNING("storing TE I think to mFreq map?");
-                    TesseractHelper
-                        .setGeneratorOwnershipByPlayer(GTMod.proxy.getPlayerMP(mOwner), this.mFrequency, this);
-                }
+    public void onPostTick(IGregTechTileEntity base, long tick) {
+        if (base.isServerSide()) {
+            resolveOwner();
+            boolean wasConnected = workingTicks >= 20;
+            if (!Objects.equals(registeredOwner, ownerUuid) || registeredFrequency != frequency) disconnect();
+            boolean powered = base.isAllowedToWork() && base.decreaseStoredEnergyUnits(neededEnergy, false);
+            neededEnergy = 0;
+            if (powered && TesseractRegistry.register(ownerUuid, frequency, this)) {
+                registeredOwner = ownerUuid;
+                registeredFrequency = frequency;
+                if (workingTicks < 20) workingTicks++;
             } else {
-                if (getGeneratorEntity(this.mFrequency) == this) {
-                    TesseractHelper.removeGenerator(GTMod.proxy.getPlayerMP(mOwner), this.mFrequency);
-                    this.getBaseMetaTileEntity()
-                        .issueBlockUpdate();
-                }
-                this.isWorking = 0;
+                disconnect();
             }
-            if (getGeneratorEntity(this.mFrequency) == this) {
-                // Utils.LOG_WARNING("mFreq == this - do work related things");
-                if (this.isWorking < 20) {
-                    this.isWorking = ((byte) (this.isWorking + 1));
-                }
-                if (this.isWorking == 20) {
-                    this.getBaseMetaTileEntity()
-                        .issueBlockUpdate();
-                    this.isWorking = ((byte) (this.isWorking + 1));
-                }
-            } else {
-                this.isWorking = 0;
-            }
-            this.mNeededEnergy = 0;
+            if (wasConnected != (workingTicks >= 20)) base.issueBlockUpdate();
         }
-        super.onPostTick(aBaseMetaTileEntity, aTick);
+        super.onPostTick(base, tick);
     }
 
     @Override
-    public String[] getDescription() {
-        return ArrayUtils.addAll(
-            this.mDescriptionArray,
-            "Generates a Tesseract for the attached Inventory",
-            "Connect with pipes to insert items",
-            "Consumes " + TESSERACT_ENERGY_COST + "EU/t for same dimension transfers",
-            "Consumes " + TESSERACT_ENERGY_COST_DIMENSIONAL + "EU/t for cross dimensional transfers",
-            GTPPCore.GT_Tooltip.get());
+    public void onDisableWorking() {
+        disconnect();
+        super.onDisableWorking();
     }
 
     @Override
-    public boolean allowPullStack(final IGregTechTileEntity aBaseMetaTileEntity, final int aIndex,
-        final ForgeDirection side, final ItemStack aStack) {
-        return false;
+    public void onUnload() {
+        disconnect();
+        super.onUnload();
     }
 
     @Override
-    public boolean allowPutStack(final IGregTechTileEntity aBaseMetaTileEntity, final int aIndex,
-        final ForgeDirection side, final ItemStack aStack) {
-        return false;
-    }
-
-    @Override
-    public ITexture[][][] getTextureSet(final ITexture[] aTextures) {
-        return new ITexture[0][0][0];
-    }
-
-    @Override
-    public ITexture[] getTexture(final IGregTechTileEntity aBaseMetaTileEntity, final ForgeDirection side,
-        final ForgeDirection facing, final int aColorIndex, final boolean aActive, final boolean aRedstone) {
-        return side == facing
-            ? new ITexture[] { TextureFactory.of(TexturesGtBlock.Casing_Machine_Dimensional),
-                TextureFactory.of(TexturesGtBlock.Casing_Machine_Screen_Frequency) }
-            : new ITexture[] { TextureFactory.of(TexturesGtBlock.Casing_Machine_Dimensional),
-                TextureFactory.of(Textures.GlobalIcons.VOID) };
-    }
-
-    // To-Do?
-    @Override
-    public boolean doesFillContainers() {
-        return false;
-    }
-
-    @Override
-    public boolean doesEmptyContainers() {
-        return false;
-    }
-
-    @Override
-    public boolean canTankBeFilled() {
-        return false;
-    }
-
-    @Override
-    public boolean canTankBeEmptied() {
-        return false;
-    }
-
-    private MTETesseractGenerator getGeneratorEntity() {
-        return TesseractHelper.getGeneratorByFrequency(GTMod.proxy.getPlayerMP(mOwner), this.mFrequency);
-    }
-
-    private MTETesseractGenerator getGeneratorEntity(int frequency) {
-        return TesseractHelper.getGeneratorByFrequency(GTMod.proxy.getPlayerMP(mOwner), frequency);
-    }
-
-    @Override
-    public void onCreated(ItemStack aStack, World aWorld, EntityPlayer aPlayer) {
-        if (this.getBaseMetaTileEntity()
-            .getOwnerName() != null
-            && !this.getBaseMetaTileEntity()
-                .getOwnerName()
-                .isEmpty()) {
-            this.mOwner = GTMod.proxy.getPlayersUUID(
-                this.getBaseMetaTileEntity()
-                    .getOwnerName());
-        }
-        super.onCreated(aStack, aWorld, aPlayer);
+    public void inValidate() {
+        disconnect();
+        super.inValidate();
     }
 
     @Override
     public void onRemoval() {
-        try {
-            GTPPCore.sTesseractGeneratorOwnershipMap.get(mOwner)
-                .remove(this.mFrequency);
-        } catch (Exception ignored) {}
+        disconnect();
         super.onRemoval();
-    }
-
-    @Override
-    protected boolean useMui2() {
-        return false;
     }
 }

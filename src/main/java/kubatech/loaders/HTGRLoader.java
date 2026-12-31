@@ -63,6 +63,8 @@ public class HTGRLoader {
 
             ArrayList<ItemStack> items = new ArrayList<>();
             Collections.addAll(items, inputs);
+            int circuit = items.remove(items.size() - 1)
+                .getItemDamage();
             if (fuels != null) {
                 for (Pair<ItemStack, Integer> fuel : fuels) {
                     items.add(fuel.getLeft());
@@ -72,6 +74,7 @@ public class HTGRLoader {
             // mixer
             GTValues.RA.stdBuilder()
                 .itemInputs(items.toArray(new ItemStack[0]))
+                .circuit(circuit)
                 .itemOutputs(HTGRItem.createTRISOMixture(material))
                 .eut(TierEU.RECIPE_EV)
                 .duration(100)

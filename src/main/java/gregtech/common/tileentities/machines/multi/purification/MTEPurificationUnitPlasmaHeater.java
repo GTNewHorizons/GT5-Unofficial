@@ -15,15 +15,16 @@ import static gregtech.api.recipe.RecipeMaps.purificationPlasmaHeatingRecipes;
 import static gregtech.api.util.GTRecipeBuilder.SECONDS;
 import static gregtech.api.util.GTStructureUtility.ofFrame;
 
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -31,6 +32,7 @@ import net.minecraftforge.fluids.FluidStack;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -49,7 +51,6 @@ import gregtech.api.interfaces.IHatchElement;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
@@ -409,17 +410,18 @@ public class MTEPurificationUnitPlasmaHeater extends MTEPurificationUnitBase<MTE
     }
 
     @Override
-    public String[] getInfoData() {
-        ArrayList<String> infoData = new ArrayList<>(Arrays.asList(super.getInfoData()));
+    public void getInfoData(List<IChatComponent> infoData) {
+        super.getInfoData(infoData);
         infoData.add(
-            IGregTechDeviceInformation.encode(
+            new ChatComponentTranslation(
                 "GT5U.infodata.purification_unit_plasma_heater.temperature",
-                "" + EnumChatFormatting.YELLOW + currentTemperature));
+                new ChatComponentNumber(currentTemperature)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
         infoData.add(
-            IGregTechDeviceInformation.encode(
+            new ChatComponentTranslation(
                 "GT5U.infodata.purification_unit_plasma_heater.heating_cycles",
-                "" + EnumChatFormatting.YELLOW + cyclesCompleted));
-        return infoData.toArray(new String[] {});
+                new ChatComponentNumber(cyclesCompleted)
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
     }
 
     @Override

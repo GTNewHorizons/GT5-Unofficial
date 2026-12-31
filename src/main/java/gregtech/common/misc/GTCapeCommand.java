@@ -24,7 +24,7 @@ public class GTCapeCommand extends CommandBase {
 
     @Override
     public String getCommandUsage(ICommandSender sender) {
-        return "/cape <name>";
+        return "/cape <name|remove>";
     }
 
     @Override
@@ -42,6 +42,7 @@ public class GTCapeCommand extends CommandBase {
             .sortedCapes(GTCapesLoader.getAvailableCapes(Minecraft.getMinecraft().thePlayer))) {
             names.add(GTCapesLoader.shortName(cape));
         }
+        names.add("remove");
         return getListOfStringsFromIterableMatchingLastWord(args, names);
     }
 
@@ -55,6 +56,7 @@ public class GTCapeCommand extends CommandBase {
             GTValues.NW.sendToServer(new GTPacketListCapes());
             return;
         }
-        GTValues.NW.sendToServer(new GTPacketSetCape(args[0], true));
+        String cape = "remove".equalsIgnoreCase(args[0]) ? "cape_mc" : args[0];
+        GTValues.NW.sendToServer(new GTPacketSetCape(cape, true));
     }
 }

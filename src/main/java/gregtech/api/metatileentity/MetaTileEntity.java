@@ -12,6 +12,8 @@ import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -584,7 +586,7 @@ public abstract class MetaTileEntity extends CommonMetaTileEntity
     @ApiStatus.ScheduledForRemoval
     public int fill_default(ForgeDirection side, FluidStack aFluid, boolean doFill) {
         int filled = fill(aFluid, doFill);
-        if (filled > 0) {
+        if (doFill && filled > 0) {
             markDirty();
         }
         return filled;
@@ -599,8 +601,10 @@ public abstract class MetaTileEntity extends CommonMetaTileEntity
                     aFluid.amount / 2,
                     getBaseMetaTileEntity().getSteamCapacity() - getBaseMetaTileEntity().getStoredSteam()));
             if (tSteam > 0) {
-                markDirty();
-                if (doFill) getBaseMetaTileEntity().increaseStoredSteam(tSteam, true);
+                if (doFill) {
+                    markDirty();
+                    getBaseMetaTileEntity().increaseStoredSteam(tSteam, true);
+                }
                 return tSteam * 2;
             }
         } else {
@@ -770,26 +774,27 @@ public abstract class MetaTileEntity extends CommonMetaTileEntity
         }
     }
 
-    protected String getAEDiagnostics() {
+    /** Why the hatch isn't online, as a lang key the reader's client translates. Empty when nothing is wrong. */
+    protected IChatComponent getAEDiagnostics() {
+        return new ChatComponentTranslation(getAEDiagnosticsKey());
+    }
+
+    private String getAEDiagnosticsKey() {
         try {
-            if (getProxy() == null) return StatCollector.translateToLocal("GT5U.infodata.hatch.me.diagnostics.proxy");
-            if (getProxy().getNode() == null)
-                return StatCollector.translateToLocal("GT5U.infodata.hatch.me.diagnostics.node");
+            if (getProxy() == null) return "GT5U.infodata.hatch.me.diagnostics.proxy";
+            if (getProxy().getNode() == null) return "GT5U.infodata.hatch.me.diagnostics.node";
             if (getProxy().getNode()
-                .getGrid() == null) return StatCollector.translateToLocal("GT5U.infodata.hatch.me.diagnostics.grid");
+                .getGrid() == null) return "GT5U.infodata.hatch.me.diagnostics.grid";
             if (!getProxy().getNode()
-                .meetsChannelRequirements())
-                return StatCollector.translateToLocal("GT5U.infodata.hatch.me.diagnostics.channels");
+                .meetsChannelRequirements()) return "GT5U.infodata.hatch.me.diagnostics.channels";
             IPathingGrid pg = getProxy().getNode()
                 .getGrid()
                 .getCache(IPathingGrid.class);
-            if (!pg.isNetworkBooting())
-                return StatCollector.translateToLocal("GT5U.infodata.hatch.me.diagnostics.booting");
+            if (!pg.isNetworkBooting()) return "GT5U.infodata.hatch.me.diagnostics.booting";
             IEnergyGrid eg = getProxy().getNode()
                 .getGrid()
                 .getCache(IEnergyGrid.class);
-            if (!eg.isNetworkPowered())
-                return StatCollector.translateToLocal("GT5U.infodata.hatch.me.diagnostics.power");
+            if (!eg.isNetworkPowered()) return "GT5U.infodata.hatch.me.diagnostics.power";
         } catch (Exception ex) {
             GT_FML_LOGGER.error(ex);
         }

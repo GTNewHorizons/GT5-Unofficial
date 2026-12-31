@@ -1,7 +1,6 @@
 package tectech.thing.metaTileEntity.hatch;
 
 import static gregtech.api.enums.GTValues.V;
-import static gregtech.common.misc.WirelessNetworkManager.TICKS_BETWEEN_ENERGY_ADDITION;
 import static gregtech.common.misc.WirelessNetworkManager.addEUToGlobalEnergyMap;
 import static gregtech.common.misc.WirelessNetworkManager.strongCheckOrAddUser;
 
@@ -10,15 +9,17 @@ import java.util.UUID;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraftforge.common.util.ForgeDirection;
 
+import gregtech.GTMod;
 import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
+import gregtech.api.interfaces.metatileentity.IWirelessHatch;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatch;
 
 @IMetaTileEntity.SkipGenerateDescription
-public class MTEHatchWirelessDynamoMulti extends MTEHatchDynamoMulti {
+public class MTEHatchWirelessDynamoMulti extends MTEHatchDynamoMulti implements IWirelessHatch {
 
     private UUID owner_uuid;
 
@@ -93,24 +94,41 @@ public class MTEHatchWirelessDynamoMulti extends MTEHatchDynamoMulti {
     }
 
     @Override
+    public void onFirstTick(IGregTechTileEntity aBaseMetaTileEntity) {
+        super.onFirstTick(aBaseMetaTileEntity);
+
+        if (aBaseMetaTileEntity.isServerSide()) {
+            // On first tick find the player name and attempt to add them to the map.
+
+            // UUID and username of the owner.
+            owner_uuid = aBaseMetaTileEntity.getOwnerUuid();
+            strongCheckOrAddUser(owner_uuid);
+
+            GTMod.proxy.wirelessNetworkManager.addHatch(this);
+        }
+    }
+
+    @Override
     public void onPreTick(IGregTechTileEntity aBaseMetaTileEntity, long aTick) {
         super.onPreTick(aBaseMetaTileEntity, aTick);
 
         if (aBaseMetaTileEntity.isServerSide()) {
-
-            // On first tick find the player name and attempt to add them to the map.
-            if (aTick == 1) {
-                // UUID and username of the owner.
-                owner_uuid = aBaseMetaTileEntity.getOwnerUuid();
-                strongCheckOrAddUser(owner_uuid);
-            }
-
-            // Every ticks_between_energy_addition ticks change the energy content of the machine.
-            if (aTick % TICKS_BETWEEN_ENERGY_ADDITION == 0L && getEUVar() > 0L) {
-                addEUToGlobalEnergyMap(owner_uuid, getEUVar());
-                setEUVar(0L);
+            if (aTick % 20 == 0L) {
+                aBaseMetaTileEntity.tryDisableTicking();
             }
         }
+    }
+
+    @Override
+    public boolean willExplodeInRain() {
+        return false;
+    }
+
+    @Override
+    public void transferEnergy() {
+        if (getEUVar() <= 0L) return;
+        addEUToGlobalEnergyMap(owner_uuid, getEUVar());
+        setEUVar(0L);
     }
 
     @Override

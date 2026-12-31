@@ -6,7 +6,6 @@ import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.fo
 import static gregtech.api.enums.GTValues.V;
 import static gregtech.api.enums.GTValues.VN;
 import static gregtech.api.enums.HatchElement.Energy;
-import static gregtech.api.interfaces.tileentity.IGregTechDeviceInformation.encode;
 import static gregtech.api.metatileentity.BaseTileEntity.TOOLTIP_DELAY;
 import static gregtech.api.util.GTUtility.filterValidMTEs;
 import static gregtech.api.util.GTUtility.formatShortenedLong;
@@ -30,6 +29,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
@@ -44,8 +44,11 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.Constants;
@@ -67,6 +70,7 @@ import com.cleanroommc.modularui.value.sync.GenericListSyncHandler;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.structure.IStructureElement;
 import com.gtnewhorizons.modularui.api.NumberFormatMUI;
 import com.gtnewhorizons.modularui.api.drawable.FluidDrawable;
@@ -1222,6 +1226,36 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
             getPatternRecipeFilter());
     }
 
+    @Nullable
+    protected PatternTargetKey getSubnetPatternTargetKey(List<MTEHatch> inputs) {
+        if (inputs.isEmpty()) return null;
+
+        MTEHatch painted = null;
+        MTEHatchInputBus separatedBus = null;
+        for (MTEHatch input : inputs) {
+            if (input instanceof MTEHatchInputBus bus && !(bus instanceof MTEHatchInputBusME)
+                && !(bus instanceof IDualInputHatch)
+                && mInputBusses.contains(bus)) {
+                if (isInputSeparationEnabled()) {
+                    if (separatedBus != null && separatedBus != bus) return null;
+                    separatedBus = bus;
+                }
+            } else if (!(input instanceof MTEHatchInput hatch) || hatch instanceof MTEHatchInputME
+                || hatch instanceof MTEHatchSolidifier
+                || !mInputHatches.contains(hatch)) {
+                    return null;
+                }
+
+            if (input.getColor() != -1) {
+                if (painted != null && painted.getColor() != input.getColor()) return null;
+                painted = input;
+            }
+        }
+
+        if (separatedBus != null) return getPatternTargetKey(separatedBus);
+        return getPatternTargetKey(painted == null ? inputs.get(0) : painted);
+    }
+
     private Collection<? extends Collection<ItemStack>> getPatternItemSets(MTEHatch hatch,
         Collection<RecipeMap<?>> maps) {
         // checkRecipeForCustomHatches runs a solidifier hatch's fluid with only the hatch's own mold and circuit.
@@ -1886,19 +1920,8 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
     public boolean drainEnergyInput(long aEU) {
         if (aEU <= 0) return true;
 
-        for (MTEHatchEnergy tHatch : mEnergyHatches) {
-            if (!tHatch.isValid()) continue;
-            long tDrain = Math.min(
-                tHatch.getBaseMetaTileEntity()
-                    .getStoredEU(),
-                aEU);
-            tHatch.getBaseMetaTileEntity()
-                .decreaseStoredEnergyUnits(tDrain, false);// basicly copied from
-                                                          // ExoticEnergyInputHelper, makes
-                                                          // machine
-                                                          // use all hatches for power
-            aEU -= tDrain;
-
+        for (int i = 0; i < mEnergyHatches.size(); i++) {
+            aEU -= ExoticEnergyInputHelper.drainFromHatch(mEnergyHatches.get(i), aEU);
             if (aEU <= 0) return true;
         }
 
@@ -1992,9 +2015,14 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
      * @return The amount that is drained
      */
     public long depleteInputQuantity(FluidStack aLiquid, boolean simulate) {
+        return depleteInputQuantity(aLiquid, simulate, hatch -> true);
+    }
+
+    protected long depleteInputQuantity(FluidStack aLiquid, boolean simulate, Predicate<MTEHatchInput> hatchFilter) {
         if (aLiquid == null) return 0;
         final FluidStack remaining = aLiquid.copy();
         for (MTEHatchInput tHatch : validMTEList(mInputHatches)) {
+            if (!hatchFilter.test(tHatch)) continue;
             setHatchRecipeMap(tHatch);
             final FluidStack drained = tHatch.drain(ForgeDirection.UNKNOWN, remaining, !simulate);
             if (drained == null) continue;
@@ -2109,9 +2137,14 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
      * Note: this cannot retrieve the ME input amount correctly, use depleteInput for retrieving amount
      */
     public ArrayList<FluidStack> getStoredFluidsForColor(Optional<Byte> color) {
+        return getStoredFluidsForColor(color, hatch -> true);
+    }
+
+    protected ArrayList<FluidStack> getStoredFluidsForColor(Optional<Byte> color, Predicate<MTEHatchInput> hatchFilter) {
         ArrayList<FluidStack> rList = new ArrayList<>();
-        Map<Fluid, FluidStack> inputsFromME = new HashMap<>();
+        Map<Fluid, FluidStack> inputsFromME = null;
         for (MTEHatchInput tHatch : validMTEList(mInputHatches)) {
+            if (!hatchFilter.test(tHatch)) continue;
             byte hatchColor = tHatch.getColor();
             if (color.isPresent() && hatchColor != -1 && hatchColor != color.get()) continue;
             setHatchRecipeMap(tHatch);
@@ -2128,6 +2161,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
                     for (FluidStack fluidStack : meHatch.getStoredFluids()) {
                         if (fluidStack != null) {
                             // Prevent the same fluid from different ME hatches from being recognized
+                            if (inputsFromME == null) inputsFromME = new HashMap<>();
                             inputsFromME.put(fluidStack.getFluid(), fluidStack);
                         }
                     }
@@ -2148,7 +2182,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
             }
         }
 
-        if (!inputsFromME.isEmpty()) {
+        if (inputsFromME != null) {
             rList.addAll(inputsFromME.values());
         }
         return rList;
@@ -2197,7 +2231,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
 
     public ArrayList<ItemStack> getStoredInputsForColor(Optional<Byte> color) {
         ArrayList<ItemStack> rList = new ArrayList<>();
-        Map<GTUtility.ItemId, ItemStack> inputsFromME = new HashMap<>();
+        Map<GTUtility.ItemId, ItemStack> inputsFromME = null;
         for (MTEHatchInputBus tHatch : validMTEList(mInputBusses)) {
             if (tHatch instanceof MTEHatchCraftingInputME) {
                 continue;
@@ -2212,6 +2246,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
                 if (itemStack != null) {
                     if (isMEBus) {
                         // Prevent the same item from different ME buses from being recognized
+                        if (inputsFromME == null) inputsFromME = new HashMap<>();
                         inputsFromME.put(GTUtility.ItemId.createNoCopy(itemStack), itemStack);
                     } else {
                         rList.add(itemStack);
@@ -2223,7 +2258,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
         ItemStack stackInSlot1 = getStackInSlot(1);
         if (stackInSlot1 != null && stackInSlot1.getUnlocalizedName()
             .startsWith("gt.integrated_circuit")) rList.add(stackInSlot1);
-        if (!inputsFromME.isEmpty()) {
+        if (inputsFromME != null) {
             rList.addAll(inputsFromME.values());
         }
         return rList;
@@ -2326,17 +2361,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
 
     public void startRecipeProcessing() {
         mDualInputHatches.removeIf(mte -> mte == null || !((MetaTileEntity) mte).isValid());
-
-        for (MTEHatchInputBus hatch : validMTEList(mInputBusses)) {
-            if (hatch instanceof IRecipeProcessingAwareHatch aware) {
-                aware.startRecipeProcessing();
-            }
-        }
-        for (MTEHatchInput hatch : validMTEList(mInputHatches)) {
-            if (hatch instanceof IRecipeProcessingAwareHatch aware) {
-                aware.startRecipeProcessing();
-            }
-        }
+        forEachRecipeHatch(IRecipeProcessingAwareHatch::startRecipeProcessing);
     }
 
     public void setResultIfFailure(CheckRecipeResult result) {
@@ -2346,15 +2371,24 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
     }
 
     public void endRecipeProcessing() {
-        for (MTEHatchInputBus hatch : validMTEList(mInputBusses)) {
-            if (hatch instanceof IRecipeProcessingAwareHatch aware) {
-                setResultIfFailure(aware.endRecipeProcessing(this));
+        forEachRecipeHatch(hatch -> setResultIfFailure(hatch.endRecipeProcessing(this)));
+    }
+
+    private void forEachRecipeHatch(Consumer<IRecipeProcessingAwareHatch> action) {
+        forEachRecipeHatch(mInputBusses, action);
+        forEachRecipeHatch(mInputHatches, action);
+    }
+
+    private static void forEachRecipeHatch(ArrayList<? extends MTEHatch> hatches,
+        Consumer<IRecipeProcessingAwareHatch> action) {
+        for (int i = 0; i < hatches.size();) {
+            MTEHatch hatch = hatches.get(i);
+            if (hatch == null || !hatch.isValid()) {
+                hatches.remove(i);
+                continue;
             }
-        }
-        for (MTEHatchInput hatch : validMTEList(mInputHatches)) {
-            if (hatch instanceof IRecipeProcessingAwareHatch aware) {
-                setResultIfFailure(aware.endRecipeProcessing(this));
-            }
+            if (hatch instanceof IRecipeProcessingAwareHatch aware) action.accept(aware);
+            i++;
         }
     }
 
@@ -2660,8 +2694,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
     }
 
     @Override
-    public String[] getInfoData() {
-        List<String> info = new ArrayList<>();
+    public void getInfoData(List<IChatComponent> info) {
         long storedEnergy = 0;
         long maxEnergy = 0;
         int hatchCount = 0;
@@ -2670,11 +2703,11 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
         long hours = TimeUnit.SECONDS.toHours(seconds);
 
         // spotless:off
-        String timeValue =
-            hours > 0 ? String.valueOf(hours)
-                : minutes > 0 ? String.valueOf(minutes)
-                : seconds > 0 ? String.valueOf(seconds)
-                : String.valueOf(this.mTotalRunTime);
+        long timeValue =
+            hours > 0 ? hours
+                : minutes > 0 ? minutes
+                : seconds > 0 ? seconds
+                : this.mTotalRunTime;
         String timeKey =
             hours > 0 ? "GT5U.multiblock.scanner.totalRunHours"
                 : minutes > 0 ? "GT5U.multiblock.scanner.totalRunMinutes"
@@ -2693,14 +2726,14 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
         if (getBaseMetaTileEntity() != null) {
             IGregTechTileEntity te = getBaseMetaTileEntity();
 
-            info.add(StatCollector.translateToLocalFormatted("GT5U.multiblock.scanner.owned_by", te.getOwnerName()));
+            info.add(new ChatComponentTranslation("GT5U.multiblock.scanner.owned_by", new ChatComponentText(te.getOwnerName()).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GOLD))));
 
             if (te.getMetaTileEntity() != null) {
-                info.add(StatCollector.translateToLocalFormatted("GT5U.multiblock.scanner.meta_tile_entity", te.getMetaTileID())
-                    + " "
-                    + StatCollector.translateToLocal(te.canAccessData() ? "GT5U.multiblock.scanner.valid" : "GT5U.multiblock.scanner.invalid"));
+                info.add(new ChatComponentTranslation("GT5U.multiblock.scanner.meta_tile_entity", new ChatComponentText(String.valueOf(te.getMetaTileID())).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GOLD)))
+                    .appendText(" ")
+                    .appendSibling(new ChatComponentTranslation(te.canAccessData() ? "GT5U.multiblock.scanner.valid" : "GT5U.multiblock.scanner.invalid")));
             } else {
-                info.add(StatCollector.translateToLocal("GT5U.multiblock.scanner.is_meta_tile_entity"));
+                info.add(new ChatComponentTranslation("GT5U.multiblock.scanner.is_meta_tile_entity"));
             }
         }
 
@@ -2708,18 +2741,22 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
 
         if (mProgresstime > 0) {
             info.add(
-                StatCollector.translateToLocalFormatted(
+                new ChatComponentTranslation(
                     "GT5U.multiblock.scanner.Progress",
-                    formatNumber(mProgresstime / 20),
-                    formatNumber(mMaxProgresstime / 20)));
+                    new ChatComponentNumber(mProgresstime / 20)
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
+                    new ChatComponentNumber(mMaxProgresstime / 20)
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
         }
 
         if (hatchCount > 0) {
             info.add(
-                StatCollector.translateToLocalFormatted(
+                new ChatComponentTranslation(
                     "GT5U.multiblock.scanner.energy",
-                    formatNumber(storedEnergy),
-                    formatNumber(maxEnergy)));
+                    new ChatComponentNumber(storedEnergy)
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
+                    new ChatComponentNumber(maxEnergy)
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
 
             long totalInputPower = this.getMaxInputEu();
             byte voltageTier = this.getExoticEnergyHatches()
@@ -2729,16 +2766,21 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
 
             if (voltageTier != 0) {
                 info.add(
-                    StatCollector.translateToLocalFormatted(
+                    new ChatComponentTranslation(
                         "GT5U.multiblock.scanner.mei_amp",
-                        formatNumber(totalInputPower),
-                        GTUtility.getAmperageForTier(totalInputPower, voltageTier),
-                        VN[voltageTier],
-                        VN[powerTier]));
+                        new ChatComponentNumber(totalInputPower)
+                            .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)),
+                        new ChatComponentNumber(GTUtility.getAmperageForTier(totalInputPower, voltageTier)),
+                        new ChatComponentText(VN[voltageTier])
+                            .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)),
+                        new ChatComponentText(VN[powerTier])
+                            .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
             } else {
                 info.add(
-                    StatCollector
-                        .translateToLocalFormatted("GT5U.multiblock.scanner.mei", formatNumber(totalInputPower)));
+                    new ChatComponentTranslation(
+                        "GT5U.multiblock.scanner.mei",
+                        new ChatComponentNumber(totalInputPower)
+                            .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
             }
 
             if (processingLogic != null) {
@@ -2746,44 +2788,62 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
                 long maxRecipeEUt = processingLogic.getMaxAllowedRecipeEUt();
                 byte recipeTier = GTUtility.getTier(maxRecipeEUt);
                 if (recipeTier == 15) {
-                    info.add(StatCollector.translateToLocal("GT5U.multiblock.scanner.mrv_infinite"));
+                    info.add(new ChatComponentTranslation("GT5U.multiblock.scanner.mrv_infinite"));
                 } else {
                     info.add(
-                        StatCollector.translateToLocalFormatted(
+                        new ChatComponentTranslation(
                             "GT5U.multiblock.scanner.mrv",
-                            formatNumber(maxRecipeEUt),
-                            VN[recipeTier]));
+                            new ChatComponentNumber(maxRecipeEUt)
+                                .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW)),
+                            new ChatComponentText(VN[recipeTier])
+                                .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
                 }
             }
         }
 
         if (getActualEnergyUsage() > 0) {
             info.add(
-                StatCollector
-                    .translateToLocalFormatted("GT5U.multiblock.scanner.usage", formatNumber(getActualEnergyUsage())));
+                new ChatComponentTranslation(
+                    "GT5U.multiblock.scanner.usage",
+                    new ChatComponentNumber(getActualEnergyUsage())
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED))));
         }
 
         info.add(
-            StatCollector.translateToLocalFormatted(
+            new ChatComponentTranslation(
                 "GT5U.multiblock.scanner.problems",
-                formatNumber(getIdealStatus() - getRepairStatus())));
+                new ChatComponentNumber(getIdealStatus() - getRepairStatus())
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED))));
 
         if (mEfficiency > 0) {
-            info.add(encode("GT5U.multiblock.scanner.efficiency", formatNumber(mEfficiency / 100.0F)));
+            info.add(
+                new ChatComponentTranslation(
+                    "GT5U.multiblock.scanner.efficiency",
+                    new ChatComponentNumber(mEfficiency / 100.0F)
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
         }
 
         if (getPollutionPerSecond(getStackForm(1)) > 0) {
-            info.add(encode("GT5U.multiblock.scanner.pollution", formatNumber(getAveragePollutionPercentage())));
+            info.add(
+                new ChatComponentTranslation(
+                    "GT5U.multiblock.scanner.pollution",
+                    new ChatComponentNumber(getAveragePollutionPercentage())
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
         }
 
         if (recipesDone > 0) {
             info.add(
-                StatCollector.translateToLocalFormatted("GT5U.multiblock.recipesDone.fmt", formatNumber(recipesDone)));
+                new ChatComponentTranslation(
+                    "GT5U.multiblock.recipesDone.fmt",
+                    new ChatComponentNumber(recipesDone)
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN))));
         }
 
-        info.add(StatCollector.translateToLocalFormatted(timeKey, timeValue));
+        info.add(
+            new ChatComponentTranslation(
+                timeKey,
+                new ChatComponentNumber(timeValue).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GOLD))));
 
-        return info.toArray(new String[0]);
     }
 
     @Override
@@ -3366,12 +3426,19 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
         return ret;
     }
 
+    protected boolean canDumpAnyItemToME() {
+        for (MTEHatchOutputBusME bus : GTUtility.getMTEsOfType(mOutputBusses, MTEHatchOutputBusME.class)) {
+            if (bus.canSkipCapacityCheck() && !bus.isFiltered()) return true;
+        }
+        return false;
+    }
+
     @Override
     public boolean canDumpItemToME(List<GTUtility.ItemId> outputs) {
         List<MTEHatchOutputBusME> busses = GTUtility.getMTEsOfType(mOutputBusses, MTEHatchOutputBusME.class);
         List<MTEHatchOutputBusME> filteredBusses = new ArrayList<>();
         for (MTEHatchOutputBusME bus : busses) {
-            if (!bus.hasPhysicalSpace() || bus.getCheckMode()) continue;
+            if (!bus.canSkipCapacityCheck()) continue;
             if (!bus.isFiltered()) return true;
             filteredBusses.add(bus);
         }
@@ -4338,9 +4405,15 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
     }
 
     public List<MTEHatch> getExoticAndNormalEnergyHatchList() {
-        List<MTEHatch> tHatches = new ArrayList<>();
-        tHatches.addAll(filterValidMTEs(mExoticEnergyHatches));
-        tHatches.addAll(filterValidMTEs(mEnergyHatches));
-        return tHatches;
+        filterValidMTEs(mExoticEnergyHatches);
+        filterValidMTEs(mEnergyHatches);
+        List<MTEHatch> hatches = new ArrayList<>(mExoticEnergyHatches.size() + mEnergyHatches.size());
+        for (int i = 0; i < mExoticEnergyHatches.size(); i++) {
+            hatches.add(mExoticEnergyHatches.get(i));
+        }
+        for (int i = 0; i < mEnergyHatches.size(); i++) {
+            hatches.add(mEnergyHatches.get(i));
+        }
+        return hatches;
     }
 }

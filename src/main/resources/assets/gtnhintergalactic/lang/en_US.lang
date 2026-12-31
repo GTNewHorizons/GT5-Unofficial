@@ -206,7 +206,6 @@ gt.blockmachines.multimachine.ig.dyson.desc1=Put Dyson Swarm Modules in the Inpu
 gt.blockmachines.multimachine.ig.dyson.desc2=Outputs §a%s*§9§lD§r §7EU/t per module up to §a10,000
 gt.blockmachines.multimachine.ig.dyson.desc3=Each hour, §6§lI§r§a * (2 * %s) / (exp(-%s * (§6§lI§r§a - 1)) + exp(%s * §b§lC§r§a)) §7of modules are destroyed.
 gt.blockmachines.multimachine.ig.dyson.desc4=§b§lC§r§bomputation/s§r, §6§lI§r§6nitial module amount, §9§lD§r§9imension-dependent factor §7(check quest for values)
-gt.blockmachines.multimachine.ig.dyson.desc5=Requires §a%sL/h §7of %s.
 gt.blockmachines.multimachine.ig.dyson.desc6=Right-click with a Plunger to extract as many Modules to your inventory as possible.
 gt.blockmachines.multimachine.ig.dyson.desc7=Sneaking will dump the rest on the ground.
 gt.blockmachines.multimachine.ig.dyson.lore0=Wait, this isn't an army of vacuum cleaners?
@@ -435,7 +434,7 @@ ig.infodata.dyson_swarm.current_output.fmt=Current Output: §e%s§r EU/t
 ig.infodata.dyson_swarm.modules_lost.fmt=Modules consumed this cycle: §e%s§r
 ig.infodata.dyson_swarm.computation.fmt=Computation required: §e%s§r/t
 ig.infodata.gas_siphon.depth.fmt=Depth: §e%s§r
-ig.infodata.gas_siphon.fluid.fmt=Fluid: §e%s§rL/s §9%s§r
+ig.infodata.gas_siphon.fluid.fmt=Fluid: §e%s§r/s §9%s§r
 ig.infodata.gas_siphon.eu_required.fmt=EU/t required: §e%s§r EU/t
 
 # Multiblocks

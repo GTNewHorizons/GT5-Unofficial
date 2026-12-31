@@ -241,13 +241,15 @@ public class GTCapesClientHandler {
             String name = GTCapesLoader.shortName(cape);
             IChatComponent entry = new ChatComponentText(name);
             entry.getChatStyle()
-                .setColor(worn ? EnumChatFormatting.GREEN : EnumChatFormatting.AQUA)
-                .setChatClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/cape " + name))
-                .setChatHoverEvent(
-                    new HoverEvent(
-                        HoverEvent.Action.SHOW_TEXT,
-                        new ChatComponentTranslation(
-                            worn ? "GT5U.chat.cape.hover_worn" : "GT5U.chat.cape.hover_wear")));
+                .setColor(worn ? EnumChatFormatting.GREEN : EnumChatFormatting.AQUA);
+            if (!worn) {
+                entry.getChatStyle()
+                    .setChatClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/cape " + name))
+                    .setChatHoverEvent(
+                        new HoverEvent(
+                            HoverEvent.Action.SHOW_TEXT,
+                            new ChatComponentTranslation("GT5U.chat.cape.hover_wear")));
+            }
             message.appendSibling(entry);
             if (i < sorted.size() - 1) {
                 message.appendSibling(new ChatComponentText(", "));

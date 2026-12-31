@@ -92,6 +92,9 @@ public enum ItemList implements IItemContainer {
     IC2_Food_Can_Empty,
     IC2_Food_Can_Filled,
     IC2_Food_Can_Spoiled,
+    TinCan_Empty,
+    TinCan_Filled,
+    TinCan_Spoiled,
     IC2_ShaftIron,
     IC2_ShaftSteel,
     IC2_Industrial_Diamond,
@@ -177,12 +180,6 @@ public enum ItemList implements IItemContainer {
     PadSticky,
     FenceIron,
 
-    Credit_Copper,
-    Credit_Iron,
-    Credit_Silver,
-    Credit_Gold,
-    Credit_Platinum,
-    Credit_Osmium,
     Credit_Greg_Copper,
     Credit_Greg_Cupronickel,
     Credit_Greg_Silver,
@@ -2863,6 +2860,7 @@ public enum ItemList implements IItemContainer {
     Augment_MilkInfusion,
     Augment_HoloInventory,
     Augment_Terrasteel,
+    Augment_AutoFeeder,
     Augment_Soulbound,
     Augment_Cloak,
 
@@ -3210,6 +3208,9 @@ public enum ItemList implements IItemContainer {
     MetaMaterial_FieldManipulator2,
     MetaMaterial_FieldManipulator3,
     MetaMaterial_FieldManipulator4,
+
+    Scrap,
+    Scrapbox,
 
     Ice_Cream_Machine,
     Ice_Cream_Random,

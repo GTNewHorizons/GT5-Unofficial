@@ -17,7 +17,9 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
@@ -426,12 +428,14 @@ public class TileEntitySpaceElevator extends TTMultiblockBase
     public boolean pasteCopiedData(EntityPlayer player, @Nullable NBTTagCompound nbt) {
         if (!hasElevatorConfiguration(nbt)) return false;
 
-        boolean extensionEnabled = nbt.getBoolean(EXTENSION_ENABLED_KEY);
-        if (isExtensionEnabled != extensionEnabled) {
-            isExtensionEnabled = extensionEnabled;
-            onMachineBlockUpdate();
-        }
+        setExtensionEnabled(nbt.getBoolean(EXTENSION_ENABLED_KEY));
         return true;
+    }
+
+    private void setExtensionEnabled(boolean enabled) {
+        if (isExtensionEnabled == enabled) return;
+        isExtensionEnabled = enabled;
+        setStructureUpdateTime(1);
     }
 
     private static boolean hasElevatorConfiguration(@Nullable NBTTagCompound tag) {
@@ -927,10 +931,12 @@ public class TileEntitySpaceElevator extends TTMultiblockBase
      * @return String, that contains the provided information data
      */
     @Override
-    public String[] getInfoData() {
-        return new String[] { "ig.infodata.hdr.operational_data",
-            getRepairStatus() == getIdealStatus() ? "ig.infodata.maintenance.ok" : "ig.infodata.maintenance.problems",
-            "---------------------------------------------" };
+    public void getInfoData(List<IChatComponent> info) {
+        info.add(new ChatComponentTranslation("ig.infodata.hdr.operational_data"));
+        info.add(
+            getRepairStatus() == getIdealStatus() ? new ChatComponentTranslation("ig.infodata.maintenance.ok")
+                : new ChatComponentTranslation("ig.infodata.maintenance.problems"));
+        info.add(new ChatComponentText("---------------------------------------------"));
     }
 
     /**
@@ -1007,7 +1013,7 @@ public class TileEntitySpaceElevator extends TTMultiblockBase
 
         // Extension button
         builder.widget(
-            new CycleButtonWidget().setToggle(() -> isExtensionEnabled, val -> isExtensionEnabled = val)
+            new CycleButtonWidget().setToggle(() -> isExtensionEnabled, this::setExtensionEnabled)
                 .setPlayClickSound(true)
                 .setTextureGetter(
                     (state) -> state > 0 ? IG_UITextures.OVERLAY_BUTTON_SPACE_ELEVATOR_EXTENSION_ENABLED
@@ -1105,7 +1111,7 @@ public class TileEntitySpaceElevator extends TTMultiblockBase
                 ret.add(IG_UITextures.OVERLAY_BUTTON_PLANET_TELEPORT);
                 return ret.toArray(new IDrawable[0]);
             })
-            .setPos(174, doesBindPlayerInventory() ? 132 : 156)
+            .setPos(getSafeVoidButtonPos())
             .setSize(16, 16)
             .addTooltip(StatCollector.translateToLocal("ig.button.travel"))
             .setTooltipShowUpDelay(TOOLTIP_DELAY));

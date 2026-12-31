@@ -114,40 +114,58 @@ tooltip.addLine(IKey.lang("gt.gui.my_tooltip"))
 > 3. **Last:** `§` codes in the lang file (only for multi-color sequences).
 
 ### 1.6 Scanner & Sensor Info Data - `IGregTechDeviceInformation`
-Machines show info to scanners and sensor cards through `getInfoData()`. It runs on the server, so it
-must **not** translate anything itself. Instead, each returned line is either a bare lang key or a
-string built with `IGregTechDeviceInformation.encode(key, args...)`, which is translated later by
-whoever reads it.
+Machines show info to scanners, sensor cards and metrics covers through `getInfoData(List<IChatComponent> info)`.
+It runs on the server, but the lines are read on the client. So anything that depends on the reader's language,
+number format or fluid unit must go in as a chat component, never as a string built on the server.
+Don't call `StatCollector`, `formatNumber`, `formatFluid` or `getFluidUnit` in it.
 
-- `encode(key, args...)` - packs a key and its arguments into one string (`key\\arg1\\arg2`).
-  With no arguments, it just returns the key.
-- `translatable(key)` - wraps an **argument** that is itself a lang key (e.g. a fluid name), so it
-  is translated in the reader's language instead of being inserted as raw text.
-- `toComponent(line)` - turns a line into a `ChatComponentTranslation`. Use this when sending info
-  data to chat from the server, so the client translates it.
-- `decode(line)` - translates a line directly into a `String` with `StatCollector`. Use this on the
-  client (e.g. sensor card displays). On the server it uses the server's language.
+- **Text** - `new ChatComponentTranslation(key, args...)`, with `%s` for every argument (see [section 3](#3-format-placeholders)).
+- **Numbers** - `new ChatComponentNumber(value)` (GTNHLib). The reader's client formats it.
+- **Fluid amounts** - `new ChatComponentFluid(amount)` (GTNHLib) shows the number with the reader's unit (L or mB).
+  Use `ChatComponentFluidUnit.amount(value, color)` when only the number should be colored and the unit left plain.
+- **Names** - nest a `ChatComponentTranslation` for a lang key, `ChatComponentItemName(stack)` for an item and
+  `ChatComponentFluidName(stack)` for a fluid, so they're named in the reader's language.
+- **True / False** - `IGregTechDeviceInformation.trueFalse(value)`.
+- **Extra lines** - `getExtraInfoData(List<IChatComponent> info)` follows the same rules. The scanner shows
+  these under their own heading.
 
 ```java
 @Override
-public String[] getInfoData() {
-    return new String[] {
-        "GT5U.infodata.hatch.output", // bare key, no arguments
-        IGregTechDeviceInformation.encode(
+public void getInfoData(List<IChatComponent> info) {
+    info.add(new ChatComponentTranslation("GT5U.infodata.hatch.output"));
+    info.add(
+        new ChatComponentTranslation(
             "GT5U.infodata.hatch.output.fluid",
-            mFluid == null ? IGregTechDeviceInformation.translatable("GT5U.infodata.hatch.output.fluid.none")
-                : IGregTechDeviceInformation.translatable(mFluid.getUnlocalizedName())) };
+            (mFluid == null ? new ChatComponentTranslation("GT5U.infodata.hatch.output.fluid.none")
+                : new ChatComponentFluidName(mFluid))
+                    .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GOLD))));
+    info.add(
+        new ChatComponentTranslation(
+            "GT5U.infodata.progress",
+            new ChatComponentNumber(mProgresstime / 20)
+                .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.GREEN)),
+            new ChatComponentNumber(mMaxProgresstime / 20)
+                .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
 }
-// lang: GT5U.infodata.hatch.output.fluid=Stored Fluid: §6%s§r
+// lang: GT5U.infodata.hatch.output=§9Output Hatch§r
+// lang: GT5U.infodata.hatch.output.fluid=Stored Fluid: %s
 // lang: GT5U.infodata.hatch.output.fluid.none=No Fluid
+// lang: GT5U.infodata.progress=Progress: %s s / %s s
 ```
 
-> **Limitations:**
-> - Arguments must not contain `\\`, since that is the separator.
-> - **Trailing empty arguments are lost.** `decode()` and `toComponent()` split the line with `String.split()`,
->   which drops empty strings at the end. So `encode("key", "a", "")` comes back with only one argument, and
->   the second `%s` has nothing to fill it. If an argument can be empty, pass a placeholder value instead
->   (e.g. a `translatable(...)` key for "None").
+> **Colors:**
+> - `§` codes in a lang string only color the lang string's own text, not a component passed in as an argument.
+>   Color the argument in code with `setChatStyle(new ChatStyle().setColor(...))` instead.
+> - Give each component its own `new ChatStyle()`. Vanilla rewires a style's parent when the component is used,
+>   so sharing one style between components can change their colors.
+>
+> **Plain arguments:** an argument that isn't a chat component is shown with `String.valueOf`, so a raw number
+> skips number formatting (a `double` shows as `123456.78901234`). Only pass plain values for things that should
+> never be formatted, like IDs, tiers and coordinates.
+>
+> **Reading the lines:** sensor cards and metrics covers store the components and draw them on the client.
+> Mods that need plain text (such as OpenComputers) can use `IGregTechDeviceInformation.toPlainText(lines)`, which
+> translates on the side it runs on.
 
 ---
 
@@ -706,9 +724,8 @@ gt.config.pollution.enabled=Pollution Enabled
 | Complex chat message (multi-component) | `GTUtility.sendChatComp(player, component)` |
 | MUI2 GUI widget text / tooltip | `IKey.lang(key, args...)` |
 | MUI2 standalone text widget | `IKey.lang(key).asWidget()` |
-| Scanner / sensor info data (`getInfoData`) | `IGregTechDeviceInformation.encode(key, args...)`, `translatable(key)` for translated arguments |
-| Info data sent to chat (server) | `IGregTechDeviceInformation.toComponent(line)` |
-| Info data shown as text (client) | `IGregTechDeviceInformation.decode(line)` |
+| Scanner / sensor info data (`getInfoData`) | `ChatComponentTranslation` lines with `ChatComponentNumber` / `ChatComponentFluid` values (see [1.6](#16-scanner--sensor-info-data---igregtechdeviceinformation)) |
+| Info data as plain text (e.g. for OpenComputers) | `IGregTechDeviceInformation.toPlainText(lines)` |
 
 ---
 

@@ -31,6 +31,8 @@ import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.ChunkCoordIntPair;
 import net.minecraftforge.common.util.FakePlayer;
@@ -53,7 +55,6 @@ import gregtech.api.interfaces.IHatchElement;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEEnhancedMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatch;
@@ -68,6 +69,7 @@ import gregtech.api.structure.error.StructureErrors;
 import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.IGTHatchAdder;
+import gregtech.api.util.scanner.ChatComponentCheckRecipeResult;
 import gregtech.api.util.shutdown.ShutDownReasonRegistry;
 import gregtech.common.gui.modularui.multiblock.MTEDrillerBaseGui;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
@@ -579,23 +581,23 @@ public abstract class MTEDrillerBase extends MTEEnhancedMultiBlockBase<MTEDrille
         runtimeFailure = newFailureReason;
     }
 
-    /** Returns why the drill is off as an {@link IGregTechDeviceInformation#encode} argument, or empty if active. */
+    /** Why the drill is off, or empty while it's running. */
     @NotNull
-    protected Optional<String> getEncodedFailureReason() {
+    protected Optional<IChatComponent> getFailureReason() {
         if (getBaseMetaTileEntity().isActive()) {
             return Optional.empty();
         }
 
         if (!shutdownReason.isEmpty()) {
-            return Optional.of(IGregTechDeviceInformation.translatable(shutdownReason));
+            return Optional.of(new ChatComponentTranslation(shutdownReason));
         }
 
-        // Other result types have no single lang key, so they stay in the server language.
+        // Other result types carry arguments, so the reader's client builds their text
         return Optional.ofNullable(lastRuntimeFailure)
             .map(
                 failure -> failure instanceof SimpleCheckRecipeResult simple
-                    ? IGregTechDeviceInformation.translatable(simple.getTranslationKey())
-                    : failure.getDisplayString());
+                    ? new ChatComponentTranslation(simple.getTranslationKey())
+                    : new ChatComponentCheckRecipeResult(failure));
     }
 
     /**

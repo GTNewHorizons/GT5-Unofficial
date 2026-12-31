@@ -20,6 +20,7 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.world.World;
@@ -498,7 +499,8 @@ public class BaseMetaPipeEntity extends CommonBaseMetaTileEntity
             components.add(
                 new ChatComponentTranslation(
                     "GT5U.scanner.debug.meta_id.v2",
-                    GTUtility.styledComp(new ChatComponentText(String.valueOf(mID)), EnumChatFormatting.BLUE),
+                    new ChatComponentText(String.valueOf(mID))
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.BLUE)),
                     new ChatComponentTranslation(
                         hasValidMetaTileEntity() ? "GT5U.multiblock.scanner.valid" : "GT5U.multiblock.scanner.invalid"),
                     (mMetaTileEntity == null
@@ -524,8 +526,10 @@ public class BaseMetaPipeEntity extends CommonBaseMetaTileEntity
     }
 
     @Override
-    public String[] getInfoData() {
-        return canAccessData() ? getMetaTileEntity().getInfoData() : GTValues.emptyStringArray;
+    public void getInfoData(List<IChatComponent> info) {
+        if (canAccessData()) {
+            getMetaTileEntity().getInfoData(info);
+        }
     }
 
     @Override
@@ -976,9 +980,14 @@ public class BaseMetaPipeEntity extends CommonBaseMetaTileEntity
             }
         }
         if (isClientSide()) {
+            // The server handles these items the same regardless of sneaking, so mirror that here too.
+            if (isAlwaysHandledItem(tCurrentItem)) {
+                return true;
+            }
+
             // Place/configure Cover, sneak can also be: screwdriver, wrench, side cutter, soldering iron
             if (aPlayer.isSneaking()) {
-                return (effectiveSideCover.hasCoverGUI());
+                return effectiveSideCover.hasCoverGUI();
             }
         }
         if (isServerSide()) {
@@ -1082,6 +1091,23 @@ public class BaseMetaPipeEntity extends CommonBaseMetaTileEntity
         }
 
         return false;
+    }
+
+    /**
+     * Client-side prediction of the items the {@code isServerSide()} branch of {@code onRightclick} handles regardless
+     * of {@code isSneaking()}, so callers relying on the return value (e.g. Backhand) don't see a false failure.
+     */
+    private boolean isAlwaysHandledItem(ItemStack tCurrentItem) {
+        if (tCurrentItem == null) return false;
+        if (getColorization() >= 0 && GTUtility.areStacksEqual(new ItemStack(Items.water_bucket, 1), tCurrentItem)) {
+            return true;
+        }
+        return GTUtility.isStackInList(tCurrentItem, GregTechAPI.sWrenchList)
+            || GTUtility.isStackInList(tCurrentItem, GregTechAPI.sScrewdriverList)
+            || GTUtility.isStackInList(tCurrentItem, GregTechAPI.sHardHammerList)
+            || GTUtility.isStackInList(tCurrentItem, GregTechAPI.sSoftMalletList)
+            || GTUtility.isStackInList(tCurrentItem, GregTechAPI.sSolderingToolList)
+            || GTUtility.isStackInList(tCurrentItem, GregTechAPI.sWireCutterList);
     }
 
     @Override

@@ -161,8 +161,8 @@ kubatech.infodata.eec.weapon.looting_level=Weapon looting level: §e%s
 kubatech.infodata.eec.total_damage=Total attack damage: §e%s
 
 ## Extreme Industrial Greenhouse
-kubatech.infodata.eig.uses.water=Uses %sL/operation of water
-kubatech.infodata.eig.uses.weedex=Uses %sL/second of Weed-EX 9000
+kubatech.infodata.eig.uses.water=Uses %s/operation of water
+kubatech.infodata.eig.uses.weedex=Uses %s/second of Weed-EX 9000
 kubatech.infodata.eig.max_slots=Max slots: §a%s§r
 kubatech.infodata.eig.used_slots=Used slots: %s
 kubatech.infodata.bucket.humidity=Humidity:
@@ -184,14 +184,14 @@ kubatech.infodata.mia.gui_locked_while_running=Cannot modify bee inventory via G
 
 #HTGR
 kubatech.infodata.htgr.stored_fuel=§fStored Fuel:
-kubatech.infodata.htgr.stored_fuel_entry=§f- §b%s §fx §6%s (%s, %s, %s)
+kubatech.infodata.htgr.stored_fuel_entry=§f- §b%s §fx §6%s§6 (%s§6, %s§6, %s§6)
 kubatech.infodata.htgr.burned_fuel=§fBurned Fuel:
 kubatech.infodata.htgr.burned_fuel_entry=§f- §b%s §fx §6%s%% to output
-kubatech.infodata.htgr.helium_supply=§fHelium Supply: §6%sL
-kubatech.infodata.htgr.coolant_per_tick=§fCoolant per tick: §6%sL
-kubatech.infodata.htgr.water_per_tick=§fWater per tick: §6%sL
-kubatech.infodata.htgr.fuel_supply=§fFill level %s out of %s
-kubatech.infodata.htgr.fuel_properties=§fProperties: %s, %s, %s
+kubatech.infodata.htgr.helium_supply=§fHelium Supply: §6%s
+kubatech.infodata.htgr.coolant_per_tick=§fCoolant per tick: §6%s
+kubatech.infodata.htgr.water_per_tick=§fWater per tick: §6%s
+kubatech.infodata.htgr.fuel_supply=§fFill level %s§f out of %s
+kubatech.infodata.htgr.fuel_properties=§fProperties: %s§f, %s§f, %s
 
 kubatech.MBTT.CoolantInputHatch=Input Hatch (Coolant)
 kubatech.MBTT.HeliumInputHatch=Input Hatch (Helium)

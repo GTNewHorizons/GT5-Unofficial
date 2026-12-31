@@ -55,6 +55,7 @@ import gregtech.api.items.ItemAugmentCore;
 import gregtech.api.items.ItemAugmentFrame;
 import gregtech.api.items.armor.AugmentBuilder.AugmentCategory;
 import gregtech.api.items.armor.behaviors.ApiaristBehavior;
+import gregtech.api.items.armor.behaviors.AutoFeederBehavior;
 import gregtech.api.items.armor.behaviors.BehaviorName;
 import gregtech.api.items.armor.behaviors.CloakBehavior;
 import gregtech.api.items.armor.behaviors.CreativeFlightBehavior;
@@ -544,6 +545,14 @@ public class MechArmorAugmentRegistries {
             .setMinimumCoreTier(1)
             .setCategory(AugmentCategory.Utility)
         ),
+        AutoFeeder(ItemList.Augment_AutoFeeder, new AugmentBuilder()
+            .setId("AutoFeeder")
+            .setItemId("augmentautofeeder")
+            .fitsInto(ArmorType.Helmet)
+            .providesBehaviors(AutoFeederBehavior.INSTANCE)
+            .setMinimumCoreTier(1)
+            .setCategory(AugmentCategory.Utility)
+        ),
         NightVision(ItemList.Augment_NightVision, new AugmentBuilder()
             .setId("NightVision")
             .setItemId("augmentnightvision")
@@ -872,6 +881,14 @@ public class MechArmorAugmentRegistries {
 
         public IIcon getTexture(ArmorType armorType) {
             return this.builder.getTexture(armorType);
+        }
+
+        public AugmentIconSlot getIconSlot(ArmorType armorType) {
+            return this.builder.getIconSlot(armorType);
+        }
+
+        public int getIconPriority(ArmorType armorType) {
+            return this.builder.getIconPriority(armorType);
         }
 
         public AugmentCategory getCategory() {

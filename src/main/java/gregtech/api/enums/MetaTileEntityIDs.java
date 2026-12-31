@@ -566,7 +566,7 @@ public enum MetaTileEntityIDs {
     Hatch_Air_Intake(861),
     // UNUSED(862),
     Industrial_Solar_Tower(863),
-    Solar_Tower_Reflector(864),
+    // UNUSED(864),
     // UNUSED(865),
     // UNUSED(866),
     RTG(869),

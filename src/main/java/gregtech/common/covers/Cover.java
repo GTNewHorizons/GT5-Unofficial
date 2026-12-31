@@ -11,6 +11,8 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTBase;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.IChatComponent;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.Fluid;
 
@@ -85,7 +87,30 @@ public class Cover implements IGuiHolder<CoverGuiData> {
         }
     }
 
-    protected void readDataFromNbt(NBTBase nbt) {}
+    /**
+     * Reads everything {@link #saveDataToNbt()} stores. Override if that includes items, otherwise override
+     * {@link #readSettingsDataFromNbt(NBTBase)}.
+     */
+    protected void readDataFromNbt(NBTBase nbt) {
+        readSettingsDataFromNbt(nbt);
+    }
+
+    /**
+     * Applies the settings a player changed in the cover GUI. Items stored in the cover are not changed.
+     */
+    public final void readSettingsFromNbt(NBTTagCompound nbt) {
+        if (nbt.hasKey(NBT_TICK_RATE_ADDITION)) {
+            setTickRateAddition(nbt.getInteger(NBT_TICK_RATE_ADDITION));
+        }
+        if (nbt.hasKey(NBT_DATA)) {
+            readSettingsDataFromNbt(nbt.getTag(NBT_DATA));
+        }
+    }
+
+    /**
+     * Reads only the settings a player can change in the cover GUI, without any stored items.
+     */
+    protected void readSettingsDataFromNbt(NBTBase nbt) {}
 
     public final void readFromPacket(ByteArrayDataInput byteData) {
         setTickRateAddition(byteData.readInt());
@@ -265,6 +290,14 @@ public class Cover implements IGuiHolder<CoverGuiData> {
      */
     public String getDescription() {
         return "";
+    }
+
+    /**
+     * The status of the cover for the scanner, as text the reader's client translates. Defaults to
+     * {@link #getDescription()}.
+     */
+    public IChatComponent getDescriptionComponent() {
+        return new ChatComponentText(getDescription());
     }
 
     // region GUI

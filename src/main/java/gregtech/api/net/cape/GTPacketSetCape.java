@@ -67,10 +67,6 @@ public class GTPacketSetCape extends GTPacket {
             return;
         }
 
-        if (this.announce && resolved.equals(GTCapesLoader.getSelectedCape(this.player))) {
-            resolved = "cape_mc";
-        }
-
         GTCapesLoader.setSelectedCape(this.player, resolved);
         GTValues.NW.sendToAll(new GTPacketBroadcastCapes(this.player.getUniqueID(), resolved));
         if (this.announce) {

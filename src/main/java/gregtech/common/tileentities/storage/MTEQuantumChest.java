@@ -72,8 +72,8 @@ public class MTEQuantumChest extends MTEDigitalChestBase {
     }
 
     @Override
-    protected String localizedChestName() {
-        return StatCollector.translateToLocal("GT5U.infodata.quantum_chest.name");
+    protected String chestNameKey() {
+        return "GT5U.infodata.quantum_chest.name";
     }
 
     @Override

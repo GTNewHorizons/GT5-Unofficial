@@ -34,19 +34,17 @@ import net.minecraftforge.fluids.IFluidContainerItem;
 import com.gtnewhorizons.modularui.api.UIInfos;
 import com.gtnewhorizons.modularui.api.screen.ITileWithModularUI;
 
-import bartworks.API.ITileAddsInformation;
 import bartworks.API.ITileDropsContent;
 import bartworks.API.ITileHasDifferentTextureSides;
 import bartworks.MainMod;
 import bartworks.common.tileentities.classic.TileEntityHeatedWaterPump;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import gregtech.api.enums.GTValues;
 import ic2.api.tile.IWrenchable;
 import ic2.core.IC2;
 import ic2.core.IHasGui;
 
-public class BWTileEntityContainer extends BlockContainer implements ITileAddsInformation {
+public class BWTileEntityContainer extends BlockContainer {
 
     protected Class<? extends TileEntity> tileEntity;
 
@@ -188,18 +186,5 @@ public class BWTileEntityContainer extends BlockContainer implements ITileAddsIn
     @Override
     public boolean canCreatureSpawn(EnumCreatureType type, IBlockAccess world, int x, int y, int z) {
         return false;
-    }
-
-    @Override
-    public String[] getInfoData() {
-        if (ITileAddsInformation.class.isAssignableFrom(this.tileEntity)) {
-            try {
-                return ((ITileAddsInformation) this.tileEntity.getConstructor()
-                    .newInstance()).getInfoData();
-            } catch (Exception e) {
-                MainMod.LOGGER.error(e);
-            }
-        }
-        return GTValues.emptyStringArray;
     }
 }

@@ -1,6 +1,5 @@
 package gregtech.common.tileentities.machines.multi;
 
-import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.*;
 import static goodgenerator.main.GGConfigLoader.*;
 import static gregtech.api.enums.HatchElement.Dynamo;
@@ -18,7 +17,10 @@ import java.util.List;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -29,6 +31,7 @@ import org.apache.commons.lang3.tuple.Pair;
 import org.jetbrains.annotations.NotNull;
 
 import com.google.common.collect.ImmutableMap;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -43,7 +46,6 @@ import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatchDynamo;
 import gregtech.api.recipe.RecipeMap;
@@ -57,6 +59,7 @@ import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.shutdown.ShutDownReasonRegistry;
+import gregtech.common.gui.modularui.multiblock.MTELargeNaquadahReactorGui;
 import gtPlusPlus.xmod.thermalfoundation.fluid.TFFluids;
 import tectech.thing.metaTileEntity.hatch.MTEHatchDynamoMulti;
 import tectech.thing.metaTileEntity.multi.base.TTMultiblockBase;
@@ -80,6 +83,10 @@ public class MTELargeNaquadahReactor extends TTMultiblockBase
     protected FluidStack lockedFluid = null;
     protected int times = 1;
     protected int basicOutput;
+    private FluidStack activeFuel;
+    private FluidStack activeCoolant;
+    private FluidStack activeExciter;
+    private int activeMultiplier = 1;
 
     private static List<Pair<FluidStack, Integer>> excitedLiquid;
 
@@ -157,6 +164,7 @@ public class MTELargeNaquadahReactor extends TTMultiblockBase
     public void loadNBTData(NBTTagCompound aNBT) {
         this.times = aNBT.getInteger("mTimes");
         this.basicOutput = aNBT.getInteger("mbasicOutput");
+        activeFuel = FluidStack.loadFluidStackFromNBT(aNBT.getCompoundTag("activeFuel"));
         if (FluidRegistry.getFluid(aNBT.getString("mLockedFluidName")) != null) this.lockedFluid = new FluidStack(
             FluidRegistry.getFluid(aNBT.getString("mLockedFluidName")),
             aNBT.getInteger("mLockedFluidAmount"));
@@ -168,6 +176,7 @@ public class MTELargeNaquadahReactor extends TTMultiblockBase
     public void saveNBTData(NBTTagCompound aNBT) {
         aNBT.setInteger("mTimes", this.times);
         aNBT.setInteger("mbasicOutput", this.basicOutput);
+        if (activeFuel != null) aNBT.setTag("activeFuel", activeFuel.writeToNBT(new NBTTagCompound()));
         if (lockedFluid != null) {
             aNBT.setString(
                 "mLockedFluidName",
@@ -216,6 +225,7 @@ public class MTELargeNaquadahReactor extends TTMultiblockBase
                 mOutputFluids = new FluidStack[] {
                     CrackRecipeAdder.copyFluidWithAmount(tRecipe.mFluidOutputs[0], pall) };
                 basicOutput = tRecipe.mSpecialValue;
+                activeFuel = tRecipe.mFluidInputs[0];
                 times = pall;
                 lockedFluid = excitedInfo == null ? null : excitedInfo.getKey();
                 mMaxProgresstime = tRecipe.mDuration;
@@ -233,7 +243,9 @@ public class MTELargeNaquadahReactor extends TTMultiblockBase
                 // If there's no startRecipeProcessing, ME input hatch wouldn't work
                 startRecipeProcessing();
                 FluidStack[] input = getStoredFluids().toArray(new FluidStack[0]);
-                int time = 1;
+                activeCoolant = null;
+                activeExciter = null;
+                activeMultiplier = 1;
                 if (LiquidAirConsumptionPerSecond != 0
                     && !consumeFuel(Materials.LiquidAir.getFluid(LiquidAirConsumptionPerSecond), input)) {
                     this.mEUt = 0;
@@ -243,10 +255,13 @@ public class MTELargeNaquadahReactor extends TTMultiblockBase
                     return true;
                 }
                 int eff = consumeCoolant(input);
-                if (consumeFuel(lockedFluid, input)) time = times;
-                this.mEUt = basicOutput * eff * time / 100;
+                if (consumeFuel(lockedFluid, input)) {
+                    activeExciter = lockedFluid;
+                    activeMultiplier = times;
+                }
+                this.mEUt = basicOutput * eff * activeMultiplier / 100;
                 this.trueEff = eff;
-                this.trueOutput = (long) basicOutput * (long) eff * (long) time / 100;
+                this.trueOutput = (long) basicOutput * eff * activeMultiplier / 100;
                 endRecipeProcessing();
             }
             addAutoEnergy(trueOutput);
@@ -255,15 +270,26 @@ public class MTELargeNaquadahReactor extends TTMultiblockBase
     }
 
     @Override
-    public String[] getInfoData() {
-        String[] info = super.getInfoData();
-        info[4] = IGregTechDeviceInformation
-            .encode("gg.scanner.info.generator.generates", "§c" + formatNumber(Math.abs(this.trueOutput)) + "§r");
-        info[6] = IGregTechDeviceInformation.encode(
-            "GT5U.multiblock.problems.efficiency.fmt",
-            this.getIdealStatus() - this.getRepairStatus(),
-            trueEff + " %");
-        return info;
+    public void getInfoData(List<IChatComponent> info) {
+        final int start = info.size();
+        super.getInfoData(info);
+        // Swaps two of the base lines for this reactor's own output and efficiency.
+        if (info.size() > start + 6) {
+            info.set(
+                start + 4,
+                new ChatComponentTranslation(
+                    "gg.scanner.info.generator.generates",
+                    new ChatComponentNumber(Math.abs(this.trueOutput))
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED))));
+            info.set(
+                start + 6,
+                new ChatComponentTranslation(
+                    "GT5U.multiblock.problems.efficiency.fmt",
+                    new ChatComponentNumber(this.getIdealStatus() - this.getRepairStatus())
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.RED)),
+                    new ChatComponentNumber(trueEff).appendText(" %")
+                        .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.YELLOW))));
+        }
     }
 
     public boolean consumeFuel(FluidStack target, FluidStack[] input) {
@@ -302,6 +328,7 @@ public class MTELargeNaquadahReactor extends TTMultiblockBase
             for (FluidStack inFluid : input) {
                 if (inFluid != null && inFluid.isFluidEqual(tFluid) && inFluid.amount >= tFluid.amount) {
                     inFluid.amount -= tFluid.amount;
+                    activeCoolant = tFluid;
                     return fluidPair.getValue();
                 }
             }
@@ -430,6 +457,50 @@ public class MTELargeNaquadahReactor extends TTMultiblockBase
             env,
             false,
             true);
+    }
+
+    @Override
+    public boolean supportsSingleRecipeLocking() {
+        return false;
+    }
+
+    @Override
+    public boolean supportsPowerPanel() {
+        return false;
+    }
+
+    @Override
+    protected boolean useMui2() {
+        return true;
+    }
+
+    @Override
+    protected @NotNull MTELargeNaquadahReactorGui getGui() {
+        return new MTELargeNaquadahReactorGui(this);
+    }
+
+    public FluidStack getActiveFuel() {
+        return getBaseMetaTileEntity().isActive() ? activeFuel : null;
+    }
+
+    public long getCurrentOutput() {
+        return getBaseMetaTileEntity().isActive() ? trueOutput : 0L;
+    }
+
+    public int getCoolantEfficiency() {
+        return trueEff;
+    }
+
+    public int getActiveMultiplier() {
+        return activeMultiplier;
+    }
+
+    public FluidStack getActiveCoolant() {
+        return activeCoolant;
+    }
+
+    public FluidStack getActiveExciter() {
+        return activeExciter;
     }
 
     @Override

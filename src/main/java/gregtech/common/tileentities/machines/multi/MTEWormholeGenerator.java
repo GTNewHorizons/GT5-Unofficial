@@ -1,6 +1,5 @@
 package gregtech.common.tileentities.machines.multi;
 
-import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.lazy;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.transpose;
@@ -18,9 +17,9 @@ import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.lang.ref.Reference;
 import java.lang.ref.WeakReference;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -33,7 +32,11 @@ import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatComponentText;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.IChatComponent;
 import net.minecraft.util.MathHelper;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
@@ -45,6 +48,7 @@ import org.jetbrains.annotations.NotNull;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.MapMaker;
+import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -63,7 +67,6 @@ import gregtech.api.interfaces.IHatchElement;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
-import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.interfaces.tileentity.IHasWorldObjectAndCoords;
 import gregtech.api.metatileentity.MetaTileEntity;
@@ -1021,38 +1024,37 @@ public class MTEWormholeGenerator extends MTEEnhancedMultiBlockBase<MTEWormholeG
         return tt;
     }
 
-    private static String getLocalizedHatchName(int index) {
-        String unlocalizedName = "GT5U.infodata.wormhole_generator.hatch." + HATCH_NAMES[index].toLowerCase();
-        if (StatCollector.canTranslate(unlocalizedName)) {
-            return StatCollector.translateToLocal(unlocalizedName);
-        }
-        return HATCH_NAMES[index];
+    private static IChatComponent getLocalizedHatchName(int index) {
+        return new ChatComponentTranslation(
+            "GT5U.infodata.wormhole_generator.hatch." + HATCH_NAMES[index].toLowerCase(Locale.ROOT));
     }
 
     @Override
-    public String[] getInfoData() {
+    public void getInfoData(List<IChatComponent> data) {
 
-        List<String> data = new ArrayList<>(Arrays.asList(super.getInfoData()));
+        super.getInfoData(data);
 
-        data.add(EnumChatFormatting.STRIKETHROUGH + "-----------------------");
-        data.add("GT5U.infodata.wormhole_generator");
+        data.add(
+            new ChatComponentText("-----------------------")
+                .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.STRIKETHROUGH)));
+        data.add(new ChatComponentTranslation("GT5U.infodata.wormhole_generator"));
 
         if (mStructureBadGlassTier) {
-            data.add("GT5U.infodata.wormhole_generator.structure_error");
-            data.add("GT5U.infodata.wormhole_generator.bad_class_tier");
+            data.add(new ChatComponentTranslation("GT5U.infodata.wormhole_generator.structure_error"));
+            data.add(new ChatComponentTranslation("GT5U.infodata.wormhole_generator.bad_class_tier"));
         }
 
         if (mLink == null) {
-            data.add("GT5U.infodata.wormhole_generator.no_link");
+            data.add(new ChatComponentTranslation("GT5U.infodata.wormhole_generator.no_link"));
         } else {
             if (!mLink.isFormed()) {
-                data.add("GT5U.infodata.wormhole_generator.status.no_destination");
+                data.add(new ChatComponentTranslation("GT5U.infodata.wormhole_generator.status.no_destination"));
             } else {
                 if (mLink.mWormholeEnergy > 0) {
                     if (mLink.isActive()) {
-                        data.add("GT5U.infodata.wormhole_generator.status.active");
+                        data.add(new ChatComponentTranslation("GT5U.infodata.wormhole_generator.status.active"));
                     } else {
-                        data.add("GT5U.infodata.wormhole_generator.status.decaying");
+                        data.add(new ChatComponentTranslation("GT5U.infodata.wormhole_generator.status.decaying"));
                     }
                 } else {
                     boolean anyTransferable = false;
@@ -1067,21 +1069,23 @@ public class MTEWormholeGenerator extends MTEEnhancedMultiBlockBase<MTEWormholeG
                     }
 
                     if (anyTransferable) {
-                        data.add("GT5U.infodata.wormhole_generator.status.inactive");
+                        data.add(new ChatComponentTranslation("GT5U.infodata.wormhole_generator.status.inactive"));
                     } else {
-                        data.add("GT5U.infodata.wormhole_generator.status.no_energy");
+                        data.add(new ChatComponentTranslation("GT5U.infodata.wormhole_generator.status.no_energy"));
                     }
                 }
 
                 data.add(
-                    IGregTechDeviceInformation.encode(
+                    new ChatComponentTranslation(
                         "GT5U.infodata.wormhole_generator.diameter",
-                        formatNumber((long) (getWormholeDiameter(mLink.mWormholeEnergy)))));
+                        new ChatComponentNumber((long) (getWormholeDiameter(mLink.mWormholeEnergy)))
+                            .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.AQUA))));
 
                 data.add(
-                    IGregTechDeviceInformation.encode(
+                    new ChatComponentTranslation(
                         "GT5U.infodata.wormhole_generator.optimal_transfer_speed",
-                        formatNumber(mLink.mWormholeEnergy / 20)));
+                        new ChatComponentNumber(mLink.mWormholeEnergy / 20)
+                            .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.AQUA))));
             }
         }
 
@@ -1113,36 +1117,19 @@ public class MTEWormholeGenerator extends MTEEnhancedMultiBlockBase<MTEWormholeG
 
             // spotless:off
             if(inputHatch != null) {
-                data.add(IGregTechDeviceInformation.encode(
-                    "GT5U.infodata.wormhole_generator.transferred",
-                    getLocalizedHatchName(i),
-                    formatNumber(inputHatch.getAmperes()),
-                    VN[inputHatch.mTier],
-                    formatNumber(avgSend),
-                    formatNumber(avgSend / 20 / V[inputHatch.mTier]),
-                    formatNumber(avgSend > 0 ? avgReceiveOpposite / (double) avgSend * 100 : 0),
-                    formatNumber(SCAN_AVG_WINDOW)
-                ));
+                data.add(new ChatComponentTranslation("GT5U.infodata.wormhole_generator.transferred", getLocalizedHatchName(i), new ChatComponentNumber(inputHatch.getAmperes()), VN[inputHatch.mTier], new ChatComponentNumber(avgSend).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.AQUA)), new ChatComponentNumber(avgSend / 20 / V[inputHatch.mTier]).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.WHITE)), new ChatComponentNumber(avgSend > 0 ? avgReceiveOpposite / (double) avgSend * 100 : 0).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.WHITE)), new ChatComponentNumber(SCAN_AVG_WINDOW).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.WHITE))));
             } else if(outputHatch != null) {
-                data.add(IGregTechDeviceInformation.encode(
-                    "GT5U.infodata.wormhole_generator.received",
-                    getLocalizedHatchName(i),
-                    formatNumber(outputHatch.Amperes),
-                    VN[outputHatch.mTier],
-                    formatNumber(avgReceive),
-                    formatNumber(avgReceive / 20 / V[outputHatch.mTier]),
-                    formatNumber(avgSendOpposite > 0 ? avgReceive / (double) avgSendOpposite * 100 : 0),
-                    formatNumber(SCAN_AVG_WINDOW)
-                ));
+                data.add(new ChatComponentTranslation("GT5U.infodata.wormhole_generator.received", getLocalizedHatchName(i), new ChatComponentNumber(outputHatch.Amperes), VN[outputHatch.mTier], new ChatComponentNumber(avgReceive).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.AQUA)), new ChatComponentNumber(avgReceive / 20 / V[outputHatch.mTier]).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.WHITE)), new ChatComponentNumber(avgSendOpposite > 0 ? avgReceive / (double) avgSendOpposite * 100 : 0).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.WHITE)), new ChatComponentNumber(SCAN_AVG_WINDOW).setChatStyle(new ChatStyle().setColor(EnumChatFormatting.WHITE))));
             } else {
-                data.add(IGregTechDeviceInformation.encode("GT5U.infodata.wormhole_generator.not_present", getLocalizedHatchName(i)));
+                data.add(new ChatComponentTranslation("GT5U.infodata.wormhole_generator.not_present", getLocalizedHatchName(i)));
             }
             // spotless:on
         }
 
-        data.add(EnumChatFormatting.STRIKETHROUGH + "-----------------------");
+        data.add(
+            new ChatComponentText("-----------------------")
+                .setChatStyle(new ChatStyle().setColor(EnumChatFormatting.STRIKETHROUGH)));
 
-        return data.toArray(new String[0]);
     }
 
     @Override
