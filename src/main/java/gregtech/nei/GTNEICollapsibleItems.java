@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -19,16 +20,20 @@ import bartworks.common.tileentities.tiered.MTEEnergyDistributor;
 import bartworks.common.tileentities.tiered.MTEGiantOutputHatch;
 import bartworks.common.tileentities.tiered.MTEHumongousInputHatch;
 import bartworks.common.tileentities.tiered.MTERadioHatch;
+import bartworks.system.material.BWMetaGeneratedOres;
 import bartworks.system.material.WerkstoffLoader;
 import codechicken.nei.ItemStackSet;
 import codechicken.nei.api.API;
 import detrav.enums.IDDetraveMetaGeneratedTool01;
 import detrav.items.DetravMetaGeneratedTool01;
+import ggfab.items.SingleUseTool;
 import ggfab.mte.MTELinkedInputBus;
 import goodgenerator.blocks.tileEntity.GTMetaTileEntity.MTENeutronAccelerator;
 import goodgenerator.loader.Loaders;
 import gregtech.api.GregTechAPI;
 import gregtech.api.enums.ItemList;
+import gregtech.api.enums.Materials;
+import gregtech.api.enums.Mods;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ILocalizedMetaPipeEntity;
@@ -55,8 +60,12 @@ import gregtech.api.metatileentity.implementations.MTEItemPipe;
 import gregtech.api.metatileentity.implementations.MTETransformer;
 import gregtech.api.metatileentity.implementations.MTEWetTransformer;
 import gregtech.api.metatileentity.implementations.MTEWirelessEnergy;
+import gregtech.api.util.GTOreDictUnificator;
 import gregtech.api.util.GTUtility;
+import gregtech.common.blocks.GTBlockOre;
 import gregtech.common.items.IDMetaTool01;
+import gregtech.common.items.MetaGeneratedItem98;
+import gregtech.common.items.MetaGeneratedItem99;
 import gregtech.common.items.MetaGeneratedTool01;
 import gregtech.common.tileentities.automation.MTEChestBuffer;
 import gregtech.common.tileentities.automation.MTEFilter;
@@ -83,9 +92,14 @@ import gregtech.common.tileentities.storage.MTEQuantumChest;
 import gregtech.common.tileentities.storage.MTEQuantumTank;
 import gregtech.common.tileentities.storage.MTESuperChest;
 import gregtech.common.tileentities.storage.MTESuperTank;
+import gregtech.loaders.misc.GTBees;
+import gtPlusPlus.core.block.base.BlockBaseModular;
+import gtPlusPlus.core.block.base.BlockBaseOre;
 import gtPlusPlus.core.item.base.BaseItemComponent;
 import gtPlusPlus.core.item.base.ore.BaseOreComponent;
 import gtPlusPlus.core.item.crafting.ItemDummyResearch;
+import gtPlusPlus.core.item.general.spawn.ItemCustomSpawnEgg;
+import gtPlusPlus.xmod.forestry.bees.registry.GTPP_Bees;
 import gtPlusPlus.xmod.gregtech.api.enums.GregtechItemList;
 import gtPlusPlus.xmod.gregtech.api.metatileentity.implementations.MTEHatchChiselBus;
 import gtPlusPlus.xmod.gregtech.api.metatileentity.implementations.MTEHatchExtrusion;
@@ -110,6 +124,44 @@ import tectech.thing.metaTileEntity.hatch.MTEHatchWirelessMulti;
 
 final class GTNEICollapsibleItems {
 
+    private enum ExtendedGroup {
+
+        ORE,
+        FRAME,
+        METAL_BLOCK,
+        GRANITE_BLACK,
+        SPAWN_EGG,
+        BUCKET,
+        MOLD,
+        COMB,
+        DROP,
+        ITEM_CASING(OrePrefixes.itemCasing),
+        STICK(OrePrefixes.stick),
+        STICK_LONG(OrePrefixes.stickLong),
+        CELL(OrePrefixes.CELL_TYPES.toArray(new OrePrefixes[0])),
+        DUST_SMALL(OrePrefixes.dustSmall),
+        CRUSHED_PURIFIED(OrePrefixes.crushedPurified),
+        CRUSHED(OrePrefixes.crushed),
+        DUST(OrePrefixes.dust, OrePrefixes.dustTiny, OrePrefixes.dustImpure, OrePrefixes.dustPure),
+        TOOL_HEAD_SAW(OrePrefixes.toolHeadSaw),
+        INGOT_HOT(OrePrefixes.ingotHot),
+        INGOT(OrePrefixes.ingot),
+        PLATE_DENSE(OrePrefixes.plateDense),
+        PLATE(OrePrefixes.plate),
+        GEM_EXQUISITE(OrePrefixes.gemExquisite),
+        GEM_FLAWLESS(OrePrefixes.gemFlawless),
+        GEM_FLAWED(OrePrefixes.gemFlawed),
+        GEM_CHIPPED(OrePrefixes.gemChipped),
+        LENS(OrePrefixes.lens);
+
+        private final String id = "gregtech:" + name().toLowerCase(Locale.ROOT);
+        private final OrePrefixes[] prefixes;
+
+        ExtendedGroup(OrePrefixes... prefixes) {
+            this.prefixes = prefixes;
+        }
+    }
+
     private final Map<Object, ItemStackSet> groups = new LinkedHashMap<>();
 
     private GTNEICollapsibleItems() {}
@@ -118,12 +170,15 @@ final class GTNEICollapsibleItems {
         GTNEICollapsibleItems items = new GTNEICollapsibleItems();
         items.machines();
         items.materials();
+        items.materialBlocks();
         items.components();
         items.tools();
         items.addonItems();
-        for (ItemStackSet variants : items.groups.values()) {
-            if (variants.size() >= 2) API.addCollapsibleGroup(variants.values());
-        }
+        items.groups.forEach((key, variants) -> {
+            if (variants.size() < 2) return;
+            var registered = API.addCollapsibleGroup(variants.values());
+            if (key instanceof ExtendedGroup group) registered.setId(group.id);
+        });
     }
 
     private void add(Object key, ItemStack stack) {
@@ -162,25 +217,37 @@ final class GTNEICollapsibleItems {
             OrePrefixes.plateQuadruple,
             OrePrefixes.plateQuintuple,
             OrePrefixes.plateSuperdense);
+        Map<OrePrefixes, Object> keys = new LinkedHashMap<>();
+        for (OrePrefixes prefix : components) keys.put(prefix, prefix);
+        for (ExtendedGroup group : ExtendedGroup.values()) {
+            for (OrePrefixes prefix : group.prefixes) keys.put(prefix, group);
+        }
         for (Object item : Item.itemRegistry) {
             if (item instanceof MetaGeneratedItemX32 generated) {
                 for (ItemStack stack : variants(generated)) {
                     OrePrefixes prefix = generated.getOrePrefix(stack.getItemDamage());
-                    if (prefix != null && components.contains(prefix)) add(prefix, stack);
+                    addMaterial(keys, prefix, stack);
                 }
+            } else if (item instanceof ItemCustomSpawnEgg egg) {
+                variants(egg).forEach(stack -> add(ExtendedGroup.SPAWN_EGG, stack));
             } else if (item instanceof BaseItemComponent part) {
                 OrePrefixes prefix = part.componentType.getGtOrePrefix();
-                if (prefix == OrePrefixes.dustTiny || components.contains(prefix)) add(prefix, new ItemStack(part));
+                if (prefix == OrePrefixes.dustTiny) add(prefix, new ItemStack(part));
+                else addMaterial(keys, prefix, new ItemStack(part));
             } else if (item instanceof BaseOreComponent ore) {
                 switch (ore.componentType) {
+                    case CRUSHED -> add(ExtendedGroup.CRUSHED, new ItemStack(ore));
+                    case CRUSHEDPURIFIED -> add(ExtendedGroup.CRUSHED_PURIFIED, new ItemStack(ore));
                     case RAWORE -> add(OrePrefixes.rawOre, new ItemStack(ore));
                     case CRUSHEDCENTRIFUGED, DUSTIMPURE, DUSTPURE -> add(ore.componentType, new ItemStack(ore));
                     default -> {}
                 }
             }
         }
-        for (OrePrefixes prefix : components) {
-            variants(WerkstoffLoader.items.get(prefix)).forEach(stack -> add(prefix, stack));
+        variants(MetaGeneratedItem98.INSTANCE).forEach(stack -> add(ExtendedGroup.CELL, stack));
+        variants(MetaGeneratedItem99.INSTANCE).forEach(stack -> add(ExtendedGroup.CELL, stack));
+        for (OrePrefixes prefix : keys.keySet()) {
+            variants(WerkstoffLoader.items.get(prefix)).forEach(stack -> addMaterial(keys, prefix, stack));
         }
 
         blocks("gems", GregTechAPI.sBlockGem1, GregTechAPI.sBlockGem2, GregTechAPI.sBlockGem3);
@@ -189,7 +256,49 @@ final class GTNEICollapsibleItems {
         blocks("advancedCasings", WerkstoffLoader.BWBlockCasingsAdvanced);
     }
 
-    private void blocks(String key, Block... blocks) {
+    private void materialBlocks() {
+        for (Object entry : Block.blockRegistry) {
+            if (entry instanceof GTBlockOre || entry instanceof BWMetaGeneratedOres || entry instanceof BlockBaseOre) {
+                blocks(ExtendedGroup.ORE, (Block) entry);
+            } else if (entry instanceof BlockBaseModular block) {
+                switch (block.blockType) {
+                    case STANDARD -> blocks(ExtendedGroup.METAL_BLOCK, block);
+                    case FRAME -> blocks(ExtendedGroup.FRAME, block);
+                    case ORE -> blocks(ExtendedGroup.ORE, block);
+                }
+            }
+        }
+        blocks(ExtendedGroup.FRAME, GregTechAPI.sBlockFrames, GregTechAPI.sBlockFramesBW);
+        blocks(
+            ExtendedGroup.METAL_BLOCK,
+            WerkstoffLoader.BWBlocks,
+            GregTechAPI.sBlockMetal1,
+            GregTechAPI.sBlockMetal2,
+            GregTechAPI.sBlockMetal3,
+            GregTechAPI.sBlockMetal4,
+            GregTechAPI.sBlockMetal5,
+            GregTechAPI.sBlockMetal6,
+            GregTechAPI.sBlockMetal7,
+            GregTechAPI.sBlockMetal8,
+            GregTechAPI.sBlockMetal9,
+            GregTechAPI.sBlockMetal10);
+        for (ItemStack stack : variants(Item.getItemFromBlock(GregTechAPI.sBlockGranites))) {
+            if (GTOreDictUnificator.isItemStackInstanceOf(stack, OrePrefixes.stone.get(Materials.GraniteBlack))) {
+                add(ExtendedGroup.GRANITE_BLACK, stack);
+            }
+        }
+    }
+
+    private void addMaterial(Map<OrePrefixes, Object> keys, OrePrefixes prefix, ItemStack stack) {
+        Object key = keys.get(prefix);
+        if (key == null) return;
+        if (key == ExtendedGroup.CELL && GTOreDictUnificator.isItemStackInstanceOf(stack, "cellEmpty")) return;
+        if (key == ExtendedGroup.INGOT && (GTOreDictUnificator.isItemStackInstanceOf(stack, "itemRubber")
+            || GTOreDictUnificator.isItemStackInstanceOf(stack, OrePrefixes.ingot.get(Materials.Steeleaf)))) return;
+        add(key, stack);
+    }
+
+    private void blocks(Object key, Block... blocks) {
         for (Block block : blocks) {
             if (block != null) variants(Item.getItemFromBlock(block)).forEach(stack -> add(key, stack));
         }
@@ -212,6 +321,7 @@ final class GTNEICollapsibleItems {
 
         for (ItemList entry : ItemList.values()) {
             String name = entry.name();
+            if (name.startsWith("Shape_Mold_")) add(ExtendedGroup.MOLD, entry);
             if (name.startsWith("Coin_") || name.startsWith("Credit_Greg_")) add("coins", entry);
             if (name.startsWith("ThermosCan_") && entry != ItemList.ThermosCan_Empty) add("thermos", entry);
             if (name.startsWith("Ice_Cream_") && entry != ItemList.Ice_Cream_Trophy) add("iceCream", entry);
@@ -240,6 +350,21 @@ final class GTNEICollapsibleItems {
     }
 
     private void addonItems() {
+        if (GregtechItemList.PyrotheumBucket.hasBeenSet()) {
+            variants(GregtechItemList.PyrotheumBucket.getItem()).forEach(stack -> add(ExtendedGroup.BUCKET, stack));
+        }
+        for (SingleUseTool tool : SingleUseTool.values()) {
+            if (tool.mold.hasBeenSet()) add(ExtendedGroup.MOLD, tool.mold.get(1));
+        }
+        if (GregtechItemList.Laser_Lens_WoodsGlass.hasBeenSet()) {
+            add(ExtendedGroup.LENS, GregtechItemList.Laser_Lens_WoodsGlass.get(1));
+        }
+        if (Mods.Forestry.isModLoaded()) {
+            variants(GTBees.combs).forEach(stack -> add(ExtendedGroup.COMB, stack));
+            variants(GTPP_Bees.combs).forEach(stack -> add(ExtendedGroup.COMB, stack));
+            variants(GTBees.drop).forEach(stack -> add(ExtendedGroup.DROP, stack));
+            variants(GTPP_Bees.drop).forEach(stack -> add(ExtendedGroup.DROP, stack));
+        }
         for (ItemStack stack : variants(BioItemList.vanillaBioLabParts)) {
             switch (stack.getItemDamage()) {
                 case ItemLabParts.PETRI_DISH -> add("petriDishes", stack);
