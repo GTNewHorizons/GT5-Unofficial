@@ -11030,7 +11030,6 @@ gt.tooltip.industrial_crucible.type=Industrial Crucible
 gt.tooltip.industrial_crucible.controller=Front center, 2nd layer
 gt.tooltip.industrial_crucible.magic_casing=Magic Casing
 gt.tooltip.industrial_crucible.filter_casing=Essentia Filter Casing
-gt.tooltip.industrial_crucible.cell=Essentia Cell
 gt.tooltip.industrial_crucible.any_casing=Any Casing
 gt.tooltip.industrial_crucible.input_hatch=Essentia Input Hatch
 gt.tooltip.industrial_crucible.muffler=Top Center

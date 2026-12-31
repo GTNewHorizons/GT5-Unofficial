@@ -52,6 +52,7 @@ import gregtech.api.structure.error.StructureErrorRegistry;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.OverclockCalculator;
+import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.tileentities.MTEEssentiaInputHatch;
 import gregtech.loaders.postload.recipes.IndustrialCrucibleRecipes;
 import tectech.thing.metaTileEntity.multi.base.TTMultiblockBase;
@@ -113,11 +114,11 @@ public class MTEIndustrialCrucible extends TTMultiblockBase implements ISurvival
                     IndustrialCrucibleRecipes.BASE_DURATION_TICKS / 20.0,
                     "pollution",
                     POLLUTION_PER_CYCLE))
-            .beginVariableStructureBlock(5, 5, 5, 5, 9, 5, false)
+            .beginVariableStructureBlock(9, 9, 5, 9, 9, 9, false)
             .addController(translateToLocal("gt.tooltip.industrial_crucible.controller"))
             .addCasing(MIN_MAGIC_CASINGS + "+", translateToLocal("gt.tooltip.industrial_crucible.magic_casing"), false)
             .addCasing("16", translateToLocal("gt.tooltip.industrial_crucible.filter_casing"), false)
-            .addCasing("3-7", translateToLocal("gt.tooltip.industrial_crucible.cell"), true)
+            .addCasing("3-7", translateToLocal("essentiaCell.name"), true)
             .addCasing("4-20", translateToLocal("tile.blockCosmeticOpaque.2.name"), false)
             .addEnergyHatch("1+", translateToLocal("gt.tooltip.industrial_crucible.any_casing"), 1)
             .addMaintenanceHatch("1", translateToLocal("gt.tooltip.industrial_crucible.any_casing"), 1)
@@ -129,6 +130,7 @@ public class MTEIndustrialCrucible extends TTMultiblockBase implements ISurvival
                 translateToLocal("gt.tooltip.industrial_crucible.any_casing"),
                 1)
             .addMufflerHatch("1", translateToLocal("gt.tooltip.industrial_crucible.muffler"), 2)
+            .addSubChannel(GTStructureChannels.ESSENTIA_DIFFUSION_CELL)
             .toolTipFinisher("Роберт-_P0ZA_");
         return tt;
     }
@@ -140,16 +142,30 @@ public class MTEIndustrialCrucible extends TTMultiblockBase implements ISurvival
                 .addShape(
                     STRUCTURE_PIECE_BOTTOM,
                     transpose(
-                        new String[][] { { " M~M ", "MEEEM", "MEDEM", "MEEEM", " MMM " },
-                            { " MMM ", "MMMMM", "MMMMM", "MMMMM", " MMM " } }))
+                        // spotless:off
+                        new String[][] {
+                            {"         "," B     B ","   M~M   ","  MEEEM  ","  MEDEM  ","  MEEEM  ","   MMM   "," B     B ","         "},
+                            {"         "," A     A ","   MMM   ","  MMMMM  ","  MMMMM  ","  MMMMM  ","   MMM   "," A     A ","         "},
+                            {"  SSSSS  "," AAAAAAA ","SAAAAAAAS","SAAAAAAAS","SAAAAAAAS","SAAAAAAAS","SAAAAAAAS"," AAAAAAA ","  SSSSS  "}}
+                        // spotless:on
+                    ))
                 .addShape(
                     STRUCTURE_PIECE_MIDDLE,
-                    transpose(new String[][] { { " MWM ", "M---M", "W-D-W", "M---M", " MWM " } }))
+                    transpose(
+                        // spotless:off
+                        new String[][] {
+                            {"         ","         ","   MWM   ", "  M---M  ", "  W-D-W  ", "  M---M  ", "   MWM   ","         ","         "}}
+                        // spotless:on
+                    ))
                 .addShape(
                     STRUCTURE_PIECE_TOP,
                     transpose(
-                        new String[][] { { "  M  ", " MMM ", "MMHMM", " MMM ", "  M  " },
-                            { " MMM ", "MEEEM", "MEDEM", "MEEEM", " MMM " } }))
+                        // spotless:off
+                        new String[][] {
+                            {"         ","         ","    M    ", "   MMM   ", "  MMHMM  ", "   MMM   ", "    M    ","         ","         "},
+                            {"         ","         ","   MMM   ", "  MEEEM  ", "  MEDEM  ", "  MEEEM  ", "   MMM   ","         ","         "}}
+                        // spotless:on
+                    ))
                 .addElement(
                     'M',
                     ofChain(
@@ -173,16 +189,20 @@ public class MTEIndustrialCrucible extends TTMultiblockBase implements ISurvival
                         .build())
                 .addElement(
                     'D',
-                    ofBlocksTiered(
-                        (block, meta) -> block == Loaders.essentiaCell ? meta : null,
-                        ImmutableList.of(
-                            Pair.of(Loaders.essentiaCell, 0),
-                            Pair.of(Loaders.essentiaCell, 1),
-                            Pair.of(Loaders.essentiaCell, 2),
-                            Pair.of(Loaders.essentiaCell, 3)),
-                        -1,
-                        (t, meta) -> t.cellTier = meta,
-                        t -> t.cellTier))
+                    GTStructureChannels.ESSENTIA_DIFFUSION_CELL.use(
+                        ofBlocksTiered(
+                            (block, meta) -> block == Loaders.essentiaCell ? meta : null,
+                            ImmutableList.of(
+                                Pair.of(Loaders.essentiaCell, 0),
+                                Pair.of(Loaders.essentiaCell, 1),
+                                Pair.of(Loaders.essentiaCell, 2),
+                                Pair.of(Loaders.essentiaCell, 3)),
+                            -1,
+                            (t, meta) -> t.cellTier = meta,
+                            t -> t.cellTier)))
+                .addElement('S', ofBlock(ConfigBlocks.blockSlabStone, 0))
+                .addElement('A', ofBlock(ConfigBlocks.blockCosmeticSolid, 6))
+                .addElement('B', ofBlock(ConfigBlocks.blockCosmeticSolid, 7))
                 .build();
         }
         return STRUCTURE_DEFINITION;
@@ -195,10 +215,10 @@ public class MTEIndustrialCrucible extends TTMultiblockBase implements ISurvival
         this.currentLength = 0;
         this.maxParallel = 0;
 
-        if (!checkPiece(STRUCTURE_PIECE_BOTTOM, 2, 0, 0, errors)) return;
+        if (!checkPiece(STRUCTURE_PIECE_BOTTOM, 4, 0, 2, errors)) return;
 
         int middleLen = 0;
-        while (middleLen < MAX_MIDDLE_LENGTH && checkPiece(STRUCTURE_PIECE_MIDDLE, 2, 1 + middleLen, 0, errors)) {
+        while (middleLen < MAX_MIDDLE_LENGTH && checkPiece(STRUCTURE_PIECE_MIDDLE, 4, 1 + middleLen, 2, errors)) {
             middleLen++;
         }
         errors.clear();
@@ -207,7 +227,7 @@ public class MTEIndustrialCrucible extends TTMultiblockBase implements ISurvival
             return;
         }
 
-        if (!checkPiece(STRUCTURE_PIECE_TOP, 2, middleLen + 2, 0, errors)) return;
+        if (!checkPiece(STRUCTURE_PIECE_TOP, 4, middleLen + 2, 2, errors)) return;
         checkCasingMin(errors, casingCount, MIN_MAGIC_CASINGS);
         checkOneMaintenanceHatch(errors);
         checkOneMufflerHatch(errors);
@@ -221,21 +241,21 @@ public class MTEIndustrialCrucible extends TTMultiblockBase implements ISurvival
 
     @Override
     public void construct(ItemStack stackSize, boolean hintsOnly) {
-        buildPiece(STRUCTURE_PIECE_BOTTOM, stackSize, hintsOnly, 2, 0, 0);
+        buildPiece(STRUCTURE_PIECE_BOTTOM, stackSize, hintsOnly, 4, 0, 2);
         int len = stackSize.stackSize;
         if (len < MIN_MIDDLE_LENGTH) len = MIN_MIDDLE_LENGTH;
         if (len > MAX_MIDDLE_LENGTH) len = MAX_MIDDLE_LENGTH;
 
         for (int i = 0; i < len; i++) {
-            buildPiece(STRUCTURE_PIECE_MIDDLE, stackSize, hintsOnly, 2, 1 + i, 0);
+            buildPiece(STRUCTURE_PIECE_MIDDLE, stackSize, hintsOnly, 4, 1 + i, 2);
         }
-        buildPiece(STRUCTURE_PIECE_TOP, stackSize, hintsOnly, 2, len + 2, 0);
+        buildPiece(STRUCTURE_PIECE_TOP, stackSize, hintsOnly, 4, len + 2, 2);
     }
 
     @Override
     public int survivalConstruct(ItemStack stackSize, int elementBudget, ISurvivalBuildEnvironment env) {
         if (mMachine) return -1;
-        int built = survivalBuildPiece(STRUCTURE_PIECE_BOTTOM, stackSize, 2, 0, 0, elementBudget, env, false, true);
+        int built = survivalBuildPiece(STRUCTURE_PIECE_BOTTOM, stackSize, 4, 0, 2, elementBudget, env, false, true);
         if (built >= 0) return built;
 
         int len = stackSize.stackSize;
@@ -243,10 +263,10 @@ public class MTEIndustrialCrucible extends TTMultiblockBase implements ISurvival
         if (len > MAX_MIDDLE_LENGTH) len = MAX_MIDDLE_LENGTH;
 
         for (int i = 0; i < len; i++) {
-            built = survivalBuildPiece(STRUCTURE_PIECE_MIDDLE, stackSize, 2, 1 + i, 0, elementBudget, env, false, true);
+            built = survivalBuildPiece(STRUCTURE_PIECE_MIDDLE, stackSize, 4, 1 + i, 2, elementBudget, env, false, true);
             if (built >= 0) return built;
         }
-        return survivalBuildPiece(STRUCTURE_PIECE_TOP, stackSize, 2, len + 2, 0, elementBudget, env, false, true);
+        return survivalBuildPiece(STRUCTURE_PIECE_TOP, stackSize, 4, len + 2, 2, elementBudget, env, false, true);
     }
 
     @Override
