@@ -137,7 +137,7 @@ import gregtech.loaders.postload.RecyclerBlacklistLoader;
 import gregtech.loaders.postload.ScannerHandlerLoader;
 import gregtech.loaders.postload.ScrapboxDropLoader;
 import gregtech.loaders.postload.recipes.BECRecipes;
-import gregtech.loaders.postload.recipes.IndustrialCrucibleRecipes;
+import gregtech.loaders.postload.recipes.IndustrialThaumatoriumRecipes;
 import gregtech.loaders.preload.GTPreLoad;
 import gregtech.loaders.preload.LoaderCircuitBehaviors;
 import gregtech.loaders.preload.LoaderGTBlockFluid;
@@ -546,7 +546,7 @@ public class GTMod {
             GTForestryCompat.registerExtraBeesMutatorItems();
         }
 
-        if (Mods.Thaumcraft.isModLoaded()) IndustrialCrucibleRecipes.init();
+        if (Mods.Thaumcraft.isModLoaded()) IndustrialThaumatoriumRecipes.init();
 
         AE2Compat.onPostInit();
 
@@ -623,7 +623,7 @@ public class GTMod {
     @Mod.EventHandler
     public void onLoadComplete(FMLLoadCompleteEvent event) {
         proxy.onLoadComplete(event);
-        if (Mods.Thaumcraft.isModLoaded()) IndustrialCrucibleRecipes.loadRecipesFromThaumcraft();
+        if (Mods.Thaumcraft.isModLoaded()) IndustrialThaumatoriumRecipes.loadRecipesFromThaumcraft();
         new BECRecipes().runLateRecipes();
         for (Runnable tRunnable : GregTechAPI.sGTCompleteLoad) {
             tRunnable.run();

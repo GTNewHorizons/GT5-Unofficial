@@ -34,12 +34,12 @@ import thaumcraft.api.research.ResearchItem;
 import thaumcraft.api.research.ResearchPage;
 import thaumcraft.common.config.ConfigBlocks;
 
-public class IndustrialCrucibleRecipes {
+public class IndustrialThaumatoriumRecipes {
 
     public static final int BASE_DURATION_TICKS = 120;
 
-    public static final RecipeMap<RecipeMapBackend> crucibleRecipes = RecipeMapBuilder
-        .of("gt.recipe.industrial_crucible")
+    public static final RecipeMap<RecipeMapBackend> thaumatoriumRecipes = RecipeMapBuilder
+        .of("gt.recipe.industrial_thaumatorium")
         .maxIO(12, 1, 0, 0)
         .build();
 
@@ -80,7 +80,7 @@ public class IndustrialCrucibleRecipes {
     }
 
     private static void initMachineRecipes() {
-        AspectList crucibleAspects = new AspectList().add(Aspect.MECHANISM, 256)
+        AspectList thaumatoriumAspects = new AspectList().add(Aspect.MECHANISM, 256)
             .add(Aspect.MAGIC, 256)
             .add(Aspect.FIRE, 256)
             .add(Aspect.WATER, 256)
@@ -91,18 +91,18 @@ public class IndustrialCrucibleRecipes {
         ItemStack rotorKnightmetal = GTOreDictUnificator.get(OrePrefixes.rotor, Materials.Knightmetal, 1L);
         ItemStack mnemonicMatrix = new ItemStack(ConfigBlocks.blockMetalDevice, 1, 12);
 
-        ItemStack[] crucibleItems = new ItemStack[] { circuitIV, circuitIV, circuitIV, circuitIV,
+        ItemStack[] thaumatoriumItems = new ItemStack[] { circuitIV, circuitIV, circuitIV, circuitIV,
             new ItemStack(ConfigBlocks.blockMetalDevice, 1, 0), ItemList.Electric_Pump_IV.get(1), rotorKnightmetal,
             new ItemStack(ConfigBlocks.blockCrystal, 1, 2), new ItemStack(ConfigBlocks.blockStoneDevice, 1, 12),
             mnemonicMatrix, mnemonicMatrix, mnemonicMatrix, mnemonicMatrix };
 
         InfusionRecipe controllerRecipe = ThaumcraftApi.addInfusionCraftingRecipe(
-            "RESEARCH_IC",
-            ItemList.IndustrialCrucible.get(1),
+            "RESEARCH_INDUSTRIAL_THAUMATORIUM",
+            ItemList.IndustrialThaumatorium.get(1),
             20,
-            crucibleAspects,
+            thaumatoriumAspects,
             ItemList.Casing_Pipe_TungstenSteel.get(1),
-            crucibleItems);
+            thaumatoriumItems);
 
         AspectList hatchAspects = new AspectList().add(Aspect.MECHANISM, 64)
             .add(Aspect.WATER, 128)
@@ -114,7 +114,7 @@ public class IndustrialCrucibleRecipes {
             ItemList.Electric_Pump_HV.get(1) };
 
         InfusionRecipe hatchRecipe = ThaumcraftApi.addInfusionCraftingRecipe(
-            "RESEARCH_IC",
+            "RESEARCH_INDUSTRIAL_THAUMATORIUM",
             ItemList.EssentiaInputHatch.get(1),
             6,
             hatchAspects,
@@ -128,23 +128,23 @@ public class IndustrialCrucibleRecipes {
             .add(Aspect.FIRE, 4)
             .add(Aspect.ORDER, 4);
 
-        ResearchItem icResearch = new ResearchItem(
-            "RESEARCH_IC",
+        ResearchItem thaumatoriumResearch = new ResearchItem(
+            "RESEARCH_INDUSTRIAL_THAUMATORIUM",
             "ARTIFICE",
             researchAspects,
             -19,
             3,
             5,
-            ItemList.IndustrialCrucible.get(1));
+            ItemList.IndustrialThaumatorium.get(1));
 
-        icResearch.setParents("ESSENTIA_SMELTERY");
+        thaumatoriumResearch.setParents("ESSENTIA_SMELTERY");
 
-        icResearch.setPages(
-            new ResearchPage("tc.research_page.RESEARCH_IC.1"),
+        thaumatoriumResearch.setPages(
+            new ResearchPage("tc.research_page.RESEARCH_INDUSTRIAL_THAUMATORIUM.1"),
             new ResearchPage(controllerRecipe),
             new ResearchPage(hatchRecipe));
 
-        icResearch.registerResearchItem();
+        thaumatoriumResearch.registerResearchItem();
     }
 
     public static void loadRecipesFromThaumcraft() {
@@ -208,7 +208,7 @@ public class IndustrialCrucibleRecipes {
             }
             ItemStack[][] alternatives = new ItemStack[neiInputs.size()][];
             alternatives[0] = info.catalysts;
-            crucibleRecipes.addRecipe(
+            thaumatoriumRecipes.addRecipe(
                 new GTRecipe_WithAlt(
                     false,
                     neiInputs.toArray(new ItemStack[0]),

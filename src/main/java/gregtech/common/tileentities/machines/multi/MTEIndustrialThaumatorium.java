@@ -54,13 +54,13 @@ import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.OverclockCalculator;
 import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.tileentities.MTEEssentiaInputHatch;
-import gregtech.loaders.postload.recipes.IndustrialCrucibleRecipes;
+import gregtech.loaders.postload.recipes.IndustrialThaumatoriumRecipes;
 import tectech.thing.metaTileEntity.multi.base.TTMultiblockBase;
 import thaumcraft.common.config.ConfigBlocks;
 import thaumic.tinkerer.common.item.ItemShareBook;
 
 @IMetaTileEntity.SkipGenerateDescription
-public class MTEIndustrialCrucible extends TTMultiblockBase implements ISurvivalConstructable {
+public class MTEIndustrialThaumatorium extends TTMultiblockBase implements ISurvivalConstructable {
 
     public ArrayList<MTEEssentiaInputHatch> essentiaHatches = new ArrayList<>();
 
@@ -74,7 +74,7 @@ public class MTEIndustrialCrucible extends TTMultiblockBase implements ISurvival
     private static final int VIS_PER_CRAFT = 50;
     private static final int POLLUTION_PER_CYCLE = 2200;
 
-    private IStructureDefinition<MTEIndustrialCrucible> STRUCTURE_DEFINITION = null;
+    private IStructureDefinition<MTEIndustrialThaumatorium> STRUCTURE_DEFINITION = null;
 
     private int ignisCentiVis = 0;
     private int ordoCentiVis = 0;
@@ -85,51 +85,54 @@ public class MTEIndustrialCrucible extends TTMultiblockBase implements ISurvival
     protected int currentLength = 0;
     protected int maxParallel = 0;
 
-    public MTEIndustrialCrucible(int id, String name, String regionalName) {
+    public MTEIndustrialThaumatorium(int id, String name, String regionalName) {
         super(id, name, regionalName);
     }
 
-    public MTEIndustrialCrucible(String name) {
+    public MTEIndustrialThaumatorium(String name) {
         super(name);
     }
 
     @Override
     public IMetaTileEntity newMetaEntity(IGregTechTileEntity tileEntity) {
-        return new MTEIndustrialCrucible(this.mName);
+        return new MTEIndustrialThaumatorium(this.mName);
     }
 
     @Override
     public RecipeMap<?> getRecipeMap() {
-        return IndustrialCrucibleRecipes.crucibleRecipes;
+        return IndustrialThaumatoriumRecipes.thaumatoriumRecipes;
     }
 
     @Override
     public MultiblockTooltipBuilder createTooltip() {
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(translateToLocal("gt.tooltip.industrial_crucible.type"))
+        tt.addMachineType(translateToLocal("gt.tooltip.industrial_thaumatorium.type"))
             .addMarkdown(
-                new ResourceLocation("gregtech", "industrial-crucible"),
+                new ResourceLocation("gregtech", "industrial-thaumatorium"),
                 Map.of(
                     "duration",
-                    IndustrialCrucibleRecipes.BASE_DURATION_TICKS / 20.0,
+                    IndustrialThaumatoriumRecipes.BASE_DURATION_TICKS / 20.0,
                     "pollution",
                     POLLUTION_PER_CYCLE))
             .beginVariableStructureBlock(9, 9, 5, 9, 9, 9, false)
-            .addController(translateToLocal("gt.tooltip.industrial_crucible.controller"))
-            .addCasing(MIN_MAGIC_CASINGS + "+", translateToLocal("gt.tooltip.industrial_crucible.magic_casing"), false)
-            .addCasing("16", translateToLocal("gt.tooltip.industrial_crucible.filter_casing"), false)
+            .addController(translateToLocal("gt.tooltip.industrial_thaumatorium.controller"))
+            .addCasing(
+                MIN_MAGIC_CASINGS + "+",
+                translateToLocal("gt.tooltip.industrial_thaumatorium.magic_casing"),
+                false)
+            .addCasing("16", translateToLocal("gt.tooltip.industrial_thaumatorium.filter_casing"), false)
             .addCasing("3-7", translateToLocal("essentiaCell.name"), true)
             .addCasing("4-20", translateToLocal("tile.blockCosmeticOpaque.2.name"), false)
-            .addEnergyHatch("1+", translateToLocal("gt.tooltip.industrial_crucible.any_casing"), 1)
-            .addMaintenanceHatch("1", translateToLocal("gt.tooltip.industrial_crucible.any_casing"), 1)
-            .addInputBus("1+", translateToLocal("gt.tooltip.industrial_crucible.any_casing"), 1)
-            .addOutputBus("1+", translateToLocal("gt.tooltip.industrial_crucible.any_casing"), 1)
+            .addEnergyHatch("1+", translateToLocal("gt.tooltip.industrial_thaumatorium.any_casing"), 1)
+            .addMaintenanceHatch("1", translateToLocal("gt.tooltip.industrial_thaumatorium.any_casing"), 1)
+            .addInputBus("1+", translateToLocal("gt.tooltip.industrial_thaumatorium.any_casing"), 1)
+            .addOutputBus("1+", translateToLocal("gt.tooltip.industrial_thaumatorium.any_casing"), 1)
             .addMiscHatch(
                 "1+",
-                translateToLocal("gt.tooltip.industrial_crucible.input_hatch"),
-                translateToLocal("gt.tooltip.industrial_crucible.any_casing"),
+                translateToLocal("gt.tooltip.industrial_thaumatorium.input_hatch"),
+                translateToLocal("gt.tooltip.industrial_thaumatorium.any_casing"),
                 1)
-            .addMufflerHatch("1", translateToLocal("gt.tooltip.industrial_crucible.muffler"), 2)
+            .addMufflerHatch("1", translateToLocal("gt.tooltip.industrial_thaumatorium.muffler"), 2)
             .addSubChannel(GTStructureChannels.ESSENTIA_DIFFUSION_CELL)
             .toolTipFinisher("Роберт-_P0ZA_");
         return tt;
@@ -138,7 +141,7 @@ public class MTEIndustrialCrucible extends TTMultiblockBase implements ISurvival
     @Override
     public IStructureDefinition<? extends TTMultiblockBase> getStructure_EM() {
         if (STRUCTURE_DEFINITION == null) {
-            STRUCTURE_DEFINITION = StructureDefinition.<MTEIndustrialCrucible>builder()
+            STRUCTURE_DEFINITION = StructureDefinition.<MTEIndustrialThaumatorium>builder()
                 .addShape(
                     STRUCTURE_PIECE_BOTTOM,
                     transpose(
@@ -169,12 +172,13 @@ public class MTEIndustrialCrucible extends TTMultiblockBase implements ISurvival
                 .addElement(
                     'M',
                     ofChain(
-                        buildHatchAdder(MTEIndustrialCrucible.class).atLeast(InputBus, OutputBus, Maintenance, Energy)
+                        buildHatchAdder(MTEIndustrialThaumatorium.class)
+                            .atLeast(InputBus, OutputBus, Maintenance, Energy)
                             .casingIndex(CASING_INDEX)
                             .hint(1)
                             .build(),
                         ofSpecificTileAdder(
-                            MTEIndustrialCrucible::addNormalEssentiaHatch,
+                            MTEIndustrialThaumatorium::addNormalEssentiaHatch,
                             MTEEssentiaInputHatch.class,
                             ItemList.EssentiaInputHatch.getBlock(),
                             0),
@@ -183,7 +187,7 @@ public class MTEIndustrialCrucible extends TTMultiblockBase implements ISurvival
                 .addElement('W', ofBlock(ConfigBlocks.blockCosmeticOpaque, 2))
                 .addElement(
                     'H',
-                    buildHatchAdder(MTEIndustrialCrucible.class).atLeast(Muffler)
+                    buildHatchAdder(MTEIndustrialThaumatorium.class).atLeast(Muffler)
                         .casingIndex(CASING_INDEX)
                         .hint(2)
                         .build())
@@ -280,22 +284,23 @@ public class MTEIndustrialCrucible extends TTMultiblockBase implements ISurvival
 
         ItemStack tome = mInventory[1];
         if (tome == null || !Mods.ThaumicTinkerer.isModLoaded() || !(tome.getItem() instanceof ItemShareBook)) {
-            return SimpleCheckRecipeResult.ofFailure("ic.no_tome");
+            return SimpleCheckRecipeResult.ofFailure("industrial_thaumatorium.no_tome");
         }
         String bookOwner = null;
         if (tome.hasTagCompound() && tome.getTagCompound()
             .hasKey("player"))
             bookOwner = tome.getTagCompound()
                 .getString("player");
-        if (bookOwner == null || bookOwner.isEmpty()) return SimpleCheckRecipeResult.ofFailure("ic.no_tome");
+        if (bookOwner == null || bookOwner.isEmpty())
+            return SimpleCheckRecipeResult.ofFailure("industrial_thaumatorium.no_tome");
 
         int circuit = 0;
         for (ItemStack item : inputs) {
             if (ItemList.Circuit_Integrated.isStackEqual(item, true, true)) circuit = item.getItemDamage();
         }
 
-        IndustrialCrucibleRecipes.CrucibleRecipeInfo info = null;
-        for (IndustrialCrucibleRecipes.CrucibleRecipeInfo r : IndustrialCrucibleRecipes.CRUCIBLE_RECIPES) {
+        IndustrialThaumatoriumRecipes.CrucibleRecipeInfo info = null;
+        for (IndustrialThaumatoriumRecipes.CrucibleRecipeInfo r : IndustrialThaumatoriumRecipes.CRUCIBLE_RECIPES) {
             if (r.circuitID != circuit) continue;
             for (ItemStack item : inputs) {
                 if (r.matchesCatalyst(item)) {
@@ -310,12 +315,12 @@ public class MTEIndustrialCrucible extends TTMultiblockBase implements ISurvival
 
         if (info.researchKey != null && !info.researchKey.isEmpty()) {
             if (!thaumcraft.api.ThaumcraftApiHelper.isResearchComplete(bookOwner, info.researchKey)) {
-                return SimpleCheckRecipeResult.ofFailure("ic.missing_research");
+                return SimpleCheckRecipeResult.ofFailure("industrial_thaumatorium.missing_research");
             }
         }
 
         if (ignisCentiVis < VIS_PER_CRAFT || ordoCentiVis < VIS_PER_CRAFT || aquaCentiVis < VIS_PER_CRAFT)
-            return SimpleCheckRecipeResult.ofFailure("ic.no_vis");
+            return SimpleCheckRecipeResult.ofFailure("industrial_thaumatorium.no_vis");
 
         int maxP = Math.max(1, this.maxParallel);
         int totalCat = 0;
@@ -327,7 +332,8 @@ public class MTEIndustrialCrucible extends TTMultiblockBase implements ISurvival
         for (Map.Entry<thaumcraft.api.aspects.Aspect, Integer> entry : info.aspects.aspects.entrySet()) {
             int totalE = 0;
             for (MTEEssentiaInputHatch h : essentiaHatches) totalE += h.containerContains(entry.getKey());
-            if (totalE < entry.getValue()) return SimpleCheckRecipeResult.ofFailure("ic.no_aspects");
+            if (totalE < entry.getValue())
+                return SimpleCheckRecipeResult.ofFailure("industrial_thaumatorium.no_aspects");
             crafts = Math.min(crafts, totalE / entry.getValue());
         }
 
@@ -371,7 +377,7 @@ public class MTEIndustrialCrucible extends TTMultiblockBase implements ISurvival
 
         OverclockCalculator calculator = new OverclockCalculator().setRecipeEUt(VP[HV])
             .setEUt(getMaxInputEu())
-            .setDuration(IndustrialCrucibleRecipes.BASE_DURATION_TICKS)
+            .setDuration(IndustrialThaumatoriumRecipes.BASE_DURATION_TICKS)
             .calculate();
 
         this.lEUt = -calculator.getConsumption();
