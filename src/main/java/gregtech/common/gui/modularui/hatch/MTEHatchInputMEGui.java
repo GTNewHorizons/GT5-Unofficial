@@ -1,6 +1,7 @@
 package gregtech.common.gui.modularui.hatch;
 
 import static gregtech.api.modularui2.GTGuis.createPopUpPanel;
+import static gregtech.api.util.GTTooltipDataCache.getAllLines;
 import static gregtech.common.tileentities.machines.MTEHatchInputME.SLOT_COUNT;
 
 import java.text.MessageFormat;
@@ -181,10 +182,7 @@ public class MTEHatchInputMEGui extends MTEHatchBaseGui<MTEHatchInputME> {
             .setEnabledIf(b -> machine.autoPullAvailable)
             .overlay(true, GTGuiTextures.OVERLAY_BUTTON_AUTOPULL_ME)
             .overlay(false, GTGuiTextures.OVERLAY_BUTTON_AUTOPULL_ME_DISABLED)
-            .tooltip(t -> {
-                t.addLine(IKey.lang("GT5U.machines.stocking_hatch.auto_pull.tooltip.1"));
-                t.addLine(IKey.lang("GT5U.machines.stocking_hatch.auto_pull.tooltip.2"));
-            }));
+            .tooltip(t -> { t.addStringLines(getAllLines("GT5U.machines.stocking_hatch.auto_pull.tooltip")); }));
 
         // arrow
         mainColumn.child(

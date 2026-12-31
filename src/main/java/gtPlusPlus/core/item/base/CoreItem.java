@@ -1,6 +1,7 @@
 package gtPlusPlus.core.item.base;
 
 import static gregtech.api.enums.Mods.GTPlusPlus;
+import static gregtech.api.util.GTTooltipDataCache.getAllLines;
 
 import java.util.List;
 
@@ -10,6 +11,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.EnumRarity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 
 import cpw.mods.fml.common.registry.GameRegistry;
@@ -50,13 +52,8 @@ public class CoreItem extends Item {
     @Override
     public void addInformation(final ItemStack stack, final EntityPlayer aPlayer, final List<String> list,
         final boolean adv) {
-        for (int i = 0;; i++) {
-            String tooltip = GTLanguageManager
-                .getTranslation("gtplusplus." + this.getUnlocalizedName() + ".tooltip" + "." + i);
-            if (!("gtplusplus." + this.getUnlocalizedName() + ".tooltip" + "." + i).equals(tooltip)) {
-                list.add(tooltip);
-            } else break;
-        }
+        String key = "gtplusplus." + this.getUnlocalizedName() + ".tooltip";
+        list.addAll(getAllLines(StatCollector.canTranslate(key) ? key : key + ".0"));
     }
 
     @Override
@@ -104,10 +101,10 @@ public class CoreItem extends Item {
     }
 
     public void setItemDescription(String[] description) {
-        for (int i = 0; i < description.length; i++) {
+        if (description.length > 0) {
             GTLanguageManager.addStringLocalization(
-                "gtplusplus." + this.getUnlocalizedName() + ".tooltip" + "." + i,
-                description[i]);
+                "gtplusplus." + this.getUnlocalizedName() + ".tooltip" + (description.length == 1 ? ".0" : ""),
+                String.join("\\n", description));
         }
     }
 }

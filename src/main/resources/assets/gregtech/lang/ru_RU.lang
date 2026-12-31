@@ -1687,28 +1687,19 @@ item.GTPP.air_filter.name=Воздушный фильтр
 item.GTPP.air_filter.name.t1=Воздушный фильтр [Тир 1]
 item.GTPP.air_filter.name.t2=Воздушный фильтр [Тир 2]
 
-GTPP.tooltip.air_filter.0=Воздушный фильтр для восстановления атмосферы.
-GTPP.tooltip.air_filter.1=%d/%d использований осталось.
+GTPP.tooltip.air_filter=Воздушный фильтр для восстановления атмосферы.\n%d/%d использований осталось.
 
 # Fish trap
-GTPP.tooltip.fish_trap.0=Эта ловушка ловит рыбу быстрее, если её окружает больше блоков воды
-GTPP.tooltip.fish_trap.1=Также может быть размещен рядом с 4-мя другими рыболовными ловушками.
-GTPP.tooltip.fish_trap.2=Требует как минимум две стороны, соприкасающиеся с водой
-GTPP.tooltip.fish_trap.3=Вероятность получения тройной добычи составляет 1/1000.
+GTPP.tooltip.fish_trap=Эта ловушка ловит рыбу быстрее, если её окружает больше блоков воды\nТакже может быть размещен рядом с 4-мя другими рыболовными ловушками.\nТребует как минимум две стороны, соприкасающиеся с водой\nВероятность получения тройной добычи составляет 1/1000.
 
 # Circuit Table
-GTPP.tooltip.circuit_table.0=Простая конфигурация схемы
-GTPP.tooltip.circuit_table.1=Измените настройки по умолчанию с помощью отвёртки
-GTPP.tooltip.circuit_table.2=По умолчанию используется для выбора слота для автоматической вставки.
+GTPP.tooltip.circuit_table=Простая конфигурация схемы\nИзмените настройки по умолчанию с помощью отвёртки\nПо умолчанию используется для выбора слота для автоматической вставки.
 
 # Decayables Chest
-GTPP.tooltip.decayables_chest.0=Ящик, в котором хранятся радиоактивные материалы
-GTPP.tooltip.decayables_chest.1=Предметы, которые разлагаются, будут тикать, пока они находятся внутри
-GTPP.tooltip.decayables_chest.2=Поставьте с помощью ПКМ
+GTPP.tooltip.decayables_chest=Ящик, в котором хранятся радиоактивные материалы\nПредметы, которые разлагаются, будут тикать, пока они находятся внутри\nПоставьте с помощью ПКМ
 
 # Volumetric Flask Setter
-GTPP.tooltip.volumetric_flask_setter.0=Простая конфигурация колбы
-GTPP.tooltip.volumetric_flask_setter.1=Настройте входной слот по умолчанию с помощью отвёртки
+GTPP.tooltip.volumetric_flask_setter=Простая конфигурация колбы\nНастройте входной слот по умолчанию с помощью отвёртки
 
 # Tin Foil Hat
 GTPP.tooltip.tin_foil_hat=Защита DoomSquirter от космической радиации!\nОбщая паранойя делает владельца неспособным собирать опыт.\nСкорость передвижения также снижается, чтобы вы были в безопасности.\nЭта шляпа также может иметь другие странные способности.
@@ -2075,13 +2066,11 @@ gt.mbtt.structure.me_output_hatch_replaces_four=Один выходной шлю
 gt.mbtt.structure.distillation_min_casings_height=Минимум корпусов растёт с высотой (7 x h - 5)
 gt.mbtt.structure.decay_water_place_manually=Вода тратится один раз для запуска механизма, ставьте её вручную
 gt.mbtt.structure.decay_no_isotopes_in_chest=Не кладите изотопы в супер/квантовый сундук
-gt.mbtt.structure.wallshare_1=Мультиблоки GregTech могут делить между собой любые стены,
-gt.mbtt.structure.wallshare_2=чтобы экономить блоки, корпуса, стекло, люки, шлюзы и т.д.
+gt.mbtt.structure.wallshare=Мультиблоки GregTech могут делить между собой любые стены,\nчтобы экономить блоки, корпуса, стекло, люки, шлюзы и т.д.
 gt.mbtt.structure.charcoal_pit_controller=Верхний слой, по центру и касаясь бревна
 gt.mbtt.structure.charcoal_pit_dirt=Земля или трава поверх брёвен
 gt.mbtt.structure.charcoal_pit_bricks=Кирпичи под брёвнами
-gt.mbtt.structure.charcoal_pit_footer_1=Размер может быть любым до 13x13x7 (включая землю), но все брёвна
-gt.mbtt.structure.charcoal_pit_footer_2=должны быть в пределах 6 блоков по x/z от контроллера, без воздуха между ними.
+gt.mbtt.structure.charcoal_pit_footer=Размер может быть любым до 13x13x7 (включая землю), но все брёвна\nдолжны быть в пределах 6 блоков по x/z от контроллера, без воздуха между ними.
 gt.mbtt.structure.cleanroom_even_size_controller=Если ширина или длина чётные, контроллер может стоять в любой из двух средних позиций
 gt.mbtt.structure.cleanroom_replacement=До §6%s%%§7 блоков пластобетона можно заменить другими подходящими блоками:
 gt.mbtt.structure.cleanroom_glass=- Любое стекло §8EV+§7 тира
@@ -2525,8 +2514,7 @@ GT5U.LHE.superheated=Перегретый
 GT5U.LHE.threshold=порог
 
 GT5U.DTPF.convergencebutton=Разрешить конвергенцию
-GT5U.DTPF.convergencebuttontooltip.0=Требуется матрица транспространственного выравнивания в слоте контроллера
-GT5U.DTPF.convergencebuttontooltip.1=Щелкните ПКМ, чтобы открыть меню выбора катализатора
+GT5U.DTPF.convergencebuttontooltip=Требуется матрица транспространственного выравнивания в слоте контроллера\nЩелкните ПКМ, чтобы открыть меню выбора катализатора
 GT5U.DTPF.catalysttier=Тир катализатора
 GT5U.DTPF.catalystinfotooltip=Тир дополнительного катализатора для рецептов, где катализатор не указан, от 1-грубого до 5-звёздного
 
@@ -2837,8 +2825,6 @@ GT5U.machines.radius=радиус
 GT5U.machines.blocks=Блоки
 GT5U.machines.chunks=Чанки
 GT5U.machines.miner=Копатель
-GT5U.machines.powersource.power=сила
-GT5U.machines.powersource.steam=пар
 GT5U.machines.steam.amount=%1$s/%2$sЛ пара
 GT5U.machines.pump=Помпа
 GT5U.machines.separatebus.true=Входные люки разделены
@@ -2859,73 +2845,49 @@ GT5U.machines.digitalchest.voidoverflow.enabled=Пустотный режим п
 GT5U.machines.digitalchest.voidoverflow.disabled=Пустотный режим при переполнении §cОткл.§r
 GT5U.machines.digitalchest.inputfilter.enabled=Входной фильтр §aВкл.§r
 GT5U.machines.digitalchest.inputfilter.disabled=Входной фильтр §cОткл.§r
-GT5U.machines.digitalchest.tooltip=Хранит %s предметов
-GT5U.machines.digitalchest.tooltip1=Используйте отвёртку, чтобы включить\nудаление предметов при переполнении
-GT5U.machines.digitaltank.tooltip1=Сохраняет своё содержимое при сборе
+GT5U.machines.digitalchest.voidoverflow.tooltip=Пустотный режим при переполнении\n§7Удаляет лишние предметы, если сундук полон
+GT5U.machines.digitalchest.voidfull.tooltip=Режим утилизации\n§7Удаляет все предметы, попадающие в сундук
+GT5U.machines.digitalchest.lockitem.tooltip=Режим блокировки предмета\n§7Закрепляет тип предмета в сундуке или первого поступившего, если сундук пуст.
+GT5U.machines.digitalchest.outputslot.tooltip=Выходной слот интерфейса\n§7Перемещает предметы из сундука в выходной слот интерфейса
+GT5U.machines.digitalchest.description=Хранит %s предметов\nАвто-вывод: до %s предметов в секунду\nИспользуйте отвёртку, чтобы включить\nудаление предметов при переполнении.\nСохраняет своё содержимое при сборе
+GT5U.machines.digitaltank.description=Хранит %s жидкости\nАвто-вывод: до %s в секунду\nСохраняет своё содержимое при сборе
 GT5U.machines.digitaltank.debugtooltip=Пополняется бесконечно
 GT5U.machines.digitaltank.autooutput.tooltip=Авто-вывод жидкости
-GT5U.machines.digitaltank.voidoverflow.tooltip=Пустотный режим при переполнении
-GT5U.machines.digitaltank.voidoverflow.tooltip.1=§7Удаляет все излишки жидкости, если резервуар полон
-GT5U.machines.digitaltank.voidfull.tooltip=Режим утилизации
-GT5U.machines.digitaltank.voidfull.tooltip.1=§7Удаляет все жидкости, попадающие в резервуар
+GT5U.machines.digitaltank.voidoverflow.tooltip=Пустотный режим при переполнении\n§7Удаляет все излишки жидкости, если резервуар полон
+GT5U.machines.digitaltank.voidfull.tooltip=Режим утилизации\n§7Удаляет все жидкости, попадающие в резервуар
 GT5U.machines.digitaltank.lockfluid.label=Закреплено
 GT5U.machines.digitaltank.lockfluid.empty=Нет
-GT5U.machines.digitaltank.lockfluid.tooltip=Режим блокировки жидкости
-GT5U.machines.digitaltank.lockfluid.tooltip.1=§7Этот резервуар будет принимать только один тип жидкости
-GT5U.machines.digitaltank.lockfluid.tooltip.2=§7Он будет привязан к первому типу жидкости которая попадёт в резервуар
+GT5U.machines.digitaltank.lockfluid.tooltip=Режим блокировки жидкости\n§7Этот резервуар будет принимать только один тип жидкости\n§7Он будет привязан к первому типу жидкости которая попадёт в резервуар
 GT5U.machines.digitaltank.inputfromoutput.tooltip=Ввод жидкости со стороны вывода
 GT5U.machines.select_circuit=Настроить схему
 GT5U.machines.select_circuit.tooltip=Слот призрачной схемы
 GT5U.machines.select_circuit.tooltip.configuration=§aКонфигурация: §f%s§r
 GT5U.machines.select_circuit.tooltip.configuration.none=Нет
-GT5U.machines.select_circuit.tooltip.1=§7ЛКМ/ПКМ/прокрутка для перемещения по списку
-GT5U.machines.select_circuit.tooltip.2=§7Shift+ЛКМ, чтобы открыть интерфейс
-GT5U.machines.select_circuit.tooltip.3=§7Shift+ПКМ чтобы очистить
+GT5U.machines.select_circuit.tooltip.instructions=§7ЛКМ/ПКМ/прокрутка для перемещения по списку\n§7Shift+ЛКМ, чтобы открыть интерфейс\n§7Shift+ПКМ чтобы очистить
 GT5U.machines.select_mold.tooltip=Слот призрачной схемы
-GT5U.machines.select_mold.tooltip.1=§7ЛКМ/ПКМ/прокрутка для перемещения по списку
-GT5U.machines.select_mold.tooltip.2=§7Shift+ЛКМ, чтобы открыть GUI
+GT5U.machines.select_mold.tooltip.instructions=§7ЛКМ/ПКМ/прокрутка для перемещения по списку\n§7Shift+ЛКМ, чтобы открыть GUI
 GT5U.machines.select_mold=Настроить форму
 GT5U.machines.select_shape.tooltip=Призрачный слот формы для экструдера
-GT5U.machines.select_shape.tooltip.1=§7ЛКМ/ПКМ/прокрутка для перемещения по списку
-GT5U.machines.select_shape.tooltip.2=§7Shift+ЛКМ, чтобы открыть интерфейс
+GT5U.machines.select_shape.tooltip.instructions=§7ЛКМ/ПКМ/прокрутка для перемещения по списку\n§7Shift+ЛКМ, чтобы открыть интерфейс
 GT5U.machines.select_shape=Настроить форму
 GT5U.machines.extra_tooltips_toggle.tooltip=Дополнительная информация
 GT5U.machines.fluid_transfer.tooltip=Авто-вывод жидкости
-GT5U.machines.fluid_transfer.tooltip.extended=§6Отвёртка:§7 ПКМ по механизму чтобы
-GT5U.machines.fluid_transfer.tooltip.extended.1=§7переключает ввод предметов со стороны вывода, с
-GT5U.machines.fluid_transfer.tooltip.extended.2=§7шифтом переключает фильтр ввода.
-GT5U.machines.fluid_transfer.tooltip.extended.3=§6Паяльник:§7 ПКМ чтобы переключить
-GT5U.machines.fluid_transfer.tooltip.extended.4=§7силу сигнала редстоуна, также удерживайте
-GT5U.machines.fluid_transfer.tooltip.extended.5=§7Shift переключить мульти стак вход.
+GT5U.machines.fluid_transfer.disabled.tooltip=§4Нельзя изменить режим для этого механизма\n(Нет выходных слотов для жидкостей)
+GT5U.machines.fluid_transfer.tooltip.extended=§6Отвёртка:§7 ПКМ по механизму переключает\n§7приём предметов со стороны вывода,\n§7Shift+ПКМ переключает фильтр ввода.\n§6Паяльник:§7 ПКМ переключает силу\n§7сигнала редстоуна, Shift+ПКМ переключает\n§7приём нескольких стаков за раз.
 GT5U.machines.item_transfer.tooltip=Авто-вывод предмета
-GT5U.machines.item_transfer.tooltip.extended=§6Отвёртка:§7 ПКМ по механизму чтобы
-GT5U.machines.item_transfer.tooltip.extended.1=§7переключает ввод предметов со стороны вывода, с
-GT5U.machines.item_transfer.tooltip.extended.2=§7шифтом переключает фильтр ввода.
-GT5U.machines.item_transfer.tooltip.extended.3=§6Паяльник:§7 ПКМ чтобы переключить
-GT5U.machines.item_transfer.tooltip.extended.4=§7силу сигнала редстоуна, также удерживайте
-GT5U.machines.item_transfer.tooltip.extended.5=§7Shift переключить мульти стак вход.
+GT5U.machines.item_transfer.disabled.tooltip=§4Нельзя изменить режим для этого механизма\n(Нет выходных слотов для предметов)
+GT5U.machines.item_transfer.tooltip.extended=§6Отвёртка:§7 ПКМ по механизму переключает\n§7приём предметов со стороны вывода,\n§7Shift+ПКМ переключает фильтр ввода.\n§6Паяльник:§7 ПКМ переключает силу\n§7сигнала редстоуна, Shift+ПКМ переключает\n§7приём нескольких стаков за раз.
 GT5U.machines.side_selection.tooltip=§bShift + ЛКМ§7 чтобы выбрать сторону вывода
-GT5U.machines.battery_slot.tooltip=Слот питания
-GT5U.machines.battery_slot.tooltip.1=§7Работает от %1$s§7 аккумуляторов
-GT5U.machines.battery_slot.tooltip.2=§7Заряжает %1$s§7 инструменты и аккумуляторы
-GT5U.machines.battery_slot.tooltip.extended=§4Осторожно:§7 Сильно взорвется, если
-GT5U.machines.battery_slot.tooltip.extended.1=§7подает %2$s§7+ питание по кабелям.
-GT5U.machines.battery_slot.tooltip.alternative=Слот питания
-GT5U.machines.battery_slot.tooltip.alternative.1=%1$s§7 вольтаж? Вам не нужны подсказки.
-GT5U.machines.special_slot.tooltip=Слот для данных
-GT5U.machines.special_slot.tooltip.1=§7Смотрите рецепты использования
-GT5U.machines.unused_slot.tooltip=Слот для хранения
-GT5U.machines.unused_slot.tooltip.1=§7Не используется данным механизмом
-GT5U.machines.stalled_stuttering.tooltip=§4Заблокировано: Недостаточно %1$s§4!
-GT5U.machines.stalled_stuttering.tooltip.1=§7Подавайте %1$s§7 постоянно
-GT5U.machines.stalled_stuttering.tooltip.2=§7на протяжении всего периода
-GT5U.machines.stalled_stuttering.tooltip.3=§7рецепт, чтобы завершить его.
-GT5U.machines.stalled_stuttering.tooltip.extended=§7Прогресс потерян, но не
-GT5U.machines.stalled_stuttering.tooltip.extended.1=§7результат рецепта.
-GT5U.machines.stalled_vent.tooltip=§4Остановлено: некуда стравливать пар!
-GT5U.machines.stalled_vent.tooltip.1=§7ПКМ с ключом, чтобы
-GT5U.machines.stalled_vent.tooltip.2=§7поверните паровыпуск этой машины
-GT5U.machines.stalled_vent.tooltip.3=§7в сторону пустого пространства.
+GT5U.machines.battery_slot.tooltip=Слот питания\n§7Работает от %1$s§7 аккумуляторов\n§7Заряжает %1$s§7 инструменты и аккумуляторы
+GT5U.machines.battery_slot.tooltip.extended=§4Осторожно:§7 Сильно взорвется, если\n§7подает %2$s§7+ питание по кабелям.
+GT5U.machines.battery_slot.tooltip.alternative=Слот питания\n%1$s§7 вольтаж? Вам не нужны подсказки.
+GT5U.machines.special_slot.tooltip=Слот для данных\n§7Смотрите рецепты использования
+GT5U.machines.unused_slot.tooltip=Слот для хранения\n§7Не используется данным механизмом
+GT5U.machines.stalled_power.tooltip=§4Остановка: недостаточно энергии§4!\n§7Чтобы завершить рецепт,\n§7подавайте энергию§7 без перерывов\n§7до конца обработки.
+GT5U.machines.stalled_power.tooltip.extended=§7Прогресс потерян, но не\n§7результат рецепта.
+GT5U.machines.stalled_steam.tooltip=§4Остановка: недостаточно пара§4!\n§7Чтобы завершить рецепт,\n§7подавайте пар§7 без перерывов\n§7до конца обработки.
+GT5U.machines.stalled_steam.tooltip.extended=§7Прогресс потерян, но не\n§7результат рецепта.
+GT5U.machines.stalled_vent.tooltip=§4Остановлено: некуда стравливать пар!\n§7ПКМ с ключом, чтобы\n§7поверните паровыпуск этой машины\n§7в сторону пустого пространства.
 GT5U.machines.perfectoc.tooltip=Выполняет идеальный разгон
 GT5U.machines.solarindicator1=Время дня
 GT5U.machines.solarindicator2=Не дождя
@@ -2981,34 +2943,14 @@ GT5U.machines.oreprocessor.Thermal_Centrifuge=Термальная центри�
 GT5U.machines.oreprocessor.Forge_Hammer=Кузнечный молот
 GT5U.machines.oreprocessor.Simple_Washer=Простая промывочная машина
 GT5U.machines.oreprocessor.WRONG_MODE=Что-то пошло не так
-GT5U.machines.industrialapiary.cancel.tooltip=§cОтменить процесс
-GT5U.machines.industrialapiary.cancel.tooltip.1=§7Также отключит механизм (киянка)
-GT5U.machines.industrialapiary.cancel.tooltip.2=§7§oНевозможно остановить размножение принцессы
-GT5U.machines.industrialapiary.speedlocked.tooltip=§rУскорение: %1$dx §7§o(заблокировано на максимуме)
-GT5U.machines.industrialapiary.speedlocked.tooltip.1=§7Энергопотребление: +%2$s EU/t
-GT5U.machines.industrialapiary.speedlocked.tooltip.2=§7§oПКМ разблокировать
-GT5U.machines.industrialapiary.speed.tooltip=Ускорение: %1$dx
-GT5U.machines.industrialapiary.speed.tooltip.1=§7Энергопотребление: +%2$s EU/t
-GT5U.machines.industrialapiary.speed.tooltip.2=§7§oПКМ заблокировать на максимуме
-GT5U.machines.industrialapiary.info.tooltip=Требуется энергии: %1$s EU/t
-GT5U.machines.industrialapiary.info.tooltip.1=Температура: %2$s
-GT5U.machines.industrialapiary.info.tooltip.2=Влажность: %3$s
-GT5U.machines.industrialapiary.info.tooltip.3=§7§oВставьте проанализированную пчелу, чтобы увидеть больше информации
-GT5U.machines.industrialapiary.infoextended.tooltip=Требуется энергии: %1$s EU/t
-GT5U.machines.industrialapiary.infoextended.tooltip.1=Температура: %2$s
-GT5U.machines.industrialapiary.infoextended.tooltip.2=Влажность: %3$s
-GT5U.machines.industrialapiary.infoextended.tooltip.3=Скорость генома пчелы: %4$.1f
-GT5U.machines.industrialapiary.infoextended.tooltip.4=Модификатор производства: %5$.2f
-GT5U.machines.industrialapiary.infoextended.tooltip.5=Шанс цветения: %6$d %%
-GT5U.machines.industrialapiary.infoextended.tooltip.6=Модификатор срока жизни: %7$d %%
-GT5U.machines.industrialapiary.infoextended.tooltip.7=Территория: %8$d x %9$d x %10$d
+GT5U.machines.industrialapiary.cancel.tooltip=§cОтменить процесс\n§7Также отключит механизм (киянка)\n§7§oНевозможно остановить размножение принцессы
+GT5U.machines.industrialapiary.speedlocked.tooltip=§rУскорение: %1$dx §7§o(заблокировано на максимуме)\n§7Энергопотребление: +%2$s EU/t\n§7§oShift+ЛКМ разблокировать
+GT5U.machines.industrialapiary.speed.tooltip=Ускорение: %1$dx\n§7Энергопотребление: +%2$s EU/t\n§7§oShift+ЛКМ заблокировать на максимуме
+GT5U.machines.industrialapiary.info.tooltip=Требуется энергии: %1$s EU/t\nТемпература: %2$s\nВлажность: %3$s\n§7§oВставьте проанализированную пчелу, чтобы увидеть больше информации
+GT5U.machines.industrialapiary.infoextended.tooltip=Требуется энергии: %1$s EU/t\nТемпература: %2$s\nВлажность: %3$s\nСкорость генома пчелы: %4$.1f\nМодификатор производства: %5$.2f\nШанс цветения: %6$d %%\nМодификатор срока жизни: %7$d %%\nТерритория: %8$d x %9$d x %10$d
 GT5U.machines.industrialapiary.upgradeslot.tooltip=Слот улучшения
-GT5U.machines.industrialapiary.autoqueen.tooltip=Автоматически помещать матку после размножения во входной слот
-GT5U.machines.industrialapiary.autoqueen.tooltip.1=§7Не требует улучшение "Автоматизация"
-GT5U.machines.industrialapiary.autoqueen.tooltip.2=§7§oЭта опция игнорируется, если установлено улучшение "Автоматизация"
-GT5U.machines.debugstructurewriter.tooltip=Сканирует блоки вокруг
-GT5U.machines.debugstructurewriter.tooltip.1=Печатает код не-ТЕ структуры мультиблоков
-GT5U.machines.debugstructurewriter.tooltip.2=Оси ABC выровнены по лицевой стороне машины
+GT5U.machines.industrialapiary.autoqueen.tooltip=Автоматически помещать матку после размножения во входной слот\n§7Не требует улучшение "Автоматизация"\n§7§oЭта опция игнорируется, если установлено улучшение "Автоматизация"
+GT5U.machines.debugstructurewriter.tooltip=Сканирует блоки вокруг\nПечатает код не-ТЕ структуры мультиблоков\nОси ABC выровнены по лицевой стороне машины
 GT5U.machines.debugstructurewriter.printed=Структура выведена в консоль
 GT5U.machines.debugstructurewriter.gui.origin=Начало координат
 GT5U.machines.debugstructurewriter.gui.size=Размеры
@@ -3018,19 +2960,12 @@ GT5U.machines.debugstructurewriter.gui.copy.tooltip=Скопировать ст�
 GT5U.machines.debugstructurewriter.gui.transpose.tooltip=Транспортировка
 GT5U.machines.nei_transfer.steam.tooltip=%s паровых рецептов
 GT5U.machines.nei_transfer.voltage.tooltip=Рецепты доступные на %s
-GT5U.machines.emit_energy.tooltip=Выдавать энергию на сторону вывода
-GT5U.machines.emit_energy.tooltip.1=§7Вольтаж: %1$s
-GT5U.machines.emit_energy.tooltip.2=§7Ампераж: §e%2$d
-GT5U.machines.emit_redstone_if_full.tooltip=Излучает сигнал красного камня, если нет свободного слота
-GT5U.machines.emit_redstone_if_full.tooltip.1=§7Свободные слоты: §9%1$s
-GT5U.machines.emit_redstone_if_full.tooltip.2=§7Излучает: §c%2$d
-GT5U.machines.emit_redstone_gradually.tooltip=Излучает сигнал красного камня для каждого используемого слота
-GT5U.machines.emit_redstone_gradually.tooltip.1=§7Свободные слоты: §9%1$d
-GT5U.machines.emit_redstone_gradually.tooltip.2=§7Излучает: §c%2$d
+GT5U.machines.emit_energy.tooltip=Выдавать энергию на сторону вывода\n§7Вольтаж: %1$s\n§7Ампераж: §e%2$d
+GT5U.machines.emit_redstone_if_full.tooltip=Излучает сигнал красного камня, если нет свободного слота\n§7Свободные слоты: §9%1$s\n§7Излучает: §c%2$d
+GT5U.machines.emit_redstone_gradually.tooltip=Излучает сигнал красного камня для каждого используемого слота\n§7Свободные слоты: §9%1$d\n§7Излучает: §c%2$d
 GT5U.machines.invert_redstone.tooltip=Инвертировать редстоун
 GT5U.machines.buffer_stocking_mode.tooltip=Включить режим снабжения
-GT5U.machines.buffer_stocking_mode.tooltip.extended=§7Поддерживает указанное количество предметов в приёмнике, вместо передачи партиями такого размера.
-GT5U.machines.buffer_stocking_mode.tooltip.extended.1=§7Этот режим может нагружать сервер.
+GT5U.machines.buffer_stocking_mode.tooltip.extended=§7Поддерживает указанное количество предметов в приёмнике, вместо передачи партиями такого размера.\n§7Этот режим может нагружать сервер.
 GT5U.machines.target_stack_size.tooltip=Целевой размер стака
 GT5U.machines.sorting_mode.tooltip=Сортировать стаки
 GT5U.machines.one_stack_limit.tooltip=Ограничить вставку
@@ -3044,17 +2979,14 @@ GT5U.machines.item_distributor.distribution.tooltip=Предметы на сто
 GT5U.machines.item_distributor.open_config_panel.tooltip=Настройка предметов по сторонам
 GT5U.machines.item_distributor.config_panel=Задать предметы по сторонам
 GT5U.machines.stocking_bus.cannot_set_slot=§8Невозможно установить слот, пока включен режим авто-извлечения
-GT5U.machines.stocking_bus.auto_pull.tooltip.1=Нажмите для включения автоматического извлечения предметов из МЭ
-GT5U.machines.stocking_bus.auto_pull.tooltip.2=ПКМ изменить дополнительные параметры
+GT5U.machines.stocking_bus.auto_pull.tooltip=Нажмите для включения автоматического извлечения предметов из МЭ\nПКМ изменить дополнительные параметры
 GT5U.machines.stocking_bus.min_stack_size=Мин. размер стака
 GT5U.machines.stocking_bus.refresh_time=Время обновления слота (тиков)
 GT5U.machines.stocking_bus.force_check=Проверка рецепта на изменение
-GT5U.machines.stocking_bus.manual_slot.tooltip.1=Слот ручного ввода
-GT5U.machines.stocking_bus.manual_slot.tooltip.2=Служит для прямой вставки предметов, не входит в слоты снабжения ME.
+GT5U.machines.stocking_bus.manual_slot.tooltip=Слот ручного ввода\nСлужит для прямой вставки предметов, не входит в слоты снабжения ME.
 GT5U.machines.stocking_bus.auto_pull_toggle.enabled=Включить авто-подачу предметов
 GT5U.machines.stocking_bus.auto_pull_toggle.disabled=Отключить авто-подачу предметов
-GT5U.machines.stocking_hatch.auto_pull.tooltip.1=Нажмите для включения автоматического извлечения жидкости из МЭ
-GT5U.machines.stocking_hatch.auto_pull.tooltip.2=ПКМ изменить дополнительные параметры
+GT5U.machines.stocking_hatch.auto_pull.tooltip=Нажмите для включения автоматического извлечения жидкости из МЭ\nПКМ изменить дополнительные параметры
 GT5U.machines.stocking_hatch.min_amount=Мин. количество
 GT5U.machines.stocking_hatch.auto_pull_toggle.enabled=Включить авто-подачу жидкости
 GT5U.machines.stocking_hatch.auto_pull_toggle.disabled=Отключить авто-подачу жидкости
@@ -3114,9 +3046,7 @@ GT5U.machines.large_boiler.gui.fluid_burn=Жидкое топливо сгора
 
 GT5U.recipe_filter.empty_representation_slot.tooltip=§7Нажмите с машиной в руке, чтобы задать фильтр
 GT5U.recipe_filter.representation_slot.tooltip=§7Нажмите, чтобы очистить
-GT5U.type_filter.representation_slot.tooltip=§7ЛКМ для перебора вперёд
-GT5U.type_filter.representation_slot.tooltip.1=§7Щёлкните ПКМ, чтобы вернуться назад
-GT5U.type_filter.representation_slot.tooltip.2=§7Нажмите с предметом в руке, чтобы задать фильтр
+GT5U.type_filter.representation_slot.tooltip=§7ЛКМ для перебора вперёд\n§7Щёлкните ПКМ, чтобы вернуться назад\n§7Нажмите с предметом в руке, чтобы задать фильтр
 
 channels.gregtech.manipulator=Определяет тир блоков манипулятора QFT. Начинается с §6Нейтронный импульсный манипулятор§r со значением 1 и заканчивается §6Пространственно-временной континуум разрушения§r со значением 4.
 channels.gregtech.shielding=Определяет тир блоков защиты QFT. Начинается с §6Нейтронное защитное ядро§r со значением 1 и заканчивается §6Пространственно-временное гибкое ядро§r со значением 4.
@@ -3224,18 +3154,15 @@ GT5U.gui.button.feature_disabled=Выключено
 GT5U.gui.button.forbidden=§4Нельзя изменить режим для этого механизма
 GT5U.gui.button.forbidden_while_running=§4Нельзя изменить режим во время работы
 GT5U.gui.button.chunk_loading=Загрузка чанков
-GT5U.gui.button.ore_drill_radius_1=Текущий радиус: §a%s блоков
-GT5U.gui.button.ore_drill_radius_2=§7ЛКМ для увеличения, ПКМ для уменьшения
+GT5U.gui.button.ore_drill_radius=Текущий радиус: §a%s блоков\n§7ЛКМ для увеличения, ПКМ для уменьшения
 GT5U.gui.button.ore_drill_cobblestone=Заменять булыжником
 GT5U.gui.button.drill_retract_pipes=Прерывание и втягивание буровых труб
-GT5U.gui.button.oil_drill_radius_1=Текущий радиус: §a%s блоков
-GT5U.gui.button.oil_drill_radius_2=§7ЛКМ для увеличения, ПКМ для уменьшения
+GT5U.gui.button.oil_drill_radius=Текущий радиус: §a%s блоков\n§7ЛКМ для увеличения, ПКМ для уменьшения
 GT5U.gui.button.work_area_preview_on=Скрыть рабочую область
 GT5U.gui.button.work_area_preview_off=Показать рабочую область
 GT5U.gui.button.drill_retract_pipes_active=§4Невозможно прервать процедуру отмены
 GT5U.gui.button.drone_setname=Установить пользовательское имя для механизма
-GT5U.gui.button.drone_highlight=Нажмите ЛКМ, чтобы подсветить механизм в мире
-GT5U.gui.button.drone_teleport=Нажмите ПКМ, чтобы телепортироваться к механизму
+GT5U.gui.button.drone_actions=Нажмите ЛКМ, чтобы подсветить механизм в мире\nНажмите ПКМ, чтобы телепортироваться к механизму
 GT5U.gui.button.drone_open_list=Открыть список механизмов
 GT5U.gui.button.drone_poweron_all=ВКЛЮЧИТЕ ВСЕ механизмы в выбранной группе
 GT5U.gui.button.drone_poweroff_all=ВЫКЛЮЧИТЕ ВСЕ механизмы в выбранной группе (Нажмите Shift, чтобы отключить модули управления механизмом)
@@ -3246,8 +3173,7 @@ GT5U.gui.button.drone_searchoriname=Искать также по исходно�
 GT5U.gui.button.drone_select_group=Нажмите здесь, чтобы добавить машину в эту группу или убрать из неё
 GT5U.gui.button.drone_production=Открыть панель производства
 GT5U.gui.button.drone_editmode=Режим группового редактирования
-GT5U.gui.button.drone_pause.1=Автообновление списка подключений
-GT5U.gui.button.drone_pause.2=Отключите это, если крышка контроллера машины работает неправильно!
+GT5U.gui.button.drone_pause=Автообновление списка подключений\nОтключите это, если крышка контроллера машины работает неправильно!
 GT5U.gui.button.drone_key_panel=Откройте панель ключей подключения
 GT5U.gui.button.toggle_output_slot_lock=Переключить выходной слот
 GT5U.gui.button.power_panel=Открыть панель энергии
@@ -3582,8 +3508,7 @@ GT5U.gui.text.nac.hint.talk=Введите %s для входа в режим о
 GT5U.gui.text.nac.hint.exit=Введите %s для выхода из режима общения
 
 GT5U.gui.text.nac.contributors.idea_structure=Идея и структура
-GT5U.gui.text.nac.bar.calibration.progress.1=Идёт нанокалибровка.
-GT5U.gui.text.nac.bar.calibration.progress.2=Электросхемы, необходимые для следующего обновления: %s / %s
+GT5U.gui.text.nac.bar.calibration.progress=Идёт нанокалибровка.\nЭлектросхемы, необходимые для следующего обновления: %s / %s
 GT5U.gui.text.nac.bar.label.primitives=Примитивные электросхемы
 GT5U.gui.text.nac.bar.label.crystals=Кристаллические электросхемы
 GT5U.gui.text.nac.bar.label.wetwares=Нейронные электросхемы
@@ -3703,13 +3628,8 @@ GT5U.tooltip.nac.hatch.splitter.rule.Color=Цвет
 GT5U.tooltip.nac.hatch.splitter.rule.redstone=Редстоун-сигнал
 GT5U.tooltip.nac.hatch.splitter.rule.item=Предмет
 GT5U.tooltip.nac.hatch.splitter.rule.remove=Удалить правило
-GT5U.tooltip.nac.hatch.vc.input.base.1=Обеспечивает ввод §eкомпонентов электросхем§7 для модулей NAC
-GT5U.tooltip.nac.hatch.vc.output.base.1=Обеспечивает вывод §eкомпонентов электросхем§7 для модулей NAC
-GT5U.tooltip.nac.hatch.vc.base.1=Для работы должен быть %s
-GT5U.tooltip.nac.hatch.vc.base.2=Может быть установлен в §aКомплекс сборки наночипов
-GT5U.tooltip.nac.hatch.vc.base.3=Соединения вакуумного конвейера - 1 к 1
-GT5U.tooltip.nac.hatch.vc.base.4=§eРезультаты рецептов, чьи входы пришли из цветного входа вакуумного конвейера,
-GT5U.tooltip.nac.hatch.vc.base.5=§eбудут помещены в выход вакуумного конвейера того же цвета
+GT5U.tooltip.nac.hatch.vc.input.description=Для работы должен быть %s\nМожет быть установлен в §aКомплекс сборки наночипов\nСоединения вакуумного конвейера - 1 к 1\nОбеспечивает ввод §eкомпонентов электросхем§7 для модулей NAC\n%s\n§eРезультаты рецептов, чьи входы пришли из цветного входа вакуумного конвейера,\n§eбудут помещены в выход вакуумного конвейера того же цвета
+GT5U.tooltip.nac.hatch.vc.output.description=Для работы должен быть %s\nМожет быть установлен в §aКомплекс сборки наночипов\nСоединения вакуумного конвейера - 1 к 1\nОбеспечивает вывод §eкомпонентов электросхем§7 для модулей NAC\n%s\n§eРезультаты рецептов, чьи входы пришли из цветного входа вакуумного конвейера,\n§eбудут помещены в выход вакуумного конвейера того же цвета
 GT5U.tooltip.nac.module.scanner.current_eu=§eНакоплено EU: %s
 GT5U.tooltip.nac.module.scanner.total_buffer=§aОбъём буфера EU: %s
 
@@ -3812,8 +3732,7 @@ gt.circuitcomponent.plate.processed.hexanite=Обработанная пласт
 
 # NAC Machines
 gt.blockmachines.vacuum.pipe.name=Труба вакуумного конвейера
-gt.blockmachines.vacuum.pipe.desc.paint=Для работы необходимо §cп§eо§aк§2р§3а§bс§dи§5т§6ь§7
-gt.blockmachines.vacuum.pipe.desc.transport=Перемещает §e%s§7 между вакуумными конвейерами
+gt.blockmachines.vacuum.pipe.desc=Для работы необходимо §cп§eо§aк§2р§3а§bс§dи§5т§6ь§7\nПеремещает §e%s§7 между вакуумными конвейерами
 gt.blockmachines.vacuum.pipe.desc.components=компоненты электросхем
 
 GT5U.gui.hoverable.runningfine=Работает отлично.
@@ -4035,8 +3954,7 @@ gt.blockmachines.multimachine.beamcrafting.ttshieldacccasing=Экраниров�
 gt.blockmachines.multimachine.beamcrafting.ttshieldaccglass=Экранированное стекло ускорителя
 gt.blockmachines.multimachine.beamcrafting.ttgratecasing=Вентиляционный корпус
 gt.blockmachines.multimachine.beamcrafting.ttanyneonite=Неонит (любой, опционально)
-gt.blockmachines.multimachine.beamcrafting.ttbeamouthatchfiltered.description1=Позволяет заносить отдельные типы частиц в чёрный список Большого адронного коллайдера (LHC)
-gt.blockmachines.multimachine.beamcrafting.ttbeamouthatchfiltered.description2=Нажмите правой кнопкой, чтобы открыть интерфейс и изменить выбор
+gt.blockmachines.multimachine.beamcrafting.ttbeamouthatchfiltered.description=Позволяет заносить отдельные типы частиц в чёрный список Большого адронного коллайдера (LHC)\nНажмите правой кнопкой, чтобы открыть интерфейс и изменить выбор
 gt.blockmachines.multimachine.beamcrafting.beamstabilizer.gui.targetbeamrate=Целевая интенсивность пучка:
 gt.blockmachines.multimachine.beamcrafting.machineoff=Механизм откл.
 
@@ -4406,9 +4324,7 @@ GT5U.item.programmed_circuit.no_screwdriver.1=Ваш большой палец -
 GT5U.item.programmed_circuit.no_screwdriver.2=Чак Норрис смотрит на схему, пока она сама себя не перепрограммирует. А вы - нет.
 GT5U.item.programmed_circuit.select.header=Схема перепрограммирования
 
-GT5U.item.programmed_circuit.tooltip.0=Конфигурация %s
-GT5U.item.programmed_circuit.tooltip.1=ПКМ переконфигурировать
-GT5U.item.programmed_circuit.tooltip.2=Нужна отвёртка или инструмент для программирования
+GT5U.item.programmed_circuit.tooltip=Конфигурация %s\nПКМ переконфигурировать\nНужна отвёртка или инструмент для программирования
 
 GT5U.item.cable.max_voltage=Макс. вольтаж
 GT5U.item.cable.max_amperage=Макс. ампераж
@@ -4569,22 +4485,16 @@ gt.behaviour.paintspray.infinite.gui.solvent=Растворитель
 gt.behaviour.paintspray.infinite.gui.shake_toggle=Разрешить/запретить итерацию цвета
 
 gt.behaviour.paintspray.infinite.tooltip.infinite=Бесконечное использование
-gt.behaviour.paintspray.infinite.tooltip.more_info=Удерживайте SHIFT для дополнительной информации
+gt.behaviour.paintspray.infinite.tooltip.summary=Удерживайте SHIFT для дополнительной информации\n§o"Попробуйте использовать это в левой руке!"§r -§cQuerns§r
 gt.behaviour.paintspray.infinite.tooltip.locked=Заблокировано
 gt.behaviour.paintspray.infinite.tooltip.preventing_shake=Действие ЛКМ отключено
 
-gt.behaviour.paintspray.infinite.tooltip.switch=ЛКМ: Изменить цвет (Shift изменить направление)
-gt.behaviour.paintspray.infinite.tooltip.pick=Средний щелчок: по поверхности блока для копирования цвета в баллончик
-gt.behaviour.paintspray.infinite.tooltip.lock=Shift+Средний щелчок: блокировать или разблокировать баллончик
-gt.behaviour.paintspray.infinite.tooltip.gui=Средний щелчок: Открыть GUI выбора цвета
-gt.behaviour.paintspray.infinite.tooltip.prevent_shake=%s+Средний щелчок: Переключить блокировку изменения цвета
-gt.behaviour.paintspray.infinite.tooltip.author_byline=§o"Попробуйте использовать это в левой руке!"§r -§cQuerns§r
+gt.behaviour.paintspray.infinite.tooltip.extended=ЛКМ: Изменить цвет (Shift изменить направление)\nСредний щелчок: Открыть GUI выбора цвета\nСредний щелчок: по поверхности блока для копирования цвета в баллончик\nShift+Средний щелчок: блокировать или разблокировать баллончик\n%s+Средний щелчок: Переключить блокировку изменения цвета
 
 GTPacketInfiniteSpraycan.Action.TOGGLE_SHAKE_LOCK=Бесконечный баллончик: Заблокировано изменения цвета
 
 
-gt.behaviour.trowel.tooltip1=Размещает случайный блок из панели быстрого доступа
-gt.behaviour.trowel.tooltip2=§o"Не забудьте взять с собой мастерок!"§r -§cQuerns§r
+gt.behaviour.trowel.tooltip=Размещает случайный блок из панели быстрого доступа\n§o"Не забудьте взять с собой мастерок!"§r -§cQuerns§r
 
 gt.behaviour.switch_mode.tooltip=Нажмите [%s], чтобы изменить режим
 
@@ -7124,9 +7034,7 @@ achievement.gt.blockcasings5.13=Вечная катушка
 achievement.gt.blockcasings5.13.desc=Просто посмотри рецепт в NEI
 
 # Magical Maintenance Hatch
-gt.blockmachines.magical.maintenance.desc.0=Для магического обслуживания мультиблоков с помощью санти-вис.
-gt.blockmachines.magical.maintenance.desc.1=Расходует §b25 §7первичной вис каждого типа для устранения неполадок.
-gt.blockmachines.magical.maintenance.desc.2=§eAer§7, §aTerra§7, §cIgnis§7, §9Aqua§7, §fOrdo§7, §8Perditio
+gt.blockmachines.magical.maintenance.desc=Для магического обслуживания мультиблоков с помощью санти-вис.\nРасходует §b25 §7первичной вис каждого типа для устранения неполадок.\n§eAer§7, §aTerra§7, §cIgnis§7, §9Aqua§7, §fOrdo§7, §8Perditio
 
 # Exo-Foundry
 gt.blockmachines.multimachine.foundry.basemodule=При использовании в экзо-литейной:
@@ -7137,55 +7045,25 @@ gt.blockmachines.multimachine.foundry.chassis2.flavor=Стань вечным
 gt.blockmachines.multimachine.foundry.chassis3.flavor=Вознесись над реальностью
 
 gt.blockmachines.multimachine.foundry.universalcollapser.flavor=Расколотая вселенная
-gt.blockmachines.multimachine.foundry.universalcollapser.tooltip1=- Умножает скорость на %s4x
-gt.blockmachines.multimachine.foundry.universalcollapser.tooltip2=- Умножает расход EU на §c4x
-gt.blockmachines.multimachine.foundry.universalcollapser.tooltip3=- Уменьшает число мест под шлюзы на §615
-gt.blockmachines.multimachine.foundry.universalcollapser.tooltip4=- Дополнительно позволяет обрабатывать рецепты §1§nUIV+§7
-gt.blockmachines.multimachine.foundry.universalcollapser.tooltip5=- Умножает скорость дополнительно на %s2x§7, а расход EU дополнительно на §c2x§7 в
+gt.blockmachines.multimachine.foundry.universalcollapser.tooltip=- Умножает скорость на %s4x\n- Умножает расход EU на §c4x\n- Уменьшает число мест под шлюзы на §615\n- Дополнительно позволяет обрабатывать рецепты §1§nUIV+§7\n- Умножает скорость дополнительно на %s2x§7, а расход EU дополнительно на §c2x§7\n   в паре с модулем §bГиперохладитель§7
 
 gt.blockmachines.multimachine.foundry.efficientoc.flavor=Оптимизированный разгон
-gt.blockmachines.multimachine.foundry.efficientoc.tooltip1=- Повышает множитель разгона на §d0.4
-gt.blockmachines.multimachine.foundry.efficientoc.tooltip2=- То есть каждый разгон даёт дополнительно %s40%%§7 скорости
-gt.blockmachines.multimachine.foundry.efficientoc.tooltip3=- Повышает множитель разгона дополнительно на §d0.1§7 в
-gt.blockmachines.multimachine.foundry.efficientoc.tooltip4=   паре с модулем §aПрото-вольтовый стабилизатор§7
+gt.blockmachines.multimachine.foundry.efficientoc.tooltip=- Повышает множитель разгона на §d0.4\n- То есть каждый разгон даёт дополнительно %s40%%§7 скорости\n- Повышает множитель разгона дополнительно на §d0.1§7 в\n   паре с модулем §aПрото-вольтовый стабилизатор§7
 
 gt.blockmachines.multimachine.foundry.powerefficient.flavor=Стабильный ток
-gt.blockmachines.multimachine.foundry.powerefficient.tooltip1=- Убирает %s10%%§7 от начальной стоимости EU
-gt.blockmachines.multimachine.foundry.powerefficient.tooltip2=- Умножает стоимость EU на %s0.8x
-gt.blockmachines.multimachine.foundry.powerefficient.tooltip3=- Убирает дополнительно %s50%%§7 от начальной стоимости EU в
-gt.blockmachines.multimachine.foundry.powerefficient.tooltip4=   паре с модулем §3Разумный разгонщик§7
+gt.blockmachines.multimachine.foundry.powerefficient.tooltip=- Убирает %s10%%§7 от начальной стоимости EU\n- Умножает стоимость EU на %s0.8x\n- Убирает дополнительно %s50%%§7 от начальной стоимости EU в\n   паре с модулем §3Разумный разгонщик§7
 
 gt.blockmachines.multimachine.foundry.heliocastreinforcement.flavor=Поднятая граница
-gt.blockmachines.multimachine.foundry.heliocastreinforcement.tooltip1=- Позволяет обрабатывать рецепты §1§nUIV+§7
-gt.blockmachines.multimachine.foundry.heliocastreinforcement.tooltip2=- Даёт дополнительные эффекты в паре как минимум с 2 другими модулями §dГелиолитейное усиление§7
-gt.blockmachines.multimachine.foundry.heliocastreinforcement.tooltip3=- Случайно увеличивает параметры обработки на множитель энтропии, который бросается для каждого параметра отдельно
-gt.blockmachines.multimachine.foundry.heliocastreinforcement.tooltip4=- Энтропия выпадает в диапазоне от 0 до числа установленных модулей §dГелиолитейное усиление§7 включительно
-gt.blockmachines.multimachine.foundry.heliocastreinforcement.tooltip5=- §f3 и более модулей:
-gt.blockmachines.multimachine.foundry.heliocastreinforcement.tooltip6=   - Повышает базовую скорость на %s100%% * энтропия
-gt.blockmachines.multimachine.foundry.heliocastreinforcement.tooltip7=   - Убирает %s15%% * энтропия§7 от начальной стоимости EU
-gt.blockmachines.multimachine.foundry.heliocastreinforcement.tooltip8=   - Добавляет %s8 * энтропия§7 параллелей за каждый тир %sвольтажа§7
-gt.blockmachines.multimachine.foundry.heliocastreinforcement.tooltip9=   - Повышает множитель разгона на §d0.05 * энтропия
-gt.blockmachines.multimachine.foundry.heliocastreinforcement.tooltip10=- §f4 модуля:
-gt.blockmachines.multimachine.foundry.heliocastreinforcement.tooltip11=   - Увеличивает максимальное число разгонов на величину энтропии
+gt.blockmachines.multimachine.foundry.heliocastreinforcement.tooltip=- Позволяет обрабатывать рецепты §1§nUIV+§7\n- Даёт дополнительные эффекты в паре как минимум с 2 другими модулями §dГелиолитейное армирование§7\n- Случайно увеличивает параметры обработки на множитель энтропии, который бросается для каждого параметра отдельно\n- Энтропия выпадает в диапазоне от 0 до числа установленных модулей §dГелиолитейное армирование§7 включительно\n- §f3 и более модулей:\n   - Повышает базовую скорость на %s100%% * энтропия\n   - Убирает %s15%% * энтропия§7 от начальной стоимости EU\n   - Добавляет %s8 * энтропия§7 параллелей за каждый тир %sвольтажа§7\n   - Повышает множитель разгона на §d0.05 * энтропия\n- §f4 модуля:\n   - Увеличивает максимальное число разгонов на величину энтропии
 
 gt.blockmachines.multimachine.foundry.parallel.flavor=Высшая судьба
-gt.blockmachines.multimachine.foundry.parallel.tooltip1=- Добавляет §612 §7параллелей за каждый тир %s§7
-gt.blockmachines.multimachine.foundry.parallel.tooltip2=- Увеличивает число мест под шлюзы на §636
-gt.blockmachines.multimachine.foundry.parallel.tooltip3=- Добавляет ещё §68 §7параллелей за каждый тир %s§7 в
-gt.blockmachines.multimachine.foundry.parallel.tooltip4=   паре с модулем §cПотоковое литьё§7
+gt.blockmachines.multimachine.foundry.parallel.tooltip=- Добавляет §612§7 параллелей за каждый тир %s§7\n- Увеличивает число мест под шлюзы на §636\n- Добавляет ещё §68§7 параллелей за каждый тир %s§7 в\n   паре с модулем §cПотоковое литьё§7
 
 gt.blockmachines.multimachine.foundry.hypercooler.flavor=Укрощённая ярость
-gt.blockmachines.multimachine.foundry.hypercooler.tooltip1=- Расходует §bохлаждающую жидкость §7ради §dдополнительных разгонов
-gt.blockmachines.multimachine.foundry.hypercooler.tooltip2=- Тратит %s Л/сек %s, чтобы получить %s к максимуму разгонов
-gt.blockmachines.multimachine.foundry.hypercooler.tooltip3=- Тратит §bохлаждающую жидкость §7только когда §6литейная §7работает
-gt.blockmachines.multimachine.foundry.hypercooler.tooltip4=- §3Нужен входной шлюз на любом криогенном корпусе, откуда брать жидкость!
-gt.blockmachines.multimachine.foundry.hypercooler.tooltip5=- Может использовать §aвечность §7по §a25 §7Л/сек ради §a3 §7к максимуму разгонов в
-gt.blockmachines.multimachine.foundry.hypercooler.tooltip6=   паре с модулем §5Универсальный коллапсер§7
+gt.blockmachines.multimachine.foundry.hypercooler.tooltip=- Расходует §bохлаждающую жидкость §7ради §dдополнительных разгонов\n- Тратит %s/сек %s, чтобы получить %s к максимуму разгонов\n- Тратит §bохлаждающую жидкость §7только когда §6литейная §7работает\n- §3Нужен входной шлюз на любом криогенном корпусе, откуда брать жидкость!\n- Может использовать §aвечность§7 по §a%s§7/сек ради §a%s§7 к максимуму разгонов в\n   паре с модулем §5Универсальный коллапсер§7
 
 gt.blockmachines.multimachine.foundry.streamlinedcasters.flavor=Время ведьм!
-gt.blockmachines.multimachine.foundry.streamlinedcasters.tooltip1=- Повышает базовую скорость на %s150%%
-gt.blockmachines.multimachine.foundry.streamlinedcasters.tooltip2=- Повышает базовую скорость дополнительно на %s80%% в
-gt.blockmachines.multimachine.foundry.streamlinedcasters.tooltip3=   паре с модулем §eСверхплотные литейные ванны§7
+gt.blockmachines.multimachine.foundry.streamlinedcasters.tooltip=- Повышает базовую скорость на %s150%%\n- Повышает базовую скорость дополнительно на %s80%% в\n   паре с модулем §eСверхплотные литейные чаши§7
 # Exo-Foundry GUI
 GT5U.gui.text.foundry.modules.preview=Показаны предварительные модули
 GT5U.gui.text.foundry.modules.installed=Отображение установленных модулей
@@ -7196,35 +7074,13 @@ GT5U.gui.text.foundry.idea=Оригинальная идея
 
 GT5U.gui.text.foundry.pairings.activity.on=Эта пара §aактивна
 GT5U.gui.text.foundry.pairings.activity.off=Эта пара §cнеактивна
-GT5U.gui.text.foundry.pairings.activity.bonus=При активации эта комбинация предоставляет следующие бонусы:
-GT5U.gui.text.foundry.pairings.optimumproduction.title=§bОптимальное производство
-GT5U.gui.text.foundry.pairings.optimumproduction.required=Требуются модули §eСверхплотные литейные ванны§r и §cПотоковое литьё§r
-GT5U.gui.text.foundry.pairings.optimumproduction.tooltip1=%s+80%%§r к скорости
-GT5U.gui.text.foundry.pairings.optimumproduction.tooltip2=%s+8§r параллелей за каждый тир %sвольтажа§r
+GT5U.gui.text.foundry.pairings.optimumproduction.tooltip=§bОптимальное производство\nТребуются модули §eСверхплотные литейные чаши§r и §cПотоковое литьё§r\n%s\nПри активации эта комбинация предоставляет следующие бонусы:\n%s+80%%§r к скорости\n%s+8§r параллелей за каждый тир %sвольтажа§r
 
-GT5U.gui.text.foundry.pairings.harmonicefficiency.title=§aГармоническая эффективность
-GT5U.gui.text.foundry.pairings.harmonicefficiency.required=Требуются модули §aПрото-вольтовый стабилизатор§r и §3Разумный разгонщик§r
-GT5U.gui.text.foundry.pairings.harmonicefficiency.tooltip1=§d+0.1§r к множителю разгона
-GT5U.gui.text.foundry.pairings.harmonicefficiency.tooltip2=%s-50%%§r к начальной стоимости EU
+GT5U.gui.text.foundry.pairings.harmonicefficiency.tooltip=§aГармоническая эффективность\nТребуются модули §aПрото-вольтовый стабилизатор§r и §3Разумный разгонщик§r\n%s\nПри активации эта комбинация предоставляет следующие бонусы:\n§d+0.1§r к множителю разгона\n%s-50%%§r к начальной стоимости EU
 
-GT5U.gui.text.foundry.pairings.entropiccore.title=§dЭнтропийное ядро
-GT5U.gui.text.foundry.pairings.entropiccore.required=Требуется 3 и более модулей §dГелиолитейное усиление§r
-GT5U.gui.text.foundry.pairings.entropiccore.tooltip1=Бонусы этой связки растут с числом модулей §dГелиолитейное усиление§r
-GT5U.gui.text.foundry.pairings.entropiccore.tooltip2=Случайно увеличивает параметры обработки на множитель энтропии, который бросается для каждого параметра отдельно
-GT5U.gui.text.foundry.pairings.entropiccore.tooltip3=Энтропия выпадает в диапазоне от 0 до числа установленных модулей §dГелиолитейное усиление§r включительно
-GT5U.gui.text.foundry.pairings.entropiccore.tooltip4=Когда установлено §f3 и более§r модулей §dГелиолитейное усиление§r:
-GT5U.gui.text.foundry.pairings.entropiccore.tooltip5=%s+100%% * энтропия§r к скорости
-GT5U.gui.text.foundry.pairings.entropiccore.tooltip6=%s-15%% * энтропия§r к начальной стоимости EU
-GT5U.gui.text.foundry.pairings.entropiccore.tooltip7=%s+8 * энтропия§r параллелей за каждый тир %sвольтажа§r
-GT5U.gui.text.foundry.pairings.entropiccore.tooltip8=§d+0.05 * энтропия§r к множителю разгона
-GT5U.gui.text.foundry.pairings.entropiccore.tooltip9=§fКогда установлено §f4§r модуля §dГелиолитейное усиление§r:
-GT5U.gui.text.foundry.pairings.entropiccore.tooltip10=Увеличивает максимальное число разгонов на величину энтропии
+GT5U.gui.text.foundry.pairings.entropiccore.tooltip=§dЭнтропийное ядро\nТребуется 3 и более модулей §dГелиолитейное армирование§r\n%s\nБонусы этой связки растут с числом модулей §dГелиолитейное армирование§r\nСлучайно увеличивает параметры обработки на множитель энтропии, который бросается для каждого параметра отдельно\nЭнтропия выпадает в диапазоне от 0 до числа установленных модулей §dГелиолитейное армирование§r включительно\nКогда установлено §f3 и более§r модулей §dГелиолитейное армирование§r:\n%s+100%% * энтропия§r к скорости\n%s-15%% * энтропия§r к начальной стоимости EU\n%s+8 * энтропия§r параллелей за каждый тир %sвольтажа§r\n§d+0.05 * энтропия§r к множителю разгона\n§fКогда установлено §f4§r модуля §dГелиолитейное армирование§r:\nУвеличивает максимальное число разгонов на величину энтропии
 
-GT5U.gui.text.foundry.pairings.realizedpotential.title=§5§k0§r§4Раскрытый потенциал§5§k0
-GT5U.gui.text.foundry.pairings.realizedpotential.required=Требуются модули §bГиперохладитель§r и §5Универсальный коллапсер§r
-GT5U.gui.text.foundry.pairings.realizedpotential.tooltip1=§c2x§r к стоимости EU
-GT5U.gui.text.foundry.pairings.realizedpotential.tooltip2=%s2x§r к скорости
-GT5U.gui.text.foundry.pairings.realizedpotential.tooltip3=Позволяет §bГиперохладителю§r использовать Eternity
+GT5U.gui.text.foundry.pairings.realizedpotential.tooltip=§5§k0§r§4Раскрытый потенциал§5§k0\nТребуются модули §bГиперохладитель§r и §5Универсальный коллапсер§r\n%s\nПри активации эта комбинация предоставляет следующие бонусы:\n§c2x§r к стоимости EU\n%s2x§r к скорости\nПозволяет §bГиперохладителю§r использовать Eternity
 
 # Void Miner GUI
 GT5U.gui.text.vm.title=§nВыделение руд для уничтожения
@@ -7831,9 +7687,7 @@ gt.item.chaos_locator.z=Z * 10тыс.
 gt.cover.info.format.tick_rate=§b%s§r %s
 gt.cover.info.chat.tick_rate=Тиковая скорость модуля установлен на %s
 gt.cover.info.chat.tick_rate_not_allowed=Частоту тиков этого типа модуля нельзя изменить отбойным молотком
-gt.cover.info.button.tick_rate.1=Текущая тиковая скорость: каждые %s%s
-gt.cover.info.button.tick_rate.2=ЛКМ увеличить, ПКМ уменьшить
-gt.cover.info.button.tick_rate.3=Удерживайте Ctrl, чтобы регулировать на большее количество шагов за клик
+gt.cover.info.button.tick_rate=Текущая тиковая скорость: каждые %s%s\nЛКМ увеличить, ПКМ уменьшить\nУдерживайте Ctrl, чтобы регулировать на большее количество шагов за клик
 gt.cover.info.button.bounds_notification.minimum=§7 (минимум)§r
 gt.cover.info.button.bounds_notification.maximum=§7 (максимум)§r
 gt.cover.wirelessdetector.redstone.tooltip=Меняет поведение вывода редстоуна этого модуля
@@ -7857,8 +7711,7 @@ key.gt.speed_decrease=Снизить скорость
 key.gt.force_field=Переключить силовое поле
 
 # Tooltips for GT Tools
-gt.softmallet.tooltip=Активирует и деактивирует механизмы
-gt.softmallet.tooltip.mode=Переключатель циклов режима между/включения/отключения
+gt.softmallet.description=Активирует и деактивирует механизмы\nПереключатель циклов режима между/включения/отключения
 
 #Tool modes
 key.gt.tool_mode_switch=Переключить режим инструмента
@@ -7868,9 +7721,7 @@ gt.softmallet.mode.1=Режим активации
 gt.softmallet.mode.2=Режим деактивации
 
 # Tooltip for vajra
-gt.vajra.tooltip.flavor=Ваш дружеский мгновенный разрушитель блоков
-gt.vajra.tooltip.charge=Можно заряжать в любом %s механизме
-gt.vajra.tooltip.silk_touch=Shift+ПКМ по воздуху, чтобы переключить режим шёлкового касания
+gt.vajra.tooltip=Ваш верный помощник для мгновенного разрушения блоков\nМожно заряжать в любом механизме уровня %s\nШёлковое касание: %s\nЗадержка разрушения в творческом режиме: %s т\nРазрушение по ПКМ: %s\nДля настройки нажмите ПКМ, крадучись
 
 # GT++
 
@@ -7929,17 +7780,10 @@ GTPP.CC.discount=EU Скидка
 GTPP.CC.parallel=Максимум параллелей
 
 # Tooltips for the Charger Packs
-GTPP.battpack.tooltip.1=Носится как пояс в Baubles
-GTPP.battpack.tooltip.2=Расходует
-GTPP.battpack.tooltip.3=для зарядки изношенной брони
-GTPP.battpack.tooltip.4=Также заряжает предметы на хотбаре
+GTPP.battpack.tooltip=Носится как пояс в Baubles\nРасходует %s для зарядки надетой брони\nТакже заряжает предметы на хотбаре
 
 # Tooltips for the Personal Healing Bauble
-GTPP.nanohealer.tooltip.1=Носится как ожерелье в Baubles
-GTPP.nanohealer.tooltip.2=Расходует
-GTPP.nanohealer.tooltip.3= EU за операцию
-GTPP.nanohealer.tooltip.4=Может восстанавливать HP, Голод и Насыщение.
-GTPP.nanohealer.tooltip.5=Не предотвращает смерть.
+GTPP.nanohealer.tooltip=Носится как амулет в Baubles\nРасходует %s EU за операцию\nМожет восстанавливать HP, Голод и Насыщение.\nНе предотвращает смерть.
 GTPP.nanohealer.tooltip.6=Shift+ПКМ для переключения уведомлений.
 GTPP.nanohealer.hidden=Скрывать инфо?
 
@@ -8056,9 +7900,7 @@ GT5U.tooltip.mega_apiary.only_producer=Будет производиться т�
 GT5U.tooltip.electric.tier=Тир: %d
 GT5U.tooltip.electric.tier.s=Тир: %s
 
-GT5U.tooltip.typefilter.set_to=Фильтр установлен на %s
-GT5U.tooltip.typefilter.ore_prefix=Префикс руды: %s
-GT5U.tooltip.typefilter.size=Размер фильтра: %s
+GT5U.tooltip.typefilter=Фильтр установлен на %s\nПрефикс руды: §e%s§r\nРазмер фильтра: §e%s§r
 
 GT5U.tooltip.space_project_frontend.item_count=Количество предметов: %s
 
@@ -9437,9 +9279,7 @@ gt.advancedsensorcard.tooltip=Не установлено
 gt.item.adv_sensor_card.error.deconstructed.1=-ОШИБКА- Машина разобрана
 gt.item.adv_sensor_card.error.deconstructed.2=Поставьте машину заново, чтобы включить снова
 gt.item.adv_sensor_card.error.no_data=Данные не найдены
-gt.item.adv_sensor_card.tooltip.fried.1=§o§dЭта штука выглядит полностью сгоревшей...
-gt.item.adv_sensor_card.tooltip.fried.2=§cУничтожена из-за снятия передатчика показателей
-gt.item.adv_sensor_card.tooltip.fried.3=§cили разрушения машины
+gt.item.adv_sensor_card.tooltip.fried=§o§dЭта штука выглядит полностью сгоревшей...\n§cУничтожена из-за снятия передатчика показателей\n§cили разрушения машины
 gt.item.adv_sensor_card.tooltip.machine=Машина: %s
 gt.item.adv_sensor_card.tooltip.frequency=Частота: §n§e%s
 gt.item.adv_sensor_card.tooltip.recipe_hint=Создаётся установкой модуля передатчика показателей, обычного рецепта нет
@@ -10182,3 +10022,12 @@ Material.polytetrafluoroethylene.fluidpipe.newname=ПТФЭ
 Material.polyvinylchloride.itempipe.newname=ПВХ
 Material.redstone.fluidpipe.newname=Высокое давление
 Material.wood.fluidpipe.newname=Деревянная
+GT5U.machines.digitalchest.disableinputfilter=Отключить входной фильтр\n§7Разрешает помещать во входной слот предметы другого типа.\n§7Для их вывода нужен режим «Пропускать другие предметы»\n§7и свободное место на выходе.
+GT5U.machines.digitalchest.block_external_access=Только AE2\n§7Пока подключённая МЭ-шина хранения активна,\n§7сундук блокирует доступ для автоматики вне AE2.\n§r\n§7Это может снизить нагрузку на каждый тик, так как\n§7другая автоматика не обновляет инвентарь сундука.\n§r\n§7Когда шина хранения неактивна, другая автоматика\n§7работает как обычно.
+GT5U.machines.digitalchest.passthrough=Пропускать другие предметы\n§7Направляет предметы другого типа со входа на выход.\n§r\n§7Если выход занят другими неподходящими предметами,\n§7новые ждут, пока освободится выход.\n§r\n§7Этот режим также разрешает ввод предметов другого типа.\n§7«Отключить входной фильтр» разрешает ввод без перенаправления.
+GT5U.gui.text.nac.module.disable_all_button_on=§aВсе модули включены\n§7Нажмите, чтобы отключить все модули
+GT5U.gui.text.nac.module.disable_all_button_off=§cВсе модули отключены\n§7Нажмите, чтобы включить все модули
+GT5U.gui.button.qpc.configure=ЛКМ для настройки плазмы\nПКМ для настройки масштаба
+GT5U.gui.text.qpc.scale.text=Задать масштаб (1-30)\nМасштаб умножает и начальный расход, и длительность цикла
+GT5U.tooltip.nac.hatch.redstone.body=Может быть установлен в определённых §eNAC§7 модулях\nПозволяет использовать редстоун для управления правилами\nУстановите канала и порог редстоуна в GUI\nПравило использования редстоуна в разветвителе активируется, если подаваемый сигнал редстоуна >= пороговому значению на этом канале
+gt.icecreammachine.repairslot.tooltip=Слот для починки\n§7Вставь сюда изоленту или запрошенный предмет для починки автомата, если он сломался

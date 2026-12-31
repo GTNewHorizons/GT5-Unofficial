@@ -57,8 +57,7 @@ BW_ExtraGlass.0.name=Bloc de Verre Thorium Yttrium
 
 tooltip.glas.0.name=Tier de verre:
 
-tooltip.windmeter.0.name=Un simple anémomètre pour choisir une place pour l'éolienne.
-tooltip.windmeter.1.name=Utilisations restantes:
+tooltip.windmeter.name=Un simple anémomètre pour choisir une place pour l'éolienne.\nUtilisations restantes: %s/%s
 tooltip.windmeter.2.name=non existant
 tooltip.windmeter.3.name=plutôt léger
 tooltip.windmeter.4.name=commun
@@ -99,8 +98,7 @@ tooltip.tile.tiereddsc.3.name=Capacité:
 tooltip.tile.diode.0.name=Une simple diode qui autorise les flux d'énergie dans un seul sens.
 tooltip.tile.energydistributor.0.name=Répartit l'ampérage sur plusieur faces.
 tooltip.tile.biolab.0.name=Le BioLab, une station de bio-ingéniérie multifonction.
-tooltip.tile.radhatch.0.name=Radioactive Item Chamber for Multiblocks Chambre d'objets radiactifs pour multi-blocs
-tooltip.tile.radhatch.1.name=Utiliser un tournevis pour régler le niveau de confinement
+tooltip.tile.radhatch.name=Radioactive Item Chamber for Multiblocks Chambre d'objets radiactifs pour multi-blocs\nUtiliser un tournevis pour régler le niveau de confinement
 tooltip.tile.radhatch.2.name=Matériau:
 tooltip.tile.radhatch.3.name=Sievert:
 tooltip.tile.radhatch.4.name=Quantité:
@@ -109,8 +107,7 @@ tooltip.tile.radhatch.6.name=t
 tooltip.tile.radhatch.7.name=s
 tooltip.tile.radhatch.8.name=m
 tooltip.tile.radhatch.9.name=h
-tooltip.tile.acidgen.0.name=Un générateur à acide
-tooltip.tile.acidgen.1.name=Crée de l'énergie à partir de potentiels chimiques.
+tooltip.tile.acidgen.name=Un générateur à acide\nCrée de l'énergie à partir de potentiels chimiques.
 
 # RecipeMap
 bw.recipe.biolab=Bio Lab

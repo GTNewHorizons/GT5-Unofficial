@@ -1,9 +1,11 @@
 package gregtech.common.gui.modularui.hatch;
 
 import static gregtech.api.modularui2.GTGuis.createPopUpPanel;
+import static gregtech.api.util.GTTooltipDataCache.getAllLines;
 import static gregtech.common.tileentities.machines.MTEHatchInputBusME.SLOT_COUNT;
 
 import java.text.MessageFormat;
+import java.util.List;
 import java.util.Objects;
 import java.util.stream.Stream;
 
@@ -277,11 +279,11 @@ public class MTEHatchInputBusMEGui extends MTEHatchBaseGui<MTEHatchInputBusME> {
                         }
                     }))
                 .tooltip(t -> {
-                    t.addLine(StatCollector.translateToLocal("GT5U.machines.stocking_bus.manual_slot.tooltip.1"));
-                    t.addLine(
-                        EnumChatFormatting.GRAY
-                            + StatCollector.translateToLocal("GT5U.machines.stocking_bus.manual_slot.tooltip.2")
-                            + EnumChatFormatting.RESET);
+                    List<String> lines = getAllLines("GT5U.machines.stocking_bus.manual_slot.tooltip");
+                    for (int i = 0; i < lines.size(); i++) {
+                        t.addLine(
+                            i == 0 ? lines.get(i) : EnumChatFormatting.GRAY + lines.get(i) + EnumChatFormatting.RESET);
+                    }
                 }));
 
         // arrow
@@ -316,8 +318,7 @@ public class MTEHatchInputBusMEGui extends MTEHatchBaseGui<MTEHatchInputBusME> {
             .setEnabledIf(b -> machine.autoPullAvailable)
             .overlay(true, GTGuiTextures.OVERLAY_BUTTON_AUTOPULL_ME)
             .overlay(false, GTGuiTextures.OVERLAY_BUTTON_AUTOPULL_ME_DISABLED)
-            .addTooltipLine(StatCollector.translateToLocal("GT5U.machines.stocking_bus.auto_pull.tooltip.1"))
-            .addTooltipLine(StatCollector.translateToLocal("GT5U.machines.stocking_bus.auto_pull.tooltip.2")));
+            .addTooltipStringLines(getAllLines("GT5U.machines.stocking_bus.auto_pull.tooltip")));
 
         return mainColumn;
     }

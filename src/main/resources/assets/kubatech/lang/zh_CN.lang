@@ -96,3 +96,4 @@ gt.blockmachines.htgr.name=高温气冷反应堆
 gt.blockmachines.industrialarcfurnace.controller.tier.single.name=工业电弧炉
 gt.blockmachines.multimachine.defusioncrafter.name=龙研聚合装置
 gt.blockmachines.multimachine.extremegreenhouse.name=极限工业温室
+kubatech.tooltip.tea_acceptor=接受茶叶物品并将其加入您的网络\n每tick最多可叠加10层

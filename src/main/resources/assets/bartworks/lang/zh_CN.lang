@@ -57,8 +57,7 @@ BW_ExtraGlass.0.name=钍钇玻璃块
 
 tooltip.glas.0.name=玻璃等级:
 
-tooltip.windmeter.0.name=用于为风车选址的简易风速计.
-tooltip.windmeter.1.name=剩余使用次数:
+tooltip.windmeter.name=用于为风车选址的简易风速计.\n剩余使用次数: %s/%s
 tooltip.windmeter.2.name=不存在的
 tooltip.windmeter.3.name=很低
 tooltip.windmeter.4.name=正常
@@ -101,8 +100,7 @@ tooltip.tile.tiereddsc.3.name=容量:
 tooltip.tile.diode.0.name=一个简单的二极管,只允许能量流向一个方向.
 tooltip.tile.energydistributor.0.name=将电流分至多个面.
 tooltip.tile.biolab.0.name=生物实验室,一个多用途的生物工程站
-tooltip.tile.radhatch.0.name=多方块机器的放射性物品输入仓
-tooltip.tile.radhatch.1.name=使用螺丝刀设置抑制等级
+tooltip.tile.radhatch.name=多方块机器的放射性物品输入仓\n使用螺丝刀设置抑制等级
 tooltip.tile.radhatch.2.name=材料:
 tooltip.tile.radhatch.3.name=希沃特(Sv):
 tooltip.tile.radhatch.4.name=数量:
@@ -111,8 +109,7 @@ tooltip.tile.radhatch.6.name=t
 tooltip.tile.radhatch.7.name=s
 tooltip.tile.radhatch.8.name=m
 tooltip.tile.radhatch.9.name=h
-tooltip.tile.acidgen.0.name=酸性发电机
-tooltip.tile.acidgen.1.name=用化学势能产生电力.
+tooltip.tile.acidgen.name=酸性发电机\n用化学势能产生电力.
 
 tooltip.bw.structure.glass=玻璃
 

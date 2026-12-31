@@ -1,6 +1,7 @@
 package gtPlusPlus.core.item.general;
 
 import static gregtech.api.enums.Mods.GTPlusPlus;
+import static gregtech.api.util.GTTooltipDataCache.getAllLines;
 
 import java.util.List;
 
@@ -123,13 +124,10 @@ public class ItemAirFilter extends Item {
 
     @Override
     public void addInformation(ItemStack stack, EntityPlayer player, List<String> list, boolean adv) {
-        list.add(EnumChatFormatting.GRAY + StatCollector.translateToLocal("GTPP.tooltip.air_filter.0"));
         long maxDamage = getFilterMaxDamage(stack);
-        list.add(
-            EnumChatFormatting.GRAY + StatCollector.translateToLocalFormatted(
-                "GTPP.tooltip.air_filter.1",
-                (maxDamage - getFilterDamage(stack)),
-                maxDamage));
+        for (String line : getAllLines("GTPP.tooltip.air_filter", maxDamage - getFilterDamage(stack), maxDamage)) {
+            list.add(EnumChatFormatting.GRAY + line);
+        }
         super.addInformation(stack, player, list, adv);
     }
 

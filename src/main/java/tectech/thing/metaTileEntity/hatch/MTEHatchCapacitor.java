@@ -1,7 +1,7 @@
 package tectech.thing.metaTileEntity.hatch;
 
 import static gregtech.api.enums.GTValues.V;
-import static net.minecraft.util.StatCollector.translateToLocal;
+import static gregtech.api.util.GTTooltipDataCache.getColoredLines;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -51,8 +51,8 @@ public class MTEHatchCapacitor extends MTEHatch {
             aNameRegional,
             aTier,
             16,
-            new String[] { translateToLocal("gt.blockmachines.hatch.capacitor.desc.0"),
-                EnumChatFormatting.AQUA + translateToLocal("gt.blockmachines.hatch.capacitor.desc.1") });
+            getColoredLines("gt.blockmachines.hatch.capacitor.desc", "", EnumChatFormatting.AQUA.toString())
+                .toArray(new String[0]));
     }
 
     public MTEHatchCapacitor(String aName, int aTier, String[] aDescription, ITexture[][][] aTextures) {

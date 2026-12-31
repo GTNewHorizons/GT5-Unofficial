@@ -1,6 +1,7 @@
 package gregtech.api.gui.widgets;
 
 import static gregtech.api.gui.modularui.GTUITextures.OVERLAY_BUTTON_HOURGLASS;
+import static gregtech.api.util.GTTooltipDataCache.getAllLines;
 import static gregtech.common.covers.Cover.MAX_TICK_RATE_ADDITION;
 
 import java.util.List;
@@ -9,7 +10,6 @@ import net.minecraft.util.StatCollector;
 
 import org.jetbrains.annotations.NotNull;
 
-import com.google.common.collect.ImmutableList;
 import com.gtnewhorizons.modularui.api.drawable.UITexture;
 import com.gtnewhorizons.modularui.api.widget.IWidgetBuilder;
 import com.gtnewhorizons.modularui.api.widget.Widget;
@@ -72,12 +72,9 @@ public class CoverTickRateButton extends ButtonWidget {
             boundsNotification = "";
         }
 
-        return ImmutableList.of(
-            StatCollector.translateToLocalFormatted(
-                "gt.cover.info.button.tick_rate.1",
-                new ClientTickRateFormatter(clientTickRate),
-                boundsNotification),
-            StatCollector.translateToLocal("gt.cover.info.button.tick_rate.2"),
-            StatCollector.translateToLocal("gt.cover.info.button.tick_rate.3"));
+        return getAllLines(
+            "gt.cover.info.button.tick_rate",
+            new ClientTickRateFormatter(clientTickRate),
+            boundsNotification);
     }
 }

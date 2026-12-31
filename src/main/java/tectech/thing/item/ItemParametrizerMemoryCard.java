@@ -1,5 +1,6 @@
 package tectech.thing.item;
 
+import static gregtech.api.util.GTTooltipDataCache.getColoredLines;
 import static net.minecraft.util.StatCollector.translateToLocal;
 import static net.minecraft.util.StatCollector.translateToLocalFormatted;
 
@@ -182,17 +183,10 @@ public final class ItemParametrizerMemoryCard extends Item {
     @Override
     public void addInformation(ItemStack aStack, EntityPlayer ep, List<String> aList, boolean boo) {
         NBTTagCompound tNBT = aStack.getTagCompound();
-        aList.add(translateToLocal("item.em.parametrizerMemoryCard.desc.0")); // Stores Parameters
-
-        if (aStack.getItemDamage() == 1) {
-            // Use on Multiblock Controller to configure it
-            aList.add(EnumChatFormatting.BLUE + translateToLocal("item.em.parametrizerMemoryCard.desc.1"));
-        } else {
-            // Use on Multiblock Controller to store parameters
-            aList.add(EnumChatFormatting.BLUE + translateToLocal("item.em.parametrizerMemoryCard.desc.2"));
-        }
-        // Sneak right click to lock/unlock
-        aList.add(EnumChatFormatting.BLUE + translateToLocal("item.em.parametrizerMemoryCard.desc.3"));
+        String key = aStack.getItemDamage() == 1 ? "item.em.parametrizerMemoryCard.desc.configure"
+            : "item.em.parametrizerMemoryCard.desc.store";
+        String blue = EnumChatFormatting.BLUE.toString();
+        aList.addAll(getColoredLines(key, "", blue, blue));
         if (tNBT == null) return;
         if (tNBT.hasKey("controllerKey") || tNBT.hasKey("controller")) {
             aList.add(

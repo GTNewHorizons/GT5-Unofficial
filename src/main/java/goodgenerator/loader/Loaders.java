@@ -1,6 +1,7 @@
 package goodgenerator.loader;
 
 import static goodgenerator.util.DescTextLocalization.addText;
+import static gregtech.api.util.GTTooltipDataCache.getAllLines;
 
 import net.minecraft.block.Block;
 import net.minecraft.item.Item;
@@ -124,7 +125,7 @@ public class Loaders {
         new String[] { Mods.ModIDs.GOOD_GENERATOR + ":highEnergyMixture" });
     public static final Item huiCircuit = new GGItem(
         "huiCircuit",
-        addText("huiCircuit.tooltip", 5),
+        getAllLines("huiCircuit.tooltip").toArray(new String[0]),
         GoodGenerator.GG,
         new String[] { Mods.ModIDs.GOOD_GENERATOR + ":ciruits/1", Mods.ModIDs.GOOD_GENERATOR + ":ciruits/2",
             Mods.ModIDs.GOOD_GENERATOR + ":ciruits/3", Mods.ModIDs.GOOD_GENERATOR + ":ciruits/4",

@@ -2,6 +2,7 @@ package gtPlusPlus.core.item.general;
 
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static gregtech.api.enums.Mods.GTPlusPlus;
+import static gregtech.api.util.GTTooltipDataCache.getAllLines;
 
 import java.util.List;
 
@@ -113,12 +114,6 @@ public class ItemHealingDevice extends Item implements IElectricItem, IElectricI
     public void addInformation(final ItemStack stack, final EntityPlayer player, final List<String> list,
         final boolean adv) {
 
-        String aString1 = StatCollector.translateToLocal("GTPP.nanohealer.tooltip.1");
-        String aString2 = StatCollector.translateToLocal("GTPP.nanohealer.tooltip.2");
-        String aString3 = StatCollector.translateToLocal("GTPP.nanohealer.tooltip.3");
-        String aString4 = StatCollector.translateToLocal("GTPP.nanohealer.tooltip.4");
-        String aString5 = StatCollector.translateToLocal("GTPP.nanohealer.tooltip.5");
-
         String aString6 = StatCollector.translateToLocal("GTPP.nanohealer.tooltip.6");
 
         String aStringTooltip = StatCollector.translateToLocal("GTPP.nanohealer.hidden");
@@ -132,16 +127,12 @@ public class ItemHealingDevice extends Item implements IElectricItem, IElectricI
 
         list.add("");
 
-        list.add(EnumChatFormatting.GREEN + aString1 + EnumChatFormatting.GRAY);
-        list.add(
-            EnumChatFormatting.GREEN + aString2
-                + " "
-                + formatNumber(EUPerOperation)
-                + " "
-                + aString3
-                + EnumChatFormatting.GRAY);
-        list.add(EnumChatFormatting.GREEN + aString4 + EnumChatFormatting.GRAY);
-        list.add(EnumChatFormatting.RED + aString5 + EnumChatFormatting.GRAY);
+        List<String> effects = getAllLines("GTPP.nanohealer.tooltip", formatNumber(EUPerOperation));
+        for (int i = 0; i < effects.size(); i++) {
+            list.add(
+                (i == effects.size() - 1 ? EnumChatFormatting.RED : EnumChatFormatting.GREEN) + effects.get(i)
+                    + EnumChatFormatting.GRAY);
+        }
 
         list.add("");
 

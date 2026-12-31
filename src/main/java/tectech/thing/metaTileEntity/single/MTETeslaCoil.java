@@ -2,6 +2,7 @@ package tectech.thing.metaTileEntity.single;
 
 import static gregtech.api.enums.GTValues.V;
 import static gregtech.api.enums.Textures.BlockIcons.*;
+import static gregtech.api.util.GTTooltipDataCache.getColoredLines;
 import static java.lang.Math.round;
 import static net.minecraft.util.StatCollector.translateToLocal;
 import static net.minecraft.util.StatCollector.translateToLocalFormatted;
@@ -88,13 +89,10 @@ public class MTETeslaCoil extends MTEBasicBatteryBuffer implements ITeslaConnect
 
     @Override
     public String[] getDescription() {
-        String[] jargon = new String[] { translateToLocal("gt.blockmachines.machine.tt.tesla.desc.0"), // Your Tesla I/O
-                                                                                                       // machine of
-                                                                                                       // choice
-            EnumChatFormatting.AQUA + translateToLocal("gt.blockmachines.machine.tt.tesla.desc.1") // Lightning
-                                                                                                   // stoves for the
-                                                                                                   // rich
-        };
+        String[] jargon = getColoredLines(
+            "gt.blockmachines.machine.tt.tesla.desc",
+            "",
+            EnumChatFormatting.AQUA.toString()).toArray(new String[0]);
         String[] sDesc = super.getDescription();
         sDesc = Arrays.copyOfRange(sDesc, 1, sDesc.length); // Removes first element from array
         return ArrayUtils.addAll(jargon, sDesc);

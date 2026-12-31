@@ -4,6 +4,7 @@ import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.fo
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static gregtech.api.enums.GTValues.V;
 import static gregtech.api.enums.Mods.GTPlusPlus;
+import static gregtech.api.util.GTTooltipDataCache.getColoredLines;
 
 import java.util.ArrayList;
 import java.util.BitSet;
@@ -154,9 +155,7 @@ public class ItemGregtechPump extends Item implements ISpecialElectricItem, IEle
                 .getTranslation("gtplusplus." + this.getUnlocalizedName(aStack) + "." + aOffsetMeta + ".tooltip"));
 
         FluidStack f = getFluid(aStack);
-        aList.add(StatCollector.translateToLocal("item.itemGregtechPump.tooltip.0"));
-        aList.add(StatCollector.translateToLocal("item.itemGregtechPump.tooltip.1"));
-        aList.add(EnumChatFormatting.DARK_GRAY + StatCollector.translateToLocal("item.itemGregtechPump.tooltip.2"));
+        aList.addAll(getColoredLines("item.itemGregtechPump.tooltip", "", "", EnumChatFormatting.DARK_GRAY.toString()));
         aList.add(
             EnumChatFormatting.BLUE + (f != null ? f.getLocalizedName()
                 : StatCollector.translateToLocal("item.itemGregtechPump.tooltip.3")));

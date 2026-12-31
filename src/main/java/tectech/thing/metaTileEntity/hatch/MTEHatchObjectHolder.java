@@ -1,6 +1,6 @@
 package tectech.thing.metaTileEntity.hatch;
 
-import static net.minecraft.util.StatCollector.translateToLocal;
+import static gregtech.api.util.GTTooltipDataCache.getColoredLines;
 
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.entity.player.EntityPlayer;
@@ -45,8 +45,8 @@ public class MTEHatchObjectHolder extends MTEHatch implements ISmartInputHatch {
             aNameRegional,
             aTier,
             1,
-            new String[] { translateToLocal("gt.blockmachines.hatch.holder.desc.0"),
-                EnumChatFormatting.AQUA + translateToLocal("gt.blockmachines.hatch.holder.desc.1") });
+            getColoredLines("gt.blockmachines.hatch.holder.desc", "", EnumChatFormatting.AQUA.toString())
+                .toArray(new String[0]));
     }
 
     public MTEHatchObjectHolder(String aName, int aTier, String[] aDescription, ITexture[][][] aTextures) {

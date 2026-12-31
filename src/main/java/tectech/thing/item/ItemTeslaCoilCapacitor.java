@@ -1,6 +1,7 @@
 package tectech.thing.item;
 
 import static gregtech.api.enums.GTValues.V;
+import static gregtech.api.util.GTTooltipDataCache.getColoredLines;
 import static net.minecraft.util.StatCollector.translateToLocal;
 
 import java.util.List;
@@ -45,12 +46,11 @@ public final class ItemTeslaCoilCapacitor extends Item {
             aList.add(translateToLocal("item.tm.teslaCoilCapacitor.desc.2")); // Yeet this broken item into some spicy
                                                                               // water!
         }
-        aList.add(EnumChatFormatting.BLUE + translateToLocal("item.tm.teslaCoilCapacitor.desc.3")); // Insert into a
-                                                                                                    // Capacitor hatch
-                                                                                                    // of a Tesla Tower
-        aList.add(EnumChatFormatting.BLUE + translateToLocal("item.tm.teslaCoilCapacitor.desc.4")); // Capacitors are
-                                                                                                    // the same thing as
-                                                                                                    // batteries, right?
+        aList.addAll(
+            getColoredLines(
+                "item.tm.teslaCoilCapacitor.desc.usage",
+                EnumChatFormatting.BLUE.toString(),
+                EnumChatFormatting.BLUE.toString()));
     }
 
     @Override

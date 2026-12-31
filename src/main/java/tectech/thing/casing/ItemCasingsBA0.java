@@ -2,8 +2,9 @@ package tectech.thing.casing;
 
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static gregtech.api.enums.GTValues.V;
+import static gregtech.api.util.GTTooltipDataCache.getAllLines;
+import static gregtech.api.util.GTTooltipDataCache.getColoredLines;
 import static net.minecraft.util.EnumChatFormatting.AQUA;
-import static net.minecraft.util.EnumChatFormatting.GRAY;
 import static net.minecraft.util.StatCollector.translateToLocal;
 
 import java.util.List;
@@ -31,71 +32,45 @@ public class ItemCasingsBA0 extends ItemCasings {
             case 3: // "EV Superconductor Primary Tesla Windings"
             case 4: // "IV Superconductor Primary Tesla Windings"
             case 5: // "LuV Superconductor Primary Tesla Windings"
-                tooltip.add(
-                    translateToLocal("gt.blockcasingsBA0.0.desc.0") + " "
-                        + formatNumber(V[aStack.getItemDamage() + 1])
-                        + " EU/t"); // Handles up to
-                tooltip
-                    .add(AQUA.toString() + EnumChatFormatting.BOLD + translateToLocal("gt.blockcasingsBA0.0.desc.1")); // What
-                                                                                                                       // one
-                                                                                                                       // man
-                                                                                                                       // calls
-                                                                                                                       // God,
-                                                                                                                       // another
-                                                                                                                       // calls
-                                                                                                                       // the
-                // laws of physics.
+                addWindingTooltip(tooltip, V[aStack.getItemDamage() + 1]);
                 break;
             case 6: // "Tesla Base Casing"
-                tooltip.add(translateToLocal("gt.blockcasingsBA0.6.desc.0")); // The base of a wondrous contraption
-                tooltip
-                    .add(AQUA.toString() + EnumChatFormatting.BOLD + translateToLocal("gt.blockcasingsBA0.6.desc.1")); // it's
-                                                                                                                       // alive,
-                                                                                                                       // IT'S
-                                                                                                                       // ALIVE!
+                tooltip.addAll(
+                    getColoredLines(
+                        "gt.blockcasingsBA0.6.desc",
+                        "",
+                        EnumChatFormatting.AQUA.toString() + EnumChatFormatting.BOLD));
                 break;
             case 7: // "Tesla Toroid Casing"
-                tooltip.add(translateToLocal("gt.blockcasingsBA0.7.desc.0")); // Made out of the finest tin foil!
-                tooltip
-                    .add(AQUA.toString() + EnumChatFormatting.BOLD + translateToLocal("gt.blockcasingsBA0.7.desc.1")); // Faraday
-                                                                                                                       // suits
-                                                                                                                       // might
-                                                                                                                       // come
-                                                                                                                       // later
+                tooltip.addAll(
+                    getColoredLines(
+                        "gt.blockcasingsBA0.7.desc",
+                        "",
+                        EnumChatFormatting.AQUA.toString() + EnumChatFormatting.BOLD));
                 break;
             case 8: // "Tesla Secondary Windings"
-                tooltip.add(translateToLocal("gt.blockcasingsBA0.8.desc.0")); // Picks up power from a primary coil
-                tooltip
-                    .add(AQUA.toString() + EnumChatFormatting.BOLD + translateToLocal("gt.blockcasingsBA0.8.desc.1")); // Who
-                                                                                                                       // wouldn't
-                                                                                                                       // want
-                                                                                                                       // a
-                                                                                                                       // 32k
-                                                                                                                       // epoxy
-                                                                                                                       // multi?
+                tooltip.addAll(
+                    getColoredLines(
+                        "gt.blockcasingsBA0.8.desc",
+                        "",
+                        EnumChatFormatting.AQUA.toString() + EnumChatFormatting.BOLD));
                 break;
             case 9: // "ZPM Superconductor Primary Tesla Windings"
-                tooltip.add(translateToLocal("gt.blockcasingsBA0.0.desc.0") + " " + formatNumber(TierEU.ZPM) + " EU/t"); // Handles
-                // up
-                // to
-                tooltip
-                    .add(AQUA.toString() + EnumChatFormatting.BOLD + translateToLocal("gt.blockcasingsBA0.0.desc.1")); // What
-                                                                                                                       // one
-                                                                                                                       // man
-                                                                                                                       // calls
-                                                                                                                       // God,
-                                                                                                                       // another
-            case 10: // Reinforced Temporal Structure Casing
-                tooltip.add(AQUA + translateToLocal("gt.blockcasingsBA0.10.desc.0"));
-                tooltip.add(GRAY + translateToLocal("gt.blockcasingsBA0.10.desc.1"));
-                // Designed to resist spatial shearing from internal volume expansion.
-                // Can survive at least one big bang, maybe two...
+                addWindingTooltip(tooltip, TierEU.ZPM);
                 break;
-            case 11: // Reinforced Temporal Structure Casing
-                tooltip.add(AQUA + translateToLocal("gt.blockcasingsBA0.11.desc.0"));
-                tooltip.add(GRAY + translateToLocal("gt.blockcasingsBA0.11.desc.1"));
-                // Resistant to temporal shearing from time dilation differences.
-                // This block can last an eternity without any decay.
+            case 10: // Reinforced Temporal Structure Casing
+                tooltip.addAll(
+                    getColoredLines(
+                        "gt.blockcasingsBA0.10.desc",
+                        EnumChatFormatting.AQUA.toString(),
+                        EnumChatFormatting.GRAY.toString()));
+                break;
+            case 11: // Reinforced Spatial Structure Casing
+                tooltip.addAll(
+                    getColoredLines(
+                        "gt.blockcasingsBA0.11.desc",
+                        EnumChatFormatting.AQUA.toString(),
+                        EnumChatFormatting.GRAY.toString()));
                 break;
             case 12: // Infinite Spacetime Energy Boundary Casing
                 tooltip.add(AQUA + translateToLocal("gt.blockcasingsBA0.12.desc.0"));
@@ -104,6 +79,13 @@ public class ItemCasingsBA0 extends ItemCasings {
             default:
                 tooltip.add("Damn son where did you get that!?");
                 tooltip.add(EnumChatFormatting.BLUE + "From outer space... I guess...");
+        }
+    }
+
+    private static void addWindingTooltip(List<String> tooltip, long voltage) {
+        List<String> lines = getAllLines("gt.blockcasingsBA0.0.desc", formatNumber(voltage));
+        for (int i = 0; i < lines.size(); i++) {
+            tooltip.add(i == 0 ? lines.get(i) : AQUA.toString() + EnumChatFormatting.BOLD + lines.get(i));
         }
     }
 }

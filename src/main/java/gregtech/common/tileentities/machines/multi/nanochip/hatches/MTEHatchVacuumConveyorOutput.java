@@ -4,8 +4,7 @@ import static gregtech.api.enums.Dyes.MACHINE_METAL;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_VACUUM_HATCH_OUTPUT;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_VACUUM_HATCH_OUTPUT_ACTIVE;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_VACUUM_PIPE_PORT_OUTPUT;
-import static net.minecraft.util.StatCollector.translateToLocal;
-import static net.minecraft.util.StatCollector.translateToLocalFormatted;
+import static gregtech.api.util.GTTooltipDataCache.getAllLines;
 
 import java.util.Collections;
 import java.util.List;
@@ -42,13 +41,11 @@ public class MTEHatchVacuumConveyorOutput extends MTEHatchVacuumConveyor impleme
 
     @Override
     public String[] getDescription() {
-        return new String[] { translateToLocalFormatted("GT5U.tooltip.nac.hatch.vc.base.1", TOOLTIP_COLORED),
-            translateToLocal("GT5U.tooltip.nac.hatch.vc.base.2"), translateToLocal("GT5U.tooltip.nac.hatch.vc.base.3"),
-            translateToLocal("GT5U.tooltip.nac.hatch.vc.output.base.1"),
+        return getAllLines(
+            "GT5U.tooltip.nac.hatch.vc.output.description",
+            TOOLTIP_COLORED,
             EnumChatFormatting.STRIKETHROUGH
-                + "------------------------------------------------------------------------",
-            translateToLocal("GT5U.tooltip.nac.hatch.vc.base.4"),
-            translateToLocal("GT5U.tooltip.nac.hatch.vc.base.5") };
+                + "------------------------------------------------------------------------").toArray(new String[0]);
     }
 
     @Override

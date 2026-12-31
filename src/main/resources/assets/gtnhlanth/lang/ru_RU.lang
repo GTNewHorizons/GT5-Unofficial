@@ -172,8 +172,7 @@ beamline.out_pre.hdr=§lМультиблоковый выход: §r
 
 beamline.particleinput=Входная информация о частицах:
 
-beamline.pipe.desc.0=Транспорт для частиц
-beamline.pipe.desc.1=Сигнал не пересекается и не изгибается
+beamline.pipe.desc=Транспорт для частиц\nПучки не могут пересекаться или изгибаться
 
 tile.recipe.tc=Приёмник элементарных частиц
 tile.recipe.sc=Источник элементарных частиц

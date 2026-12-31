@@ -1,5 +1,7 @@
 package toxiceverglades.item;
 
+import static gregtech.api.util.GTTooltipDataCache.getAllLines;
+
 import java.util.List;
 
 import net.minecraft.block.Block;
@@ -23,8 +25,7 @@ public class ItemBlockToxicEverglades extends ItemBlock {
     public void addInformation(final ItemStack stack, final EntityPlayer aPlayer, final List<String> list,
         final boolean bool) {
         if (this.mID == 0) { // blockDarkWorldPortalFrame
-            list.add(StatCollector.translateToLocal("gtpp.tooltip.dark_world_portal.frame.0"));
-            list.add(StatCollector.translateToLocal("gtpp.tooltip.dark_world_portal.frame.1"));
+            list.addAll(getAllLines("gtpp.tooltip.dark_world_portal.frame"));
         } else if (this.mID == 1) { // blockDarkWorldPortal
             list.add(StatCollector.translateToLocal("gtpp.tooltip.dark_world_portal.0"));
         } else if (this.mID == 2) { // blockDarkWorldGround

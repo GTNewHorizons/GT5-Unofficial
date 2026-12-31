@@ -1,6 +1,7 @@
 package gregtech.common.gui.modularui.multiblock.godforge.panel;
 
 import static gregtech.api.metatileentity.BaseTileEntity.TOOLTIP_DELAY;
+import static gregtech.api.util.GTTooltipDataCache.getAllLines;
 import static net.minecraft.util.StatCollector.translateToLocal;
 import static net.minecraft.util.StatCollector.translateToLocalFormatted;
 
@@ -150,10 +151,7 @@ public class VoltageConfigPanel {
                 .size(8)
                 .topRel(0)
                 .rightRel(0)
-                .tooltip(t -> {
-                    t.addLine(translateToLocal("fog.text.tooltip.voltageadjustment"));
-                    t.addLine(translateToLocal("fog.text.tooltip.voltageadjustment.1"));
-                })
+                .tooltip(t -> { t.addStringLines(getAllLines("fog.text.tooltip.voltageadjustment")); })
                 .tooltipShowUpTimer(TOOLTIP_DELAY)
                 .setEnabledIf($ -> voltageConfigSyncer.getBoolValue()));
 

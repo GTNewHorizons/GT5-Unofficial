@@ -4,6 +4,7 @@ import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.fo
 import static gregtech.api.metatileentity.BaseTileEntity.BUTTON_FEATURE_DISABLED_TOOLTIP;
 import static gregtech.api.metatileentity.BaseTileEntity.BUTTON_FEATURE_ENABLED_TOOLTIP;
 import static gregtech.api.metatileentity.BaseTileEntity.TOOLTIP_DELAY;
+import static gregtech.api.util.GTTooltipDataCache.getAllLines;
 
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.StatCollector;
@@ -175,13 +176,12 @@ public class MTEOreDrillingPlantBaseGui extends MTEDrillerBaseGui<MTEOreDrilling
             return true;
         })
             .overlay(new DynamicDrawable(() -> getLockedOverlay(GTGuiTextures.OVERLAY_BUTTON_WORK_AREA)))
+            .tooltipAutoUpdate(true)
             .tooltipBuilder(t -> {
-                t.addLine(
-                    IKey.dynamic(
-                        () -> StatCollector.translateToLocalFormatted(
-                            "GT5U.gui.button.ore_drill_radius_1",
-                            formatNumber((long) chunkRadiusSyncer.getValue() << 4))));
-                t.addLine(IKey.lang("GT5U.gui.button.ore_drill_radius_2"));
+                t.addStringLines(
+                    getAllLines(
+                        "GT5U.gui.button.ore_drill_radius",
+                        formatNumber((long) chunkRadiusSyncer.getValue() << 4)));
                 if (baseMetaTileEntity.isActive()) {
                     t.addLine(IKey.lang("GT5U.gui.button.forbidden_while_running"));
                 }

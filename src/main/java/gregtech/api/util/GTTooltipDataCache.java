@@ -1,6 +1,9 @@
 package gregtech.api.util;
 
+import static gregtech.api.util.GTTooltipDataCache.getAllLines;
+
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -51,8 +54,7 @@ public class GTTooltipDataCache {
         List<String> lines = getAllLines(key, args);
         int normalLines = lines.size();
         if (Math.max(GTMod.proxy.mTooltipVerbosity, GTMod.proxy.mTooltipShiftVerbosity) >= 3) {
-            lines.addAll(getAllLines(key + ".extended", args)); // Are extended lines enabled? If so add them to the
-                                                                // lines
+            lines.addAll(getAllLines(key + ".extended", args));
         }
         if (lines.isEmpty()) {
             lines.add(key); // Fallback in case no lines could be found at all
@@ -62,20 +64,31 @@ public class GTTooltipDataCache {
             lines.subList(0, getVerbosityIndex(GTMod.proxy.mTooltipShiftVerbosity, normalLines, lines.size())));
     }
 
-    /**
-     * Gets all the lines for the given key and every other subsequent consecutive key with a .n suffix, n in {1,2,3...}
-     *
-     * @param key  the key to lookup
-     * @param args arguments for string formatting (prefer using positional arguments)
-     * @return The lines for the key and all of it's subkeys
-     */
-    private List<String> getAllLines(String key, Object... args) {
+    public static List<String> getColoredLines(String key, String... prefixes) {
+        List<String> lines = getAllLines(key);
+        for (int i = 0; i < Math.min(lines.size(), prefixes.length); i++) {
+            lines.set(i, prefixes[i] + lines.get(i));
+        }
+        return lines;
+    }
+
+    public static List<String> getAllLines(String key, Object... args) {
         List<String> lines = new ArrayList<>();
-        String keyToLookup = key;
-        int i = 1; // First loop has no .number postfix
-        while (StatCollector.canTranslate(keyToLookup)) {
-            lines.add(StatCollector.translateToLocalFormatted(keyToLookup, args));
-            keyToLookup = key + "." + i++;
+        if (!StatCollector.canTranslate(key)) {
+            return lines;
+        }
+
+        String text = args.length == 0 ? StatCollector.translateToLocal(key)
+            : StatCollector.translateToLocalFormatted(key, args);
+        Collections.addAll(lines, GTUtility.breakLines(text));
+        // Older TXLoader packs split a tooltip across numbered keys.
+        if (!text.contains("\\n")) {
+            for (int i = 1; StatCollector.canTranslate(key + "." + i); i++) {
+                String legacyKey = key + "." + i;
+                lines.add(
+                    args.length == 0 ? StatCollector.translateToLocal(legacyKey)
+                        : StatCollector.translateToLocalFormatted(legacyKey, args));
+            }
         }
         return lines;
     }

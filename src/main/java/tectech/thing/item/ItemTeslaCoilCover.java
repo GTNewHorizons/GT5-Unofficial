@@ -1,5 +1,6 @@
 package tectech.thing.item;
 
+import static gregtech.api.util.GTTooltipDataCache.getColoredLines;
 import static net.minecraft.util.StatCollector.translateToLocal;
 
 import java.util.List;
@@ -43,11 +44,11 @@ public final class ItemTeslaCoilCover extends Item {
                                                                           // water!
                 break;
         }
-        aList.add(EnumChatFormatting.BLUE + translateToLocal("item.tm.teslaCover.desc.3")); // Use on top of a machine
-                                                                                            // to enable Tesla
-                                                                                            // capabilities
-        aList.add(EnumChatFormatting.BLUE + translateToLocal("item.tm.teslaCover.desc.4")); // Who the hell uses cables
-                                                                                            // anyway?
+        aList.addAll(
+            getColoredLines(
+                "item.tm.teslaCover.desc.usage",
+                EnumChatFormatting.BLUE.toString(),
+                EnumChatFormatting.BLUE.toString()));
     }
 
     @Override

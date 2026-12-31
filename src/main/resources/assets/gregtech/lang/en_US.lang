@@ -1732,28 +1732,19 @@ item.GTPP.air_filter.name=Air Filter
 item.GTPP.air_filter.name.t1=Air Filter [Tier 1]
 item.GTPP.air_filter.name.t2=Air Filter [Tier 2]
 
-GTPP.tooltip.air_filter.0=An Air filter for Atmospheric Reconditioning.
-GTPP.tooltip.air_filter.1=%d/%d uses left.
+GTPP.tooltip.air_filter=An Air filter for Atmospheric Reconditioning.\n%d/%d uses left.
 
 # Fish trap
-GTPP.tooltip.fish_trap.0=This trap catches fish faster if surrounded by more water blocks
-GTPP.tooltip.fish_trap.1=Can also be placed beside up to 4 other fish traps
-GTPP.tooltip.fish_trap.2=Requires at least two faces touching water
-GTPP.tooltip.fish_trap.3=1/1000 chance to produce triple loot.
+GTPP.tooltip.fish_trap=This trap catches fish faster if surrounded by more water blocks\nCan also be placed beside up to 4 other fish traps\nRequires at least two faces touching water\n1/1000 chance to produce triple loot.
 
 # Circuit Table
-GTPP.tooltip.circuit_table.0=Easy Circuit Configuration
-GTPP.tooltip.circuit_table.1=Change default setting with a Screwdriver
-GTPP.tooltip.circuit_table.2=Default is used to select slot for auto-insertion
+GTPP.tooltip.circuit_table=Easy Circuit Configuration\nChange default setting with a Screwdriver\nDefault is used to select slot for auto-insertion
 
 # Decayables Chest
-GTPP.tooltip.decayables_chest.0=Chest which holds radioactive materials
-GTPP.tooltip.decayables_chest.1=Items which decay will tick while inside
-GTPP.tooltip.decayables_chest.2=Place with right-click
+GTPP.tooltip.decayables_chest=Chest which holds radioactive materials\nItems which decay will tick while inside\nPlace with right-click
 
 # Volumetric Flask Setter
-GTPP.tooltip.volumetric_flask_setter.0=Easy Flask Configuration
-GTPP.tooltip.volumetric_flask_setter.1=Configure default input slot with a screwdriver
+GTPP.tooltip.volumetric_flask_setter=Easy Flask Configuration\nConfigure default input slot with a screwdriver
 
 # Tin Foil Hat
 GTPP.tooltip.tin_foil_hat=DoomSquirter's protection against cosmic radiation!\nGeneral paranoia makes the wearer unable to collect XP.\nMovement speed is also reduced, to keep you safe.\nThis hat may also have other strange powers.
@@ -2156,13 +2147,11 @@ gt.mbtt.structure.me_output_hatch_replaces_four=One ME output hatch can replace 
 gt.mbtt.structure.distillation_min_casings_height=Minimum casings increases with height (7 x h - 5)
 gt.mbtt.structure.decay_water_place_manually=The water is a one-time-cost to prime the machine, place manually
 gt.mbtt.structure.decay_no_isotopes_in_chest=Do not insert isotopes into the super/quantum chest
-gt.mbtt.structure.wallshare_1=GregTech multiblocks may wallshare each of their sides
-gt.mbtt.structure.wallshare_2=to save on blocks, casings, glass, buses/hatches, etc.
+gt.mbtt.structure.wallshare=GregTech multiblocks may wallshare each of their sides\nto save on blocks, casings, glass, buses/hatches, etc.
 gt.mbtt.structure.charcoal_pit_controller=Top layer, centered and touching a log
 gt.mbtt.structure.charcoal_pit_dirt=Dirt or grass covering the logs
 gt.mbtt.structure.charcoal_pit_bricks=Bricks underneath the logs
-gt.mbtt.structure.charcoal_pit_footer_1=Can be anywhere up to 13x13x7 in size (including the dirt) but all logs
-gt.mbtt.structure.charcoal_pit_footer_2=must be within 6 x/z of the controller and there cannot be any air gaps.
+gt.mbtt.structure.charcoal_pit_footer=Can be anywhere up to 13x13x7 in size (including the dirt) but all logs\nmust be within 6 x/z of the controller and there cannot be any air gaps.
 gt.mbtt.structure.cleanroom_even_size_controller=If the width or length is even, the controller can be in either of the two middle positions
 gt.mbtt.structure.cleanroom_replacement=Up to §6%s%%§7 of the plascrete blocks can be replaced by other valid blocks:
 gt.mbtt.structure.cleanroom_glass=- Any §8EV+§7 Tiered Glass
@@ -2550,8 +2539,7 @@ GT5U.LHE.superheated=Superheated
 GT5U.LHE.threshold=threshold
 
 GT5U.DTPF.convergencebutton=Allow Convergence
-GT5U.DTPF.convergencebuttontooltip.0=Requires Transdimensional Alignment Matrix in controller slot
-GT5U.DTPF.convergencebuttontooltip.1=Right Click to open catalyst selection menu
+GT5U.DTPF.convergencebuttontooltip=Requires Transdimensional Alignment Matrix in controller slot\nRight Click to open catalyst selection menu
 GT5U.DTPF.catalysttier=Catalyst Tier
 GT5U.DTPF.catalystinfotooltip=Tier of additional catalyst to use for recipes without catalyst in them, from 1-Crude to 5-Stellar
 
@@ -2698,8 +2686,7 @@ gt.icecreammachine.repair.1.tooltip=The machine is broken! Insert a Steel Screw 
 gt.icecreammachine.repair.2.tooltip=The machine is broken! Insert a Small Iron Gear to fix it.
 gt.icecreammachine.repair.3.tooltip=The machine is broken! Insert a Fine Copper Wire to fix it.
 gt.icecreammachine.repair.4.tooltip=The machine is broken! Insert an Electric Motor (LV) to fix it.
-gt.icecreammachine.repairslot.tooltip=Repair Slot
-gt.icecreammachine.repairslot.tooltip.1=§7Insert a Duct Tape or requested repair item here to fix the machine when broken
+gt.icecreammachine.repairslot.tooltip=Repair Slot\n§7Insert a Duct Tape or requested repair item here to fix the machine when broken
 gt.recipe.press=Forming Press
 gt.recipe.press.description=Imprinting Images into things
 gt.recipe.fluidheater=Fluid Heater
@@ -2902,8 +2889,6 @@ GT5U.machines.radius=radius
 GT5U.machines.blocks=Blocks
 GT5U.machines.chunks=Chunks
 GT5U.machines.miner=Miner
-GT5U.machines.powersource.power=power
-GT5U.machines.powersource.steam=steam
 GT5U.machines.steam.amount=%1$s/%2$s Steam
 GT5U.machines.pump=Pump
 GT5U.machines.separatebus.true=Input buses are separated
@@ -2925,111 +2910,58 @@ GT5U.machines.digitalchest.voidoverflow.disabled=Overflow Voiding Mode §cOff§r
 GT5U.machines.digitalchest.inputfilter.enabled=Input Filter §aOn§r
 GT5U.machines.digitalchest.inputfilter.disabled=Input Filter §cOff§r
 GT5U.machines.digitalchest.autooutput=Item Auto-Output
-GT5U.machines.digitalchest.autooutput.rate=Auto-output: up to %s items every second
-GT5U.machines.digitalchest.disableinputfilter.0=Disable Input Filter
-GT5U.machines.digitalchest.disableinputfilter.1=§7Allows non-matching items into the input slot
-GT5U.machines.digitalchest.disableinputfilter.2=§7They wait there unless Pass Through Other Items
-GT5U.machines.digitalchest.disableinputfilter.3=§7is enabled and the output has room
-GT5U.machines.digitalchest.block_external_access.0=AE2 Exclusive Mode
-GT5U.machines.digitalchest.block_external_access.1=§7Blocks non-AE automation while an attached
-GT5U.machines.digitalchest.block_external_access.2=§7AE2 Storage Bus is active
-GT5U.machines.digitalchest.block_external_access.3=§r
-GT5U.machines.digitalchest.block_external_access.4=§7Can reduce tick overhead by avoiding
-GT5U.machines.digitalchest.block_external_access.5=§7inventory updates from other automation
-GT5U.machines.digitalchest.block_external_access.6=§r
-GT5U.machines.digitalchest.block_external_access.7=§7Normal automation works when the Storage Bus
-GT5U.machines.digitalchest.block_external_access.8=§7is inactive
-GT5U.machines.digitalchest.passthrough.0=Pass Through Other Items
-GT5U.machines.digitalchest.passthrough.1=§7Sends non-matching input items to the output
-GT5U.machines.digitalchest.passthrough.2=§r
-GT5U.machines.digitalchest.passthrough.3=§7If another non-matching item type occupies
-GT5U.machines.digitalchest.passthrough.4=§7the output, waits for it to be collected
-GT5U.machines.digitalchest.passthrough.5=§r
-GT5U.machines.digitalchest.passthrough.6=§7Also allows non-matching input while enabled
-GT5U.machines.digitalchest.passthrough.7=§7Disable Input Filter allows input without routing
-GT5U.machines.digitalchest.voidoverflow.tooltip.0=Overflow Voiding Mode
-GT5U.machines.digitalchest.voidoverflow.tooltip.1=§7Voids all item excess if the chest is full
-GT5U.machines.digitalchest.voidfull.tooltip.0=Void Full Mode
-GT5U.machines.digitalchest.voidfull.tooltip.1=§7Voids all items that enter the chest
+GT5U.machines.digitalchest.disableinputfilter=Disable Input Filter\n§7Allows non-matching items into the input slot\n§7They wait there unless Pass Through Other Items\n§7is enabled and the output has room
+GT5U.machines.digitalchest.block_external_access=AE2 Exclusive Mode\n§7Blocks non-AE automation while an attached\n§7AE2 Storage Bus is active\n§r\n§7Can reduce tick overhead by avoiding\n§7inventory updates from other automation\n§r\n§7Normal automation works when the Storage Bus\n§7is inactive
+GT5U.machines.digitalchest.passthrough=Pass Through Other Items\n§7Sends non-matching input items to the output\n§r\n§7If another non-matching item type occupies\n§7the output, waits for it to be collected\n§r\n§7Also allows non-matching input while enabled\n§7Disable Input Filter allows input without routing
+GT5U.machines.digitalchest.voidoverflow.tooltip=Overflow Voiding Mode\n§7Voids all item excess if the chest is full
+GT5U.machines.digitalchest.voidfull.tooltip=Void Full Mode\n§7Voids all items that enter the chest
 GT5U.machines.digitalchest.lockitem.label=Locked Item
 GT5U.machines.digitalchest.lockitem.empty=None
 GT5U.machines.digitalchest.lockitem.waiting=Waiting for first item
-GT5U.machines.digitalchest.lockitem.tooltip.0=Lock Item Mode
-GT5U.machines.digitalchest.lockitem.tooltip.1=§7Locks to the stored item, or the first item stored when empty
+GT5U.machines.digitalchest.lockitem.tooltip=Lock Item Mode\n§7Locks to the stored item, or the first item stored when empty
 GT5U.machines.digitalchest.inputfromoutput.tooltip=Input Items from Output Side
 GT5U.machines.digitalchest.bulkcapacity=Capacity
-GT5U.machines.digitalchest.outputslot.tooltip.0=UI Output Slot
-GT5U.machines.digitalchest.outputslot.tooltip.1=§7Moves stored items into the UI output slot
-GT5U.machines.digitalchest.tooltip=Stores %s items
-GT5U.machines.digitalchest.tooltip1=Use a screwdriver to enable voiding items on overflow
+GT5U.machines.digitalchest.outputslot.tooltip=UI Output Slot\n§7Moves stored items into the UI output slot
+GT5U.machines.digitalchest.description=Stores %s items\nAuto-output: up to %s items every second\nUse a screwdriver to enable voiding items on overflow\nWill keep its contents when harvested
 GT5U.machines.digitalchest.debugtooltip=Refills itself infinitely
-GT5U.machines.digitaltank.tooltip=Stores %s of fluid
-GT5U.machines.digitaltank.tooltip1=Will keep its contents when harvested
+GT5U.machines.digitaltank.description=Stores %s of fluid\nAuto-output: up to %s every second\nWill keep its contents when harvested
 GT5U.machines.digitaltank.debugtooltip=Refills itself infinitely
 GT5U.machines.digitaltank.autooutput.tooltip=Fluid Auto-Output
-GT5U.machines.digitaltank.autooutput.rate=Auto-output: up to %s every second
-GT5U.machines.digitaltank.voidoverflow.tooltip=Overflow Voiding Mode
-GT5U.machines.digitaltank.voidoverflow.tooltip.1=§7Voids all fluid excess if the tank is full
-GT5U.machines.digitaltank.voidfull.tooltip=Void Full Mode
-GT5U.machines.digitaltank.voidfull.tooltip.1=§7Voids all fluids that enter the tank
+GT5U.machines.digitaltank.voidoverflow.tooltip=Overflow Voiding Mode\n§7Voids all fluid excess if the tank is full
+GT5U.machines.digitaltank.voidfull.tooltip=Void Full Mode\n§7Voids all fluids that enter the tank
 GT5U.machines.digitaltank.lockfluid.label=Locked Fluid
 GT5U.machines.digitaltank.lockfluid.empty=None
-GT5U.machines.digitaltank.lockfluid.tooltip=Lock Fluid Mode
-GT5U.machines.digitaltank.lockfluid.tooltip.1=§7This tank will be locked to only accept one type of fluid
-GT5U.machines.digitaltank.lockfluid.tooltip.2=§7It will be locked to the first fluid type that enters the tank
+GT5U.machines.digitaltank.lockfluid.tooltip=Lock Fluid Mode\n§7This tank will be locked to only accept one type of fluid\n§7It will be locked to the first fluid type that enters the tank
 GT5U.machines.digitaltank.inputfromoutput.tooltip=Input Fluid from Output Side
 GT5U.machines.select_circuit=Configure Circuit
 GT5U.machines.select_circuit.tooltip=Ghost Circuit Slot
 GT5U.machines.select_circuit.tooltip.configuration=§aConfiguration: §f%s§r
 GT5U.machines.select_circuit.tooltip.configuration.none=None
-GT5U.machines.select_circuit.tooltip.1=§7LMB/RMB/scroll to cycle through the list
-GT5U.machines.select_circuit.tooltip.2=§7Shift left click to open GUI
-GT5U.machines.select_circuit.tooltip.3=§7Shift right click to clear
+GT5U.machines.select_circuit.tooltip.instructions=§7LMB/RMB/scroll to cycle through the list\n§7Shift left click to open GUI\n§7Shift right click to clear
 GT5U.machines.select_mold.tooltip=Ghost Mold Slot
-GT5U.machines.select_mold.tooltip.1=§7LMB/RMB/scroll to cycle through the list
-GT5U.machines.select_mold.tooltip.2=§7Shift left click to open GUI
+GT5U.machines.select_mold.tooltip.instructions=§7LMB/RMB/scroll to cycle through the list\n§7Shift left click to open GUI
 GT5U.machines.select_mold=Configure Mold
 GT5U.machines.select_shape.tooltip=Ghost Extruder Shape Slot
-GT5U.machines.select_shape.tooltip.1=§7LMB/RMB/scroll to cycle through the list
-GT5U.machines.select_shape.tooltip.2=§7Shift left click to open GUI
+GT5U.machines.select_shape.tooltip.instructions=§7LMB/RMB/scroll to cycle through the list\n§7Shift left click to open GUI
 GT5U.machines.select_shape=Configure Shape
 GT5U.machines.extra_tooltips_toggle.tooltip=Additional information
 GT5U.machines.fluid_transfer.tooltip=Fluid Auto-Output
-GT5U.machines.fluid_transfer.tooltip.extended=§6Screwdriver:§7 Right click machine to
-GT5U.machines.fluid_transfer.tooltip.extended.1=§7toggle output-side item input; with
-GT5U.machines.fluid_transfer.tooltip.extended.2=§7shift to toggle the input filter.
-GT5U.machines.fluid_transfer.tooltip.extended.3=§6Soldering iron:§7 Right click to toggle
-GT5U.machines.fluid_transfer.tooltip.extended.4=§7redstone strength; also hold
-GT5U.machines.fluid_transfer.tooltip.extended.5=§7shift to toggle multi-stack input.
+GT5U.machines.fluid_transfer.disabled.tooltip=§4Cannot change mode for this machine\n(No fluid output slots)
+GT5U.machines.fluid_transfer.tooltip.extended=§6Screwdriver:§7 Right click machine to\n§7toggle output-side item input; with\n§7shift to toggle the input filter.\n§6Soldering iron:§7 Right click to toggle\n§7redstone strength; also hold\n§7shift to toggle multi-stack input.
 GT5U.machines.item_transfer.tooltip=Item Auto-Output
-GT5U.machines.item_transfer.tooltip.extended=§6Screwdriver:§7 Right click machine to
-GT5U.machines.item_transfer.tooltip.extended.1=§7toggle output-side item input; with
-GT5U.machines.item_transfer.tooltip.extended.2=§7shift to toggle the input filter.
-GT5U.machines.item_transfer.tooltip.extended.3=§6Soldering iron:§7 Right click to toggle
-GT5U.machines.item_transfer.tooltip.extended.4=§7redstone strength; also hold
-GT5U.machines.item_transfer.tooltip.extended.5=§7shift to toggle multi-stack input.
+GT5U.machines.item_transfer.disabled.tooltip=§4Cannot change mode for this machine\n(No item output slots)
+GT5U.machines.item_transfer.tooltip.extended=§6Screwdriver:§7 Right click machine to\n§7toggle output-side item input; with\n§7shift to toggle the input filter.\n§6Soldering iron:§7 Right click to toggle\n§7redstone strength; also hold\n§7shift to toggle multi-stack input.
 GT5U.machines.side_selection.tooltip=§bShift click§7 to select output side
-GT5U.machines.battery_slot.tooltip=Power Slot
-GT5U.machines.battery_slot.tooltip.1=§7Draws from %1$s§7 batteries
-GT5U.machines.battery_slot.tooltip.2=§7Charges %1$s§7 tools & batteries
-GT5U.machines.battery_slot.tooltip.extended=§4Caution:§7 Will violently explode if
-GT5U.machines.battery_slot.tooltip.extended.1=§7fed %2$s§7+ power through cables.
-GT5U.machines.battery_slot.tooltip.alternative=Power Slot
-GT5U.machines.battery_slot.tooltip.alternative.1=%1$s§7 voltage? You don't need tooltips.
-GT5U.machines.special_slot.tooltip=Data Slot
-GT5U.machines.special_slot.tooltip.1=§7See recipes for usage
-GT5U.machines.unused_slot.tooltip=Storage Slot
-GT5U.machines.unused_slot.tooltip.1=§7Unused in this machine
-GT5U.machines.stalled_stuttering.tooltip=§4Stalled: Insufficient %1$s§4!
-GT5U.machines.stalled_stuttering.tooltip.1=§7Provide %1$s§7 consistently
-GT5U.machines.stalled_stuttering.tooltip.2=§7for the entire duration of
-GT5U.machines.stalled_stuttering.tooltip.3=§7the recipe to complete it.
-GT5U.machines.stalled_stuttering.tooltip.extended=§7Progress was lost, but not
-GT5U.machines.stalled_stuttering.tooltip.extended.1=§7the recipe's output.
-GT5U.machines.stalled_vent.tooltip=§4Stalled: Cannot vent steam!
-GT5U.machines.stalled_vent.tooltip.1=§7Right-click with a wrench to
-GT5U.machines.stalled_vent.tooltip.2=§7point this machine's steam
-GT5U.machines.stalled_vent.tooltip.3=§7vent towards an empty space.
+GT5U.machines.battery_slot.tooltip=Power Slot\n§7Draws from %1$s§7 batteries\n§7Charges %1$s§7 tools & batteries
+GT5U.machines.battery_slot.tooltip.extended=§4Caution:§7 Will violently explode if\n§7fed %2$s§7+ power through cables.
+GT5U.machines.battery_slot.tooltip.alternative=Power Slot\n%1$s§7 voltage? You don't need tooltips.
+GT5U.machines.special_slot.tooltip=Data Slot\n§7See recipes for usage
+GT5U.machines.unused_slot.tooltip=Storage Slot\n§7Unused in this machine
+GT5U.machines.stalled_power.tooltip=§4Stalled: Insufficient power§4!\n§7Provide power§7 consistently\n§7for the entire duration of\n§7the recipe to complete it.
+GT5U.machines.stalled_power.tooltip.extended=§7Progress was lost, but not\n§7the recipe's output.
+GT5U.machines.stalled_steam.tooltip=§4Stalled: Insufficient steam§4!\n§7Provide steam§7 consistently\n§7for the entire duration of\n§7the recipe to complete it.
+GT5U.machines.stalled_steam.tooltip.extended=§7Progress was lost, but not\n§7the recipe's output.
+GT5U.machines.stalled_vent.tooltip=§4Stalled: Cannot vent steam!\n§7Right-click with a wrench to\n§7point this machine's steam\n§7vent towards an empty space.
 GT5U.machines.perfectoc.tooltip=Performs perfect overclocks
 GT5U.machines.solarindicator1=Is Daytime
 GT5U.machines.solarindicator2=Not Raining
@@ -3081,34 +3013,14 @@ GT5U.machines.oreprocessor.Ore_Washer=Ore Washer
 GT5U.machines.oreprocessor.Thermal_Centrifuge=Thermal Centrifuge
 GT5U.machines.oreprocessor.Forge_Hammer=Forge Hammer
 GT5U.machines.oreprocessor.Simple_Washer=Simple Washer
-GT5U.machines.industrialapiary.cancel.tooltip=§cCancel process
-GT5U.machines.industrialapiary.cancel.tooltip.1=§7Will also disable machine (soft mallet)
-GT5U.machines.industrialapiary.cancel.tooltip.2=§7§oCan't stop princess breeding
-GT5U.machines.industrialapiary.speedlocked.tooltip=§rAcceleration: %1$dx §7§o(locked to maximum)
-GT5U.machines.industrialapiary.speedlocked.tooltip.1=§7Energy usage: +%2$s EU/t
-GT5U.machines.industrialapiary.speedlocked.tooltip.2=§7§oShift-click to unlock
-GT5U.machines.industrialapiary.speed.tooltip=Acceleration: %1$dx
-GT5U.machines.industrialapiary.speed.tooltip.1=§7Energy usage: +%2$s EU/t
-GT5U.machines.industrialapiary.speed.tooltip.2=§7§oShift-click to lock at maximum
-GT5U.machines.industrialapiary.info.tooltip=Energy required: %1$s EU/t
-GT5U.machines.industrialapiary.info.tooltip.1=Temperature: %2$s
-GT5U.machines.industrialapiary.info.tooltip.2=Humidity: %3$s
-GT5U.machines.industrialapiary.info.tooltip.3=§7§oInsert analyzed bee to see more info
-GT5U.machines.industrialapiary.infoextended.tooltip=Energy required: %1$s EU/t
-GT5U.machines.industrialapiary.infoextended.tooltip.1=Temperature: %2$s
-GT5U.machines.industrialapiary.infoextended.tooltip.2=Humidity: %3$s
-GT5U.machines.industrialapiary.infoextended.tooltip.3=Bee genome speed: %4$.1f
-GT5U.machines.industrialapiary.infoextended.tooltip.4=Production Modifier: %5$.2f
-GT5U.machines.industrialapiary.infoextended.tooltip.5=Flowering Chance: %6$d %%
-GT5U.machines.industrialapiary.infoextended.tooltip.6=Lifespan Modifier: %7$d %%
-GT5U.machines.industrialapiary.infoextended.tooltip.7=Territory: %8$d x %9$d x %10$d
+GT5U.machines.industrialapiary.cancel.tooltip=§cCancel process\n§7Will also disable machine (soft mallet)\n§7§oCan't stop princess breeding
+GT5U.machines.industrialapiary.speedlocked.tooltip=§rAcceleration: %1$dx §7§o(locked to maximum)\n§7Energy usage: +%2$s EU/t\n§7§oShift-click to unlock
+GT5U.machines.industrialapiary.speed.tooltip=Acceleration: %1$dx\n§7Energy usage: +%2$s EU/t\n§7§oShift-click to lock at maximum
+GT5U.machines.industrialapiary.info.tooltip=Energy required: %1$s EU/t\nTemperature: %2$s\nHumidity: %3$s\n§7§oInsert analyzed bee to see more info
+GT5U.machines.industrialapiary.infoextended.tooltip=Energy required: %1$s EU/t\nTemperature: %2$s\nHumidity: %3$s\nBee genome speed: %4$.1f\nProduction Modifier: %5$.2f\nFlowering Chance: %6$d %%\nLifespan Modifier: %7$d %%\nTerritory: %8$d x %9$d x %10$d
 GT5U.machines.industrialapiary.upgradeslot.tooltip=Upgrade slot
-GT5U.machines.industrialapiary.autoqueen.tooltip=Automatically put the queen after breeding in the input slot
-GT5U.machines.industrialapiary.autoqueen.tooltip.1=§7Doesn't require automation upgrade
-GT5U.machines.industrialapiary.autoqueen.tooltip.2=§7§oThis option is ignored if automation upgrade is installed
-GT5U.machines.debugstructurewriter.tooltip=Scans Blocks Around
-GT5U.machines.debugstructurewriter.tooltip.1=Prints Multiblock NonTE structure check code
-GT5U.machines.debugstructurewriter.tooltip.2=ABC axes aligned to machine front
+GT5U.machines.industrialapiary.autoqueen.tooltip=Automatically put the queen after breeding in the input slot\n§7Doesn't require automation upgrade\n§7§oThis option is ignored if automation upgrade is installed
+GT5U.machines.debugstructurewriter.tooltip=Scans Blocks Around\nPrints Multiblock NonTE structure check code\nABC axes aligned to machine front
 GT5U.machines.debugstructurewriter.printed=Printed structure to console
 GT5U.machines.debugstructurewriter.gui.origin=Origin
 GT5U.machines.debugstructurewriter.gui.size=Size
@@ -3124,19 +3036,12 @@ GT5U.machines.nei_transfer.no_room=No room in your inventory for the items in th
 GT5U.machines.nei_transfer.other_fluid=The machine tank holds another fluid, empty it first
 GT5U.machines.nei_transfer.steam.tooltip=%s steam recipes
 GT5U.machines.nei_transfer.voltage.tooltip=Recipes available in %s
-GT5U.machines.emit_energy.tooltip=Emit energy to output side
-GT5U.machines.emit_energy.tooltip.1=§7Voltage: %1$s
-GT5U.machines.emit_energy.tooltip.2=§7Amperage: §e%2$d
-GT5U.machines.emit_redstone_if_full.tooltip=Emit redstone if no slot is free
-GT5U.machines.emit_redstone_if_full.tooltip.1=§7Free slots: §9%1$s
-GT5U.machines.emit_redstone_if_full.tooltip.2=§7Emitting: §c%2$d
-GT5U.machines.emit_redstone_gradually.tooltip=Emit redstone for each slot in use
-GT5U.machines.emit_redstone_gradually.tooltip.1=§7Free slots: §9%1$d
-GT5U.machines.emit_redstone_gradually.tooltip.2=§7Emitting: §c%2$d
+GT5U.machines.emit_energy.tooltip=Emit energy to output side\n§7Voltage: %1$s\n§7Amperage: §e%2$d
+GT5U.machines.emit_redstone_if_full.tooltip=Emit redstone if no slot is free\n§7Free slots: §9%1$s\n§7Emitting: §c%2$d
+GT5U.machines.emit_redstone_gradually.tooltip=Emit redstone for each slot in use\n§7Free slots: §9%1$d\n§7Emitting: §c%2$d
 GT5U.machines.invert_redstone.tooltip=Invert redstone
 GT5U.machines.buffer_stocking_mode.tooltip=Enable stocking mode
-GT5U.machines.buffer_stocking_mode.tooltip.extended=§7Keeps this many items in destination rather than transfer items in batches of this amount.
-GT5U.machines.buffer_stocking_mode.tooltip.extended.1=§7This mode can be server unfriendly.
+GT5U.machines.buffer_stocking_mode.tooltip.extended=§7Keeps this many items in destination rather than transfer items in batches of this amount.\n§7This mode can be server unfriendly.
 GT5U.machines.target_stack_size.tooltip=Target stack size
 GT5U.machines.sorting_mode.tooltip=Sort stacks
 GT5U.machines.one_stack_limit.tooltip=Limit insertion
@@ -3153,16 +3058,13 @@ GT5U.machines.stocking_bus.cannot_set_slot=§8Cannot set slot while auto-pull mo
 GT5U.machines.stocking_bus.middle_click_rename=§8Ctrl + Middle-click to rename
 GT5U.machines.stocking_bus.rename_item=Rename Item
 GT5U.machines.stocking_bus.rename_item.hint=§8Leave empty to reset
-GT5U.machines.stocking_bus.auto_pull.tooltip.1=Click to toggle automatic item pulling from ME.
-GT5U.machines.stocking_bus.auto_pull.tooltip.2=Right-Click to edit additional parameters.
+GT5U.machines.stocking_bus.auto_pull.tooltip=Click to toggle automatic item pulling from ME.\nRight-Click to edit additional parameters.
 GT5U.machines.stocking_bus.min_stack_size=Min Stack Size
 GT5U.machines.stocking_bus.refresh_time=Slot Refresh Time (Ticks)
-GT5U.machines.stocking_bus.manual_slot.tooltip.1=Manual Input Slot
-GT5U.machines.stocking_bus.manual_slot.tooltip.2=Used for direct item insertion; not part of the ME stocked slots.
+GT5U.machines.stocking_bus.manual_slot.tooltip=Manual Input Slot\nUsed for direct item insertion; not part of the ME stocked slots.
 GT5U.machines.stocking_bus.auto_pull_toggle.enabled=Automatic Item Pull Enabled
 GT5U.machines.stocking_bus.auto_pull_toggle.disabled=Automatic Item Pull Disabled
-GT5U.machines.stocking_hatch.auto_pull.tooltip.1=Click to toggle automatic fluid pulling from ME.
-GT5U.machines.stocking_hatch.auto_pull.tooltip.2=Right-Click to edit additional parameters.
+GT5U.machines.stocking_hatch.auto_pull.tooltip=Click to toggle automatic fluid pulling from ME.\nRight-Click to edit additional parameters.
 GT5U.machines.stocking_hatch.min_amount=Min Amount
 GT5U.machines.stocking_hatch.auto_pull_toggle.enabled=Automatic Fluid Pull Enabled
 GT5U.machines.stocking_hatch.auto_pull_toggle.disabled=Automatic Fluid Pull Disabled
@@ -3231,9 +3133,7 @@ GT5U.machines.large_boiler.gui.fluid_burn=Fluid fuel burns for: §9%s§rs/§9%s�
 
 GT5U.recipe_filter.empty_representation_slot.tooltip=§7Click with a machine to set filter
 GT5U.recipe_filter.representation_slot.tooltip=§7Click to clear
-GT5U.type_filter.representation_slot.tooltip=§7Left click to cycle forward
-GT5U.type_filter.representation_slot.tooltip.1=§7Right click to cycle back
-GT5U.type_filter.representation_slot.tooltip.2=§7Click with an item to set filter
+GT5U.type_filter.representation_slot.tooltip=§7Left click to cycle forward\n§7Right click to cycle back\n§7Click with an item to set filter
 
 channels.gregtech.manipulator=Decides the tier of QFT manipulator blocks. Starts at §6Neutron Pulse Manipulator§r at value 1 and ends at §6SpaceTime Continuum Ripper§r at value 4.
 channels.gregtech.shielding=Decides the tier of QFT shielding blocks. Starts at §6Neutron Shielding Core§r at value 1 and ends at §6SpaceTime Bending Core§r at value 4.
@@ -3329,9 +3229,6 @@ GT5U.gui.button.feature_enabled=Enabled
 GT5U.gui.button.feature_disabled=Disabled
 GT5U.gui.button.forbidden=§4Cannot change mode for this machine
 GT5U.gui.button.forbidden_while_running=§4Cannot change mode while running
-GT5U.gui.button.forbidden.reason=(No %s output slots)
-GT5U.gui.button.forbidden.reason.fluid=fluid
-GT5U.gui.button.forbidden.reason.item=item
 GT5U.gui.button.chunk_loading=Chunk Loading
 GT5U.gui.button.finite_mode=Finite Mode
 GT5U.gui.button.finite_mode_toggle=Toggle Finite Mode
@@ -3343,18 +3240,15 @@ GT5U.gui.button.directional_on=Directed, only outputs at facing side
 GT5U.gui.button.directional_off=Undirected, outputs at all sides
 GT5U.gui.button.chunk_loading_on=§7Chunk Loading: §aON
 GT5U.gui.button.chunk_loading_off=§7Chunk Loading: §4OFF
-GT5U.gui.button.ore_drill_radius_1=Current Radius: §a%s blocks
-GT5U.gui.button.ore_drill_radius_2=§7Left-click to increment, right-click to decrement
+GT5U.gui.button.ore_drill_radius=Current Radius: §a%s blocks\n§7Left-click to increment, right-click to decrement
 GT5U.gui.button.ore_drill_cobblestone=Replace with cobblestone
 GT5U.gui.button.drill_retract_pipes=Abort and retract mining pipes
-GT5U.gui.button.oil_drill_radius_1=Current Radius: §a%s blocks
-GT5U.gui.button.oil_drill_radius_2=§7Left-click to increment, right-click to decrement
+GT5U.gui.button.oil_drill_radius=Current Radius: §a%s blocks\n§7Left-click to increment, right-click to decrement
 GT5U.gui.button.work_area_preview_on=Hide working area
 GT5U.gui.button.work_area_preview_off=Show working area
 GT5U.gui.button.drill_retract_pipes_active=§4Cannot interrupt abort procedure
 GT5U.gui.button.drone_setname=Set custom name for machine
-GT5U.gui.button.drone_highlight=Left-click to highlight the machine in the world
-GT5U.gui.button.drone_teleport=Right click to teleport to the machine
+GT5U.gui.button.drone_actions=Left-click to highlight the machine in the world\nRight click to teleport to the machine
 GT5U.gui.button.drone_open_list=Open Machine List
 GT5U.gui.button.drone_poweron_all=Turn on all machines in selected group
 GT5U.gui.button.drone_poweroff_all=Turn off all machines in the selected group (press Shift to disable Machine Controller covers)
@@ -3368,8 +3262,7 @@ GT5U.gui.tooltip.drone_in_no_group=This machine is not added to any group
 GT5U.gui.tooltip.drone_in_groups=This machine is added to the following groups:
 GT5U.gui.button.drone_production=Open production panel
 GT5U.gui.button.drone_editmode=Group edit mode
-GT5U.gui.button.drone_pause.1=Auto update connection list
-GT5U.gui.button.drone_pause.2=Disable this if your machine controller cover is malfunctioning!
+GT5U.gui.button.drone_pause=Auto update connection list\nDisable this if your machine controller cover is malfunctioning!
 GT5U.gui.button.drone_key_panel=Open connection key panel
 GT5U.gui.button.drone_observe=Connect to the drone camera
 GT5U.gui.button.drone_observe.diff_dim=§cCannot connect to the drone camera in a different dimension!
@@ -3727,8 +3620,7 @@ GT5U.gui.text.nac.hint.ask=Ask GREGOS a question
 GT5U.gui.text.nac.hint.help=Type 'help' for a list of commands
 
 GT5U.gui.text.nac.contributors.idea_structure=Idea and Structure
-GT5U.gui.text.nac.bar.calibration.progress.1=Nanocalibration in progress.
-GT5U.gui.text.nac.bar.calibration.progress.2=Circuits needed for next update: %s / %s
+GT5U.gui.text.nac.bar.calibration.progress=Nanocalibration in progress.\nCircuits needed for next update: %s / %s
 GT5U.gui.text.nac.bar.label.primitives=Primitive Circuits
 GT5U.gui.text.nac.bar.label.crystals=Crystal Circuits
 GT5U.gui.text.nac.bar.label.wetwares=Wetware Circuits
@@ -3753,10 +3645,8 @@ GT5U.gui.text.nac.module.boardprocessor.impurity=Impurity
 
 GT5U.gui.text.nac.module.status.connected=Connected to Main Complex
 GT5U.gui.text.nac.module.status.disconnected=Disconnected from Main Complex
-GT5U.gui.text.nac.module.disable_all_button_on.1=§aAll modules enabled
-GT5U.gui.text.nac.module.disable_all_button_on.2=§7Press to disable all modules
-GT5U.gui.text.nac.module.disable_all_button_off.1=§cAll modules disabled
-GT5U.gui.text.nac.module.disable_all_button_off.2=§7Press to enable all modules
+GT5U.gui.text.nac.module.disable_all_button_on=§aAll modules enabled\n§7Press to disable all modules
+GT5U.gui.text.nac.module.disable_all_button_off=§cAll modules disabled\n§7Press to enable all modules
 
 # NAC Info Panel
 GT5U.gui.text.nac.nameplate=Nanochip Assembly Complex
@@ -3897,23 +3787,15 @@ GT5U.tooltip.nac.module.boardprocessor.impurity=Impurity
 GT5U.tooltip.nac.module.boardprocessor.flush_tank=Flush Tank (requires an Output Hatch)
 GT5U.tooltip.nac.module.boardprocessor.edit_flush_tank=Edit auto-flush settings
 
-GT5U.tooltip.nac.hatch.redstone.body.1=Can be installed in certain §eNAC§7 modules
-GT5U.tooltip.nac.hatch.redstone.body.2=Allows for Redstone Input for rule control
-GT5U.tooltip.nac.hatch.redstone.body.3=Set the channel and redstone threshold in the GUI
-GT5U.tooltip.nac.hatch.redstone.body.4=A redstone rule in the Splitter is active if the supplied redstone signal is >= the threshold on that channel
+GT5U.tooltip.nac.hatch.redstone.body=Can be installed in certain §eNAC§7 modules\nAllows for Redstone Input for rule control\nSet the channel and redstone threshold in the GUI\nA redstone rule in the Splitter is active if the supplied redstone signal is >= the threshold on that channel
 GT5U.tooltip.nac.hatch.splitter.rules_manager=Open Rules manager
 GT5U.tooltip.nac.hatch.splitter.add_rule=Add new Rule
 GT5U.tooltip.nac.hatch.splitter.rule.Color=Color
 GT5U.tooltip.nac.hatch.splitter.rule.redstone=Redstone
 GT5U.tooltip.nac.hatch.splitter.rule.item=Item
 GT5U.tooltip.nac.hatch.splitter.rule.remove=Remove Rule
-GT5U.tooltip.nac.hatch.vc.input.base.1=Provides §eCircuit Component§7 input for NAC modules
-GT5U.tooltip.nac.hatch.vc.output.base.1=Provides §eCircuit Component§7 output for NAC modules
-GT5U.tooltip.nac.hatch.vc.base.1=Must be %s to work
-GT5U.tooltip.nac.hatch.vc.base.2=Can be installed in the §aNanochip Assembly Complex
-GT5U.tooltip.nac.hatch.vc.base.3=Vacuum Conveyor Connections are 1 to 1
-GT5U.tooltip.nac.hatch.vc.base.4=§eOutputs from recipes with inputs from a colored Vacuum Conveyor Input
-GT5U.tooltip.nac.hatch.vc.base.5=§ewill be placed in a Vacuum Conveyor Output of the corresponding color
+GT5U.tooltip.nac.hatch.vc.input.description=Must be %s to work\nCan be installed in the §aNanochip Assembly Complex\nVacuum Conveyor Connections are 1 to 1\nProvides §eCircuit Component§7 input for NAC modules\n%s\n§eOutputs from recipes with inputs from a colored Vacuum Conveyor Input\n§ewill be placed in a Vacuum Conveyor Output of the corresponding color
+GT5U.tooltip.nac.hatch.vc.output.description=Must be %s to work\nCan be installed in the §aNanochip Assembly Complex\nVacuum Conveyor Connections are 1 to 1\nProvides §eCircuit Component§7 output for NAC modules\n%s\n§eOutputs from recipes with inputs from a colored Vacuum Conveyor Input\n§ewill be placed in a Vacuum Conveyor Output of the corresponding color
 GT5U.tooltip.nac.module.scanner.current_eu=§eCurrent EU Stored: %s
 GT5U.tooltip.nac.module.scanner.total_buffer=§aTotal EU Buffer Size: %s
 GT5U.tooltip.nac.module.scanner.available_eut=§eMax EU/t: %s
@@ -4069,8 +3951,7 @@ gt.circuitcomponent.primedunattunedcircuitry=Primed Unattuned Circuitry
 
 # NAC Machines
 gt.blockmachines.vacuum.pipe.name=Vacuum Conveyor Pipe
-gt.blockmachines.vacuum.pipe.desc.paint=Must be §cc§eo§al§3o§br§de§5d§7 to work
-gt.blockmachines.vacuum.pipe.desc.transport=Transports §e%s§7 between Vacuum Conveyor Hatches
+gt.blockmachines.vacuum.pipe.desc=Must be §cc§eo§al§3o§br§de§5d§7 to work\nTransports §e%s§7 between Vacuum Conveyor Hatches
 gt.blockmachines.vacuum.pipe.desc.components=Circuit Components
 
 GT5U.gui.hoverable.runningfine=Running Fine.
@@ -4315,8 +4196,7 @@ gt.blockmachines.multimachine.beamcrafting.ttshieldacccasing=Shielded Accelerato
 gt.blockmachines.multimachine.beamcrafting.ttshieldaccglass=Shielded Accelerator Glass
 gt.blockmachines.multimachine.beamcrafting.ttgratecasing=Grate Machine Casing
 gt.blockmachines.multimachine.beamcrafting.ttanyneonite=Neonite (any color)
-gt.blockmachines.multimachine.beamcrafting.ttbeamouthatchfiltered.description1=Allows blacklisting of specific particle types in the Large Hadron Collider (LHC)
-gt.blockmachines.multimachine.beamcrafting.ttbeamouthatchfiltered.description2=Right click to open the GUI and change selections
+gt.blockmachines.multimachine.beamcrafting.ttbeamouthatchfiltered.description=Allows blacklisting of specific particle types in the Large Hadron Collider (LHC)\nRight click to open the GUI and change selections
 gt.blockmachines.multimachine.beamcrafting.beamstabilizer.gui.targetbeamrate=Target Beam Rate:
 gt.blockmachines.multimachine.beamcrafting.machineoff=Machine is off
 
@@ -4698,9 +4578,7 @@ GT5U.item.programmed_circuit.no_screwdriver.1=Your thumb is not a screwdriver. T
 GT5U.item.programmed_circuit.no_screwdriver.2=Chuck Norris stares at the circuit until it reprograms itself. You do not.
 GT5U.item.programmed_circuit.select.header=Reprogram Circuit
 
-GT5U.item.programmed_circuit.tooltip.0=Configuration %s
-GT5U.item.programmed_circuit.tooltip.1=Right click to reconfigure
-GT5U.item.programmed_circuit.tooltip.2=Needs a screwdriver or programming tool
+GT5U.item.programmed_circuit.tooltip=Configuration %s\nRight click to reconfigure\nNeeds a screwdriver or programming tool
 
 GT5U.item.cable.max_voltage=Max Voltage
 GT5U.item.cable.max_amperage=Max Amperage
@@ -4887,22 +4765,16 @@ gt.behaviour.paintspray.infinite.gui.solvent=Solvent
 gt.behaviour.paintspray.infinite.gui.shake_toggle=Allow/disallow color iteration
 
 gt.behaviour.paintspray.infinite.tooltip.infinite=Infinite uses
-gt.behaviour.paintspray.infinite.tooltip.more_info=Hold SHIFT for more information
+gt.behaviour.paintspray.infinite.tooltip.summary=Hold SHIFT for more information\n§o"Try using this in your offhand!"§r -§cQuerns§r
 gt.behaviour.paintspray.infinite.tooltip.locked=Locked
 gt.behaviour.paintspray.infinite.tooltip.preventing_shake=LMB action disabled
 
-gt.behaviour.paintspray.infinite.tooltip.switch=LMB: Cycle color (Sneak to reverse direction)
-gt.behaviour.paintspray.infinite.tooltip.pick=MMB: On a Surface block to Copy color to spray can
-gt.behaviour.paintspray.infinite.tooltip.lock=Sneak + MMB: Lock or unlock spray can
-gt.behaviour.paintspray.infinite.tooltip.gui=MMB: Open color choice GUI
-gt.behaviour.paintspray.infinite.tooltip.prevent_shake=%s + MMB: Toggle Color Cycle Lock
-gt.behaviour.paintspray.infinite.tooltip.author_byline=§o"Try using this in your offhand!"§r -§cQuerns§r
+gt.behaviour.paintspray.infinite.tooltip.extended=LMB: Cycle color (Sneak to reverse direction)\nMMB: Open color choice GUI\nMMB: On a Surface block to Copy color to spray can\nSneak + MMB: Lock or unlock spray can\n%s + MMB: Toggle Color Cycle Lock
 
 GTPacketInfiniteSpraycan.Action.TOGGLE_SHAKE_LOCK=Infinite Spray Can : Color Cycle Lock
 
 
-gt.behaviour.trowel.tooltip1=Places a random block from your hotbar
-gt.behaviour.trowel.tooltip2=§o"Don't forget to bring a trowel!"§r -§cQuerns§r
+gt.behaviour.trowel.tooltip=Places a random block from your hotbar\n§o"Don't forget to bring a trowel!"§r -§cQuerns§r
 
 gt.behaviour.switch_mode.tooltip=Press [%s] to change mode
 
@@ -7733,9 +7605,7 @@ achievement.gt.blockcasings5.13=Eternal Coil
 achievement.gt.blockcasings5.13.desc=Pick up this item to see the recipe in NEI
 
 # Magical Maintenance Hatch
-gt.blockmachines.magical.maintenance.desc.0=For magically maintaining Multiblocks with Centi-Vis.
-gt.blockmachines.magical.maintenance.desc.1=Consumes §b25 §7Primal Vis of each type to fix maintenance issues.
-gt.blockmachines.magical.maintenance.desc.2=§eAer§7, §aTerra§7, §cIgnis§7, §9Aqua§7, §fOrdo§7, §8Perditio
+gt.blockmachines.magical.maintenance.desc=For magically maintaining Multiblocks with Centi-Vis.\nConsumes §b25 §7Primal Vis of each type to fix maintenance issues.\n§eAer§7, §aTerra§7, §cIgnis§7, §9Aqua§7, §fOrdo§7, §8Perditio
 
 # Exo-Foundry
 gt.blockmachines.multimachine.foundry.basemodule=When used in the Exo-Foundry:
@@ -7746,58 +7616,27 @@ gt.blockmachines.multimachine.foundry.chassis2.flavor=Become Eternal
 gt.blockmachines.multimachine.foundry.chassis3.flavor=Ascend Reality
 
 gt.blockmachines.multimachine.foundry.universalcollapser.flavor=Fractured Universe
-gt.blockmachines.multimachine.foundry.universalcollapser.tooltip1=- Multiplies Speed by %s4x
-gt.blockmachines.multimachine.foundry.universalcollapser.tooltip2=- Multiplies EU Consumption by §c4x
-gt.blockmachines.multimachine.foundry.universalcollapser.tooltip3=- Reduces Hatch Space by §615
-gt.blockmachines.multimachine.foundry.universalcollapser.tooltip4=- Additionally allows for §1§nUIV+§7 Recipes to be processed
-gt.blockmachines.multimachine.foundry.universalcollapser.tooltip5=- Multiplies Speed by an additional %s2x§7 and EU Consumption by an additional §c2x§7 when
-gt.blockmachines.multimachine.foundry.universalcollapser.tooltip6=   paired with the §bHypercooler§7 module
+gt.blockmachines.multimachine.foundry.universalcollapser.tooltip=- Multiplies Speed by %s4x\n- Multiplies EU Consumption by §c4x\n- Reduces Hatch Space by §615\n- Additionally allows for §1§nUIV+§7 Recipes to be processed\n- Multiplies Speed by an additional %s2x§7 and EU Consumption by an additional §c2x§7 when\n   paired with the §bHypercooler§7 module
 
 gt.blockmachines.multimachine.foundry.efficientoc.flavor=Optimized Overclocks
-gt.blockmachines.multimachine.foundry.efficientoc.tooltip1=- Increases Overclock Factor by §d0.4
-gt.blockmachines.multimachine.foundry.efficientoc.tooltip2=- This means that each overclock provides an additional %s40%%§7 speed
-gt.blockmachines.multimachine.foundry.efficientoc.tooltip3=- Increases Overclock Factor by an additional §d0.1§7 when
-gt.blockmachines.multimachine.foundry.efficientoc.tooltip4=   paired with the §aProto-Volt Stabilizer§7 module
+gt.blockmachines.multimachine.foundry.efficientoc.tooltip=- Increases Overclock Factor by §d0.4\n- This means that each overclock provides an additional %s40%%§7 speed\n- Increases Overclock Factor by an additional §d0.1§7 when\n   paired with the §aProto-Volt Stabilizer§7 module
 
 gt.blockmachines.multimachine.foundry.powerefficient.flavor=Stable Current
-gt.blockmachines.multimachine.foundry.powerefficient.tooltip1=- Subtracts %s10%%§7 from Initial EU Cost
-gt.blockmachines.multimachine.foundry.powerefficient.tooltip2=- Multiplies EU cost by %s0.8x
-gt.blockmachines.multimachine.foundry.powerefficient.tooltip3=- Subtracts an additional %s50%%§7 from Initial EU Cost when
-gt.blockmachines.multimachine.foundry.powerefficient.tooltip4=   paired with the §3Sentient Overclocker§7 module
+gt.blockmachines.multimachine.foundry.powerefficient.tooltip=- Subtracts %s10%%§7 from Initial EU Cost\n- Multiplies EU cost by %s0.8x\n- Subtracts an additional %s50%%§7 from Initial EU Cost when\n   paired with the §3Sentient Overclocker§7 module
 
 gt.blockmachines.multimachine.foundry.heliocastreinforcement.flavor=Raised Boundary
-gt.blockmachines.multimachine.foundry.heliocastreinforcement.tooltip1=- Allows for §1§nUIV+§7 Recipes to be processed
-gt.blockmachines.multimachine.foundry.heliocastreinforcement.tooltip2=- Grants extra effects when paired with at least 2 other §dHeliocast Reinforcement§7 modules
-gt.blockmachines.multimachine.foundry.heliocastreinforcement.tooltip3=- Randomly increases processing values by a factor of Entropy which is rolled independently per value
-gt.blockmachines.multimachine.foundry.heliocastreinforcement.tooltip4=- Entropy is rolled between 0 and the number of §dHeliocast Reinforcement§7 Modules present (inclusive)
-gt.blockmachines.multimachine.foundry.heliocastreinforcement.tooltip5=- §f3+ Modules:
-gt.blockmachines.multimachine.foundry.heliocastreinforcement.tooltip6=   - Increases Base Speed by %s100%% * Entropy
-gt.blockmachines.multimachine.foundry.heliocastreinforcement.tooltip7=   - Subtracts %s15%% * Entropy§7 from Initial EU Cost
-gt.blockmachines.multimachine.foundry.heliocastreinforcement.tooltip8=   - Adds %s8 * Entropy§7 Parallels per %sVoltage§7 Tier
-gt.blockmachines.multimachine.foundry.heliocastreinforcement.tooltip9=   - Increases Overclock Factor by §d0.05 * Entropy
-gt.blockmachines.multimachine.foundry.heliocastreinforcement.tooltip10=- §f4 Modules:
-gt.blockmachines.multimachine.foundry.heliocastreinforcement.tooltip11=   - Increases Maximum Overclocks by Entropy
+gt.blockmachines.multimachine.foundry.heliocastreinforcement.tooltip=- Allows for §1§nUIV+§7 Recipes to be processed\n- Grants extra effects when paired with at least 2 other §dHeliocast Reinforcement§7 modules\n- Randomly increases processing values by a factor of Entropy which is rolled independently per value\n- Entropy is rolled between 0 and the number of §dHeliocast Reinforcement§7 Modules present (inclusive)\n- §f3+ Modules:\n   - Increases Base Speed by %s100%% * Entropy\n   - Subtracts %s15%% * Entropy§7 from Initial EU Cost\n   - Adds %s8 * Entropy§7 Parallels per %sVoltage§7 Tier\n   - Increases Overclock Factor by §d0.05 * Entropy\n- §f4 Modules:\n   - Increases Maximum Overclocks by Entropy
 
 gt.blockmachines.multimachine.foundry.parallel.flavor=Greater Fate
-gt.blockmachines.multimachine.foundry.parallel.tooltip1=- Adds §612 §7Parallels per %s §7Tier
-gt.blockmachines.multimachine.foundry.parallel.tooltip2=- Increases Hatch Space by §636
-gt.blockmachines.multimachine.foundry.parallel.tooltip3=- Adds an additional §68 §7Parallels per %s §7Tier when
-gt.blockmachines.multimachine.foundry.parallel.tooltip4=   paired with the §cStreamlined Casting §7module
+gt.blockmachines.multimachine.foundry.parallel.tooltip=- Adds §612 §7Parallels per %s §7Tier\n- Increases Hatch Space by §636\n- Adds an additional §68 §7Parallels per %s §7Tier when\n   paired with the §cStreamlined Casting §7module
 
 gt.blockmachines.multimachine.foundry.hypercooler.flavor=Tempered Fury
-gt.blockmachines.multimachine.foundry.hypercooler.tooltip1=- Consumes §bCooling Fluid §7for §dExtra Overclocks
-gt.blockmachines.multimachine.foundry.hypercooler.tooltip2=- Drains %s/s of %s to gain %s Maximum Overclocks
-gt.blockmachines.multimachine.foundry.hypercooler.tooltip3=- Only drains §bcooling fluid §7when the §6Foundry §7is active
-gt.blockmachines.multimachine.foundry.hypercooler.tooltip4=- §3Requires an input hatch on any Cryogenic Casing to drain from!
-gt.blockmachines.multimachine.foundry.hypercooler.tooltip5=- Can use §aEternity §7at §a%s§7/s to gain §a%s §7Maximum Overclocks when
-gt.blockmachines.multimachine.foundry.hypercooler.tooltip6=   paired with the §5Universal Collapser §7module
+gt.blockmachines.multimachine.foundry.hypercooler.tooltip=- Consumes §bCooling Fluid §7for §dExtra Overclocks\n- Drains %s/s of %s to gain %s Maximum Overclocks\n- Only drains §bcooling fluid §7when the §6Foundry §7is active\n- §3Requires an input hatch on any Cryogenic Casing to drain from!\n- Can use §aEternity §7at §a%s§7/s to gain §a%s §7Maximum Overclocks when\n   paired with the §5Universal Collapser §7module
 gt.blockmachines.multimachine.foundry.hypercooler.tooltip2.super_coolant=Super Coolant
 gt.blockmachines.multimachine.foundry.hypercooler.tooltip2.spacetime=Spacetime
 
 gt.blockmachines.multimachine.foundry.streamlinedcasters.flavor=Witch Time!
-gt.blockmachines.multimachine.foundry.streamlinedcasters.tooltip1=- Increases Base Speed by %s150%%
-gt.blockmachines.multimachine.foundry.streamlinedcasters.tooltip2=- Increases Base Speed by an additional %s80%% when
-gt.blockmachines.multimachine.foundry.streamlinedcasters.tooltip3=   paired with the §eSuperdense Casting Basins §7module
+gt.blockmachines.multimachine.foundry.streamlinedcasters.tooltip=- Increases Base Speed by %s150%%\n- Increases Base Speed by an additional %s80%% when\n   paired with the §eSuperdense Casting Basins §7module
 # Exo-Foundry GUI
 GT5U.gui.text.foundry.modules.preview=Showing Preview Modules
 GT5U.gui.text.foundry.modules.installed=Showing Installed Modules
@@ -7821,35 +7660,13 @@ GT5U.gui.text.foundry.idea=Original Idea
 
 GT5U.gui.text.foundry.pairings.activity.on=This pairing is §aactive
 GT5U.gui.text.foundry.pairings.activity.off=This pairing is §cinactive
-GT5U.gui.text.foundry.pairings.activity.bonus=When active, this pairing provides the following bonuses:
-GT5U.gui.text.foundry.pairings.optimumproduction.title=§bOptimum Production
-GT5U.gui.text.foundry.pairings.optimumproduction.required=Requires §eSuperdense Casting Basins§r and §cStreamlined Casting§r Modules
-GT5U.gui.text.foundry.pairings.optimumproduction.tooltip1=%s+80%%§r Speed
-GT5U.gui.text.foundry.pairings.optimumproduction.tooltip2=%s+8§r parallels per %sVoltage§r Tier
+GT5U.gui.text.foundry.pairings.optimumproduction.tooltip=§bOptimum Production\nRequires §eSuperdense Casting Basins§r and §cStreamlined Casting§r Modules\n%s\nWhen active, this pairing provides the following bonuses:\n%s+80%%§r Speed\n%s+8§r parallels per %sVoltage§r Tier
 
-GT5U.gui.text.foundry.pairings.harmonicefficiency.title=§aHarmonic Efficiency
-GT5U.gui.text.foundry.pairings.harmonicefficiency.required=Requires §aProto-Volt Stabilizer§r and §3Sentient Overclocker§r Modules
-GT5U.gui.text.foundry.pairings.harmonicefficiency.tooltip1=§d+0.1§r OC Factor
-GT5U.gui.text.foundry.pairings.harmonicefficiency.tooltip2=%s-50%%§r Initial EU Cost
+GT5U.gui.text.foundry.pairings.harmonicefficiency.tooltip=§aHarmonic Efficiency\nRequires §aProto-Volt Stabilizer§r and §3Sentient Overclocker§r Modules\n%s\nWhen active, this pairing provides the following bonuses:\n§d+0.1§r OC Factor\n%s-50%%§r Initial EU Cost
 
-GT5U.gui.text.foundry.pairings.entropiccore.title=§dEntropic Core
-GT5U.gui.text.foundry.pairings.entropiccore.required=Requires 3+ §dHeliocast Reinforcement§r Modules
-GT5U.gui.text.foundry.pairings.entropiccore.tooltip1=This pairing's bonuses scale with the amount of §dHeliocast Reinforcement§r Modules
-GT5U.gui.text.foundry.pairings.entropiccore.tooltip2=Randomly increases processing values by a factor of Entropy which is rolled independently per value
-GT5U.gui.text.foundry.pairings.entropiccore.tooltip3=Entropy is rolled between 0 and the number of §dHeliocast Reinforcement§r Modules present (inclusive)
-GT5U.gui.text.foundry.pairings.entropiccore.tooltip4=When §f3 or more§r §dHeliocast Reinforcement§r modules are present:
-GT5U.gui.text.foundry.pairings.entropiccore.tooltip5=%s+100%% * Entropy§r Speed
-GT5U.gui.text.foundry.pairings.entropiccore.tooltip6=%s-15%% * Entropy§r Initial EU Cost
-GT5U.gui.text.foundry.pairings.entropiccore.tooltip7=%s+8 * Entropy§r parallels per %sVoltage§r Tier
-GT5U.gui.text.foundry.pairings.entropiccore.tooltip8=§d+0.05 * Entropy§r OC Factor
-GT5U.gui.text.foundry.pairings.entropiccore.tooltip9=§fWhen §f4§r §dHeliocast Reinforcement§r modules are present:
-GT5U.gui.text.foundry.pairings.entropiccore.tooltip10=Increases Maximum Overclocks by Entropy
+GT5U.gui.text.foundry.pairings.entropiccore.tooltip=§dEntropic Core\nRequires 3+ §dHeliocast Reinforcement§r Modules\n%s\nThis pairing's bonuses scale with the amount of §dHeliocast Reinforcement§r Modules\nRandomly increases processing values by a factor of Entropy which is rolled independently per value\nEntropy is rolled between 0 and the number of §dHeliocast Reinforcement§r Modules present (inclusive)\nWhen §f3 or more§r §dHeliocast Reinforcement§r modules are present:\n%s+100%% * Entropy§r Speed\n%s-15%% * Entropy§r Initial EU Cost\n%s+8 * Entropy§r parallels per %sVoltage§r Tier\n§d+0.05 * Entropy§r OC Factor\n§fWhen §f4§r §dHeliocast Reinforcement§r modules are present:\nIncreases Maximum Overclocks by Entropy
 
-GT5U.gui.text.foundry.pairings.realizedpotential.title=§5§k0§r§4Realized Potential§5§k0
-GT5U.gui.text.foundry.pairings.realizedpotential.required=Requires §bHypercooler§r and §5Universal Collapser§r Modules
-GT5U.gui.text.foundry.pairings.realizedpotential.tooltip1=§c2x§r EU Cost
-GT5U.gui.text.foundry.pairings.realizedpotential.tooltip2=%s2x§r Speed
-GT5U.gui.text.foundry.pairings.realizedpotential.tooltip3=Allows the §bHypercooler§r to utilize Eternity
+GT5U.gui.text.foundry.pairings.realizedpotential.tooltip=§5§k0§r§4Realized Potential§5§k0\nRequires §bHypercooler§r and §5Universal Collapser§r Modules\n%s\nWhen active, this pairing provides the following bonuses:\n§c2x§r EU Cost\n%s2x§r Speed\nAllows the §bHypercooler§r to utilize Eternity
 
 # Void Miner GUI
 GT5U.gui.text.vm.title=§nOre Voiding Selection
@@ -7862,15 +7679,13 @@ GT5U.gui.button.vm.tt.void=§cWill be voided
 GT5U.gui.button.vm.tt.novoid=§aWill not be voided
 
 #Quad-Cell Plasma Collider GUI
-GT5U.gui.button.qpc.configure.1=Left-Click to configure Plasmas
-GT5U.gui.button.qpc.configure.2=Right-Click to configure Scale
+GT5U.gui.button.qpc.configure=Left-Click to configure Plasmas\nRight-Click to configure Scale
 GT5U.gui.text.qpc.plasma_display=%s: %s/s
 GT5U.gui.text.qpc.expected_rate=Expected Drain Rates:
 GT5U.gui.text.qpc.residue=Producing %s/s residue 
 GT5U.gui.text.qpc.generating=Generating %s EU/t
 GT5U.gui.text.qpc.scale=Configure Scale
-GT5U.gui.text.qpc.scale.text.1=Set Scale (1-30)
-GT5U.gui.text.qpc.scale.text.2=Scale multiplies both initial Drain Rate and Cycle Time
+GT5U.gui.text.qpc.scale.text=Set Scale (1-30)\nScale multiplies both initial Drain Rate and Cycle Time
 
 achievement.gt.blockmachines.wireless.receiver.tier.00=ULV Wireless Energy Hatch
 achievement.gt.blockmachines.wireless.receiver.tier.00.desc=Pick up this item to see the recipe in NEI
@@ -8469,9 +8284,7 @@ gt.item.chaos_locator.z=Z * 10k
 gt.cover.info.format.tick_rate=§b%s§r %s
 gt.cover.info.chat.tick_rate=Cover tick rate set to %s
 gt.cover.info.chat.tick_rate_not_allowed=Cannot adjust tick rate of this cover type with a jackhammer
-gt.cover.info.button.tick_rate.1=Current tick rate: Every %s%s
-gt.cover.info.button.tick_rate.2=Left click to increase, right click to decrease
-gt.cover.info.button.tick_rate.3=Hold Ctrl to adjust by more steps per click
+gt.cover.info.button.tick_rate=Current tick rate: Every %s%s\nLeft click to increase, right click to decrease\nHold Ctrl to adjust by more steps per click
 gt.cover.info.button.bounds_notification.minimum=§7 (minimum)§r
 gt.cover.info.button.bounds_notification.maximum=§7 (maximum)§r
 gt.cover.wirelessdetector.redstone.tooltip=Changes this covers Redstone output behavior
@@ -8502,8 +8315,7 @@ key.gt.toggle_magnet=Toggle Magnet
 key.gt.open_radial_menu=Open Radial Menu
 
 # Tooltips for GT Tools
-gt.softmallet.tooltip=Activates and Deactivates Machines
-gt.softmallet.tooltip.mode=Mode Cycles Between Toggle/Activate/Deactivate
+gt.softmallet.description=Activates and Deactivates Machines\nMode Cycles Between Toggle/Activate/Deactivate
 
 #Tool modes
 key.gt.tool_mode_switch=Tool Mode Switch
@@ -8513,12 +8325,7 @@ gt.softmallet.mode.1=Activation Mode
 gt.softmallet.mode.2=Deactivation Mode
 
 # Tooltip for vajra
-gt.vajra.tooltip.flavor=Your friendly instant block breaker
-gt.vajra.tooltip.charge=Can be charged in any %s machine
-gt.vajra.tooltip.silk_touch=Silk Touch: %s
-gt.vajra.tooltip.creative_break_cooldown=Creative break cooldown: %st
-gt.vajra.tooltip.right_click_breaking=Right-click breaking: %s
-gt.vajra.tooltip.configure=Sneak right click to configure
+gt.vajra.tooltip=Your friendly instant block breaker\nCan be charged in any %s machine\nSilk Touch: %s\nCreative break cooldown: %st\nRight-click breaking: %s\nSneak right click to configure
 gt.vajra.gui.title=Vajra Configuration
 gt.vajra.gui.silk_touch=Silk Touch
 gt.vajra.gui.creative_break_cooldown=Break Cooldown (tick)
@@ -8604,17 +8411,10 @@ GTPP.CC.discount=EU Discount
 GTPP.CC.parallel=Maximum Parallel
 
 # Tooltips for the Charger Packs
-GTPP.battpack.tooltip.1=Worn as a Belt within Baubles
-GTPP.battpack.tooltip.2=Drains
-GTPP.battpack.tooltip.3=to charge worn armour
-GTPP.battpack.tooltip.4=Also charges items on the hotbar
+GTPP.battpack.tooltip=Worn as a Belt within Baubles\nDrains %s to charge worn armour\nAlso charges items on the hotbar
 
 # Tooltips for the Personal Healing Bauble
-GTPP.nanohealer.tooltip.1=Worn as a Necklace within Baubles
-GTPP.nanohealer.tooltip.2=Drains
-GTPP.nanohealer.tooltip.3=EU per operation.
-GTPP.nanohealer.tooltip.4=Can restore HP, Hunger and Saturation.
-GTPP.nanohealer.tooltip.5=Will not prevent death.
+GTPP.nanohealer.tooltip=Worn as a Necklace within Baubles\nDrains %s EU per operation.\nCan restore HP, Hunger and Saturation.\nWill not prevent death.
 GTPP.nanohealer.tooltip.6=Shift+RMB to toggle notifications.
 GTPP.nanohealer.hidden=Hiding Info?
 
@@ -8731,9 +8531,7 @@ GT5U.tooltip.mega_apiary.only_producer=Will only be produced in mega Apiary
 GT5U.tooltip.electric.tier=Tier: %d
 GT5U.tooltip.electric.tier.s=Tier: %s
 
-GT5U.tooltip.typefilter.set_to=Filter set to %s
-GT5U.tooltip.typefilter.ore_prefix=Ore prefix: %s
-GT5U.tooltip.typefilter.size=Filter size: %s
+GT5U.tooltip.typefilter=Filter set to %s\nOre prefix: §e%s§r\nFilter size: §e%s§r
 
 GT5U.tooltip.space_project_frontend.item_count=Item Count: %s
 
@@ -10235,9 +10033,7 @@ gt.advancedsensorcard.tooltip=Nuclear Control not installed
 gt.item.adv_sensor_card.error.deconstructed.1=-ERROR- Machine Deconstructed
 gt.item.adv_sensor_card.error.deconstructed.2=Place machine again to re-enable
 gt.item.adv_sensor_card.error.no_data=No data found
-gt.item.adv_sensor_card.tooltip.fried.1=§o§dThis thing looks completely fried...
-gt.item.adv_sensor_card.tooltip.fried.2=§cDestroyed due to metrics transmitter being removed
-gt.item.adv_sensor_card.tooltip.fried.3=§cor the machine being destroyed
+gt.item.adv_sensor_card.tooltip.fried=§o§dThis thing looks completely fried...\n§cDestroyed due to metrics transmitter being removed\n§cor the machine being destroyed
 gt.item.adv_sensor_card.tooltip.machine=Machine: %s
 gt.item.adv_sensor_card.tooltip.frequency=Frequency: §n§e%s
 gt.item.adv_sensor_card.tooltip.recipe_hint=Created by attaching a Metrics Transmitter cover, no standard recipe

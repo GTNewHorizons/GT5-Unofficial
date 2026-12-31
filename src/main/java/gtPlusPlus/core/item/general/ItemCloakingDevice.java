@@ -3,6 +3,7 @@ package gtPlusPlus.core.item.general;
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static gregtech.api.enums.Mods.GTPlusPlus;
 import static gregtech.api.enums.Mods.ModIDs;
+import static gregtech.api.util.GTTooltipDataCache.getAllLines;
 
 import java.util.List;
 
@@ -12,7 +13,6 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionEffect;
-import net.minecraft.util.StatCollector;
 
 import baubles.api.BaubleType;
 import baubles.api.IBauble;
@@ -102,23 +102,15 @@ public class ItemCloakingDevice extends Item implements IElectricItem, IElectric
     public void addInformation(final ItemStack stack, final EntityPlayer player, final List<String> list,
         final boolean adv) {
         list.add("");
-        list.add(StatCollector.translateToLocal("item.personalCloakingDevice.tooltip.0"));
-        list.add(StatCollector.translateToLocal("item.personalCloakingDevice.tooltip.1"));
+        list.addAll(getAllLines("item.personalCloakingDevice.tooltip.summary"));
         list.add("");
-        list.add(StatCollector.translateToLocal("item.personalCloakingDevice.tooltip.2"));
-        list.add(
-            StatCollector.translateToLocalFormatted(
-                "item.personalCloakingDevice.tooltip.3",
+        list.addAll(
+            getAllLines(
+                "item.personalCloakingDevice.tooltip.power",
                 formatNumber(this.getTier(this.thisStack)),
-                formatNumber(this.getTransferLimit(this.thisStack))));
-        list.add(
-            StatCollector.translateToLocalFormatted(
-                "item.personalCloakingDevice.tooltip.4",
+                formatNumber(this.getTransferLimit(this.thisStack)),
                 formatNumber(this.getCharge(stack)),
-                MathUtils.findPercentage(this.getCharge(stack), this.getMaxCharge(stack))));
-        list.add(
-            StatCollector.translateToLocalFormatted(
-                "item.personalCloakingDevice.tooltip.5",
+                MathUtils.findPercentage(this.getCharge(stack), this.getMaxCharge(stack)),
                 formatNumber(this.secondsLeft(stack))));
         super.addInformation(stack, player, list, adv);
     }

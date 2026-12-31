@@ -1,5 +1,6 @@
 package gregtech.common.gui.modularui.multiblock;
 
+import static gregtech.api.util.GTTooltipDataCache.getAllLines;
 import static net.minecraft.util.StatCollector.translateToLocal;
 
 import net.minecraft.item.ItemStack;
@@ -54,10 +55,11 @@ public class MTEPlasmaForgeGui extends MTEMultiBlockBaseGui<MTEPlasmaForge> {
 
         BooleanSyncValue convergenceSyncer = syncManager.findSyncHandler("convergence", BooleanSyncValue.class);
         return new ButtonWidget<>().marginBottom(2)
-            .tooltip(
-                t -> t.addLine(translateToLocal("GT5U.DTPF.convergencebutton"))
-                    .addLine(EnumChatFormatting.GRAY + translateToLocal("GT5U.DTPF.convergencebuttontooltip.0"))
-                    .addLine(EnumChatFormatting.GRAY + translateToLocal("GT5U.DTPF.convergencebuttontooltip.1")))
+            .tooltip(t -> {
+                t.addLine(translateToLocal("GT5U.DTPF.convergencebutton"));
+                for (String line : getAllLines("GT5U.DTPF.convergencebuttontooltip"))
+                    t.addLine(EnumChatFormatting.GRAY + line);
+            })
             .overlay(new DynamicDrawable(() -> {
                 boolean convergenceActive = convergenceSyncer.getBoolValue();
                 if (convergenceActive) {

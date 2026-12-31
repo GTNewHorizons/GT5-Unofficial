@@ -543,6 +543,16 @@ public class MultiblockTooltipBuilder {
         return this;
     }
 
+    /** Adds a casing to the structure tooltip and shows its count or matching hint dots in chat. */
+    public MultiblockTooltipBuilder addCasingWithHint(String count, String name, int... dots) {
+        if (dots.length == 0) {
+            hLines.add(count + "× " + name);
+        } else {
+            for (int dot : dots) hBlocks.put(dot, name);
+        }
+        return addCasing(count, name, false);
+    }
+
     /**
      * @deprecated Use addCasing() instead
      *             Add a line of information about the structure:<br>
@@ -1540,7 +1550,11 @@ public class MultiblockTooltipBuilder {
      * @return Instance this method was called on.
      */
     public MultiblockTooltipBuilder addStructureFooter(String info) {
-        sLines.add(info);
+        if (info.contains("\\n")) {
+            Collections.addAll(sLines, GTUtility.breakLines(info));
+        } else {
+            sLines.add(info);
+        }
         return this;
     }
 

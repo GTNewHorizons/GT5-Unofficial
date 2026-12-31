@@ -2,6 +2,7 @@ package gregtech.common.gui.modularui.multiblock;
 
 import static gregtech.api.metatileentity.BaseTileEntity.TOOLTIP_DELAY;
 import static gregtech.api.modularui2.GTGuiTextures.PROGRESSBAR_NANOCHIP_CALIBRATION;
+import static gregtech.api.util.GTTooltipDataCache.getAllLines;
 import static gregtech.common.tileentities.machines.multi.nanochip.MTENanochipAssemblyComplex.BATCH_SIZE;
 import static gregtech.common.tileentities.machines.multi.nanochip.MTENanochipAssemblyComplex.CALIBRATION_MAX;
 import static net.minecraft.util.StatCollector.translateToLocal;
@@ -798,14 +799,14 @@ public class MTENanochipAssemblyComplexGui extends MTEMultiBlockBaseGui<MTENanoc
             .direction(ProgressWidget.Direction.CIRCULAR_CW)
             .size(18, 18)
             .tooltipAutoUpdate(true)
-            .tooltipDynamic(tt -> {
-                tt.addLine(translateToLocal("GT5U.gui.text.nac.bar.calibration.progress.1"));
-                tt.addLine(
-                    translateToLocalFormatted(
-                        "GT5U.gui.text.nac.bar.calibration.progress.2",
-                        blockSyncer.getIntValue(),
-                        BATCH_SIZE));
-            });
+            .tooltipDynamic(
+                tt -> {
+                    tt.addStringLines(
+                        getAllLines(
+                            "GT5U.gui.text.nac.bar.calibration.progress",
+                            blockSyncer.getIntValue(),
+                            BATCH_SIZE));
+                });
     }
 
     @Override
@@ -845,11 +846,9 @@ public class MTENanochipAssemblyComplexGui extends MTEMultiBlockBaseGui<MTENanoc
             })
             .tooltipDynamic(t -> {
                 if (allModuleSync.getBoolValue()) {
-                    t.addLine(translateToLocal("GT5U.gui.text.nac.module.disable_all_button_on.1"));
-                    t.addLine(translateToLocal("GT5U.gui.text.nac.module.disable_all_button_on.2"));
+                    t.addStringLines(getAllLines("GT5U.gui.text.nac.module.disable_all_button_on"));
                 } else {
-                    t.addLine(translateToLocal("GT5U.gui.text.nac.module.disable_all_button_off.1"));
-                    t.addLine(translateToLocal("GT5U.gui.text.nac.module.disable_all_button_off.2"));
+                    t.addStringLines(getAllLines("GT5U.gui.text.nac.module.disable_all_button_off"));
                 }
             })
             .tooltipShowUpTimer(TOOLTIP_DELAY)

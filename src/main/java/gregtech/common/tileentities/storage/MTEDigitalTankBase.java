@@ -7,7 +7,6 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_PIPE;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_QTANK;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_QTANK_GLOW;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_SCREEN_GLASS;
-import static net.minecraft.util.StatCollector.translateToLocal;
 import static net.minecraft.util.StatCollector.translateToLocalFormatted;
 
 import java.util.List;
@@ -91,12 +90,11 @@ public abstract class MTEDigitalTankBase extends MTEBasicTank
             aNameRegional,
             aTier,
             3,
-            new String[] {
-                translateToLocalFormatted("GT5U.machines.digitaltank.tooltip", formatFluid(commonSizeCompute(aTier))),
+            GTUtility.breakLines(
                 translateToLocalFormatted(
-                    "GT5U.machines.digitaltank.autooutput.rate",
-                    formatFluid(autoOutputLimit(aTier))),
-                translateToLocal("GT5U.machines.digitaltank.tooltip1"), });
+                    "GT5U.machines.digitaltank.description",
+                    formatFluid(commonSizeCompute(aTier)),
+                    formatFluid(autoOutputLimit(aTier)))));
     }
 
     protected static int commonSizeCompute(int tier) {

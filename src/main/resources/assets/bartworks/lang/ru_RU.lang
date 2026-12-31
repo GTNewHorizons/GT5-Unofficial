@@ -104,8 +104,7 @@ BW_ExtraGlass.0.name=Торий иттриевое стекло
 
 tooltip.glass_tier.0.name=Тир-стекла:
 
-tooltip.windmeter.0.name=Простой ветромер для выбора места для Мельницы.
-tooltip.windmeter.1.name=Использований осталось:
+tooltip.windmeter.name=Простой ветромер для выбора места для ветряной мельницы.\nИспользований осталось: %s/%s
 tooltip.windmeter.2.name=несуществующий
 tooltip.windmeter.3.name=довольно низкий
 tooltip.windmeter.4.name=обычный
@@ -155,8 +154,7 @@ tooltip.tile.tiereddsc.3.name=Ёмкость:
 tooltip.tile.diode.0.name=Простой диод, который пропускает поток энергии только в одном направлении.
 tooltip.tile.energydistributor.0.name=Разделяет ампераж на несколько сторон.
 tooltip.tile.biolab.0.name=Биолаборатория, мульти-функциональная биоинженерная станция
-tooltip.tile.radhatch.0.name=Камера радиоактивных предметов для мультиблоков
-tooltip.tile.radhatch.1.name=Используйте отвёртку чтобы установить уровень сдерживания
+tooltip.tile.radhatch.name=Камера радиоактивных предметов для мультиблоков\nИспользуйте отвёртку, чтобы установить уровень сдерживания
 tooltip.tile.radhatch.2.name=Материал:
 tooltip.tile.radhatch.3.name=Зиверт:
 tooltip.tile.radhatch.4.name=Масса:
@@ -171,8 +169,7 @@ tooltip.tile.radhatch.2.empty=Материал: Пусто
 tooltip.tile.radhatch.3.fmt=Зиверт: %s
 tooltip.tile.radhatch.4.fmt=Масса: %s
 tooltip.tile.radhatch.5.fmt=Время (в т/с/м/ч) распада (1кг): %sт/%sс/%sм/%sч
-tooltip.tile.acidgen.0.name=Кислотный генератор
-tooltip.tile.acidgen.1.name=Создает энергию из химических энергетических потенциалов.
+tooltip.tile.acidgen.name=Кислотный генератор\nПреобразует химическую энергию в электрическую.
 
 tooltip.bw.structure.glass=Стекло
 tooltip.bw.structure.radio_hatch=Радио шлюз

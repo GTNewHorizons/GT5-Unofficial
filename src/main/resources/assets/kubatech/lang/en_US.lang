@@ -343,8 +343,7 @@ KT.research.ultimatetea=You have found a way to convert all this Tea into pure p
 
 #Tooltip
 kubatech.tooltip.tea=Tea
-kubatech.tooltip.tea_acceptor.0=Accepts Tea items and adds them to your network
-kubatech.tooltip.tea_acceptor.1=Can accept up to 10 stacks per tick
+kubatech.tooltip.tea_acceptor=Accepts Tea items and adds them to your network\nCan accept up to 10 stacks per tick
 kubatech.tooltip.tea_storage.0=Extends Tea Storage by §c%s
 kubatech.tooltip.tea_ingredient.0=This is Tea ingredient
 

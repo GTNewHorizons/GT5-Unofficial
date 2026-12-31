@@ -1,6 +1,7 @@
 package gregtech.common.tileentities.machines.basic;
 
 import static gregtech.api.enums.Mods.GregTech;
+import static gregtech.api.util.GTTooltipDataCache.getAllLines;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -383,9 +384,7 @@ public class MTEIceCreamMachine extends MTEBasicMachine implements IMTERenderer,
                         new Rectangle().color(Color.withAlpha(Color.WHITE.main, 0x60))
                             .asIcon()
                             .size(16))
-                    .tooltip(
-                        t -> t.addLine(StatCollector.translateToLocal("gt.icecreammachine.repairslot.tooltip"))
-                            .addLine(StatCollector.translateToLocal("gt.icecreammachine.repairslot.tooltip.1")))
+                    .tooltip(t -> t.addStringLines(getAllLines("gt.icecreammachine.repairslot.tooltip")))
                     .tooltipShowUpTimer(BaseTileEntity.TOOLTIP_DELAY);
             }
 

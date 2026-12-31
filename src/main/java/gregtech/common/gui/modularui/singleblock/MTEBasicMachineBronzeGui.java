@@ -1,6 +1,7 @@
 package gregtech.common.gui.modularui.singleblock;
 
 import static gregtech.api.metatileentity.BaseTileEntity.TOOLTIP_DELAY;
+import static gregtech.api.util.GTTooltipDataCache.getAllLines;
 
 import net.minecraft.util.StatCollector;
 
@@ -13,6 +14,7 @@ import com.cleanroommc.modularui.value.sync.LongSyncValue;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
 import com.cleanroommc.modularui.widgets.slot.ItemSlot;
 
+import gregtech.api.metatileentity.BaseTileEntity;
 import gregtech.api.metatileentity.implementations.MTEBasicMachineBronze;
 import gregtech.api.recipe.BasicUIProperties;
 import gregtech.api.util.GTUtility;
@@ -34,22 +36,14 @@ public class MTEBasicMachineBronzeGui extends MTEBasicMachineBaseGui<MTEBasicMac
 
     @Override
     protected ItemSlot createChargerSlot() {
-        String[] tooltipKeys = new String[2];
-        if (properties.useSpecialSlot) {
-            tooltipKeys[0] = "GT5U.machines.special_slot.tooltip";
-            tooltipKeys[1] = "GT5U.machines.special_slot.tooltip.1";
-        } else {
-            tooltipKeys[0] = "GT5U.machines.unused_slot.tooltip";
-            tooltipKeys[1] = "GT5U.machines.unused_slot.tooltip.1";
-        }
+        String tooltipKey = properties.useSpecialSlot ? BaseTileEntity.SPECIAL_SLOT_TOOLTIP
+            : BaseTileEntity.UNUSED_SLOT_TOOLTIP;
         return new ItemSlot()
             .slot(
                 new MachineModularSlot(machine.inventoryHandler, machine.rechargerSlotStartIndex(), baseMetaTileEntity))
             .backgroundOverlay(
                 properties.useSpecialSlot ? slotOverlayFunction.apply(0, false, false, true) : IDrawable.NONE)
-            .tooltip(
-                t -> t.addLine(StatCollector.translateToLocal(tooltipKeys[0]))
-                    .addLine(StatCollector.translateToLocal(tooltipKeys[1])))
+            .tooltip(t -> t.addStringLines(getAllLines(tooltipKey)))
             .tooltipShowUpTimer(TOOLTIP_DELAY);
     }
 
@@ -70,11 +64,7 @@ public class MTEBasicMachineBronzeGui extends MTEBasicMachineBaseGui<MTEBasicMac
         // this has a different tooltip than the normal powerfail error
         BooleanSyncValue powerfailSyncer = new BooleanSyncValue(machine::isStuttering);
         syncManager.syncValue("powerfail", powerfailSyncer);
-        errorMap.put(
-            powerfailSyncer,
-            () -> machine.mTooltipCache.getData(
-                "GT5U.machines.stalled_stuttering.tooltip",
-                StatCollector.translateToLocal("GT5U.machines.powersource.steam")));
+        errorMap.put(powerfailSyncer, () -> machine.mTooltipCache.getData(BaseTileEntity.STALLED_STEAM_TOOLTIP));
 
         BooleanSyncValue ventingSyncer = new BooleanSyncValue(machine::needsSteamVenting);
         syncManager.syncValue("venting", ventingSyncer);

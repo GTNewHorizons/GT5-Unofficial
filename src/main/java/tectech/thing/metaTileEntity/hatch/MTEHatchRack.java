@@ -6,7 +6,7 @@ import static gregtech.api.enums.Mods.OpenComputers;
 import static gregtech.api.recipe.RecipeMaps.quantumComputerFakeRecipes;
 import static gregtech.api.util.GTModHandler.getModItem;
 import static gregtech.api.util.GTRecipeConstants.QUANTUM_COMPUTER_DATA;
-import static net.minecraft.util.StatCollector.translateToLocal;
+import static gregtech.api.util.GTTooltipDataCache.getColoredLines;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -80,8 +80,8 @@ public class MTEHatchRack extends MTEHatch {
             aNameRegional,
             aTier,
             4,
-            new String[] { translateToLocal("gt.blockmachines.hatch.rack.desc.0"),
-                EnumChatFormatting.AQUA + translateToLocal("gt.blockmachines.hatch.rack.desc.1") });
+            getColoredLines("gt.blockmachines.hatch.rack.desc", "", EnumChatFormatting.AQUA.toString())
+                .toArray(new String[0]));
     }
 
     public MTEHatchRack(String aName, int aTier, String[] aDescription, ITexture[][][] aTextures) {

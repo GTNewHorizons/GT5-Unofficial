@@ -99,3 +99,5 @@ kekztech.structure.glass_incompatible=玻璃不兼容
 gt.blockmachines.multimachine.fuelcellmk1.name=固体氧化物燃料电池 MK-I
 gt.blockmachines.multimachine.fuelcellmk2.name=固体氧化物燃料电池 MK-II
 gt.blockmachines.multimachine.supercapacitor.name=兰波顿超级电容库
+kekztech.multiblock.TankTFFT.footer=不允许留空\n在多重输入/输出仓上放置流体存储总线，可以直接和所有流体交互
+tile.kekztech_tfftstoragefield_block.hint=提示方块[1]：TFFT机械方块、能源仓、维护仓\n提示方块[2]：TFFT机械方块、能源仓、维护仓、TFFT多重输入/输出仓、输入/输出仓\n提示方块[3]：EV+玻璃、TFFT多重输入/输出仓、输入/输出仓

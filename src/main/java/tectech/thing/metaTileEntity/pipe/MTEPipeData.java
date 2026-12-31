@@ -1,7 +1,7 @@
 package tectech.thing.metaTileEntity.pipe;
 
 import static gregtech.api.enums.Dyes.MACHINE_METAL;
-import static net.minecraft.util.StatCollector.translateToLocal;
+import static gregtech.api.util.GTTooltipDataCache.getColoredLines;
 
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.item.ItemStack;
@@ -103,17 +103,12 @@ public class MTEPipeData extends MetaPipeEntity implements IConnectsToDataPipe {
 
     @Override
     public String[] getDescription() {
-        return new String[] { translateToLocal("gt.blockmachines.pipe.datastream.desc.0"), // Advanced
-                                                                                           // data
-                                                                                           // transmission
-            EnumChatFormatting.AQUA.toString() + EnumChatFormatting.BOLD
-                + translateToLocal("gt.blockmachines.pipe.datastream.desc.1"), // Don't stare at the beam!
-            EnumChatFormatting.AQUA + translateToLocal("gt.blockmachines.pipe.datastream.desc.2"), // Must be
-                                                                                                   // painted to
-                                                                                                   // work
-            EnumChatFormatting.AQUA + translateToLocal("gt.blockmachines.pipe.datastream.desc.3") // Do not cross or
-                                                                                                  // split
-        };
+        return getColoredLines(
+            "gt.blockmachines.pipe.datastream.desc",
+            "",
+            EnumChatFormatting.AQUA.toString() + EnumChatFormatting.BOLD,
+            EnumChatFormatting.AQUA.toString(),
+            EnumChatFormatting.AQUA.toString()).toArray(new String[0]);
     }
 
     public void updateNeighboringNetworks() {

@@ -37,7 +37,6 @@ import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 
 import bartworks.common.loaders.ItemRegistry;
-import goodgenerator.util.DescTextLocalization;
 import gregtech.api.GregTechAPI;
 import gregtech.api.casing.Casings;
 import gregtech.api.enums.Textures;
@@ -193,11 +192,6 @@ public class MTEDissolutionTank extends MTEEnhancedMultiBlockBase<MTEDissolution
     }
 
     @Override
-    public String[] getStructureDescription(ItemStack arg0) {
-        return DescTextLocalization.addText("DissolutionTank.hint", 4);
-    }
-
-    @Override
     public ITexture[] getTexture(IGregTechTileEntity aBaseMetaTileEntity, ForgeDirection side, ForgeDirection aFacing,
         int colorIndex, boolean aActive, boolean redstoneLevel) {
         return Textures.BlockIcons.createTextureWithCasing(
@@ -224,9 +218,9 @@ public class MTEDissolutionTank extends MTEEnhancedMultiBlockBase<MTEDissolution
             .addMarkdown(new ResourceLocation("gregtech", "dissolution-tank"))
             .beginStructureBlock(5, 5, 5, true)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_2nd_layer"))
-            .addCasing("30-44", Casings.CleanStainlessSteelMachineCasing.getLocalizedName(), false)
-            .addCasing("24", StatCollector.translateToLocal("gt.mbtt.structure.any_tiered_glass"), false)
-            .addCasing("9", Casings.HeatProofMachineCasing.getLocalizedName(), false)
+            .addCasingWithHint("30-44", Casings.CleanStainlessSteelMachineCasing.getLocalizedName(), 1)
+            .addCasingWithHint("24", StatCollector.translateToLocal("gt.mbtt.structure.any_tiered_glass"))
+            .addCasingWithHint("9", Casings.HeatProofMachineCasing.getLocalizedName())
             .addEnergyHatch("1+", StatCollector.translateToLocal("gtnhlanth.tt.disstank.structure.any_casing"), 1)
             .addMaintenanceHatch("1", StatCollector.translateToLocal("gtnhlanth.tt.disstank.structure.any_casing"), 1)
             .addInputAny("1+", StatCollector.translateToLocal("gtnhlanth.tt.disstank.structure.any_casing"), 1)

@@ -1,5 +1,7 @@
 package gtnhintergalactic.item;
 
+import static gregtech.api.util.GTTooltipDataCache.getAllLines;
+
 import java.util.List;
 
 import net.minecraft.block.Block;
@@ -37,14 +39,9 @@ public class ItemCasingSpaceElevatorMotor extends ItemCasings {
      */
     @Override
     public void addInformation(ItemStack stack, EntityPlayer player, List<String> tooltip, boolean f3_h) {
-        tooltip.add(StatCollector.translateToLocal("gt.blockcasings.ig.motor.desc0"));
-        tooltip.add(
-            EnumChatFormatting.LIGHT_PURPLE.toString() + EnumChatFormatting.BOLD
-                + StatCollector
-                    .translateToLocal("gt.blockcasings.ig.motor.t" + (stack.getItemDamage() + 1) + ".desc1"));
-        tooltip.add(
-            StatCollector.translateToLocalFormatted(
-                "gt.blockcasings.ig.motor.desc2",
-                ElevatorUtil.getModuleSlotsUnlocked(stack.getItemDamage() + 1)));
+        int tier = stack.getItemDamage() + 1;
+        String flavor = EnumChatFormatting.LIGHT_PURPLE.toString() + EnumChatFormatting.BOLD
+            + StatCollector.translateToLocal("gt.blockcasings.ig.motor.t" + tier + ".desc1");
+        tooltip.addAll(getAllLines("gt.blockcasings.ig.motor.desc", flavor, ElevatorUtil.getModuleSlotsUnlocked(tier)));
     }
 }

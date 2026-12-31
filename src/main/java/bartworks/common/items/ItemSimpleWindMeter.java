@@ -13,6 +13,7 @@
 
 package bartworks.common.items;
 
+import java.util.Collections;
 import java.util.List;
 
 import net.minecraft.client.renderer.texture.IIconRegister;
@@ -48,12 +49,13 @@ public class ItemSimpleWindMeter extends Item {
     @Override
     public void addInformation(ItemStack itemStack, EntityPlayer entityPlayer, List<String> list, boolean p_77624_4_) {
         super.addInformation(itemStack, entityPlayer, list, p_77624_4_);
-        list.add(StatCollector.translateToLocal("tooltip.windmeter.0.name"));
-        list.add(
-            StatCollector.translateToLocal("tooltip.windmeter.1.name") + " "
-                + (this.getMaxDamage() - this.getDamage(itemStack))
-                + "/"
-                + this.getMaxDamage());
+        Collections.addAll(
+            list,
+            GTUtility.breakLines(
+                StatCollector.translateToLocalFormatted(
+                    "tooltip.windmeter.name",
+                    getMaxDamage() - getDamage(itemStack),
+                    getMaxDamage())));
     }
 
     @Override

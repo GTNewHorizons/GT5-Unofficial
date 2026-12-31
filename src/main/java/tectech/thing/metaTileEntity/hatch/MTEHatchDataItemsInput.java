@@ -1,7 +1,7 @@
 package tectech.thing.metaTileEntity.hatch;
 
 import static gregtech.api.enums.Dyes.MACHINE_METAL;
-import static net.minecraft.util.StatCollector.translateToLocal;
+import static gregtech.api.util.GTTooltipDataCache.getColoredLines;
 import static tectech.thing.metaTileEntity.hatch.MTEHatchDataConnector.EM_D_ACTIVE;
 import static tectech.thing.metaTileEntity.hatch.MTEHatchDataConnector.EM_D_CONN;
 import static tectech.thing.metaTileEntity.hatch.MTEHatchDataConnector.EM_D_SIDES;
@@ -189,9 +189,8 @@ public class MTEHatchDataItemsInput extends MTEHatchDataAccess implements IConne
 
     @Override
     public String[] getDescription() {
-        return new String[] { translateToLocal("gt.blockmachines.hatch.datainass.desc.0"),
-            translateToLocal("gt.blockmachines.hatch.datainass.desc.1"),
-            EnumChatFormatting.AQUA + translateToLocal("gt.blockmachines.hatch.datainass.desc.2") };
+        return getColoredLines("gt.blockmachines.hatch.datainass.desc", "", "", EnumChatFormatting.AQUA.toString())
+            .toArray(new String[0]);
     }
 
     @Override

@@ -1,6 +1,7 @@
 package gregtech.common.items;
 
 import static gregtech.api.enums.Mods.GregTech;
+import static gregtech.api.util.GTTooltipDataCache.getAllLines;
 import static gregtech.common.covers.CoverMetricsTransmitter.CARD_STATE_KEY;
 import static gregtech.common.covers.CoverMetricsTransmitter.FREQUENCY_LSB_KEY;
 import static gregtech.common.covers.CoverMetricsTransmitter.FREQUENCY_MSB_KEY;
@@ -95,9 +96,7 @@ public class ItemAdvancedSensorCard extends Item implements IPanelDataSource {
             final State state = cardState.get();
 
             if (state == State.SELF_DESTRUCTED) {
-                tooltip.add(StatCollector.translateToLocal("gt.item.adv_sensor_card.tooltip.fried.1"));
-                tooltip.add(StatCollector.translateToLocal("gt.item.adv_sensor_card.tooltip.fried.2"));
-                tooltip.add(StatCollector.translateToLocal("gt.item.adv_sensor_card.tooltip.fried.3"));
+                tooltip.addAll(getAllLines("gt.item.adv_sensor_card.tooltip.fried"));
             } else {
                 getMachineName(itemStack).ifPresent(
                     machineName -> tooltip.add(

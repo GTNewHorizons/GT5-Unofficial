@@ -6,12 +6,10 @@ itemGroup.EM=TecTech元物质
 tile.quantumStuff.name=量子物质
 
 tile.quantumGlass.name=量子玻璃
-tile.quantumGlass.desc.0=致密但透明
-tile.quantumGlass.desc.1=玻璃&优雅(Glassy & Classy)
+tile.quantumGlass.desc=致密但透明\n玻璃&优雅(Glassy & Classy)
 
 tile.reactorSim.name=反应堆模拟器
-tile.reactorSim.desc.0=裂变反应不确定度解析器9001
-tile.reactorSim.desc.1=爆炸，但没有那么多...
+tile.reactorSim.desc=裂变反应不确定度解析器9001\n爆炸，但没有那么多...
 
 #Items
 item.em.programmer.name=AVR编程器
@@ -46,8 +44,7 @@ item.em.constructable.desc.3=(在创造模式下潜行右键可直接构造)
 item.em.constructable.desc.4=堆叠数量影响等级/模式/类型
 
 item.em.EuMeterGT.name=GT EU电表
-item.em.EuMeterGT.desc.0=测量EU相关的基本内容
-item.em.EuMeterGT.desc.1=只需右键方块.
+item.em.EuMeterGT.desc=测量EU相关的基本内容\n只需右键方块.
 
 item.em.frontRotate.name=正面旋转扳手
 item.em.frontRotate.desc.0=触发正面旋转界面
@@ -55,10 +52,8 @@ item.em.frontRotate.desc.1=可以旋转多方块控制器,
 item.em.frontRotate.desc.2=从而使整个结构可以旋转.
 
 item.em.parametrizerMemoryCard.name=数据化储存卡
-item.em.parametrizerMemoryCard.desc.0=存储参数
-item.em.parametrizerMemoryCard.desc.1=在参数仪/控制器上使用以对其进行配置
-item.em.parametrizerMemoryCard.desc.2=在参数仪上使用以存储参数
-item.em.parametrizerMemoryCard.desc.3=潜行右键以锁定/解锁
+item.em.parametrizerMemoryCard.desc.configure=存储参数\n在参数仪/控制器上使用以对其进行配置\n潜行右键以锁定/解锁
+item.em.parametrizerMemoryCard.desc.store=存储参数\n在参数仪上使用以存储参数\n潜行右键以锁定/解锁
 
 item.tm.teslaCoilCapacitor.0.name=LV特斯拉电容
 item.tm.teslaCoilCapacitor.1.name=MV特斯拉电容
@@ -70,8 +65,7 @@ item.tm.teslaCoilCapacitor.6.name=ZPM特斯拉电容
 item.tm.teslaCoilCapacitor.desc.0=存储量：
 item.tm.teslaCoilCapacitor.desc.1=EU；充能速度：
 item.tm.teslaCoilCapacitor.desc.2=把这个破碎的东西浸入某种辛辣的水中!
-item.tm.teslaCoilCapacitor.desc.3=插入特斯拉电塔的电容仓中
-item.tm.teslaCoilCapacitor.desc.4=电容器就像电池一样，对吗?
+item.tm.teslaCoilCapacitor.desc.usage=插入特斯拉电塔的电容仓中\n电容器就像电池一样，对吗?
 
 item.tm.itemTeslaComponent.0.name=琥珀金特斯拉绕组
 item.tm.itemTeslaComponent.1.name=超导特斯拉绕组
@@ -82,21 +76,16 @@ item.tm.teslaCover.1.name=豪华特斯拉线圈帽
 item.tm.teslaCover.desc.0=特斯拉使能机器!
 item.tm.teslaCover.desc.1=特斯拉使能机器! (但非常吵!!)
 item.tm.teslaCover.desc.2=把这个破碎的东西浸入某种辛辣的水中!
-item.tm.teslaCover.desc.3=对机器顶部右键使用，启用机器的特斯拉供电功能
-item.tm.teslaCover.desc.4=到底谁在用电缆?
+item.tm.teslaCover.desc.usage=对机器顶部右键使用，启用机器的特斯拉供电功能\n到底谁在用电缆?
 
 item.tm.teslaStaff.name=特斯拉权杖
 item.tm.teslaStaff.desc=狂妄之人窃取了众神的权柄!
 
 item.tm.enderfluidlinkcover.name=末影流体覆盖板
-item.tm.enderfluidlinkcover.desc.0=在机器间无线传输流体!
-item.tm.enderfluidlinkcover.desc.1=可贴在储罐/机器/管道的任意面以将其与末影相连
-item.tm.enderfluidlinkcover.desc.2=末影储罐太逊了! -来自Chads-of-NH的Bot
+item.tm.enderfluidlinkcover.desc=在机器间无线传输流体!\n可贴在储罐/机器/管道的任意面以将其与末影相连\n末影储罐太逊了! -来自Chads-of-NH的Bot
 
 item.tm.powerpassupgradecover.name=导能升级覆盖板
-item.tm.powerpassupgradecover.desc.0=为TecTech多方块机器添加导能功能
-item.tm.powerpassupgradecover.desc.1=罐中的有源变压器??
-item.tm.powerpassupgradecover.desc.2=将它们像圣诞彩灯一样串起来!
+item.tm.powerpassupgradecover.desc=为TecTech多方块机器添加导能功能\n罐中的有源变压器??\n将它们像圣诞彩灯一样串起来!
 
 #Death Messages
 death.attack.microwaving=%1$s被辐射脱水。
@@ -170,38 +159,26 @@ gt.blockmachines.hatch.param.desc.0=多方块机器的参数化
 gt.blockmachines.hatch.param.desc.1=E=mine*craft²
 
 gt.blockmachines.hatch.certain.tier.07.name=未定元解析器 X
-gt.blockmachines.hatch.certain.desc.0=你真的很确定吗？
-gt.blockmachines.hatch.certain.desc.1=盒子里的薛定谔方程
+gt.blockmachines.hatch.certain.desc=你真的很确定吗？\n盒子里的薛定谔方程\n在量子计算机中恰好安装一个\n点击16个按钮中的两个以交换对应单元格\n当关于某个指示灯对称的所有单元格亮度相近时，即可成功\n亮度会随时间减弱
 
 gt.blockmachines.hatch.datain.tier.07.name=副光学接口
-gt.blockmachines.hatch.datain.desc.0=多方块机器的数据输入
-gt.blockmachines.hatch.datain.desc.1=高速光纤接口
-gt.blockmachines.hatch.datain.desc.2=启用前必须涂色
+gt.blockmachines.hatch.datain.desc=多方块机器的数据输入\n高速光纤接口\n启用前必须涂色
 
 gt.blockmachines.hatch.dataout.tier.07.name=主光学接口
-gt.blockmachines.hatch.dataout.desc.0=多方块机器的数据输出
-gt.blockmachines.hatch.dataout.desc.1=高速光纤接口
-gt.blockmachines.hatch.dataout.desc.2=启用前必须涂色
+gt.blockmachines.hatch.dataout.desc=多方块机器的数据输出\n高速光纤接口\n启用前必须涂色
 
 gt.blockmachines.hatch.datainass.tier.07.name=装配线数据库接口
-gt.blockmachines.hatch.datainass.desc.0=多方块机器的数据输入
-gt.blockmachines.hatch.datainass.desc.1=高速光纤接口
-gt.blockmachines.hatch.datainass.desc.2=启用前必须涂色
+gt.blockmachines.hatch.datainass.desc=多方块机器的数据输入\n高速光纤接口\n启用前必须涂色
 
 gt.blockmachines.hatch.dataoutass.tier.07.name=数据库主接口
-gt.blockmachines.hatch.dataoutass.desc.0=多方块机器的数据输出
-gt.blockmachines.hatch.dataoutass.desc.1=高速光纤接口
-gt.blockmachines.hatch.dataoutass.desc.2=启用前必须涂色
+gt.blockmachines.hatch.dataoutass.desc=多方块机器的数据输出\n高速光纤接口\n启用前必须涂色
 
 gt.blockmachines.hatch.rack.tier.08.name=计算机箱
-gt.blockmachines.hatch.rack.desc.0=4插槽机箱
-gt.blockmachines.hatch.rack.desc.1=容纳计算机组件
+gt.blockmachines.hatch.rack.desc=4插槽机箱\n容纳计算机组件
 gt.blockmachines.hatch.holder.tier.09.name=物品固定容器
-gt.blockmachines.hatch.holder.desc.0=用于研究站
-gt.blockmachines.hatch.holder.desc.1=先进的固定机制!
+gt.blockmachines.hatch.holder.desc=用于研究站\n先进的固定机制!
 gt.blockmachines.hatch.capacitor.tier.03.name=电容仓
-gt.blockmachines.hatch.capacitor.desc.0=用于特斯拉电塔
-gt.blockmachines.hatch.capacitor.desc.1=存储'䏍量! (就一会儿) 原文：store 'nergy'(for a while)
+gt.blockmachines.hatch.capacitor.desc=用于特斯拉电塔\n存储'䏍量! (就一会儿) 原文：store 'nergy'(for a while)
 
 #Casings
 gt.blockcasingsNH.10.name=UEV机械方块
@@ -234,53 +211,37 @@ gt.blockhintTT.15.name=提示方块：错误
 gt.blockhintTT.desc.5=错误，你希望做什么?
 
 gt.blockcasingsTT.0.name=超能机械方块
-gt.blockcasingsTT.0.desc.0=非常适合高能应用.
-gt.blockcasingsTT.0.desc.1=能量等级正在上升!
+gt.blockcasingsTT.0.desc=非常适合高能应用.\n能量等级正在上升!
 gt.blockcasingsTT.1.name=电子计算机械方块
-gt.blockcasingsTT.1.desc.0=又好又干净的外壳.
-gt.blockcasingsTT.1.desc.1=灰尘会破坏它!?
+gt.blockcasingsTT.1.desc=又好又干净的外壳.\n灰尘会破坏它!?
 gt.3blockcasingsTT.2.name=计算机散热风扇
-gt.blockcasingsTT.2.desc.0=带过滤器的散热风扇.
-gt.blockcasingsTT.2.desc.1=完美静音!
+gt.blockcasingsTT.2.desc=带过滤器的散热风扇.\n完美静音!
 gt.blockcasingsTT.3.name=进阶电子计算机械方块
-gt.blockcasingsTT.3.desc.0=包含高带宽总线
-gt.blockcasingsTT.3.desc.1=带宽数千量子比特.
+gt.blockcasingsTT.3.desc=包含高带宽总线\n带宽数千量子比特.
 gt.blockcasingsTT.4.name=分子机械方块
-gt.blockcasingsTT.4.desc.0=阻止元物质.
-gt.blockcasingsTT.4.desc.1=也阻止了辐射和情绪...
+gt.blockcasingsTT.4.desc=阻止元物质.\n也阻止了辐射和情绪...
 gt.blockcasingsTT.5.name=进阶分子机械方块
-gt.blockcasingsTT.5.desc.0=冷却并稳定.
-gt.blockcasingsTT.5.desc.1=舒适的机器基础.
+gt.blockcasingsTT.5.desc=冷却并稳定.\n舒适的机器基础.
 gt.blockcasingsTT.6.name=遏制场发生器
-gt.blockcasingsTT.6.desc.0=产生一个场...
-gt.blockcasingsTT.6.desc.1=甚至可以阻止高能粒子.
+gt.blockcasingsTT.6.desc=产生一个场...\n甚至可以阻止高能粒子.
 gt.blockcasingsTT.7.name=分子线圈
-gt.blockcasingsTT.7.desc.0=好吧，它太...
-gt.blockcasingsTT.7.desc.1=[用这个线圈!]
+gt.blockcasingsTT.7.desc=好吧，它太...\n[用这个线圈!]
 gt.blockcasingsTT.8.name=中空机械方块
-gt.blockcasingsTT.8.desc.0=强化加速器通道.
-gt.blockcasingsTT.8.desc.1=有史以来最先进的管道.
+gt.blockcasingsTT.8.desc=强化加速器通道.\n有史以来最先进的管道.
 gt.blockcasingsTT.9.name=时空扭曲机械方块
-gt.blockcasingsTT.9.desc.0=光速不再是限制.
-gt.blockcasingsTT.9.desc.1=Wibbly wobbly timey wimey stuff.(欣赏原文吧，表示给跪了，大意是时空摇摆不定)
+gt.blockcasingsTT.9.desc=光速不再是限制.\nWibbly wobbly timey wimey stuff.(欣赏原文吧，表示给跪了，大意是时空摇摆不定)
 gt.blockcasingsTT.10.name=传输机械方块
-gt.blockcasingsTT.10.desc.0=远程连接.
-gt.blockcasingsTT.10.desc.1=最好别用手碰它.
+gt.blockcasingsTT.10.desc=远程连接.\n最好别用手碰它.
 gt.blockcasingsTT.11.name=维度联络机械方块
-gt.blockcasingsTT.11.desc.0=多维运算.
-gt.blockcasingsTT.11.desc.1=宇宙或别的地方.
+gt.blockcasingsTT.11.desc=多维运算.\n宇宙或别的地方.
 gt.blockcasingsTT.12.name=终极分子机械方块
-gt.blockcasingsTT.12.desc.0=各方面的终极.
-gt.blockcasingsTT.12.desc.1=我不知道它不能做什么.
+gt.blockcasingsTT.12.desc=各方面的终极.\n我不知道它不能做什么.
 gt.blockcasingsTT.13.name=究极分子机械方块
-gt.blockcasingsTT.13.desc.0=各方面的究极.
-gt.blockcasingsTT.13.desc.1=我不知道自己在做什么!
+gt.blockcasingsTT.13.desc=各方面的究极.\n我不知道自己在做什么!
 gt.blockcasingsTT.14.name=终极遏制场发生器
-gt.blockcasingsTT.14.desc.0=黑洞...
-gt.blockcasingsTT.14.desc.1=嗯...
+gt.blockcasingsTT.14.desc=黑洞...\n嗯...
 gt.blockcasingsTT.15.name=[调试方块]
-gt.blockcasingsTT.15.desc.0=懒人确定边的方式.
-gt.blockcasingsTT.15.desc.1=0, 1, 2, 3, 4, 5, 6?!
+gt.blockcasingsTT.15.desc=懒人确定边的方式.\n0, 1, 2, 3, 4, 5, 6?!
 
 gt.blockcasingsBA0.0.name=红石合金初级特斯拉绕组
 gt.blockcasingsBA0.1.name=MV超导初级特斯拉绕组
@@ -289,17 +250,13 @@ gt.blockcasingsBA0.3.name=EV超导初级特斯拉绕组
 gt.blockcasingsBA0.4.name=IV超导初级特斯拉绕组
 gt.blockcasingsBA0.5.name=LuV超导初级特斯拉绕组
 gt.blockcasingsBA0.9.name=ZPM超导初级特斯拉绕组
-gt.blockcasingsBA0.0.desc.0=最高电圧
-gt.blockcasingsBA0.0.desc.1=有的人称这为神迹，另一些人把这叫做物理.
+gt.blockcasingsBA0.0.desc=最高电圧 %s EU/t\n有的人称这为神迹，另一些人把这叫做物理.
 gt.blockcasingsBA0.6.name=特斯拉基座机械方块
-gt.blockcasingsBA0.6.desc.0=一种奇妙机器的基础
-gt.blockcasingsBA0.6.desc.1=它是活的，它是活的!
+gt.blockcasingsBA0.6.desc=一种奇妙机器的基础\n它是活的，它是活的!
 gt.blockcasingsBA0.7.name=特斯拉线圈机械方块
-gt.blockcasingsBA0.7.desc.0=用最好的铝箔制成!
-gt.blockcasingsBA0.7.desc.1=法拉第套装稍晚到来
+gt.blockcasingsBA0.7.desc=用最好的铝箔制成!\n法拉第套装稍晚到来
 gt.blockcasingsBA0.8.name=特斯拉次级绕组
-gt.blockcasingsBA0.8.desc.0=从初级绕组获取能量
-gt.blockcasingsBA0.8.desc.1=谁不想要32k的环氧树脂?
+gt.blockcasingsBA0.8.desc=从初级绕组获取能量\n谁不想要32k的环氧树脂?
 
 #Multiblocks
 gt.blockmachines.multimachine.em.transformer.name=有源变压器
@@ -450,22 +407,15 @@ gt.blockmachines.pipe.elementalmatter.desc.2=启用前必须涂色
 gt.blockmachines.pipe.elementalmatter.desc.3=请勿交叉、分流或转弯
 
 gt.blockmachines.pipe.energystream.name=激光真空管
-gt.blockmachines.pipe.energystream.desc.0=激光隧道设备.
-gt.blockmachines.pipe.energystream.desc.1=要有光!!!
-gt.blockmachines.pipe.energystream.desc.2=启用前必须涂色
-gt.blockmachines.pipe.energystream.desc.3=请勿分流或转弯
+gt.blockmachines.pipe.energystream.desc=激光隧道设备.\n要有光!!!\n启用前必须涂色\n请勿分流或转弯
+gt.blockmachines.pipe.energymirror.desc=激光反射设备\n要有光!!!\n启用前必须涂色\n可以转向但不能分流
 
 gt.blockmachines.pipe.datastream.name=光缆
-gt.blockmachines.pipe.datastream.desc.0=高级数据传输设备
-gt.blockmachines.pipe.datastream.desc.1=请勿直视激光!
-gt.blockmachines.pipe.datastream.desc.2=启用前必须涂色
-gt.blockmachines.pipe.datastream.desc.3=请勿交叉或分流
+gt.blockmachines.pipe.datastream.desc=高级数据传输设备\n请勿直视激光!\n启用前必须涂色\n请勿交叉或分流
 
 #Single blocks
 gt.blockmachines.machine.tt.ownerdetector.name=所有者检测机
-gt.blockmachines.machine.tt.ownerdetector.desc.0=使用螺丝刀以变更模式
-gt.blockmachines.machine.tt.ownerdetector.desc.1=寻找他的PaPa
-gt.blockmachines.machine.tt.ownerdetector.desc.2=高兴时发出信号
+gt.blockmachines.machine.tt.ownerdetector.desc=使用螺丝刀以变更模式\n寻找他的PaPa\n高兴时发出信号
 
 gt.blockmachines.machine.tt.datareader.name=数据读取机
 gt.blockmachines.machine.tt.datareader.desc.0=读取闪存和数据球
@@ -481,8 +431,7 @@ gt.blockmachines.machine.tt.buck.10.name=UEV降压变压器
 gt.blockmachines.machine.tt.buck.11.name=UIV降压变压器
 gt.blockmachines.machine.tt.buck.12.name=UMV降压变压器
 gt.blockmachines.machine.tt.buck.13.name=UXV降压变压器
-gt.blockmachines.machine.tt.buck.desc.0=电压调节器
-gt.blockmachines.machine.tt.buck.desc.1=可调降压变压器
+gt.blockmachines.machine.tt.buck.desc=电压调节器\n可调降压变压器
 gt.blockmachines.machine.tt.buck.desc.2=开关电源...
 
 gt.blockmachines.machine.tt.tesla.01.name=基础特斯拉收发器
@@ -490,27 +439,17 @@ gt.blockmachines.machine.tt.tesla.02.name=进阶特斯拉收发器
 gt.blockmachines.machine.tt.tesla.03.name=霄龙特斯拉收发器
 gt.blockmachines.machine.tt.tesla.04.name=极限特斯拉收发器
 gt.blockmachines.machine.tt.tesla.05.name=疯狂特斯拉收发器
-gt.blockmachines.machine.tt.tesla.desc.0=你选择的特斯拉I/O机器
-gt.blockmachines.machine.tt.tesla.desc.1=富人的闪电洪炉
+gt.blockmachines.machine.tt.tesla.desc=你选择的特斯拉I/O机器\n富人的闪电洪炉
 
 #Debug blocks
 gt.blockmachines.debug.tt.pollutor.name=Debug污染生成机
-gt.blockmachines.debug.tt.pollutor.desc.0=该死的genny破产了!
-gt.blockmachines.debug.tt.pollutor.desc.1=无限的生产者/消费者
-gt.blockmachines.debug.tt.pollutor.desc.2=因为我需要一个?
+gt.blockmachines.debug.tt.pollutor.desc=该死的genny破产了!\n无限的生产者/消费者\n因为我需要一个?
 gt.blockmachines.debug.tt.data.name=Debug数据仓
-gt.blockmachines.debug.tt.data.desc.0=量子数据输出
-gt.blockmachines.debug.tt.data.desc.1=高速光纤接口
-gt.blockmachines.debug.tt.data.desc.2=启用前必须涂色
+gt.blockmachines.debug.tt.data.desc=调试计算输入\n为多方块机器提供可配置的计算量\n右键进行配置
 gt.blockmachines.debug.tt.maintenance.name=Debug维护仓
-gt.blockmachines.debug.tt.maintenance.desc.0=自动维护多方块机器
-gt.blockmachines.debug.tt.maintenance.desc.1=它能修好一切，除了自己.
-gt.blockmachines.debug.tt.maintenance.desc.2=为人民服务!
+gt.blockmachines.debug.tt.maintenance.desc=自动维护多方块机器\n它能修好一切，除了自己.\n为人民服务!
 gt.blockmachines.debug.tt.genny.name=Debug发电机
-gt.blockmachines.debug.tt.genny.desc.0=凭空而生的能量
-gt.blockmachines.debug.tt.genny.desc.1=一个无限的能源生产/消耗设备
-gt.blockmachines.debug.tt.genny.desc.2=我只是想要一个...
-gt.blockmachines.debug.tt.genny.desc.3=使用螺丝刀将其切换为激光模式.
+gt.blockmachines.debug.tt.genny.desc=凭空而生的能量\n使用螺丝刀将其切换为激光模式.\n一个无限的能源生产/消耗设备\n我只是想要一个...
 
 #Keywords and phrases
 #Example: ID:3
@@ -1013,3 +952,28 @@ gt.blockmachines.multimachine.em.molten_module.name=太阳射流融化核心
 gt.blockmachines.multimachine.em.plasma_module.name=太阳热能等离子制造机
 gt.blockmachines.multimachine.em.smelting_module.name=太阳烈焰能量锻炉
 gt.blockmachines.multimachine.tm.teslacoil.name=特斯拉电塔
+fog.button.battery.tooltip=切换电池充能\n右键以打开配置菜单(如果已经解锁的话)
+fog.text.tooltip.voltageadjustment=由于存在溢出风险，实际电压遵循以下公式：\n电压 = Min(所选电压, 2^63 / 最大并行)
+gt.blockmachines.multimachine.FOG.fuelinfo=星辉燃料消耗系数是计算每秒星辉燃料消耗的主要决定因素。 每种星辉燃料有不同的调整倍率，如下所示：\n超维度残留: 系数*300*1.15^系数\n浓缩原始恒星等离子体混合物: 系数*2*1.08^系数\n磁流体约束恒星物质: 系数/25\n该系数还决定多方块结构的基础热量：热量=log_1.5(系数)*1000+12601\n多方块升级可能会影响这些公式，具体变化会列在相应升级的描述中。
+fog.cosmetics.selectcolor.tooltip=左键选择这个星色\nShift-左键编辑这个星色（必须是自定义色）
+fog.cosmetics.starcolorname.tooltip=为星色设置名称(最多15字符)\n必须唯一!这会附加一个数字
+fog.cosmetics.colorlist.tooltip=左键选择这个星色\n右键从列表中移除该星色
+tile.godforgeGlass.desc=字面意义上的引力透镜\n引力透镜 9000！
+gt.blockcasingsBA0.10.desc=抵抗时间膨胀差造成的时间剪切.\n这个方块可以持久不衰.
+gt.blockcasingsBA0.11.desc=旨在于抵抗内部体积膨胀产生的空间剪切.\n至少能在一次宇宙大爆炸中幸存，也许是两次......
+tt.godforge.casings.0.Tooltip=被奇点的事件视界所遮蔽\n别靠太近了！
+tt.godforge.casings.1.Tooltip=设计用于通过时空扭曲引导星体物质\n现实扭曲
+tt.godforge.casings.2.Tooltip=不受重力影响\n即使是黑洞也无法将其撕裂。
+tt.godforge.casings.3.Tooltip=创造出足以约束整颗恒星的巨大磁场\n效果拔群！
+tt.godforge.casings.4.Tooltip=汲取星体物质流以利用其热能\n燥起来！
+tt.godforge.casings.5.Tooltip=控制引力子的流动以操纵重力\n超过800个星系后的指数级增长
+tt.godforge.casings.6.Tooltip=控制引力子的流动以操纵重力\n越来越近了...
+tt.godforge.casings.7.Tooltip=控制引力子的流动以操纵重力\n重力中心
+tt.godforge.casings.8.Tooltip=在不损失任何热量的情况下传输和储存大量热量\n<<<热力<<<\n>>>浪潮>>>
+gt.blockcasingsTT.default.desc=好家伙，你从哪儿搞来的这玩意儿！？\n从外太空来的...我猜...
+gt.blockmachines.debug.tt.certain.desc=确定！\n薛定谔的猫逃出了盒子
+gt.blockmachines.debug.tt.dataaccess.desc=专门掏一个研究数据也太麻烦了……\n给装配线和进阶装配线解锁所有的装配线配方。\n仅供测试和开发使用。大量使用该方块会带来显著的卡顿问题。
+gt.blockmachines.hatch.datainasswireless.desc=多方块机器的无线配方数据输入端\n高速网络连接
+gt.blockmachines.hatch.wirelessdataoutass.desc=多方块机器的无线配方数据输出端\n高速网络连接
+tt.eoh.spacetime.standard.tooltip=支持内部时空容积高达%skm³。\n§b§l能够运行最高%d级的配方
+item.tm.itemAstralArrayFabricator.desc=此设备能够增强鸿蒙之眼的空间压缩度，\n触及更遥远的空间。\n允许配方执行并行。\n平行维度？！

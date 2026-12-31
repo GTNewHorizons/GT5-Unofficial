@@ -1,8 +1,9 @@
 package gregtech.common.modularui2.widget;
 
+import static gregtech.api.util.GTTooltipDataCache.getAllLines;
+
 import net.minecraft.util.StatCollector;
 
-import com.cleanroommc.modularui.api.drawable.IKey;
 import com.cleanroommc.modularui.screen.RichTooltip;
 import com.cleanroommc.modularui.utils.MouseData;
 import com.cleanroommc.modularui.value.sync.IntSyncValue;
@@ -55,13 +56,10 @@ public class CoverTickRateButton extends ButtonWidget<CoverTickRateButton> {
             boundsNotification = "";
         }
 
-        tooltip
-            .addLine(
-                IKey.lang(
-                    "gt.cover.info.button.tick_rate.1",
-                    new ClientTickRateFormatter(cover.getTickRate()),
-                    boundsNotification))
-            .addLine(IKey.lang("gt.cover.info.button.tick_rate.2"))
-            .addLine(IKey.lang("gt.cover.info.button.tick_rate.3"));
+        tooltip.addStringLines(
+            getAllLines(
+                "gt.cover.info.button.tick_rate",
+                new ClientTickRateFormatter(cover.getTickRate()),
+                boundsNotification));
     }
 }

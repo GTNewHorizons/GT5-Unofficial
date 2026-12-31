@@ -2,7 +2,7 @@ package gregtech.common.tileentities.machines.multi.nanochip.hatches;
 
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_HATCH_SPLITTER_REDSTONE;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_HATCH_SPLITTER_REDSTONE_GLOW;
-import static net.minecraft.util.StatCollector.translateToLocal;
+import static gregtech.api.util.GTTooltipDataCache.getAllLines;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
@@ -92,10 +92,7 @@ public class MTEHatchNanochipRedstone extends MTEHatch {
 
     @Override
     public String[] getDescription() {
-        return new String[] { translateToLocal("GT5U.tooltip.nac.hatch.redstone.body.1"),
-            translateToLocal("GT5U.tooltip.nac.hatch.redstone.body.2"),
-            translateToLocal("GT5U.tooltip.nac.hatch.redstone.body.3"),
-            translateToLocal("GT5U.tooltip.nac.hatch.redstone.body.4") };
+        return getAllLines("GT5U.tooltip.nac.hatch.redstone.body").toArray(new String[0]);
     }
 
     @Override

@@ -1,6 +1,7 @@
 package gregtech.common.gui.modularui.multiblock.godforge.panel;
 
 import static gregtech.api.metatileentity.BaseTileEntity.TOOLTIP_DELAY;
+import static gregtech.api.util.GTTooltipDataCache.getAllLines;
 import static net.minecraft.util.StatCollector.translateToLocal;
 
 import java.awt.Desktop;
@@ -214,8 +215,7 @@ public class CustomStarColorPanel {
                 })
                 .clickSound(ForgeOfGodsGuiUtil.getButtonSound())
                 .tooltipDynamic(t -> {
-                    t.addLine(translateToLocal("fog.cosmetics.colorlist.tooltip.1"));
-                    t.addLine(translateToLocal("fog.cosmetics.colorlist.tooltip.2"));
+                    t.addStringLines(getAllLines("fog.cosmetics.colorlist.tooltip"));
 
                     ForgeOfGodsStarColor newStarColor = getClickedStarColor(hypervisor);
                     if (index < newStarColor.numColors()) {
@@ -334,10 +334,7 @@ public class CustomStarColorPanel {
                 .setTextAlignment(Alignment.CenterLeft)
                 .setTextColor(0xFFFFAA00)
                 .setMaxLength(15)
-                .tooltip(t -> {
-                    t.addLine(translateToLocal("fog.cosmetics.starcolorname.tooltip.1"));
-                    t.addLine(translateToLocal("fog.cosmetics.starcolorname.tooltip.2"));
-                })
+                .tooltip(t -> { t.addStringLines(getAllLines("fog.cosmetics.starcolorname.tooltip")); })
                 .tooltipShowUpTimer(TOOLTIP_DELAY));
 
         return row;

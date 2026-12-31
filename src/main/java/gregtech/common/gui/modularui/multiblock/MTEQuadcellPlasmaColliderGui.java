@@ -3,8 +3,8 @@ package gregtech.common.gui.modularui.multiblock;
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatFluid;
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static gregtech.api.metatileentity.BaseTileEntity.TOOLTIP_DELAY;
+import static gregtech.api.util.GTTooltipDataCache.getAllLines;
 import static gregtech.common.tileentities.machines.multi.MTEQuadcellPlasmaCollider.RESIDUE_CONVERSION_DIVISOR;
-import static net.minecraft.util.StatCollector.translateToLocal;
 
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.StatCollector;
@@ -328,9 +328,7 @@ public class MTEQuadcellPlasmaColliderGui extends MTEMultiBlockBaseGui<MTEQuadce
                 }
                 return true;
             })
-            .tooltipBuilder(
-                t -> t.addLine(translateToLocal("GT5U.gui.button.qpc.configure.1"))
-                    .addLine(translateToLocal("GT5U.gui.button.qpc.configure.2")))
+            .tooltipBuilder(t -> t.addStringLines(getAllLines("GT5U.gui.button.qpc.configure")))
             .tooltipShowUpTimer(TOOLTIP_DELAY);
     }
 
@@ -355,8 +353,7 @@ public class MTEQuadcellPlasmaColliderGui extends MTEMultiBlockBaseGui<MTEQuadce
                 .marginBottom(4));
         holdingColumn.child(
             new TextFieldWidget().formatAsInteger(true)
-                .addTooltipLine(translateToLocal("GT5U.gui.text.qpc.scale.text.1"))
-                .addTooltipLine(translateToLocal("GT5U.gui.text.qpc.scale.text.2"))
+                .addTooltipStringLines(getAllLines("GT5U.gui.text.qpc.scale.text"))
                 .numbersInt(1, SCALE_MAX)
                 .setTextAlignment(Alignment.CENTER)
                 .defaultNumber(1)

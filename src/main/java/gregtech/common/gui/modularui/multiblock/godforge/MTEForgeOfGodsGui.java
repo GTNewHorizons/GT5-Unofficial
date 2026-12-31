@@ -1,8 +1,11 @@
 package gregtech.common.gui.modularui.multiblock.godforge;
 
 import static gregtech.api.metatileentity.BaseTileEntity.TOOLTIP_DELAY;
+import static gregtech.api.util.GTTooltipDataCache.getAllLines;
 import static net.minecraft.util.StatCollector.translateToLocal;
 import static tectech.thing.metaTileEntity.multi.godforge.upgrade.ForgeOfGodsUpgrade.*;
+
+import java.util.List;
 
 import net.minecraft.util.EnumChatFormatting;
 
@@ -259,8 +262,10 @@ public class MTEForgeOfGodsGui extends TTMultiblockBaseGui<MTEForgeOfGods> {
             })
             .clickSound(ForgeOfGodsGuiUtil.getButtonSound())
             .tooltip(t -> {
-                t.addLine(translateToLocal("fog.button.battery.tooltip.01"));
-                t.addLine(EnumChatFormatting.GRAY + translateToLocal("fog.button.battery.tooltip.02"));
+                List<String> lines = getAllLines("fog.button.battery.tooltip");
+                for (int i = 0; i < lines.size(); i++) {
+                    t.addLine(i == 0 ? lines.get(i) : EnumChatFormatting.GRAY + lines.get(i));
+                }
             })
             .tooltipShowUpTimer(TOOLTIP_DELAY);
     }

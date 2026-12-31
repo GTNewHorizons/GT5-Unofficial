@@ -1,6 +1,6 @@
 package tectech.thing.metaTileEntity.hatch;
 
-import static net.minecraft.util.StatCollector.translateToLocal;
+import static gregtech.api.util.GTTooltipDataCache.getColoredLines;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
@@ -45,9 +45,8 @@ public class MTEHatchCreativeData extends MTEHatchDataInput {
 
     @Override
     public String[] getDescription() {
-        return new String[] { translateToLocal("gt.blockmachines.debug.tt.data.desc.0"),
-            translateToLocal("gt.blockmachines.debug.tt.data.desc.1"),
-            EnumChatFormatting.AQUA + translateToLocal("gt.blockmachines.debug.tt.data.desc.2") };
+        return getColoredLines("gt.blockmachines.debug.tt.data.desc", "", "", EnumChatFormatting.AQUA.toString())
+            .toArray(new String[0]);
     }
 
     @Override

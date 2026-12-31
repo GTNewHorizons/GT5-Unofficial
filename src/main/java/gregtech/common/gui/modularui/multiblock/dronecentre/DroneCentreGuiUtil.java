@@ -1,5 +1,7 @@
 package gregtech.common.gui.modularui.multiblock.dronecentre;
 
+import static gregtech.api.util.GTTooltipDataCache.getAllLines;
+
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -99,8 +101,7 @@ public class DroneCentreGuiUtil {
                     .addLine("y:" + conn.getMachineCoord().posY)
                     .addLine("z:" + conn.getMachineCoord().posZ)
                     .addLine(IKey.lang("GT5U.infodata.dimension", conn.getMachineWorld()))
-                    .addLine(IKey.lang("GT5U.gui.button.drone_highlight"))
-                    .addLine(IKey.lang("GT5U.gui.button.drone_teleport")));
+                    .addStringLines(getAllLines("GT5U.gui.button.drone_actions")));
     }
 
     public static ModularPanel createConnectionKeyPanel(PanelSyncManager syncManager, ModularPanel parent) {
