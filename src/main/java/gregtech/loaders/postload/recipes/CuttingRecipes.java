@@ -549,7 +549,7 @@ public class CuttingRecipes implements Runnable {
         GTValues.RA.stdBuilder()
             .itemInputs(new OreDictItemStack("stoneStone", 1))
             .itemOutputs(GTOreDictUnificator.get(OrePrefixes.plate, Materials.Stone, 1L))
-            .fluidInputs(GTModHandler.getDistilledWater(28))
+            .fluidInputs(GTModHandler.getDistilledWater(9))
             .duration(20 * SECONDS)
             .circuit(3)
             .eut(TierEU.RECIPE_LV)
