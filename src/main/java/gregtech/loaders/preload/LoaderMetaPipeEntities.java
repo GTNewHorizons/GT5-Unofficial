@@ -7,6 +7,8 @@ import static gregtech.api.util.GTUtility.calculateRecipeEU;
 
 import java.util.stream.IntStream;
 
+import net.minecraft.item.ItemStack;
+
 import gregtech.api.GregTechAPI;
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.Materials;
@@ -19,6 +21,7 @@ import gregtech.api.metatileentity.implementations.MTEFrame;
 import gregtech.api.metatileentity.implementations.MTEItemPipe;
 import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTOreDictUnificator;
+import gregtech.api.util.client.DynamicLangManager;
 import gregtech.common.blocks.BlockFrameBox;
 
 public final class LoaderMetaPipeEntities implements Runnable {
@@ -39,9 +42,12 @@ public final class LoaderMetaPipeEntities implements Runnable {
             if (material.hasMetalItems() || material == Materials.Wood) {
                 new MTEFrame(4096 + meta, "GT_Frame_" + material, material);
 
-                // Generate recipes for frame box
                 BlockFrameBox block = (BlockFrameBox) GregTechAPI.sBlockFrames;
-                GTOreDictUnificator.registerOre(OrePrefixes.frameGt, material, block.getStackForm(1, meta));
+                ItemStack frame = block.getStackForm(1, meta);
+                GTOreDictUnificator.registerOre(OrePrefixes.frameGt, material, frame);
+                DynamicLangManager.addStack(frame);
+
+                // Generate recipes for frame box
                 if (material.getProcessingMaterialTierEU() < TierEU.IV) {
                     GTModHandler.addCraftingRecipe(
                         block.getStackForm(2, meta),
