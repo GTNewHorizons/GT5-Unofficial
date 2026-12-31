@@ -95,6 +95,7 @@ public class NEIGTConfig implements IConfigureNEI {
         registerHandlers();
         registerCatalysts();
         registerItemEntries();
+        GTNEICollapsibleItems.register();
         registerDumpers();
         registerFilters();
         registerMatcher();
