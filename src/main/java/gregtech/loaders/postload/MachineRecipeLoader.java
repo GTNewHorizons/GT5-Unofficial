@@ -4,6 +4,7 @@ import gregtech.loaders.postload.chains.BauxiteRefineChain;
 import gregtech.loaders.postload.chains.NaniteChain;
 import gregtech.loaders.postload.chains.PCBFactoryRecipes;
 import gregtech.loaders.postload.chains.PurifiedWaterRecipes;
+import gregtech.loaders.postload.recipes.AirIntakeRecipes;
 import gregtech.loaders.postload.recipes.AlloySmelterRecipes;
 import gregtech.loaders.postload.recipes.ArcFurnaceRecipes;
 import gregtech.loaders.postload.recipes.AssemblerRecipes;
@@ -121,6 +122,7 @@ public class MachineRecipeLoader implements Runnable {
         new TranscendentPlasmaMixerRecipes().run();
         new BECMetaMaterialRecipes().run();
         new BECRecipes().run();
+        new AirIntakeRecipes().run();
 
         BauxiteRefineChain.run();
         NaniteChain.run();

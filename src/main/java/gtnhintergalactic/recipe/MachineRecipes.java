@@ -62,7 +62,7 @@ public class MachineRecipes implements Runnable {
         RecipeUtil.addRecipe(
             ItemList.PlanetarySiphon.get(1),
             new Object[] { "MPM", "CTC", "HTH", 'M', ItemList.Electric_Motor_IV.get(1), 'P',
-                ItemList.Electric_Pump_IV.get(1), 'C', "circuitElite", 'T',
+                ItemList.IntakePlant.get(1), 'C', "circuitElite", 'T',
                 GTOreDictUnificator.get(OrePrefixes.pipeMedium, Materials.TungstenSteel, 1), 'H',
                 ItemList.Hull_IV.get(1) });
 

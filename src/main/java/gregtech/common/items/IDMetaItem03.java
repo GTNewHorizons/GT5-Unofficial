@@ -279,6 +279,16 @@ public enum IDMetaItem03 {
     MetaMaterial_FieldManipulator3(333),
     MetaMaterial_FieldManipulator4(334),
 
+    // 336 - 360 reserved for Air Intake Filters
+    IntakePlant_Filter_Base(336),
+    IntakePlant_Filter_Freezing(337),
+    IntakePlant_Filter_Clean(338),
+    IntakePlant_Filter_Scope(339),
+    IntakePlant_Filter_Breadth(340),
+    IntakePlant_Filter_Causal(341),
+    IntakePlant_Filter_Voltage(342),
+    IntakePlant_Filter_Noble(343),
+
     Circuit_Silicon_Ingot6(721),
     Circuit_Silicon_Wafer6(722),
     Circuit_Silicon_Wafer7(723),
