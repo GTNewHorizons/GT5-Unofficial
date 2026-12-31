@@ -334,7 +334,6 @@ gg.scanner.info.les.node_power=Сила узла ауры:
 gg.scanner.info.les.purification_efficiency=Эффективность очистки:
 gg.scanner.info.les.speed_up=Ускорение:
 
-gg.gui.naquadah.no_power_settings=У реактора нет настроек параллелей и событий сбоя питания.
 gg.gui.naquadah.fuel=Топливо: %s
 gg.gui.naquadah.unknown=неизвестно
 gg.gui.naquadah.air=Жидкий воздух: §b%s§r/с
