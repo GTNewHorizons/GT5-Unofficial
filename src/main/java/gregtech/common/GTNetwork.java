@@ -21,6 +21,7 @@ import cpw.mods.fml.relauncher.Side;
 import gregtech.GTMod;
 import gregtech.api.net.GTPacket;
 import gregtech.api.net.GTPacketTypes;
+import gregtech.api.net.IClientboundPacket;
 import gregtech.api.net.IGT_NetworkHandler;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
@@ -68,7 +69,11 @@ public class GTNetwork extends MessageToMessageCodec<FMLProxyPacket, GTPacket> i
         final ByteArrayDataInput aData = ByteStreams.newDataInput(
             aPacket.payload()
                 .array());
-        final GTPacket tPacket = this.mSubChannels[aData.readByte()].decode(aData);
+        final GTPacket tType = this.mSubChannels[aData.readByte()];
+        if (tType instanceof IClientboundPacket && aContext.channel()
+            .attr(NetworkRegistry.CHANNEL_SOURCE)
+            .get() == Side.SERVER) return;
+        final GTPacket tPacket = tType.decode(aData);
         tPacket.setINetHandler(aPacket.handler());
         aOutput.add(tPacket);
     }

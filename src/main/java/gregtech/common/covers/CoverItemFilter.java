@@ -86,6 +86,11 @@ public class CoverItemFilter extends Cover {
     }
 
     @Override
+    protected void readSettingsDataFromNbt(NBTBase nbt) {
+        if (nbt instanceof NBTTagCompound tag) mWhitelist = tag.getBoolean("mWhitelist");
+    }
+
+    @Override
     public void readDataFromPacket(ByteArrayDataInput byteData) {
         mWhitelist = byteData.readBoolean();
         filter.deserializeNBT(GTByteBuffer.readCompoundTagFromGreggyByteBuf(byteData));

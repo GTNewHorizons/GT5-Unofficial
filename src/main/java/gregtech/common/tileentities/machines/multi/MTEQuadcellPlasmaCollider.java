@@ -1,5 +1,6 @@
 package gregtech.common.tileentities.machines.multi;
 
+import static com.gtnewhorizon.structurelib.structure.StructureUtility.onElementPass;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.transpose;
 import static gregtech.api.enums.HatchElement.Dynamo;
 import static gregtech.api.enums.HatchElement.ExoticDynamo;
@@ -80,6 +81,7 @@ public class MTEQuadcellPlasmaCollider extends MTEExtendedPowerMultiBlockBase<MT
     private static final int WIDTH_OFFSET = 9;
     private static final int HEIGHT_OFFSET = 12;
     private static final int DEPTH_OFFSET = 1;
+    private int casingAmount;
 
     // How many cycles should it take between outputs of residue
     public static final int CYCLES_FOR_RESIDUE = 5;
@@ -133,7 +135,7 @@ public class MTEQuadcellPlasmaCollider extends MTEExtendedPowerMultiBlockBase<MT
         .addElement('B',buildHatchAdder(MTEQuadcellPlasmaCollider.class).atLeast(Dynamo.or(ExoticDynamo), InputHatch, OutputHatch)
             .casingIndex(Casings.PlasmaColliderCasing.textureId)
             .hint(1)
-            .buildAndChain(Casings.PlasmaColliderCasing.asElement()))
+            .buildAndChain(onElementPass(MTEQuadcellPlasmaCollider::onCasingAdded, Casings.PlasmaColliderCasing.asElement())))
         .addElement('C', Casings.QuadcellDrivingCasing.asElement())
         .addElement('D', Casings.PlasmaColliderGlass.asElement())
         //spotless:on
@@ -150,6 +152,10 @@ public class MTEQuadcellPlasmaCollider extends MTEExtendedPowerMultiBlockBase<MT
     @Override
     public IStructureDefinition<MTEQuadcellPlasmaCollider> getStructureDefinition() {
         return STRUCTURE_DEFINITION;
+    }
+
+    private void onCasingAdded() {
+        casingAmount++;
     }
 
     @Override
@@ -202,15 +208,15 @@ public class MTEQuadcellPlasmaCollider extends MTEExtendedPowerMultiBlockBase<MT
                     .put("residue_output_amount", RESIDUE_OUTPUT_AMOUNT)
                     .build())
             .addSupportAny()
-            .beginStructureBlock(23, 13, 9, true)
-            .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_2nd_layer"))
-            .addCasing("280", colliderCasing, false)
+            .beginStructureBlock(19, 19, 9, true)
+            .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_center_7th_layer"))
+            .addCasing("275-280", colliderCasing, false)
             .addCasing("126", Casings.PlasmaColliderGlass.getLocalizedName(), false)
             .addCasing("56", Casings.SuperconductingCoilBlock.getLocalizedName(), false)
             .addCasing("36", Casings.QuadcellDrivingCasing.getLocalizedName(), false)
-            .addDynamoHatch("1", hatchPosition, 1)
-            .addInputHatch("1", hatchPosition, 1)
-            .addOutputHatch("1", hatchPosition, 1)
+            .addDynamoHatch("1+", hatchPosition, 1)
+            .addInputHatch("1+", hatchPosition, 1)
+            .addOutputHatch("1+", hatchPosition, 1)
             .toolTipFinisher();
         // spotless:on
         return tt;
@@ -461,7 +467,9 @@ public class MTEQuadcellPlasmaCollider extends MTEExtendedPowerMultiBlockBase<MT
 
     @Override
     public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
+        casingAmount = 0;
         if (!checkPiece(STRUCTURE_PIECE_MAIN, WIDTH_OFFSET, HEIGHT_OFFSET, DEPTH_OFFSET, errors)) return;
+        checkCasingMin(errors, casingAmount, 275);
         checkOneDynamoHatchMaybeExotic(errors);
         checkHasOutputHatch(errors);
         checkHasInputHatch(errors);

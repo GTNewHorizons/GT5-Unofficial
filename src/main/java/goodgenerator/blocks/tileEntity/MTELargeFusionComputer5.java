@@ -14,16 +14,11 @@ import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.metatileentity.implementations.MTEHatchEnergy;
-import gregtech.api.metatileentity.implementations.MTEHatchInput;
-import gregtech.api.metatileentity.implementations.MTEHatchOutput;
 import gregtech.api.objects.overclockdescriber.OverclockDescriber;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.util.AdvancedFusionOverclockDescriber;
-import gregtech.common.tileentities.machines.IDualInputHatch;
 import gtPlusPlus.core.block.ModBlocks;
 import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
-import tectech.thing.metaTileEntity.hatch.MTEHatchEnergyMulti;
 
 @IMetaTileEntity.SkipGenerateDescription
 public class MTELargeFusionComputer5 extends MTELargeFusionComputer {
@@ -122,33 +117,8 @@ public class MTELargeFusionComputer5 extends MTELargeFusionComputer {
     }
 
     @Override
-    public boolean turnCasingActive(boolean status) {
-        if (this.mEnergyHatches != null) {
-            for (MTEHatchEnergy hatch : this.mEnergyHatches) {
-                hatch.updateTexture(status ? TAE.getIndexFromPage(3, 6) : 53);
-            }
-        }
-        if (this.eEnergyMulti != null) {
-            for (MTEHatchEnergyMulti hatch : this.eEnergyMulti) {
-                hatch.updateTexture(status ? TAE.getIndexFromPage(3, 6) : 53);
-            }
-        }
-        if (this.mOutputHatches != null) {
-            for (MTEHatchOutput hatch : this.mOutputHatches) {
-                hatch.updateTexture(status ? TAE.getIndexFromPage(3, 6) : 53);
-            }
-        }
-        if (this.mInputHatches != null) {
-            for (MTEHatchInput hatch : this.mInputHatches) {
-                hatch.updateTexture(status ? TAE.getIndexFromPage(3, 6) : 53);
-            }
-        }
-        if (this.mDualInputHatches != null) {
-            for (IDualInputHatch hatch : this.mDualInputHatches) {
-                hatch.updateTexture(status ? TAE.getIndexFromPage(3, 6) : 53);
-            }
-        }
-        return true;
+    protected int getActiveCasingTextureIndex() {
+        return TAE.getIndexFromPage(3, 6);
     }
 
     @Override

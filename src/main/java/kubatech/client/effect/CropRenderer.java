@@ -20,6 +20,10 @@
 
 package kubatech.client.effect;
 
+import static net.minecraft.client.renderer.entity.RenderManager.renderPosX;
+import static net.minecraft.client.renderer.entity.RenderManager.renderPosY;
+import static net.minecraft.client.renderer.entity.RenderManager.renderPosZ;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.particle.EntityFX;
 import net.minecraft.client.renderer.RenderBlocks;
@@ -34,6 +38,7 @@ import com.gtnewhorizon.structurelib.alignment.enumerable.ExtendedFacing;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
+import gregtech.common.render.shader.RenderState;
 
 @SideOnly(Side.CLIENT)
 public class CropRenderer extends EntityFX {
@@ -112,6 +117,9 @@ public class CropRenderer extends EntityFX {
         float p_70539_5_, float p_70539_6_, float p_70539_7_) {
         if (this.isDead) return;
 
+        final boolean cullWas = GL11.glGetBoolean(GL11.GL_CULL_FACE);
+        final boolean alphaTestWas = GL11.glGetBoolean(GL11.GL_ALPHA_TEST);
+        final boolean depthMaskWas = GL11.glGetBoolean(GL11.GL_DEPTH_WRITEMASK);
         Tessellator tessellator = Tessellator.instance;
         Minecraft.getMinecraft()
             .getTextureManager()
@@ -119,20 +127,24 @@ public class CropRenderer extends EntityFX {
         tessellator.startDrawingQuads();
         tessellator.disableColor();
         GL11.glColor4f(1.f, 1.f, 1.f, 1.f);
+        GL11.glEnable(GL11.GL_CULL_FACE);
         GL11.glEnable(GL11.GL_ALPHA_TEST);
         GL11.glDepthMask(true);
         tessellator.setBrightness(
             Blocks.wheat.getMixedBrightnessForBlock(this.worldObj, (int) this.posX, (int) this.posY, (int) this.posZ));
         tessellator.setColorRGBA(255, 255, 255, 255);
-        double f12 = this.posY - interpPosY;
+        double f12 = this.posY - renderPosY;
         RenderBlocks renderer = RenderBlocks.getInstance();
 
         for (int idx = 0; idx < CROP_COUNT; idx++) {
-            double f11 = this.posX + offsets[idx * 2] - interpPosX;
-            double f13 = this.posZ + offsets[idx * 2 + 1] - interpPosZ;
+            double f11 = this.posX + offsets[idx * 2] - renderPosX;
+            double f13 = this.posZ + offsets[idx * 2 + 1] - renderPosZ;
             renderer.renderBlockCropsImpl(Blocks.wheat, meta[idx], f11, f12, f13);
         }
         tessellator.draw();
+        RenderState.restore(GL11.GL_CULL_FACE, cullWas);
+        RenderState.restore(GL11.GL_ALPHA_TEST, alphaTestWas);
+        GL11.glDepthMask(depthMaskWas);
     }
 
     @Override
