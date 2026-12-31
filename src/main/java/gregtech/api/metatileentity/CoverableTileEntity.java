@@ -247,9 +247,6 @@ public abstract class CoverableTileEntity extends BaseTileEntity implements ICov
                 oldCover.onCoverRemoval();
             }
             synchronizeCover(cover, side);
-            if (worldObj != null && !worldObj.isRemote && Mods.LiquidLogged.isModLoaded()) {
-                LiquidLoggedAPI.revalidate(worldObj, xCoord, yCoord, zCoord);
-            }
         }
     }
 
@@ -262,6 +259,9 @@ public abstract class CoverableTileEntity extends BaseTileEntity implements ICov
         issueCoverUpdate(side);
         issueTileUpdate();
         issueBlockUpdate();
+        if (worldObj != null && !worldObj.isRemote && Mods.LiquidLogged.isModLoaded()) {
+            LiquidLoggedAPI.revalidate(worldObj, xCoord, yCoord, zCoord);
+        }
     }
 
     @Override
