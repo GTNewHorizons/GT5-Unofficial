@@ -221,7 +221,7 @@ public class MTENeutronActivator extends TTMultiblockBase implements ISurvivalCo
             .addCasing("4", OrePrefixes.frameGt.getLocalizedNameForItem(Materials.Steel), false)
             .addCasing("1", StatCollector.translateToLocal("speedingPipe.name"), false)
             .addStructureInfo("")
-            .addMasterChannel(StatCollector.translateToLocal("channels.gregtech.master.height"))
+            .addSubChannel(GTStructureChannels.STRUCTURE_HEIGHT)
             .addSubChannel(GTStructureChannels.BOROGLASS)
             .toolTipFinisher();
         // spotless:on
@@ -407,13 +407,13 @@ public class MTENeutronActivator extends TTMultiblockBase implements ISurvivalCo
     }
 
     @Override
-    public void construct(ItemStack stackSize, boolean hintsOnly) {
-        buildPiece(NA_BOTTOM, stackSize, hintsOnly, 2, 0, 0);
+    public void construct(ItemStack holoStack, boolean hintsOnly) {
+        buildPiece(NA_BOTTOM, holoStack, hintsOnly, 2, 0, 0);
         int heights = GTStructureChannels.STRUCTURE_HEIGHT
-            .getValueLimited(stackSize, MINIMUM_STRUCTURE_HEIGHT, getMaximumStructureHeight());
-        buildPiece(NA_TOP, stackSize, hintsOnly, 2, heights + 1, 0);
+            .getValueLimited(holoStack, MINIMUM_STRUCTURE_HEIGHT, getMaximumStructureHeight());
+        buildPiece(NA_TOP, holoStack, hintsOnly, 2, heights + 1, 0);
         while (heights > 0) {
-            buildPiece(NA_MID, stackSize, hintsOnly, 2, heights, 0);
+            buildPiece(NA_MID, holoStack, hintsOnly, 2, heights, 0);
             heights--;
         }
     }
@@ -471,18 +471,18 @@ public class MTENeutronActivator extends TTMultiblockBase implements ISurvivalCo
     }
 
     @Override
-    public int survivalConstruct(ItemStack stackSize, int elementBudget, ISurvivalBuildEnvironment env) {
+    public int survivalConstruct(ItemStack holoStack, int elementBudget, ISurvivalBuildEnvironment env) {
         if (mMachine) return -1;
 
-        int built = survivalBuildPiece(NA_BOTTOM, stackSize, 2, 0, 0, elementBudget, env, false, true);
+        int built = survivalBuildPiece(NA_BOTTOM, holoStack, 2, 0, 0, elementBudget, env, false, true);
         if (built >= 0) return built;
         int heights = GTStructureChannels.STRUCTURE_HEIGHT
-            .getValueLimited(stackSize, MINIMUM_STRUCTURE_HEIGHT, getMaximumStructureHeight());
+            .getValueLimited(holoStack, MINIMUM_STRUCTURE_HEIGHT, getMaximumStructureHeight());
         for (int i = 1; i <= heights; i++) {
-            built = survivalBuildPiece(NA_MID, stackSize, 2, i, 0, elementBudget, env, false, true);
+            built = survivalBuildPiece(NA_MID, holoStack, 2, i, 0, elementBudget, env, false, true);
             if (built >= 0) return built;
         }
-        return survivalBuildPiece(NA_TOP, stackSize, 2, heights + 1, 0, elementBudget, env, false, true);
+        return survivalBuildPiece(NA_TOP, holoStack, 2, heights + 1, 0, elementBudget, env, false, true);
     }
 
     protected void onCasingFound() {

@@ -95,6 +95,7 @@ public class MTEYottaFluidTank extends TTMultiblockBase implements ISurvivalCons
     protected final ArrayList<MTEYOTTAHatch> mYottaHatch = new ArrayList<>();
 
     private static final BigInteger ONE_HUNDRED = BigInteger.valueOf(100);
+    private static final int MAX_HEIGHT = 15;
 
     /** Tank capacity */
     public BigInteger mStorage = BigInteger.ZERO;
@@ -349,6 +350,7 @@ public class MTEYottaFluidTank extends TTMultiblockBase implements ISurvivalCons
                         .casingIndex(1537)
                         .hint(2)
                         .buildAndChain(Loaders.yottaFluidTankCasing, 0))
+                .addChannel(GTStructureChannels.STRUCTURE_HEIGHT.get(), 1, MAX_HEIGHT)
                 .build();
         }
         return multiDefinition;
@@ -471,7 +473,7 @@ public class MTEYottaFluidTank extends TTMultiblockBase implements ISurvivalCons
             .addCasing("9", StatCollector.translateToLocal("yottaFluidTankCell.name"), true, true)
             .addStructureInfo("")
             .addStructureFooter(StatCollector.translateToLocal("gt.mbtt.structure.no_air_gaps"))
-            .addMasterChannel(StatCollector.translateToLocal("channels.gregtech.master.height"))
+            .addSubChannel(GTStructureChannels.STRUCTURE_HEIGHT)
             .addSubChannel(GTStructureChannels.BOROGLASS)
             .toolTipFinisher();
         // spotless:on
@@ -597,13 +599,12 @@ public class MTEYottaFluidTank extends TTMultiblockBase implements ISurvivalCons
     }
 
     @Override
-    public void construct(ItemStack stackSize, boolean hintsOnly) {
-        buildPiece(YOTTANK_BOTTOM, stackSize, hintsOnly, 2, 0, 0);
-        int height = stackSize.stackSize;
-        if (height > 15) height = 15;
-        buildPiece(YOTTANK_TOP, stackSize, hintsOnly, 2, height + 2, 0);
+    public void construct(ItemStack holoStack, boolean hintsOnly) {
+        buildPiece(YOTTANK_BOTTOM, holoStack, hintsOnly, 2, 0, 0);
+        int height = GTStructureChannels.STRUCTURE_HEIGHT.getValueLimited(holoStack, 1, MAX_HEIGHT);
+        buildPiece(YOTTANK_TOP, holoStack, hintsOnly, 2, height + 2, 0);
         while (height > 0) {
-            buildPiece(YOTTANK_MID, stackSize, hintsOnly, 2, height, 0);
+            buildPiece(YOTTANK_MID, holoStack, hintsOnly, 2, height, 0);
             height--;
         }
     }
@@ -668,15 +669,14 @@ public class MTEYottaFluidTank extends TTMultiblockBase implements ISurvivalCons
     }
 
     @Override
-    public int survivalConstruct(ItemStack stackSize, int elementBudget, ISurvivalBuildEnvironment env) {
+    public int survivalConstruct(ItemStack holoStack, int elementBudget, ISurvivalBuildEnvironment env) {
         if (mMachine) return -1;
         int built = 0;
-        built += survivalBuildPiece(YOTTANK_BOTTOM, stackSize, 2, 0, 0, elementBudget, env, false, true);
-        int height = stackSize.stackSize;
-        if (height > 15) height = 15;
-        built += survivalBuildPiece(YOTTANK_TOP, stackSize, 2, height + 2, 0, elementBudget - built, env, false, true);
+        built += survivalBuildPiece(YOTTANK_BOTTOM, holoStack, 2, 0, 0, elementBudget, env, false, true);
+        int height = GTStructureChannels.STRUCTURE_HEIGHT.getValueLimited(holoStack, 1, MAX_HEIGHT);
+        built += survivalBuildPiece(YOTTANK_TOP, holoStack, 2, height + 2, 0, elementBudget - built, env, false, true);
         while (height > 0) {
-            built += survivalBuildPiece(YOTTANK_MID, stackSize, 2, height, 0, elementBudget - built, env, false, true);
+            built += survivalBuildPiece(YOTTANK_MID, holoStack, 2, height, 0, elementBudget - built, env, false, true);
             height--;
         }
         return built;

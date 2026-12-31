@@ -226,7 +226,6 @@ public class MTENaquadahFuelRefinery extends TTMultiblockBase
             .addInputHatch("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_refinery_casing"), 1)
             .addOutputHatch("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_refinery_casing"), 1)
             .addStructureInfo("")
-            .addMasterChannel(StatCollector.translateToLocal("channels.gregtech.master.coiltier"))
             .addSubChannel(GTStructureChannels.FIELD_RESTRICTION_COIL)
             .toolTipFinisher();
         return tt;
@@ -340,9 +339,9 @@ public class MTENaquadahFuelRefinery extends TTMultiblockBase
     }
 
     @Override
-    public int survivalConstruct(ItemStack stackSize, int elementBudget, ISurvivalBuildEnvironment env) {
+    public int survivalConstruct(ItemStack holoStack, int elementBudget, ISurvivalBuildEnvironment env) {
         if (mMachine) return -1;
-        return survivalBuildPiece(mName, stackSize, OFFSET_X, OFFSET_Y, OFFSET_Z, elementBudget, env, false, true);
+        return survivalBuildPiece(mName, holoStack, OFFSET_X, OFFSET_Y, OFFSET_Z, elementBudget, env, false, true);
     }
 
     @Override

@@ -51,6 +51,7 @@ import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.GTRecipeBuilder;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.common.misc.GTStructureChannels;
 import gtPlusPlus.core.material.MaterialMisc;
 import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
 
@@ -292,7 +293,7 @@ public class MTESolarTower extends MTEExtendedPowerMultiBlockBase<MTESolarTower>
             .addInputHatch("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_bottom_side_casing"), 2)
             .addOutputHatch("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_bottom_side_casing"), 2)
             .addStructureInfo("")
-            .addMasterChannel(StatCollector.translateToLocal("channels.gregtech.master.rings"))
+            .addSubChannel(GTStructureChannels.RINGS)
             .toolTipFinisher();
         // spotless:on
         return tt;
@@ -356,6 +357,7 @@ public class MTESolarTower extends MTEExtendedPowerMultiBlockBase<MTESolarTower>
                             .hint(2)
                             .buildAndChain(
                                 onElementPass(x -> ++x.casingAmount, Casings.StructuralSolarCasing.asElement()))))
+                .addChannel(GTStructureChannels.RINGS.get(), 1, HEATER_RING_PIECES.length)
                 .build();
         }
     };
@@ -382,28 +384,28 @@ public class MTESolarTower extends MTEExtendedPowerMultiBlockBase<MTESolarTower>
     }
 
     @Override
-    public void construct(ItemStack stackSize, boolean hintsOnly) {
+    public void construct(ItemStack holoStack, boolean hintsOnly) {
         // Tower
-        buildPiece(STRUCTURE_PIECE_TOP, stackSize, hintsOnly, TOP_OFFSET_X, TOP_OFFSET_Y, TOP_OFFSET_Z);
-        buildPiece(STRUCTURE_PIECE_TOWER, stackSize, hintsOnly, TOWER_OFFSET_X, TOWER_OFFSET_Y, TOWER_OFFSET_Z);
-        buildPiece(STRUCTURE_PIECE_BASE, stackSize, hintsOnly, BASE_OFFSET_X, BASE_OFFSET_Y, BASE_OFFSET_Z);
+        buildPiece(STRUCTURE_PIECE_TOP, holoStack, hintsOnly, TOP_OFFSET_X, TOP_OFFSET_Y, TOP_OFFSET_Z);
+        buildPiece(STRUCTURE_PIECE_TOWER, holoStack, hintsOnly, TOWER_OFFSET_X, TOWER_OFFSET_Y, TOWER_OFFSET_Z);
+        buildPiece(STRUCTURE_PIECE_BASE, holoStack, hintsOnly, BASE_OFFSET_X, BASE_OFFSET_Y, BASE_OFFSET_Z);
 
         // Solar Heaters
-        int ringCount = Math.min(stackSize.stackSize, HEATER_RING_PIECES.length);
+        int ringCount = GTStructureChannels.RINGS.getValueLimited(holoStack, 1, HEATER_RING_PIECES.length);
         for (int i = 0; i < ringCount; i++) {
             int offset = HEATER_RING_BASE_OFFSET + HEATER_RING_OFFSET_DIFFERENCE * i;
-            buildPiece(HEATER_RING_PIECES[i], stackSize, hintsOnly, offset, offset, HEATER_RING_OFFSET_Z);
+            buildPiece(HEATER_RING_PIECES[i], holoStack, hintsOnly, offset, offset, HEATER_RING_OFFSET_Z);
         }
     }
 
     @Override
-    public int survivalConstruct(ItemStack stackSize, int elementBudget, ISurvivalBuildEnvironment env) {
+    public int survivalConstruct(ItemStack holoStack, int elementBudget, ISurvivalBuildEnvironment env) {
         int built;
         int realBudget = elementBudget >= 200 ? elementBudget : Math.min(200, elementBudget * 2);
         // Tower
         built = survivalBuildPiece(
             STRUCTURE_PIECE_TOP,
-            stackSize,
+            holoStack,
             TOP_OFFSET_X,
             TOP_OFFSET_Y,
             TOP_OFFSET_Z,
@@ -414,7 +416,7 @@ public class MTESolarTower extends MTEExtendedPowerMultiBlockBase<MTESolarTower>
         if (built >= 0) return built;
         built = survivalBuildPiece(
             STRUCTURE_PIECE_TOWER,
-            stackSize,
+            holoStack,
             TOWER_OFFSET_X,
             TOWER_OFFSET_Y,
             TOWER_OFFSET_Z,
@@ -425,7 +427,7 @@ public class MTESolarTower extends MTEExtendedPowerMultiBlockBase<MTESolarTower>
         if (built >= 0) return built;
         built = survivalBuildPiece(
             STRUCTURE_PIECE_BASE,
-            stackSize,
+            holoStack,
             BASE_OFFSET_X,
             BASE_OFFSET_Y,
             BASE_OFFSET_Z,
@@ -436,13 +438,13 @@ public class MTESolarTower extends MTEExtendedPowerMultiBlockBase<MTESolarTower>
         if (built >= 0) return built;
 
         // Solar Heaters
-        if (stackSize.stackSize < 1) return -1;
-        int ringCount = Math.min(stackSize.stackSize, HEATER_RING_PIECES.length);
+        if (holoStack.stackSize < 1) return -1;
+        int ringCount = GTStructureChannels.RINGS.getValueLimited(holoStack, 1, HEATER_RING_PIECES.length);
         for (int i = 0; i < ringCount; i++) {
             int offset = HEATER_RING_BASE_OFFSET + HEATER_RING_OFFSET_DIFFERENCE * i;
             built = survivalBuildPiece(
                 HEATER_RING_PIECES[i],
-                stackSize,
+                holoStack,
                 offset,
                 offset,
                 HEATER_RING_OFFSET_Z,

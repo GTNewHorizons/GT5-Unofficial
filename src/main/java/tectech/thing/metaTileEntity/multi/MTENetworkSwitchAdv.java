@@ -140,6 +140,7 @@ public class MTENetworkSwitchAdv extends TTMultiblockBase
             Pair.of(STRUCTURE_SHAPE_LAST, new String[][] { LAST }));
 
         return structure.getStructureBuilder(shapes)
+            .addChannel(GTStructureChannels.STRUCTURE_LENGTH.get(), 1, MAX_LENGTH)
             .build();
     }
 

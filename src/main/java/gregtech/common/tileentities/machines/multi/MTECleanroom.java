@@ -189,7 +189,6 @@ public class MTECleanroom extends MTETooltipMultiBlockBase
             .addStructureFooter(StatCollector.translateToLocal("gt.mbtt.structure.cleanroom_config"))
             .addStructureFooter(StatCollector.translateToLocal("gt.mbtt.structure.cleanroom_wireless"))
             .addStructureInfo("")
-            .addMasterChannel(StatCollector.translateToLocal("channels.gregtech.master.size"))
             .addSubChannel(GTStructureChannels.STRUCTURE_WIDTH)
             .addSubChannel(GTStructureChannels.STRUCTURE_HEIGHT)
             .addSubChannel(GTStructureChannels.STRUCTURE_LENGTH)
