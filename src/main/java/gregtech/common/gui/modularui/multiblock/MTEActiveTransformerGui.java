@@ -94,7 +94,7 @@ public class MTEActiveTransformerGui extends TTMultiblockBaseGui<MTEActiveTransf
         return super.createTerminalTextWidget(syncManager, parent).child(
             IKey.lang("GT5U.gui.text.at_eu_transferred")
                 .asWidget()
-                .widgetTheme(GTWidgetThemes.DISPLAY_TEXT_WHITE)
+                .widgetTheme(GTWidgetThemes.TRANSFORMER_HISTORY_TITLE)
                 .fullWidth()
                 .marginBottom(2))
             .child(throughputColumn);
@@ -109,7 +109,7 @@ public class MTEActiveTransformerGui extends TTMultiblockBaseGui<MTEActiveTransf
             .child(
                 IKey.lang(headerLangKey)
                     .asWidget()
-                    .widgetTheme(GTWidgetThemes.DISPLAY_TEXT_WHITE)
+                    .widgetTheme(GTWidgetThemes.TRANSFORMER_HISTORY_TEXT)
                     .fullWidth())
             .child(IKey.dynamic(() -> {
                 int tier = hatchTierSyncer.getIntValue();
@@ -121,7 +121,7 @@ public class MTEActiveTransformerGui extends TTMultiblockBaseGui<MTEActiveTransf
                     TIER_COLORS[tier] + VN[tier]);
             })
                 .asWidget()
-                .widgetTheme(GTWidgetThemes.DISPLAY_TEXT_WHITE)
+                .widgetTheme(GTWidgetThemes.TRANSFORMER_HISTORY_TEXT)
                 .fullWidth());
     }
 }
