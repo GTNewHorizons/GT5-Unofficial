@@ -56,6 +56,14 @@ public final class GTGuiTextures {
         .canApplyTheme()
         .name(GTTextureIds.BACKGROUND_NANOCHIP)
         .build();
+    private static final UITexture BACKGROUND_ORGANIC = UITexture.builder()
+        .location(GregTech.ID, "gui/background/organic")
+        .imageSize(176, 166)
+        .adaptable(4)
+        .canApplyTheme()
+        .name(GTTextureIds.BACKGROUND_ORGANIC)
+        .build();
+
     public static final UITexture BACKGROUND_NANOCHIP_LARGE = UITexture.builder()
         .location(GregTech.ID, "gui/background/nanochip_default_large")
         .imageSize(600, 306)
@@ -89,6 +97,13 @@ public final class GTGuiTextures {
         .adaptable(4)
         .canApplyTheme()
         .name(GTTextureIds.BACKGROUND_TITLE_NANOCHIP)
+        .build();
+    private static final UITexture BACKGROUND_TITLE_ORGANIC = UITexture.builder()
+        .location(GregTech.ID, "gui/tab/title_dark_organic")
+        .imageSize(28, 28)
+        .adaptable(4)
+        .canApplyTheme()
+        .name(GTTextureIds.BACKGROUND_TITLE_ORGANIC)
         .build();
     public static final UITexture BACKGROUND_POPUP_STANDARD = UITexture.builder()
         .location(GregTech.ID, "gui/background/popup")
@@ -317,6 +332,13 @@ public final class GTGuiTextures {
         .name(GTTextureIds.SLOT_ITEM_NANOCHIP)
         .build();
 
+    public static final UITexture SLOT_ITEM_ORGANIC = UITexture.builder()
+        .location(GregTech.ID, "gui/slot/item_organic")
+        .imageSize(18, 18)
+        .adaptable(1)
+        .canApplyTheme()
+        .name(GTTextureIds.SLOT_ITEM_ORGANIC)
+        .build();
     public static final UITexture SLOT_FLUID_STANDARD = UITexture.builder()
         .location(GregTech.ID, "gui/slot/fluid_standard")
         .imageSize(18, 18)
@@ -342,6 +364,13 @@ public final class GTGuiTextures {
         .imageSize(18, 18)
         .adaptable(1)
         .canApplyTheme()
+        .build();
+    public static final UITexture SLOT_FLUID_ORGANIC = UITexture.builder()
+        .location(GregTech.ID, "gui/slot/fluid_organic")
+        .imageSize(18, 18)
+        .adaptable(1)
+        .canApplyTheme()
+        .name(GTTextureIds.SLOT_FLUID_ORGANIC)
         .build();
     public static final UITexture SLOT_EMPTY = UITexture.builder()
         .location(GregTech.ID, "gui/slot/empty")
@@ -1162,6 +1191,31 @@ public final class GTGuiTextures {
         .fullImage()
         .location(GregTech.ID, "gui/progressbar/assemble")
         .build();
+    public static final UITexture AO_PROGRESS_COUNT = UITexture.builder()
+        .location(GregTech.ID, "gui/progressbar/aos_count_progress")
+        .adaptable(1)
+        .imageSize(16, 128)
+        .build();
+    public static final UITexture AO_PROGRESS_NUTRIENTS = UITexture.builder()
+        .location(GregTech.ID, "gui/progressbar/aos_nutrient_progress")
+        .adaptable(1)
+        .imageSize(16, 128)
+        .build();
+    public static final UITexture AO_PROGRESS_INT = UITexture.builder()
+        .location(GregTech.ID, "gui/progressbar/aos_intelligence_bar")
+        .adaptable(1)
+        .imageSize(32, 16)
+        .build();
+    public static final UITexture AO_PROGRESS_STR = UITexture.builder()
+        .location(GregTech.ID, "gui/progressbar/aos_strength_bar")
+        .adaptable(1)
+        .imageSize(32, 16)
+        .build();
+    public static final UITexture AO_PROGRESS_REP = UITexture.builder()
+        .location(GregTech.ID, "gui/progressbar/aos_reproduction_bar")
+        .adaptable(1)
+        .imageSize(32, 16)
+        .build();
 
     public static final UITexture PROGRESSBAR_ASSEMBLY_LINE_1 = UITexture.builder()
         .canApplyTheme()
@@ -1555,6 +1609,8 @@ public final class GTGuiTextures {
         .fullImage(GregTech.ID, "gui/overlay_button/plus_small");
     public static final UITexture OVERLAY_BUTTON_PLUS_LARGE = UITexture
         .fullImage(GregTech.ID, "gui/overlay_button/plus_large");
+    public static final UITexture OVERLAY_BUTTON_ADDITION = fullImageGT("overlay_button/addition");
+    public static final UITexture OVERLAY_BUTTON_INFO = fullImageGT("overlay_button/info");
     public static final UITexture OVERLAY_BUTTON_RESIZE_PANEL = fullImageGT("overlay_button/resize_panel");
 
     public static final UITexture OVERLAY_BUTTON_WIRELESS_ON = fullImage(
@@ -1875,6 +1931,11 @@ public final class GTGuiTextures {
         .location("gui/picture/gt_logo_%s")
         .fullImage()
         .name(GTTextureIds.PICTURE_GT_LOGO_STEAM)
+        .build();
+    public static final UITexture PICTURE_GT_LOGO_ORGANIC = UITexture.builder()
+        .location(GregTech.ID, "gui/picture/AOLogo")
+        .fullImage()
+        .name(GTTextureIds.PICTURE_GT_LOGO_ORGANIC)
         .build();
     public static final UITexture TT_PICTURE_TECTECH_LOGO_DARK = UITexture.builder()
         .location(MODID, "gui/picture/tectech_logo_dark")

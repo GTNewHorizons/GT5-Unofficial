@@ -200,11 +200,7 @@ public enum CircuitComponent {
         403,
         "gt.circuitcomponent.board.optical",
         () -> ItemList.Circuit_Board_Optical.get(1)),
-    // id 404 unused
-    BioProcessingUnit(
-        405,
-        "gt.circuitcomponent.bioprocessingunit",
-        () -> ItemList.Circuit_Chip_BioCPU.get(1)),
+    // ids 404-405 unused
     LivingBioChip(
         406,
         "gt.circuitcomponent.livingbiochip",
@@ -212,18 +208,33 @@ public enum CircuitComponent {
     BoardPico(407, "gt.circuitcomponent.processed.board.pico", null, true),
     BoardQuantum(408, "gt.circuitcomponent.processed.board.quantum", null, true),
     BoardPlanck(409, "gt.circuitcomponent.processed.board.planck", null, true),
+    // AO components
+    BioComputingCore(
+        410,
+        "gt.circuitcomponent.biocomputingcore",
+        () -> ItemList.Bio_Computing_Core.get(1)),
+    ArtificialHeart(
+        411,
+        "gt.circuitcomponent.artificialheart",
+        () -> ItemList.Artificial_Heart.get(1)),
+    AxonBus(
+        412,
+        "gt.circuitcomponent.axonbus",
+        () -> ItemList.Axon_Bus.get(1)),
 
     ProcessedBoardMultifiberglassElite(500, "gt.circuitcomponent.processed.board.multifiberelite", () -> BoardMultifiberglassElite, true),
     ProcessedBoardWetwareLifesupport(501, "gt.circuitcomponent.processed.board.wetwarelifesupport", () -> BoardWetwareLifesupport, true),
     ProcessedBoardBioMutated(502, "gt.circuitcomponent.processed.board.biomutated", () -> BoardBioMutated, true),
     ProcessedBoardOptical(503, "gt.circuitcomponent.processed.board.optical", () -> BoardOptical, true),
-    // id 504 unused
-    ProcessedBioProcessingUnit(505, "gt.circuitcomponent.processed.board.bioprocessingunit", () -> BioProcessingUnit, true),
+    // ids 504-505 unused
     ProcessedLivingBioChip(506, "gt.circuitcomponent.processed.board.livingbiochip", () -> LivingBioChip, true),
     UnattunedCircuitry(507,"gt.circuitcomponent.unattunedcircuitry", null, true),
     CleansedBoardPico(508, "gt.circuitcomponent.processed.board.cleansedpico", () -> BoardPico, true),
     CleansedBoardQuantum(509, "gt.circuitcomponent.processed.board.cleansedquantum", () -> BoardQuantum, true),
     CleansedBoardPlanck(510, "gt.circuitcomponent.processed.board.cleansedplanck", () -> BoardPlanck, true),
+    ProcessedBioComputingCore(511, "gt.circuitcomponent.processed.biocomputingcore", () -> BioComputingCore, true),
+    ProcessedArtificialHeart(512, "gt.circuitcomponent.processed.artificialheart", () -> ArtificialHeart, true),
+    ProcessedAxonBus(513, "gt.circuitcomponent.processed.axonbus", () -> AxonBus, true),
 
     // Wafers and chips
     // IDs: 600-699 CC, 700-799 PC
@@ -487,10 +498,6 @@ public enum CircuitComponent {
         1903,
         "gt.circuitcomponent.bolt.cosmicneutronium",
         () -> GTOreDictUnificator.get(OrePrefixes.bolt, Materials.CosmicNeutronium, 1)),
-    BoltChromaticGlass(
-        1904,
-        "gt.circuitcomponent.bolt.chromaticglass",
-        () -> MaterialsElements.STANDALONE.CHRONOMATIC_GLASS.getBolt(1)),
     BoltUMVSuperconductor(
         1905,
         "gt.circuitcomponent.bolt.umvsuperconductor",
@@ -587,12 +594,15 @@ public enum CircuitComponent {
         1928,
         "gt.circuitcomponent.bolt.hexanite",
         () -> GTOreDictUnificator.get(OrePrefixes.bolt, Materials.Hexanite, 1)),
+    BoltDraconiumAwakened(
+        1929,
+        "gt.circuitcomponent.bolt.draconiumawakened",
+        () -> GTOreDictUnificator.get(OrePrefixes.bolt, Materials.DraconiumAwakened, 1)),
 
     ProcessedBoltEnrichedHolmium(2000, "gt.circuitcomponent.bolt.processed.enrichedholmium", () -> BoltEnrichedHolmium, true),
     ProcessedBoltTranscendentMetal(2001, "gt.circuitcomponent.bolt.processed.transcendentmetal", () -> BoltTranscendentMetal, true),
     ProcessedBoltYttriumBariumCuprate(2002, "gt.circuitcomponent.bolt.processed.yttriumbariumcuprate", () -> BoltYttriumBariumCuprate, true),
     ProcessedBoltCosmicNeutronium(2003, "gt.circuitcomponent.bolt.processed.cosmicneutronium", () -> BoltCosmicNeutronium, true),
-    ProcessedBoltChromaticGlass(2004, "gt.circuitcomponent.bolt.processed.chromaticglass", () -> BoltChromaticGlass, true),
     ProcessedBoltUMVSuperconductor(2005, "gt.circuitcomponent.bolt.processed.umvsuperconductor", () -> BoltUMVSuperconductor, true),
     ProcessedPlateMetastableOganesson(2006, "gt.circuitcomponent.plate.processed.metastableoganesson", () -> PlateMetastableOganesson, true),
     ProcessedPlateRhugnor(2007, "gt.circuitcomponent.plate.processed.rhugnor", () -> PlateRhugnor, true),
@@ -602,6 +612,7 @@ public enum CircuitComponent {
     ProcessedBoltRedAlloy(2011, "gt.circuitcomponent.bolt.processed.redalloy", () -> BoltRedAlloy, true),
     ProcessedBoltPlatinum(2012, "gt.circuitcomponent.bolt.processed.platinum", () -> BoltPlatinum, true),
     ProcessedBoltNiobiumTitanium(2013, "gt.circuitcomponent.bolt.processed.niobiumtitanium", () -> BoltNiobiumTitanium, true),
+    ProcessedBoltDraconiumAwakened(2014, "gt.circuitcomponent.bolt.processed.draconiumawakened", () -> BoltDraconiumAwakened, true),
 
     // Circuits
     // IDs: 2100-2199

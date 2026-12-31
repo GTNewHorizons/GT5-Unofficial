@@ -33,9 +33,7 @@ public class BioLabLoader {
         ItemList.EmptyPetriDish.set(new ItemStack(BioItemList.vanillaBioLabParts, 1, ItemLabParts.PETRI_DISH));
         ItemList.EmptyDNAFlask.set(new ItemStack(BioItemList.vanillaBioLabParts, 1, ItemLabParts.DNA_FLASK));
         ItemList.EmptyPlasmid.set(new ItemStack(BioItemList.vanillaBioLabParts, 1, ItemLabParts.PLASMID_CELL));
-        ItemList.DetergentPowder.set(new ItemStack(BioItemList.vanillaBioLabParts, 1, ItemLabParts.DETERGENT));
-        ItemList.Agarose.set(new ItemStack(BioItemList.vanillaBioLabParts, 1, ItemLabParts.AGAROSE));
-        ItemList.PlasmaMembrane.set(new ItemStack(BioItemList.vanillaBioLabParts, 1, ItemLabParts.PLASMA_MEMBRANE));
+        ItemList.Primer.set(new ItemStack(BioItemList.vanillaBioLabParts, 1, ItemLabParts.PRIMER));
         BioRecipeLoader.run();
     }
 }

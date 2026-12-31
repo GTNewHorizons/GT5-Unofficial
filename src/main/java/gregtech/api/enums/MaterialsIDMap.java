@@ -390,7 +390,13 @@ public class MaterialsIDMap extends Int2ObjectOpenHashMap<Materials> {
         r(568, Materials.Ozone);
         r(569, Materials.StableBaryonicMatter);
         r(570, Materials.OilExtraHeavy);
+        r(571, Materials.PrimordialSoup);
+        r(573, Materials.SterilizationFluid);
+        r(575, Materials.PsycofluxSubstrate);
         r(576, Materials.TPV);
+        r(577, Materials.AlgaeCultureMedium);
+        r(578, Materials.XenoxeneMedium);
+        r(579, Materials.OsmiumTetroxide);
         r(581, Materials.TranscendentMetal);
         r(582, Materials.EnrichedHolmium);
         r(583, Materials.MHDCSM);
@@ -411,9 +417,7 @@ public class MaterialsIDMap extends Int2ObjectOpenHashMap<Materials> {
         r(598, Materials.Diphenylisophthalate);
         r(599, Materials.Polybenzimidazole);
         r(600, Materials.SoulInfusedMedium);
-        r(602, Materials.ReinforcedGlass);
-        r(603, Materials.BioMediumRaw);
-        r(604, Materials.BioMediumSterilized);
+               r(602, Materials.ReinforcedGlass);
         r(605, Materials.Chlorobenzene);
         r(606, Materials.DilutedHydrochloricAcid);
         r(607, Materials.Pyrochlore);
@@ -754,7 +758,11 @@ public class MaterialsIDMap extends Int2ObjectOpenHashMap<Materials> {
         r(949, Materials.GlauconiteSand);
         r(951, Materials.Vyroxeres);
         r(952, Materials.Ceruclase);
+        r(955, Materials.Glucose);
         r(956, Materials.Tartarite);
+        r(957, Materials.BioGrowthMediumBase);
+        r(962, Materials.Dextran);
+        r(965, Materials.Sephadex);
         r(966, Materials.Orikalkum);
         r(967, Materials.SiliconTetrafluoride);
         r(968, Materials.SiliconTetrachloride);

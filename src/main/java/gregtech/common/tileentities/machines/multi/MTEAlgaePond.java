@@ -13,6 +13,7 @@ import static gregtech.api.util.GTStructureUtility.chainAllGlasses;
 import static gregtech.api.util.GTStructureUtility.ofAnyWater;
 import static gregtech.api.util.GTStructureUtility.ofFrame;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -23,6 +24,9 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
+import net.minecraftforge.fluids.Fluid;
+import net.minecraftforge.fluids.FluidRegistry;
+import net.minecraftforge.fluids.FluidStack;
 
 import org.jetbrains.annotations.NotNull;
 
@@ -39,6 +43,7 @@ import gregtech.api.casing.Casings;
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.HatchElement;
 import gregtech.api.enums.Materials;
+import gregtech.api.enums.Mods;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.SoundResource;
 import gregtech.api.enums.Textures;
@@ -54,6 +59,7 @@ import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrors;
+import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTStreamUtil;
 import gregtech.api.util.GTStructureUtility;
@@ -62,7 +68,6 @@ import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.OverclockCalculator;
 import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.pollution.PollutionConfig;
-import gtPlusPlus.xmod.gregtech.api.enums.GregtechItemList;
 import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
 
 @IMetaTileEntity.SkipGenerateDescription
@@ -282,7 +287,7 @@ public class MTEAlgaePond extends MTEExtendedPowerMultiBlockBase<MTEAlgaePond>
             @Nonnull
             @Override
             protected Stream<GTRecipe> findRecipeMatches(@Nullable RecipeMap<?> map) {
-                return GTStreamUtil.ofNullable(getRecipe(tier, inputItems));
+                return GTStreamUtil.ofNullable(getRecipe(tier, inputFluids));
             }
 
             @NotNull
@@ -325,40 +330,82 @@ public class MTEAlgaePond extends MTEExtendedPowerMultiBlockBase<MTEAlgaePond>
         return GTValues.V[tier] * 9L / 10L;
     }
 
-    private static GTRecipe getRecipe(int tier, ItemStack[] itemInputs) {
+    private GTRecipe getRecipe(int tier, FluidStack[] fluidInputs) {
         if (tier == -1) return null;
 
         GTRecipe matchingRecipe = null;
 
-        final ItemStack[] inputs;
+        final int amount = cultureForTier(tier);
+        final FluidStack[] inputs;
+        final boolean usingAgar = isUsingAgar(tier, fluidInputs);
 
-        if (isUsingCompost(tier, itemInputs)) {
-            inputs = new ItemStack[] { GregtechItemList.Compost.get(compostForTier(tier)) };
+        // Agar takes priority when both boost fluids are available.
+        if (usingAgar) {
+            inputs = new FluidStack[] { new FluidStack(FluidRegistry.getFluid("unknownnutrientagar"), amount) };
+            tier += 2;
+        } else if (isUsingCulture(tier, fluidInputs)) {
+            inputs = new FluidStack[] { Materials.AlgaeCultureMedium.getFluid(amount) };
             tier++;
         } else {
-            inputs = GTValues.emptyItemStackArray;
+            inputs = GTValues.emptyFluidStackArray;
         }
 
         for (GTRecipe recipe : RecipeMaps.algaePondRecipes.getAllRecipes()) {
-            // We assume the unicity of tiered recipes
-            if (recipe.mSpecialValue == tier) {
+            // We assume the unicity of tiered recipes; NEI-only recipes have item inputs and are skipped here.
+            if (recipe.mSpecialValue == tier && recipe.mInputs.length == 0) {
                 matchingRecipe = recipe.copyShallow();
-                matchingRecipe.mInputs = inputs;
+                matchingRecipe.mFluidInputs = inputs;
                 break;
             }
+        }
+
+        if (matchingRecipe != null && usingAgar && hasTauCetiSeaweedExtract()) {
+            replaceWithTauCetiAlgae(matchingRecipe);
         }
 
         return matchingRecipe;
     }
 
-    private static boolean isUsingCompost(int tier, ItemStack[] itemInputs) {
-        ItemStack aCompost = GregtechItemList.Compost.get(1);
-        final int compostForTier = compostForTier(tier);
-        int compostFound = 0;
-        for (ItemStack i : itemInputs) {
-            if (GTUtility.areStacksEqual(aCompost, i)) {
-                compostFound += i.stackSize;
-                if (compostFound >= compostForTier) {
+    private boolean hasTauCetiSeaweedExtract() {
+        ItemStack extract = GTModHandler.getModItem(Mods.NewHorizonsCoreMod.ID, "TCetiESeaweedExtract", 1, 0);
+        ItemStack controllerSlot = getControllerSlot();
+        return extract != null && controllerSlot != null && GTUtility.areStacksEqual(extract, controllerSlot, true);
+    }
+
+    private static void replaceWithTauCetiAlgae(GTRecipe recipe) {
+        ItemStack algae = GTModHandler.getModItem(Mods.GalaxySpace.ID, "tcetiedandelions", 1, 0);
+        if (algae == null) return;
+
+        double expected = 0;
+        for (int i = 0; i < recipe.mOutputs.length; i++) {
+            ItemStack output = recipe.mOutputs[i];
+            if (output != null) expected += output.stackSize * recipe.getOutputChance(i) / 10000.0;
+        }
+        int total = (int) Math.round(expected);
+
+        List<ItemStack> outputs = new ArrayList<>();
+        for (int remaining = total; remaining > 0; remaining -= 64) {
+            outputs.add(GTUtility.copyAmount(Math.min(64, remaining), algae));
+        }
+        recipe.mOutputs = outputs.toArray(new ItemStack[0]);
+        recipe.mOutputChances = null;
+    }
+
+    private static boolean isUsingCulture(int tier, FluidStack[] fluidInputs) {
+        return hasEnough(Materials.AlgaeCultureMedium.mFluid, cultureForTier(tier), fluidInputs);
+    }
+
+    private static boolean isUsingAgar(int tier, FluidStack[] fluidInputs) {
+        return hasEnough(FluidRegistry.getFluid("unknownnutrientagar"), cultureForTier(tier), fluidInputs);
+    }
+
+    private static boolean hasEnough(Fluid fluid, int required, FluidStack[] fluidInputs) {
+        if (fluid == null) return false;
+        int found = 0;
+        for (FluidStack stack : fluidInputs) {
+            if (stack != null && stack.getFluid() == fluid) {
+                found += stack.amount;
+                if (found >= required) {
                     return true;
                 }
             }
@@ -366,8 +413,8 @@ public class MTEAlgaePond extends MTEExtendedPowerMultiBlockBase<MTEAlgaePond>
         return false;
     }
 
-    private static int compostForTier(int aTier) {
-        return aTier > 1 ? (int) Math.min(64, GTUtility.powInt(2, aTier - 1)) : 1;
+    private static int cultureForTier(int aTier) {
+        return (aTier > 1 ? (int) Math.min(64, GTUtility.powInt(2, aTier - 1)) : 1) * 100;
     }
 
     @Override

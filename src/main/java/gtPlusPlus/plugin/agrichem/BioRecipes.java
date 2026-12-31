@@ -12,6 +12,7 @@ import static gregtech.api.recipe.RecipeMaps.fluidExtractionRecipes;
 import static gregtech.api.recipe.RecipeMaps.industrialCokeOvenRecipes;
 import static gregtech.api.recipe.RecipeMaps.latheRecipes;
 import static gregtech.api.recipe.RecipeMaps.maceratorRecipes;
+import static gregtech.api.recipe.RecipeMaps.mixerRecipes;
 import static gregtech.api.recipe.RecipeMaps.multiblockChemicalReactorRecipes;
 import static gregtech.api.util.GTRecipeBuilder.INGOTS;
 import static gregtech.api.util.GTRecipeBuilder.MINUTES;
@@ -56,6 +57,7 @@ public class BioRecipes {
         recipeBrownAlgae();
         recipeGoldenBrownAlgae();
         recipeRedAlgae();
+        recipeAlgaeCultureMedium();
         recipeWoodPellets();
         recipeWoodBricks();
         recipeCellulosePulp();
@@ -185,6 +187,16 @@ public class BioRecipes {
             .duration(7 * SECONDS + 10 * TICKS)
             .eut(TierEU.RECIPE_HV / 2)
             .addTo(assemblerRecipes);
+    }
+
+    private static void recipeAlgaeCultureMedium() {
+        GTValues.RA.stdBuilder()
+            .itemInputs(GregtechItemList.Compost.get(1))
+            .fluidInputs(Materials.Water.getFluid(1000))
+            .fluidOutputs(Materials.AlgaeCultureMedium.getFluid(1000))
+            .duration(1 * SECONDS)
+            .eut(TierEU.RECIPE_MV)
+            .addTo(mixerRecipes);
     }
 
     private static void recipeCelluloseFibre() {

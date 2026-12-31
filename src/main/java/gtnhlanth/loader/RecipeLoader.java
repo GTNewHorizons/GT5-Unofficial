@@ -823,10 +823,7 @@ public class RecipeLoader {
                             .itemInputs(
                                 new ItemStack(LanthItemList.maskMap.get(maskIngredient)),
                                 GTUtility.copyAmount(0, lens))
-                            .fluidInputs(
-                                // max uses * 4 (chips per recipe) * 50 (L per chip normally) * 3 / 4 (75% of the
-                                // cost)
-                                Materials.BioMediumSterilized.getFluid(mask.getMaxUses() * 4 * 1L * 50 * 3 / 4))
+                            .fluidInputs(Materials.PsycofluxSubstrate.getFluid(36000))
                             .itemOutputs(new ItemStack(LanthItemList.maskMap.get(mask)))
                             .requiresCleanRoom()
                             .duration(120 * SECONDS)

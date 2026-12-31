@@ -37,6 +37,15 @@ public class BlastFurnaceRecipes implements Runnable {
 
     public void registerBlastFurnaceRecipes() {
         GTValues.RA.stdBuilder()
+            .itemInputs(ItemList.Carbon_Nanotube.get(16))
+            .itemOutputs(Materials.Graphene.getDust(16))
+            .duration(60 * SECONDS)
+            .eut(TierEU.RECIPE_IV)
+            .metadata(COIL_HEAT, 4500)
+            .metadata(ADDITIVE_AMOUNT, 1000)
+            .addTo(BlastFurnaceWithGas);
+
+        GTValues.RA.stdBuilder()
             .itemInputs(Materials.Gypsum.getDust(8))
             .itemOutputs(Materials.Quicklime.getDust(1))
             .fluidOutputs(Materials.DilutedSulfuricAcid.getFluid(1_500))

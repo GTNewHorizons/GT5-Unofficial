@@ -92,8 +92,10 @@ public class MachineRecipes implements Runnable {
             .itemInputs(
                 GTOreDictUnificator.get(OrePrefixes.wireGt16, Materials.Graphene, 64),
                 GTOreDictUnificator.get(OrePrefixes.wireGt16, Materials.Graphene, 64),
-                GTOreDictUnificator.get(OrePrefixes.wireGt16, Materials.Graphene, 64),
-                GTOreDictUnificator.get(OrePrefixes.wireGt16, Materials.Graphene, 64))
+                ItemList.Carbon_Nanotube.get(64),
+                ItemList.Carbon_Nanotube.get(64),
+                ItemList.Carbon_Nanotube.get(64),
+                ItemList.Carbon_Nanotube.get(64))
             .itemOutputs(ItemList.NanotubeSpool.get(1))
             .fluidInputs(Materials.GlueAdvanced.getFluid(720))
             .duration(1 * MINUTE)

@@ -14,7 +14,6 @@ import bartworks.common.loaders.FluidLoader;
 import bartworks.common.tileentities.multis.MTEThoriumHighTempReactor;
 import bartworks.system.material.WerkstoffLoader;
 import gregtech.api.enums.GTValues;
-import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.TierEU;
@@ -66,25 +65,16 @@ public class Centrifuge implements Runnable {
 
         GTValues.RA.stdBuilder()
             .circuit(17)
-            .itemOutputs(ItemList.PlasmaMembrane.get(1))
-            .fluidInputs(new FluidStack(BioCultureLoader.eColi.getFluid(), 1000))
-            .fluidOutputs(new FluidStack(FluidLoader.BioLabFluidMaterials[1], 10))
+            .fluidInputs(new FluidStack(BioCultureLoader.Penicillium.getFluid(), 1000))
+            .fluidOutputs(new FluidStack(FluidLoader.BioLabFluidMaterials[0], 10))
             .duration(60 * SECONDS)
             .eut(TierEU.RECIPE_HV)
             .addTo(centrifugeRecipes);
 
         GTValues.RA.stdBuilder()
             .circuit(17)
-            .fluidInputs(new FluidStack(FluidLoader.BioLabFluidMaterials[1], 1000))
-            .fluidOutputs(new FluidStack(FluidLoader.BioLabFluidMaterials[3], 250))
-            .duration(60 * SECONDS)
-            .eut(TierEU.RECIPE_HV)
-            .addTo(centrifugeRecipes);
-
-        GTValues.RA.stdBuilder()
-            .circuit(17)
-            .fluidInputs(new FluidStack(BioCultureLoader.CommonYeast.getFluid(), 1000))
-            .fluidOutputs(new FluidStack(FluidLoader.BioLabFluidMaterials[2], 10))
+            .fluidInputs(new FluidStack(BioCultureLoader.PenicilliumYeast.getFluid(), 1000))
+            .fluidOutputs(new FluidStack(FluidLoader.BioLabFluidMaterials[0], 100))
             .duration(60 * SECONDS)
             .eut(TierEU.RECIPE_HV)
             .addTo(centrifugeRecipes);

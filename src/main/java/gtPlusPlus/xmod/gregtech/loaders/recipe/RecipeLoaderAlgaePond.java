@@ -6,7 +6,17 @@ import static gregtech.api.util.GTRecipeBuilder.SECONDS;
 import static gregtech.api.util.GTRecipeBuilder.TICKS;
 import static gregtech.api.util.GTRecipeConstants.ALGAE_POND_TIER;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import net.minecraft.item.ItemStack;
+import net.minecraftforge.fluids.FluidRegistry;
+
 import gregtech.api.enums.GTValues;
+import gregtech.api.enums.Mods;
+import gregtech.api.util.GTModHandler;
+import gregtech.api.util.GTRecipe;
+import gregtech.api.util.GTUtility;
 import gtPlusPlus.xmod.gregtech.api.enums.GregtechItemList;
 
 public class RecipeLoaderAlgaePond {
@@ -333,5 +343,36 @@ public class RecipeLoaderAlgaePond {
             .duration(1 * TICKS)
             .eut(0)
             .addTo(algaePondRecipes);
+
+        if (Mods.NewHorizonsCoreMod.isModLoaded() && Mods.GalaxySpace.isModLoaded()) {
+            // NEI display for T Ceti E algae production
+            List<GTRecipe> tierRecipes = new ArrayList<>(algaePondRecipes.getAllRecipes());
+            for (GTRecipe recipe : tierRecipes) {
+                int targetTier = recipe.mSpecialValue;
+                if (targetTier < 2) continue;
+
+                ItemStack algae = GTModHandler.getModItem(Mods.GalaxySpace.ID, "tcetiedandelions", 1, 0);
+                if (algae == null || FluidRegistry.getFluidStack("unknownnutrientagar", 1) == null) continue;
+
+                int machineTier = targetTier - 2;
+                int culture = 100 * (machineTier > 1 ? (int) Math.min(64, GTUtility.powInt(2, machineTier - 1)) : 1);
+
+                double expected = 0;
+                for (int i = 0; i < recipe.mOutputs.length; i++) {
+                    if (recipe.mOutputs[i] != null)
+                        expected += recipe.mOutputs[i].stackSize * recipe.getOutputChance(i) / 10000.0;
+                }
+                if (expected <= 0) continue;
+
+                GTValues.RA.stdBuilder()
+                    .fluidInputs(FluidRegistry.getFluidStack("unknownnutrientagar", culture))
+                    .itemOutputs(GTUtility.copyAmountUnsafe((int) Math.round(expected), algae))
+                    .duration(recipe.mDuration)
+                    .eut(GTValues.V[machineTier] * 9L / 10L)
+                    .metadata(ALGAE_POND_TIER, targetTier)
+                    .setNEIDesc("Place TCetiE-Seaweed Extract in the controller")
+                    .addTo(algaePondRecipes);
+            }
+        }
     }
 }
