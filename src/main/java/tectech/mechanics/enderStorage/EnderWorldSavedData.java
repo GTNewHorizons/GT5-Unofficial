@@ -10,6 +10,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.UUID;
 
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
@@ -20,6 +21,7 @@ import net.minecraftforge.event.world.WorldEvent;
 import net.minecraftforge.fluids.IFluidHandler;
 
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
+import gregtech.api.util.FilteredObjectInputStream;
 import tectech.Reference;
 import tectech.TecTech;
 
@@ -191,10 +193,10 @@ public class EnderWorldSavedData extends WorldSavedData {
         }
     }
 
-    private static class MigratingObjectInputStream extends ObjectInputStream {
+    private static class MigratingObjectInputStream extends FilteredObjectInputStream {
 
         public MigratingObjectInputStream(InputStream in) throws IOException {
-            super(in);
+            super(in, HashMap.class, UUID.class, EnderLinkTag.class, EnderLinkTank.class, EnderFluidContainer.class);
         }
 
         @Override
@@ -204,8 +206,9 @@ public class EnderWorldSavedData extends WorldSavedData {
             String className = resultClassDescriptor.getName();
 
             if (className.startsWith("com.github.technus.")) {
-                resultClassDescriptor = ObjectStreamClass
-                    .lookup(Class.forName(className.replace("com.github.technus.", "")));
+                className = className.replace("com.github.technus.", "");
+                checkAllowed(className);
+                resultClassDescriptor = ObjectStreamClass.lookup(Class.forName(className));
             }
 
             return resultClassDescriptor;
