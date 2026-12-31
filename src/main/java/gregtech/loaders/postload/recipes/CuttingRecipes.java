@@ -537,6 +537,42 @@ public class CuttingRecipes implements Runnable {
             .eut(TierEU.RECIPE_LV)
             .addTo(cutterRecipes);
 
+        GTValues.RA.stdBuilder()
+            .itemInputs(new OreDictItemStack("stoneStone", 1))
+            .itemOutputs(GTOreDictUnificator.get(OrePrefixes.plate, Materials.Stone, 1L))
+            .fluidInputs(Materials.Water.getFluid(18))
+            .duration(20 * SECONDS)
+            .circuit(3)
+            .eut(TierEU.RECIPE_LV)
+            .addTo(cutterRecipes);
+
+        GTValues.RA.stdBuilder()
+            .itemInputs(new OreDictItemStack("stoneStone", 1))
+            .itemOutputs(GTOreDictUnificator.get(OrePrefixes.plate, Materials.Stone, 1L))
+            .fluidInputs(GTModHandler.getDistilledWater(9))
+            .duration(20 * SECONDS)
+            .circuit(3)
+            .eut(TierEU.RECIPE_LV)
+            .addTo(cutterRecipes);
+
+        GTValues.RA.stdBuilder()
+            .itemInputs(new OreDictItemStack("stoneStone", 1))
+            .itemOutputs(GTOreDictUnificator.get(OrePrefixes.plate, Materials.Stone, 1L))
+            .fluidInputs(Materials.Lubricant.getFluid(4))
+            .duration(10 * SECONDS)
+            .circuit(3)
+            .eut(TierEU.RECIPE_LV)
+            .addTo(cutterRecipes);
+
+        GTValues.RA.stdBuilder()
+            .itemInputs(new OreDictItemStack("stoneStone", 1))
+            .itemOutputs(GTOreDictUnificator.get(OrePrefixes.plate, Materials.Stone, 1L))
+            .fluidInputs(Materials.DimensionallyShiftedSuperfluid.getFluid(1))
+            .duration(4 * SECONDS)
+            .circuit(3)
+            .eut(TierEU.RECIPE_LV)
+            .addTo(cutterRecipes);
+
     }
 
     public void recipeWithPurifiedWater(ItemStack[] inputs, ItemStack[] outputs, Materials lowTierWater,
