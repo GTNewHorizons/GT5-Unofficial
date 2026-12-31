@@ -83,7 +83,7 @@ public class CoverEUMeter extends Cover implements Invertable {
     }
 
     @Override
-    protected void readDataFromNbt(NBTBase nbt) {
+    protected void readSettingsDataFromNbt(NBTBase nbt) {
         NBTTagCompound tag = (NBTTagCompound) nbt;
         int typeOrdinal = tag.getInteger("typeOrdinal");
         type = EnergyType.getEnergyType(typeOrdinal);

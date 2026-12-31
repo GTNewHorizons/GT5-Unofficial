@@ -1,6 +1,5 @@
 package gregtech.api.net;
 
-import java.nio.charset.StandardCharsets;
 import java.util.Optional;
 
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -22,6 +21,7 @@ import com.cleanroommc.modularui.screen.UISettings;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
 import com.google.common.io.ByteArrayDataInput;
 
+import cpw.mods.fml.common.network.ByteBufUtils;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.api.enums.SoundResource;
@@ -63,21 +63,14 @@ public class GTPacketInfiniteSpraycan extends GTPacket {
 
     @Override
     public void encode(final ByteBuf aOut) {
-        final byte[] name = action.name()
-            .getBytes(StandardCharsets.UTF_8);
         aOut.writeInt(newColor);
-        aOut.writeInt(name.length);
-        aOut.writeBytes(name);
+        ByteBufUtils.writeUTF8String(aOut, action.name());
     }
 
     @Override
     public GTPacket decode(final ByteArrayDataInput aData) {
         final int newColor = aData.readInt();
-        final int length = aData.readInt();
-        final byte[] name = new byte[length];
-        aData.readFully(name, 0, length);
-
-        return new GTPacketInfiniteSpraycan(Action.valueOf(new String(name, StandardCharsets.UTF_8)), newColor);
+        return new GTPacketInfiniteSpraycan(Action.valueOf(readUTF8String(aData)), newColor);
     }
 
     @Override

@@ -95,19 +95,19 @@ public class MTEHatchVacuumConveyorGui extends MTEHatchBaseGui<MTEHatchVacuumCon
             .deserializer(buf -> new CircuitComponentPacket((NBTTagCompound) NetworkUtils.readNBTBase(buf)))
             .serializer((buf, item) -> NetworkUtils.writeNBTBase(buf, item.writeToNBT()))
             .equals(CircuitComponentPacket::equals)
-            .build()
-            .allowC2S();
+            .build();
         syncManager.syncValue("contents", contentsSyncHandler);
+        syncManager.registerSyncedAction("voidCCs", Side.SERVER, p -> {
+            machine.contents = new CircuitComponentPacket();
+            machine.markDirty();
+        });
         syncManager.registerSyncedAction("dumpCCs", Side.SERVER, p -> {
-            GenericSyncValue<CircuitComponentPacket, ?> syncContents = syncManager
-                .findSyncHandler("contents", GenericSyncValue.class);
-
             ItemStack stack = machine.inventoryHandler.getStackInSlot(0);
             if (stack == null) return;
             if (!(stack.getItem() instanceof ItemBasicStorageCell)) return;
 
-            CircuitComponentPacket ccs = syncContents.getValue();
-            if (ccs.isEmpty()) return;
+            CircuitComponentPacket ccs = machine.contents;
+            if (ccs == null || ccs.isEmpty()) return;
 
             BaseActionSource src = new BaseActionSource();
 
@@ -132,6 +132,7 @@ public class MTEHatchVacuumConveyorGui extends MTEHatchBaseGui<MTEHatchVacuumCon
                 }
             }
             machine.contents = new CircuitComponentPacket(leftovers);
+            machine.markDirty();
         });
     }
 
@@ -204,13 +205,9 @@ public class MTEHatchVacuumConveyorGui extends MTEHatchBaseGui<MTEHatchVacuumCon
     }
 
     protected ButtonWidget<?> createVoidButton(PanelSyncManager syncManager) {
-        @SuppressWarnings("unchecked")
-        GenericSyncValue<CircuitComponentPacket, ?> syncContents = syncManager
-            .findSyncHandler("contents", GenericSyncValue.class);
-
         return new ButtonWidget<>().overlay(GuiTextures.CODE)
             .onMousePressed(mouseButton -> {
-                syncContents.setValue(new CircuitComponentPacket());
+                syncManager.callSyncedAction("voidCCs");
                 return true;
             })
             .addTooltipLine(StatCollector.translateToLocal("GT5U.tooltip.nac.interface.delete_stored"));

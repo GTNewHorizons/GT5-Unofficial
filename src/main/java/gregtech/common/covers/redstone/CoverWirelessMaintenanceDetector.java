@@ -55,8 +55,8 @@ public class CoverWirelessMaintenanceDetector extends CoverAdvancedRedstoneTrans
     }
 
     @Override
-    protected void readDataFromNbt(NBTBase nbt) {
-        super.readDataFromNbt(nbt);
+    protected void readSettingsDataFromNbt(NBTBase nbt) {
+        super.readSettingsDataFromNbt(nbt);
 
         NBTTagCompound tag = (NBTTagCompound) nbt;
         mode = MaintenanceMode.values()[tag.getInteger("mode")];

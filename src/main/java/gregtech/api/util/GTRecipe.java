@@ -1243,14 +1243,7 @@ public class GTRecipe implements Comparable<GTRecipe> {
             if (itemCount == 0) return null;
             int[] tStacks = new int[itemCount];
             for (int i = 0; i < itemCount; i++) {
-                MTEHatchInputBus inputBus = inputBusses.get(i);
-                if (!inputBus.isValid()) return null;
-                ItemStack slotStack;
-                if (inputBus instanceof MTEHatchInputBusME meBus) {
-                    slotStack = meBus.getFirstValidStack(true);
-                } else {
-                    slotStack = inputBus.getFirstStack();
-                }
+                ItemStack slotStack = getInputStack(inputBusses.get(i));
                 if (slotStack == null) return null;
 
                 int amount = getMatchedIngredientAmount(slotStack, recipe.mInputs[i], recipe.mOreDictAlt[i]);
@@ -1259,6 +1252,11 @@ public class GTRecipe implements Comparable<GTRecipe> {
                 tStacks[i] = amount;
             }
             return tStacks;
+        }
+
+        public static @Nullable ItemStack getInputStack(MTEHatchInputBus bus) {
+            if (!bus.isValid()) return null;
+            return bus instanceof MTEHatchInputBusME meBus ? meBus.getFirstValidStack(true) : bus.getFirstStack();
         }
 
         public static int getMatchedIngredientAmount(ItemStack aSlotStack, ItemStack aIngredient, ItemStack[] alts) {

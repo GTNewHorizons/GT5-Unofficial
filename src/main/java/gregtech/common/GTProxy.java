@@ -55,13 +55,11 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.DamageSource;
 import net.minecraft.world.gen.feature.WorldGenMinable;
 import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.ForgeEventFactory;
 import net.minecraftforge.event.entity.EntityJoinWorldEvent;
 import net.minecraftforge.event.entity.living.EnderTeleportEvent;
 import net.minecraftforge.event.entity.player.ArrowLooseEvent;
 import net.minecraftforge.event.entity.player.ArrowNockEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.terraingen.OreGenEvent;
 import net.minecraftforge.event.world.BlockEvent;
 import net.minecraftforge.event.world.ChunkDataEvent;
@@ -121,6 +119,7 @@ import gregtech.api.items.MetaGeneratedItem;
 import gregtech.api.items.MetaGeneratedTool;
 import gregtech.api.items.armor.ArmorActionManager;
 import gregtech.api.items.armor.ArmorEventHandlers;
+import gregtech.api.items.armor.ArmorMELink;
 import gregtech.api.metatileentity.BaseMetaPipeEntity;
 import gregtech.api.net.GTPacketMusicSystemData;
 import gregtech.api.objects.GTChunkManager;
@@ -707,6 +706,7 @@ public class GTProxy implements IFuelHandler {
         if (!this.enableUndergroundDirtGen) PREVENTED_ORES.add(OreGenEvent.GenerateMinable.EventType.DIRT);
 
         ArmorEventHandlers armorEvents = new ArmorEventHandlers();
+        ArmorMELink.register();
 
         TeamDataRegistry.register(WirelessTeamData.DATA_KEY, WirelessTeamData::new);
         MinecraftForge.EVENT_BUS.register(new SpaceProjectWorldSavedData());
@@ -1093,31 +1093,6 @@ public class GTProxy implements IFuelHandler {
         if ((this.mDisableVanillaOres) && ((aGenerator.generator instanceof WorldGenMinable))
             && (PREVENTED_ORES.contains(aGenerator.type))) {
             aGenerator.setResult(Result.DENY);
-        }
-    }
-
-    @SubscribeEvent
-    public void onPlayerInteraction(PlayerInteractEvent aEvent) {
-        if ((aEvent.entityPlayer == null) || (aEvent.entityPlayer.worldObj == null)
-            || (aEvent.action == null)
-            || (aEvent.world.provider == null)
-            || aEvent.world.isRemote) {
-            return;
-        }
-        ItemStack aStack = aEvent.entityPlayer.getCurrentEquippedItem();
-        if ((aStack != null) && (aEvent.action == PlayerInteractEvent.Action.RIGHT_CLICK_BLOCK)
-            && (aStack.getItem() == Items.flint_and_steel)) {
-            if ((!aEvent.entityPlayer.capabilities.isCreativeMode)
-                && (aEvent.world.rand.nextInt(100) >= this.mFlintChance)) {
-                aEvent.setCanceled(true);
-                aStack.damageItem(1, aEvent.entityPlayer);
-                if (aStack.getItemDamage() >= aStack.getMaxDamage()) {
-                    aStack.stackSize -= 1;
-                }
-                if (aStack.stackSize <= 0) {
-                    ForgeEventFactory.onPlayerDestroyItem(aEvent.entityPlayer, aStack);
-                }
-            }
         }
     }
 
