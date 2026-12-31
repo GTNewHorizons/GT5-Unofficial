@@ -169,6 +169,23 @@ public class GTPowerfailTracker {
                 .toLocalized();
             // spotless:on
         }
+
+        public Localized toNotification() {
+            // spotless:off
+            GTTextBuilder builder = new GTTextBuilder(
+                count == 1 ? "GT5U.gui.chat.powerfail.occurred" : "GT5U.gui.chat.powerfail.occurred.plural")
+                .setBase(EnumChatFormatting.GRAY)
+                .addName(getMTEName())
+                .addCoord(x, y, z)
+                .addLocalized(new Localized(ChatMessage.Dimension, dim).setBase(GTTextBuilder.VALUE));
+
+            if (count != 1) {
+                builder.addNumber(count);
+            }
+
+            return builder.toLocalized();
+            // spotless:on
+        }
     }
 
     private static Team getMachineOwner(IGregTechTileEntity igte) {
