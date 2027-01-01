@@ -45,6 +45,7 @@ public class PosteaTransformers implements Runnable {
         registerIC2ItemTransformers();
         registerBartworksLabPartTransformer();
         registerBartworksMaterialBlockTransformers();
+        registerLFTRControlCircuitTransformer();
     }
 
     private static NBTTagCompound passthrough(NBTTagCompound tag) {
@@ -364,5 +365,12 @@ public class PosteaTransformers implements Runnable {
             return true;
         });
 
+    }
+
+    private void registerLFTRControlCircuitTransformer() {
+        ItemStackReplacementManager.addSimpleReplacement(
+            "miscutils:itemCircuitLFTR",
+            GTOreDictUnificator.get(OrePrefixes.circuit, Materials.LuV, 1L));
+        ItemStackReplacementManager.ignoreMissingMapping("miscutils:itemCircuitLFTR");
     }
 }
