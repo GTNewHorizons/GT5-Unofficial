@@ -248,8 +248,9 @@ public class GTWorkAreaRenderer {
         int width = fontRenderer.getStringWidth(text);
         fontRenderer.drawString(text, -width / 2, 0, color);
 
+        // Back to the state the boxes are drawn with
         GL11.glDepthFunc(GL11.GL_LEQUAL);
-        GL11.glDepthMask(true);
+        GL11.glDisable(GL11.GL_TEXTURE_2D);
 
         GL11.glPopMatrix();
     }
