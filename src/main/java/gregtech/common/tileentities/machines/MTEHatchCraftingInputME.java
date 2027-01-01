@@ -22,7 +22,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 
 import javax.annotation.Nullable;
 
@@ -57,6 +56,10 @@ import com.cleanroommc.modularui.screen.ModularPanel;
 import com.cleanroommc.modularui.screen.UISettings;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
 import com.glodblock.github.common.item.ItemFluidPacket;
+import com.google.common.base.Predicates;
+import com.google.common.collect.Iterators;
+import com.google.common.collect.Lists;
+import com.google.common.primitives.Ints;
 import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentFluid;
 import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentFluidName;
 import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentItemName;
@@ -130,7 +133,6 @@ import gregtech.api.util.DataStickDisplay;
 import gregtech.api.util.GTSplit;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.GTWaila;
-import gregtech.api.util.extensions.ArrayExt;
 import gregtech.common.config.Gregtech;
 import gregtech.common.gui.modularui.hatch.MTEHatchCraftingInputMEGui;
 import gregtech.crossmod.ae2.ChatComponentNonConsumedItemsSuffix;
@@ -1147,10 +1149,19 @@ public class MTEHatchCraftingInputME extends MTEHatchInputBus implements IPowerC
 
     @Override
     public ItemStack[] getSharedItems() {
-        ItemStack[] sharedItems = new ItemStack[SLOT_MANUAL_SIZE + 1];
-        sharedItems[0] = mInventory[SLOT_CIRCUIT];
-        System.arraycopy(mInventory, SLOT_MANUAL_START, sharedItems, 1, SLOT_MANUAL_SIZE);
-        return ArrayExt.withoutNulls(sharedItems, ItemStack[]::new);
+        int count = mInventory[SLOT_CIRCUIT] != null ? 1 : 0;
+        for (int i = SLOT_MANUAL_START, end = SLOT_MANUAL_START + SLOT_MANUAL_SIZE; i < end; i++) {
+            if (mInventory[i] != null) count++;
+        }
+        if (count == 0) return GTValues.emptyItemStackArray;
+        ItemStack[] sharedItems = new ItemStack[count];
+        int idx = 0;
+        if (mInventory[SLOT_CIRCUIT] != null) sharedItems[idx++] = mInventory[SLOT_CIRCUIT];
+        for (int i = SLOT_MANUAL_START, end = SLOT_MANUAL_START + SLOT_MANUAL_SIZE; i < end; i++) {
+            ItemStack s = mInventory[i];
+            if (s != null) sharedItems[idx++] = s;
+        }
+        return sharedItems;
     }
 
     @Override
@@ -1353,24 +1364,23 @@ public class MTEHatchCraftingInputME extends MTEHatchInputBus implements IPowerC
 
     @Override
     public Iterator<PatternSlot<MTEHatchCraftingInputME>> inventories() {
-        return Arrays.stream(internalInventory)
-            .filter(Objects::nonNull)
-            .iterator();
+        return Iterators.filter(Iterators.forArray(internalInventory), Predicates.notNull());
     }
 
     public Iterator<PatternSlot<MTEHatchCraftingInputME>> inventoriesReversed() {
-        return IntStream.range(0, internalInventory.length)
-            .map(i -> internalInventory.length - 1 - i)
-            .mapToObj(i -> internalInventory[i])
-            .filter(Objects::nonNull)
-            .iterator();
+        return Iterators.filter(
+            Lists.reverse(Arrays.asList(internalInventory))
+                .iterator(),
+            Predicates.notNull());
     }
 
     public Iterator<PatternSlot<MTEHatchCraftingInputME>> inventoriesInOrder(int[] indices) {
-        return Arrays.stream(indices)
-            .mapToObj(i -> internalInventory[i])
-            .filter(Objects::nonNull)
-            .iterator();
+        return Iterators.filter(
+            Iterators.transform(
+                Ints.asList(indices)
+                    .iterator(),
+                i -> internalInventory[i]),
+            Predicates.notNull());
     }
 
     @Override
