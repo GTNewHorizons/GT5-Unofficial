@@ -1,5 +1,7 @@
 package gregtech.client;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import net.minecraft.client.Minecraft;
@@ -35,6 +37,9 @@ public class GTWorkAreaRenderer {
     private static final int WORK_AREA_COLOR = 0x9003fc;
     private static final int WORK_AREA_FACE_ALPHA = 38; // ~15% of 255
     private static final float NUMBER_SCALE = 0.6F;
+
+    private double[][] mergedBoxes = {};
+    private BoxUnion mergedAreas = new BoxUnion(new ArrayList<>());
 
     @SubscribeEvent
     public void onRenderWorldLast(RenderWorldLastEvent event) {
@@ -74,6 +79,7 @@ public class GTWorkAreaRenderer {
 
         GL11.glLineWidth(2.0F);
 
+        final List<double[]> boxesToMerge = new ArrayList<>();
         final List<IWorkAreaProvider> providers = WorkAreaProviderRegistry.getActiveProvidersSnapshot();
         for (int p = 0; p < providers.size(); p++) {
             final IWorkAreaProvider workAreaProvider = providers.get(p);
@@ -84,6 +90,13 @@ public class GTWorkAreaRenderer {
 
             AxisAlignedBB workArea = workAreaProvider.getWorkAreaAABB();
             if (workArea == null) {
+                continue;
+            }
+
+            if (workAreaProvider.isWorkAreaMerged()) {
+                boxesToMerge.add(
+                    new double[] { workArea.minX, workArea.minY, workArea.minZ, workArea.maxX, workArea.maxY,
+                        workArea.maxZ });
                 continue;
             }
 
@@ -121,6 +134,8 @@ public class GTWorkAreaRenderer {
             }
         }
 
+        drawMergedAreas(boxesToMerge);
+
         GL11.glDepthMask(true);
 
         GL11.glPopMatrix();
@@ -132,6 +147,35 @@ public class GTWorkAreaRenderer {
         if (event.world.isRemote) {
             WorkAreaProviderRegistry.clear();
         }
+    }
+
+    private void drawMergedAreas(@NotNull List<double[]> boxes) {
+        final double[][] current = boxes.toArray(new double[0][]);
+        if (!Arrays.deepEquals(current, mergedBoxes)) {
+            mergedBoxes = current;
+            mergedAreas = new BoxUnion(boxes);
+        }
+        if (current.length == 0) return;
+
+        final Tessellator tessellator = Tessellator.instance;
+
+        tessellator.startDrawingQuads();
+        tessellator.setColorRGBA_I(WORK_AREA_COLOR, WORK_AREA_FACE_ALPHA);
+        for (double[] face : mergedAreas.faces) {
+            tessellator.addVertex(face[0], face[1], face[2]);
+            tessellator.addVertex(face[3], face[1], face[5]);
+            tessellator.addVertex(face[3], face[4], face[5]);
+            tessellator.addVertex(face[0], face[4], face[2]);
+        }
+        tessellator.draw();
+
+        tessellator.startDrawing(GL11.GL_LINES);
+        tessellator.setColorOpaque_I(WORK_AREA_COLOR);
+        for (double[] edge : mergedAreas.edges) {
+            tessellator.addVertex(edge[0], edge[1], edge[2]);
+            tessellator.addVertex(edge[3], edge[4], edge[5]);
+        }
+        tessellator.draw();
     }
 
     private void drawWorkAreaFaces(@NotNull AxisAlignedBB box) {

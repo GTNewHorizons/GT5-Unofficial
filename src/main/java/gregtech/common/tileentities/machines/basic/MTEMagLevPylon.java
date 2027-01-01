@@ -156,6 +156,11 @@ public class MTEMagLevPylon extends MTETieredMachineBlock implements IWorkAreaPr
     }
 
     @Override
+    public boolean isWorkAreaMerged() {
+        return true;
+    }
+
+    @Override
     public boolean shouldRenderWorkAreaChunkNumbers() {
         return false;
     }
