@@ -294,8 +294,11 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
             return;
         }
 
-        if (data.getInternalBattery() != 0 && !data.isRenderActive() && !data.isRendererDisabled()) {
-            createRenderer();
+        if (!data.isRenderActive()) {
+            recountRings();
+            if (data.getInternalBattery() != 0 && !data.isRendererDisabled()) {
+                createRenderer();
+            }
         }
 
         // Make sure there are no energy hatches
@@ -315,9 +318,10 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
         if (data.isUpgradeActive(CD)) {
             if (checkPiece(STRUCTURE_PIECE_SECOND_RING, 55, 11, -67, errors)) {
                 data.setRingAmount(2);
-                if (!data.isRendererDisabled()) {
+                if (data.isRenderActive()) {
                     destroySecondRing();
                     updateRenderer();
+                    markDirty();
                 }
             }
             if (data.isRenderActive() && data.getRingAmount() >= 2
@@ -338,11 +342,13 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
         }
 
         if (data.isUpgradeActive(END)) {
-            if (checkPiece(STRUCTURE_PIECE_THIRD_RING, 47, 13, -76, errors)) {
+            // The third ring only counts on top of a complete second one
+            if (data.getRingAmount() >= 2 && checkPiece(STRUCTURE_PIECE_THIRD_RING, 47, 13, -76, errors)) {
                 data.setRingAmount(3);
-                if (!data.isRendererDisabled()) {
+                if (data.isRenderActive()) {
                     destroyThirdRing();
                     updateRenderer();
+                    markDirty();
                 }
             }
             if (data.isRenderActive() && data.getRingAmount() == 3
@@ -415,7 +421,10 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
                             if (data.getStellarFuelAmount() >= data.getNeededStartupFuel()) {
                                 data.setStellarFuelAmount(data.getStellarFuelAmount() - data.getNeededStartupFuel());
                                 increaseBattery(data.getNeededStartupFuel());
-                                if (!data.isRendererDisabled()) createRenderer();
+                                if (!data.isRendererDisabled()) {
+                                    recountRings();
+                                    createRenderer();
+                                }
                             }
                         }
                     }
@@ -595,6 +604,23 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
         return null;
     }
 
+    /**
+     * The rings are real blocks while the star is off, so only count the ones that are still there.
+     */
+    private void recountRings() {
+        final List<StructureError> ignored = new ArrayList<>();
+        final boolean hasSecond = checkPiece(STRUCTURE_PIECE_SECOND_RING, 55, 11, -67, ignored);
+        final boolean hasThird = checkPiece(STRUCTURE_PIECE_THIRD_RING, 47, 13, -76, ignored);
+
+        // An older version could leave the rings as air with the star off, don't take those away
+        if (data.areRingsPlaced()) {
+            if (data.getRingAmount() >= 2 && !hasSecond) data.setRingAmount(1);
+            if (data.getRingAmount() == 3 && !hasThird) data.setRingAmount(2);
+        } else if ((data.getRingAmount() < 2 || hasSecond) && (data.getRingAmount() < 3 || hasThird)) {
+            data.setRingsPlaced(true);
+        }
+    }
+
     public void updateRenderer() {
         TileEntityForgeOfGods tile = getRenderer();
         if (tile == null) return;
@@ -647,6 +673,9 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
         updateRenderer();
 
         data.setRenderActive(true);
+        data.setRingsPlaced(false);
+        // The rings are in other chunks, so save this one too or they'd be gone after a restart
+        markDirty();
         enableWorking();
     }
 
@@ -678,6 +707,8 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
             .setEnabled(wasStructureCheckEnabled);
 
         data.setRenderActive(false);
+        data.setRingsPlaced(true);
+        markDirty();
         disableWorking();
     }
 
@@ -996,7 +1027,12 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
                     module.disconnect();
                 }
             }
-            destroyRenderer();
+            // With the star off the rings are already real blocks, don't build them again
+            if (data.isRenderActive()) {
+                destroyRenderer();
+            } else {
+                disableWorking();
+            }
         } else {
             data.setInternalBattery(data.getInternalBattery() - amount);
             data.setTotalFuelConsumed(data.getTotalFuelConsumed() + amount);
