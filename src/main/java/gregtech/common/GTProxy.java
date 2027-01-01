@@ -55,6 +55,7 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.DamageSource;
 import net.minecraft.world.gen.feature.WorldGenMinable;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.event.entity.EntityJoinWorldEvent;
 import net.minecraftforge.event.entity.living.EnderTeleportEvent;
 import net.minecraftforge.event.entity.player.ArrowLooseEvent;
@@ -127,6 +128,7 @@ import gregtech.api.objects.GTUODimensionList;
 import gregtech.api.objects.ItemData;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.threads.RunnableUpdateManager;
+import gregtech.api.util.ClientWeatherShields;
 import gregtech.api.util.GTBlockMap;
 import gregtech.api.util.GTChunkAssociatedData;
 import gregtech.api.util.GTClientPreference;
@@ -137,6 +139,7 @@ import gregtech.api.util.GTShapedRecipe;
 import gregtech.api.util.GTShapelessRecipe;
 import gregtech.api.util.GTSpawnEventHandler;
 import gregtech.api.util.GTUtility;
+import gregtech.api.util.WeatherShieldManager;
 import gregtech.api.util.WorldSpawnedEventBuilder;
 import gregtech.client.renderer.waila.TTRenderGTProgressBar;
 import gregtech.common.config.OPStuff;
@@ -168,6 +171,16 @@ import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import tectech.mechanics.boseEinsteinCondensate.BECFactoryGrid;
 
 public class GTProxy implements IFuelHandler {
+
+    private final WeatherShieldManager weatherShields = new WeatherShieldManager();
+
+    public WeatherShieldManager weatherShields() {
+        return weatherShields;
+    }
+
+    public ClientWeatherShields clientWeatherShields() {
+        throw new IllegalStateException("Client weather shields requested on a dedicated server");
+    }
 
     private static final EnumSet<OreGenEvent.GenerateMinable.EventType> PREVENTED_ORES = EnumSet.of(
         OreGenEvent.GenerateMinable.EventType.COAL,
@@ -915,6 +928,7 @@ public class GTProxy implements IFuelHandler {
     }
 
     public void onServerStopped(FMLServerStoppedEvent event) {
+        weatherShields.clear();
         BaseMetaPipeEntity.clearManagedCables();
         runnableUpdateManager.clear();
         // spotless:off
@@ -1252,6 +1266,7 @@ public class GTProxy implements IFuelHandler {
                 tileEntity.onChunkUnload();
             }
         }
+        if (!event.world.isRemote) weatherShields.unload(event.world.provider.dimensionId);
         BaseMetaPipeEntity.unloadManagedCables(event.world);
     }
 
@@ -1259,6 +1274,18 @@ public class GTProxy implements IFuelHandler {
     public void onChunkLoad(ChunkEvent.Load event) {
         for (Object tileEntity : event.getChunk().chunkTileEntityMap.values()) {
             if (tileEntity instanceof BaseMetaPipeEntity pipe) pipe.onChunkLoad();
+        }
+    }
+
+    @SubscribeEvent
+    public void syncWeatherShields(TickEvent.PlayerTickEvent event) {
+        if (event.side.isServer() && event.phase == TickEvent.Phase.END
+            && event.player instanceof EntityPlayerMP player
+            && player.ticksExisted % 5 == 0
+            && !player.isDead
+            && player.playerNetServerHandler != null
+            && !(player instanceof FakePlayer)) {
+            weatherShields.sync(player);
         }
     }
 
@@ -1633,6 +1660,7 @@ public class GTProxy implements IFuelHandler {
             // this should never happen
             return;
         }
+        weatherShields.forget(player);
         final UUID UUID = player.getGameProfile()
             .getId();
         if (UUID != null) {

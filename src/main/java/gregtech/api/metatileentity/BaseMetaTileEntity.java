@@ -76,6 +76,7 @@ import gregtech.api.util.GTLog;
 import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTOreDictUnificator;
 import gregtech.api.util.GTUtility;
+import gregtech.api.util.WeatherShieldField;
 import gregtech.api.util.shutdown.ShutDownReason;
 import gregtech.api.util.shutdown.ShutDownReasonRegistry;
 import gregtech.common.covers.Cover;
@@ -487,7 +488,7 @@ public class BaseMetaTileEntity extends CommonBaseMetaTileEntity implements IAct
      *
      * @return true if the MetaTileEntity is still valid
      */
-    private boolean handleEnvironmentalEffects() {
+    final boolean handleEnvironmentalEffects() {
         if (getEUCapacity() <= 0) {
             return true;
         }
@@ -523,7 +524,8 @@ public class BaseMetaTileEntity extends CommonBaseMetaTileEntity implements IAct
         if (!GregTechAPI.sMachineRainExplosions || !mMetaTileEntity.willExplodeInRain()) {
             return true;
         }
-        if (getRandomNumber(1000) != 0 || !isRainPossible()) {
+        if (getRandomNumber(1000) != 0 || !isRainPossible()
+            || WeatherShieldField.protects(worldObj, xCoord, yCoord, zCoord)) {
             return true;
         }
         // Short-circuit so world.isRaining() check happens before isRainExposed, saving TPS since rain exposed check

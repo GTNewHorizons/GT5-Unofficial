@@ -20,12 +20,15 @@ import org.lwjgl.opengl.GL11;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
+import gregtech.api.util.ClientWeatherShields;
 import gregtech.common.misc.WorkAreaChunk;
 import gregtech.common.misc.workarea.IWorkAreaProvider;
 import gregtech.common.misc.workarea.WorkAreaProviderRegistry;
 
 @SideOnly(Side.CLIENT)
 public class GTWorkAreaRenderer {
+
+    private final WeatherShieldPulse.Renderer shields = new WeatherShieldPulse.Renderer();
 
     private static final int WORK_AREA_MINED_CHUNK_COLOR = 0x808080;
     private static final int WORK_AREA_CURRENT_CHUNK_COLOR = 0x00FF00;
@@ -73,6 +76,31 @@ public class GTWorkAreaRenderer {
         GL11.glDepthMask(false);
 
         GL11.glLineWidth(2.0F);
+
+        var areas = ClientWeatherShields.get()
+            .areas(mc.theWorld);
+        if (!areas.isEmpty()) {
+            float rain = mc.theWorld.provider.hasNoSky ? 0 : mc.theWorld.getRainStrength(event.partialTicks);
+            double phase = (mc.theWorld.getTotalWorldTime() % 60 + event.partialTicks) / 60.0;
+            GL11.glPushAttrib(GL11.GL_ENABLE_BIT);
+            GL11.glDisable(GL11.GL_ALPHA_TEST);
+            for (var area : areas) {
+                if (area.previewBase() == 0 && (rain <= 0 || area.radius() == 0)) continue;
+                double x = area.x() + 0.5;
+                double y = area.y() + 0.5;
+                double z = area.z() + 0.5;
+                GL11.glPushMatrix();
+                GL11.glTranslated(x, y, z);
+                if (area.previewBase() > 0) {
+                    shields.drawPreview(area.previewBase(), phase);
+                } else {
+                    shields.draw(area, areas, cameraX - x, cameraY - y, cameraZ - z, phase, rain);
+                }
+                GL11.glPopMatrix();
+            }
+            if (rain > 0) WeatherShieldRain.drawBelow(mc, areas, cameraX, cameraY, cameraZ, event.partialTicks, rain);
+            GL11.glPopAttrib();
+        }
 
         final List<IWorkAreaProvider> providers = WorkAreaProviderRegistry.getActiveProvidersSnapshot();
         for (int p = 0; p < providers.size(); p++) {
@@ -130,6 +158,7 @@ public class GTWorkAreaRenderer {
     @SubscribeEvent
     public void onWorldUnload(WorldEvent.@NotNull Unload event) {
         if (event.world.isRemote) {
+            shields.clear();
             WorkAreaProviderRegistry.clear();
         }
     }

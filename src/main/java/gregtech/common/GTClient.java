@@ -92,6 +92,7 @@ import gregtech.api.net.GTPacketClientPreference;
 import gregtech.api.net.GTPacketRequestOregenPattern;
 import gregtech.api.net.cape.GTPacketSetCape;
 import gregtech.api.render.RenderOverlay;
+import gregtech.api.util.ClientWeatherShields;
 import gregtech.api.util.ColorsMetadataSection;
 import gregtech.api.util.ColorsMetadataSectionSerializer;
 import gregtech.api.util.DataStickDisplay;
@@ -108,6 +109,7 @@ import gregtech.client.GTMouseEventHandler;
 import gregtech.client.GTPowerfailRenderer;
 import gregtech.client.GTWorkAreaRenderer;
 import gregtech.client.SeekingOggCodec;
+import gregtech.client.WeatherShieldRain;
 import gregtech.client.handler.CondensateAnimationTickHandler;
 import gregtech.client.renderer.entity.RenderDrone;
 import gregtech.client.renderer.entity.RenderPowderBarrel;
@@ -164,6 +166,13 @@ import paulscode.sound.SoundSystemException;
 import tectech.mechanics.boseEinsteinCondensate.BECFactoryGrid;
 
 public class GTClient extends GTProxy {
+
+    private final ClientWeatherShields clientWeatherShields = new ClientWeatherShields();
+
+    @Override
+    public ClientWeatherShields clientWeatherShields() {
+        return clientWeatherShields;
+    }
 
     public final PollutionRenderer mPollutionRenderer = new PollutionRenderer();
     public final MetaGeneratedItemRenderer metaItemRenderer = new MetaGeneratedItemRenderer();
@@ -467,6 +476,7 @@ public class GTClient extends GTProxy {
             if (!Minecraft.getMinecraft()
                 .isGamePaused()) {
                 mAnimationTick++;
+                WeatherShieldRain.tick(Minecraft.getMinecraft(), mAnimationTick);
             }
         }
     }
@@ -684,6 +694,7 @@ public class GTClient extends GTProxy {
         super.onWorldUnload(event);
         RenderOverlay.onWorldUnload(event.world);
         if (event.world.isRemote) {
+            clientWeatherShields.clear(event.world);
             VacuumConveyorPipeClientStateManager.INSTANCE.clear();
         }
     }

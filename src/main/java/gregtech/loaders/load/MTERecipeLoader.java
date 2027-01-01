@@ -1882,6 +1882,15 @@ public class MTERecipeLoader implements Runnable {
             3);
     }
 
+    private static void registerWeatherShield(ItemList shield, ItemList hull, ItemList emitter, ItemList sensor,
+        Materials tier) {
+        GTModHandler.addCraftingRecipe(
+            shield.get(1L),
+            GTModHandler.RecipeBits.BITS | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
+            new Object[] { "ESE", " M ", "CCC", 'M', hull, 'E', emitter.get(1L), 'S', sensor.get(1L), 'C',
+                OrePrefixes.circuit.get(tier) });
+    }
+
     private static void registerShapedCraftingRecipes() {
         if (!Variants.checkIfActive(AlteredPricing)) {
             GTModHandler.addCraftingRecipe(
@@ -3334,6 +3343,37 @@ public class MTERecipeLoader implements Runnable {
             new Object[] { "CPC", aTextPlateMotor, "BPB", 'M', ItemList.Hull_HV, 'B',
                 OrePrefixes.pipeLarge.get(Materials.StainlessSteel), 'C', OrePrefixes.circuit.get(Materials.HV), 'P',
                 ItemList.Electric_Pump_HV });
+
+        registerWeatherShield(
+            ItemList.WeatherShield_LV,
+            ItemList.Hull_LV,
+            ItemList.Emitter_LV,
+            ItemList.Sensor_LV,
+            Materials.LV);
+        registerWeatherShield(
+            ItemList.WeatherShield_MV,
+            ItemList.Hull_MV,
+            ItemList.Emitter_MV,
+            ItemList.Sensor_MV,
+            Materials.MV);
+        registerWeatherShield(
+            ItemList.WeatherShield_HV,
+            ItemList.Hull_HV,
+            ItemList.Emitter_HV,
+            ItemList.Sensor_HV,
+            Materials.HV);
+        registerWeatherShield(
+            ItemList.WeatherShield_EV,
+            ItemList.Hull_EV,
+            ItemList.Emitter_EV,
+            ItemList.Sensor_EV,
+            Materials.EV);
+        registerWeatherShield(
+            ItemList.WeatherShield_IV,
+            ItemList.Hull_IV,
+            ItemList.Emitter_IV,
+            ItemList.Sensor_IV,
+            Materials.IV);
 
         GTModHandler.addCraftingRecipe(
             ItemList.MobRep_LV.get(1L),

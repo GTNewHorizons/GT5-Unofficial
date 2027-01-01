@@ -100,6 +100,19 @@ public enum Mixin implements IMixins {
         .addCommonMixins("advanced_solar_panels.MixinAdvancedSolarHelmet")
         .addRequiredMod(TargetedMod.ADVANCED_SOLAR_PANELS)),
 
+    WEATHER_SHIELD(new MixinBuilder()
+        .addClientMixins("minecraft.EntityRendererMixin_WeatherShield")
+        .setPhase(Phase.EARLY)),
+
+    WEATHER_SHIELD_ANGELICA(new MixinBuilder()
+        .setPhase(Phase.EARLY)
+        .addRequiredMod(TargetedMod.ANGELICA)
+        .addClientMixins("angelica.WeatherColumnsMixin", "angelica.WeatherRendererMixin")),
+    WEATHER_SHIELD_DSURROUND(new MixinBuilder()
+        .setPhase(Phase.LATE)
+        .addRequiredMod(TargetedMod.DYNAMIC_SURROUNDINGS)
+        .addClientMixins("dsurround.StormRendererMixin", "dsurround.StormSplashRendererMixin")),
+
     VANILLA_TRADING(new MixinBuilder()
         .setPhase(Phase.EARLY)
         .addCommonMixins("minecraft.VanillaTradingMixin")),

@@ -1760,6 +1760,11 @@ public enum ItemList implements IItemContainer {
 
     ReinforcedGlass,
 
+    WeatherShield_LV,
+    WeatherShield_MV,
+    WeatherShield_HV,
+    WeatherShield_EV,
+    WeatherShield_IV,
     MobRep_LV,
     MobRep_MV,
     MobRep_HV,
