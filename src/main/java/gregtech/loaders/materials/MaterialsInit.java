@@ -2764,6 +2764,7 @@ public class MaterialsInit {
         Materials.CollisionResidue = loadCollisionResidue();
         Materials.UUAmplifier = loadUUAmplifier();
         Materials.UUMatter = loadUUMatter();
+        Materials.HyperdenseUUMatter = loadHyperdenseUUMatter();
         Materials.Void = loadVoid();
         Materials.Voidstone = loadVoidstone();
         Materials.Vulcanite = loadVulcanite();
@@ -4407,6 +4408,17 @@ public class MaterialsInit {
             .setARGB(0x008000c4)
             .addCell()
             .removeOrePrefix(OrePrefixes.cell) // IC2:itemCellEmpty:3
+            .constructMaterial();
+    }
+
+    private static Materials loadHyperdenseUUMatter() {
+        return new MaterialBuilder().setName("HyperdenseUUMatter")
+            .setDefaultLocalName("Hyperdense UU-Matter")
+            .setChemicalFormula("\u2217")
+            .setFlavorText("Universally usable matter in a hyperdense state")
+            .setIconSet(TextureSet.SET_FLUID)
+            .setColor(Dyes.dyePink)
+            .setARGB(0x00480078) // Darker purple than normal UU matter
             .constructMaterial();
     }
 
