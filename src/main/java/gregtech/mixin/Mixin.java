@@ -23,6 +23,9 @@ public enum Mixin implements IMixins {
     WorldMixin(new MixinBuilder("Block update detection")
         .addCommonMixins("minecraft.WorldMixin")
         .setPhase(Phase.EARLY)),
+    BlockMixin(new MixinBuilder("Vanilla compressed block machine update detection")
+        .addCommonMixins("minecraft.BlockMixin")
+        .setPhase(Phase.EARLY)),
     LanguageRegistryMixin(new MixinBuilder()
         .addCommonMixins("minecraft.LanguageRegistryMixin")
         .setPhase(Phase.EARLY)),
