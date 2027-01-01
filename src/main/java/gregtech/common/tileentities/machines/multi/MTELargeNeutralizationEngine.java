@@ -128,6 +128,7 @@ public class MTELargeNeutralizationEngine extends MTEEnhancedMultiBlockBase<MTEL
     private float robotArmDecayBoost;
     private int robotArmTier;
     private int robotArmAmount;
+    private ItemStack selectedRobotArm;
     public int residueCapacity;
 
     // random number generation
@@ -257,12 +258,15 @@ public class MTELargeNeutralizationEngine extends MTEEnhancedMultiBlockBase<MTEL
     }
 
     private int getRobotArmTier() {
+        selectedRobotArm = null;
         ArrayList<ItemStack> storedInputs = getStoredInputs();
         for (int i = ItemList.ROBOT_ARMS.length - 1; i >= 0; i--) {
             int currentStackSize = 0;
             for (ItemStack storedInput : storedInputs) {
-                if (GTUtility.areStacksEqual(storedInput, ItemList.ROBOT_ARMS[i].get(1L), true)) {
-                    currentStackSize = Math.max(currentStackSize, storedInput.stackSize);
+                if (GTUtility.areStacksEqual(storedInput, ItemList.ROBOT_ARMS[i].get(1L), true)
+                    && storedInput.stackSize > currentStackSize) {
+                    currentStackSize = storedInput.stackSize;
+                    selectedRobotArm = storedInput;
                 }
             }
             if (currentStackSize > 0) {
@@ -610,8 +614,7 @@ public class MTELargeNeutralizationEngine extends MTEEnhancedMultiBlockBase<MTEL
             if (getBaseMetaTileEntity().getWorld()
                 .getTotalWorldTime() % MINUTES == 0) {
                 int random = getBaseMetaTileEntity().getRandomNumber(45 * (2 + robotArmTier));
-                ItemStack robotArmItemStack = ItemList.ROBOT_ARMS[robotArmTier].get(1);
-                if (random < amount) depleteInput(robotArmItemStack);
+                if (random < amount) depleteInput(GTUtility.copyAmount(1, selectedRobotArm));
             }
         } else {
             this.robotArmDecayBoost = 1;
