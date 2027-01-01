@@ -320,6 +320,13 @@ public class GTStructureUtility {
             }
 
             @Override
+            public @Nullable List<String> getDescription(T context) {
+                ItemStack frame = getFrameStack();
+                if (!GTUtility.isStackValid(frame)) return null;
+                return Collections.singletonList(frame.getUnlocalizedName() + ".name");
+            }
+
+            @Override
             public BlocksToPlace getBlocksToPlace(T t, World world, int x, int y, int z, ItemStack trigger,
                 AutoPlaceEnvironment env) {
                 ItemStack tFrameStack = getFrameStack();
