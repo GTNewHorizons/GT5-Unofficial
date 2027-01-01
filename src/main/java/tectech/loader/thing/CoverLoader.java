@@ -17,10 +17,11 @@ import tectech.thing.item.ItemEnderFluidLinkCover;
 import tectech.thing.item.ItemPowerPassUpgradeCover;
 import tectech.thing.item.ItemTeslaCoilCover;
 
-public class CoverLoader implements Runnable {
+public final class CoverLoader {
 
-    @Override
-    public void run() {
+    private CoverLoader() {}
+
+    public static void load() {
         final IIconContainer TESLA_OVERLAY = Textures.BlockIcons
             .custom(Mods.GregTech.resourceDomain, "iconsets/TESLA_OVERLAY");
         final IIconContainer TESLA_OVERLAY_ULTIMATE = Textures.BlockIcons

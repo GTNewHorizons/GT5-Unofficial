@@ -17,10 +17,11 @@ import gregtech.api.enums.TierEU;
 import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTOreDictUnificator;
 
-public class Mixer implements Runnable {
+public final class Mixer {
 
-    @Override
-    public void run() {
+    private Mixer() {}
+
+    public static void load() {
         GTValues.RA.stdBuilder()
             .itemInputs(WerkstoffLoader.Thorium232.get(OrePrefixes.dust, 10), Materials.Uranium235.getDust(1))
             .circuit(2)

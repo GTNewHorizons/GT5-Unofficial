@@ -13,10 +13,11 @@ import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.util.GTOreDictUnificator;
 
-public class BookAndLootLoader implements Runnable {
+public final class BookAndLootLoader {
 
-    @Override
-    public void run() {
+    private BookAndLootLoader() {}
+
+    public static void load() {
         GT_FML_LOGGER.debug("GTMod: Adding worldgenerated Chest Content.");
         if (GTMod.proxy.mIncreaseDungeonLoot) {
             ChestGenHooks tChest = ChestGenHooks.getInfo("bonusChest");

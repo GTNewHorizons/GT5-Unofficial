@@ -15,7 +15,9 @@ import tectech.TecTech;
 /**
  * Created by danie_000 on 16.11.2016.
  */
-public class BaseRecipeLoader {
+public final class BaseRecipeLoader {
+
+    private BaseRecipeLoader() {}
 
     @SuppressWarnings("rawtypes")
     private static final Class NHCOREMOD_ITEM_LIST;
@@ -54,16 +56,16 @@ public class BaseRecipeLoader {
         return mat == Materials._NULL ? def : mat;
     }
 
-    public void run() {
+    public static void load() {
         // todo: Move those recipes in NHCore
         if (NewHorizonsCoreMod.isModLoaded()) {
-            new Assembler().run();
-            new AssemblyLine().run();
-            new CircuitAssembler().run();
-            new Crafting().run();
-            new Extractor().run();
-            new ResearchStationAssemblyLine().run();
-            new Godforge().run();
+            Assembler.load();
+            AssemblyLine.load();
+            CircuitAssembler.load();
+            Crafting.load();
+            Extractor.load();
+            ResearchStationAssemblyLine.load();
+            Godforge.load();
         } else {
             Godforge.runDevEnvironmentRecipes();
         }

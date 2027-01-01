@@ -67,7 +67,7 @@ public class GTNEIOrePlugin {
         GT5UndergroundFluidHelper.init();
         if (event.getSide() == Side.CLIENT) {
             if (Config.printCsv) {
-                new CSVMaker().run();
+                CSVMaker.load();
             }
         }
     }

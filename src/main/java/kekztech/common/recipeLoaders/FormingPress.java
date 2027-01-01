@@ -9,10 +9,11 @@ import gregtech.api.enums.TierEU;
 import kekztech.Items;
 import kekztech.common.items.MetaItemCraftingComponent;
 
-public class FormingPress implements Runnable {
+public final class FormingPress {
 
-    @Override
-    public void run() {
+    private FormingPress() {}
+
+    public static void load() {
         final MetaItemCraftingComponent craftingItem = MetaItemCraftingComponent.getInstance();
 
         // YSZ Ceramic Plate

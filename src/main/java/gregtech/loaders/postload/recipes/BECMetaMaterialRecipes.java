@@ -29,7 +29,9 @@ import tectech.recipe.TecTechRecipeMaps;
 /// The 3-tier items have 5 ingredients: a base and 4 tiered materials
 /// The 4-tier items have 4 ingredients: a base and 3 tiered materials
 /// To ensure consistency among the items, they are autogenned. Thus, there are arrays for the tiered materials.
-public class BECMetaMaterialRecipes implements Runnable {
+public final class BECMetaMaterialRecipes {
+
+    private BECMetaMaterialRecipes() {}
 
     private static final NaniteTier[] TIER_TO_NANITE = { NaniteTier.Carbon, NaniteTier.Silver, NaniteTier.Gold,
         NaniteTier.Transcendent, NaniteTier.SixPhasedCopper, NaniteTier.WhiteDwarf, NaniteTier.BlackDwarf,
@@ -60,8 +62,7 @@ public class BECMetaMaterialRecipes implements Runnable {
         return TIER_TO_NANITE[tier - 1];
     }
 
-    @Override
-    public void run() {
+    public static void load() {
         if (NewHorizonsCoreMod.isModLoaded()) registerShielding();
         registerWaveguide();
         registerEnergyConduit();
@@ -72,7 +73,7 @@ public class BECMetaMaterialRecipes implements Runnable {
         registerFieldManipulator();
     }
 
-    private void registerShielding() {
+    private static void registerShielding() {
         // 3-tier UIV/UMV/UXV 300s. Nanites: T4 T1 T1 T3 T1, +2 per tier
         ItemList[] outputs = { ItemList.MetaMaterial_Shielding1, ItemList.MetaMaterial_Shielding2,
             ItemList.MetaMaterial_Shielding3 };
@@ -95,7 +96,7 @@ public class BECMetaMaterialRecipes implements Runnable {
         }
     }
 
-    private void registerWaveguide() {
+    private static void registerWaveguide() {
         // 3-tier UIV/UMV/UXV 300s. Nanites: T4 T1 T1 T3 T1, +2 per tier
         ItemList[] outputs = { ItemList.MetaMaterial_Waveguide1, ItemList.MetaMaterial_Waveguide2,
             ItemList.MetaMaterial_Waveguide3 };
@@ -124,7 +125,7 @@ public class BECMetaMaterialRecipes implements Runnable {
         }
     }
 
-    private void registerEnergyConduit() {
+    private static void registerEnergyConduit() {
         // 3-tier UIV/UMV/UXV 300s. Nanites: T4 T1 T1 T3 T1, +2 per tier
         ItemList[] outputs = { ItemList.MetaMaterial_EnergyConduit1, ItemList.MetaMaterial_EnergyConduit2,
             ItemList.MetaMaterial_EnergyConduit3 };
@@ -155,7 +156,7 @@ public class BECMetaMaterialRecipes implements Runnable {
         }
     }
 
-    private void registerElectrograviticValve() {
+    private static void registerElectrograviticValve() {
         // 3-tier UIV/UMV/UXV 300s. Nanites: T4 T1 T1 T3 T1, +2 per tier
         ItemList[] outputs = { ItemList.MetaMaterial_ElectrograviticValve1, ItemList.MetaMaterial_ElectrograviticValve2,
             ItemList.MetaMaterial_ElectrograviticValve3 };
@@ -178,7 +179,7 @@ public class BECMetaMaterialRecipes implements Runnable {
         }
     }
 
-    private void reg4Tier(ItemList[] outputs, ItemStack[] inputs, long[] euts, int t) {
+    private static void reg4Tier(ItemList[] outputs, ItemStack[] inputs, long[] euts, int t) {
         NaniteTier[] nanites = { nanite(4 + t), nanite(1 + t), nanite(2 + t), nanite(1 + t) };
         final CondensateType[] becCondensates;
         final int[] becAmounts;
@@ -195,7 +196,7 @@ public class BECMetaMaterialRecipes implements Runnable {
         }
     }
 
-    private void registerWaveFocus() {
+    private static void registerWaveFocus() {
         // 4-tier UEV/UIV/UMV/UXV 300s. Nanites: T4 T1 T2 T1, +1 per tier
         ItemList[] outputs = { ItemList.MetaMaterial_WaveFocus1, ItemList.MetaMaterial_WaveFocus2,
             ItemList.MetaMaterial_WaveFocus3, ItemList.MetaMaterial_WaveFocus4 };
@@ -209,7 +210,7 @@ public class BECMetaMaterialRecipes implements Runnable {
         }
     }
 
-    private void registerResonanceChamber() {
+    private static void registerResonanceChamber() {
         // 4-tier UEV/UIV/UMV/UXV 300s. Nanites: T3 T2 T4 T2, +1 per tier
         ItemList[] outputs = { ItemList.MetaMaterial_ResonanceChamber1, ItemList.MetaMaterial_ResonanceChamber2,
             ItemList.MetaMaterial_ResonanceChamber3, ItemList.MetaMaterial_ResonanceChamber4 };
@@ -224,7 +225,7 @@ public class BECMetaMaterialRecipes implements Runnable {
         }
     }
 
-    private void registerSensorArray() {
+    private static void registerSensorArray() {
         // 4-tier UEV/UIV/UMV/UXV 300s. Nanites: T4 T1 T2 T1, +1 per tier
         ItemList[] outputs = { ItemList.MetaMaterial_SensorArray1, ItemList.MetaMaterial_SensorArray2,
             ItemList.MetaMaterial_SensorArray3, ItemList.MetaMaterial_SensorArray4 };
@@ -239,7 +240,7 @@ public class BECMetaMaterialRecipes implements Runnable {
         }
     }
 
-    private void registerFieldManipulator() {
+    private static void registerFieldManipulator() {
         // 4-tier UEV/UIV/UMV/UXV 300s. Nanites: T4 T3 T2 T2, +1 per tier
         ItemList[] outputs = { ItemList.MetaMaterial_FieldManipulator1, ItemList.MetaMaterial_FieldManipulator2,
             ItemList.MetaMaterial_FieldManipulator3, ItemList.MetaMaterial_FieldManipulator4 };
@@ -256,7 +257,7 @@ public class BECMetaMaterialRecipes implements Runnable {
     }
 
     /// Builds and registers both the BEC Assembler variant (using entangled condensates + nanite-tier metadata)
-    private void addBec(ItemStack output, ItemStack[] inputs, NaniteTier[] nanites, CondensateType[] condensates,
+    private static void addBec(ItemStack output, ItemStack[] inputs, NaniteTier[] nanites, CondensateType[] condensates,
         int[] condensateIngots, int duration, long eut) {
         for (int i = 0; i < inputs.length; i++) {
             if (inputs[i] == null) {

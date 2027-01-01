@@ -9,10 +9,11 @@ import gregtech.api.enums.TierEU;
 import kekztech.Items;
 import kekztech.common.items.MetaItemCraftingComponent;
 
-public class AlloySmelter implements Runnable {
+public final class AlloySmelter {
 
-    @Override
-    public void run() {
+    private AlloySmelter() {}
+
+    public static void load() {
         final MetaItemCraftingComponent craftingItem = MetaItemCraftingComponent.getInstance();
 
         // YSZ Cermic Plate

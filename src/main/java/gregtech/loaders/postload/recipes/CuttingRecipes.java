@@ -26,10 +26,11 @@ import gregtech.api.util.GTOreDictUnificator;
 import gregtech.api.util.GTRecipeConstants;
 
 @SuppressWarnings({ "PointlessArithmeticExpression" })
-public class CuttingRecipes implements Runnable {
+public final class CuttingRecipes {
 
-    @Override
-    public void run() {
+    private CuttingRecipes() {}
+
+    public static void load() {
 
         recipeWithClassicFluids(
             new ItemStack[] { ItemList.Food_Dough_Chocolate.get(1), ItemList.Shape_Slicer_Flat.get(0) },
@@ -537,9 +538,45 @@ public class CuttingRecipes implements Runnable {
             .eut(TierEU.RECIPE_LV)
             .addTo(cutterRecipes);
 
+        GTValues.RA.stdBuilder()
+            .itemInputs(new OreDictItemStack("stoneStone", 1))
+            .itemOutputs(GTOreDictUnificator.get(OrePrefixes.plate, Materials.Stone, 1L))
+            .fluidInputs(Materials.Water.getFluid(18))
+            .duration(20 * SECONDS)
+            .circuit(3)
+            .eut(TierEU.RECIPE_LV)
+            .addTo(cutterRecipes);
+
+        GTValues.RA.stdBuilder()
+            .itemInputs(new OreDictItemStack("stoneStone", 1))
+            .itemOutputs(GTOreDictUnificator.get(OrePrefixes.plate, Materials.Stone, 1L))
+            .fluidInputs(GTModHandler.getDistilledWater(9))
+            .duration(20 * SECONDS)
+            .circuit(3)
+            .eut(TierEU.RECIPE_LV)
+            .addTo(cutterRecipes);
+
+        GTValues.RA.stdBuilder()
+            .itemInputs(new OreDictItemStack("stoneStone", 1))
+            .itemOutputs(GTOreDictUnificator.get(OrePrefixes.plate, Materials.Stone, 1L))
+            .fluidInputs(Materials.Lubricant.getFluid(4))
+            .duration(10 * SECONDS)
+            .circuit(3)
+            .eut(TierEU.RECIPE_LV)
+            .addTo(cutterRecipes);
+
+        GTValues.RA.stdBuilder()
+            .itemInputs(new OreDictItemStack("stoneStone", 1))
+            .itemOutputs(GTOreDictUnificator.get(OrePrefixes.plate, Materials.Stone, 1L))
+            .fluidInputs(Materials.DimensionallyShiftedSuperfluid.getFluid(1))
+            .duration(4 * SECONDS)
+            .circuit(3)
+            .eut(TierEU.RECIPE_LV)
+            .addTo(cutterRecipes);
+
     }
 
-    public void recipeWithPurifiedWater(ItemStack[] inputs, ItemStack[] outputs, Materials lowTierWater,
+    private static void recipeWithPurifiedWater(ItemStack[] inputs, ItemStack[] outputs, Materials lowTierWater,
         Materials highTierWater, int duration, int boostedDuration, long eut) {
         GTValues.RA.stdBuilder()
             .itemInputs(inputs)
@@ -558,7 +595,7 @@ public class CuttingRecipes implements Runnable {
             .addTo(cutterRecipes);
     }
 
-    public void recipeWithClassicFluids(ItemStack[] inputs, ItemStack[] outputs, int duration, long eut,
+    private static void recipeWithClassicFluids(ItemStack[] inputs, ItemStack[] outputs, int duration, long eut,
         boolean cleanroomRequired) {
 
         GTValues.RA.stdBuilder()

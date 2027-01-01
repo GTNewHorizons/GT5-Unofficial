@@ -11,10 +11,11 @@ import gregtech.api.enums.TierEU;
 import gregtech.api.util.GTOreDictUnificator;
 import tectech.thing.CustomItemList;
 
-public class CircuitAssembler implements Runnable {
+public final class CircuitAssembler {
 
-    @Override
-    public void run() {
+    private CircuitAssembler() {}
+
+    public static void load() {
         // Parametrizer Memory Card
         GTValues.RA.stdBuilder()
             .itemInputs(

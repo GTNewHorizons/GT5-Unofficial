@@ -188,7 +188,7 @@ public class MTESteamForgeHammerBronze extends MTEBasicMachineBronze {
                     .setPosition(x, y, z)
                     .setWorld(getBaseMetaTileEntity().getWorld());
                 particleEventBuilder.setIdentifier(ParticleFX.LAVA)
-                    .run();
+                    .spawn();
             }
         }
     }

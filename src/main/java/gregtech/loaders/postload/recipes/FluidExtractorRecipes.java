@@ -28,10 +28,11 @@ import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTOreDictUnificator;
 
 @SuppressWarnings({ "PointlessArithmeticExpression" })
-public class FluidExtractorRecipes implements Runnable {
+public final class FluidExtractorRecipes {
 
-    @Override
-    public void run() {
+    private FluidExtractorRecipes() {}
+
+    public static void load() {
 
         GTValues.RA.stdBuilder()
             .itemInputs(GTOreDictUnificator.get(OrePrefixes.stone, Materials.GraniteBlack, 1))

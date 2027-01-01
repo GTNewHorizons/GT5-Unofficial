@@ -37,10 +37,11 @@ import gtPlusPlus.core.material.MaterialsElements;
 import gtPlusPlus.xmod.gregtech.api.enums.GregtechItemList;
 
 @SuppressWarnings({ "PointlessArithmeticExpression" })
-public class CentrifugeRecipes implements Runnable {
+public final class CentrifugeRecipes {
 
-    @Override
-    public void run() {
+    private CentrifugeRecipes() {}
+
+    public static void load() {
         GTValues.RA.stdBuilder()
             .itemInputs(new OreDictItemStack("logWood", 1))
             .circuit(1)

@@ -10,10 +10,11 @@ import bartworks.common.loaders.FluidLoader;
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.TierEU;
 
-public class ChemicalReactor implements Runnable {
+public final class ChemicalReactor {
 
-    @Override
-    public void run() {
+    private ChemicalReactor() {}
+
+    public static void load() {
 
         GTValues.RA.stdBuilder()
             .fluidInputs(new FluidStack(FluidLoader.heatedfulvicAcid, 1000))

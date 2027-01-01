@@ -11,7 +11,9 @@ import gregtech.api.util.GTRecipeBuilder;
 import gregtech.api.util.GTRecipeConstants;
 import gtPlusPlus.core.material.MaterialsElements;
 
-public class TranscendentPlasmaMixerRecipes implements Runnable {
+public final class TranscendentPlasmaMixerRecipes {
+
+    private TranscendentPlasmaMixerRecipes() {}
 
     private static final int CRUDE_EU_PER_L = 14_514_983;
     private static final int PROSAIC_EU_PER_L = 66_768_460;
@@ -22,8 +24,7 @@ public class TranscendentPlasmaMixerRecipes implements Runnable {
     private static final int PRIMORDIAL_MATTER = 2_000_000_000;
     private static final int INACTIVE_COSMIC_SOLDER = 1_073_007_39;
 
-    @Override
-    public void run() {
+    public static void load() {
 
         GTValues.RA.stdBuilder()
             .circuit(1)
