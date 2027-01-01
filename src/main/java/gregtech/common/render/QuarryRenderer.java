@@ -125,12 +125,11 @@ public final class QuarryRenderer {
         int stack = POST_SEGMENTS * Math.min(frame, POST_STEPS) / POST_STEPS;
         corners(foot, left, right, near, far, 0, 1);
         corners(post, left, right, near, far, FOOT_HEIGHT, stack);
-        // The joint encloses the end of the topmost segment
         corners(joint, left, right, near, far, FOOT_HEIGHT + stack * POST_SEGMENT - R, 1);
 
         int span = frame - POST_STEPS;
         if (span <= 0) return;
-        // A pair of feet adds one half-block segment to each truss
+        // The extra half-block segment covers the foot radius at both ends
         int across = Math.min(2 * area.width(), span) + 1;
         truss.draw(left, TOP, near, across, false);
         truss.draw(left, TOP, far, across, false);
@@ -166,14 +165,14 @@ public final class QuarryRenderer {
         return new ResourceLocation(Mods.GregTech.resourceDomain, "textures/model/quarry/" + name);
     }
 
-    /** The entry of {@code vertices} at index n is the length of the first n segments. */
+    /** {@code vertices[n]} is the vertex count of the first n segments. */
     private record Model(IVertexArrayObject mesh, int[] vertices) {
 
         static Model load(Model replaced, String name) {
             return load(replaced, 1, new Vector3f(), name);
         }
 
-        /** Lines up the named models in turn, {@code step} apart, so that any number of segments is a single draw. */
+        /** Repeats the named models in turn, {@code step} apart, so any number of segments is a single draw. */
         static Model load(Model replaced, int segments, Vector3f step, String... names) {
             WavefrontObject[] objects = new WavefrontObject[names.length];
             for (int i = 0; i < names.length; i++) objects[i] = new WavefrontObject(resource(names[i] + ".obj"));
@@ -209,7 +208,7 @@ public final class QuarryRenderer {
             }
         }
 
-        // Directional shading like on ordinary blocks, only softer
+        // Softer than the directional shading of ordinary blocks
         private static float shade(Vertex normal) {
             float vertical = normal.y > 0 ? 1 : 0.565f;
             return normal.x * normal.x * 0.73f + normal.y * normal.y * vertical + normal.z * normal.z * 0.87f;

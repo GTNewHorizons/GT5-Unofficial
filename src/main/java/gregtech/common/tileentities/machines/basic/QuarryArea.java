@@ -2,7 +2,7 @@ package gregtech.common.tileentities.machines.basic;
 
 import net.minecraftforge.common.util.ForgeDirection;
 
-/** Local coordinates run across the front of the pit and away from the controller. */
+/** A pit next to the controller. Length runs along {@code direction} and width across it. */
 public record QuarryArea(int width, int length, int depth, ForgeDirection direction) {
 
     public static final int MAX_SIDE = 256;
@@ -24,7 +24,7 @@ public record QuarryArea(int width, int length, int depth, ForgeDirection direct
         return width * length * (Math.min(depth, controllerY) + Math.min(HEIGHT, 255 - controllerY) + 1);
     }
 
-    // Reverse the entire path on odd layers so the head descends in place.
+    // Odd layers run the path backwards, so the head descends in place
     private int indexInLayer(int cursor) {
         int size = width * length;
         int offset = cursor % (2 * size);

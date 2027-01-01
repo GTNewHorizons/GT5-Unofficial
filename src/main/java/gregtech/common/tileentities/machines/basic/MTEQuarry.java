@@ -45,9 +45,8 @@ import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
 
 /**
- * Excavates a rectangular pit next to the controller, one block at a time from the top layer down. The frame and
- * drill head are only rendered and never placed in the world. {@link QuarryArea} maps the {@link #cursor} to block
- * positions, so the excavation needs no stored block list.
+ * Mines a rectangular pit from the top layer down. {@link QuarryArea} maps the {@link #cursor} to block positions. The
+ * frame and drill head are only rendered, never placed in the world.
  */
 @IMetaTileEntity.SkipGenerateDescription
 public final class MTEQuarry extends MTEBasicMachine implements IMTERenderer {
@@ -61,12 +60,12 @@ public final class MTEQuarry extends MTEBasicMachine implements IMTERenderer {
     }
 
     private static final int SLOTS = 9;
-    // From LV to EV, doubling the longest side each time
+    // LV is 0, EV is 3
     private static final int MAX_BOUNDS_TIER = 3;
     private static final int MAX_SCANS = 64;
     private static final int BLOCK_WORK = 10240;
     private static final int MAX_BLOCKS = 4;
-    // Work detectors divide the maximum by 15 using integer division, even for one-block pits
+    // Work detectors divide the maximum by 15, so it must not be smaller than that
     private static final int PROGRESS_SCALE = 1500;
     private static final String TOOLTIP = "gt.blockmachines.basicmachine.quarry.tooltip";
 
@@ -161,7 +160,7 @@ public final class MTEQuarry extends MTEBasicMachine implements IMTERenderer {
 
     @Override
     public long maxAmperesIn() {
-        // Keep a single packet intact across tick boundaries, including while stalled.
+        // Hold one packet at a time, so the stored EU equals its voltage
         return getBaseMetaTileEntity() == null || getEUVar() == 0 ? 1 : 0;
     }
 
@@ -207,7 +206,7 @@ public final class MTEQuarry extends MTEBasicMachine implements IMTERenderer {
         return waitingForChunk;
     }
 
-    /** The highest voltage received so far decides, so a weaker packet never shrinks the area. */
+    /** Depends on the highest voltage received so far, so a weaker packet never shrinks the area. */
     public int maxSide() {
         return QuarryArea.MAX_SIDE >> MAX_BOUNDS_TIER - boundsTier;
     }
@@ -261,7 +260,7 @@ public final class MTEQuarry extends MTEBasicMachine implements IMTERenderer {
             && tile.isAllowedToWork()
             && (phase == Phase.RETRACT || getEUVar() > 0 || work >= BLOCK_WORK);
         if (running && (!outputBlocked && !waitingForChunk || tick % 20 == 0)) advance(tile);
-        // Exports the drops, but also clears the active state because no recipe is running
+        // Clears the active state because no recipe is running, so set it afterwards
         super.onPostTick(tile, tick);
         tile.setActive(running && !outputBlocked && !waitingForChunk && phase != Phase.DONE);
         if (renderDirty && tick % 4 == 0) {
@@ -283,7 +282,7 @@ public final class MTEQuarry extends MTEBasicMachine implements IMTERenderer {
             return;
         }
 
-        // Reserve the packet while searching. Charge only once per tick, even at MAX
+        // Charge at most once per tick, and only with a block to mine
         boolean charge = work < BLOCK_WORK;
         if (charge && headTarget == cursor) {
             chargeDrill();
@@ -369,7 +368,7 @@ public final class MTEQuarry extends MTEBasicMachine implements IMTERenderer {
         return true;
     }
 
-    // Copy changed stacks so the full batch can be committed after successful removal
+    // Replaces changed stacks with copies, so the inventory stays untouched until the block is removed
     private static boolean insert(ItemStack[] slots, ItemStack drop) {
         int left = drop.stackSize;
         for (int pass = 0; pass < 2 && left > 0; pass++) {
@@ -508,7 +507,7 @@ public final class MTEQuarry extends MTEBasicMachine implements IMTERenderer {
                     .ordinal() << 27);
         buffer.writeInt(
             phase.ordinal() | (outputBlocked ? 16 : 0) | (waitingForChunk ? 32 : 0) | boundsTier << 6 | frame << 8);
-        // Park above the first cell until the scanner finds a block
+        // Park above the first cell until a block is found
         buffer.writeInt(Math.max(0, headTarget));
     }
 
@@ -554,7 +553,6 @@ public final class MTEQuarry extends MTEBasicMachine implements IMTERenderer {
 
     @Override
     public double getMaxRenderDistanceSquared() {
-        // Large pits stay visible from their far side
         double range = 128 + Math.max(area.width(), area.length());
         return range * range;
     }

@@ -171,7 +171,7 @@ public final class MTEQuarryGui extends MTEBasicMachineBaseGui<MTEQuarry> {
 
                         @Override
                         protected void onTextChanged() {
-                            // Allow clearing the field without immediately replacing the empty text with 1
+                            // Otherwise clearing the field would immediately put 1 in it
                             if (getText().isEmpty()) return;
                             super.onTextChanged();
                             // The limit may have shortened the text, and deleting past its end throws
