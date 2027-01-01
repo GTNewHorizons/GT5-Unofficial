@@ -30,7 +30,12 @@ import static gregtech.api.enums.MetaTileEntityIDs.Hatch_Solidifier_II;
 import static gregtech.api.enums.MetaTileEntityIDs.Hatch_Solidifier_III;
 import static gregtech.api.enums.MetaTileEntityIDs.Hatch_Solidifier_IV;
 
+import net.minecraftforge.fluids.FluidStack;
+
+import gregtech.api.enums.GTValues;
 import gregtech.api.enums.Materials;
+import gregtech.api.recipe.RecipeMaps;
+import gregtech.api.util.GTRecipeConstants;
 import gtPlusPlus.xmod.gregtech.api.enums.GregtechItemList;
 import gtPlusPlus.xmod.gregtech.api.metatileentity.implementations.MTEHatchAirIntake;
 import gtPlusPlus.xmod.gregtech.api.metatileentity.implementations.MTEHatchAirIntakeAtmosphere;
@@ -100,6 +105,7 @@ public class GregtechCustomHatches {
                 "hatch.air.intake.tier.02",
                 "Atmospheric Intake Hatch",
                 9).getStackForm(1L));
+        registerAirIntakeNEIRecipes();
 
         // Multiblock Reservoir Hatch
         GregtechItemList.Hatch_Reservoir.set(
@@ -193,5 +199,26 @@ public class GregtechCustomHatches {
             .set(new MTEHatchExtrusion(Hatch_Extrusion_III.ID, "hatch.extrusion.tier.07", "", 7).getStackForm(1L));
         GregtechItemList.Hatch_Extrusion_IV
             .set(new MTEHatchExtrusion(Hatch_Extrusion_IV.ID, "hatch.extrusion.tier.08", "", 8).getStackForm(1L));
+    }
+
+    private static void registerAirIntakeNEIRecipes() {
+        addAirIntakeNEIRecipe(
+            Materials.Air.getGas(MTEHatchAirIntake.BASE_FLUID_AMOUNT),
+            "gt.nei.air_intake.dimension.other");
+        addAirIntakeNEIRecipe(Materials.NetherAir.getFluid(MTEHatchAirIntake.BASE_FLUID_AMOUNT), "gtnop.world.Nether");
+        addAirIntakeNEIRecipe(
+            Materials.ToxicAir.getGas(MTEHatchAirIntake.BASE_FLUID_AMOUNT),
+            "gtnop.world.dimensionDarkWorld");
+    }
+
+    private static void addAirIntakeNEIRecipe(FluidStack output, String dimensionLangKey) {
+        GTValues.RA.stdBuilder()
+            .fluidOutputs(output)
+            .duration(MTEHatchAirIntake.MAX_TICK_TIME)
+            .eut(0)
+            .metadata(GTRecipeConstants.AIR_INTAKE_DIMENSION, dimensionLangKey)
+            .fake()
+            .ignoreCollision()
+            .addTo(RecipeMaps.airIntakeFakeRecipes);
     }
 }

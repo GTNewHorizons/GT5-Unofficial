@@ -11,13 +11,19 @@ import gregtech.api.enums.Materials;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.interfaces.tileentity.RecipeMapWorkable;
 import gregtech.api.metatileentity.MetaTileEntity;
+import gregtech.api.recipe.RecipeMap;
+import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.util.GTSplit;
 import gtPlusPlus.core.lib.GTPPCore;
 import toxiceverglades.dimension.DimensionEverglades;
 
 @IMetaTileEntity.SkipGenerateDescription
-public class MTEHatchAirIntake extends MTEHatchFluidGenerator {
+public class MTEHatchAirIntake extends MTEHatchFluidGenerator implements RecipeMapWorkable {
+
+    public static final int BASE_FLUID_AMOUNT = 5000;
+    public static final int MAX_TICK_TIME = 20;
 
     public MTEHatchAirIntake(final int aID, final String aName, final String aNameRegional, final int aTier) {
         super(aID, aName, aNameRegional, aTier);
@@ -43,6 +49,11 @@ public class MTEHatchAirIntake extends MTEHatchFluidGenerator {
     }
 
     @Override
+    public RecipeMap<?> getRecipeMap() {
+        return RecipeMaps.airIntakeFakeRecipes;
+    }
+
+    @Override
     public Fluid getFluidToGenerate() {
         int id = this.getBaseMetaTileEntity()
             .getWorld().provider.dimensionId;
@@ -59,12 +70,12 @@ public class MTEHatchAirIntake extends MTEHatchFluidGenerator {
 
     @Override
     public int getAmountOfFluidToGenerate() {
-        return 5000;
+        return BASE_FLUID_AMOUNT;
     }
 
     @Override
     public int getMaxTickTime() {
-        return 20;
+        return MAX_TICK_TIME;
     }
 
     @Override
