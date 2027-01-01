@@ -9,8 +9,14 @@ import net.minecraft.client.renderer.texture.TextureMap;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.IIcon;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.world.IBlockAccess;
+import net.minecraft.world.World;
+import net.minecraftforge.common.util.ForgeDirection;
+
+import com.gtnewhorizon.structurelib.alignment.enumerable.ExtendedFacing;
 
 import cpw.mods.fml.common.registry.GameRegistry;
 import gregtech.api.enums.Textures;
@@ -19,10 +25,12 @@ import gregtech.api.render.TextureFactory;
 import gregtech.api.util.GTUtility;
 import gregtech.common.misc.GTStructureChannels;
 import kekztech.common.itemBlocks.ItemBlockLapotronicEnergyUnit;
+import kekztech.common.tileentities.TileEntityLSCOrientation;
 
 public class BlockLapotronicEnergyUnit extends BaseGTUpdateableBlock {
 
     private static final BlockLapotronicEnergyUnit INSTANCE = new BlockLapotronicEnergyUnit();
+    private static int renderId;
 
     public enum IconBaseSide implements IIconContainer {
 
@@ -53,7 +61,6 @@ public class BlockLapotronicEnergyUnit extends BaseGTUpdateableBlock {
 
     private IIcon iconBaseSide;
     private IIcon iconBaseTop;
-
     private IIcon iconLapoEmptySide;
     private IIcon iconLapoEmptyTop;
     private IIcon iconLapoEVSide;
@@ -86,6 +93,7 @@ public class BlockLapotronicEnergyUnit extends BaseGTUpdateableBlock {
         INSTANCE.setHardness(5.0f);
         INSTANCE.setResistance(6.0f);
         GameRegistry.registerBlock(INSTANCE, ItemBlockLapotronicEnergyUnit.class, blockName);
+        GameRegistry.registerTileEntity(TileEntityLSCOrientation.class, "kekztech:LSCOrientation");
 
         int value = 1;
         GTStructureChannels.LSC_CAPACITOR.registerAsIndicator(new ItemStack(INSTANCE, 1, 6), value++);
@@ -102,11 +110,53 @@ public class BlockLapotronicEnergyUnit extends BaseGTUpdateableBlock {
         return INSTANCE;
     }
 
+    public static void setRenderId(int id) {
+        renderId = id;
+    }
+
+    @Override
+    public int getRenderType() {
+        return renderId;
+    }
+
+    @Override
+    public boolean hasTileEntity(int metadata) {
+        return true;
+    }
+
+    @Override
+    public TileEntity createTileEntity(World world, int metadata) {
+        return new TileEntityLSCOrientation();
+    }
+
+    @Override
+    public void breakBlock(World world, int x, int y, int z, Block block, int metadata) {
+        super.breakBlock(world, x, y, z, block, metadata);
+        world.removeTileEntity(x, y, z);
+    }
+
+    public static ExtendedFacing getFacing(IBlockAccess world, int x, int y, int z) {
+        return world.getTileEntity(x, y, z) instanceof TileEntityLSCOrientation orientation ? orientation.getFacing()
+            : null;
+    }
+
+    @Override
+    public IIcon getIcon(IBlockAccess world, int x, int y, int z, int side) {
+        int meta = world.getBlockMetadata(x, y, z);
+        ExtendedFacing facing = getFacing(world, x, y, z);
+
+        if (facing == null) return getIcon(side, meta);
+
+        ForgeDirection up = facing.getRelativeUpInWorld();
+        ForgeDirection face = ForgeDirection.getOrientation(side);
+
+        return getIcon(face == up || face == up.getOpposite() ? 1 : 2, meta);
+    }
+
     @Override
     public void registerBlockIcons(IIconRegister ir) {
         iconBaseSide = ir.registerIcon("kekztech:LSCBase_side");
         iconBaseTop = ir.registerIcon("kekztech:LSCBase_top");
-
         iconLapoEmptySide = ir.registerIcon("kekztech:LapotronicEnergyUnit6_side");
         iconLapoEmptyTop = ir.registerIcon("kekztech:LapotronicEnergyUnit6_top");
         iconLapoEVSide = ir.registerIcon("kekztech:LapotronicEnergyUnit7_side");
@@ -119,7 +169,6 @@ public class BlockLapotronicEnergyUnit extends BaseGTUpdateableBlock {
         iconLapoZPMTop = ir.registerIcon("kekztech:LapotronicEnergyUnit3_top");
         iconLapoUVSide = ir.registerIcon("kekztech:LapotronicEnergyUnit4_side");
         iconLapoUVTop = ir.registerIcon("kekztech:LapotronicEnergyUnit4_top");
-
         iconUltimateSide = ir.registerIcon("kekztech:UltimateEnergyUnit_side");
         iconUltimateTop = ir.registerIcon("kekztech:UltimateEnergyUnit_top");
         iconUltimateExtremeSide = ir.registerIcon("kekztech:ReallyUltimateEnergyUnit_side");
