@@ -27,6 +27,7 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.StatCollector;
+import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.FluidStack;
@@ -296,26 +297,27 @@ public abstract class MetaPipeEntity extends CommonMetaTileEntity implements ICo
         if (rte == null) return false;
 
         final byte aConnections = rte.getConnections();
+        final IBlockAccess world = ctx.getBlockAccess();
         final float thickness = getThickness();
         if (thickness >= 1) {
-            ctx.renderNegativeYFacing(rte.getTextureCovered(DOWN));
-            ctx.renderPositiveYFacing(rte.getTextureCovered(UP));
-            ctx.renderNegativeZFacing(rte.getTextureCovered(NORTH));
-            ctx.renderPositiveZFacing(rte.getTextureCovered(SOUTH));
-            ctx.renderNegativeXFacing(rte.getTextureCovered(WEST));
-            ctx.renderPositiveXFacing(rte.getTextureCovered(EAST));
+            ctx.renderNegativeYFacing(rte.getTextureCovered(DOWN, world));
+            ctx.renderPositiveYFacing(rte.getTextureCovered(UP, world));
+            ctx.renderNegativeZFacing(rte.getTextureCovered(NORTH, world));
+            ctx.renderPositiveZFacing(rte.getTextureCovered(SOUTH, world));
+            ctx.renderNegativeXFacing(rte.getTextureCovered(WEST, world));
+            ctx.renderPositiveXFacing(rte.getTextureCovered(EAST, world));
             return true;
         }
         // Range of block occupied by pipe
         final float pipeMin = (BLOCK_MAX - thickness) / 2.0F;
         final float pipeMax = BLOCK_MAX - pipeMin;
 
-        final ITexture[] textureUp = rte.getTextureUncovered(UP);
-        final ITexture[] textureDown = rte.getTextureUncovered(DOWN);
-        final ITexture[] textureNorth = rte.getTextureUncovered(NORTH);
-        final ITexture[] textureSouth = rte.getTextureUncovered(SOUTH);
-        final ITexture[] textureWest = rte.getTextureUncovered(WEST);
-        final ITexture[] textureEast = rte.getTextureUncovered(EAST);
+        final ITexture[] textureUp = rte.getTextureUncovered(UP, world);
+        final ITexture[] textureDown = rte.getTextureUncovered(DOWN, world);
+        final ITexture[] textureNorth = rte.getTextureUncovered(NORTH, world);
+        final ITexture[] textureSouth = rte.getTextureUncovered(SOUTH, world);
+        final ITexture[] textureWest = rte.getTextureUncovered(WEST, world);
+        final ITexture[] textureEast = rte.getTextureUncovered(EAST, world);
 
         final RenderBlocks renderBlocks = ctx.getRenderBlocks();
         switch (aConnections) {

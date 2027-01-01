@@ -24,6 +24,7 @@ import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.ChatStyle;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
+import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.Fluid;
@@ -879,34 +880,54 @@ public class BaseMetaPipeEntity extends CommonBaseMetaTileEntity
 
     @Override
     public ITexture[] getTextureCovered(ForgeDirection side) {
+        return withCoverTexture(side, getTextureUncovered(side));
+    }
+
+    /// Same as [#getTextureUncovered(ForgeDirection, IBlockAccess)], with the texture of any cover on `side` on top.
+    public ITexture[] getTextureCovered(ForgeDirection side, IBlockAccess world) {
+        return withCoverTexture(side, getTextureUncovered(side, world));
+    }
+
+    private ITexture[] withCoverTexture(ForgeDirection side, ITexture[] textureUncovered) {
         final ITexture coverTexture = getCoverTexture(side);
-        final ITexture[] textureUncovered = getTextureUncovered(side);
-        final ITexture[] textureCovered;
-        if (coverTexture != null) {
-            textureCovered = Arrays.copyOf(textureUncovered, textureUncovered.length + 1);
-            textureCovered[textureUncovered.length] = coverTexture;
-            return textureCovered;
-        } else {
-            return textureUncovered;
-        }
+        if (coverTexture == null) return textureUncovered;
+        final ITexture[] textureCovered = Arrays.copyOf(textureUncovered, textureUncovered.length + 1);
+        textureCovered[textureUncovered.length] = coverTexture;
+        return textureCovered;
     }
 
     @Override
     public ITexture[] getTextureUncovered(ForgeDirection sideDirection) {
         if (!hasValidMetaTileEntity()) return Textures.BlockIcons.ERROR_RENDERING;
-        return faceTexture(sideDirection, (mConnections & sideDirection.flag) != 0);
+        return faceTexture(sideDirection, mConnections, (mConnections & sideDirection.flag) != 0);
+    }
+
+    /// Returns the texture of the face toward `side`. A face joined to another pipe draws the side texture of a pipe
+    /// with no connections instead of its open end.
+    public ITexture[] getTextureUncovered(ForgeDirection side, IBlockAccess world) {
+        if (!hasValidMetaTileEntity() || !isJoinedToPipe(side, world)) return getTextureUncovered(side);
+        return faceTexture(side, IConnectable.NO_CONNECTION, false);
+    }
+
+    /// Whether this pipe and the pipe next to it on `side` connect to each other. Reads the neighbor from `world`, as
+    /// [#getTileEntityAtSide] is not safe on chunk render threads.
+    private boolean isJoinedToPipe(ForgeDirection side, IBlockAccess world) {
+        if ((mConnections & side.flag) == 0) return false;
+        final TileEntity neighbor = world
+            .getTileEntity(xCoord + side.offsetX, yCoord + side.offsetY, zCoord + side.offsetZ);
+        return neighbor instanceof BaseMetaPipeEntity pipe && (pipe.mConnections & side.getOpposite().flag) != 0;
     }
 
     /// Returns the texture of a face toward `side` drawn as an unconnected face, whether or not the pipe connects
     /// there. The sides of a junction's arms draw this texture.
     public ITexture[] getTextureUnconnected(ForgeDirection side) {
         if (!hasValidMetaTileEntity()) return Textures.BlockIcons.ERROR_RENDERING;
-        return faceTexture(side, false);
+        return faceTexture(side, mConnections, false);
     }
 
-    private ITexture[] faceTexture(ForgeDirection side, boolean connected) {
+    private ITexture[] faceTexture(ForgeDirection side, int connections, boolean connected) {
         return mMetaTileEntity
-            .getTexture(this, side, mConnections, getColorization(), connected, getOutputRedstoneSignal(side) > 0);
+            .getTexture(this, side, connections, getColorization(), connected, getOutputRedstoneSignal(side) > 0);
     }
 
     @Override
