@@ -29,6 +29,8 @@ public class AugmentBuilder extends ArmorPartBuilder<AugmentBuilder> {
 
     @SuppressWarnings("unchecked")
     private final Supplier<IIcon>[] textureSuppliers = new Supplier[4];
+    private final AugmentIconSlot[] iconSlots = new AugmentIconSlot[4];
+    private final int[] iconPriorities = new int[4];
 
     public AugmentBuilder setCategory(AugmentCategory category) {
         onMutated();
@@ -53,6 +55,22 @@ public class AugmentBuilder extends ArmorPartBuilder<AugmentBuilder> {
         onMutated();
         this.textureSuppliers[type.ordinal()] = specificSupplier;
         return this;
+    }
+
+    public AugmentBuilder setTexture(ArmorType type, Supplier<IIcon> specificSupplier, AugmentIconSlot slot,
+        int priority) {
+        setTexture(type, specificSupplier);
+        this.iconSlots[type.ordinal()] = slot;
+        this.iconPriorities[type.ordinal()] = priority;
+        return this;
+    }
+
+    public AugmentIconSlot getIconSlot(ArmorType armorType) {
+        return this.iconSlots[armorType.ordinal()];
+    }
+
+    public int getIconPriority(ArmorType armorType) {
+        return this.iconPriorities[armorType.ordinal()];
     }
 
     public IIcon getTexture(ArmorType armorType) {
