@@ -40,6 +40,7 @@ public class ExoticEnergyInputHelper {
             tHatch.getBaseMetaTileEntity()
                 .decreaseStoredEnergyUnits(tDrain, false);
             aEU -= tDrain;
+            if (aEU <= 0) return true;
         }
         return aEU <= 0;
     }
