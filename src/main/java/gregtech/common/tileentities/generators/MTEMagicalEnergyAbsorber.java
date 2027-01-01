@@ -318,6 +318,7 @@ public class MTEMagicalEnergyAbsorber extends MTEBasicGenerator implements Magic
     @Override
     public void onPostTick(IGregTechTileEntity aBaseMetaTileEntity, long aTick) {
         if (!aBaseMetaTileEntity.isServerSide()) return;
+        updateActiveState(aBaseMetaTileEntity, aTick);
         if (!aBaseMetaTileEntity.isAllowedToWork()) return;
         if ((aBaseMetaTileEntity.getUniversalEnergyStored() >= aBaseMetaTileEntity.getEUCapacity())) return;
 
@@ -344,9 +345,6 @@ public class MTEMagicalEnergyAbsorber extends MTEBasicGenerator implements Magic
                 mNextGenerateTickRate = 20;
             }
             aBaseMetaTileEntity.increaseStoredEnergyUnits(tGeneratedEU, true);
-            aBaseMetaTileEntity.setActive(
-                aBaseMetaTileEntity.isAllowedToWork()
-                    && aBaseMetaTileEntity.getUniversalEnergyStored() >= maxEUOutput() + getMinimumStoredEU());
         }
     }
 
