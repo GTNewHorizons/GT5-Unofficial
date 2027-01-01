@@ -3,8 +3,14 @@ package gregtech.common.tileentities.machines.basic;
 import static gregtech.api.enums.GTValues.V;
 import static gregtech.api.enums.Textures.BlockIcons.*;
 
+import java.util.Collections;
+import java.util.List;
+
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.AxisAlignedBB;
+import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import gregtech.GTMod;
@@ -15,11 +21,18 @@ import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTETieredMachineBlock;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.util.GTSplit;
+import gregtech.api.util.GTUtility;
+import gregtech.common.misc.WorkAreaChunk;
+import gregtech.common.misc.workarea.IWorkAreaProvider;
+import gregtech.common.misc.workarea.WorkAreaProviderRegistry;
 
 @IMetaTileEntity.SkipGenerateDescription
-public class MTEMagLevPylon extends MTETieredMachineBlock {
+public class MTEMagLevPylon extends MTETieredMachineBlock implements IWorkAreaProvider {
 
     private final static int BASE_PYLON_RANGE = 16;
+
+    /** Client only, shared by all pylons */
+    private static boolean showRanges = false;
 
     private final int poweredRange = getPylonRange(mTier, true);
     private final int unpoweredRange = getPylonRange(mTier, false);
@@ -51,7 +64,11 @@ public class MTEMagLevPylon extends MTETieredMachineBlock {
     // Tether range is determined if the machine has enough EU
     @Override
     public void onPostTick(IGregTechTileEntity mte, long tick) {
-        if (!mte.isServerSide()) return;
+        if (!mte.isServerSide()) {
+            // The renderer drops hidden providers itself
+            if (showRanges) WorkAreaProviderRegistry.setActive(this, true);
+            return;
+        }
         if (mte.isAllowedToWork()) {
             boolean playerConnected = hasPlayerConnected();
             mte.setActive(playerConnected);
@@ -89,7 +106,68 @@ public class MTEMagLevPylon extends MTETieredMachineBlock {
         if (this.getBaseMetaTileEntity()
             .isServerSide()) {
             GTMod.proxy.tetherManager.unregisterPylon(getBaseMetaTileEntity());
+        } else {
+            WorkAreaProviderRegistry.unregister(this);
         }
+    }
+
+    @Override
+    public boolean onRightclick(IGregTechTileEntity baseMetaTileEntity, EntityPlayer player) {
+        if (player.getHeldItem() != null) return false;
+        if (baseMetaTileEntity.isClientSide()) toggleRanges(player);
+        return true;
+    }
+
+    private static void toggleRanges(EntityPlayer player) {
+        showRanges = !showRanges;
+        GTUtility.sendChatTrans(player, showRanges ? "GT5U.maglevPylon.range_shown" : "GT5U.maglevPylon.range_hidden");
+    }
+
+    @Override
+    public byte getUpdateData() {
+        return (byte) Math.max(0, range);
+    }
+
+    @Override
+    public void onValueUpdate(byte value) {
+        range = value;
+    }
+
+    @Override
+    public boolean isWorkAreaShown() {
+        return showRanges;
+    }
+
+    @Override
+    public World getWorkAreaWorld() {
+        IGregTechTileEntity base = getBaseMetaTileEntity();
+        return base == null ? null : base.getWorld();
+    }
+
+    @Override
+    public AxisAlignedBB getWorkAreaAABB() {
+        if (range <= 0) return null;
+        IGregTechTileEntity base = getBaseMetaTileEntity();
+        int x = base.getXCoord();
+        int y = base.getYCoord();
+        int z = base.getZCoord();
+        return AxisAlignedBB
+            .getBoundingBox(x - range, y - range, z - range, x + range + 1, y + range + 1, z + range + 1);
+    }
+
+    @Override
+    public boolean shouldRenderWorkAreaChunkNumbers() {
+        return false;
+    }
+
+    @Override
+    public List<WorkAreaChunk> getWorkAreaChunksInWorkOrder() {
+        return Collections.emptyList();
+    }
+
+    @Override
+    public int getCurrentWorkAreaOrder() {
+        return 0;
     }
 
     @Override

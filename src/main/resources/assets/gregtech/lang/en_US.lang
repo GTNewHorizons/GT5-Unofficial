@@ -976,7 +976,7 @@ gt.blockmachines.basicmachine.macerator.tier.12.name=Epic Shape Eliminator IV
 gt.blockmachines.basicmachine.maglev.tier.02.name=Advanced MagLev Pylon
 gt.blockmachines.basicmachine.maglev.tier.03.name=Advanced MagLev Pylon II
 gt.blockmachines.basicmachine.maglev.tier.04.name=Advanced MagLev Pylon III
-gt.blockmachines.basicmachine.maglev.tooltip=Grants creative flight to everyone wearing a MagLev Harness in range.\nRange is a cube centered on the pylon.\nUnpowered Range: §f%s blocks\nPowered Range: §f%s blocks (§a%s EU/t§f)\nOnly consumes power while any players are tethered.
+gt.blockmachines.basicmachine.maglev.tooltip=Grants creative flight to everyone wearing a MagLev Harness in range.\nRange is a cube centered on the pylon.\nUnpowered Range: §f%s blocks\nPowered Range: §f%s blocks (§a%s EU/t§f)\nOnly consumes power while any players are tethered.\nRight-click with an empty hand to show/hide the range of all nearby pylons
 gt.blockmachines.basicmachine.massfab.tier.01.name=Basic Mass Fabricator
 gt.blockmachines.basicmachine.massfab.tier.02.name=Advanced Mass Fabricator
 gt.blockmachines.basicmachine.massfab.tier.03.name=Advanced Mass Fabricator II
@@ -1869,6 +1869,8 @@ GT5U.power_goggles_config.text_good_tooltip=Affects Text and Power Chart color w
 
 GT5U.maglevHarness.tooltip=Grants creative flight while in range of a MagLev Pylon
 GT5U.maglevHarness.pylons=§9YOU MUST CONSTRUCT ADDITIONAL PYLONS!
+GT5U.maglevPylon.range_shown=Showing MagLev Pylon ranges
+GT5U.maglevPylon.range_hidden=Hiding MagLev Pylon ranges
 
 GT5U.autoplace.error.no_hatch=§cSuggested to place hatch §4%s§c but none was found
 GT5U.autoplace.error.no_placeable=§cNothing found to place (use gt_hatch 1 to suggest hatches)
