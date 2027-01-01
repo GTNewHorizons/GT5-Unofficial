@@ -235,35 +235,25 @@ public class MTEHatchInputME extends MTEHatchInput implements IPowerChannelState
 
             if (curr.getStackSize() < minAutoPullAmount) continue;
 
-            Slot oldSlot = slots[index];
-            FluidStack oldStack = null;
-            if (oldSlot != null && oldSlot.extracted != null) oldStack = oldSlot.extracted.copy();
-
-            setSlotConfig(index, GTUtility.copyAmount(1, curr.getFluidStack()));
-
-            Slot newSlot = slots[index];
-            FluidStack newStack = null;
-            if (newSlot != null) {
-                newSlot.extracted = newStack = curr.getFluidStack();
-                newSlot.extractedAmount = newSlot.extracted.amount;
-            }
-            boolean sametype = GTUtility.areFluidsEqual(oldStack, newStack);
-            if (newStack != null) {
-                // lower amount/disappearance is not considered 'new fluids'
-                if (sametype) {
-                    if (newStack.amount > oldStack.amount) {
-                        justHadNewFluids = true; // same type, higher amount
-                    }
-                } else {
-                    justHadNewFluids = true; // different type
-                }
-            }
-            if (!((oldStack == null && newStack == null) || sametype)) {
+            Slot slot = slots[index];
+            FluidStack newStack = curr.getFluidStack();
+            // lower amount/disappearance is not considered 'new fluids'
+            if (slot == null || !GTUtility.areFluidsEqual(slot.config, newStack)) {
+                slots[index] = slot = new Slot(GTUtility.copyAmount(1, newStack));
                 configChanged = true;
+                justHadNewFluids = true; // different type
+            } else if (slot.extracted == null || newStack.amount > slot.extracted.amount) {
+                justHadNewFluids = true; // same type, higher amount
             }
+            slot.extracted = newStack;
+            slot.extractedAmount = newStack.amount;
             index++;
         }
-        Arrays.fill(slots, index, slots.length, null);
+        for (int i = index; i < slots.length; i++) {
+            if (slots[i] == null) continue;
+            slots[i] = null;
+            configChanged = true;
+        }
         if (configChanged) configureWatchers();
     }
 
