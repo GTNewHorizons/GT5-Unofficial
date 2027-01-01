@@ -129,6 +129,11 @@ public class MTELargeNeutralizationEngine extends MTEEnhancedMultiBlockBase<MTEL
     private int robotArmTier;
     private int robotArmAmount;
     public int residueCapacity;
+    /**
+     * Whenever this is at 0, robot arms get used and the timer ticks back up to 1200. Every tick that a robot arm is
+     * used, this timer decreases by 1
+     */
+    private int robotArmTicksTimer = 0;
 
     // random number generation
     private int randomFactor;
@@ -497,6 +502,7 @@ public class MTELargeNeutralizationEngine extends MTEEnhancedMultiBlockBase<MTEL
         aNBT.setInteger("robotArmTier", robotArmTier);
         aNBT.setInteger("robotArmAmount", robotArmAmount);
         aNBT.setInteger("residueCapacity", residueCapacity);
+        aNBT.setInteger("robotArmTicksTimer", robotArmTicksTimer);
     }
 
     @Override
@@ -520,6 +526,7 @@ public class MTELargeNeutralizationEngine extends MTEEnhancedMultiBlockBase<MTEL
         robotArmTier = aNBT.getInteger("robotArmTier");
         robotArmAmount = aNBT.getInteger("robotArmAmount");
         residueCapacity = aNBT.getInteger("residueCapacity");
+        robotArmTicksTimer = aNBT.getInteger("robotArmTicksTimer");
     }
 
     @Override
@@ -607,11 +614,21 @@ public class MTELargeNeutralizationEngine extends MTEEnhancedMultiBlockBase<MTEL
         if (robotArmTier != -1) {
             int amount = Math.min(robotArmAmount, ROBOT_ARM_AMOUNT_FOR_DECAY_BOOST);
             this.robotArmDecayBoost = (float) (getRobotArmDecayBoost(robotArmTier) * Math.sqrt(amount));
-            if (getBaseMetaTileEntity().getWorld()
-                .getTotalWorldTime() % MINUTES == 0) {
+            if (robotArmTicksTimer <= 0) {
                 int random = getBaseMetaTileEntity().getRandomNumber(45 * (2 + robotArmTier));
                 ItemStack robotArmItemStack = ItemList.ROBOT_ARMS[robotArmTier].get(1);
                 if (random < amount) depleteInput(robotArmItemStack);
+                robotArmTicksTimer = MINUTES;
+            }
+            // If the machine is active, toxic residue is
+            // increasing so robot arms are being used.
+            // Additionally, if there is toxic residue (even if
+            // the machine is inactive), then the
+            // robot arms are being used to remove the residue. In
+            // either case, the timer should
+            // count down.
+            if (getBaseMetaTileEntity().isActive() || this.toxicResidue > 0) {
+                robotArmTicksTimer--;
             }
         } else {
             this.robotArmDecayBoost = 1;
