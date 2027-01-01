@@ -100,6 +100,7 @@ import appeng.core.AppEng;
 import appeng.core.sync.GuiBridge;
 import appeng.helpers.ICustomNameObject;
 import appeng.items.misc.ItemEncodedPattern;
+import appeng.items.misc.ItemTunnelPattern;
 import appeng.items.tools.quartz.ToolQuartzCuttingKnife;
 import appeng.me.GridAccessException;
 import appeng.me.cache.CraftingGridCache;
@@ -255,6 +256,35 @@ public class MTEHatchCraftingInputME extends MTEHatchInputBus implements IPowerC
         @Nullable
         public ICraftingPatternDetails getPatternDetails() {
             return patternDetails;
+        }
+
+        /**
+         * True if {@link #getPatternInputs()} depends only on the pattern and the shared items. Tunnel patterns are
+         * expanded from what the grid knows at that moment, and without a grid they are not expanded at all.
+         */
+        public boolean hasStableInputs() {
+            if (!(this.parentMTE instanceof MTEHatchCraftingInputME crib) || patternDetails == null) return false;
+            try {
+                crib.getProxy()
+                    .getGrid();
+            } catch (GridAccessException e) {
+                return false;
+            }
+            for (IAEStack<?> input : patternDetails.getAEInputs()) {
+                if (input instanceof IAEItemStack item && ItemTunnelPattern.isTunnelPattern(item.getItemStack())) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        public long getSharedItemsSignature() {
+            final MTEHatchCraftingInputME crib = (MTEHatchCraftingInputME) this.parentMTE;
+            long h = mixItemStackSignature(1, crib.mInventory[SLOT_CIRCUIT]);
+            for (int i = SLOT_MANUAL_START; i < SLOT_MANUAL_START + SLOT_MANUAL_SIZE; i++) {
+                h = mixItemStackSignature(h, crib.mInventory[i]);
+            }
+            return h;
         }
 
         @Override
@@ -1143,6 +1173,15 @@ public class MTEHatchCraftingInputME extends MTEHatchInputBus implements IPowerC
             patternDetailsPatternSlotMap.put(patternSlot.getPatternDetails(), patternSlot);
         }
         needPatternSync = true;
+    }
+
+    /** Folds everything recipe matching can see of a stack, including its size, into {@code h}. */
+    public static long mixItemStackSignature(long h, ItemStack stack) {
+        if (stack == null) return h * 1099511628211L + 1;
+        h = h * 1099511628211L + System.identityHashCode(stack.getItem());
+        h = h * 1099511628211L + stack.getItemDamage();
+        h = h * 1099511628211L + stack.stackSize;
+        return h * 1099511628211L + (stack.stackTagCompound != null ? stack.stackTagCompound.hashCode() : 0);
     }
 
     @Override

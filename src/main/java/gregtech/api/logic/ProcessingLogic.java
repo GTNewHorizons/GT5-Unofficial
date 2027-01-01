@@ -1,5 +1,6 @@
 package gregtech.api.logic;
 
+import java.lang.reflect.Method;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
@@ -26,6 +27,7 @@ import gregtech.api.util.GTRecipe;
 import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.ParallelHelper;
 import gregtech.common.tileentities.machines.IDualInputInventoryWithPattern;
+import gregtech.common.tileentities.machines.MTEHatchCraftingInputME;
 
 /**
  * Logic class to calculate result of recipe check from inputs, based on recipemap.
@@ -82,6 +84,28 @@ public class ProcessingLogic {
      * It will also be fully cleared when the {@link #getCurrentRecipeMap()} is not same to the last.
      */
     protected WeakHashMap<IDualInputInventoryWithPattern, Set<GTRecipe>> dualInvWithPatternToRecipeCache = new WeakHashMap<>();
+
+    // Subclasses that change how pattern inputs are matched may depend on state the signature does not cover
+    private static final ClassValue<Boolean> CAN_CACHE_EMPTY_PATTERN = new ClassValue<>() {
+
+        @Override
+        protected Boolean computeValue(Class<?> type) {
+            for (Class<?> c = type; c != null && c != ProcessingLogic.class; c = c.getSuperclass()) {
+                for (Method method : c.getDeclaredMethods()) {
+                    if (method.getName()
+                        .equals("prepareCatalyst")
+                        || method.getName()
+                            .equals("findRecipeMatches")) {
+                        return Boolean.FALSE;
+                    }
+                }
+            }
+            return Boolean.TRUE;
+        }
+    };
+
+    /** Pattern slots with no matching recipe, mapped to the shared items and special slot that gave that answer. */
+    private final WeakHashMap<IDualInputInventoryWithPattern, Long> emptyPatternCache = new WeakHashMap<>();
 
     public ProcessingLogic() {}
 
@@ -156,6 +180,16 @@ public class ProcessingLogic {
             return true;
         }
 
+        Long emptySignature = null;
+        if (CAN_CACHE_EMPTY_PATTERN.get(getClass()) && inv instanceof MTEHatchCraftingInputME.PatternSlot<?>slot
+            && slot.hasStableInputs()) {
+            emptySignature = slot.getSharedItemsSignature() * 31
+                + MTEHatchCraftingInputME.mixItemStackSignature(0, specialSlotItem);
+            if (emptySignature.equals(emptyPatternCache.get(inv))) {
+                return false;
+            }
+        }
+
         // get recipes from the pattern
         GTDualInputPattern inputs = inv.getPatternInputs();
         setInputItems(prepareCatalyst(inputs.inputItems));
@@ -171,12 +205,14 @@ public class ProcessingLogic {
             activeDualInv = inv;
             return true;
         } else {
+            if (emptySignature != null) emptyPatternCache.put(inv, emptySignature);
             return false;
         }
     }
 
     public void removeInventoryRecipeCache(IDualInputInventoryWithPattern inv) {
         dualInvWithPatternToRecipeCache.remove(inv);
+        emptyPatternCache.remove(inv);
     }
 
     /**
@@ -371,6 +407,7 @@ public class ProcessingLogic {
         if (lastRecipeMap != recipeMap) {
             if (lastRecipeMap != null) {
                 dualInvWithPatternToRecipeCache.clear();
+                emptyPatternCache.clear();
             }
             lastRecipe = null;
             lastRecipeMap = recipeMap;
