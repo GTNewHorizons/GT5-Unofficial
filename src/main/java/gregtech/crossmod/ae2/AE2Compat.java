@@ -3,10 +3,10 @@ package gregtech.crossmod.ae2;
 import static gregtech.api.enums.Mods.Avaritia;
 import static gregtech.api.enums.Mods.BloodArsenal;
 import static gregtech.api.enums.Mods.BloodMagic;
-import static gregtech.api.enums.Mods.ExtraUtilities;
 import static gregtech.api.enums.Mods.ForbiddenMagic;
 import static gregtech.api.enums.Mods.NewHorizonsCoreMod;
 import static gregtech.api.enums.Mods.TwilightForest;
+import static gregtech.api.enums.Mods.UtilitiesInExcess;
 import static gregtech.api.util.GTModHandler.getModItem;
 import static gregtech.api.util.GTRecipeBuilder.WILDCARD;
 import static gtPlusPlus.xmod.gregtech.api.enums.GregtechItemList.Laser_Lens_Special;
@@ -144,8 +144,9 @@ public final class AE2Compat {
             registry.register(getModItem(TwilightForest.ID, "item.trophy", 1, WILDCARD));
         }
 
-        if (ExtraUtilities.isModLoaded()) {
-            registry.register(getModItem(ExtraUtilities.ID, "divisionSigil"));
+        if (UtilitiesInExcess.isModLoaded()) {
+            registry.register(getModItem(UtilitiesInExcess.ID, "inversion_sigil_active"));
+            registry.register(getModItem(UtilitiesInExcess.ID, "pseudo_reversion_sigil"));
         }
 
     }

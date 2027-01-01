@@ -135,7 +135,7 @@ public class ProcessingBlock implements gregtech.api.interfaces.IOreRecipeRegist
         .put(Materials.Thaumium, INGOT_RECIPE_REMOVAL)
         .put(Materials.Tin, INGOT_RECIPE_REMOVAL)
         .put(Materials.Topaz, GEM_RECIPE_REMOVAL)
-        .put(Materials.Unstable, INGOT_RECIPE_REMOVAL)
+        .put(Materials.Inverted, INGOT_RECIPE_REMOVAL)
         .put(Materials.VibrantAlloy, INGOT_RECIPE_REMOVAL)
         .put(Materials.VividAlloy, INGOT_RECIPE_REMOVAL)
         .put(Materials.Void, INGOT_RECIPE_REMOVAL)
