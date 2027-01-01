@@ -47,9 +47,9 @@ public class MTEHatchWirelessDynamoMulti extends MTEHatchDynamoMulti implements 
     @Override
     public void loadNBTData(NBTTagCompound aNBT) {
         super.loadNBTData(aNBT);
-        int savedAmperes = aNBT.getInteger("amperes");
-        if (savedAmperes != 0) {
-            Amperes = savedAmperes;
+        // Only saved when it isn't the maximum
+        if (aNBT.hasKey("amperes")) {
+            Amperes = Math.clamp(aNBT.getInteger("amperes"), 0, maxAmperes);
         }
     }
 

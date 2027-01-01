@@ -273,6 +273,8 @@ public class MTECircuitAssemblyLine extends MTEEnhancedMultiBlockBase<MTECircuit
             length = aNBT.getInteger(LENGTH_KEY);
         }
         super.loadNBTData(aNBT);
+        // There are only these two modes
+        machineMode = Math.clamp(machineMode, MACHINEMODE_CAL, MACHINEMODE_ASSEMBLER);
     }
 
     @Override

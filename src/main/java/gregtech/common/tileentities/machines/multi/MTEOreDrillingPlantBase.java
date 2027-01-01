@@ -168,7 +168,7 @@ public abstract class MTEOreDrillingPlantBase extends MTEDrillerBase implements 
         super.loadNBTData(aNBT);
 
         if (aNBT.hasKey(NBT_CHUNK_RADIUS_CONFIG)) {
-            chunkRadiusConfig = aNBT.getInteger(NBT_CHUNK_RADIUS_CONFIG);
+            setChunkRadiusConfig(aNBT.getInteger(NBT_CHUNK_RADIUS_CONFIG));
         }
 
         if (aNBT.hasKey(NBT_SHOW_WORK_AREA)) {
@@ -567,7 +567,7 @@ public abstract class MTEOreDrillingPlantBase extends MTEDrillerBase implements 
     }
 
     public void setChunkRadiusConfig(int val) {
-        chunkRadiusConfig = val;
+        chunkRadiusConfig = Math.clamp(val, 1, getRadiusInChunks());
     }
 
     public boolean isReplaceWithCobblestone() {
