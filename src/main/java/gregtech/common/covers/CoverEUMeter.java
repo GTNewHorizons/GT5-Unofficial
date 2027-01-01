@@ -218,7 +218,17 @@ public class CoverEUMeter extends Cover implements Invertable {
 
     @Override
     public int getMinimumTickRate() {
+        return 1;
+    }
+
+    @Override
+    public int getDefaultTickRate() {
         return 20;
+    }
+
+    @Override
+    protected int getLegacyTickRateOffset() {
+        return 20 - getMinimumTickRate();
     }
     // endregion
 

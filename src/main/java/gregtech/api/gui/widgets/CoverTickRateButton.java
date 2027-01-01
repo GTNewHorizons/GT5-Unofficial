@@ -1,7 +1,6 @@
 package gregtech.api.gui.widgets;
 
 import static gregtech.api.gui.modularui.GTUITextures.OVERLAY_BUTTON_HOURGLASS;
-import static gregtech.common.covers.Cover.MAX_TICK_RATE_ADDITION;
 
 import java.util.List;
 
@@ -64,7 +63,7 @@ public class CoverTickRateButton extends ButtonWidget {
 
         if (tickRateAddition == 0) {
             boundsNotification = StatCollector.translateToLocal("gt.cover.info.button.bounds_notification.minimum");
-        } else if (tickRateAddition >= MAX_TICK_RATE_ADDITION - 1) {
+        } else if (tickRateAddition >= cover.getMaxTickRateAddition() - 1) {
             // Clamping can make tickRateAddition approach but never actually equal MAX_ADDITION, so we need this
             // adjustment.
             boundsNotification = StatCollector.translateToLocal("gt.cover.info.button.bounds_notification.maximum");
