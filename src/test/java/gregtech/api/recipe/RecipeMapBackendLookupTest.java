@@ -4,6 +4,7 @@ import static gregtech.api.enums.OrePrefixes.circuit;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -853,6 +854,100 @@ class RecipeMapBackendLookupTest {
 
         assertDoesNotThrow(
             () -> RecipeLookupValidator.validateLookup("gt.recipe.lookup.test.alt_representative", backend));
+    }
+
+    @Test
+    void explicitAlternativeInputsMatchAndConsumeNonFirstVariant() {
+        ensureMinecraftStackComparisonItem();
+        RecipeMapBackend backend = new NoOreDictLookupBackend();
+        RecipeCategory category = allocate(RECIPE_CATEGORY_CONSTRUCTOR);
+        Item oreOverworld = item("alt.explicit.ore_overworld");
+        Item oreMars = item("alt.explicit.ore_mars");
+        Item oreMoon = item("alt.explicit.ore_moon");
+        Item oreUnrelated = item("alt.explicit.ore_unrelated");
+        Item millingBall = item("alt.explicit.milling_ball");
+        Item circuit = item("alt.explicit.circuit");
+        Item output = item("alt.explicit.milled_output");
+
+        GTRecipe.GTRecipe_WithAlt recipe = recipeWithAlt(
+            new ItemStack[] { new ItemStack(oreOverworld, 16, 0), new ItemStack(millingBall, 0, 0),
+                new ItemStack(circuit, 0, 10) },
+            new FluidStack[0],
+            output,
+            category);
+        recipe.mOreDictAlt = new ItemStack[][] {
+            { new ItemStack(oreOverworld, 16, 0), new ItemStack(oreMars, 16, 0), new ItemStack(oreMoon, 16, 0) },
+            { new ItemStack(millingBall, 0, 0) } };
+        recipe.mOreDictIds = new int[] { -1, -1 };
+
+        backend.compileRecipe(recipe);
+
+        // Non-first alternative variant must be found via lookup and consumed properly
+        ItemStack marsInput = new ItemStack(oreMars, 20, 0);
+        ItemStack ballInput = new ItemStack(millingBall, 1, 0);
+        ItemStack circuitInput = new ItemStack(circuit, 0, 10);
+
+        GTRecipe found = backend
+            .matchRecipeStream(
+                new ItemStack[] { marsInput, ballInput, circuitInput },
+                new FluidStack[0],
+                null,
+                null,
+                false,
+                false,
+                false)
+            .findFirst()
+            .orElse(null);
+        assertSame(recipe, found);
+        assertTrue(recipe.isRecipeInputEqual(true, false, null, marsInput, ballInput, circuitInput));
+        assertEquals(4, marsInput.stackSize);
+
+        // Mixing multiple alternative variants in the same input bus must satisfy the requirement
+        ItemStack mixedMars = new ItemStack(oreMars, 8, 0);
+        ItemStack mixedMoon = new ItemStack(oreMoon, 8, 0);
+        assertEquals(
+            1.0,
+            recipe.maxParallelCalculatedByInputs(4, null, mixedMars, mixedMoon, ballInput, circuitInput),
+            1e-9);
+        assertTrue(recipe.isRecipeInputEqual(true, false, null, mixedMars, mixedMoon, ballInput, circuitInput));
+        assertEquals(0, mixedMars.stackSize);
+        assertEquals(0, mixedMoon.stackSize);
+
+        // Unrelated item must not match
+        ItemStack unrelatedInput = new ItemStack(oreUnrelated, 16, 0);
+        assertNull(
+            backend
+                .matchRecipeStream(
+                    new ItemStack[] { unrelatedInput, ballInput, circuitInput },
+                    new FluidStack[0],
+                    null,
+                    null,
+                    false,
+                    false,
+                    false)
+                .findFirst()
+                .orElse(null));
+        assertFalse(recipe.isRecipeInputEqual(false, false, null, unrelatedInput, ballInput, circuitInput));
+    }
+
+    @Test
+    void overlappingAlternativeAndRegularSlotsRequireCombinedAmount() {
+        ensureMinecraftStackComparisonItem();
+        RecipeCategory category = allocate(RECIPE_CATEGORY_CONSTRUCTOR);
+        Item altA = item("alt.overlap.a");
+        Item altB = item("alt.overlap.b");
+
+        GTRecipe.GTRecipe_WithAlt recipe = recipeWithAlt(
+            new ItemStack[] { new ItemStack(altA, 1, 0), new ItemStack(altA, 1, 0) },
+            new FluidStack[0],
+            item("alt.overlap.output"),
+            category);
+        recipe.mOreDictAlt = new ItemStack[][] { { new ItemStack(altA, 1, 0), new ItemStack(altB, 1, 0) },
+            { new ItemStack(altA, 1, 0) } };
+        recipe.mOreDictIds = new int[] { -1, -1 };
+
+        assertFalse(recipe.isRecipeInputEqual(false, false, null, new ItemStack(altA, 1, 0)));
+        assertTrue(recipe.isRecipeInputEqual(false, false, null, new ItemStack(altA, 2, 0)));
     }
 
     @Test
