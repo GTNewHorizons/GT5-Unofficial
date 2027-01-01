@@ -261,7 +261,7 @@ public class MTELargeNeutralizationEngine extends MTEEnhancedMultiBlockBase<MTEL
         for (int i = ItemList.ROBOT_ARMS.length - 1; i >= 0; i--) {
             int currentStackSize = 0;
             for (ItemStack storedInput : storedInputs) {
-                if (GTUtility.areStacksEqual(storedInput, ItemList.ROBOT_ARMS[i].get(1L))) {
+                if (GTUtility.areStacksEqual(storedInput, ItemList.ROBOT_ARMS[i].get(1L), true)) {
                     currentStackSize = Math.max(currentStackSize, storedInput.stackSize);
                 }
             }
