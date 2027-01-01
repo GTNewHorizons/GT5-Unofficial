@@ -14,6 +14,7 @@ public class WirelessNetworkManager {
     private WirelessNetworkManager() {}
 
     public static void strongCheckOrAddUser(UUID user_uuid) {
+        if (user_uuid == null) return;
         SpaceProjectManager.checkOrCreateTeam(user_uuid);
         user_uuid = SpaceProjectManager.getLeader(user_uuid);
         if (!GlobalEnergy.containsKey(user_uuid)) {
@@ -27,6 +28,7 @@ public class WirelessNetworkManager {
     // BigIntegers have much slower operations than longs/ints. You should call these methods
     // as infrequently as possible and bulk store values to add to the global map.
     public static boolean addEUToGlobalEnergyMap(UUID user_uuid, BigInteger EU) {
+        if (user_uuid == null) return false;
         // Mark the data as dirty and in need of saving.
         try {
             GlobalEnergyWorldSavedData.INSTANCE.markDirty();
@@ -74,11 +76,13 @@ public class WirelessNetworkManager {
     // ------------------------------------------------------------------------------------
 
     public static BigInteger getUserEU(UUID user_uuid) {
+        if (user_uuid == null) return BigInteger.ZERO;
         return GlobalEnergy.getOrDefault(SpaceProjectManager.getLeader(user_uuid), BigInteger.ZERO);
     }
 
     // This overwrites the EU in the network. Only use this if you are absolutely sure you know what you are doing.
     public static void setUserEU(UUID user_uuid, BigInteger EU) {
+        if (user_uuid == null) return;
         // Mark the data as dirty and in need of saving.
         try {
             GlobalEnergyWorldSavedData.INSTANCE.markDirty();
@@ -100,7 +104,7 @@ public class WirelessNetworkManager {
         // UUID and username of the owner.
         final UUID UUID = machine.getOwnerUuid();
 
-        SpaceProjectManager.checkOrCreateTeam(UUID);
+        strongCheckOrAddUser(UUID);
         return UUID;
     }
 }
