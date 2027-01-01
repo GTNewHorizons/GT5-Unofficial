@@ -8,7 +8,6 @@ A cycle lasts 1 tick; {gold: inputs} are automatically checked every 5 seconds
 An imbalance between {aqua:Antimatter} and {gold:Matter}{red: decreases efficiency!}
 Efficiency formula: Min({aqua:Antimatter}/{gold:Matter}, {gold:Matter}/{aqua:Antimatter})
 Any excess {EU} generated will be {red:voided!}
-Cannot produce more than {green:{var:max_output}} {EU} per cycle
 {hr}
 Energy production formula: {green:{bold:{underline:A}}} * ({aqua:Antimatter} ^ {gold:{bold:{underline:E}}}) {EU}/Cycle
 {green:{bold:{underline:A}}}{green:ntimatter energy} base value: {green:{var:fuel_value}} {EU}/{L}
