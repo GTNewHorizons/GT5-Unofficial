@@ -171,10 +171,10 @@ public final class MTEQuarryGui extends MTEBasicMachineBaseGui<MTEQuarry> {
 
                         @Override
                         protected void onTextChanged() {
-                            // Otherwise clearing the field would immediately put 1 in it
+                            // Parsing empty text would immediately fill the field with 1
                             if (getText().isEmpty()) return;
                             super.onTextChanged();
-                            // The limit may have shortened the text, and deleting past its end throws
+                            // The limit may have shortened the text, and deleting past the end throws
                             handler.clampCursors();
                         }
                     }.name(label)

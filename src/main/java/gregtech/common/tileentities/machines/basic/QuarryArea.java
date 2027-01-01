@@ -2,7 +2,7 @@ package gregtech.common.tileentities.machines.basic;
 
 import net.minecraftforge.common.util.ForgeDirection;
 
-/** A pit next to the controller. Length runs along {@code direction} and width across it. */
+/** Describes a pit next to the controller. Length runs along {@code direction}, width runs across. */
 public record QuarryArea(int width, int length, int depth, ForgeDirection direction) {
 
     public static final int MAX_SIDE = 256;

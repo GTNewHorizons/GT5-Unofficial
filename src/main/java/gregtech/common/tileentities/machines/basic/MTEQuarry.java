@@ -60,12 +60,12 @@ public final class MTEQuarry extends MTEBasicMachine implements IMTERenderer {
     }
 
     private static final int SLOTS = 9;
-    // LV is 0, EV is 3
+    // Bounds tiers count up from LV and stop at EV
     private static final int MAX_BOUNDS_TIER = 3;
     private static final int MAX_SCANS = 64;
     private static final int BLOCK_WORK = 10240;
     private static final int MAX_BLOCKS = 4;
-    // Work detectors divide the maximum by 15, so it must not be smaller than that
+    // Work detectors show no progress when the maximum is below 15
     private static final int PROGRESS_SCALE = 1500;
     private static final String TOOLTIP = "gt.blockmachines.basicmachine.quarry.tooltip";
 
@@ -160,7 +160,7 @@ public final class MTEQuarry extends MTEBasicMachine implements IMTERenderer {
 
     @Override
     public long maxAmperesIn() {
-        // Hold one packet at a time, so the stored EU equals its voltage
+        // Accept one packet at a time, so the stored EU equals the packet voltage
         return getBaseMetaTileEntity() == null || getEUVar() == 0 ? 1 : 0;
     }
 
@@ -260,7 +260,7 @@ public final class MTEQuarry extends MTEBasicMachine implements IMTERenderer {
             && tile.isAllowedToWork()
             && (phase == Phase.RETRACT || getEUVar() > 0 || work >= BLOCK_WORK);
         if (running && (!outputBlocked && !waitingForChunk || tick % 20 == 0)) advance(tile);
-        // Clears the active state because no recipe is running, so set it afterwards
+        // The quarry runs no recipe, so super clears the active state and setActive must come after
         super.onPostTick(tile, tick);
         tile.setActive(running && !outputBlocked && !waitingForChunk && phase != Phase.DONE);
         if (renderDirty && tick % 4 == 0) {
@@ -326,7 +326,7 @@ public final class MTEQuarry extends MTEBasicMachine implements IMTERenderer {
             renderDirty = true;
         }
         if (previouslyBlocked != (outputBlocked || waitingForChunk)) renderDirty = true;
-        // Automatic output runs only after a change, so keep a full inventory trying to export
+        // Automatic output runs only after a change, so a blocked quarry must keep marking itself dirty
         if (cursor != start || renderDirty || outputBlocked) markDirty();
     }
 
