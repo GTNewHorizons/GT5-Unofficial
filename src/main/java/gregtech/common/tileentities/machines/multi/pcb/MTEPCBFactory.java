@@ -47,9 +47,6 @@ import org.jetbrains.annotations.NotNull;
 import com.google.common.collect.ImmutableMap;
 import com.gtnewhorizon.gtnhlib.chat.customcomponents.ChatComponentNumber;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
-import com.gtnewhorizon.structurelib.alignment.enumerable.ExtendedFacing;
-import com.gtnewhorizon.structurelib.alignment.enumerable.Flip;
-import com.gtnewhorizon.structurelib.alignment.enumerable.Rotation;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
@@ -74,7 +71,6 @@ import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.metatileentity.GregTechTileClientEvents;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatch;
-import gregtech.api.metatileentity.implementations.MTEHatchInput;
 import gregtech.api.metatileentity.implementations.MTEHatchNanite;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
@@ -122,10 +118,6 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
     private byte mTier = 1;
     private int mMaxParallel = 0;
     private int casingAmount;
-
-    // for backwards compatibility (upgrades don't need a controller in this mode)
-    private CompatMode compatMode = new CompatMode();
-    private static final String OCUpgradeCompat = "OCUpgradeCompat";
 
     private MTEPCBBioChamber mBioChamber;
     private int mBioChamberX;
@@ -195,14 +187,6 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
                     {" II~II ", "IIIIIII", "IIIIIII", "IIIIIII", "IIIIIII", "IIIIIII", "IIIIIII", "IIIIIII", "IIIIIII", " IIIII "}
                     //spotless:on
                 }))
-        .addShape(
-            OCUpgradeCompat,
-            transpose(
-                new String[][] {
-                    // spotless:off
-                    {"     ", "     ","  L  ","     ","     "}
-                    //spotless:on
-                }))
         .addElement('A', chainAllGlasses())
         .addElement('B', ofBlock(GregTechAPI.sBlockCasings3, 10))
         .addElement('C', ofBlock(GregTechAPI.sBlockCasings8, 11))
@@ -228,10 +212,6 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
                         MTEPCBFactory::onCasingAdded,
                         Casings.RadiationProofPhotolithographicFrameworkCasing.asElement())))
         .addElement('K', ofBlock(GregTechAPI.sBlockCasings8, 10))
-        .addElement(
-            'L',
-            InputHatch.withAdder(MTEPCBFactory::addCoolantInputToMachineList)
-                .newAny(GTUtility.getCasingTextureIndex(GregTechAPI.sBlockCasings8, 12), 2))
         .addElement(
             'P',
             buildHatchAdder(MTEPCBFactory.class)
@@ -344,9 +324,6 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
             getBaseMetaTileEntity().sendBlockEvent(GregTechTileClientEvents.CHANGE_CUSTOM_DATA, getUpdateData());
         }
 
-        if (compatMode.isSet && compatMode.OCTier != 0) {
-            if (!checkPiece(OCUpgradeCompat, compatMode.OCX, 0, compatMode.OCZ, errors)) return;
-        }
         if (newTier == 3) checkCasingMin(errors, casingAmount, 256); // 292 - 36
 
         checkExoticAndNormalEnergyHatches(errors);
@@ -357,8 +334,8 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
     }
 
     /**
-     * check wether the tier of the structure has changed.
-     * Optimised by first looking at the previously known structure tier
+     * Check wether the tier of the structure has changed.
+     * Optimized by first looking at the previously known structure tier
      *
      * @return 0 = invalid, others = tier number
      */
@@ -424,15 +401,11 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
                 mMaxParallel = maxParallel;
 
                 PCBFactoryUpgrade requiredUpgrade = recipe.getMetadata(PCBFactoryUpgradeKey.INSTANCE);
-                if (!compatMode.isSet) {
-                    if (requiredUpgrade == PCBFactoryUpgrade.BIO && mBioChamber == null
-                        || requiredUpgrade == PCBFactoryUpgrade.BIO && !mBioChamber.isAllowedToWork())
-                        return SimpleCheckRecipeResult.ofFailure("bio_upgrade_missing");
-                } else {
-                    if (requiredUpgrade == PCBFactoryUpgrade.BIO && !compatMode.bioUpgrade) {
-                        return SimpleCheckRecipeResult.ofFailure("bio_upgrade_missing");
-                    }
-                }
+
+                if (requiredUpgrade == PCBFactoryUpgrade.BIO && mBioChamber == null
+                    || requiredUpgrade == PCBFactoryUpgrade.BIO && !mBioChamber.isAllowedToWork())
+                    return SimpleCheckRecipeResult.ofFailure("bio_upgrade_missing");
+
                 int requiredPCBTier = recipe.getMetadataOrDefault(PCBFactoryTierKey.INSTANCE, 1);
                 if (requiredPCBTier > mTier) return CheckRecipeResultRegistry.insufficientMachineTier(requiredPCBTier);
 
@@ -448,19 +421,6 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
                 }
                 if (mCoolingTower != null) {
                     structures++;
-                }
-                if (compatMode.isSet) {
-                    structures = 1;
-                    if (compatMode.OCTier != 0 || mCoolingTower != null) {
-                        structures++;
-                    }
-                    if (compatMode.bioUpgrade) structures++;
-                    return super.createOverclockCalculator(recipe).setNoOverclock(!isOC())
-                        .setEUtDiscount(Math.sqrt(structures))
-                        .setDurationModifier(getDurationMultiplierFromRoughness())
-                        .setDurationDecreasePerOC(compatMode.OCTier == 2 ? 4.0 : 2.0);
-                }
-                if (mCoolingTower != null) {
                     return super.createOverclockCalculator(recipe).setNoOverclock(!isOC())
                         .setEUtDiscount(Math.sqrt(structures))
                         .setDurationModifier(getDurationMultiplierFromRoughness())
@@ -488,9 +448,6 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
     }
 
     private boolean isOC() {
-        if (compatMode.isSet && compatMode.OCTier != 0) {
-            return true;
-        }
         if (mCoolingTower == null) return false;
 
         return mCoolingTower.isAllowedToWork();
@@ -510,24 +467,11 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
 
         if (ticker % 20 == 0) {
             if (isOC()) {
-                if (compatMode.isSet && compatMode.OCTier != 0) {
-                    if (compatMode.coolantHatch != null) {
-                        FluidStack tFluid = compatMode.OCTier == 1
-                            ? GTModHandler.getDistilledWater(COOLANT_CONSUMED_PER_SEC)
-                            : Materials.SuperCoolant.getFluid(COOLANT_CONSUMED_PER_SEC);
-                        if (!drain(compatMode.coolantHatch, tFluid, true)) {
-                            stopMachine(ShutDownReasonRegistry.outOfFluid(tFluid));
-                        }
-                    } else {
-                        stopMachine(ShutDownReasonRegistry.STRUCTURE_INCOMPLETE);
-                    }
-                } else {
-                    FluidStack tFluid = mCoolingTower.isTier1 ? GTModHandler.getDistilledWater(COOLANT_CONSUMED_PER_SEC)
-                        : Materials.SuperCoolant.getFluid(COOLANT_CONSUMED_PER_SEC);
-                    if (!mCoolingTower.drain(mCoolingTower.mCoolantInputHatch, tFluid, true)) {
-                        stopMachine(ShutDownReasonRegistry.outOfFluid(tFluid));
-                        return false;
-                    }
+                FluidStack tFluid = mCoolingTower.isTier1 ? GTModHandler.getDistilledWater(COOLANT_CONSUMED_PER_SEC)
+                    : Materials.SuperCoolant.getFluid(COOLANT_CONSUMED_PER_SEC);
+                if (!mCoolingTower.drain(mCoolingTower.mCoolantInputHatch, tFluid, true)) {
+                    stopMachine(ShutDownReasonRegistry.outOfFluid(tFluid));
+                    return false;
                 }
             }
             ticker = 0;
@@ -586,54 +530,6 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
 
     private int getTier() {
         return mTier;
-    }
-
-    private ExtendedFacing transformFacing(ExtendedFacing facing) {
-        ForgeDirection curDirection = facing.getDirection();
-        Rotation curRotation = facing.getRotation();
-        Flip curFlip = facing.getFlip();
-        ForgeDirection newDirection = curDirection;
-        Rotation newRotation = curRotation;
-        Flip newFlip = curFlip;
-
-        if (curDirection == ForgeDirection.UP || curDirection == ForgeDirection.DOWN) {
-            switch (curRotation) {
-                case CLOCKWISE, COUNTER_CLOCKWISE -> {
-                    newFlip = curFlip == Flip.NONE ? Flip.HORIZONTAL : Flip.NONE;
-                    newDirection = curDirection == ForgeDirection.UP ? ForgeDirection.NORTH : ForgeDirection.SOUTH;
-                }
-                case NORMAL -> {
-                    newRotation = curDirection == ForgeDirection.UP ? Rotation.CLOCKWISE : Rotation.COUNTER_CLOCKWISE;
-                    newDirection = curDirection == ForgeDirection.UP ? ForgeDirection.EAST : ForgeDirection.WEST;
-                    newFlip = Flip.NONE;
-                }
-                case UPSIDE_DOWN -> {
-                    newRotation = curDirection == ForgeDirection.UP ? Rotation.COUNTER_CLOCKWISE : Rotation.CLOCKWISE;
-                    newDirection = curDirection == ForgeDirection.UP ? ForgeDirection.EAST : ForgeDirection.WEST;
-                    newFlip = Flip.NONE;
-                }
-            }
-        } else if (curRotation == Rotation.CLOCKWISE || curRotation == Rotation.COUNTER_CLOCKWISE) {
-            newFlip = curRotation == Rotation.CLOCKWISE ? curFlip == Flip.NONE ? Flip.NONE : Flip.HORIZONTAL
-                : curFlip != Flip.NONE ? Flip.NONE : Flip.HORIZONTAL;
-            newDirection = curRotation == Rotation.CLOCKWISE ? ForgeDirection.UP : ForgeDirection.DOWN;
-        } else {
-            newDirection = switch (curDirection) {
-                case EAST -> ForgeDirection.SOUTH;
-                case NORTH -> ForgeDirection.EAST;
-                case WEST -> ForgeDirection.NORTH;
-                case SOUTH -> ForgeDirection.WEST;
-                default -> curDirection;
-            };
-        }
-
-        if (curRotation == Rotation.UPSIDE_DOWN) {
-            if (curDirection != ForgeDirection.UP && curDirection != ForgeDirection.DOWN) {
-                newFlip = curFlip == Flip.NONE ? Flip.HORIZONTAL : Flip.NONE;
-            }
-        }
-
-        return ExtendedFacing.of(newDirection, newRotation, newFlip);
     }
 
     @Override
@@ -834,9 +730,6 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
             coolingTower.setInteger("z", mCoolingTowerZ);
             aNBT.setTag("mCoolingTower", coolingTower);
         }
-        if (compatMode.isSet) {
-            compatMode.saveNBTData(aNBT);
-        }
         aNBT.setFloat("mRoughnessMultiplier", mRoughnessMultiplier);
         aNBT.setByte("mTier", mTier);
     }
@@ -847,31 +740,6 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
         if (aNBT.hasKey("mSeparate")) {
             // backwards compatibility
             inputSeparation = aNBT.getBoolean("mSeparate");
-        }
-
-        if (aNBT.hasKey("mSetTier")) {
-            // backwards compatibility
-            boolean mBioUpgrade = aNBT.getBoolean("mBioUpgrade");
-            boolean mOCTier1 = aNBT.getBoolean("mOCTier1Upgrade");
-            boolean mOCTier2 = aNBT.getBoolean("mOCTier2Upgrade");
-            // set compatibility mode if any of these upgrades are enabled
-            compatMode.isSet = mBioUpgrade || mOCTier1 || mOCTier2;
-            compatMode.bioUpgrade = mBioUpgrade;
-
-            if (mOCTier1) {
-                compatMode.OCX = aNBT.getInteger("mOCTier1OffsetX");
-                compatMode.OCZ = aNBT.getInteger("mOCTier1OffsetZ");
-                compatMode.OCTier = 1;
-            }
-            if (mOCTier2) {
-                compatMode.OCX = aNBT.getInteger("mOCTier2OffsetX");
-                compatMode.OCZ = aNBT.getInteger("mOCTier2OffsetZ");
-                compatMode.OCTier = 2;
-            }
-        }
-        // more backwards compatibility, but the NBT already contains the required data.
-        if (aNBT.hasKey("compatMode")) {
-            compatMode = new CompatMode(aNBT);
         }
 
         if (aNBT.hasKey("mBioChamber")) {
@@ -894,22 +762,6 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
         mTier = aNBT.getByte("mTier");
     }
 
-    public boolean addCoolantInputToMachineList(IGregTechTileEntity aTileEntity, int aBaseCasingIndex) {
-        if (compatMode.isSet) {
-            if (aTileEntity == null) return false;
-            IMetaTileEntity aMetaTileEntity = aTileEntity.getMetaTileEntity();
-            if (aMetaTileEntity == null) return false;
-            if (aMetaTileEntity instanceof MTEHatchInput) {
-                addIfSmartInput(aMetaTileEntity);
-                ((MTEHatch) aMetaTileEntity).updateTexture(aBaseCasingIndex);
-                ((MTEHatchInput) aMetaTileEntity).mRecipeMap = null;
-                compatMode.coolantHatch = (MTEHatchInput) aMetaTileEntity;
-                return true;
-            }
-        }
-        return false;
-    }
-
     @SideOnly(Side.CLIENT)
     @Override
     protected SoundResource getActivitySoundLoop() {
@@ -929,22 +781,22 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
     }
 
     public void registerLinkedUnit(MTEPCBUpgradeBase<?> unit) {
-        if (unit instanceof MTEPCBBioChamber) {
+        if (unit instanceof MTEPCBBioChamber bioChamber) {
             if (mBioChamber != null && mBioChamber != unit) {
                 mBioChamber.unlinkController(this);
             }
-            mBioChamber = (MTEPCBBioChamber) unit;
+            mBioChamber = bioChamber;
             mBioChamberX = unit.getBaseMetaTileEntity()
                 .getXCoord();
             mBioChamberY = unit.getBaseMetaTileEntity()
                 .getYCoord();
             mBioChamberZ = unit.getBaseMetaTileEntity()
                 .getZCoord();
-        } else if (unit instanceof MTEPCBCoolingTower) {
+        } else if (unit instanceof MTEPCBCoolingTower coolingTower) {
             if (mCoolingTower != null && mCoolingTower != unit) {
                 mCoolingTower.unlinkController(this);
             }
-            mCoolingTower = (MTEPCBCoolingTower) unit;
+            mCoolingTower = coolingTower;
             mCoolingTowerX = unit.getBaseMetaTileEntity()
                 .getXCoord();
             mCoolingTowerY = unit.getBaseMetaTileEntity()
@@ -1040,12 +892,6 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
                     coolingTower.getInteger("y"),
                     coolingTower.getInteger("z")));
         }
-        if (tag.hasKey("compatMode")) {
-            CompatMode compat = new CompatMode(tag);
-            if (compat.isSet) {
-                list.add(EnumChatFormatting.RED + StatCollector.translateToLocal("GT5U.waila.pcb.compat_mode"));
-            }
-        }
     }
 
     @Override
@@ -1065,9 +911,6 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
             coolingTower.setInteger("z", mCoolingTowerZ);
             tag.setTag("mCoolingTower", coolingTower);
         }
-        if (compatMode.isSet) {
-            compatMode.saveNBTData(tag);
-        }
     }
 
     @Override
@@ -1083,39 +926,5 @@ public class MTEPCBFactory extends MTEExtendedPowerMultiBlockBase<MTEPCBFactory>
     @Override
     public boolean supportsBatchMode() {
         return true;
-    }
-
-    private static class CompatMode {
-
-        byte OCTier;
-        int OCX;
-        int OCZ;
-        MTEHatchInput coolantHatch;
-
-        boolean bioUpgrade;
-
-        boolean isSet = false;
-
-        public CompatMode() {}
-
-        public CompatMode(NBTTagCompound aNBT) {
-            NBTTagCompound compat = aNBT.getCompoundTag("compatMode");
-            isSet = true;
-
-            OCTier = compat.getByte("OCTier");
-            OCX = compat.getInteger("OCX");
-            OCZ = compat.getInteger("OCZ");
-
-            bioUpgrade = compat.getBoolean("bioUpgrade");
-        }
-
-        public void saveNBTData(NBTTagCompound aNBT) {
-            NBTTagCompound compat = new NBTTagCompound();
-            compat.setByte("OCTier", OCTier);
-            compat.setInteger("OCX", OCX);
-            compat.setInteger("OCZ", OCZ);
-            compat.setBoolean("bioUpgrade", bioUpgrade);
-            aNBT.setTag("compatMode", compat);
-        }
     }
 }
