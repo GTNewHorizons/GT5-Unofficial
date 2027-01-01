@@ -31,8 +31,9 @@ public class BlockEssentiaInputHatch extends BlockTEContainer {
     @Override
     public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side, float hitX,
         float hitY, float hitZ) {
-        if (world.isRemote || !(world.getTileEntity(x, y, z) instanceof MTEEssentiaInputHatch hatch)) return false;
-        if (player.isSneaking() && player.getHeldItem() == null) {
+        if (!player.isSneaking() || player.getHeldItem() != null) return false;
+        if (!(world.getTileEntity(x, y, z) instanceof MTEEssentiaInputHatch hatch)) return false;
+        if (!world.isRemote) {
             hatch.clear();
             GTUtility.sendChatTrans(player, "essentiaoutputhatch.chat.0");
         }
