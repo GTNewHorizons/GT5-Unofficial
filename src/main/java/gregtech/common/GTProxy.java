@@ -354,7 +354,7 @@ public class GTProxy implements IFuelHandler {
     // Locking
     public final ReentrantLock TICK_LOCK = new ReentrantLock();
 
-    private final RunnableUpdateManager runnableUpdateManager = new RunnableUpdateManager();
+    private final RunnableUpdateManager updateManager = new RunnableUpdateManager();
     private final ConcurrentMap<UUID, GTClientPreference> mClientPrefernces = new ConcurrentHashMap<>();
     public final Int2ObjectOpenHashMap<Pollution> dimensionWisePollution = new Int2ObjectOpenHashMap<>(16);
     /** A fast lookup for players. */
@@ -916,7 +916,7 @@ public class GTProxy implements IFuelHandler {
 
     public void onServerStopped(FMLServerStoppedEvent event) {
         BaseMetaPipeEntity.clearManagedCables();
-        runnableUpdateManager.clear();
+        updateManager.clear();
         // spotless:off
         if (wirelessChargerManager != null) {
             FMLCommonHandler.instance().bus().unregister(wirelessChargerManager);
@@ -1025,7 +1025,7 @@ public class GTProxy implements IFuelHandler {
                 .setIdentifier(SoundResource.RANDOM_BOW)
                 .setEntity(aEvent.entityPlayer)
                 .setWorld(aEvent.entityPlayer.worldObj)
-                .run();
+                .spawn();
 
             tArrowEntity.canBePickedUp = 1;
             if (!aEvent.entityPlayer.capabilities.isCreativeMode) {
@@ -1166,9 +1166,9 @@ public class GTProxy implements IFuelHandler {
                 TICK_LOCK.lock();
             } else {
                 TICK_LOCK.unlock();
-                runnableUpdateManager.endTick();
+                updateManager.endTick();
                 BaseMetaPipeEntity.tickManagedCables();
-                runnableUpdateManager.endCableTick();
+                updateManager.endCableTick();
                 GTMusicSystem.ServerSystem.tick();
             }
         }
@@ -1709,7 +1709,7 @@ public class GTProxy implements IFuelHandler {
     }
 
     public RunnableUpdateManager getRunnableUpdateManager() {
-        return runnableUpdateManager;
+        return updateManager;
     }
 
 }

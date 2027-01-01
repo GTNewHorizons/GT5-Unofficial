@@ -45,10 +45,11 @@ import gregtech.loaders.oreprocessing.ProcessingToolOther;
 import gregtech.loaders.oreprocessing.ProcessingTransforming;
 import gregtech.loaders.oreprocessing.ProcessingWire;
 
-public class LoaderOreProcessing implements Runnable {
+public final class LoaderOreProcessing {
 
-    @Override
-    public void run() {
+    private LoaderOreProcessing() {}
+
+    public static void load() {
         GT_FML_LOGGER.debug("GTMod: Register Ore processing.");
         new ProcessingAll();
         new ProcessingBlock();

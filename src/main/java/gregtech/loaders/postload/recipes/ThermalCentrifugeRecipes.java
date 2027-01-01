@@ -13,10 +13,11 @@ import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.TierEU;
 import gregtech.api.util.GTOreDictUnificator;
 
-public class ThermalCentrifugeRecipes implements Runnable {
+public final class ThermalCentrifugeRecipes {
 
-    @Override
-    public void run() {
+    private ThermalCentrifugeRecipes() {}
+
+    public static void load() {
         GTValues.RA.stdBuilder()
             .itemInputs(getIC2Item("RTGPellets", 1))
             .itemOutputs(getIC2Item("Plutonium", 3), GTOreDictUnificator.get(OrePrefixes.dust, Materials.Iron, 54))

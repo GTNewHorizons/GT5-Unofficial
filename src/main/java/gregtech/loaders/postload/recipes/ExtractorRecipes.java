@@ -16,10 +16,11 @@ import gregtech.api.enums.OrePrefixes;
 import gregtech.api.objects.OreDictItemStack;
 import gregtech.api.util.GTOreDictUnificator;
 
-public class ExtractorRecipes implements Runnable {
+public final class ExtractorRecipes {
 
-    @Override
-    public void run() {
+    private ExtractorRecipes() {}
+
+    public static void load() {
         GTValues.RA.stdBuilder()
             .itemInputs(new OreDictItemStack("logRubber", 1))
             .itemOutputs(GTOreDictUnificator.get(OrePrefixes.dust, Materials.RubberRaw, 1L))
@@ -203,7 +204,7 @@ public class ExtractorRecipes implements Runnable {
             .addTo(extractorRecipes);
     }
 
-    public void addExtractionRecipe(ItemStack input, ItemStack output) {
+    private static void addExtractionRecipe(ItemStack input, ItemStack output) {
         output = GTOreDictUnificator.get(true, output);
         GTValues.RA.stdBuilder()
             .itemInputs(input)

@@ -634,10 +634,11 @@ import tectech.thing.metaTileEntity.single.MTETeslaCoil;
 /**
  * Created by danie_000 on 16.11.2016.
  */
-public class MachineLoader implements Runnable {
+public final class MachineLoader {
 
-    @Override
-    public void run() {
+    private MachineLoader() {}
+
+    public static void load() {
 
         // ===================================================================================================
         // Multi AMP Power INPUTS

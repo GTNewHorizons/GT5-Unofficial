@@ -159,7 +159,7 @@ public final class MainMod {
         }
         if (event.getSide()
             .isClient()) {
-            GregTechAPI.sBeforeGTLoad.add(new PrefixTextureLinker());
+            GregTechAPI.sBeforeGTLoad.add(PrefixTextureLinker::load);
         }
     }
 

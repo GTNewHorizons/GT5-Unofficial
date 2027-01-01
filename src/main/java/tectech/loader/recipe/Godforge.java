@@ -52,7 +52,9 @@ import tectech.thing.CustomItemList;
 import tectech.thing.metaTileEntity.multi.godforge.MTEExoticModule;
 import tectech.thing.metaTileEntity.multi.godforge.upgrade.ForgeOfGodsUpgrade;
 
-public class Godforge implements Runnable {
+public final class Godforge {
+
+    private Godforge() {}
 
     public static final ArrayList<Materials> plasmaGTMaterialList = new ArrayList<>();
     public static final ArrayList<Integer> plasmaGTWeightList = new ArrayList<>();
@@ -60,7 +62,7 @@ public class Godforge implements Runnable {
     public static final HashMap<FluidStack, Integer> exoticModulePlasmaFluidMap = new HashMap<>();
     public static final HashMap<ItemStack, Integer> exoticModuleMagmatterItemMap = new HashMap<>();
 
-    private FluidStack[] convertToFluid(ItemStack[] items) {
+    private static FluidStack[] convertToFluid(ItemStack[] items) {
         List<FluidStack> molten = new ArrayList<>();
 
         for (ItemStack itemStack : items) {
@@ -163,8 +165,7 @@ public class Godforge implements Runnable {
         return FluidRegistry.getFluidStack("plasma." + fluidName[fluidName.length - 1], amount);
     }
 
-    @Override
-    public void run() {
+    public static void load() {
         // Solid to plasma recipes
         {
             // Fusion tier 1-3

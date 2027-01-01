@@ -292,9 +292,9 @@ public class MTECokeOven extends MTEEnhancedMultiBlockBase<MTECokeOven>
             .setPosition(x, y, z)
             .setWorld(baseMetaTileEntity.getWorld());
         particleEventBuilder.setIdentifier(ParticleFX.SMOKE)
-            .run();
+            .spawn();
         particleEventBuilder.setIdentifier(ParticleFX.FLAME)
-            .run();
+            .spawn();
     }
 
     @Override

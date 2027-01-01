@@ -1,6 +1,5 @@
 package gtnhlanth;
 
-import bartworks.API.WerkstoffAdderRegistry;
 import cpw.mods.fml.common.Mod;
 import cpw.mods.fml.common.Mod.EventHandler;
 import cpw.mods.fml.common.SidedProxy;
@@ -34,34 +33,26 @@ public class GTNHLanthanides {
 
     @EventHandler
     public static void preInit(FMLPreInitializationEvent e) {
-
-        WerkstoffAdderRegistry.addWerkstoffAdder(new WerkstoffMaterialPool());
-        WerkstoffAdderRegistry.addWerkstoffAdder(new BotWerkstoffMaterialPool());
-
+        WerkstoffMaterialPool.init();
+        BotWerkstoffMaterialPool.init();
         LanthItemList.registerTypical();
         LanthItemList.registerGTMTE();
-
         proxy.preInit(e);
     }
 
     @EventHandler
     public static void init(FMLInitializationEvent e) {
         proxy.init(e);
-        WerkstoffMaterialPool.runInit();
     }
 
     @EventHandler
     public static void postInit(FMLPostInitializationEvent e) {
-
         RecipeLoader.loadGeneral();
         RecipeLoader.loadLanthanideRecipes();
         RecipeLoader.addRandomChemCrafting();
         RecipeLoader.loadAccelerator();
-
         BeamlineRecipeLoader.load();
-
         BotRecipes.addGTRecipe();
         proxy.postInit(e);
-
     }
 }

@@ -36,10 +36,11 @@ import tectech.recipe.TTRecipeAdder;
 import tectech.thing.CustomItemList;
 import tectech.thing.casing.TTCasingsContainer;
 
-public class MachineRecipes implements Runnable {
+public final class MachineRecipes {
 
-    @Override
-    public void run() {
+    private MachineRecipes() {}
+
+    public static void load() {
 
         // exit early if not in pack
         if (!NewHorizonsCoreMod.isModLoaded() || !GalacticraftCore.isModLoaded()) return;

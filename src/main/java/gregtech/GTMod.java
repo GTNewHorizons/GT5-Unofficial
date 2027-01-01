@@ -319,7 +319,7 @@ public class GTMod {
 
         GTPreLoad.loadConfig();
 
-        new Thread(new GTCapesLoader(), "GT Cape Loader").start();
+        new Thread(GTCapesLoader::load, "GT Cape Loader").start();
 
         // ModularUI
         GTGuis.registerFactories();
@@ -346,14 +346,14 @@ public class GTMod {
 
         GTPreLoad.runMineTweakerCompat();
 
-        new LoaderOreProcessing().run();
-        new LoaderGTOreDictionary().run();
-        new LoaderGTItemData().run();
-        new LoaderGTBlockFluid().run();
-        new LoaderMetaTileEntities().run();
-        new LoaderMetaPipeEntities().run();
+        LoaderOreProcessing.load();
+        LoaderGTOreDictionary.load();
+        LoaderGTItemData.load();
+        LoaderGTBlockFluid.load();
+        LoaderMetaTileEntities.load();
+        LoaderMetaPipeEntities.load();
 
-        new LoaderCircuitBehaviors().run();
+        LoaderCircuitBehaviors.load();
 
         // populate itemstack instance for NBT check in GTRecipe
         setItemStacks();
@@ -404,11 +404,11 @@ public class GTMod {
         }
 
         proxy.onInitialization(event);
-        new MTERecipeLoader().run();
+        MTERecipeLoader.load();
 
-        new GTItemIterator().run();
-        new FuelLoader().run();
-        new FissionFuelLoader().run();
+        GTItemIterator.load();
+        FuelLoader.load();
+        FissionFuelLoader.load();
 
         if (Mods.Waila.isModLoaded()) {
             Waila.init();
@@ -458,14 +458,14 @@ public class GTMod {
             }
         }
 
-        new BookAndLootLoader().run();
-        new ItemMaxStacksizeLoader().run();
-        new BlockResistanceLoader().run();
-        new RecyclerBlacklistLoader().run();
-        new MachineRecipeLoader().run();
-        new ScrapboxDropLoader().run();
-        new GTWorldgenloader().run();
-        new CoverLoader().run();
+        BookAndLootLoader.load();
+        ItemMaxStacksizeLoader.load();
+        BlockResistanceLoader.load();
+        RecyclerBlacklistLoader.load();
+        MachineRecipeLoader.load();
+        ScrapboxDropLoader.load();
+        GTWorldgenloader.load();
+        CoverLoader.load();
         StoneType.init();
 
         GTRecipeRegistrator.registerUsagesForMaterials(
@@ -531,7 +531,7 @@ public class GTMod {
                     iRecipe.getRecipeOutput()
                         .getDisplayName()));
         }
-        new CraftingRecipeLoader().run();
+        CraftingRecipeLoader.load();
         GTModHandler.removeRecipeByOutput(ItemList.IC2_ForgeHammer.getWildcard(1L));
         GTModHandler.removeRecipeByOutput(GTModHandler.getIC2Item("machine", 1L));
 
@@ -561,7 +561,7 @@ public class GTMod {
         GTPostLoad.changeWoodenVanillaTools();
 
         // Register postea transformers
-        new PosteaTransformers().run();
+        PosteaTransformers.load();
 
         /*
          * Until this point most crafting recipe additions, and removals, have been buffered. Go through, execute the
@@ -580,7 +580,7 @@ public class GTMod {
         GTModHandler.restartBufferingCraftingRecipe();
 
         GT_FML_LOGGER.debug("GTMod: Saving Lang File.");
-        new MachineTooltipsLoader().run();
+        MachineTooltipsLoader.load();
         GTLanguageManager.sEnglishFile.save();
         GregTechAPI.sPostloadFinished = true;
         GT_FML_LOGGER.debug("GTMod: PostLoad-Phase finished!");
@@ -624,7 +624,7 @@ public class GTMod {
     public void onLoadComplete(FMLLoadCompleteEvent event) {
         proxy.onLoadComplete(event);
         if (Mods.Thaumcraft.isModLoaded()) IndustrialThaumatoriumRecipes.loadRecipesFromThaumcraft();
-        new BECRecipes().runLateRecipes();
+        BECRecipes.runLateRecipes();
         for (Runnable tRunnable : GregTechAPI.sGTCompleteLoad) {
             tRunnable.run();
         }

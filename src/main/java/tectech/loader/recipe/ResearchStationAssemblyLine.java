@@ -67,10 +67,11 @@ import tectech.thing.CustomItemList;
 import tectech.thing.block.BlockGodforgeGlass;
 import tectech.thing.block.BlockQuantumGlass;
 
-public class ResearchStationAssemblyLine implements Runnable {
+public final class ResearchStationAssemblyLine {
 
-    @Override
-    public void run() {
+    private ResearchStationAssemblyLine() {}
+
+    public static void load() {
         itemPartsUHVAsslineRecipes();
         itemPartsUEVAsslineRecipes();
         itemPartsUIVAsslineRecipes();
@@ -1136,7 +1137,7 @@ public class ResearchStationAssemblyLine implements Runnable {
             (int) TierEU.RECIPE_UMV);
     }
 
-    private void itemPartsUHVAsslineRecipes() {
+    private static void itemPartsUHVAsslineRecipes() {
 
         // ----------------------------------------------------------------------
         // ------------------------- Set up information -------------------------
@@ -1362,7 +1363,7 @@ public class ResearchStationAssemblyLine implements Runnable {
             AlteredPricing);
     }
 
-    private void itemPartsUEVAsslineRecipes() {
+    private static void itemPartsUEVAsslineRecipes() {
 
         // ----------------------------------------------------------------------
         // ------------------------- Set up information -------------------------
@@ -1588,7 +1589,7 @@ public class ResearchStationAssemblyLine implements Runnable {
             AlteredPricing);
     }
 
-    private void itemPartsUIVAsslineRecipes() {
+    private static void itemPartsUIVAsslineRecipes() {
 
         // ----------------------------------------------------------------------
         // ------------------------- Set up information -------------------------
@@ -1814,7 +1815,7 @@ public class ResearchStationAssemblyLine implements Runnable {
 
     }
 
-    private void itemPartsUMVAsslineRecipes() {
+    private static void itemPartsUMVAsslineRecipes() {
 
         // ----------------------------------------------------------------------
         // ------------------------- Set up information -------------------------
@@ -2029,7 +2030,7 @@ public class ResearchStationAssemblyLine implements Runnable {
 
     }
 
-    private void itemPartsUXVAsslineRecipes() {
+    private static void itemPartsUXVAsslineRecipes() {
 
         // ----------------------------------------------------------------------
         // ------------------------- Set up information -------------------------
@@ -2287,7 +2288,7 @@ public class ResearchStationAssemblyLine implements Runnable {
 
     }
 
-    private void addBeamcraftingRecipes() {
+    private static void addBeamcraftingRecipes() {
 
         ItemStack neutronAcceleratorUV = NeutronAccelerators[8].copy();
         neutronAcceleratorUV.stackSize = 8;
@@ -2339,7 +2340,7 @@ public class ResearchStationAssemblyLine implements Runnable {
 
     }
 
-    private void addBecCasingRecipes() {
+    private static void addBecCasingRecipes() {
         // Electromagnetically-Isolated Casing
         TTRecipeAdder.addResearchableAssemblylineRecipe(
             ItemList.BlockQuarkContainmentCasing.get(1),
@@ -2493,7 +2494,7 @@ public class ResearchStationAssemblyLine implements Runnable {
             (int) TierEU.RECIPE_UIV);
     }
 
-    private void addGodforgeRecipes() {
+    private static void addGodforgeRecipes() {
         if (EternalSingularity.isModLoaded()) {
             // Controller
             TTRecipeAdder.addResearchableAssemblylineRecipe(
@@ -2762,7 +2763,7 @@ public class ResearchStationAssemblyLine implements Runnable {
      * UHV+ wireless energy hatches
      * {@link gregtech.loaders.postload.recipes.AssemblerRecipes#loadWirelessEnergyRecipes()} for <UHV
      */
-    private void addWirelessEnergyRecipes() {
+    private static void addWirelessEnergyRecipes() {
         int recipeDurationTicks = 20 * 20;
         int recipeEuPerTick = (int) TierEU.RECIPE_UMV;
 
@@ -3068,7 +3069,7 @@ public class ResearchStationAssemblyLine implements Runnable {
 
     }
 
-    private void addCompressedQuantumBusRecipes() {
+    private static void addCompressedQuantumBusRecipes() {
         if (!AvaritiaAddons.isModLoaded() && !DraconicEvolution.isModLoaded()) {
             return;
         }
@@ -3249,7 +3250,7 @@ public class ResearchStationAssemblyLine implements Runnable {
         }
     }
 
-    public void runLateRecipes() {
+    public static void runLateRecipes() {
         if (EternalSingularity.isModLoaded()) {
             // Shielding Casing
             TTRecipeAdder.addResearchableAssemblylineRecipe(

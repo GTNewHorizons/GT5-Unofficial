@@ -83,7 +83,7 @@ public class MTESteamMaceratorBronze extends MTEBasicMachineBronze {
                         aBaseMetaTileEntity.getYCoord() + 0.9F + XSTR_INSTANCE.nextFloat() * 0.2F,
                         aBaseMetaTileEntity.getZCoord() + 0.8F - XSTR_INSTANCE.nextFloat() * 0.6F)
                     .setWorld(getBaseMetaTileEntity().getWorld())
-                    .run();
+                    .spawn();
             }
         }
     }

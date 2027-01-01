@@ -27,10 +27,11 @@ import gregtech.api.util.GTOreDictUnificator;
 import tectech.thing.CustomItemList;
 import tectech.thing.block.BlockQuantumGlass;
 
-public class Assembler implements Runnable {
+public final class Assembler {
 
-    @Override
-    public void run() {
+    private Assembler() {}
+
+    public static void load() {
 
         cleanroomRecipes();
 
@@ -2651,7 +2652,7 @@ public class Assembler implements Runnable {
             .addTo(assemblerRecipes);
     }
 
-    public void cleanroomRecipes() {
+    private static void cleanroomRecipes() {
         // Data
         GTValues.RA.stdBuilder()
             .itemInputs(

@@ -19,10 +19,11 @@ import gregtech.api.util.recipe.Scanning;
 import gtPlusPlus.core.material.MaterialsAlloy;
 
 @SuppressWarnings({ "PointlessArithmeticExpression" })
-public class AssemblyLine implements Runnable {
+public final class AssemblyLine {
 
-    @Override
-    public void run() {
+    private AssemblyLine() {}
+
+    public static void load() {
         // Void Miner Mk1
         GTValues.RA.stdBuilder()
             .metadata(RESEARCH_ITEM, ItemList.OreDrill4.get(1L))

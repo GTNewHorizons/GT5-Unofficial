@@ -97,8 +97,8 @@ public class GigaGramFab {
             GigaGramFabAPI.addSingleUseToolType(craftingToolSaw, INSTANCE.mToolStats.get((short) SAW.ID), 2 * plate);
 
         });
-        GregTechAPI.sBeforeGTPostload.add(new ComponentRecipeLoader());
-        GregTechAPI.sBeforeGTPostload.add(new SingleUseToolRecipeLoader());
+        GregTechAPI.sBeforeGTPostload.add(ComponentRecipeLoader::load);
+        GregTechAPI.sBeforeGTPostload.add(SingleUseToolRecipeLoader::load);
 
         initDumbItem1();
     }

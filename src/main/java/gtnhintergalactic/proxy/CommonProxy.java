@@ -60,7 +60,7 @@ public class CommonProxy {
         GregTechAPI.sBlockCasingsDyson = new BlockCasingDysonSwarm();
         GregTechAPI.sBlockCasingsSiphon = new BlockCasingGasSiphon();
 
-        new MachineLoader().run();
+        MachineLoader.load();
         IG_RecipeAdder.init();
         if (Mods.GalacticraftCore.isModLoaded()) {
             GameRegistry.registerTileEntity(TileEntitySpaceElevatorCable.class, "Space Elevator Cable");
@@ -69,9 +69,9 @@ public class CommonProxy {
     }
 
     public void postInit(FMLPostInitializationEvent event) {
-        new RecipeLoader().run();
-        new SpaceProjectRegistration().run();
-        new MachineRecipes().run();
+        RecipeLoader.load();
+        SpaceProjectRegistration.load();
+        MachineRecipes.load();
         IG_RecipeAdder.postInit();
     }
 

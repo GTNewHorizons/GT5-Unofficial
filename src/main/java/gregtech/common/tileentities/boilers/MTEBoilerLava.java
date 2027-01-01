@@ -358,9 +358,9 @@ public class MTEBoilerLava extends MTEBoiler {
                     .setPosition(x, y, z)
                     .setWorld(getBaseMetaTileEntity().getWorld());
                 particleEventBuilder.setIdentifier(ParticleFX.SMOKE)
-                    .run();
+                    .spawn();
                 particleEventBuilder.setIdentifier(ParticleFX.FLAME)
-                    .run();
+                    .spawn();
             }
         }
     }
@@ -420,7 +420,7 @@ public class MTEBoilerLava extends MTEBoiler {
                 8,
                 // Particles emitted from center of rear face (Steam Output)
                 x -> x.setPosition(aX + rearDirection.offsetX / 2D, aY, aZ + rearDirection.offsetZ / 2D)
-                    .run());
+                    .spawn());
     }
 
     @Override
