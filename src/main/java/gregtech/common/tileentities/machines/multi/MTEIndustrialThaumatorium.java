@@ -130,8 +130,11 @@ public class MTEIndustrialThaumatorium extends TTMultiblockBase implements ISurv
                     IndustrialThaumatoriumRecipes.BASE_DURATION_TICKS / 20.0,
                     "pollution",
                     POLLUTION_PER_CYCLE))
-            .beginVariableStructureBlock(9, 9, 5, 9, 9, 9, false)
-            .addController(translateToLocal("gt.tooltip.industrial_thaumatorium.controller"))
+            .beginVariableStructureBlock(9, 9, 6, 10, 9, 9, false)
+            .addController(translateToLocal("gt.mbtt.structure.front_center_3rd_layer"))
+            .addCasing("53", translateToLocal("tile.blockCosmeticSolid.6.name"), false)
+            .addCasing("4", translateToLocal("tile.blockCosmeticSolid.7.name"), false)
+            .addCasing("20", translateToLocal("tile.blockCosmeticSlabStone.arcane.name"), false)
             .addCasing(
                 MIN_MAGIC_CASINGS + "+",
                 translateToLocal("gt.tooltip.industrial_thaumatorium.magic_casing"),
