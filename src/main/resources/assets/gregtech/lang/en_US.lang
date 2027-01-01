@@ -11021,6 +11021,7 @@ GT5U.gui.text.recipe_result.industrial_thaumatorium.missing_research=Missing Res
 GT5U.gui.text.recipe_result.industrial_thaumatorium.no_vis=Node too small (Ignis, Aqua, Ordo)
 GT5U.gui.text.recipe_result.industrial_thaumatorium.no_aspects=Missing required Aspects
 GT5U.gui.text.recipe_result.industrial_thaumatorium.no_tome=Missing Tome of Knowledge
+gt.gui.industrial_thaumatorium.tome=Insert a Tome of Knowledge Sharing
 gt.recipe.industrial_thaumatorium=Industrial Thaumatorium
 tc.research_name.RESEARCH_INDUSTRIAL_THAUMATORIUM=Industrial Thaumatorium
 tc.research_text.RESEARCH_INDUSTRIAL_THAUMATORIUM=[GT] Automated Alchemy

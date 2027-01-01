@@ -52,6 +52,7 @@ import gregtech.api.structure.error.StructureErrorRegistry;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.OverclockCalculator;
+import gregtech.common.gui.modularui.multiblock.MTEIndustrialThaumatoriumGui;
 import gregtech.common.misc.GTStructureChannels;
 import gregtech.common.tileentities.MTEEssentiaInputHatch;
 import gregtech.loaders.postload.recipes.IndustrialThaumatoriumRecipes;
@@ -96,6 +97,21 @@ public class MTEIndustrialThaumatorium extends TTMultiblockBase implements ISurv
     @Override
     public IMetaTileEntity newMetaEntity(IGregTechTileEntity tileEntity) {
         return new MTEIndustrialThaumatorium(this.mName);
+    }
+
+    @Override
+    protected boolean useMui2() {
+        return true;
+    }
+
+    @Override
+    protected @NotNull MTEIndustrialThaumatoriumGui getGui() {
+        return new MTEIndustrialThaumatoriumGui(this);
+    }
+
+    @Override
+    public boolean supportsSingleRecipeLocking() {
+        return false;
     }
 
     @Override
@@ -444,6 +460,7 @@ public class MTEIndustrialThaumatorium extends TTMultiblockBase implements ISurv
     @Override
     public void loadNBTData(NBTTagCompound nbt) {
         super.loadNBTData(nbt);
+        if (!ePowerPassCover) ePowerPass = false;
         ignisCentiVis = nbt.getInteger("mIgnis");
         ordoCentiVis = nbt.getInteger("mOrdo");
         aquaCentiVis = nbt.getInteger("mAqua");
