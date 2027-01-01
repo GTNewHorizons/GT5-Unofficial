@@ -2674,6 +2674,8 @@ public enum ItemList implements IItemContainer {
     Relativistic_Heat_Capacitor,
     Phononic_Seed_Crystal,
     Harmonic_Compound,
+    IndustrialThaumatorium,
+    EssentiaInputHatch,
     ResearchCompleter,
     Spray_Color_Infinite,
     Casing_AirFilter_Turbine_T1,
