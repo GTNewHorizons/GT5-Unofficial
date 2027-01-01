@@ -757,12 +757,7 @@ public abstract class CommonBaseMetaTileEntity extends CoverableTileEntity
         addUIWidgets(builder, buildContext);
         addTitleToUI(builder);
         addCoverTabs(builder, buildContext);
-        final IConfigurationCircuitSupport csc = getConfigurationCircuitSupport();
-        if (csc != null && csc.allowSelectCircuit()) {
-            addConfigurationCircuitSlot(builder);
-        } else {
-            addGregTechLogo(builder);
-        }
+        addGregTechLogo(builder);
         return builder.build();
     }
 }
