@@ -5,7 +5,6 @@ import static gregtech.api.enums.Mods.Thaumcraft;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
-import net.minecraft.launchwrapper.Launch;
 import net.minecraftforge.oredict.OreDictionary;
 
 import org.apache.logging.log4j.LogManager;
@@ -36,6 +35,7 @@ import gtPlusPlus.core.lib.GTPPCore;
 import gtPlusPlus.core.material.Material;
 import gtPlusPlus.core.util.data.LocaleUtils;
 import gtPlusPlus.xmod.gregtech.common.MetaGTProxy;
+import gtPlusPlus.xmod.gregtech.common.tileentities.automation.TesseractRegistry;
 import gtPlusPlus.xmod.gregtech.loaders.RecipeGenBlastSmelterGTNH;
 import gtPlusPlus.xmod.gregtech.loaders.RecipeGenMultisUsingFluidInsteadOfCells;
 import gtPlusPlus.xmod.thaumcraft.commands.CommandDumpAspects;
@@ -85,13 +85,8 @@ public class GTplusplus {
     @EventHandler
     public void preInit(final FMLPreInitializationEvent event) {
         PacketHandler.init();
-
         // Give this a go mate.
         setupMaterialBlacklist();
-
-        // Check for Dev
-        GTPPCore.DEVENV = (Boolean) Launch.blackboard.get("fml.deobfuscatedEnvironment");
-
         proxy.preInit(event);
         MetaGTProxy.preInit();
         fixVanillaOreDict();
@@ -124,7 +119,8 @@ public class GTplusplus {
 
     @EventHandler
     public void serverStopped(final FMLServerStoppedEvent event) {
-        GTPPCore.onServerStop();
+        proxy.onServerStopped();
+        TesseractRegistry.clear();
     }
 
     /**

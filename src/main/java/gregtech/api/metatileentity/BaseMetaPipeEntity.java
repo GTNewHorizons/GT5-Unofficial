@@ -5,10 +5,8 @@ import static gregtech.GTLoggers.GT_FML_LOGGER;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 
 import net.minecraft.block.Block;
@@ -32,7 +30,9 @@ import net.minecraftforge.fluids.IFluidHandler;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.jetbrains.annotations.VisibleForTesting;
 
+import gregtech.GTMod;
 import gregtech.api.GregTechAPI;
 import gregtech.api.covers.CoverRegistry;
 import gregtech.api.enums.GTValues;
@@ -65,8 +65,7 @@ import mcp.mobius.waila.api.IWailaDataAccessor;
 public class BaseMetaPipeEntity extends CommonBaseMetaTileEntity
     implements IPipeRenderedTileEntity, IDebugableTileEntity {
 
-    private static final Set<BaseMetaPipeEntity> MANAGED_CABLES = Collections.newSetFromMap(new IdentityHashMap<>());
-
+    private final CableManager cableManager = GTMod.proxy.getCableManager();
     public byte mConnections = IConnectable.NO_CONNECTION;
     protected MetaPipeEntity mMetaTileEntity;
     private boolean mWorkUpdate = false, mWorks = true;
@@ -79,6 +78,21 @@ public class BaseMetaPipeEntity extends CommonBaseMetaTileEntity
     private boolean connectionCheckPending;
     // Connected sides that had a tile entity when the graph last walked this node.
     private int occupiedConnectedSides;
+
+    public BaseMetaPipeEntity() {
+        this(false);
+    }
+
+    public BaseMetaPipeEntity(int baseType) {
+        this(
+            baseType == HarvestTool.CutterLevel0.toTileEntityBaseType()
+                || baseType == HarvestTool.CutterLevel1.toTileEntityBaseType());
+    }
+
+    private BaseMetaPipeEntity(boolean cableBaseType) {
+        this.cableBaseType = cableBaseType;
+        mTickDisabled = cableBaseType;
+    }
 
     public Node getNode() {
         return node;
@@ -143,21 +157,6 @@ public class BaseMetaPipeEntity extends CommonBaseMetaTileEntity
         }
     }
 
-    public BaseMetaPipeEntity() {
-        this(false);
-    }
-
-    public BaseMetaPipeEntity(int baseType) {
-        this(
-            baseType == HarvestTool.CutterLevel0.toTileEntityBaseType()
-                || baseType == HarvestTool.CutterLevel1.toTileEntityBaseType());
-    }
-
-    private BaseMetaPipeEntity(boolean cableBaseType) {
-        this.cableBaseType = cableBaseType;
-        mTickDisabled = cableBaseType;
-    }
-
     @Override
     public boolean canUpdate() {
         return !isNonTickingCable();
@@ -185,50 +184,19 @@ public class BaseMetaPipeEntity extends CommonBaseMetaTileEntity
 
     private void scheduleManagedCableTick() {
         mTickDisabled = true;
-        if (worldObj != null && !worldObj.isRemote) MANAGED_CABLES.add(this);
-    }
-
-    public static void tickManagedCables() {
-        if (MANAGED_CABLES.isEmpty()) return;
-        for (BaseMetaPipeEntity cable : new ArrayList<>(MANAGED_CABLES)) {
-            try {
-                if (!cable.tickManagedCable()) MANAGED_CABLES.remove(cable);
-            } catch (Exception e) {
-                GT_FML_LOGGER.error(
-                    "Error updating non-ticking cable {} at ({}, {}, {})",
-                    cable.getMetaTileID(),
-                    cable.xCoord,
-                    cable.yCoord,
-                    cable.zCoord,
-                    e);
-            }
+        if (worldObj != null && !worldObj.isRemote) {
+            cableManager.add(this);
         }
     }
 
-    public static void unloadManagedCables(World world) {
-        for (BaseMetaPipeEntity cable : new ArrayList<>(MANAGED_CABLES)) {
-            if (cable.worldObj != world) continue;
-            try {
-                cable.onChunkUnload();
-            } catch (Exception e) {
-                GT_FML_LOGGER.error(
-                    "Error unloading non-ticking cable {} at ({}, {}, {})",
-                    cable.getMetaTileID(),
-                    cable.xCoord,
-                    cable.yCoord,
-                    cable.zCoord,
-                    e);
-            } finally {
-                MANAGED_CABLES.remove(cable);
-            }
+    private void unscheduleManagedCableTick() {
+        if (worldObj != null && !worldObj.isRemote) {
+            cableManager.remove(this);
         }
     }
 
-    public static void clearManagedCables() {
-        MANAGED_CABLES.clear();
-    }
-
-    private boolean tickManagedCable() {
+    @VisibleForTesting
+    boolean tickManagedCable() {
         if (worldObj == null || worldObj.isRemote
             || isInvalid()
             || worldObj.getTileEntity(xCoord, yCoord, zCoord) != this
@@ -384,7 +352,7 @@ public class BaseMetaPipeEntity extends CommonBaseMetaTileEntity
 
     @Override
     public void onUnload() {
-        MANAGED_CABLES.remove(this);
+        unscheduleManagedCableTick();
         if (canAccessData()) {
             onCoverUnload();
             mMetaTileEntity.onUnload();
@@ -615,7 +583,7 @@ public class BaseMetaPipeEntity extends CommonBaseMetaTileEntity
 
     @Override
     public void invalidate() {
-        MANAGED_CABLES.remove(this);
+        unscheduleManagedCableTick();
         tileEntityInvalid = false;
         final boolean validMetaTileEntity = hasValidMetaTileEntity();
         if (validMetaTileEntity) {

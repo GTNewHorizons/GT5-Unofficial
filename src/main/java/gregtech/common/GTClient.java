@@ -62,8 +62,6 @@ import cpw.mods.fml.common.gameevent.PlayerEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
 import cpw.mods.fml.common.gameevent.TickEvent.ClientTickEvent;
 import cpw.mods.fml.common.network.FMLNetworkEvent;
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.GTMod;
 import gregtech.api.GregTechAPI;
 import gregtech.api.covers.CoverRegistry;
@@ -91,6 +89,7 @@ import gregtech.api.metatileentity.MetaPipeEntity;
 import gregtech.api.net.GTPacketClientPreference;
 import gregtech.api.net.GTPacketRequestOregenPattern;
 import gregtech.api.net.cape.GTPacketSetCape;
+import gregtech.api.objects.blockupdate.BlockUpdateHandler;
 import gregtech.api.render.RenderOverlay;
 import gregtech.api.util.ColorsMetadataSection;
 import gregtech.api.util.ColorsMetadataSectionSerializer;
@@ -175,9 +174,8 @@ public class GTClient extends GTProxy {
     private boolean mFirstTick = false;
     private int mReloadCount;
     private float renderTickTime;
-
-    @SideOnly(Side.CLIENT)
-    private static MovementInput manualInputCheck;
+    private MovementInput manualInputCheck;
+    private final BlockUpdateHandler blockUpdateHandler = new BlockUpdateHandler();
 
     public GTClient() {
         mAnimationTick = 0L;
@@ -292,6 +290,9 @@ public class GTClient extends GTProxy {
         FMLCommonHandler.instance()
             .bus()
             .register(new CondensateAnimationTickHandler());
+        FMLCommonHandler.instance()
+            .bus()
+            .register(blockUpdateHandler);
 
         RenderManager.instance.entityRenderMap.put(EntityPowderBarrelPrimed.class, new RenderPowderBarrel());
         RenderManager.instance.entityRenderMap.put(EntityDrone.class, new RenderDrone());
@@ -331,8 +332,7 @@ public class GTClient extends GTProxy {
         Textures.BlockIcons.cleanup();
     }
 
-    @SideOnly(Side.CLIENT)
-    private static void speedupPlayer(TickEvent.PlayerTickEvent event) {
+    private void speedupPlayer(TickEvent.PlayerTickEvent event) {
         EntityPlayerSP player = (EntityPlayerSP) event.player;
         Block below = player.worldObj.getBlock(
             MathHelper.floor_double(player.posX),
@@ -377,7 +377,6 @@ public class GTClient extends GTProxy {
     }
 
     @SubscribeEvent
-    @SideOnly(Side.CLIENT)
     public void onPlayerTickEventClient(TickEvent.PlayerTickEvent event) {
         if (!event.side.isClient()) return;
         if (event.phase == TickEvent.Phase.START && event.player.onGround && event.player instanceof EntityPlayerSP) {
@@ -436,13 +435,6 @@ public class GTClient extends GTProxy {
                 GTValues.NW.sendToServer(new GTPacketClientPreference(mPreference));
                 GTValues.NW.sendToServer(new GTPacketSetCape(Client.preference.selectedCape));
             }
-        }
-    }
-
-    @SubscribeEvent
-    public void receiveRenderEvent(net.minecraftforge.client.event.RenderPlayerEvent.Pre aEvent) {
-        if (GTUtility.getFullInvisibility(aEvent.entityPlayer)) {
-            aEvent.setCanceled(true);
         }
     }
 
@@ -685,13 +677,20 @@ public class GTClient extends GTProxy {
         RenderOverlay.onWorldUnload(event.world);
         if (event.world.isRemote) {
             VacuumConveyorPipeClientStateManager.INSTANCE.clear();
+            blockUpdateHandler.clear();
+            cameraViewportManager.stopObserving();
         }
     }
 
     @SubscribeEvent
     public void onClientDisconnect(FMLNetworkEvent.ClientDisconnectionFromServerEvent event) {
-        VacuumFactoryGrid.clearAll();
-        BECFactoryGrid.clearAll();
+        // event fired from the network thread
+        // func_152344_a = queue task on client thread
+        Minecraft.getMinecraft()
+            .func_152344_a(() -> {
+                VacuumFactoryGrid.clearAll();
+                BECFactoryGrid.clearAll();
+            });
     }
 
     @SubscribeEvent
@@ -700,5 +699,9 @@ public class GTClient extends GTProxy {
             event.world,
             event.getChunk()
                 .getChunkCoordIntPair());
+    }
+
+    public BlockUpdateHandler getBlockUpdateHandler() {
+        return blockUpdateHandler;
     }
 }

@@ -24,7 +24,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockDragonEgg;
@@ -41,7 +40,6 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
-import net.minecraft.world.chunk.Chunk;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.FluidStack;
 
@@ -49,6 +47,7 @@ import com.google.common.base.Enums;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
+import gregtech.GTMod;
 import gregtech.api.enums.ParticleFX;
 import gregtech.api.enums.TCAspects;
 import gregtech.api.interfaces.ITexture;
@@ -68,27 +67,22 @@ import thaumcraft.api.aspects.AspectSourceHelper;
 import thaumcraft.api.aspects.IAspectContainer;
 import thaumcraft.api.visnet.VisNetHandler;
 
-interface MagicalEnergyBBListener {
-
-    void onMagicalEnergyBBUpdate();
-}
-
 @IMetaTileEntity.SkipGenerateDescription
-public class MTEMagicalEnergyAbsorber extends MTEBasicGenerator implements MagicalEnergyBBListener {
+public class MTEMagicalEnergyAbsorber extends MTEBasicGenerator {
 
-    private static final ConcurrentHashMap<UUID, MTEMagicalEnergyAbsorber> sSubscribedCrystals = new ConcurrentHashMap<>(
-        4);
-    private static final List<Aspect> sPrimalAspects = (Thaumcraft.isModLoaded()) ? Aspect.getPrimalAspects()
-        : new ArrayList<>();
-    private static final Map<Aspect, Integer> sAspectsEnergy = new HashMap<>();
-    private static boolean sAllowMultipleEggs = false;
-    private static MTEMagicalEnergyAbsorber sActiveSiphon = null;
     private static final int sEnergyPerEndercrystal = 512;
     private static final int sEnergyFromVis = 20;
     private static final int sEnergyPerEssentia = 320;
     private static final int sDragonEggEnergyPerTick = 2048;
     private static final int sCreeperEggEnergyPerTick = 512;
-    private final MagicalEnergyBB mMagicalEnergyBB = new MagicalEnergyBB(this, mTier, mTier + 2);
+
+    private static final List<Aspect> sPrimalAspects = (Thaumcraft.isModLoaded()) ? Aspect.getPrimalAspects()
+        : new ArrayList<>();
+    private static final Map<Aspect, Integer> sAspectsEnergy = new HashMap<>();
+    private static boolean sAllowMultipleEggs = false;
+
+    private final MagicalEnergyBB mMagicalEnergyBB = new MagicalEnergyBB(mTier, mTier + 2);
+    private final MagicalEnergyAbsorberManager absorberManager = GTMod.proxy.getMagicalEnergyAbsorberManager();
     private int mMaxVisPerDrain;
     private long mNextGenerateTickRate = 1;
     private int mNoGenerationTicks = 0;
@@ -123,10 +117,6 @@ public class MTEMagicalEnergyAbsorber extends MTEBasicGenerator implements Magic
         }
     }
 
-    private static void setActiveSiphon(MTEMagicalEnergyAbsorber aSiphon) {
-        sActiveSiphon = aSiphon;
-    }
-
     @Override
     public void onConfigLoad() {
         sharedConfigLoad();
@@ -157,38 +147,13 @@ public class MTEMagicalEnergyAbsorber extends MTEBasicGenerator implements Magic
     @Override
     public void onRemoval() {
         super.onRemoval();
-        releaseEgg();
-        unsubscribeCrystals();
+        absorberManager.release(this);
     }
 
-    private void releaseEgg() {
-        if (sActiveSiphon == this) {
-            setActiveSiphon(null);
-        }
-    }
-
-    private void unsubscribeCrystals() {
-        for (UUID tCrystalID : sSubscribedCrystals.keySet()) {
-            sSubscribedCrystals.remove(tCrystalID, this);
-        }
-    }
-
-    /**
-     * Call-back from the Bounding Box when its content is updated
-     */
     @Override
-    public void onMagicalEnergyBBUpdate() {
-        List<UUID> tCrystalIDsInRange = mMagicalEnergyBB.getLivingCrystalIDs();
-        // Release unreachable Crystals subscriptions
-        for (UUID tSubscribedCrystalID : sSubscribedCrystals.keySet()) {
-            if (!tCrystalIDsInRange.contains(tSubscribedCrystalID)) {
-                sSubscribedCrystals.remove(tSubscribedCrystalID, this);
-            }
-        }
-        // Subscribe to available and not already subscribed Crystals
-        for (UUID tCrystalID : tCrystalIDsInRange) {
-            sSubscribedCrystals.putIfAbsent(tCrystalID, this);
-        }
+    public void onUnload() {
+        super.onUnload();
+        absorberManager.release(this);
     }
 
     @Override
@@ -486,15 +451,15 @@ public class MTEMagicalEnergyAbsorber extends MTEBasicGenerator implements Magic
     private long absorbFromEgg() {
         if (!hasEgg()) return 0;
         if (!sAllowMultipleEggs) {
-            if (sActiveSiphon != null && sActiveSiphon != this
-                && sActiveSiphon.getBaseMetaTileEntity() != null
-                && !sActiveSiphon.getBaseMetaTileEntity()
+            final MTEMagicalEnergyAbsorber activeSiphon = absorberManager.getActiveSiphon();
+            if (activeSiphon != null && activeSiphon != this
+                && activeSiphon.getBaseMetaTileEntity() != null
+                && !activeSiphon.getBaseMetaTileEntity()
                     .isInvalidTileEntity()
-                && sActiveSiphon.isChunkLoaded()
-                && sActiveSiphon.hasEgg()) {
+                && activeSiphon.hasEgg()) {
                 getBaseMetaTileEntity().doExplosion(Integer.MAX_VALUE);
             } else {
-                setActiveSiphon(this);
+                absorberManager.setActiveSiphon(this);
             }
         }
         Block egg = getBaseMetaTileEntity().getBlockOffset(0, 1, 0);
@@ -509,13 +474,7 @@ public class MTEMagicalEnergyAbsorber extends MTEBasicGenerator implements Magic
 
     private long absorbFromEnderCrystals() {
         if (sEnergyPerEndercrystal <= 0) return 0;
-        long tEU = 0;
-        for (MTEMagicalEnergyAbsorber tSubscriber : sSubscribedCrystals.values()) {
-            if (tSubscriber == this) { // This Crystal is for me
-                tEU += sEnergyPerEndercrystal;
-            }
-        }
-        return tEU;
+        return (long) sEnergyPerEndercrystal * absorberManager.countCrystals(this);
     }
 
     private long absorbFromVisNet() {
@@ -574,15 +533,6 @@ public class MTEMagicalEnergyAbsorber extends MTEBasicGenerator implements Magic
             .equals("tile.dragonEgg"));
     }
 
-    private boolean isChunkLoaded() {
-        IGregTechTileEntity tBaseMetaTileEntity = getBaseMetaTileEntity();
-        int tX = tBaseMetaTileEntity.getXCoord();
-        int tY = tBaseMetaTileEntity.getYCoord();
-        World tWorld = tBaseMetaTileEntity.getWorld();
-        Chunk tChunk = tWorld.getChunkFromBlockCoords(tX, tY);
-        return tChunk.isChunkLoaded;
-    }
-
     @Override
     public MetaTileEntity newMetaEntity(IGregTechTileEntity aTileEntity) {
         return new MTEMagicalEnergyAbsorber(mName, mTier, mDescriptionArray, mTextures);
@@ -603,32 +553,27 @@ public class MTEMagicalEnergyAbsorber extends MTEBasicGenerator implements Magic
     /**
      * Handles Bounding Box ranged operations for Magic sources
      */
-    static class MagicalEnergyBB {
+    private class MagicalEnergyBB {
 
-        private final MTEMagicalEnergyAbsorber mAbsorber;
-        private final MagicalEnergyBBListener mListener;
         private final int mDefaultTier;
-        private int mTier;
+        private int mRangeTier;
         private final int mMaxTier;
         private final List<UUID> mLivingCrystalIDs = new ArrayList<>();
         private List<Aspect> mAvailableAspects;
 
         /**
-         * @param aAbsorber    user and subscriber for updated BB content
          * @param aDefaultTier Initial tier value
          * @param aMaxTier     Maximum allowed tier
          */
-        MagicalEnergyBB(MTEMagicalEnergyAbsorber aAbsorber, int aDefaultTier, int aMaxTier) {
-            mAbsorber = aAbsorber;
-            mListener = aAbsorber;
+        MagicalEnergyBB(int aDefaultTier, int aMaxTier) {
             mMaxTier = Math.max(Math.max(aMaxTier, 0), Math.max(aDefaultTier, 0));
             mDefaultTier = Math.min(aDefaultTier, mMaxTier);
-            mTier = mDefaultTier;
+            mRangeTier = mDefaultTier;
             if (Thaumcraft.isModLoaded()) mAvailableAspects = new ArrayList<>(Aspect.aspects.size());
         }
 
         int getTier() {
-            return mTier;
+            return mRangeTier;
         }
 
         /**
@@ -639,15 +584,15 @@ public class MTEMagicalEnergyAbsorber extends MTEBasicGenerator implements Magic
          */
         int setTier(int aTier) {
             if (aTier >= 0) {
-                mTier = Math.min(aTier, mMaxTier);
+                mRangeTier = Math.min(aTier, mMaxTier);
             } else {
-                mTier = 0;
+                mRangeTier = 0;
             }
-            return mTier;
+            return mRangeTier;
         }
 
         int getRange() {
-            return getRange(mTier);
+            return getRange(mRangeTier);
         }
 
         int getRange(int aTier) {
@@ -672,7 +617,7 @@ public class MTEMagicalEnergyAbsorber extends MTEBasicGenerator implements Magic
 
         private AxisAlignedBB getAxisAlignedBB() {
             double tRange = getRange();
-            IGregTechTileEntity tBaseMetaTileEntity = mAbsorber.getBaseMetaTileEntity();
+            final IGregTechTileEntity tBaseMetaTileEntity = getBaseMetaTileEntity();
             double tX = tBaseMetaTileEntity.getXCoord();
             double tY = tBaseMetaTileEntity.getYCoord();
             double tZ = tBaseMetaTileEntity.getZCoord();
@@ -681,8 +626,7 @@ public class MTEMagicalEnergyAbsorber extends MTEBasicGenerator implements Magic
         }
 
         private void scanLivingCrystals() {
-            World tWorld = mAbsorber.getBaseMetaTileEntity()
-                .getWorld();
+            final World tWorld = getBaseMetaTileEntity().getWorld();
             mLivingCrystalIDs.clear();
             for (EntityEnderCrystal o : tWorld.getEntitiesWithinAABB(EntityEnderCrystal.class, getAxisAlignedBB())) {
                 if (o.isEntityAlive()) {
@@ -693,7 +637,7 @@ public class MTEMagicalEnergyAbsorber extends MTEBasicGenerator implements Magic
 
         private void scanAvailableAspects() {
             if (!Thaumcraft.isModLoaded()) return;
-            IGregTechTileEntity tBaseMetaTileEntity = mAbsorber.getBaseMetaTileEntity();
+            final IGregTechTileEntity tBaseMetaTileEntity = getBaseMetaTileEntity();
             if (tBaseMetaTileEntity.isInvalidTileEntity()) return;
             int tRange = getRange();
             int tY = tBaseMetaTileEntity.getYCoord();
@@ -720,13 +664,6 @@ public class MTEMagicalEnergyAbsorber extends MTEBasicGenerator implements Magic
         }
 
         /**
-         * @return List of Living Ender Crystal Entity IDs in range
-         */
-        List<UUID> getLivingCrystalIDs() {
-            return mLivingCrystalIDs;
-        }
-
-        /**
          * @return List of drainable Essentia Aspects from containers in range
          */
         List<Aspect> getAvailableAspects() {
@@ -737,17 +674,13 @@ public class MTEMagicalEnergyAbsorber extends MTEBasicGenerator implements Magic
          * Scan range for magic sources
          */
         void update() {
-            if (mAbsorber == null) return;
-            if (mAbsorber.getBaseMetaTileEntity() == null) return;
-            if (mAbsorber.getBaseMetaTileEntity()
-                .isInvalidTileEntity()) return;
-            if (mAbsorber.getBaseMetaTileEntity()
-                .getWorld() == null) return;
+            final IGregTechTileEntity tBaseMetaTileEntity = getBaseMetaTileEntity();
+            if (tBaseMetaTileEntity == null) return;
+            if (tBaseMetaTileEntity.isInvalidTileEntity()) return;
+            if (tBaseMetaTileEntity.getWorld() == null) return;
             scanLivingCrystals();
             scanAvailableAspects();
-            if (mListener != null) {
-                mListener.onMagicalEnergyBBUpdate();
-            }
+            absorberManager.updateCrystals(MTEMagicalEnergyAbsorber.this, mLivingCrystalIDs);
         }
 
         void increaseTier() {
@@ -765,7 +698,7 @@ public class MTEMagicalEnergyAbsorber extends MTEBasicGenerator implements Magic
          */
         void offsetTier(int aOffset) {
             int tNumTiers = mMaxTier + 1;
-            int tTier = (mTier + aOffset + tNumTiers) % tNumTiers;
+            int tTier = (mRangeTier + aOffset + tNumTiers) % tNumTiers;
             int tTrueTier = setTier(tTier);
             if (tTier != tTrueTier) {
                 GT_FML_LOGGER.debug("Absorber's BB Tier set to {} was capped to {}", tTier, tTrueTier);

@@ -11,7 +11,6 @@ import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
-import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
 import cpw.mods.fml.common.gameevent.TickEvent.Phase;
@@ -28,18 +27,10 @@ import gregtech.common.config.Gregtech;
  */
 public final class CooperativeScheduler {
 
-    public static final CooperativeScheduler INSTANCE = new CooperativeScheduler();
-
     private final LinkedHashMap<String, CoopFuture<?>> tasks = new LinkedHashMap<>();
     private final List<CoopFuture<?>> newTasks = new ArrayList<>();
 
     private long start, end;
-
-    private CooperativeScheduler() {
-        FMLCommonHandler.instance()
-            .bus()
-            .register(this);
-    }
 
     @SubscribeEvent
     public void tick(TickEvent.ServerTickEvent event) {
@@ -113,6 +104,14 @@ public final class CooperativeScheduler {
             }
         }
 
+        newTasks.clear();
+    }
+
+    /** Cancels every task without calling its completion callback. */
+    public void clear() {
+        for (final CoopFuture<?> future : tasks.values()) future.cancel(true);
+        for (final CoopFuture<?> future : newTasks) future.cancel(true);
+        tasks.clear();
         newTasks.clear();
     }
 

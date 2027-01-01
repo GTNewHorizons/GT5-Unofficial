@@ -9,6 +9,7 @@ import net.minecraftforge.common.MinecraftForge;
 
 import org.apache.commons.lang3.tuple.Pair;
 
+import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.IFuelHandler;
 import cpw.mods.fml.common.event.FMLInitializationEvent;
 import cpw.mods.fml.common.event.FMLLoadCompleteEvent;
@@ -32,6 +33,7 @@ import gtPlusPlus.core.handler.CompatIntermodStaging;
 import gtPlusPlus.core.handler.GuiHandler;
 import gtPlusPlus.core.handler.events.EnderDragonDeathHandler;
 import gtPlusPlus.core.handler.events.EntityDeathHandler;
+import gtPlusPlus.core.handler.events.MagicFeatherManager;
 import gtPlusPlus.core.handler.events.PlayerAttackEventHandler;
 import gtPlusPlus.core.handler.events.PlayerSleepEventHandler;
 import gtPlusPlus.core.item.ModItems;
@@ -41,6 +43,8 @@ import gtPlusPlus.core.util.minecraft.EntityUtils;
 import gtPlusPlus.xmod.ic2.CustomInternalName;
 
 public class CommonProxy implements IFuelHandler {
+
+    private final MagicFeatherManager magicFeatherManager = new MagicFeatherManager();
 
     public void preInit(final FMLPreInitializationEvent e) {
         AddToCreativeTab.initialiseTabs();
@@ -64,6 +68,10 @@ public class CommonProxy implements IFuelHandler {
 
         MinecraftForge.EVENT_BUS.register(new EnderDragonDeathHandler());
         MinecraftForge.EVENT_BUS.register(new EntityDeathHandler());
+        MinecraftForge.EVENT_BUS.register(magicFeatherManager);
+        FMLCommonHandler.instance()
+            .bus()
+            .register(magicFeatherManager);
         if (Mods.Baubles.isModLoaded()) {
             MinecraftForge.EVENT_BUS.register(new PlayerAttackEventHandler());
         }
@@ -86,6 +94,10 @@ public class CommonProxy implements IFuelHandler {
 
     public void onLoadComplete(FMLLoadCompleteEvent event) {
         CompatIntermodStaging.onLoadComplete(event);
+    }
+
+    public void onServerStopped() {
+        magicFeatherManager.clear();
     }
 
     public void registerNetworkStuff() {

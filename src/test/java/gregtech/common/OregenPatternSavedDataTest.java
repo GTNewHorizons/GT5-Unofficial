@@ -30,11 +30,13 @@ class OregenPatternSavedDataTest {
     private static final String KEY = "oregenPattern";
 
     /**
-     * The pattern and its source are static, so hand them back the way a client that joined nothing would find them.
+     * The pattern and its source are static, so hand them back the way a client joining a remote server resets them.
+     * Disconnecting does the same, but queues it on the Minecraft client, which does not exist in unit tests.
      */
     @AfterEach
     void clearSharedPatternState() {
-        new OregenPatternSavedData("reset").onClientDisconnect(new ClientDisconnectionFromServerEvent(remoteManager()));
+        new OregenPatternSavedData("reset")
+            .onClientConnect(new ClientConnectedToServerEvent(remoteManager(), "MODDED"));
     }
 
     @Test

@@ -8,6 +8,7 @@ import static gregtech.api.enums.Mods.VisualProspecting;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.Future;
 
 import net.minecraft.block.Block;
@@ -30,6 +31,7 @@ import com.sinthoras.visualprospecting.VisualProspecting_API;
 import detrav.items.DetravMetaGeneratedTool01;
 import detrav.net.DetravNetwork;
 import detrav.net.ProspectingPacket;
+import gregtech.GTMod;
 import gregtech.api.items.MetaBaseItem;
 import gregtech.api.task.CooperativeScheduler;
 import gregtech.common.UndergroundOil;
@@ -42,7 +44,7 @@ import gregtech.common.pollution.Pollution;
  */
 public class BehaviourDetravToolElectricProspector extends BehaviourDetravToolProspector {
 
-    private Map<EntityPlayer, Future<?>> PENDING_SCANS = new MapMaker().weakValues()
+    private final Map<UUID, Future<?>> PENDING_SCANS = new MapMaker().weakValues()
         .makeMap();
 
     public BehaviourDetravToolElectricProspector(int aCosts) {
@@ -62,7 +64,7 @@ public class BehaviourDetravToolElectricProspector extends BehaviourDetravToolPr
     @Override
     public ItemStack onItemRightClick(MetaBaseItem aItem, ItemStack aStack, World aWorld, EntityPlayer aPlayer) {
         if (!aWorld.isRemote) {
-            Future<?> scan = PENDING_SCANS.remove(aPlayer);
+            Future<?> scan = PENDING_SCANS.remove(aPlayer.getUniqueID());
 
             if (scan != null && !scan.isDone()) {
                 scan.cancel(true);
@@ -108,7 +110,8 @@ public class BehaviourDetravToolElectricProspector extends BehaviourDetravToolPr
                 radius,
                 data);
 
-            Future<?> task = CooperativeScheduler.INSTANCE.schedule(ctx -> {
+            final CooperativeScheduler scheduler = GTMod.proxy.getCooperativeScheduler();
+            Future<?> task = scheduler.schedule(ctx -> {
                 while (!ctx.shouldYield()) {
                     if (chunks.isEmpty()) {
                         ctx.stop(null);
@@ -151,7 +154,7 @@ public class BehaviourDetravToolElectricProspector extends BehaviourDetravToolPr
                 }
             })
                 .onFinished(x -> {
-                    PENDING_SCANS.remove(aPlayer);
+                    PENDING_SCANS.remove(aPlayer.getUniqueID());
 
                     DetravNetwork.INSTANCE.sendToPlayer(packet, (EntityPlayerMP) aPlayer);
 
@@ -178,7 +181,7 @@ public class BehaviourDetravToolElectricProspector extends BehaviourDetravToolPr
                     }
                 });
 
-            PENDING_SCANS.put(aPlayer, task);
+            PENDING_SCANS.put(aPlayer.getUniqueID(), task);
         } else {
             // This tells minecraft that the item was used.
             return aStack.copy();

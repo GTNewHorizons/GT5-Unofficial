@@ -13,6 +13,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Random;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.world.World;
@@ -195,7 +196,7 @@ public class GTWorldgenerator implements IWorldGenerator {
             this.mIsGenerating = true;
 
             // Run a maximum of 5 chunks at a time through worldgen. Extra chunks get done later.
-            for (int i = 0; i < Math.min(PENDING_TASKS.size(), 5); i++) {
+            for (int i = 0; i < 5 && !PENDING_TASKS.isEmpty(); i++) {
                 WorldGenContainer task = PENDING_TASKS.removeFirst();
 
                 if (debugWorldGen) GT_FML_LOGGER.debug(
@@ -211,6 +212,10 @@ public class GTWorldgenerator implements IWorldGenerator {
             }
             this.mIsGenerating = false;
         }
+    }
+
+    public static void clearPendingTasks() {
+        PENDING_TASKS.clear();
     }
 
     public static boolean isOreChunk(int chunkX, int chunkZ) {
@@ -326,8 +331,13 @@ public class GTWorldgenerator implements IWorldGenerator {
         public void onClientDisconnect(FMLNetworkEvent.ClientDisconnectionFromServerEvent event) {
             // The integrated server may still be generating chunks until its shutdown finishes.
             if (event.manager.isLocalChannel()) return;
-            oregenPattern = DEFAULT_PATTERN;
-            patternSource = PatternSource.DEFAULT;
+            // event fired from the network thread
+            // func_152344_a = queue task on client thread
+            Minecraft.getMinecraft()
+                .func_152344_a(() -> {
+                    oregenPattern = DEFAULT_PATTERN;
+                    patternSource = PatternSource.DEFAULT;
+                });
         }
 
         @SubscribeEvent

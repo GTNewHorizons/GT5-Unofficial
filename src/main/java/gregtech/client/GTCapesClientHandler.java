@@ -180,8 +180,13 @@ public class GTCapesClientHandler {
 
     @SubscribeEvent
     public static void onDisconnect(ClientDisconnectionFromServerEvent event) {
-        CAPE_CACHE.clear();
-        animatedCapesDirty = true;
+        // event fired from the network thread
+        // func_152344_a = queue task on client thread
+        Minecraft.getMinecraft()
+            .func_152344_a(() -> {
+                CAPE_CACHE.clear();
+                animatedCapesDirty = true;
+            });
     }
 
     @SubscribeEvent

@@ -13,7 +13,6 @@ import gregtech.GTMod;
 import gregtech.api.interfaces.tileentity.ICoverable;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.CoverableTileEntity;
-import gregtech.api.objects.blockupdate.BlockUpdateHandler;
 import gregtech.common.covers.Cover;
 import io.netty.buffer.ByteBuf;
 
@@ -82,7 +81,9 @@ public class GTPacketSendCoverData extends GTPacket implements IClientboundPacke
                 if (player == null) return;
                 World realWorld = player.getEntityWorld();
                 if (GTMod.proxy.mUseBlockUpdateHandler) {
-                    BlockUpdateHandler.Instance.enqueueBlockUpdate(realWorld, new WorldCoord(x, y, z));
+                    GTMod.clientProxy()
+                        .getBlockUpdateHandler()
+                        .enqueueBlockUpdate(realWorld, new WorldCoord(x, y, z));
                 } else {
                     realWorld.markBlockForUpdate(x, y, z);
                 }

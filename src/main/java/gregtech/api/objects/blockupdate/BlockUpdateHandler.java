@@ -9,7 +9,6 @@ import net.minecraft.world.World;
 import net.minecraft.world.chunk.Chunk;
 
 import appeng.api.util.WorldCoord;
-import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent.ClientTickEvent;
 import cpw.mods.fml.common.gameevent.TickEvent.Phase;
@@ -31,26 +30,21 @@ public class BlockUpdateHandler {
     public static final int MIN_UPDATE_COOLDOWN = TickTime.SECOND / 2;
     public static final int MAX_UPDATE_COOLDOWN = TickTime.SECOND;
 
-    public final static BlockUpdateHandler Instance = new BlockUpdateHandler();
+    private final HashMap<ChunkCoordIntPair, WorldCoord> blocksToUpdate = new HashMap<>();
+    private final HashMap<ChunkCoordIntPair, RandomCooldown> cooldowns = new HashMap<>();
+    private World currWorld = null;
+    private long internalTickCounter = 0;
 
-    private BlockUpdateHandler() {
-
-        blocksToUpdate = new HashMap<>();
-        cooldowns = new HashMap<>();
-
-        FMLCommonHandler.instance()
-            .bus()
-            .register(this);
+    public void clear() {
+        blocksToUpdate.clear();
+        cooldowns.clear();
+        currWorld = null;
     }
 
     public void enqueueBlockUpdate(World world, WorldCoord pos) {
-
         var player = getPlayer();
-
         if (world != player.worldObj) return;
-
-        ResetDataIfPlayerWorldChanged(player);
-
+        resetDataIfPlayerWorldChanged(player);
         blocksToUpdate.put(getBlockChunkCoords(world, pos), pos);
     }
 
@@ -59,7 +53,7 @@ public class BlockUpdateHandler {
 
         if (event.phase != Phase.START) return;
 
-        ResetDataIfPlayerWorldChanged(getPlayer());
+        resetDataIfPlayerWorldChanged(getPlayer());
 
         var it = blocksToUpdate.entrySet()
             .iterator();
@@ -91,12 +85,9 @@ public class BlockUpdateHandler {
         return Minecraft.getMinecraft().thePlayer;
     }
 
-    private void ResetDataIfPlayerWorldChanged(EntityClientPlayerMP player) {
-
+    private void resetDataIfPlayerWorldChanged(EntityClientPlayerMP player) {
         if (player == null) return;
-
         World playerWorld = player.worldObj;
-
         if (currWorld != playerWorld) {
             blocksToUpdate.clear();
             cooldowns.clear();
@@ -105,13 +96,7 @@ public class BlockUpdateHandler {
     }
 
     private ChunkCoordIntPair getBlockChunkCoords(World world, WorldCoord pos) {
-
         Chunk chunk = world.getChunkFromBlockCoords(pos.x, pos.z);
         return chunk.getChunkCoordIntPair();
     }
-
-    private final HashMap<ChunkCoordIntPair, WorldCoord> blocksToUpdate;
-    private final HashMap<ChunkCoordIntPair, RandomCooldown> cooldowns;
-    private World currWorld = null;
-    private long internalTickCounter = 0;
 }

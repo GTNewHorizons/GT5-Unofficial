@@ -14,15 +14,12 @@ import org.apache.commons.lang3.tuple.Pair;
 
 import gregtech.GT_Version;
 import gregtech.api.objects.XSTR;
-import gtPlusPlus.xmod.gregtech.common.tileentities.automation.TesseractRegistry;
 
 public class GTPPCore {
 
     // Math Related
     public static final float PI = (float) Math.PI;
-    public static volatile Random RANDOM = new XSTR();
-
-    public static boolean DEVENV = false;
+    public static final Random RANDOM = new XSTR();
 
     // Mod Variables
     public static final String name = "GT++";
@@ -41,7 +38,4 @@ public class GTPPCore {
     // BookMap
     public static final Map<String, ItemStack> sBookList = new ConcurrentHashMap<>();
 
-    public static void onServerStop() {
-        TesseractRegistry.clear();
-    }
 }

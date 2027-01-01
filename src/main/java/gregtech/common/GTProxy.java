@@ -29,7 +29,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
-import java.util.concurrent.locks.ReentrantLock;
 
 import javax.annotation.Nullable;
 
@@ -121,11 +120,13 @@ import gregtech.api.items.armor.ArmorActionManager;
 import gregtech.api.items.armor.ArmorEventHandlers;
 import gregtech.api.items.armor.ArmorMELink;
 import gregtech.api.metatileentity.BaseMetaPipeEntity;
+import gregtech.api.metatileentity.CableManager;
 import gregtech.api.net.GTPacketMusicSystemData;
 import gregtech.api.objects.GTChunkManager;
 import gregtech.api.objects.GTUODimensionList;
 import gregtech.api.objects.ItemData;
 import gregtech.api.recipe.RecipeMaps;
+import gregtech.api.task.CooperativeScheduler;
 import gregtech.api.threads.RunnableUpdateManager;
 import gregtech.api.util.GTBlockMap;
 import gregtech.api.util.GTChunkAssociatedData;
@@ -159,6 +160,7 @@ import gregtech.common.pollution.Pollution;
 import gregtech.common.powergoggles.PowerGogglesWorldSavedData;
 import gregtech.common.powergoggles.handlers.PowerGogglesEventHandler;
 import gregtech.common.recipes.CALImprintRecipe;
+import gregtech.common.tileentities.generators.MagicalEnergyAbsorberManager;
 import gregtech.common.tileentities.machines.multi.drone.MTEDroneCentre;
 import gregtech.common.tileentities.machines.multi.nanochip.factory.VacuumFactoryGrid;
 import gregtech.common.worldgen.HEEIslandScanner;
@@ -351,10 +353,11 @@ public class GTProxy implements IFuelHandler {
 
     private static final Map<String, Integer> oreDictBurnTimes = new Object2IntOpenHashMap<>();
 
-    // Locking
-    public final ReentrantLock TICK_LOCK = new ReentrantLock();
-
     private final RunnableUpdateManager runnableUpdateManager = new RunnableUpdateManager();
+    private final CableManager cableManager = new CableManager();
+    private final MagicalEnergyAbsorberManager magicalEnergyAbsorberManager = new MagicalEnergyAbsorberManager();
+    private final NetworkAnalyzerPlayerTracker networkAnalyzerPlayerTracker = new NetworkAnalyzerPlayerTracker();
+    private final CooperativeScheduler cooperativeScheduler = new CooperativeScheduler();
     private final ConcurrentMap<UUID, GTClientPreference> mClientPrefernces = new ConcurrentHashMap<>();
     public final Int2ObjectOpenHashMap<Pollution> dimensionWisePollution = new Int2ObjectOpenHashMap<>(16);
     /** A fast lookup for players. */
@@ -712,7 +715,12 @@ public class GTProxy implements IFuelHandler {
             .register(PowerGogglesEventHandler.getInstance());
         MinecraftForge.EVENT_BUS.register(PowerGogglesEventHandler.getInstance());
         MinecraftForge.EVENT_BUS.register(new OffhandToolFunctionalityHandler());
-        NetworkAnalyzerPlayerTracker.init();
+        FMLCommonHandler.instance()
+            .bus()
+            .register(networkAnalyzerPlayerTracker);
+        FMLCommonHandler.instance()
+            .bus()
+            .register(cooperativeScheduler);
         TOOL_MODE_SWITCH_KEYBIND = SyncedKeybind
             .createConfigurable("key.gt.tool_mode_switch", "Gregtech", Keyboard.KEY_PERIOD)
             .registerGlobalListener(MetaGeneratedTool::switchCurrentToolMode)
@@ -915,8 +923,12 @@ public class GTProxy implements IFuelHandler {
     }
 
     public void onServerStopped(FMLServerStoppedEvent event) {
-        BaseMetaPipeEntity.clearManagedCables();
+        cableManager.clear();
+        magicalEnergyAbsorberManager.clear();
+        networkAnalyzerPlayerTracker.clear();
+        cooperativeScheduler.clear();
         runnableUpdateManager.clear();
+        GTWorldgenerator.clearPendingTasks();
         // spotless:off
         if (wirelessChargerManager != null) {
             FMLCommonHandler.instance().bus().unregister(wirelessChargerManager);
@@ -1161,16 +1173,11 @@ public class GTProxy implements IFuelHandler {
 
     @SubscribeEvent
     public void onServerTickEvent(TickEvent.ServerTickEvent aEvent) {
-        if (aEvent.side.isServer()) {
-            if (aEvent.phase == TickEvent.Phase.START) {
-                TICK_LOCK.lock();
-            } else {
-                TICK_LOCK.unlock();
-                runnableUpdateManager.endTick();
-                BaseMetaPipeEntity.tickManagedCables();
-                runnableUpdateManager.endCableTick();
-                GTMusicSystem.ServerSystem.tick();
-            }
+        if (aEvent.phase == TickEvent.Phase.END) {
+            runnableUpdateManager.endTick();
+            cableManager.tick();
+            runnableUpdateManager.endCableTick();
+            GTMusicSystem.ServerSystem.tick();
         }
     }
 
@@ -1252,7 +1259,9 @@ public class GTProxy implements IFuelHandler {
                 tileEntity.onChunkUnload();
             }
         }
-        BaseMetaPipeEntity.unloadManagedCables(event.world);
+        if (!event.world.isRemote) {
+            cableManager.unloadWorld(event.world);
+        }
     }
 
     @SubscribeEvent
@@ -1710,6 +1719,22 @@ public class GTProxy implements IFuelHandler {
 
     public RunnableUpdateManager getRunnableUpdateManager() {
         return runnableUpdateManager;
+    }
+
+    public CableManager getCableManager() {
+        return cableManager;
+    }
+
+    public MagicalEnergyAbsorberManager getMagicalEnergyAbsorberManager() {
+        return magicalEnergyAbsorberManager;
+    }
+
+    public NetworkAnalyzerPlayerTracker getNetworkAnalyzerPlayerTracker() {
+        return networkAnalyzerPlayerTracker;
+    }
+
+    public CooperativeScheduler getCooperativeScheduler() {
+        return cooperativeScheduler;
     }
 
 }

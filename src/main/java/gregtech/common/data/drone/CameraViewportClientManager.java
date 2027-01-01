@@ -57,6 +57,7 @@ public class CameraViewportClientManager extends CameraViewportManager {
     /** Fraction of the screen covered by the camera panel */
     public static final float PANEL_SCREEN_FRACTION = 0.8F;
     public static final int SIGNAL_LOST_THRESHOLD = 10;
+    private static final int ENTITY_ID = -9999;
 
     public DroneConnection activeConnection = null;
     public NBTTagCompound observedMachineStatus = null;
@@ -101,13 +102,6 @@ public class CameraViewportClientManager extends CameraViewportManager {
     @Override
     public void setObservedMachineStatus(NBTTagCompound tag) {
         this.observedMachineStatus = tag;
-    }
-
-    @Override
-    public void resetStatus() {
-        super.resetStatus();
-        activeConnection = null;
-        observedMachineStatus = null;
     }
 
     @Override
@@ -255,7 +249,7 @@ public class CameraViewportClientManager extends CameraViewportManager {
         if (dummyCamera == null || dummyCamera.worldObj != mc.theWorld) {
             dummyCamera = new EntityDrone(mc.theWorld);
             if (mc.theWorld instanceof WorldClient) {
-                mc.theWorld.addEntityToWorld(-9999, dummyCamera);
+                mc.theWorld.addEntityToWorld(ENTITY_ID, dummyCamera);
             }
         }
 
@@ -304,7 +298,7 @@ public class CameraViewportClientManager extends CameraViewportManager {
 
         Minecraft mc = Minecraft.getMinecraft();
         if (dummyCamera != null && mc.theWorld instanceof WorldClient) {
-            mc.theWorld.removeEntityFromWorld(-9999);
+            mc.theWorld.removeEntityFromWorld(ENTITY_ID);
         }
         dummyCamera = null;
 
@@ -452,7 +446,7 @@ public class CameraViewportClientManager extends CameraViewportManager {
         if (dummyCamera == null || dummyCamera.worldObj != mc.theWorld) {
             dummyCamera = new EntityDrone(mc.theWorld);
             if (mc.theWorld instanceof WorldClient) {
-                mc.theWorld.addEntityToWorld(-9999, dummyCamera);
+                mc.theWorld.addEntityToWorld(ENTITY_ID, dummyCamera);
             }
             if (flashlightActive) {
                 dummyCamera.addPotionEffect(new PotionEffect(Potion.nightVision.id, 999999, 0, true));

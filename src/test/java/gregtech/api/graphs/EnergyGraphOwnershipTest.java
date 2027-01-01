@@ -26,6 +26,7 @@ import gregtech.api.graphs.paths.PowerNodePath;
 import gregtech.api.interfaces.tileentity.IEnergyConnected;
 import gregtech.api.metatileentity.BaseMetaPipeEntity;
 import gregtech.api.metatileentity.BaseMetaTileEntity;
+import gregtech.api.metatileentity.CableManager;
 import gregtech.api.metatileentity.MetaPipeEntity;
 import gregtech.api.metatileentity.implementations.MTECable;
 import gregtech.api.metatileentity.implementations.MTETransformer;
@@ -44,10 +45,10 @@ class EnergyGraphOwnershipTest {
 
     @BeforeEach
     void setup() {
-        BaseMetaPipeEntity.clearManagedCables();
         previousProxy = GTMod.proxy;
         GTMod.proxy = mock(GTProxy.class);
         when(GTMod.proxy.getRunnableUpdateManager()).thenReturn(updateManager);
+        when(GTMod.proxy.getCableManager()).thenReturn(new CableManager());
         servers = mockStatic(MinecraftServer.class);
         MinecraftServer server = mock(MinecraftServer.class);
         servers.when(MinecraftServer::getServer)
@@ -65,7 +66,6 @@ class EnergyGraphOwnershipTest {
             updateManager.endCableTick();
         } finally {
             GTMod.proxy = previousProxy;
-            BaseMetaPipeEntity.clearManagedCables();
             servers.close();
         }
     }

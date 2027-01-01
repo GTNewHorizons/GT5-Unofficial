@@ -11,9 +11,8 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.MockedStatic;
@@ -21,16 +20,12 @@ import org.mockito.MockedStatic;
 import gregtech.api.graphs.paths.PowerNodePath;
 import gregtech.api.metatileentity.BaseMetaPipeEntity;
 import gregtech.api.metatileentity.BaseMetaTileEntity;
+import gregtech.api.metatileentity.ManagedCableExtension;
 import gregtech.api.metatileentity.MetaPipeEntity;
 import gregtech.api.metatileentity.implementations.MTECable;
 
+@ExtendWith(ManagedCableExtension.class)
 class EnergyGraphConstructionTest {
-
-    @BeforeEach
-    @AfterEach
-    void clearManagedCables() {
-        BaseMetaPipeEntity.clearManagedCables();
-    }
 
     @ParameterizedTest
     @ValueSource(ints = { 64, 16384 })

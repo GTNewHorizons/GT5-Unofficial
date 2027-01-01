@@ -42,7 +42,6 @@ import gregtech.api.interfaces.modularui.IAddUIWidgets;
 import gregtech.api.interfaces.modularui.IBindPlayerInventoryUI;
 import gregtech.api.interfaces.modularui.IGetTitleColor;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.objects.blockupdate.BlockUpdateHandler;
 import gregtech.api.util.GTUtility;
 import gregtech.crossmod.ae2.ChatComponentGhostCircuitSuffix;
 import gregtech.crossmod.ae2.ChatComponentNonConsumedItemsSuffix;
@@ -264,7 +263,9 @@ public abstract class CommonBaseMetaTileEntity extends CoverableTileEntity
             return;
         }
         if (GTMod.proxy.mUseBlockUpdateHandler) {
-            BlockUpdateHandler.Instance.enqueueBlockUpdate(worldObj, new WorldCoord(this));
+            GTMod.clientProxy()
+                .getBlockUpdateHandler()
+                .enqueueBlockUpdate(worldObj, new WorldCoord(this));
         } else {
             worldObj.markBlockForUpdate(xCoord, yCoord, zCoord);
         }
