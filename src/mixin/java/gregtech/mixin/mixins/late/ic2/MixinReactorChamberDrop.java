@@ -9,7 +9,7 @@ import net.minecraft.world.World;
 
 import org.spongepowered.asm.mixin.Mixin;
 
-import gregtech.api.enums.ItemList;
+import ic2.core.Ic2Items;
 
 @Mixin(ic2.core.block.reactor.block.BlockReactorChamber.class)
 public class MixinReactorChamberDrop extends Block {
@@ -21,7 +21,7 @@ public class MixinReactorChamberDrop extends Block {
     @Override
     public ArrayList<ItemStack> getDrops(World world, int x, int y, int z, int metadata, int fortune) {
         ArrayList<ItemStack> drops = new ArrayList<>();
-        drops.add(ItemList.Casing_LV.get(1));
+        drops.add(Ic2Items.advancedMachine.copy());
         return drops;
     }
 }
