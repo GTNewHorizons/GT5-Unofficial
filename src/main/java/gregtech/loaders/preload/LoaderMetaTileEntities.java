@@ -44,6 +44,8 @@ import static gregtech.api.recipe.RecipeMaps.sifterRecipes;
 import static gregtech.api.recipe.RecipeMaps.thermalCentrifugeRecipes;
 import static gregtech.api.recipe.RecipeMaps.wiremillRecipes;
 
+import net.minecraft.item.ItemStack;
+
 import codechicken.nei.api.API;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.MachineType;
@@ -81,6 +83,7 @@ import gregtech.api.metatileentity.implementations.MTETransformer;
 import gregtech.api.metatileentity.implementations.MTEWetTransformer;
 import gregtech.api.metatileentity.implementations.MTEWirelessEnergy;
 import gregtech.api.recipe.RecipeMaps;
+import gregtech.common.blocks.BlockEssentiaInputHatch;
 import gregtech.common.tileentities.automation.MTEChestBuffer;
 import gregtech.common.tileentities.automation.MTEFilter;
 import gregtech.common.tileentities.automation.MTEItemDistributor;
@@ -187,6 +190,7 @@ import gregtech.common.tileentities.machines.multi.MTEIndustrialMolecularTransfo
 import gregtech.common.tileentities.machines.multi.MTEIndustrialPackager;
 import gregtech.common.tileentities.machines.multi.MTEIndustrialRockBreaker;
 import gregtech.common.tileentities.machines.multi.MTEIndustrialSifter;
+import gregtech.common.tileentities.machines.multi.MTEIndustrialThaumatorium;
 import gregtech.common.tileentities.machines.multi.MTEIndustrialThermalCentrifuge;
 import gregtech.common.tileentities.machines.multi.MTEIndustrialWireMill;
 import gregtech.common.tileentities.machines.multi.MTEIntegratedOreFactory;
@@ -685,6 +689,12 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 "Accelerated Biological Coordinator").getStackForm(1));
 
         if (Thaumcraft.isModLoaded()) {
+            ItemList.EssentiaInputHatch.set(new ItemStack(new BlockEssentiaInputHatch()));
+            ItemList.IndustrialThaumatorium.set(
+                new MTEIndustrialThaumatorium(
+                    IndustrialThaumatorium.ID,
+                    "IndustrialThaumatorium",
+                    "Industrial Thaumatorium").getStackForm(1L));
             ItemList.ResearchCompleter.set(
                 new MTEResearchCompleter(ResearchCompleter.ID, "Research Completer", "Research Completer")
                     .getStackForm(1));

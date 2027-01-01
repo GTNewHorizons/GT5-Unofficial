@@ -49,10 +49,23 @@ public class TTMultiblockBaseGui<T extends TTMultiblockBase> extends MTEMultiBlo
             .width(18)
             .leftRel(1, -2, 1)
             .mainAxisAlignment(Alignment.MainAxis.END)
+            .childIf(
+                !shouldDisplayParametersButtonInPanelGap(),
+                () -> createEditParametersButton(panel, syncManager).marginBottom(2))
             .child(createPowerPassButton())
-            .child(createEditParametersButton(panel, syncManager))
+            .child(createStructureUpdateButton(syncManager))
             .child(createPowerSwitchButton())
             .childIf(multiblock.doesBindPlayerInventory(), this::createControllerSlot);
+    }
+
+    @Override
+    protected Flow createRightPanelGapRow(ModularPanel parent, PanelSyncManager syncManager) {
+        return super.createRightPanelGapRow(parent, syncManager)
+            .childIf(shouldDisplayParametersButtonInPanelGap(), () -> createEditParametersButton(parent, syncManager));
+    }
+
+    protected boolean shouldDisplayParametersButtonInPanelGap() {
+        return true;
     }
 
     protected ItemSlot createControllerSlot() {
@@ -93,7 +106,7 @@ public class TTMultiblockBaseGui<T extends TTMultiblockBase> extends MTEMultiBlo
                     : GTGuiTextures.OVERLAY_BUTTON_POWER_PASS_OFF);
     }
 
-    protected IWidget createEditParametersButton(ModularPanel panel, PanelSyncManager syncManager) {
+    protected ButtonWidget<?> createEditParametersButton(ModularPanel panel, PanelSyncManager syncManager) {
         IPanelHandler infoPanel = syncManager.syncedPanel(
             "parametersPanel",
             true,

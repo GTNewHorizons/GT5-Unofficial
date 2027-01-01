@@ -1753,4 +1753,5 @@ gt.blockmachines.multimachine.em.smelting_module.name=Гелиовспывшко
 gt.blockmachines.multimachine.tm.teslacoil.name=Башня Теслы
 
 # GUI tooltips
+tt.gui.tooltip.at.power_pass=Передачей энергии управляет кнопка питания.
 tt.gui.tooltip.full_led_desc.value=Значение: §b%s
