@@ -188,10 +188,10 @@ public final class TranscendentPlasmaMixerRecipes {
                 Materials.ExcitedDTRC.getFluid(1_000),
                 Materials.ExcitedDTEC.getFluid(1_000),
                 Materials.ExcitedDTSC.getFluid(1_000))
-            .fluidOutputs(Materials.StargateCrystalSlurry.getFluid(1_000))
-            .duration(100 * GTRecipeBuilder.TICKS)
-            // 1 Trillion EU/t
-            .metadata(GTRecipeConstants.EU_MULTIPLIER, 1000)
+            .fluidOutputs(Materials.StargateCrystalSlurry.getFluid(20_000))
+            .duration(200 * GTRecipeBuilder.TICKS)
+            // 10 Trillion EU/t
+            .metadata(GTRecipeConstants.EU_MULTIPLIER, 10_000)
             .eut(1_000_000_000L)
             .addTo(transcendentPlasmaMixerRecipes);
     }

@@ -180,6 +180,8 @@ public class AntimatterGenerator extends MTEExtendedPowerMultiBlockBase<Antimatt
             modifier = 1.02F;
         } else if (catalyst.isFluidEqual(Materials.SuperconductorUMVBase.getMolten(1L))) {
             modifier = 1.03F;
+        } else if (catalyst.isFluidEqual(Materials.StargateCrystalSlurry.getFluid(1L))) {
+            modifier = 1.05F;
         }
         long catalystCount = catalyst.amount;
         BigInteger generatedEU;

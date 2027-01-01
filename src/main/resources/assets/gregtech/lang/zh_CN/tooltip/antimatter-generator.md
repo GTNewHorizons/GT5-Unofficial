@@ -1,4 +1,4 @@
-如同身处2205年一般湮灭反物质！
+如同身处2207年一般湮灭反物质！
 {gray:{hr}}
 通过将{gold:物质}与{aqua:半稳定反物质}反应发电
 湮灭反应会消耗等量的{gold:物质}与{aqua:反物质}
@@ -15,7 +15,8 @@
 1. {fluid:molten.copper}：{gold:1.00}
 2. {fluid:molten.superconductoruivbase}：{gold:1.02}
 3. {fluid:molten.superconductorumvbase}：{gold:1.03}
+4. {fluid:sgcrystalslurry}: {gold:1.05}
 {gray:{hr}}
 使用螺丝刀将输出模式切换至无线网络
-无线模式需要{fluid:molten.superconductorumvbase}
+无线模式需要{fluid:molten.superconductorumvbase}或{fluid:sgcrystalslurry}
 无线模式下仍受动力仓容量限制

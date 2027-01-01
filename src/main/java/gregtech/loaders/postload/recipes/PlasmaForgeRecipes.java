@@ -199,7 +199,7 @@ public final class PlasmaForgeRecipes {
                 GTOreDictUnificator.get(OrePrefixes.gemExquisite, Materials.Jasper, 64),
                 GTOreDictUnificator.get(OrePrefixes.gemExquisite, Materials.Sapphire, 64),
                 GTOreDictUnificator.get(OrePrefixes.gemExquisite, Materials.Opal, 64))
-            .fluidInputs(Materials.StargateCrystalSlurry.getFluid(5_000), Materials.ExcitedDTSC.getFluid(72_000))
+            .fluidInputs(Materials.StargateCrystalSlurry.getFluid(100_000), Materials.ExcitedDTSC.getFluid(72_000))
             .itemOutputs(GTOreDictUnificator.get(OrePrefixes.gemChipped, Materials.Amalgatite, 64))
             .fluidOutputs(Materials.DTR.getFluid(144_000))
             .duration(420 * SECONDS)
