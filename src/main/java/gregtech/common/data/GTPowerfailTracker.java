@@ -20,10 +20,7 @@ import java.util.zip.GZIPOutputStream;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumChatFormatting;
-import net.minecraft.world.World;
-import net.minecraftforge.common.DimensionManager;
 import net.minecraftforge.event.world.WorldEvent;
 
 import org.jetbrains.annotations.Nullable;
@@ -172,6 +169,23 @@ public class GTPowerfailTracker {
                 .toLocalized();
             // spotless:on
         }
+
+        public Localized toNotification() {
+            // spotless:off
+            GTTextBuilder builder = new GTTextBuilder(
+                count == 1 ? "GT5U.gui.chat.powerfail.occurred" : "GT5U.gui.chat.powerfail.occurred.plural")
+                .setBase(EnumChatFormatting.GRAY)
+                .addName(getMTEName())
+                .addCoord(x, y, z)
+                .addLocalized(new Localized(ChatMessage.Dimension, dim).setBase(GTTextBuilder.VALUE));
+
+            if (count != 1) {
+                builder.addNumber(count);
+            }
+
+            return builder.toLocalized();
+            // spotless:on
+        }
     }
 
     private static Team getMachineOwner(IGregTechTileEntity igte) {
@@ -201,26 +215,28 @@ public class GTPowerfailTracker {
 
     }
 
-    public void removePowerfailEvents(int worldId, int x, int y, int z) {
-        World world = DimensionManager.getWorld(worldId);
-        if (world == null) return;
-        TileEntity tile = world.getTileEntity(x, y, z);
-        if (!(tile instanceof IGregTechTileEntity igte)) return;
-        removePowerfailEvents(igte, worldId, x, y, z);
+    private static Team getPlayerTeam(EntityPlayerMP player) {
+        return TeamManager.getOrCreateTeam(
+            player.getGameProfile()
+                .getName(),
+            player.getGameProfile()
+                .getId());
+    }
+
+    public void removePowerfailEvents(EntityPlayerMP player, int worldId, int x, int y, int z) {
+        removePowerfailEvents(getPlayerTeam(player), worldId, x, y, z);
     }
 
     public void removePowerfailEvents(IGregTechTileEntity igte) {
         removePowerfailEvents(
-            igte,
+            getMachineOwner(igte),
             igte.getWorld().provider.dimensionId,
             igte.getXCoord(),
             igte.getYCoord(),
             igte.getZCoord());
     }
 
-    public void removePowerfailEvents(IGregTechTileEntity igte, int worldId, int x, int y, int z) {
-        Team owner = getMachineOwner(igte);
-
+    private void removePowerfailEvents(Team owner, int worldId, int x, int y, int z) {
         PowerfailData data = (PowerfailData) owner.getData(GTPowerfailTracker.DATA_NAME);
         if (data == null) return;
 
@@ -238,11 +254,7 @@ public class GTPowerfailTracker {
     }
 
     public List<Powerfail> getPowerfails(EntityPlayerMP player, OptionalInt inDim) {
-        Team owner = TeamManager.getOrCreateTeam(
-            player.getGameProfile()
-                .getName(),
-            player.getGameProfile()
-                .getId());
+        Team owner = getPlayerTeam(player);
         PowerfailData data = (PowerfailData) owner.getData(GTPowerfailTracker.DATA_NAME);
         if (data == null) return Collections.emptyList();
 

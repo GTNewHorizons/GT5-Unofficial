@@ -67,6 +67,7 @@ public abstract class MTELongDistancePipelineBase extends MTEBasicHullNonElectri
     protected static final int SIDE_LEFT_RIGHT_INDEX = 3;
 
     public static int minimalDistancePoints = 64;
+    private static final int MAX_CHAINED = 64;
 
     protected MTELongDistancePipelineBase mTarget = null;
     // these two are updated by machine block update thread, so must be volatile
@@ -175,6 +176,28 @@ public abstract class MTELongDistancePipelineBase extends MTEBasicHullNonElectri
         }
 
         return mTarget.mSender == this;
+    }
+
+    /**
+     * @return the block behind the output, or null if the pipelines after it lead back here. Only call it when
+     *         {@link #checkTarget()} is true.
+     */
+    protected TileEntity getTargetTile() {
+        final TileEntity first = getTileBehindTarget();
+        TileEntity next = first;
+        for (int i = 0; i < MAX_CHAINED; i++) {
+            if (!(next instanceof IGregTechTileEntity gtTile)
+                || !(gtTile.getMetaTileEntity() instanceof MTELongDistancePipelineBase pipeline)) return first;
+            if (pipeline == this) return null;
+            if (!pipeline.checkTarget()) return first;
+            next = pipeline.getTileBehindTarget();
+        }
+        return null;
+    }
+
+    private TileEntity getTileBehindTarget() {
+        final IGregTechTileEntity tile = mTarget.getBaseMetaTileEntity();
+        return tile.getTileEntityAtSide(tile.getBackFacing());
     }
 
     @Override

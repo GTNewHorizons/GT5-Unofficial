@@ -1,5 +1,6 @@
 package gregtech.common.tileentities.machines.multi;
 
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.onElementPass;
 import static gregtech.api.enums.HatchElement.Dynamo;
 import static gregtech.api.enums.HatchElement.InputHatch;
@@ -65,7 +66,7 @@ import gregtech.api.util.scanner.ChatComponentFluidUnit;
 public class MTEExtremeCombustionEngine extends MTEExtendedPowerMultiBlockBase<MTEExtremeCombustionEngine>
     implements ISurvivalConstructable, ICasingTextureProvider {
 
-    private static final int LUBRICANT_PER_HOUR = 8000;
+    private static final int LUBRICANT_PER_HOUR = 1000;
     private static final int OXYGEN_RATE = 40;
     private static final int DEFAULT_OUTPUT_EU = 10900;
     private static final int DEFAULT_EFFICIENCY_PERCENT = 100;
@@ -133,6 +134,7 @@ public class MTEExtremeCombustionEngine extends MTEExtendedPowerMultiBlockBase<M
                 new ResourceLocation("gregtech", "extreme-combustion-engine"),
                 ImmutableMap.<String, Object>builder()
                     .put("lubricant", LUBRICANT_PER_HOUR)
+                    .put("lubricant_boosted", formatNumber(LUBRICANT_PER_HOUR * 2))
                     .put("oxygen", OXYGEN_RATE)
                     .put("default_output", DEFAULT_OUTPUT_EU)
                     .put("default_eff", DEFAULT_EFFICIENCY_PERCENT)
@@ -141,6 +143,7 @@ public class MTEExtremeCombustionEngine extends MTEExtendedPowerMultiBlockBase<M
                     .put("wait_power", WAIT_POWER_PERCENT)
                     .build())
             .addPollutionAmount(getPollutionPerSecond(null))
+            .addSupport4A()
             .beginStructureBlock(10, 5, 5, false)
             .addController(StatCollector.translateToLocal("gt.mbtt.structure.front_left_2nd_layer"))
             .addCasing("30-33", Casings.RobustTungstenSteelMachineCasing.getLocalizedName(), false)
@@ -157,7 +160,6 @@ public class MTEExtremeCombustionEngine extends MTEExtendedPowerMultiBlockBase<M
             .addInputHatch("1+", StatCollector.translateToLocal("gt.mbtt.structure.any_tungstensteel_casing_next_to_gearbox"), 1)
             .addAir(StatCollector.translateToLocal("gt.mbtt.structure.area_above_engine_intakes"))
             .addStructureInfo("")
-            .addStructureFooter(StatCollector.translateToLocal("GT5U.MBTT.Structure.DynamoLimit"))
             .toolTipFinisher();
         // spotless:on
         return tt;

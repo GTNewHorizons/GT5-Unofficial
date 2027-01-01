@@ -398,6 +398,10 @@ public class MTEHatchOutputBusME extends MTEHatchOutputBus implements IPowerChan
         return provider.shouldCheckCell();
     }
 
+    public boolean canSkipCapacityCheck() {
+        return hasPhysicalSpace() && !getCheckMode();
+    }
+
     public boolean hasPhysicalSpace() {
         return provider.hasPhysicalSpace();
     }
