@@ -36,7 +36,7 @@ public class CoverRedstoneTransmitterExternal extends CoverRedstoneWirelessBase 
 
     // TODO: Remove this in 2.9 unless class moved from CoverLegacyData
     @Override
-    protected void readDataFromNbt(NBTBase nbt) {
+    protected void readSettingsDataFromNbt(NBTBase nbt) {
         if (nbt instanceof NBTTagInt nbtInt) {
             int data = nbtInt.func_150287_d();
             processCoverData(getFlagFrequency(data), getFlagCheckbox(data));

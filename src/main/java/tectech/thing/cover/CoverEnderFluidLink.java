@@ -158,7 +158,7 @@ public class CoverEnderFluidLink extends Cover {
     }
 
     @Override
-    protected void readDataFromNbt(NBTBase nbt) {
+    protected void readSettingsDataFromNbt(NBTBase nbt) {
         if (nbt instanceof NBTTagInt nbtInt) {
             readLegacyDataFromNbt(nbtInt);
             return;

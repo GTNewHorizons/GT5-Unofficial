@@ -51,8 +51,8 @@ public class CoverWirelessDoesWorkDetector extends CoverAdvancedRedstoneTransmit
     }
 
     @Override
-    protected void readDataFromNbt(NBTBase nbt) {
-        super.readDataFromNbt(nbt);
+    protected void readSettingsDataFromNbt(NBTBase nbt) {
+        super.readSettingsDataFromNbt(nbt);
 
         NBTTagCompound tag = (NBTTagCompound) nbt;
         mode = ActivityMode.values()[tag.getInteger("mode")];
