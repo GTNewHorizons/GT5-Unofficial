@@ -2008,7 +2008,7 @@ public final class ChemicalRecipes {
 
         GTValues.RA.stdBuilder()
             .itemInputs(Materials.Methanol.getCells(1))
-            .circuit(1)
+            .circuit(8)
             .itemOutputs(Materials.Water.getCells(1))
             .fluidInputs(Materials.HydrochloricAcid.getFluid(1_000))
             .fluidOutputs(Materials.Chloromethane.getGas(1_000))
