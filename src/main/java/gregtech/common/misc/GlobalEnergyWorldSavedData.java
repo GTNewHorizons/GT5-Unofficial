@@ -21,6 +21,7 @@ import net.minecraft.world.storage.MapStorage;
 import net.minecraftforge.event.world.WorldEvent;
 
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
+import gregtech.api.util.FilteredObjectInputStream;
 import gregtech.common.misc.spaceprojects.SpaceProjectManager;
 
 /**
@@ -81,7 +82,13 @@ public class GlobalEnergyWorldSavedData extends WorldSavedData {
         try {
             byte[] ba = nbtTagCompound.getByteArray(GlobalEnergyNBTTag);
             InputStream byteArrayInputStream = new ByteArrayInputStream(ba);
-            ObjectInputStream objectInputStream = new ObjectInputStream(byteArrayInputStream);
+            ObjectInputStream objectInputStream = new FilteredObjectInputStream(
+                byteArrayInputStream,
+                HashMap.class,
+                UUID.class,
+                BigInteger.class,
+                Number.class,
+                byte[].class);
             Object data = objectInputStream.readObject();
             HashMap<Object, BigInteger> hashData = (HashMap<Object, BigInteger>) data;
             for (Map.Entry<Object, BigInteger> entry : hashData.entrySet()) {
@@ -102,7 +109,7 @@ public class GlobalEnergyWorldSavedData extends WorldSavedData {
             if (!nbtTagCompound.hasKey(GlobalEnergyTeamNBTTag)) return;
             byte[] ba = nbtTagCompound.getByteArray(GlobalEnergyTeamNBTTag);
             InputStream byteArrayInputStream = new ByteArrayInputStream(ba);
-            ObjectInputStream objectInputStream = new ObjectInputStream(byteArrayInputStream);
+            ObjectInputStream objectInputStream = new FilteredObjectInputStream(byteArrayInputStream, HashMap.class);
             Object data = objectInputStream.readObject();
             HashMap<String, String> oldTeams = (HashMap<String, String>) data;
             for (String member : oldTeams.keySet()) {
