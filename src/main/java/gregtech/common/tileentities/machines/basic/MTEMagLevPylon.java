@@ -118,6 +118,11 @@ public class MTEMagLevPylon extends MTETieredMachineBlock implements IWorkAreaPr
         return true;
     }
 
+    /** Hide the ranges again when joining another world */
+    public static void resetRanges() {
+        showRanges = false;
+    }
+
     private static void toggleRanges(EntityPlayer player) {
         showRanges = !showRanges;
         GTUtility.sendChatTrans(player, showRanges ? "GT5U.maglevPylon.range_shown" : "GT5U.maglevPylon.range_hidden");
