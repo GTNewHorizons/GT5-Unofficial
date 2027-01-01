@@ -1029,8 +1029,17 @@ public class GTRecipe implements Comparable<GTRecipe> {
             this.inputAmount = amount;
             this.chanceWeightedAmount = amount;
             this.usesNbtMatching = nbtSensitive;
-            this.alternativeStacks = alternativeStacks == null || alternativeStacks.length == 0 ? null
-                : alternativeStacks;
+            if (alternativeStacks == null || alternativeStacks.length == 0) {
+                this.alternativeStacks = null;
+            } else if (oreDictId >= 0 || nbtSensitive) {
+                this.alternativeStacks = alternativeStacks;
+            } else {
+                // Explicit alternatives are matched like regular inputs, which requires unified stacks.
+                this.alternativeStacks = new ItemStack[alternativeStacks.length];
+                for (int i = 0; i < alternativeStacks.length; i++) {
+                    this.alternativeStacks[i] = GTOreDictUnificator.get_nocopy(true, alternativeStacks[i]);
+                }
+            }
         }
 
         /**
@@ -1041,22 +1050,37 @@ public class GTRecipe implements Comparable<GTRecipe> {
             if (oreDictId >= 0) {
                 return hasOreDictId(other, oreDictId) || matchesAlternativeStack(other);
             }
+            if (alternativeStacks != null) {
+                return matchesAlternativeStack(other);
+            }
             return GTUtility.areStacksEqual(this.unifiedStack, other, !usesNbtMatching);
         }
 
         /**
          * @return True if the given item can be used as a valid recipe ingredient for this input slot. For oredict
-         *         slots, checks the OreDict ID dynamically. For regular slots, uses GT unification matching.
+         *         slots, checks the OreDict ID dynamically. For regular slots and explicit alternatives, uses GT
+         *         unification matching.
          */
         public boolean matchesRecipe(final ItemData oredictOther, final ItemStack other) {
             if (oreDictId >= 0) {
                 return hasOreDictId(other, oreDictId) || matchesAlternativeStack(other);
+            }
+            if (alternativeStacks != null) {
+                return usesNbtMatching ? matchesAlternativeStack(other)
+                    : matchesUnifiedAlternative(oredictOther, other);
             }
             if (usesNbtMatching) {
                 return GTUtility.areStacksEqual(this.unifiedStack, other, false);
             } else {
                 return GTOreDictUnificator.isInputStackEqual(other, oredictOther, unifiedStack);
             }
+        }
+
+        private boolean matchesUnifiedAlternative(final ItemData oredictOther, final ItemStack other) {
+            for (ItemStack alternative : alternativeStacks) {
+                if (GTOreDictUnificator.isInputStackEqual(other, oredictOther, alternative)) return true;
+            }
+            return false;
         }
 
         private boolean matchesAlternativeStack(final ItemStack other) {
@@ -1243,14 +1267,7 @@ public class GTRecipe implements Comparable<GTRecipe> {
             if (itemCount == 0) return null;
             int[] tStacks = new int[itemCount];
             for (int i = 0; i < itemCount; i++) {
-                MTEHatchInputBus inputBus = inputBusses.get(i);
-                if (!inputBus.isValid()) return null;
-                ItemStack slotStack;
-                if (inputBus instanceof MTEHatchInputBusME meBus) {
-                    slotStack = meBus.getFirstValidStack(true);
-                } else {
-                    slotStack = inputBus.getFirstStack();
-                }
+                ItemStack slotStack = getInputStack(inputBusses.get(i));
                 if (slotStack == null) return null;
 
                 int amount = getMatchedIngredientAmount(slotStack, recipe.mInputs[i], recipe.mOreDictAlt[i]);
@@ -1259,6 +1276,11 @@ public class GTRecipe implements Comparable<GTRecipe> {
                 tStacks[i] = amount;
             }
             return tStacks;
+        }
+
+        public static @Nullable ItemStack getInputStack(MTEHatchInputBus bus) {
+            if (!bus.isValid()) return null;
+            return bus instanceof MTEHatchInputBusME meBus ? meBus.getFirstValidStack(true) : bus.getFirstStack();
         }
 
         public static int getMatchedIngredientAmount(ItemStack aSlotStack, ItemStack aIngredient, ItemStack[] alts) {
@@ -1604,7 +1626,8 @@ public class GTRecipe implements Comparable<GTRecipe> {
                     existing.inputAmount += amount;
                     existing.chanceWeightedAmount += weighted;
                 } else {
-                    RecipeItemInput ri = (slotOreDictId >= 0)
+                    final boolean hasAlternatives = alternatives != null && alternatives.length > 1;
+                    RecipeItemInput ri = (slotOreDictId >= 0 || hasAlternatives)
                         ? new RecipeItemInput(slotOreDictId, mInputs[i], amount, isNBTSensitive, alternatives)
                         : new RecipeItemInput(mInputs[i], isNBTSensitive);
                     ri.chanceWeightedAmount = weighted;

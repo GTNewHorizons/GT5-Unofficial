@@ -30,7 +30,9 @@ import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.IIconContainer;
 
 @SideOnly(Side.CLIENT)
-public class PrefixTextureLinker implements Runnable {
+public final class PrefixTextureLinker {
+
+    private PrefixTextureLinker() {}
 
     public static Map<OrePrefixes, Map<TextureSet, IIconContainer>> texMap = new HashMap<>();
     public static Map<OrePrefixes, Map<TextureSet, IIconContainer>> texMapBlocks = new HashMap<>();
@@ -90,8 +92,7 @@ public class PrefixTextureLinker implements Runnable {
             });
     }
 
-    @Override
-    public void run() {
+    public static void load() {
         fillItemTexMap();
         fillBlockTexMap();
     }

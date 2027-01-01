@@ -22,10 +22,11 @@ import kekztech.common.TileEntities;
 import kekztech.common.items.ErrorItem;
 import kekztech.common.items.MetaItemCraftingComponent;
 
-public class Assembler implements Runnable {
+public final class Assembler {
 
-    @Override
-    public void run() {
+    private Assembler() {}
+
+    public static void load() {
         // TFFT Casing
 
         GTValues.RA.stdBuilder()

@@ -104,6 +104,10 @@ public enum Mixin implements IMixins {
         .setPhase(Phase.EARLY)
         .addCommonMixins("minecraft.VanillaTradingMixin")),
 
+    FLINT_CHANCE(new MixinBuilder("Makes flint and steel sometimes fail to light a fire")
+        .addCommonMixins("minecraft.ItemFlintAndSteelMixin")
+        .setPhase(Phase.EARLY)),
+
     PORTAL_PIGMAN_SPAWN(new MixinBuilder("Suppresses Mob spawning from portals via monster repellents")
         .addCommonMixins("minecraft.PortalSpawnCheckMixin")
         .setPhase(Phase.EARLY)),
@@ -149,11 +153,6 @@ public enum Mixin implements IMixins {
         .setPhase(Phase.LATE)
         .setApplyIf(() -> PollutionConfig.pollution && PollutionConfig.furnacesPollute)
         .addRequiredMod(TargetedMod.TINKERSCONSTRUCT)),
-    POLLUTION_EFR_FURNACE(new MixinBuilder("Et Futurum Requiem Blast Furnace and Smoker Pollutes")
-        .addCommonMixins("efr.MixinTileEntityBlastFurnacePollution", "efr.MixinTileEntitySmokerPollution")
-        .setPhase(Phase.LATE)
-        .setApplyIf(() -> PollutionConfig.pollution && PollutionConfig.furnacesPollute)
-        .addRequiredMod(TargetedMod.EFR)),
     POLLUTION_NATURA_NETHER_FURNACE(new MixinBuilder("Natura Nether Furnace Pollutes")
         .addCommonMixins("natura.MixinNetherrackFurnacePollution")
         .setPhase(Phase.LATE)

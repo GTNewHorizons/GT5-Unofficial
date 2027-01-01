@@ -35,15 +35,15 @@ public class Recipes {
     public static void postInit() {
         KekzCore.LOGGER.info("Registering recipes...");
 
-        new AlloySmelter().run();
-        new Assembler().run();
-        new AssemblyLine().run();
-        new ChemicalReactor().run();
-        new Crafting().run();
-        new FormingPress().run();
-        new Mixer().run();
-        new ResearchableAssemblyLine().run();
-        new Unpackager().run();
+        AlloySmelter.load();
+        Assembler.load();
+        AssemblyLine.load();
+        ChemicalReactor.load();
+        Crafting.load();
+        FormingPress.load();
+        Mixer.load();
+        ResearchableAssemblyLine.load();
+        Unpackager.load();
 
         if (Mods.Thaumcraft.isModLoaded()) {
             registerRecipes_Jars();

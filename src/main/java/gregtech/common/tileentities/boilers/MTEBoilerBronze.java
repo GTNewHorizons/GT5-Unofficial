@@ -146,9 +146,9 @@ public class MTEBoilerBronze extends MTEBoiler {
                     .setPosition(x, y, z)
                     .setWorld(getBaseMetaTileEntity().getWorld());
                 particleEventBuilder.setIdentifier(ParticleFX.SMOKE)
-                    .run();
+                    .spawn();
                 particleEventBuilder.setIdentifier(ParticleFX.FLAME)
-                    .run();
+                    .spawn();
             }
         }
     }

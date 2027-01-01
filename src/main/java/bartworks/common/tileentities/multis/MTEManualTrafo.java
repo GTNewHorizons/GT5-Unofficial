@@ -180,17 +180,10 @@ public class MTEManualTrafo extends MTEEnhancedMultiBlockBase<MTEManualTrafo>
     }
 
     @Override
-    public void onPostTick(IGregTechTileEntity aBaseMetaTileEntity, long aTick) {
-        if (!this.getBaseMetaTileEntity()
-            .isAllowedToWork()) this.stopMachine(ShutDownReasonRegistry.CRITICAL_NONE);
-        super.onPostTick(aBaseMetaTileEntity, aTick);
-    }
-
-    @Override
     public boolean onRunningTick(ItemStack aStack) {
         if (!this.getBaseMetaTileEntity()
             .isAllowedToWork()) {
-            this.stopMachine(ShutDownReasonRegistry.CRITICAL_NONE);
+            this.stopMachine(ShutDownReasonRegistry.NONE);
             return false;
         }
 
@@ -232,7 +225,7 @@ public class MTEManualTrafo extends MTEEnhancedMultiBlockBase<MTEManualTrafo>
 
         if (!this.getBaseMetaTileEntity()
             .isAllowedToWork()) {
-            this.stopMachine(ShutDownReasonRegistry.CRITICAL_NONE);
+            this.stopMachine(ShutDownReasonRegistry.NONE);
             return CheckRecipeResultRegistry.NONE;
         }
 

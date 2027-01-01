@@ -17,10 +17,11 @@ import gregtech.api.enums.TierEU;
 import gregtech.api.util.GTOreDictUnificator;
 
 @SuppressWarnings({ "PointlessArithmeticExpression" })
-public class Assembler implements Runnable {
+public final class Assembler {
 
-    @Override
-    public void run() {
+    private Assembler() {}
+
+    public static void load() {
         GTValues.RA.stdBuilder() // DEHP
             .itemInputs(
                 ItemList.OilDrill4.get(1),

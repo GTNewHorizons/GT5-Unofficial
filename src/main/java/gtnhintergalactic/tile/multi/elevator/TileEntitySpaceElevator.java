@@ -428,12 +428,14 @@ public class TileEntitySpaceElevator extends TTMultiblockBase
     public boolean pasteCopiedData(EntityPlayer player, @Nullable NBTTagCompound nbt) {
         if (!hasElevatorConfiguration(nbt)) return false;
 
-        boolean extensionEnabled = nbt.getBoolean(EXTENSION_ENABLED_KEY);
-        if (isExtensionEnabled != extensionEnabled) {
-            isExtensionEnabled = extensionEnabled;
-            onMachineBlockUpdate();
-        }
+        setExtensionEnabled(nbt.getBoolean(EXTENSION_ENABLED_KEY));
         return true;
+    }
+
+    private void setExtensionEnabled(boolean enabled) {
+        if (isExtensionEnabled == enabled) return;
+        isExtensionEnabled = enabled;
+        setStructureUpdateTime(1);
     }
 
     private static boolean hasElevatorConfiguration(@Nullable NBTTagCompound tag) {
@@ -1011,7 +1013,7 @@ public class TileEntitySpaceElevator extends TTMultiblockBase
 
         // Extension button
         builder.widget(
-            new CycleButtonWidget().setToggle(() -> isExtensionEnabled, val -> isExtensionEnabled = val)
+            new CycleButtonWidget().setToggle(() -> isExtensionEnabled, this::setExtensionEnabled)
                 .setPlayClickSound(true)
                 .setTextureGetter(
                     (state) -> state > 0 ? IG_UITextures.OVERLAY_BUTTON_SPACE_ELEVATOR_EXTENSION_ENABLED
@@ -1109,7 +1111,7 @@ public class TileEntitySpaceElevator extends TTMultiblockBase
                 ret.add(IG_UITextures.OVERLAY_BUTTON_PLANET_TELEPORT);
                 return ret.toArray(new IDrawable[0]);
             })
-            .setPos(174, doesBindPlayerInventory() ? 132 : 156)
+            .setPos(getSafeVoidButtonPos())
             .setSize(16, 16)
             .addTooltip(StatCollector.translateToLocal("ig.button.travel"))
             .setTooltipShowUpDelay(TOOLTIP_DELAY));

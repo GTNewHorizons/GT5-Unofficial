@@ -28,7 +28,7 @@ public class ClientProxy extends CommonProxy {
                 .bindTileEntitySpecialRenderer(TileEntitySpaceElevatorCable.class, new RenderSpaceElevatorCable());
             RenderInit.onAtlasStitched(RenderSpaceElevatorCable::reload);
         }
-        new IGTextures().run();
+        IGTextures.load();
         MinecraftForge.EVENT_BUS.register(new NEI_IG_Config());
     }
 }

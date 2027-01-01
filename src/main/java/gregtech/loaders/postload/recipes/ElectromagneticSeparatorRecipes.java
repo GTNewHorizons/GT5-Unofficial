@@ -7,10 +7,11 @@ import gregtech.api.enums.GTValues;
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.TierEU;
 
-public class ElectromagneticSeparatorRecipes implements Runnable {
+public final class ElectromagneticSeparatorRecipes {
 
-    @Override
-    public void run() {
+    private ElectromagneticSeparatorRecipes() {}
+
+    public static void load() {
         GTValues.RA.stdBuilder()
             .itemInputs(Materials.SluiceSand.getDust(1))
             .itemOutputs(Materials.Iron.getDust(1), Materials.Neodymium.getDust(1), Materials.Chrome.getDust(1))

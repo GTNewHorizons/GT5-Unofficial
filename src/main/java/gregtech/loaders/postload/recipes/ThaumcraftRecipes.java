@@ -21,10 +21,11 @@ import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTOreDictUnificator;
 import gregtech.loaders.postload.MachineRecipeLoader;
 
-public class ThaumcraftRecipes implements Runnable {
+public final class ThaumcraftRecipes {
 
-    @Override
-    public void run() {
+    private ThaumcraftRecipes() {}
+
+    public static void load() {
         if ((!Thaumcraft.isModLoaded()) || GregTechAPI.sThaumcraftCompat == null) {
             return;
         }

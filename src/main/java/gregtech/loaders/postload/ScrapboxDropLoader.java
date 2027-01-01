@@ -12,10 +12,11 @@ import gregtech.api.enums.OrePrefixes;
 import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTOreDictUnificator;
 
-public class ScrapboxDropLoader implements Runnable {
+public final class ScrapboxDropLoader {
 
-    @Override
-    public void run() {
+    private ScrapboxDropLoader() {}
+
+    public static void load() {
         GT_FML_LOGGER.debug("GTMod: adding Scrapbox Drops.");
 
         GTModHandler.addScrapboxDrop(200.0F, ItemList.Scrap.get(1L));
@@ -40,8 +41,8 @@ public class ScrapboxDropLoader implements Runnable {
         GTModHandler.addScrapboxDrop(0.5F, new ItemStack(Items.apple));
         GTModHandler.addScrapboxDrop(0.5F, new ItemStack(Items.bread));
         GTModHandler.addScrapboxDrop(0.1F, new ItemStack(Items.cake));
-        GTModHandler.addScrapboxDrop(1.0F, ItemList.IC2_Food_Can_Filled.get(1L));
-        GTModHandler.addScrapboxDrop(2.0F, ItemList.IC2_Food_Can_Spoiled.get(1L));
+        GTModHandler.addScrapboxDrop(1.0F, ItemList.TinCan_Filled.get(1L));
+        GTModHandler.addScrapboxDrop(2.0F, ItemList.TinCan_Spoiled.get(1L));
         GTModHandler.addScrapboxDrop(0.2F, GTOreDictUnificator.get(OrePrefixes.dust, Materials.Silicon, 1L));
         GTModHandler.addScrapboxDrop(1.0F, GTOreDictUnificator.get(OrePrefixes.cell, Materials.Water, 1L));
         GTModHandler.addScrapboxDrop(2.0F, ItemList.Cell_Empty.get(1L));

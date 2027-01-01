@@ -13,6 +13,7 @@
 
 package bwcrossmod.galacticraft.planets.ross128b;
 
+import net.minecraft.init.Blocks;
 import net.minecraft.util.MathHelper;
 import net.minecraft.util.Vec3;
 import net.minecraft.world.biome.WorldChunkManager;
@@ -30,6 +31,12 @@ public class WorldProviderRoss128b extends AbstractWorldProviderSpace {
     @Override
     public boolean canRespawnHere() {
         return true;
+    }
+
+    @Override
+    public boolean canCoordinateBeSpawn(int x, int z) {
+        // Ross 128b replaces grass with dirt during terrain generation
+        return worldObj.getTopBlock(x, z) == Blocks.dirt;
     }
 
     @Override

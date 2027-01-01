@@ -10,10 +10,11 @@ import gregtech.api.enums.OrePrefixes;
 import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTOreDictUnificator;
 
-public class SmelterRecipes implements Runnable {
+public final class SmelterRecipes {
 
-    @Override
-    public void run() {
+    private SmelterRecipes() {}
+
+    public static void load() {
         GTModHandler.addSmeltingRecipe(ItemList.Food_Raw_PotatoChips.get(1L), ItemList.Food_PotatoChips.get(1L));
 
         GTModHandler

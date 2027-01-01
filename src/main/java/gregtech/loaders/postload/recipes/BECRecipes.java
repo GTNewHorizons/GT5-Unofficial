@@ -58,7 +58,9 @@ import tectech.thing.block.BlockQuantumGlass;
 ///
 /// Presently, recipes cannot be alternatives that diverge only in condensates. The BEC recipe check only acknowledges
 /// items, then checks condensates present against the _selected_ recipe.
-public class BECRecipes implements Runnable {
+public final class BECRecipes {
+
+    private BECRecipes() {}
 
     private static final NaniteTier[] TIER_TO_NANITE = { NaniteTier.Carbon, NaniteTier.Silver, NaniteTier.Gold,
         NaniteTier.Transcendent, NaniteTier.SixPhasedCopper, NaniteTier.WhiteDwarf, NaniteTier.BlackDwarf,
@@ -76,8 +78,7 @@ public class BECRecipes implements Runnable {
     private static final int[] EOH_TIMES = { 2_000_000, 3_000_000, 4_000_000, 5_000_000, 100_000, 120_000, 140_000,
         160_000, 180_000 };
 
-    @Override
-    public void run() {
+    public static void load() {
         addBECCasingRecipes();
         if (NewHorizonsCoreMod.isModLoaded()) addGodforgeRecipes();
         if (Avaritia.isModLoaded() && AE2FluidCraft.isModLoaded()) {
@@ -146,7 +147,7 @@ public class BECRecipes implements Runnable {
             TierEU.RECIPE_UMV);
     }
 
-    private void addGodforgeRecipes() {
+    private static void addGodforgeRecipes() {
         // Magnetic Confinement Casing
         addBec(
             CustomItemList.Godforge_MagneticConfinementCasing.get(12),
@@ -294,7 +295,7 @@ public class BECRecipes implements Runnable {
             TierEU.RECIPE_UXV);
     }
 
-    public void runLateRecipes() {
+    public static void runLateRecipes() {
         if (!EternalSingularity.isModLoaded()) {
             return;
         }
@@ -327,8 +328,8 @@ public class BECRecipes implements Runnable {
     }
 
     // Copied from Coremod
-    private void addBecUnsafe(ItemStack output, ItemStack[] inputs, NaniteTier[] nanites, FluidStack[] condensates,
-        int duration, long eut) {
+    private static void addBecUnsafe(ItemStack output, ItemStack[] inputs, NaniteTier[] nanites,
+        FluidStack[] condensates, int duration, long eut) {
         GTValues.RA.stdBuilder()
             .itemInputsUnsafe(inputs)
             .fluidInputs(condensates)
@@ -339,7 +340,7 @@ public class BECRecipes implements Runnable {
             .addTo(TecTechRecipeMaps.condensateAssemblingRecipes);
     }
 
-    private void addBECCasingRecipes() {
+    private static void addBECCasingRecipes() {
         // Electromagnetically-isolated Casing
         addBec(
             ItemList.ElectromagneticallyIsolatedCasing.get(16),
@@ -434,7 +435,7 @@ public class BECRecipes implements Runnable {
             TierEU.RECIPE_UIV);
     }
 
-    private void addEyeOfHarmonyRecipes() {
+    private static void addEyeOfHarmonyRecipes() {
         addEyeOfHarmonyCasings();
         addTimeDilation();
         addSpacetimeCompression();
@@ -466,7 +467,7 @@ public class BECRecipes implements Runnable {
             TierEU.RECIPE_UXV);
     }
 
-    private void addEyeOfHarmonyCasings() {
+    private static void addEyeOfHarmonyCasings() {
 
         final int casingTime = 40_000 * SECONDS;
         // Reinforced Temporal Structure Casing
@@ -535,7 +536,7 @@ public class BECRecipes implements Runnable {
             TierEU.RECIPE_UMV);
     }
 
-    private void addTimeDilation() {
+    private static void addTimeDilation() {
         ItemList[] waveFocus = { ItemList.MetaMaterial_WaveFocus1, ItemList.MetaMaterial_WaveFocus2,
             ItemList.MetaMaterial_WaveFocus3, ItemList.MetaMaterial_WaveFocus4 };
         CustomItemList[] outputs = { CustomItemList.TimeAccelerationFieldGeneratorTier0,
@@ -567,7 +568,7 @@ public class BECRecipes implements Runnable {
         }
     }
 
-    private void addSpacetimeCompression() {
+    private static void addSpacetimeCompression() {
         ItemList[] resonanceChamber = { ItemList.MetaMaterial_ResonanceChamber1,
             ItemList.MetaMaterial_ResonanceChamber2, ItemList.MetaMaterial_ResonanceChamber3,
             ItemList.MetaMaterial_ResonanceChamber4 };
@@ -609,7 +610,7 @@ public class BECRecipes implements Runnable {
         }
     }
 
-    private void addStabilisation() {
+    private static void addStabilisation() {
         ItemList[] sensorArray = { ItemList.MetaMaterial_SensorArray1, ItemList.MetaMaterial_SensorArray2,
             ItemList.MetaMaterial_SensorArray3, ItemList.MetaMaterial_SensorArray4 };
         ItemList[] fieldManipulator = { ItemList.MetaMaterial_FieldManipulator1,
@@ -665,7 +666,7 @@ public class BECRecipes implements Runnable {
         }
     }
 
-    private void addBec(ItemStack output, ItemStack[] inputs, NaniteTier[] nanites, FluidStack[] condensates,
+    private static void addBec(ItemStack output, ItemStack[] inputs, NaniteTier[] nanites, FluidStack[] condensates,
         int duration, long eut) {
         GTValues.RA.stdBuilder()
             .itemInputs(inputs)

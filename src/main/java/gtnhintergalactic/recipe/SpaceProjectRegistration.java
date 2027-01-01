@@ -27,13 +27,14 @@ import tectech.thing.CustomItemList;
  *
  * @author BlueWeabo
  */
-public class SpaceProjectRegistration implements Runnable {
+public final class SpaceProjectRegistration {
+
+    private SpaceProjectRegistration() {}
 
     /**
      * Register space projects
      */
-    @Override
-    public void run() {
+    public static void load() {
         registerAsteroidOutpost();
         registerPlanetScan();
     }
@@ -41,7 +42,7 @@ public class SpaceProjectRegistration implements Runnable {
     /**
      * Register the asteroid outpost
      */
-    private void registerAsteroidOutpost() {
+    private static void registerAsteroidOutpost() {
         ISpaceProject.ISP_Upgrade reinforcedStructure = new SPUpgrade().setUpgradeName("ReinforcedStructure")
             .setUpgradeUnlocalizedName("ig.sp.upgrade.reinforcedstructure")
             .setUpgradeTotalStages(40)
@@ -95,7 +96,7 @@ public class SpaceProjectRegistration implements Runnable {
     /**
      * Register the plant scan
      */
-    private void registerPlanetScan() {
+    private static void registerPlanetScan() {
         ISpaceProject planetScan = new SpaceProject().setProjectName("PlanetScan")
             .setProjectUnlocalizedName("ig.spaceproject.planetscan")
             .setProjectBuildTime(250 * 20)

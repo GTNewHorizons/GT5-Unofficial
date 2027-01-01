@@ -19,10 +19,11 @@ import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.TierEU;
 import gregtech.api.util.GTOreDictUnificator;
 
-public class ForgeHammerRecipes implements Runnable {
+public final class ForgeHammerRecipes {
 
-    @Override
-    public void run() {
+    private ForgeHammerRecipes() {}
+
+    public static void load() {
 
         GTValues.RA.stdBuilder()
             .itemInputs(new ItemStack(Blocks.stonebrick, 1, 0))

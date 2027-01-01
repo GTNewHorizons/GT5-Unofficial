@@ -387,7 +387,7 @@ public class MTEMagicalEnergyAbsorber extends MTEBasicGenerator implements Magic
 
                     particleEventBuilder.setMotion(mX, mY, mZ)
                         .setPosition(x, y, z)
-                        .run();
+                        .spawn();
                 }
             }
         }
