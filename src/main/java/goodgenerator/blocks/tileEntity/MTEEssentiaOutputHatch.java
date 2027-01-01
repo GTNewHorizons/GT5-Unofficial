@@ -35,7 +35,10 @@ public class MTEEssentiaOutputHatch extends TileThaumcraft implements IAspectCon
         NBTTagList tlist = nbttagcompound.getTagList("Aspects", 10);
         for (int j = 0; j < tlist.tagCount(); ++j) {
             NBTTagCompound rs = tlist.getCompoundTagAt(j);
-            if (rs.hasKey("key")) mAspects.add(Aspect.getAspect(rs.getString("key")), rs.getInteger("amount"));
+            if (!rs.hasKey("key")) continue;
+            Aspect aspect = Aspect.getAspect(rs.getString("key"));
+            int amount = rs.getInteger("amount");
+            if (aspect != null && amount > 0) mAspects.add(aspect, amount);
         }
     }
 
@@ -78,13 +81,13 @@ public class MTEEssentiaOutputHatch extends TileThaumcraft implements IAspectCon
 
     @Override
     public int addToContainer(Aspect aspect, int amount) {
-        int remaining = 0;
-        if (amount > this.remainingCapacity()) {
-            remaining = amount - this.remainingCapacity();
-            this.mAspects.add(aspect, this.remainingCapacity());
-        } else this.mAspects.add(aspect, amount);
+        if (amount <= 0) return 0;
+        if (aspect == null) return amount;
+        int toAdd = Math.min(amount, this.remainingCapacity());
+        if (toAdd <= 0) return amount;
+        this.mAspects.add(aspect, toAdd);
         this.markDirty();
-        return remaining;
+        return amount - toAdd;
     }
 
     @Override
