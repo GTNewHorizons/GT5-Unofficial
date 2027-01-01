@@ -78,10 +78,18 @@ public class Cover implements IGuiHolder<CoverGuiData> {
         return getDefaultTickRate() - this.getMinimumTickRate();
     }
 
-    public final void readFromNbt(NBTTagCompound nbt) {
+    protected int getLegacyTickRateOffset() {
+        return 0;
+    }
+
+    private void readTickRateAddition(NBTTagCompound nbt) {
         if (nbt.hasKey(NBT_TICK_RATE_ADDITION)) {
-            setTickRateAddition(nbt.getInteger(NBT_TICK_RATE_ADDITION));
+            setTickRateAddition(nbt.getInteger(NBT_TICK_RATE_ADDITION) + getLegacyTickRateOffset());
         }
+    }
+
+    public final void readFromNbt(NBTTagCompound nbt) {
+        readTickRateAddition(nbt);
         if (nbt.hasKey(NBT_DATA)) {
             readDataFromNbt(nbt.getTag(NBT_DATA));
         }
@@ -99,9 +107,7 @@ public class Cover implements IGuiHolder<CoverGuiData> {
      * Applies the settings a player changed in the cover GUI. Items stored in the cover are not changed.
      */
     public final void readSettingsFromNbt(NBTTagCompound nbt) {
-        if (nbt.hasKey(NBT_TICK_RATE_ADDITION)) {
-            setTickRateAddition(nbt.getInteger(NBT_TICK_RATE_ADDITION));
-        }
+        readTickRateAddition(nbt);
         if (nbt.hasKey(NBT_DATA)) {
             readSettingsDataFromNbt(nbt.getTag(NBT_DATA));
         }
@@ -120,7 +126,7 @@ public class Cover implements IGuiHolder<CoverGuiData> {
     protected void readDataFromPacket(ByteArrayDataInput byteData) {}
 
     public final NBTTagCompound writeToNBT(NBTTagCompound nbt) {
-        nbt.setInteger(NBT_TICK_RATE_ADDITION, tickRateAddition);
+        nbt.setInteger(NBT_TICK_RATE_ADDITION, tickRateAddition - getLegacyTickRateOffset());
         nbt.setTag(NBT_DATA, saveDataToNbt());
         return nbt;
     }
@@ -517,8 +523,12 @@ public class Cover implements IGuiHolder<CoverGuiData> {
         tickRateAddition = clamp(newValue);
     }
 
-    private static int clamp(int input) {
-        return Math.min(MAX_TICK_RATE_ADDITION, Math.max(0, input));
+    public final int getMaxTickRateAddition() {
+        return MAX_TICK_RATE_ADDITION + getLegacyTickRateOffset();
+    }
+
+    private int clamp(int input) {
+        return Math.min(getMaxTickRateAddition(), Math.max(0, input));
     }
 
     /**
