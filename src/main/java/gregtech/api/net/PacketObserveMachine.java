@@ -19,7 +19,7 @@ import io.netty.buffer.ByteBuf;
 public class PacketObserveMachine extends GTPacket {
 
     private int dim;
-    private long centreCoord;
+    private long centerCoord;
     private long machineCoord;
     private boolean isObserving;
     private double camX, camY, camZ;
@@ -31,10 +31,10 @@ public class PacketObserveMachine extends GTPacket {
 
     public PacketObserveMachine() {}
 
-    public PacketObserveMachine(int dim, long centreCoord, long machineCoord, boolean isObserving, double camX,
+    public PacketObserveMachine(int dim, long centerCoord, long machineCoord, boolean isObserving, double camX,
         double camY, double camZ, float yaw) {
         this.dim = dim;
-        this.centreCoord = centreCoord;
+        this.centerCoord = centerCoord;
         this.machineCoord = machineCoord;
         this.isObserving = isObserving;
         this.camX = camX;
@@ -51,7 +51,7 @@ public class PacketObserveMachine extends GTPacket {
     @Override
     public void encode(ByteBuf buf) {
         buf.writeInt(dim);
-        buf.writeLong(centreCoord);
+        buf.writeLong(centerCoord);
         buf.writeLong(machineCoord);
         buf.writeBoolean(isObserving);
         buf.writeDouble(camX);
@@ -69,7 +69,7 @@ public class PacketObserveMachine extends GTPacket {
     @Override
     public GTPacket decode(ByteArrayDataInput buf) {
         int dim = buf.readInt();
-        long centreCoord = buf.readLong();
+        long centerCoord = buf.readLong();
         long machineCoord = buf.readLong();
         boolean isObs = buf.readBoolean();
         double camX = buf.readDouble();
@@ -86,7 +86,7 @@ public class PacketObserveMachine extends GTPacket {
 
         PacketObserveMachine pkt = new PacketObserveMachine(
             dim,
-            centreCoord,
+            centerCoord,
             machineCoord,
             isObs,
             camX,
@@ -123,7 +123,7 @@ public class PacketObserveMachine extends GTPacket {
         } else {
             CameraViewportManager.ObservationSession session = CameraViewportManager.sessions.get(playerUUID);
             if (session == null) {
-                session = new CameraViewportManager.ObservationSession(dim, centreCoord, machineCoord);
+                session = new CameraViewportManager.ObservationSession(dim, centerCoord, machineCoord);
                 CameraViewportManager.sessions.put(playerUUID, session);
                 session.init(player);
             }

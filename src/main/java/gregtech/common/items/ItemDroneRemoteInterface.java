@@ -31,7 +31,7 @@ import gregtech.api.items.GTGenericItem;
 import gregtech.api.modularui2.GTGuiThemes;
 import gregtech.api.modularui2.GTModularScreen;
 import gregtech.common.gui.modularui.item.DroneRemoteInterfaceGUI;
-import gregtech.common.tileentities.machines.multi.drone.MTEDroneCentre;
+import gregtech.common.tileentities.machines.multi.drone.MTEDroneCenter;
 
 public class ItemDroneRemoteInterface extends GTGenericItem implements IGuiHolder<ItemStackGuiData> {
 
@@ -46,14 +46,14 @@ public class ItemDroneRemoteInterface extends GTGenericItem implements IGuiHolde
     public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player) {
         if (!world.isRemote) {
             if (ItemStackNBT.hasKey(stack, "droneCentre")) {
-                // check whether drone centre is still exists
-                NBTTagCompound centreNbt = stack.getTagCompound()
+                // check whether drone center is still exists
+                NBTTagCompound centerNbt = stack.getTagCompound()
                     .getCompoundTag("droneCentre");
-                long pos = centreNbt.getLong("pos");
+                long pos = centerNbt.getLong("pos");
                 int x = CoordinatePacker.unpackX(pos);
                 int y = CoordinatePacker.unpackY(pos);
                 int z = CoordinatePacker.unpackZ(pos);
-                int dim = centreNbt.getInteger("dim");
+                int dim = centerNbt.getInteger("dim");
 
                 World targetWorld = MinecraftServer.getServer()
                     .worldServerForDimension(dim);
@@ -62,7 +62,7 @@ public class ItemDroneRemoteInterface extends GTGenericItem implements IGuiHolde
                         .chunkExists(x >> 4, z >> 4)) {
                         TileEntity te = targetWorld.getTileEntity(x, y, z);
                         if (te instanceof IGregTechTileEntity
-                            && ((IGregTechTileEntity) te).getMetaTileEntity() instanceof MTEDroneCentre)
+                            && ((IGregTechTileEntity) te).getMetaTileEntity() instanceof MTEDroneCenter)
                             GuiManager.open(factory, new ItemStackGuiData(player, stack), (EntityPlayerMP) player);
                         else player.addChatMessage(
                             new ChatComponentTranslation("GT5U.tooltip.drone_remote_not_found", x, y, z, dim));
@@ -80,13 +80,13 @@ public class ItemDroneRemoteInterface extends GTGenericItem implements IGuiHolde
     public void addInformation(ItemStack aStack, EntityPlayer aPlayer, List<String> aList, boolean aF3_H) {
         super.addInformation(aStack, aPlayer, aList, aF3_H);
         if (ItemStackNBT.hasKey(aStack, "droneCentre")) {
-            NBTTagCompound centreNbt = aStack.getTagCompound()
+            NBTTagCompound centerNbt = aStack.getTagCompound()
                 .getCompoundTag("droneCentre");
-            long pos = centreNbt.getLong("pos");
+            long pos = centerNbt.getLong("pos");
             int x = CoordinatePacker.unpackX(pos);
             int y = CoordinatePacker.unpackY(pos);
             int z = CoordinatePacker.unpackZ(pos);
-            int dim = centreNbt.getInteger("dim");
+            int dim = centerNbt.getInteger("dim");
             aList.add(StatCollector.translateToLocalFormatted("GT5U.tooltip.drone_remote_connected", x, y, z, dim));
         } else aList.add(StatCollector.translateToLocal("GT5U.tooltip.drone_remote_disconnected"));
     }
@@ -96,12 +96,12 @@ public class ItemDroneRemoteInterface extends GTGenericItem implements IGuiHolde
         float hitX, float hitY, float hitZ) {
         TileEntity te = world.getTileEntity(x, y, z);
         if (te instanceof IGregTechTileEntity
-            && ((IGregTechTileEntity) te).getMetaTileEntity() instanceof MTEDroneCentre) {
+            && ((IGregTechTileEntity) te).getMetaTileEntity() instanceof MTEDroneCenter) {
             if (!world.isRemote) {
-                final NBTTagCompound centreNbt = new NBTTagCompound();
-                centreNbt.setLong("pos", CoordinatePacker.pack(x, y, z));
-                centreNbt.setInteger("dim", world.provider.dimensionId);
-                ItemStackNBT.setTag(itemStack, "droneCentre", centreNbt);
+                final NBTTagCompound centerNbt = new NBTTagCompound();
+                centerNbt.setLong("pos", CoordinatePacker.pack(x, y, z));
+                centerNbt.setInteger("dim", world.provider.dimensionId);
+                ItemStackNBT.setTag(itemStack, "droneCentre", centerNbt);
                 player.addChatMessage(new ChatComponentTranslation("GT5U.gui.chat.bindcentre"));
             }
             return true;
@@ -111,31 +111,31 @@ public class ItemDroneRemoteInterface extends GTGenericItem implements IGuiHolde
 
     @Override
     public ModularPanel buildUI(ItemStackGuiData guiData, PanelSyncManager guiSyncManager, UISettings uiSettings) {
-        MTEDroneCentre centre = null;
+        MTEDroneCenter center = null;
         ItemStack stack = guiData.getItemStack();
         if (ItemStackNBT.hasKey(stack, "droneCentre")) {
-            NBTTagCompound centreNbt = stack.getTagCompound()
+            NBTTagCompound centerNbt = stack.getTagCompound()
                 .getCompoundTag("droneCentre");
-            long pos = centreNbt.getLong("pos");
+            long pos = centerNbt.getLong("pos");
             int x = CoordinatePacker.unpackX(pos);
             int y = CoordinatePacker.unpackY(pos);
             int z = CoordinatePacker.unpackZ(pos);
-            int dim = centreNbt.getInteger("dim");
+            int dim = centerNbt.getInteger("dim");
             if (NetworkUtils.isClient()) {
-                centre = new MTEDroneCentre("fakeCentre");
+                center = new MTEDroneCenter("fakeCentre");
             } else {
                 World targetWorld = MinecraftServer.getServer()
                     .worldServerForDimension(dim);
                 if (targetWorld != null) {
                     TileEntity te = targetWorld.getTileEntity(x, y, z);
                     if (te instanceof IGregTechTileEntity
-                        && ((IGregTechTileEntity) te).getMetaTileEntity() instanceof MTEDroneCentre) {
-                        centre = (MTEDroneCentre) ((IGregTechTileEntity) te).getMetaTileEntity();
+                        && ((IGregTechTileEntity) te).getMetaTileEntity() instanceof MTEDroneCenter) {
+                        center = (MTEDroneCenter) ((IGregTechTileEntity) te).getMetaTileEntity();
                     }
                 }
             }
         }
-        return new DroneRemoteInterfaceGUI(guiSyncManager, centre, guiData.getPlayer()).build();
+        return new DroneRemoteInterfaceGUI(guiSyncManager, center, guiData.getPlayer()).build();
     }
 
     @SideOnly(Side.CLIENT)

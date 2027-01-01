@@ -47,7 +47,7 @@ import gregtech.api.net.PacketObserveMachine;
 import gregtech.api.net.PacketOpenRemoteMteGui;
 import gregtech.common.entity.EntityDrone;
 import gregtech.common.tileentities.machines.multi.drone.DroneConnection;
-import gregtech.common.tileentities.machines.multi.drone.MTEDroneCentre;
+import gregtech.common.tileentities.machines.multi.drone.MTEDroneCenter;
 
 @SideOnly(Side.CLIENT)
 public class CameraViewportClientManager extends CameraViewportManager {
@@ -335,7 +335,7 @@ public class CameraViewportClientManager extends CameraViewportManager {
         if (activeConnection == null) return;
         PacketObserveMachine pkt = new PacketObserveMachine(
             activeConnection.getMachineWorld(),
-            CoordinatePacker.pack(activeConnection.getCentreCoord()),
+            CoordinatePacker.pack(activeConnection.getCenterCoord()),
             CoordinatePacker.pack(activeConnection.getMachineCoord()),
             isObserving,
             cameraX,
@@ -404,7 +404,7 @@ public class CameraViewportClientManager extends CameraViewportManager {
                 if (te instanceof BaseMetaTileEntity baseMte) {
                     IMetaTileEntity mte = baseMte.getMetaTileEntity();
                     if (mte instanceof MetaTileEntity realMte && realMte.hasMui2Gui()
-                        && !(mte instanceof MTEDroneCentre)) {
+                        && !(mte instanceof MTEDroneCenter)) {
                         boolean openedFromItem = false;
                         if (mc.currentScreen instanceof GuiContainerWrapper wrapper) {
                             ModularScreen screen = wrapper.getScreen();

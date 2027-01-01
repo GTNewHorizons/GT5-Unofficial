@@ -2927,7 +2927,7 @@ public enum ItemList implements IItemContainer {
     IndustrialBendingMachine,
     IndustrialPrinter,
     IndustrialForgeHammer,
-    DroneCentre,
+    DroneCenter,
     Boldarnator,
     ThermalBoiler,
     MolecularTransformer,

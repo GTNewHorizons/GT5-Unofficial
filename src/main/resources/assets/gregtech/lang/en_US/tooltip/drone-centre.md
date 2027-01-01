@@ -7,7 +7,7 @@ Operation range is determined by Drone Tier:
 T1-128, T2-512, T3-4096, T4-4096(Auto)/Infinite(Key)
 T4 drone allows cross-dimension connection!
 {red:To enable cross-dimension,}
-{red:downlink module must have the same key with centre.}
+{red:downlink module must have the same key with center.}
 {red:But it's not necessary for auto connection in range}
 {hr}
 Place drones in input bus; only one needed to operate

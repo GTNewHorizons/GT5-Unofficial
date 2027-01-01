@@ -116,7 +116,7 @@ public class CameraViewportManager {
     public static class ObservationSession {
 
         private final int dim;
-        private final long centreCoord;
+        private final long centerCoord;
         private final long machineCoord;
         private final int targetChunkX, targetChunkZ;
         private boolean active = false;
@@ -214,9 +214,9 @@ public class CameraViewportManager {
             }
         }
 
-        public ObservationSession(int dim, long centreCoord, long machineCoord) {
+        public ObservationSession(int dim, long centerCoord, long machineCoord) {
             this.dim = dim;
-            this.centreCoord = centreCoord;
+            this.centerCoord = centerCoord;
             this.machineCoord = machineCoord;
             this.targetChunkX = CoordinatePacker.unpackX(machineCoord) >> 4;
             this.targetChunkZ = CoordinatePacker.unpackZ(machineCoord) >> 4;
@@ -228,18 +228,18 @@ public class CameraViewportManager {
             }
             WorldServer world = player.getServerForPlayer();
             PlayerManager pm = world.getPlayerManager();
-            TileEntity centreTe = world.getTileEntity(
-                CoordinatePacker.unpackX(centreCoord),
-                CoordinatePacker.unpackY(centreCoord),
-                CoordinatePacker.unpackZ(centreCoord));
+            TileEntity centerTe = world.getTileEntity(
+                CoordinatePacker.unpackX(centerCoord),
+                CoordinatePacker.unpackY(centerCoord),
+                CoordinatePacker.unpackZ(centerCoord));
 
-            if (centreTe == null) {
+            if (centerTe == null) {
                 return;
             }
 
             for (int cx = targetChunkX - 2; cx <= targetChunkX + 2; cx++) {
                 for (int cz = targetChunkZ - 2; cz <= targetChunkZ + 2; cz++) {
-                    GTChunkManager.requestChunkLoad(centreTe, new ChunkCoordIntPair(cx, cz));
+                    GTChunkManager.requestChunkLoad(centerTe, new ChunkCoordIntPair(cx, cz));
                     addPlayerToWatcher(pm, cx, cz, player);
                 }
             }
@@ -290,7 +290,7 @@ public class CameraViewportManager {
                 statusTag.setLong("observePos", (hCoord != NULL_COORD) ? hCoord : machineCoord);
                 PacketObserveMachine reply = new PacketObserveMachine(
                     dim,
-                    centreCoord,
+                    centerCoord,
                     machineCoord,
                     true,
                     x,
@@ -308,10 +308,10 @@ public class CameraViewportManager {
             try {
                 WorldServer world = player.getServerForPlayer();
                 PlayerManager pm = world.getPlayerManager();
-                TileEntity centreTe = world.getTileEntity(
-                    CoordinatePacker.unpackX(centreCoord),
-                    CoordinatePacker.unpackY(centreCoord),
-                    CoordinatePacker.unpackZ(centreCoord));
+                TileEntity centerTe = world.getTileEntity(
+                    CoordinatePacker.unpackX(centerCoord),
+                    CoordinatePacker.unpackY(centerCoord),
+                    CoordinatePacker.unpackZ(centerCoord));
 
                 int r = getViewRadius(pm);
                 int playerChunkX = ((int) Math.floor(player.posX)) >> 4;
@@ -324,13 +324,13 @@ public class CameraViewportManager {
                         if (!isWithinPlayerView) {
                             removePlayerFromWatcher(pm, cx, cz, player);
                         }
-                        if (centreTe != null) {
-                            GTChunkManager.releaseChunk(centreTe, new ChunkCoordIntPair(cx, cz));
+                        if (centerTe != null) {
+                            GTChunkManager.releaseChunk(centerTe, new ChunkCoordIntPair(cx, cz));
                         }
                     }
                 }
-                if (centreTe != null) {
-                    GTChunkManager.releaseTicket(centreTe);
+                if (centerTe != null) {
+                    GTChunkManager.releaseTicket(centerTe);
                 }
             } finally {
                 if (cameraEntity != null) {
@@ -368,9 +368,9 @@ public class CameraViewportManager {
                 WorldServer world = player.getServerForPlayer();
                 if (world == null) return;
                 TileEntity te = world.getTileEntity(
-                    CoordinatePacker.unpackX(session.centreCoord),
-                    CoordinatePacker.unpackY(session.centreCoord),
-                    CoordinatePacker.unpackZ(session.centreCoord));
+                    CoordinatePacker.unpackX(session.centerCoord),
+                    CoordinatePacker.unpackY(session.centerCoord),
+                    CoordinatePacker.unpackZ(session.centerCoord));
                 if (te instanceof IGregTechTileEntity gte) {
                     IMetaTileEntity mte = gte.getMetaTileEntity();
                     if (mte != null) {

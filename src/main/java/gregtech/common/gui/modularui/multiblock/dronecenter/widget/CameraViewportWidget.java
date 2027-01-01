@@ -1,4 +1,4 @@
-package gregtech.common.gui.modularui.multiblock.dronecentre.widget;
+package gregtech.common.gui.modularui.multiblock.dronecenter.widget;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -44,7 +44,7 @@ import gregtech.api.metatileentity.BaseMetaTileEntity;
 import gregtech.api.modularui2.GTWidgetThemes;
 import gregtech.common.data.drone.CameraViewportClientManager;
 import gregtech.common.data.drone.CameraViewportManager;
-import gregtech.common.gui.modularui.multiblock.dronecentre.DroneCentreGuiUtil;
+import gregtech.common.gui.modularui.multiblock.dronecenter.DroneCenterGuiUtil;
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
 
@@ -298,7 +298,7 @@ public class CameraViewportWidget extends ParentWidget<CameraViewportWidget> imp
      */
     private static List<String> toInfoBoxLines(List<String> wailaLines) {
         List<String> infoBoxLines = new ArrayList<>();
-        infoBoxLines.add(DroneCentreGuiUtil.cleanWailaLine(wailaLines.getFirst()));
+        infoBoxLines.add(DroneCenterGuiUtil.cleanWailaLine(wailaLines.getFirst()));
 
         String producingLabel = StatCollector.translateToLocal("GT5U.waila.producing")
             .toLowerCase();
@@ -308,7 +308,7 @@ public class CameraViewportWidget extends ParentWidget<CameraViewportWidget> imp
             .toLowerCase();
 
         for (int i = 1; i < wailaLines.size(); i++) {
-            String clean = DroneCentreGuiUtil.cleanWailaLine(wailaLines.get(i));
+            String clean = DroneCenterGuiUtil.cleanWailaLine(wailaLines.get(i));
             String lower = clean.toLowerCase();
             if (lower.isEmpty()) continue;
 

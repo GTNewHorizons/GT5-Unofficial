@@ -39,7 +39,7 @@ public class RadialMenu extends Widget<RadialMenu> implements Interactable {
     public List<RadialMenuOption> options = new ArrayList<>();
     public float innerRadius = 0.25f, outerRadius = 0.60f;
     /**
-     * An icon to draw in the centre of the menu, or null to skip it.
+     * An icon to draw in the center of the menu, or null to skip it.
      */
     public IDrawable innerIcon;
     public RadialMenuTheme theme = DEFAULT_THEME;

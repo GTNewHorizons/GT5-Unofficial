@@ -304,7 +304,7 @@ public class WorldgenGTOreLayer extends GTWorldgen implements IWorldgenLayer {
         ModDimensionDef dimensionDef = DimensionDef.getDefForWorld(world);
 
         if (!dimensionDef.respectsOreVeinHeights()) {
-            // Offset the chunkX/Z by the magic numbers used below to get the 'centre' (I have no idea where they come
+            // Offset the chunkX/Z by the magic numbers used below to get the 'center' (I have no idea where they come
             // from).
             int x = chunkX + 7;
             int z = chunkZ + 9;

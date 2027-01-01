@@ -79,7 +79,7 @@ public class GTSoundLoop extends MovingSound {
      * @param stopWhenActive   flag to stop the sound when the block is active
      * @param stopWhenInactive flag to stop the sound when the block is inactive
      *
-     * @implNote positional sound coordinates centred on tile
+     * @implNote positional sound coordinates centered on tile
      */
     public GTSoundLoop(ResourceLocation soundResource, IGregTechTileEntity tileEntity, boolean stopWhenActive,
         boolean stopWhenInactive) {

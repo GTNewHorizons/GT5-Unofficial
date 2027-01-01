@@ -1,4 +1,4 @@
-package gregtech.common.gui.modularui.multiblock.dronecentre.sync;
+package gregtech.common.gui.modularui.multiblock.dronecenter.sync;
 
 import static com.cleanroommc.modularui.utils.serialization.ByteBufAdapters.makeAdapter;
 

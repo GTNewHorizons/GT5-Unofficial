@@ -1,4 +1,4 @@
-package gregtech.common.gui.modularui.multiblock.dronecentre.panel;
+package gregtech.common.gui.modularui.multiblock.dronecenter.panel;
 
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatFluid;
 
@@ -34,8 +34,8 @@ import gregtech.api.modularui2.GTWidgetThemes;
 import gregtech.api.util.GTWaila;
 import gregtech.common.data.drone.CameraViewportClientManager;
 import gregtech.common.data.drone.CameraViewportManager;
-import gregtech.common.gui.modularui.multiblock.dronecentre.DroneCentreGuiUtil;
-import gregtech.common.gui.modularui.multiblock.dronecentre.widget.CameraViewportWidget;
+import gregtech.common.gui.modularui.multiblock.dronecenter.DroneCenterGuiUtil;
+import gregtech.common.gui.modularui.multiblock.dronecenter.widget.CameraViewportWidget;
 
 public class CameraObservePanel extends ModularPanel {
 
@@ -265,7 +265,7 @@ public class CameraObservePanel extends ModularPanel {
 
     /** Strips WAILA formatting from every line and drops lines that end up empty. */
     private static void cleanLines(List<String> lines) {
-        lines.replaceAll(DroneCentreGuiUtil::cleanWailaLine);
+        lines.replaceAll(DroneCenterGuiUtil::cleanWailaLine);
         lines.removeIf(String::isEmpty);
     }
 
