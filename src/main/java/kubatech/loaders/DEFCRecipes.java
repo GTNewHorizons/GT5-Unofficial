@@ -74,7 +74,7 @@ public class DEFCRecipes {
             .eut(TierEU.RECIPE_UV)
             .duration(30 * SECONDS)
             .addTo(assemblerRecipes);
-        GTValues.RA.stdBuilder()
+        if (NewHorizonsCoreMod.isModLoaded()) GTValues.RA.stdBuilder()
             .itemInputs(
                 GTModHandler.getModItem(NewHorizonsCoreMod.ID, "BloodyIchorium", 1, 0),
                 GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.Osmiridium, 6L))
@@ -211,7 +211,7 @@ public class DEFCRecipes {
                 .addTo(fusionCraftingRecipes)
                 .forEach(DEFCRecipes::addOldHiddenRecipe);
         } else {
-            GTValues.RA.stdBuilder()
+            if (NewHorizonsCoreMod.isModLoaded()) GTValues.RA.stdBuilder()
                 .itemInputs(
                     GTOreDictUnificator.get(OrePrefixes.plate, Materials.DraconiumAwakened, 12),
                     GTOreDictUnificator.get(OrePrefixes.plate, Materials.Draconium, 4),
@@ -244,33 +244,35 @@ public class DEFCRecipes {
 
         // ENERGY CORES
 
-        GTValues.RA.stdBuilder()
-            .itemInputs(
-                GTOreDictUnificator.get(OrePrefixes.plate, Materials.Draconium, 8),
-                GTOreDictUnificator.get(OrePrefixes.plate, Materials.StellarAlloy, 4),
-                GTModHandler.getModItem(AdvancedSolarPanel.ID, "asp_crafting_items", 4, 1),
-                GTModHandler.getModItem(DraconicEvolution.ID, "draconicCore", 1, 0),
-                kubatech.api.enums.ItemList.DEFCWyvernSchematic.get(0L))
-            .itemOutputs(GTModHandler.getModItem(DraconicEvolution.ID, "draconiumEnergyCore", 1, 0))
-            .eut(TierEU.RECIPE_UV)
-            .duration(1000)
-            .metadata(DEFC_CASING_TIER, 2)
-            .addTo(fusionCraftingRecipes)
-            .forEach(DEFCRecipes::addOldHiddenRecipe);
+        if (AdvancedSolarPanel.isModLoaded()) {
+            GTValues.RA.stdBuilder()
+                .itemInputs(
+                    GTOreDictUnificator.get(OrePrefixes.plate, Materials.Draconium, 8),
+                    GTOreDictUnificator.get(OrePrefixes.plate, Materials.StellarAlloy, 4),
+                    GTModHandler.getModItem(AdvancedSolarPanel.ID, "asp_crafting_items", 4, 1),
+                    GTModHandler.getModItem(DraconicEvolution.ID, "draconicCore", 1, 0),
+                    kubatech.api.enums.ItemList.DEFCWyvernSchematic.get(0L))
+                .itemOutputs(GTModHandler.getModItem(DraconicEvolution.ID, "draconiumEnergyCore", 1, 0))
+                .eut(TierEU.RECIPE_UV)
+                .duration(1000)
+                .metadata(DEFC_CASING_TIER, 2)
+                .addTo(fusionCraftingRecipes)
+                .forEach(DEFCRecipes::addOldHiddenRecipe);
 
-        GTValues.RA.stdBuilder()
-            .itemInputs(
-                GTOreDictUnificator.get(OrePrefixes.plate, Materials.DraconiumAwakened, 8),
-                GTModHandler.getModItem(DraconicEvolution.ID, "draconiumEnergyCore", 4, 0),
-                GTModHandler.getModItem(AdvancedSolarPanel.ID, "asp_crafting_items", 4, 4),
-                GTModHandler.getModItem(DraconicEvolution.ID, "wyvernCore", 1, 0),
-                kubatech.api.enums.ItemList.DEFCAwakenedSchematic.get(0L))
-            .itemOutputs(GTModHandler.getModItem(DraconicEvolution.ID, "draconiumEnergyCore", 1, 1))
-            .eut(TierEU.RECIPE_UHV)
-            .duration(2000)
-            .metadata(DEFC_CASING_TIER, 3)
-            .addTo(fusionCraftingRecipes)
-            .forEach(DEFCRecipes::addOldHiddenRecipe);
+            GTValues.RA.stdBuilder()
+                .itemInputs(
+                    GTOreDictUnificator.get(OrePrefixes.plate, Materials.DraconiumAwakened, 8),
+                    GTModHandler.getModItem(DraconicEvolution.ID, "draconiumEnergyCore", 4, 0),
+                    GTModHandler.getModItem(AdvancedSolarPanel.ID, "asp_crafting_items", 4, 4),
+                    GTModHandler.getModItem(DraconicEvolution.ID, "wyvernCore", 1, 0),
+                    kubatech.api.enums.ItemList.DEFCAwakenedSchematic.get(0L))
+                .itemOutputs(GTModHandler.getModItem(DraconicEvolution.ID, "draconiumEnergyCore", 1, 1))
+                .eut(TierEU.RECIPE_UHV)
+                .duration(2000)
+                .metadata(DEFC_CASING_TIER, 3)
+                .addTo(fusionCraftingRecipes)
+                .forEach(DEFCRecipes::addOldHiddenRecipe);
+        }
 
         // Dragon Blood
         // radon plasma

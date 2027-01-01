@@ -29,10 +29,15 @@ public class LoaderGTOreDictionary implements Runnable {
     @Override
     public void run() {
         GT_FML_LOGGER.debug("GTMod: Register OreDict Entries of Non-GT-Items.");
+
+        // Used to reduce calling Railcraft.isModLoaded()
+        boolean railcraftLoaded = Railcraft.isModLoaded();
+
         GTOreDictUnificator.set(OrePrefixes.cell, Materials.Empty, ItemList.Cell_Empty.get(1L));
         GTOreDictUnificator.set(OrePrefixes.cell, Materials.Lava, ItemList.Cell_Lava.get(1L));
         GTOreDictUnificator.set(OrePrefixes.cell, Materials.Water, ItemList.Cell_Water.get(1L));
-        GTOreDictUnificator.set(
+
+        if (railcraftLoaded) GTOreDictUnificator.set(
             OrePrefixes.cell,
             Materials.Creosote,
             GTModHandler.getModItem(Railcraft.ID, "fluid.creosote.cell", 1L));
@@ -97,7 +102,7 @@ public class LoaderGTOreDictionary implements Runnable {
             GTOreDictUnificator.registerOre(OreDictNames.enderChest, new ItemStack(Blocks.ender_chest, 1));
         }
         GTOreDictUnificator.registerOre(OreDictNames.craftingAnvil, new ItemStack(Blocks.anvil, 1));
-        GTOreDictUnificator
+        if (railcraftLoaded) GTOreDictUnificator
             .registerOre(OreDictNames.craftingAnvil, GTModHandler.getModItem(Railcraft.ID, "anvil", 1L, 0));
 
         // We need to somehow blacklist the stack first, but .get() returns the unificated vanilla diamond instead
@@ -106,18 +111,20 @@ public class LoaderGTOreDictionary implements Runnable {
         GTOreDictUnificator.addToBlacklist(industrialDiamond);
         GTOreDictUnificator.registerOre(OreDictNames.craftingIndustrialDiamond, industrialDiamond);
 
-        GTOreDictUnificator
-            .registerOre(OrePrefixes.stone, Materials.Basalt, GTModHandler.getModItem(Railcraft.ID, "cube", 1L, 6));
-        GTOreDictUnificator
-            .registerOre(OrePrefixes.stone, Materials.Marble, GTModHandler.getModItem(Railcraft.ID, "cube", 1L, 7));
-        GTOreDictUnificator.registerOre(
-            OrePrefixes.stone,
-            Materials.Basalt,
-            GTModHandler.getModItem(Railcraft.ID, "brick.abyssal", 1L, 32767));
-        GTOreDictUnificator.registerOre(
-            OrePrefixes.stone,
-            Materials.Marble,
-            GTModHandler.getModItem(Railcraft.ID, "brick.quarried", 1L, 32767));
+        if (railcraftLoaded) {
+            GTOreDictUnificator
+                .registerOre(OrePrefixes.stone, Materials.Basalt, GTModHandler.getModItem(Railcraft.ID, "cube", 1L, 6));
+            GTOreDictUnificator
+                .registerOre(OrePrefixes.stone, Materials.Marble, GTModHandler.getModItem(Railcraft.ID, "cube", 1L, 7));
+            GTOreDictUnificator.registerOre(
+                OrePrefixes.stone,
+                Materials.Basalt,
+                GTModHandler.getModItem(Railcraft.ID, "brick.abyssal", 1L, 32767));
+            GTOreDictUnificator.registerOre(
+                OrePrefixes.stone,
+                Materials.Marble,
+                GTModHandler.getModItem(Railcraft.ID, "brick.quarried", 1L, 32767));
+        }
         GTOreDictUnificator
             .registerOre(OrePrefixes.stone, Materials.Obsidian, new ItemStack(Blocks.obsidian, 1, 32767));
         GTOreDictUnificator.registerOre(OrePrefixes.stone, Materials.Stone, new ItemStack(Blocks.stone, 1, 0));
@@ -139,7 +146,7 @@ public class LoaderGTOreDictionary implements Runnable {
         GTOreDictUnificator
             .registerOre(OrePrefixes.stone, Materials.Glowstone, new ItemStack(Blocks.glowstone, 1, 32767));
 
-        GTOreDictUnificator
+        if (Thaumcraft.isModLoaded()) GTOreDictUnificator
             .registerOre("paperResearchFragment", GTModHandler.getModItem(Thaumcraft.ID, "ItemResource", 1L, 9));
         GTOreDictUnificator.registerOre(
             "itemCertusQuartz",
@@ -222,7 +229,7 @@ public class LoaderGTOreDictionary implements Runnable {
         GTOreDictUnificator
             .registerOre(OreDictNames.craftingRecycler, new ItemStack(GregTechAPI.sBlockMachines, 1, 53));
 
-        GTOreDictUnificator.registerOre(
+        if (EtFuturumRequiem.isModLoaded()) GTOreDictUnificator.registerOre(
             OreDictNames.craftingBlastFurnace,
             GTModHandler.getModItem(EtFuturumRequiem.ID, "blast_furnace", 1));
 
@@ -243,7 +250,7 @@ public class LoaderGTOreDictionary implements Runnable {
             .registerOre(OreDictNames.craftingGeothermalGenerator, GTModHandler.getIC2Item("geothermalGenerator", 1L));
 
         GTOreDictUnificator.registerOre(OreDictNames.craftingFeather, new ItemStack(Items.feather, 1, 32767));
-        GTOreDictUnificator.registerOre(
+        if (TwilightForest.isModLoaded()) GTOreDictUnificator.registerOre(
             OreDictNames.craftingFeather,
             GTModHandler.getModItem(TwilightForest.ID, "item.tfFeather", 1L, 32767));
 
@@ -297,87 +304,125 @@ public class LoaderGTOreDictionary implements Runnable {
             GTModHandler.getModItem(IndustrialCraft2.ID, "itemCasing", 1L, 6));
 
         // Fake Circuits
-        GTOreDictUnificator
-            .add(OrePrefixes.circuit, Materials.ULV, GTModHandler.getModItem(NewHorizonsCoreMod.ID, "CircuitULV", 1L));
-        GTOreDictUnificator
-            .add(OrePrefixes.circuit, Materials.LV, GTModHandler.getModItem(NewHorizonsCoreMod.ID, "CircuitLV", 1L));
-        GTOreDictUnificator
-            .add(OrePrefixes.circuit, Materials.MV, GTModHandler.getModItem(NewHorizonsCoreMod.ID, "CircuitMV", 1L));
-        GTOreDictUnificator
-            .add(OrePrefixes.circuit, Materials.HV, GTModHandler.getModItem(NewHorizonsCoreMod.ID, "CircuitHV", 1L));
-        GTOreDictUnificator
-            .add(OrePrefixes.circuit, Materials.EV, GTModHandler.getModItem(NewHorizonsCoreMod.ID, "CircuitEV", 1L));
-        GTOreDictUnificator
-            .add(OrePrefixes.circuit, Materials.IV, GTModHandler.getModItem(NewHorizonsCoreMod.ID, "CircuitIV", 1L));
-        GTOreDictUnificator
-            .add(OrePrefixes.circuit, Materials.LuV, GTModHandler.getModItem(NewHorizonsCoreMod.ID, "CircuitLuV", 1L));
-        GTOreDictUnificator
-            .add(OrePrefixes.circuit, Materials.ZPM, GTModHandler.getModItem(NewHorizonsCoreMod.ID, "CircuitZPM", 1L));
-        GTOreDictUnificator
-            .add(OrePrefixes.circuit, Materials.UV, GTModHandler.getModItem(NewHorizonsCoreMod.ID, "CircuitUV", 1L));
-        GTOreDictUnificator
-            .add(OrePrefixes.circuit, Materials.UHV, GTModHandler.getModItem(NewHorizonsCoreMod.ID, "CircuitUHV", 1L));
-        GTOreDictUnificator
-            .add(OrePrefixes.circuit, Materials.UEV, GTModHandler.getModItem(NewHorizonsCoreMod.ID, "CircuitUEV", 1L));
-        GTOreDictUnificator
-            .add(OrePrefixes.circuit, Materials.UIV, GTModHandler.getModItem(NewHorizonsCoreMod.ID, "CircuitUIV", 1L));
-        GTOreDictUnificator
-            .add(OrePrefixes.circuit, Materials.UMV, GTModHandler.getModItem(NewHorizonsCoreMod.ID, "CircuitUMV", 1L));
-        GTOreDictUnificator
-            .add(OrePrefixes.circuit, Materials.UXV, GTModHandler.getModItem(NewHorizonsCoreMod.ID, "CircuitUXV", 1L));
-        GTOreDictUnificator
-            .add(OrePrefixes.circuit, Materials.MAX, GTModHandler.getModItem(NewHorizonsCoreMod.ID, "CircuitMAX", 1L));
+        if (NewHorizonsCoreMod.isModLoaded()) {
+            GTOreDictUnificator.add(
+                OrePrefixes.circuit,
+                Materials.ULV,
+                GTModHandler.getModItem(NewHorizonsCoreMod.ID, "CircuitULV", 1L));
+            GTOreDictUnificator.add(
+                OrePrefixes.circuit,
+                Materials.LV,
+                GTModHandler.getModItem(NewHorizonsCoreMod.ID, "CircuitLV", 1L));
+            GTOreDictUnificator.add(
+                OrePrefixes.circuit,
+                Materials.MV,
+                GTModHandler.getModItem(NewHorizonsCoreMod.ID, "CircuitMV", 1L));
+            GTOreDictUnificator.add(
+                OrePrefixes.circuit,
+                Materials.HV,
+                GTModHandler.getModItem(NewHorizonsCoreMod.ID, "CircuitHV", 1L));
+            GTOreDictUnificator.add(
+                OrePrefixes.circuit,
+                Materials.EV,
+                GTModHandler.getModItem(NewHorizonsCoreMod.ID, "CircuitEV", 1L));
+            GTOreDictUnificator.add(
+                OrePrefixes.circuit,
+                Materials.IV,
+                GTModHandler.getModItem(NewHorizonsCoreMod.ID, "CircuitIV", 1L));
+            GTOreDictUnificator.add(
+                OrePrefixes.circuit,
+                Materials.LuV,
+                GTModHandler.getModItem(NewHorizonsCoreMod.ID, "CircuitLuV", 1L));
+            GTOreDictUnificator.add(
+                OrePrefixes.circuit,
+                Materials.ZPM,
+                GTModHandler.getModItem(NewHorizonsCoreMod.ID, "CircuitZPM", 1L));
+            GTOreDictUnificator.add(
+                OrePrefixes.circuit,
+                Materials.UV,
+                GTModHandler.getModItem(NewHorizonsCoreMod.ID, "CircuitUV", 1L));
+            GTOreDictUnificator.add(
+                OrePrefixes.circuit,
+                Materials.UHV,
+                GTModHandler.getModItem(NewHorizonsCoreMod.ID, "CircuitUHV", 1L));
+            GTOreDictUnificator.add(
+                OrePrefixes.circuit,
+                Materials.UEV,
+                GTModHandler.getModItem(NewHorizonsCoreMod.ID, "CircuitUEV", 1L));
+            GTOreDictUnificator.add(
+                OrePrefixes.circuit,
+                Materials.UIV,
+                GTModHandler.getModItem(NewHorizonsCoreMod.ID, "CircuitUIV", 1L));
+            GTOreDictUnificator.add(
+                OrePrefixes.circuit,
+                Materials.UMV,
+                GTModHandler.getModItem(NewHorizonsCoreMod.ID, "CircuitUMV", 1L));
+            GTOreDictUnificator.add(
+                OrePrefixes.circuit,
+                Materials.UXV,
+                GTModHandler.getModItem(NewHorizonsCoreMod.ID, "CircuitUXV", 1L));
+            GTOreDictUnificator.add(
+                OrePrefixes.circuit,
+                Materials.MAX,
+                GTModHandler.getModItem(NewHorizonsCoreMod.ID, "CircuitMAX", 1L));
+        }
 
-        GTOreDictUnificator
-            .registerOre(OrePrefixes.block, Materials.Manasteel, GTModHandler.getModItem(Botania.ID, "storage", 1L));
-        GTOreDictUnificator.registerOre(
-            OrePrefixes.block,
-            Materials.Terrasteel,
-            GTModHandler.getModItem(Botania.ID, "storage", 1L, 1));
-        GTOreDictUnificator.registerOre(
-            OrePrefixes.ingot,
-            Materials.ElvenElementium,
-            GTModHandler.getModItem(Botania.ID, "manaResource", 1L, 7));
-        GTOreDictUnificator.registerOre(
-            OrePrefixes.nugget,
-            Materials.ElvenElementium,
-            GTModHandler.getModItem(Botania.ID, "manaResource", 1L, 19));
-        GTOreDictUnificator.registerOre(
-            OrePrefixes.block,
-            Materials.ElvenElementium,
-            GTModHandler.getModItem(Botania.ID, "storage", 1L, 2));
-        GTOreDictUnificator.registerOre(
-            OrePrefixes.block,
-            Materials.Livingrock,
-            GTModHandler.getModItem(Botania.ID, "livingrock", 1L));
-        GTOreDictUnificator.registerOre(
-            OrePrefixes.ingot,
-            Materials.GaiaSpirit,
-            GTModHandler.getModItem(Botania.ID, "manaResource", 1L, 14));
-        GTOreDictUnificator.registerOre(
-            OrePrefixes.block,
-            Materials.Livingwood,
-            GTModHandler.getModItem(Botania.ID, "livingwood", 1L));
-        GTOreDictUnificator
-            .registerOre(OrePrefixes.block, Materials.Dreamwood, GTModHandler.getModItem(Botania.ID, "dreamwood", 1L));
-        GTOreDictUnificator.registerOre(
-            OrePrefixes.gem,
-            Materials.ManaDiamond,
-            GTModHandler.getModItem(Botania.ID, "manaResource", 1L, 2));
-        GTOreDictUnificator.registerOre(
-            OrePrefixes.block,
-            Materials.ManaDiamond,
-            GTModHandler.getModItem(Botania.ID, "storage", 1L, 3));
-        GTOreDictUnificator.registerOre(
-            OrePrefixes.gem,
-            Materials.Dragonstone,
-            GTModHandler.getModItem(Botania.ID, "manaResource", 1L, 9));
-        GTOreDictUnificator.registerOre(
-            OrePrefixes.block,
-            Materials.Dragonstone,
-            GTModHandler.getModItem(Botania.ID, "storage", 1L, 4));
+        if (Botania.isModLoaded()) {
+            GTOreDictUnificator.registerOre(
+                OrePrefixes.block,
+                Materials.Manasteel,
+                GTModHandler.getModItem(Botania.ID, "storage", 1L));
+            GTOreDictUnificator.registerOre(
+                OrePrefixes.block,
+                Materials.Terrasteel,
+                GTModHandler.getModItem(Botania.ID, "storage", 1L, 1));
+            GTOreDictUnificator.registerOre(
+                OrePrefixes.ingot,
+                Materials.ElvenElementium,
+                GTModHandler.getModItem(Botania.ID, "manaResource", 1L, 7));
+            GTOreDictUnificator.registerOre(
+                OrePrefixes.nugget,
+                Materials.ElvenElementium,
+                GTModHandler.getModItem(Botania.ID, "manaResource", 1L, 19));
+            GTOreDictUnificator.registerOre(
+                OrePrefixes.block,
+                Materials.ElvenElementium,
+                GTModHandler.getModItem(Botania.ID, "storage", 1L, 2));
+            GTOreDictUnificator.registerOre(
+                OrePrefixes.block,
+                Materials.Livingrock,
+                GTModHandler.getModItem(Botania.ID, "livingrock", 1L));
+            GTOreDictUnificator.registerOre(
+                OrePrefixes.ingot,
+                Materials.GaiaSpirit,
+                GTModHandler.getModItem(Botania.ID, "manaResource", 1L, 14));
+            GTOreDictUnificator.registerOre(
+                OrePrefixes.block,
+                Materials.Livingwood,
+                GTModHandler.getModItem(Botania.ID, "livingwood", 1L));
+            GTOreDictUnificator.registerOre(
+                OrePrefixes.block,
+                Materials.Dreamwood,
+                GTModHandler.getModItem(Botania.ID, "dreamwood", 1L));
+            GTOreDictUnificator.registerOre(
+                OrePrefixes.gem,
+                Materials.ManaDiamond,
+                GTModHandler.getModItem(Botania.ID, "manaResource", 1L, 2));
+            GTOreDictUnificator.registerOre(
+                OrePrefixes.block,
+                Materials.ManaDiamond,
+                GTModHandler.getModItem(Botania.ID, "storage", 1L, 3));
+            GTOreDictUnificator.registerOre(
+                OrePrefixes.gem,
+                Materials.Dragonstone,
+                GTModHandler.getModItem(Botania.ID, "manaResource", 1L, 9));
+            GTOreDictUnificator.registerOre(
+                OrePrefixes.block,
+                Materials.Dragonstone,
+                GTModHandler.getModItem(Botania.ID, "storage", 1L, 4));
+        }
 
-        GTOreDictUnificator.registerOre(
+        if (GalacticraftMars.isModLoaded()) GTOreDictUnificator.registerOre(
             OrePrefixes.ore,
             Materials.Desh,
             GTModHandler.getModItem(GalacticraftMars.ID, "item.null", 1L, 0));
