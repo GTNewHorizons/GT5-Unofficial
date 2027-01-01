@@ -1,4 +1,4 @@
-Annihilating Antimatter like it's 2205!
+Annihilating Antimatter like it's 2207!
 {hr}
 Generates energy by reacting {aqua:Semi-Stable Antimatter} with {gold:Matter}
 Annihilation uses an equal amount of {aqua:Antimatter} and {gold:Matter}
@@ -15,7 +15,8 @@ Energy production formula: {green:{bold:{underline:A}}} * ({aqua:Antimatter} ^ {
 1. {fluid:molten.copper}: {gold:1.00}
 2. {fluid:molten.superconductoruivbase}: {gold:1.02}
 3. {fluid:molten.superconductorumvbase}: {gold:1.03}
+4. {fluid:sgcrystalslurry}: {gold:1.05}
 {hr}
 Switch the power destination to your wireless network with a screwdriver
-Wireless mode requires {fluid:molten.superconductorumvbase} to work
+Wireless mode requires {fluid:molten.superconductorumvbase} or {fluid:sgcrystalslurry} to work
 Wireless mode is still limited by hatch capacity

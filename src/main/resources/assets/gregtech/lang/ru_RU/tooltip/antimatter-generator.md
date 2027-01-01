@@ -1,4 +1,4 @@
-Аннигилирует антиматерию, как в 2205 году!
+Аннигилирует антиматерию, как в 2207 году!
 {gray:{hr}}
 Генерирует энергию за счёт реакции {aqua:полустабильной антиматерии} с {gold:материей}
 Аннигиляция использует равное количество {aqua:антиматерии} и {gold:материи}
@@ -15,7 +15,8 @@
 1. {fluid:molten.copper}: {gold:1.00}
 2. {fluid:molten.superconductoruivbase}: {gold:1.02}
 3. {fluid:molten.superconductorumvbase}: {gold:1.03}
+4. {fluid:sgcrystalslurry}: {gold:1.05}
 {gray:{hr}}
 Переключите направление энергии в беспроводную сеть с помощью отвёртки
-Для работы беспроводного режима требуется {fluid:molten.superconductorumvbase}
+Для работы беспроводного режима требуется {fluid:molten.superconductorumvbase} / {fluid:sgcrystalslurry}
 Беспроводной режим по-прежнему ограничен ёмкостью шлюзов
