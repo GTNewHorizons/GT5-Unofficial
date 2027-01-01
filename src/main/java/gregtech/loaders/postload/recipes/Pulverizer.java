@@ -29,10 +29,11 @@ import gtPlusPlus.core.material.MaterialsElements;
 import gtnhlanth.common.register.WerkstoffMaterialPool;
 
 @SuppressWarnings({ "PointlessArithmeticExpression" })
-public class Pulverizer implements Runnable {
+public final class Pulverizer {
 
-    @Override
-    public void run() {
+    private Pulverizer() {}
+
+    public static void load() {
         GTValues.RA.stdBuilder()
             .itemInputs(new OreDictItemStack("logWood", 1))
             .itemOutputs(

@@ -697,7 +697,7 @@ public abstract class MetaPipeEntity extends CommonMetaTileEntity implements ICo
                 .setSmoking(true)
                 .setPosition(tX + 0.5, tY + 0.5, tZ + 0.5)
                 .setWorld(tWorld)
-                .run();
+                .spawn();
         }
     }
 

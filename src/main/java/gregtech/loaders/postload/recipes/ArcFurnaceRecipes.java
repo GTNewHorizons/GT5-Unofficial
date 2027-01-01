@@ -20,10 +20,11 @@ import gregtech.api.objects.OreDictItemStack;
 import gregtech.api.util.GTOreDictUnificator;
 import gtPlusPlus.core.material.MaterialsElements;
 
-public class ArcFurnaceRecipes implements Runnable {
+public final class ArcFurnaceRecipes {
 
-    @Override
-    public void run() {
+    private ArcFurnaceRecipes() {}
+
+    public static void load() {
 
         GTValues.RA.stdBuilder()
             .itemInputs(ItemList.Block_TungstenSteelReinforced.get(1))

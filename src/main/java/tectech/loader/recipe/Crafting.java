@@ -12,10 +12,11 @@ import gregtech.api.util.GTModHandler;
 import tectech.thing.CustomItemList;
 import tectech.thing.item.ItemEuMeterGT;
 
-public class Crafting implements Runnable {
+public final class Crafting {
 
-    @Override
-    public void run() {
+    private Crafting() {}
+
+    public static void load() {
 
         // Front Rotation Tool
         GTModHandler.addCraftingRecipe(

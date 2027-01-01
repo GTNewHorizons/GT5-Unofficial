@@ -31,7 +31,7 @@ public final class MainLoader {
         ProgressManager.ProgressBar progressBarPreload = ProgressManager.push("TecTech Preload", 1);
 
         progressBarPreload.step("Regular Things");
-        new ThingsLoader().run();
+        ThingsLoader.load();
         LOGGER.info("Block/Item Init Done");
 
         ProgressManager.pop(progressBarPreload);
@@ -41,11 +41,11 @@ public final class MainLoader {
         ProgressManager.ProgressBar progressBarLoad = ProgressManager.push("TecTech Loader", 5);
 
         progressBarLoad.step("Machine Things");
-        new MachineLoader().run();
+        MachineLoader.load();
         LOGGER.info("Machine Init Done");
 
         progressBarLoad.step("Cover Things");
-        new CoverLoader().run();
+        CoverLoader.load();
         LOGGER.info("Cover Init Done");
 
         progressBarLoad.step("Add damage types");
@@ -64,11 +64,11 @@ public final class MainLoader {
     }
 
     public static void postLoad() {
-        new BaseRecipeLoader().run();
+        BaseRecipeLoader.load();
         TecTech.LOGGER.info("Recipe Init Done");
     }
 
     public static void onLoadCompleted() {
-        new ResearchStationAssemblyLine().runLateRecipes();
+        ResearchStationAssemblyLine.runLateRecipes();
     }
 }

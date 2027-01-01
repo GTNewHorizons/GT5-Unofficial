@@ -25,10 +25,11 @@ import gregtech.api.util.GTOreDictUnificator;
 import gtPlusPlus.core.material.MaterialMisc;
 import gtPlusPlus.core.material.MaterialsAlloy;
 
-public class FormingPressRecipes implements Runnable {
+public final class FormingPressRecipes {
 
-    @Override
-    public void run() {
+    private FormingPressRecipes() {}
+
+    public static void load() {
         if (BuildCraftSilicon.isModLoaded()) {
             GTValues.RA.stdBuilder()
                 .itemInputs(

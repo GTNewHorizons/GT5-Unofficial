@@ -71,7 +71,7 @@ public class NodeEnergyReceiver extends ConsumerNode {
                 .setSmoking(true)
                 .setPosition(tX + 0.5, tY + 0.5, tZ + 0.5)
                 .setWorld(tWorld)
-                .run();
+                .spawn();
         }
     }
 }

@@ -16,10 +16,11 @@ import gregtech.api.enums.OrePrefixes;
 import gregtech.api.util.GTModHandler;
 import gregtech.common.tileentities.machines.multi.nanochip.util.CCNEIRepresentation;
 
-public class IceCreamMachineRecipes implements Runnable {
+public final class IceCreamMachineRecipes {
 
-    @Override
-    public void run() {
+    private IceCreamMachineRecipes() {}
+
+    public static void load() {
         GTModHandler.addCraftingRecipe(
             ItemList.Ice_Cream_Machine.get(1L),
             GTModHandler.RecipeBits.BUFFERED | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
@@ -144,7 +145,7 @@ public class IceCreamMachineRecipes implements Runnable {
         addRecipe(ItemList.Ice_Cream_WitchyWildberry);
     }
 
-    private void addRecipe(ItemList flavor) {
+    private static void addRecipe(ItemList flavor) {
         GTValues.RA.stdBuilder()
             .itemInputs(ItemList.Credit_Greg_Gold.get(2))
             .itemOutputs(flavor.get(1))

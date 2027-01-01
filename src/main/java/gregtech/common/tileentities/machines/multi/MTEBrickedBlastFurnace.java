@@ -295,7 +295,7 @@ public class MTEBrickedBlastFurnace extends MetaTileEntity implements IAlignment
                         aBaseMetaTileEntity.getOffsetY(aBaseMetaTileEntity.getBackFacing(), 1),
                         lavaZ + XSTR_INSTANCE.nextFloat())
                     .setWorld(getBaseMetaTileEntity().getWorld())
-                    .run();
+                    .spawn();
             }
         }
         if (aBaseMetaTileEntity.isServerSide()) {
@@ -411,9 +411,9 @@ public class MTEBrickedBlastFurnace extends MetaTileEntity implements IAlignment
                 .setPosition(x, y, z)
                 .setWorld(getBaseMetaTileEntity().getWorld());
             particleEventBuilder.setIdentifier(ParticleFX.SMOKE)
-                .run();
+                .spawn();
             particleEventBuilder.setIdentifier(ParticleFX.FLAME)
-                .run();
+                .spawn();
         }
     }
 

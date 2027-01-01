@@ -26,10 +26,11 @@ import gregtech.api.util.GTOreDictUnificator;
 import gregtech.api.util.GTRecipeConstants;
 
 @SuppressWarnings({ "PointlessArithmeticExpression" })
-public class CuttingRecipes implements Runnable {
+public final class CuttingRecipes {
 
-    @Override
-    public void run() {
+    private CuttingRecipes() {}
+
+    public static void load() {
 
         recipeWithClassicFluids(
             new ItemStack[] { ItemList.Food_Dough_Chocolate.get(1), ItemList.Shape_Slicer_Flat.get(0) },
@@ -575,7 +576,7 @@ public class CuttingRecipes implements Runnable {
 
     }
 
-    public void recipeWithPurifiedWater(ItemStack[] inputs, ItemStack[] outputs, Materials lowTierWater,
+    private static void recipeWithPurifiedWater(ItemStack[] inputs, ItemStack[] outputs, Materials lowTierWater,
         Materials highTierWater, int duration, int boostedDuration, long eut) {
         GTValues.RA.stdBuilder()
             .itemInputs(inputs)
@@ -594,7 +595,7 @@ public class CuttingRecipes implements Runnable {
             .addTo(cutterRecipes);
     }
 
-    public void recipeWithClassicFluids(ItemStack[] inputs, ItemStack[] outputs, int duration, long eut,
+    private static void recipeWithClassicFluids(ItemStack[] inputs, ItemStack[] outputs, int duration, long eut,
         boolean cleanroomRequired) {
 
         GTValues.RA.stdBuilder()

@@ -788,7 +788,7 @@ public class MTEFluidPipe extends MetaPipeEntity implements ILocalizedMetaPipeEn
                             aX - 0.5 + XSTR_INSTANCE.nextFloat(),
                             aY - 0.5 + XSTR_INSTANCE.nextFloat(),
                             aZ - 0.5 + XSTR_INSTANCE.nextFloat())
-                        .run());
+                        .spawn());
         }
     }
 
