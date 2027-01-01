@@ -20,6 +20,7 @@ import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 
+import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.ImmutableMap;
 
 import gregtech.api.enums.GTValues;
@@ -64,12 +65,12 @@ public class SingleRecipeCheck {
     @Nonnull
     private final RecipeMap<?> recipeMap;
     @Nonnull
-    private final ImmutableMap<ItemId, Integer> itemCost;
+    private final ImmutableMap<ItemId, Long> itemCost;
     @Nonnull
-    private final ImmutableMap<Fluid, Integer> fluidCost;
+    private final ImmutableMap<Fluid, Long> fluidCost;
 
-    private final int totalItemCost;
-    private final int totalFluidCost;
+    private final long totalItemCost;
+    private final long totalFluidCost;
 
     /**
      * Private constructor.
@@ -80,7 +81,7 @@ public class SingleRecipeCheck {
      * @param fluidCost an immutable map of fluid costs (required fluid amounts)
      */
     private SingleRecipeCheck(@Nonnull GTRecipe recipe, @Nonnull RecipeMap<?> recipeMap,
-        @Nonnull ImmutableMap<ItemId, Integer> itemCost, @Nonnull ImmutableMap<Fluid, Integer> fluidCost) {
+        @Nonnull ImmutableMap<ItemId, Long> itemCost, @Nonnull ImmutableMap<Fluid, Long> fluidCost) {
         this.recipe = recipe;
         this.recipeMap = recipeMap;
         this.itemCost = itemCost;
@@ -88,11 +89,11 @@ public class SingleRecipeCheck {
 
         this.totalItemCost = itemCost.values()
             .stream()
-            .mapToInt(Integer::intValue)
+            .mapToLong(Long::longValue)
             .sum();
         this.totalFluidCost = fluidCost.values()
             .stream()
-            .mapToInt(Integer::intValue)
+            .mapToLong(Long::longValue)
             .sum();
     }
 
@@ -134,17 +135,17 @@ public class SingleRecipeCheck {
 
         if (!itemCost.isEmpty()) {
             // Create a map for items to their stored amounts.
-            Map<ItemId, Integer> itemMap = new HashMap<>();
+            Map<ItemId, Long> itemMap = new HashMap<>();
             for (ItemStack itemStack : itemInputs) {
                 if (itemStack == null) continue;
-                itemMap.merge(ItemId.createNoCopy(itemStack), itemStack.stackSize, Integer::sum);
+                itemMap.merge(ItemId.createNoCopy(itemStack), (long) itemStack.stackSize, Long::sum);
             }
 
             // For each item cost, update the maximum parallel executions possible.
-            for (Map.Entry<ItemId, Integer> costEntry : itemCost.entrySet()) {
+            for (Map.Entry<ItemId, Long> costEntry : itemCost.entrySet()) {
                 if (costEntry.getValue() > 0) {
-                    currentParallel = Math
-                        .min(currentParallel, itemMap.getOrDefault(costEntry.getKey(), 0) / costEntry.getValue());
+                    currentParallel = (int) Math
+                        .min(currentParallel, itemMap.getOrDefault(costEntry.getKey(), 0L) / costEntry.getValue());
                 } else { // Non-consumable in itemCost. Check if machine has this non-consumable
                     if (!itemMap.containsKey(costEntry.getKey())) currentParallel = 0;
                 }
@@ -156,16 +157,16 @@ public class SingleRecipeCheck {
 
         if (totalFluidCost > 0) {
             // Create a map for fluids to their stored amounts.
-            Map<Fluid, Integer> fluidMap = new HashMap<>();
+            Map<Fluid, Long> fluidMap = new HashMap<>();
             for (FluidStack fluidStack : fluidInputs) {
                 if (fluidStack == null) continue;
-                fluidMap.merge(fluidStack.getFluid(), fluidStack.amount, Integer::sum);
+                fluidMap.merge(fluidStack.getFluid(), GTUtility.getFluidAmount(fluidStack), GTUtility::addSafe);
             }
 
             // For each fluid cost, update the maximum parallel executions possible.
-            for (Map.Entry<Fluid, Integer> costEntry : fluidCost.entrySet()) {
-                currentParallel = Math
-                    .min(currentParallel, fluidMap.getOrDefault(costEntry.getKey(), 0) / costEntry.getValue());
+            for (Map.Entry<Fluid, Long> costEntry : fluidCost.entrySet()) {
+                currentParallel = (int) Math
+                    .min(currentParallel, fluidMap.getOrDefault(costEntry.getKey(), 0L) / costEntry.getValue());
                 if (currentParallel <= 0) {
                     return 0;
                 }
@@ -175,17 +176,17 @@ public class SingleRecipeCheck {
         final int finalParallel = currentParallel;
         if (consumeInputs) {
             if (totalItemCost > 0) {
-                int remainingItemCost = totalItemCost * finalParallel;
-                Map<ItemId, Integer> runningItemCost = itemCost.entrySet()
+                long remainingItemCost = totalItemCost * finalParallel;
+                Map<ItemId, Long> runningItemCost = itemCost.entrySet()
                     .stream()
                     .collect(Collectors.toMap(Map.Entry::getKey, entry -> entry.getValue() * finalParallel));
 
                 for (ItemStack itemStack : itemInputs) {
                     if (itemStack == null) continue;
                     ItemId key = ItemId.createNoCopy(itemStack);
-                    int runningCost = runningItemCost.getOrDefault(key, 0);
-                    int paid = Math.min(itemStack.stackSize, runningCost);
-                    itemStack.stackSize -= paid;
+                    long runningCost = runningItemCost.getOrDefault(key, 0L);
+                    long paid = Math.min(itemStack.stackSize, runningCost);
+                    itemStack.stackSize -= (int) paid;
                     runningItemCost.put(key, runningCost - paid);
 
                     remainingItemCost -= paid;
@@ -197,17 +198,17 @@ public class SingleRecipeCheck {
             }
 
             if (totalFluidCost > 0) {
-                int remainingFluidCost = totalFluidCost * finalParallel;
-                Map<Fluid, Integer> runningFluidCost = fluidCost.entrySet()
+                long remainingFluidCost = totalFluidCost * finalParallel;
+                Map<Fluid, Long> runningFluidCost = fluidCost.entrySet()
                     .stream()
                     .collect(Collectors.toMap(Map.Entry::getKey, entry -> entry.getValue() * finalParallel));
 
                 for (FluidStack fluidStack : fluidInputs) {
                     if (fluidStack == null) continue;
                     Fluid key = fluidStack.getFluid();
-                    int runningCost = runningFluidCost.getOrDefault(key, 0);
-                    int paid = Math.min(fluidStack.amount, runningCost);
-                    fluidStack.amount -= paid;
+                    long runningCost = runningFluidCost.getOrDefault(key, 0L);
+                    long paid = Math.min(GTUtility.getFluidAmount(fluidStack), runningCost);
+                    GTUtility.decFluidAmount(fluidStack, paid);
                     runningFluidCost.put(key, runningCost - paid);
 
                     remainingFluidCost -= paid;
@@ -279,7 +280,7 @@ public class SingleRecipeCheck {
                 "id",
                 e.getKey()
                     .writeToNBT());
-            ret.setInteger("count", e.getValue());
+            ret.setLong("count", e.getValue());
             return ret;
         }));
         tag.setTag("fluidCost", writeList(fluidCost.entrySet(), e -> {
@@ -288,7 +289,7 @@ public class SingleRecipeCheck {
                 "id",
                 e.getKey()
                     .getName());
-            ret.setInteger("count", e.getValue());
+            ret.setLong("count", e.getValue());
             return ret;
         }));
         return tag;
@@ -353,32 +354,58 @@ public class SingleRecipeCheck {
 
         GTRecipe foundRecipe = tryFindRecipe(mapToUse, tag);
         if (foundRecipe == null) return null;
-        return new SingleRecipeCheck(foundRecipe, mapToUse, loadItemCost(tag), loadFluidCost(tag));
+        return new SingleRecipeCheck(foundRecipe, mapToUse, loadItemCost(tag), loadFluidCost(foundRecipe, tag));
     }
 
     /**
-     * Loads the fluid cost map from the provided NBTTagCompound.
+     * Loads the fluid cost map from the provided NBTTagCompound. The cost is never lower than what the recipe needs.
      *
-     * @param tag the NBTTagCompound containing the fluid cost data
-     * @return an immutable map of Fluid to Integer representing the fluid costs
+     * @param recipe the recipe the cost belongs to
+     * @param tag    the NBTTagCompound containing the fluid cost data
+     * @return an immutable map of Fluid to Long representing the fluid costs
      */
-    private static ImmutableMap<Fluid, Integer> loadFluidCost(NBTTagCompound tag) {
-        return GTUtility.streamCompounds(tag.getTagList("fluidCost", Constants.NBT.TAG_COMPOUND))
-            .collect(
-                GTUtility
-                    .toImmutableMapSerial(t -> FluidRegistry.getFluid(t.getString("id")), t -> t.getInteger("count")));
+    private static ImmutableMap<Fluid, Long> loadFluidCost(GTRecipe recipe, NBTTagCompound tag) {
+        Map<Fluid, Long> savedCost = new HashMap<>();
+        GTUtility.streamCompounds(tag.getTagList("fluidCost", Constants.NBT.TAG_COMPOUND))
+            .forEach(t -> savedCost.put(FluidRegistry.getFluid(t.getString("id")), t.getLong("count")));
+        return completeFluidCost(recipe, savedCost);
+    }
+
+    /**
+     * Raises a saved fluid cost to what the recipe always consumes. Inputs with a consumption chance keep their saved
+     * cost, and so do inputs where the saved cost does not tell which alternative fluid was used.
+     */
+    @VisibleForTesting
+    static ImmutableMap<Fluid, Long> completeFluidCost(GTRecipe recipe, Map<Fluid, Long> savedCost) {
+        Map<Fluid, Long> cost = new HashMap<>();
+        for (int i = 0; i < recipe.mFluidInputs.length; i++) {
+            if (recipe.getFluidInputChance(i) < 10000) continue;
+            FluidStack input = recipe.mFluidInputs[i];
+            if (recipe.mAltFluidInputs != null && i < recipe.mAltFluidInputs.length
+                && recipe.mAltFluidInputs[i] != null) {
+                FluidStack[] used = Arrays.stream(recipe.mAltFluidInputs[i])
+                    .filter(alt -> alt != null && savedCost.containsKey(alt.getFluid()))
+                    .toArray(FluidStack[]::new);
+                if (used.length > 1) continue;
+                if (used.length == 1) input = used[0];
+            }
+            if (input == null || GTUtility.getFluidAmount(input) <= 0) continue;
+            cost.merge(input.getFluid(), GTUtility.getFluidAmount(input), Long::sum);
+        }
+        savedCost.forEach((fluid, amount) -> cost.merge(fluid, amount, Math::max));
+        return ImmutableMap.copyOf(cost);
     }
 
     /**
      * Loads the item cost map from the provided NBTTagCompound.
      *
      * @param tag the NBTTagCompound containing the item cost data
-     * @return an immutable map of ItemId to Integer representing the item costs
+     * @return an immutable map of ItemId to Long representing the item costs
      */
-    private static ImmutableMap<ItemId, Integer> loadItemCost(NBTTagCompound tag) {
+    private static ImmutableMap<ItemId, Long> loadItemCost(NBTTagCompound tag) {
         return GTUtility.streamCompounds(tag.getTagList("itemCost", Constants.NBT.TAG_COMPOUND))
             .collect(
-                GTUtility.toImmutableMapSerial(t -> ItemId.create(t.getCompoundTag("id")), t -> t.getInteger("count")));
+                GTUtility.toImmutableMapSerial(t -> ItemId.create(t.getCompoundTag("id")), t -> t.getLong("count")));
     }
 
     /**
@@ -434,13 +461,13 @@ public class SingleRecipeCheck {
      * Builds an immutable map of item costs from an array of input ItemStacks.
      *
      * @param inputs an array of ItemStacks representing the inputs
-     * @return an immutable map of ItemId to Integer representing the cost per item
+     * @return an immutable map of ItemId to Long representing the cost per item
      */
-    private static ImmutableMap<ItemId, Integer> buildItemMap(ItemStack[] inputs) {
-        Map<ItemId, Integer> itemMap = new HashMap<>();
+    private static ImmutableMap<ItemId, Long> buildItemMap(ItemStack[] inputs) {
+        Map<ItemId, Long> itemMap = new HashMap<>();
         for (ItemStack itemStack : inputs) {
             if (itemStack == null) continue;
-            itemMap.merge(ItemId.create(itemStack), itemStack.stackSize, Integer::sum);
+            itemMap.merge(ItemId.create(itemStack), (long) itemStack.stackSize, Long::sum);
         }
         return ImmutableMap.copyOf(itemMap);
     }
@@ -449,13 +476,13 @@ public class SingleRecipeCheck {
      * Builds an immutable map of fluid costs from an array of FluidStacks.
      *
      * @param fluids an array of FluidStacks representing the fluids
-     * @return an immutable map of Fluid to Integer representing the cost per fluid
+     * @return an immutable map of Fluid to Long representing the cost per fluid
      */
-    private static ImmutableMap<Fluid, Integer> buildFluidMap(FluidStack[] fluids) {
-        Map<Fluid, Integer> fluidMap = new HashMap<>();
+    private static ImmutableMap<Fluid, Long> buildFluidMap(FluidStack[] fluids) {
+        Map<Fluid, Long> fluidMap = new HashMap<>();
         for (FluidStack fluidStack : fluids) {
             if (fluidStack == null) continue;
-            fluidMap.merge(fluidStack.getFluid(), fluidStack.amount, Integer::sum);
+            fluidMap.merge(fluidStack.getFluid(), GTUtility.getFluidAmount(fluidStack), Long::sum);
         }
         return ImmutableMap.copyOf(fluidMap);
     }
@@ -627,10 +654,10 @@ public class SingleRecipeCheck {
         private final RecipeMap<?> recipeMap;
 
         // Used to compute the amount of inputs consumed by comparing the before and after states.
-        private Map<ItemId, Integer> beforeItems;
-        private Map<Fluid, Integer> beforeFluids;
-        private Map<ItemId, Integer> afterItems;
-        private Map<Fluid, Integer> afterFluids;
+        private Map<ItemId, Long> beforeItems;
+        private Map<Fluid, Long> beforeFluids;
+        private Map<ItemId, Long> afterItems;
+        private Map<Fluid, Long> afterFluids;
 
         private GTRecipe recipe;
 
@@ -683,12 +710,12 @@ public class SingleRecipeCheck {
         /**
          * Computes and returns an immutable map of item costs by comparing the before and after item states.
          *
-         * @return an immutable map of ItemId to Integer representing the cost per item
+         * @return an immutable map of ItemId to Long representing the cost per item
          */
-        private ImmutableMap<ItemId, Integer> buildItemCost() {
-            ImmutableMap.Builder<ItemId, Integer> itemCostBuilder = ImmutableMap.builder();
-            for (Map.Entry<ItemId, Integer> entry : beforeItems.entrySet()) {
-                int cost = entry.getValue() - afterItems.getOrDefault(entry.getKey(), 0);
+        private ImmutableMap<ItemId, Long> buildItemCost() {
+            ImmutableMap.Builder<ItemId, Long> itemCostBuilder = ImmutableMap.builder();
+            for (Map.Entry<ItemId, Long> entry : beforeItems.entrySet()) {
+                long cost = entry.getValue() - afterItems.getOrDefault(entry.getKey(), 0L);
                 if (cost > 0) {
                     itemCostBuilder.put(entry.getKey(), cost);
                 } else if (cost == 0) {
@@ -709,12 +736,12 @@ public class SingleRecipeCheck {
         /**
          * Computes and returns an immutable map of fluid costs by comparing the before and after fluid states.
          *
-         * @return an immutable map of Fluid to Integer representing the cost per fluid
+         * @return an immutable map of Fluid to Long representing the cost per fluid
          */
-        private ImmutableMap<Fluid, Integer> buildFluidCost() {
-            ImmutableMap.Builder<Fluid, Integer> fluidCostBuilder = ImmutableMap.builder();
-            for (Map.Entry<Fluid, Integer> entry : beforeFluids.entrySet()) {
-                int cost = entry.getValue() - afterFluids.getOrDefault(entry.getKey(), 0);
+        private ImmutableMap<Fluid, Long> buildFluidCost() {
+            ImmutableMap.Builder<Fluid, Long> fluidCostBuilder = ImmutableMap.builder();
+            for (Map.Entry<Fluid, Long> entry : beforeFluids.entrySet()) {
+                long cost = entry.getValue() - afterFluids.getOrDefault(entry.getKey(), 0L);
                 if (cost > 0) {
                     fluidCostBuilder.put(entry.getKey(), cost);
                 }
