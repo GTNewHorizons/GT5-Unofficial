@@ -1,6 +1,7 @@
 package tectech.recipe;
 
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumberCompact;
 import static net.minecraft.util.StatCollector.translateToLocalFormatted;
 import static tectech.util.TTUtility.toExponentForm;
 
@@ -15,11 +16,11 @@ import net.minecraft.util.StatCollector;
 
 import com.gtnewhorizons.modularui.api.math.Alignment;
 
-import appeng.util.ReadableNumberConverter;
 import codechicken.nei.PositionedStack;
 import gregtech.api.recipe.BasicUIPropertiesBuilder;
 import gregtech.api.recipe.NEIRecipePropertiesBuilder;
 import gregtech.api.recipe.maps.ScrollableOutputFrontend;
+import gregtech.api.util.GTUtility;
 import gregtech.api.util.MethodsReturnNonnullByDefault;
 import gregtech.nei.GTNEIDefaultHandler;
 import gregtech.nei.NEIScrollArea;
@@ -100,14 +101,13 @@ public class EyeOfHarmonyFrontend extends ScrollableOutputFrontend {
                     .containsKey(stack.item)) {
                     long stackSize = EOHRecipe.getItemStackToTrueStackSizeMap()
                         .get(stack.item);
-                    String displayString;
-                    if (stackSize > 9999) {
-                        displayString = ReadableNumberConverter.INSTANCE.toWideReadableForm(stackSize);
-                    } else {
-                        displayString = String.valueOf(stackSize);
-                    }
-
-                    drawNEIOverlayText(displayString, stack, 0xffffff, 0.5f, true, Alignment.BottomRight);
+                    drawNEIOverlayText(
+                        formatNumberCompact(stackSize, GTUtility.COMPACT_AMOUNT),
+                        stack,
+                        0xffffff,
+                        0.5f,
+                        true,
+                        Alignment.BottomRight);
                 }
             }
         }
@@ -141,7 +141,7 @@ public class EyeOfHarmonyFrontend extends ScrollableOutputFrontend {
                 case SI -> result.add(
                     StatCollector.translateToLocalFormatted(
                         "EOH.Recipe.EU.Out",
-                        ReadableNumberConverter.INSTANCE.toWideReadableForm(recipe.getEUOutput())));
+                        formatNumberCompact(recipe.getEUOutput(), GTUtility.COMPACT_AMOUNT)));
             }
 
             // Energy Input
@@ -154,7 +154,7 @@ public class EyeOfHarmonyFrontend extends ScrollableOutputFrontend {
                 case SI -> result.add(
                     StatCollector.translateToLocalFormatted(
                         "EOH.Recipe.EU.In",
-                        ReadableNumberConverter.INSTANCE.toWideReadableForm(recipe.getEUStartCost())));
+                        formatNumberCompact(recipe.getEUStartCost(), GTUtility.COMPACT_AMOUNT)));
             }
 
             result.add(
