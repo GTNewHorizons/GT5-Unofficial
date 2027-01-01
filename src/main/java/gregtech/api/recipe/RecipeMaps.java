@@ -781,6 +781,7 @@ public final class RecipeMaps {
         .maxIO(0, 0, 2, 1)
         .minInputs(0, 2)
         .useCustomFilterForNEI()
+        .neiHandlerInfo(builder -> builder.setHeight(150))
         .neiSpecialInfoFormatter(FusionSpecialValueFormatter.INSTANCE)
         .neiRecipeComparator(
             Comparator.<GTRecipe, Integer>comparing(
