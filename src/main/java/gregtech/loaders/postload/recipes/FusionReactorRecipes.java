@@ -16,10 +16,11 @@ import gregtech.api.enums.TierEU;
 import gtPlusPlus.core.material.MaterialsElements;
 
 @SuppressWarnings({ "PointlessArithmeticExpression" })
-public class FusionReactorRecipes implements Runnable {
+public final class FusionReactorRecipes {
 
-    @Override
-    public void run() {
+    private FusionReactorRecipes() {}
+
+    public static void load() {
         // Fusion tiering -T1 32768EU/t -T2 65536EU/t - T3 131073EU/t
         // Fusion with margin 32700 65450 131000
         // Startup max 160M EU 320M EU 640M EU

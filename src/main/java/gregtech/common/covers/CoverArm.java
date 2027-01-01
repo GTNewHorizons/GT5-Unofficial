@@ -104,7 +104,7 @@ public class CoverArm extends Cover {
     }
 
     @Override
-    protected void readDataFromNbt(NBTBase nbt) {
+    protected void readSettingsDataFromNbt(NBTBase nbt) {
         NBTTagCompound tag = (NBTTagCompound) nbt;
         this.export = tag.getBoolean("export");
         this.internalSlotId = tag.getInteger("internalSlotId");

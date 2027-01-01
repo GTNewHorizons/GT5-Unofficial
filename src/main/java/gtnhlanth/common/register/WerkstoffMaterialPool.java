@@ -13,7 +13,9 @@ import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.TextureSet;
 import gregtech.api.enums.TierEU;
 
-public class WerkstoffMaterialPool implements Runnable {
+public final class WerkstoffMaterialPool {
+
+    private WerkstoffMaterialPool() {}
 
     // Current highest ID = 11_499
 
@@ -23,6 +25,10 @@ public class WerkstoffMaterialPool implements Runnable {
     private static final int offsetID3b = 11_350;
     private static final int offsetID4 = 11_400;
     private static final int offsetID5 = 11_460;
+
+    public static void init() {
+        // runs static init
+    }
 
     /*
      * public static final Werkstoff __ = new Werkstoff( new short[] {_, _, _}, "__", new Werkstoff.Stats(),
@@ -1951,14 +1957,4 @@ public class WerkstoffMaterialPool implements Runnable {
         offsetID3b + 11,
         TextureSet.SET_FLUID);
 
-    public static void runInit() {
-        addSubTags();
-    }
-
-    private static void addSubTags() {
-
-    }
-
-    @Override
-    public void run() {}
 }

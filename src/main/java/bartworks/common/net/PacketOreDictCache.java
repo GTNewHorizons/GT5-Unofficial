@@ -23,9 +23,10 @@ import com.google.common.io.ByteArrayDataInput;
 
 import bartworks.system.oredict.OreDictHandler;
 import gregtech.api.net.GTPacket;
+import gregtech.api.net.IClientboundPacket;
 import io.netty.buffer.ByteBuf;
 
-public class PacketOreDictCache extends GTPacket {
+public class PacketOreDictCache extends GTPacket implements IClientboundPacket {
 
     private HashSet<Pair<Integer, Short>> hashSet = new HashSet<>();
 
@@ -56,10 +57,11 @@ public class PacketOreDictCache extends GTPacket {
     @Override
     public GTPacket decode(ByteArrayDataInput byteArrayDataInput) {
         int size = byteArrayDataInput.readInt();
+        HashSet<Pair<Integer, Short>> set = new HashSet<>();
         for (int i = 0; i < size; i++) {
-            this.hashSet.add(Pair.of(byteArrayDataInput.readInt(), byteArrayDataInput.readShort()));
+            set.add(Pair.of(byteArrayDataInput.readInt(), byteArrayDataInput.readShort()));
         }
-        return new PacketOreDictCache(this.hashSet);
+        return new PacketOreDictCache(set);
     }
 
     @Override

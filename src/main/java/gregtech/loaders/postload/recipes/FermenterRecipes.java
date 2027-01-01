@@ -10,10 +10,11 @@ import gregtech.api.enums.GTValues;
 import gregtech.api.enums.Materials;
 
 @SuppressWarnings({ "PointlessArithmeticExpression" })
-public class FermenterRecipes implements Runnable {
+public final class FermenterRecipes {
 
-    @Override
-    public void run() {
+    private FermenterRecipes() {}
+
+    public static void load() {
 
         GTValues.RA.stdBuilder()
             .fluidInputs(Materials.Biomass.getFluid(100))

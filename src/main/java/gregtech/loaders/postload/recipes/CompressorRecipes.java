@@ -26,10 +26,11 @@ import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTOreDictUnificator;
 
 @SuppressWarnings({ "PointlessArithmeticExpression" })
-public class CompressorRecipes implements Runnable {
+public final class CompressorRecipes {
 
-    @Override
-    public void run() {
+    private CompressorRecipes() {}
+
+    public static void load() {
 
         GTValues.RA.stdBuilder()
             .itemInputs(GTOreDictUnificator.get(OrePrefixes.dust, Materials.Netherrack, 4))

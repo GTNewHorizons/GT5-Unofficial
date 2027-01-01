@@ -13,6 +13,7 @@ import static gregtech.api.enums.Mods.EternalSingularity;
 import static gregtech.api.enums.Mods.OpenComputers;
 import static gregtech.api.enums.Mods.SuperSolarPanels;
 import static gregtech.api.enums.Mods.UniversalSingularities;
+import static gregtech.api.enums.Variants.AlteredPricing;
 import static gregtech.api.util.GTModHandler.getModItem;
 import static gregtech.api.util.GTRecipeBuilder.HALF_INGOTS;
 import static gregtech.api.util.GTRecipeBuilder.INGOTS;
@@ -31,10 +32,11 @@ import gregtech.api.util.GTOreDictUnificator;
 import gregtech.api.util.GTUtility;
 
 @SuppressWarnings({ "PointlessArithmeticExpression" })
-public class ElectricImplosionCompressorRecipes implements Runnable {
+public final class ElectricImplosionCompressorRecipes {
 
-    @Override
-    public void run() {
+    private ElectricImplosionCompressorRecipes() {}
+
+    public static void load() {
         // Custom electric implosion compressor recipes. Cannot be overclocked.
 
         if (EternalSingularity.isModLoaded()) {
@@ -121,42 +123,44 @@ public class ElectricImplosionCompressorRecipes implements Runnable {
             .eut(TierEU.RECIPE_MAX)
             .addTo(electricImplosionCompressorRecipes);
 
-        this.addMagnetohydrodynamicallyConstrainedStarMatterPartRecipes();
+        addMagnetohydrodynamicallyConstrainedStarMatterPartRecipes();
     }
 
-    private void addMagnetohydrodynamicallyConstrainedStarMatterPartRecipes() {
+    private static void addMagnetohydrodynamicallyConstrainedStarMatterPartRecipes() {
         if (!SuperSolarPanels.isModLoaded() && !OpenComputers.isModLoaded()) {
             return;
         }
 
-        this.addWhiteDwarfMagnetoEICRecipe(OrePrefixes.frameGt, 1, 1);
-        this.addWhiteDwarfMagnetoEICRecipe(OrePrefixes.nugget, 9, 1);
-        this.addWhiteDwarfMagnetoEICRecipe(OrePrefixes.ingot, 1, 1);
-        this.addWhiteDwarfMagnetoEICRecipe(OrePrefixes.plate, 1, 1);
-        this.addWhiteDwarfMagnetoEICRecipe(OrePrefixes.plateDense, 1, 3);
-        this.addWhiteDwarfMagnetoEICRecipe(OrePrefixes.stick, 2, 1);
-        this.addWhiteDwarfMagnetoEICRecipe(OrePrefixes.round, 8, 1);
-        this.addWhiteDwarfMagnetoEICRecipe(OrePrefixes.bolt, 8, 1);
-        this.addWhiteDwarfMagnetoEICRecipe(OrePrefixes.screw, 8, 1);
-        this.addWhiteDwarfMagnetoEICRecipe(OrePrefixes.ring, 4, 1);
-        this.addWhiteDwarfMagnetoEICRecipe(OrePrefixes.foil, 8, 1);
-        this.addWhiteDwarfMagnetoEICRecipe(OrePrefixes.itemCasing, 2, 1);
-        this.addWhiteDwarfMagnetoEICRecipe(OrePrefixes.gearGtSmall, 1, 1);
-        this.addWhiteDwarfMagnetoEICRecipe(OrePrefixes.rotor, 1, 2);
-        this.addWhiteDwarfMagnetoEICRecipe(OrePrefixes.stickLong, 1, 1);
-        this.addWhiteDwarfMagnetoEICRecipe(OrePrefixes.springSmall, 2, 1);
-        this.addWhiteDwarfMagnetoEICRecipe(OrePrefixes.spring, 1, 1);
-        this.addWhiteDwarfMagnetoEICRecipe(OrePrefixes.gearGt, 1, 2);
-        this.addWhiteDwarfMagnetoEICRecipe(OrePrefixes.wireFine, 8, 1);
-        this.addWhiteDwarfMagnetoEICRecipe(OrePrefixes.block, 1, 1);
+        addWhiteDwarfMagnetoEICRecipe(OrePrefixes.frameGt, 1, 1);
+        addWhiteDwarfMagnetoEICRecipe(OrePrefixes.nugget, 9, 1);
+        addWhiteDwarfMagnetoEICRecipe(OrePrefixes.ingot, 1, 1);
+        addWhiteDwarfMagnetoEICRecipe(OrePrefixes.plate, 1, 1);
+        addWhiteDwarfMagnetoEICRecipe(OrePrefixes.plateDense, 1, 3);
+        addWhiteDwarfMagnetoEICRecipe(OrePrefixes.stick, 2, 1);
+        addWhiteDwarfMagnetoEICRecipe(OrePrefixes.round, 8, 1);
+        addWhiteDwarfMagnetoEICRecipe(OrePrefixes.bolt, 8, 1);
+        addWhiteDwarfMagnetoEICRecipe(OrePrefixes.screw, 8, 1);
+        addWhiteDwarfMagnetoEICRecipe(OrePrefixes.ring, 4, 1);
+        addWhiteDwarfMagnetoEICRecipe(OrePrefixes.foil, 8, 1);
+        addWhiteDwarfMagnetoEICRecipe(OrePrefixes.itemCasing, 2, 1);
+        addWhiteDwarfMagnetoEICRecipe(OrePrefixes.gearGtSmall, 1, 1);
+        addWhiteDwarfMagnetoEICRecipe(OrePrefixes.rotor, 1, 2);
+        addWhiteDwarfMagnetoEICRecipe(OrePrefixes.stickLong, 1, 1);
+        addWhiteDwarfMagnetoEICRecipe(OrePrefixes.springSmall, 2, 1);
+        addWhiteDwarfMagnetoEICRecipe(OrePrefixes.spring, 1, 1);
+        addWhiteDwarfMagnetoEICRecipe(OrePrefixes.gearGt, 1, 2);
+        addWhiteDwarfMagnetoEICRecipe(OrePrefixes.wireFine, 8, 1);
+        addWhiteDwarfMagnetoEICRecipe(OrePrefixes.block, 1, 1);
     }
 
-    private void addWhiteDwarfMagnetoEICRecipe(final OrePrefixes part, final int multiplier,
+    private static void addWhiteDwarfMagnetoEICRecipe(final OrePrefixes part, final int multiplier,
         final int circuitMultiplier) {
 
         final int partFraction = (int) (part.getMaterialAmount() * INGOTS / M);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(AlteredPricing)
+            .recipeID("EIC/mhdcsm_" + part.getName())
             .itemInputs(
                 new Object[] { OrePrefixes.circuit.get(Materials.UHV), circuitMultiplier },
                 getModItem(SuperSolarPanels.ID, "solarsplitter", 1, 0),

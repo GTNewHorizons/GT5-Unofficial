@@ -5,8 +5,7 @@ import net.minecraft.network.INetHandler;
 import net.minecraft.network.NetHandlerPlayServer;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.IBlockAccess;
-import net.minecraft.world.World;
-import net.minecraftforge.common.DimensionManager;
+import net.minecraft.world.WorldServer;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import com.google.common.io.ByteArrayDataInput;
@@ -90,8 +89,10 @@ public class GTPacketRequestCoverData extends GTPacket {
     public void process(IBlockAccess aWorld) {
         // impossible, but who knows
         if (mPlayer == null) return;
-        final World world = DimensionManager.getWorld(mPlayer.dimension);
-        if (world != null) {
+        final WorldServer world = mPlayer.getServerForPlayer();
+        // The client only asks for chunks it has been sent
+        if (world.getPlayerManager()
+            .isPlayerWatchingChunk(mPlayer, mX >> 4, mZ >> 4)) {
             final TileEntity tile = world.getTileEntity(mX, mY, mZ);
             if (tile instanceof CoverableTileEntity te) {
                 if (!te.isDead() && te.getCoverAtSide(side)

@@ -40,12 +40,12 @@ public class RunnableUpdateManager {
     }
 
     public void endTick() {
-        for (final RunnableMachineUpdate handler : machineUpdates.values()) handler.run();
+        for (final RunnableMachineUpdate handler : machineUpdates.values()) handler.processUpdates();
         machineUpdates.clear();
     }
 
     public void endCableTick() {
-        for (final RunnableCableUpdate handler : cableUpdates.values()) handler.run();
+        for (final RunnableCableUpdate handler : cableUpdates.values()) handler.processUpdates();
         cableUpdates.clear();
     }
 

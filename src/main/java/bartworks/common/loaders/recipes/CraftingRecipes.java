@@ -40,10 +40,11 @@ import gregtech.api.objects.ItemData;
 import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTOreDictUnificator;
 
-public class CraftingRecipes implements Runnable {
+public final class CraftingRecipes {
 
-    @Override
-    public void run() {
+    private CraftingRecipes() {}
+
+    public static void load() {
 
         Materials[] cables = { // Cable material used in the acid gen, diode and energy distributor below
             Materials.Lead, // ULV

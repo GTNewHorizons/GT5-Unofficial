@@ -12,10 +12,11 @@ import gregtech.api.util.GTOreDictUnificator;
 import kekztech.common.Blocks;
 import kekztech.common.TileEntities;
 
-public class Crafting implements Runnable {
+public final class Crafting {
 
-    @Override
-    public void run() {
+    private Crafting() {}
+
+    public static void load() {
         // TFFT Controller
         GTModHandler.addCraftingRecipe(
             TileEntities.tfft.getStackForm(1),

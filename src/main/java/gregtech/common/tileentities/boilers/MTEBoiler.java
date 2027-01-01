@@ -450,7 +450,7 @@ public abstract class MTEBoiler extends MTEBasicTank implements IGetTitleColor {
                 .times(
                     8,
                     x -> x.setPosition(aX - 0.5D + XSTR_INSTANCE.nextFloat(), aY, aZ - 0.5D + XSTR_INSTANCE.nextFloat())
-                        .run());
+                        .spawn());
         }
     }
 

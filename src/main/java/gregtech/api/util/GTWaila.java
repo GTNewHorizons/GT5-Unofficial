@@ -1,5 +1,7 @@
 package gregtech.api.util;
 
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumberCompact;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -11,7 +13,6 @@ import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.Constants;
 import net.minecraftforge.fluids.FluidStack;
 
-import appeng.util.ReadableNumberConverter;
 import gregtech.common.config.Client;
 import mcp.mobius.waila.overlay.tooltiprenderers.TTRenderBar;
 
@@ -43,13 +44,13 @@ public abstract class GTWaila {
     }
 
     /**
-     * One line for a stack listed in a WAILA tooltip, e.g. {@code Tin Ingot: §61.5k§r}. Tiles that list their stored or
+     * One line for a stack listed in a WAILA tooltip, e.g. {@code Tin Ingot: §61.5K§r}. Tiles that list their stored or
      * cached contents all render through this, so their tooltips read the same.
      */
     public static String getStackListLine(String name, long amount) {
         return name + ": "
             + EnumChatFormatting.GOLD
-            + ReadableNumberConverter.INSTANCE.toWideReadableForm(amount)
+            + formatNumberCompact(amount, GTUtility.COMPACT_AMOUNT)
             + EnumChatFormatting.RESET;
     }
 

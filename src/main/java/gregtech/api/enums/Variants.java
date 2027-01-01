@@ -1,6 +1,7 @@
 package gregtech.api.enums;
 
-import com.LazyFlesh.variablehorizons.variants.VariantNames;
+import gregtech.crossmod.variablehorizons.VariantRecipeHook;
+import gregtech.crossmod.variablehorizons.VariantRecipeHookInterface;
 
 public enum Variants {
 
@@ -19,14 +20,15 @@ public enum Variants {
 
     public String getID() {
         return ID;
-    };
+    }
 
     public static boolean checkIfActive(Variants... variants) {
-        if (!Mods.VariableHorizons.isModLoaded()) {
+        VariantRecipeHookInterface hook = VariantRecipeHook.get();
+        if (hook == null) {
             return false;
         }
         for (final Variants variant : variants) {
-            if (VariantNames.activeContains(variant.ID)) {
+            if (hook.isActive(variant.ID)) {
                 return true;
             }
         }

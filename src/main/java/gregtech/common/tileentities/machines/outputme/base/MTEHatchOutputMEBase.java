@@ -1,6 +1,7 @@
 package gregtech.common.tileentities.machines.outputme.base;
 
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumberCompact;
 import static gregtech.common.covers.modes.FilterType.BLACKLIST;
 import static gregtech.common.covers.modes.FilterType.WHITELIST;
 
@@ -66,7 +67,6 @@ import appeng.me.storage.MEInventoryHandler;
 import appeng.me.storage.VoidCellInventory;
 import appeng.util.IterationCounter;
 import appeng.util.Platform;
-import appeng.util.ReadableNumberConverter;
 import appeng.util.prioitylist.OreFilteredList;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -814,8 +814,7 @@ public abstract class MTEHatchOutputMEBase<T extends IAEStack<T>> {
             tooltip.add(
                 StatCollector.translateToLocalFormatted(
                     "GT5U.hatch.outputme.cache_capacity_label",
-                    ReadableNumberConverter.INSTANCE
-                        .toWideReadableForm(stack.stackTagCompound.getLong("baseCapacity"))));
+                    formatNumberCompact(stack.stackTagCompound.getLong("baseCapacity"), GTUtility.COMPACT_AMOUNT)));
         }
     }
 

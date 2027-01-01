@@ -29,6 +29,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
@@ -1225,6 +1226,36 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
             getPatternRecipeFilter());
     }
 
+    @Nullable
+    protected PatternTargetKey getSubnetPatternTargetKey(List<MTEHatch> inputs) {
+        if (inputs.isEmpty()) return null;
+
+        MTEHatch painted = null;
+        MTEHatchInputBus separatedBus = null;
+        for (MTEHatch input : inputs) {
+            if (input instanceof MTEHatchInputBus bus && !(bus instanceof MTEHatchInputBusME)
+                && !(bus instanceof IDualInputHatch)
+                && mInputBusses.contains(bus)) {
+                if (isInputSeparationEnabled()) {
+                    if (separatedBus != null && separatedBus != bus) return null;
+                    separatedBus = bus;
+                }
+            } else if (!(input instanceof MTEHatchInput hatch) || hatch instanceof MTEHatchInputME
+                || hatch instanceof MTEHatchSolidifier
+                || !mInputHatches.contains(hatch)) {
+                    return null;
+                }
+
+            if (input.getColor() != -1) {
+                if (painted != null && painted.getColor() != input.getColor()) return null;
+                painted = input;
+            }
+        }
+
+        if (separatedBus != null) return getPatternTargetKey(separatedBus);
+        return getPatternTargetKey(painted == null ? inputs.get(0) : painted);
+    }
+
     private Collection<? extends Collection<ItemStack>> getPatternItemSets(MTEHatch hatch,
         Collection<RecipeMap<?>> maps) {
         // checkRecipeForCustomHatches runs a solidifier hatch's fluid with only the hatch's own mold and circuit.
@@ -1889,19 +1920,8 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
     public boolean drainEnergyInput(long aEU) {
         if (aEU <= 0) return true;
 
-        for (MTEHatchEnergy tHatch : mEnergyHatches) {
-            if (!tHatch.isValid()) continue;
-            long tDrain = Math.min(
-                tHatch.getBaseMetaTileEntity()
-                    .getStoredEU(),
-                aEU);
-            tHatch.getBaseMetaTileEntity()
-                .decreaseStoredEnergyUnits(tDrain, false);// basicly copied from
-                                                          // ExoticEnergyInputHelper, makes
-                                                          // machine
-                                                          // use all hatches for power
-            aEU -= tDrain;
-
+        for (int i = 0; i < mEnergyHatches.size(); i++) {
+            aEU -= ExoticEnergyInputHelper.drainFromHatch(mEnergyHatches.get(i), aEU);
             if (aEU <= 0) return true;
         }
 
@@ -2122,7 +2142,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
 
     protected ArrayList<FluidStack> getStoredFluidsForColor(Optional<Byte> color, Predicate<MTEHatchInput> hatchFilter) {
         ArrayList<FluidStack> rList = new ArrayList<>();
-        Map<Fluid, FluidStack> inputsFromME = new HashMap<>();
+        Map<Fluid, FluidStack> inputsFromME = null;
         for (MTEHatchInput tHatch : validMTEList(mInputHatches)) {
             if (!hatchFilter.test(tHatch)) continue;
             byte hatchColor = tHatch.getColor();
@@ -2141,6 +2161,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
                     for (FluidStack fluidStack : meHatch.getStoredFluids()) {
                         if (fluidStack != null) {
                             // Prevent the same fluid from different ME hatches from being recognized
+                            if (inputsFromME == null) inputsFromME = new HashMap<>();
                             inputsFromME.put(fluidStack.getFluid(), fluidStack);
                         }
                     }
@@ -2161,7 +2182,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
             }
         }
 
-        if (!inputsFromME.isEmpty()) {
+        if (inputsFromME != null) {
             rList.addAll(inputsFromME.values());
         }
         return rList;
@@ -2210,7 +2231,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
 
     public ArrayList<ItemStack> getStoredInputsForColor(Optional<Byte> color) {
         ArrayList<ItemStack> rList = new ArrayList<>();
-        Map<GTUtility.ItemId, ItemStack> inputsFromME = new HashMap<>();
+        Map<GTUtility.ItemId, ItemStack> inputsFromME = null;
         for (MTEHatchInputBus tHatch : validMTEList(mInputBusses)) {
             if (tHatch instanceof MTEHatchCraftingInputME) {
                 continue;
@@ -2225,6 +2246,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
                 if (itemStack != null) {
                     if (isMEBus) {
                         // Prevent the same item from different ME buses from being recognized
+                        if (inputsFromME == null) inputsFromME = new HashMap<>();
                         inputsFromME.put(GTUtility.ItemId.createNoCopy(itemStack), itemStack);
                     } else {
                         rList.add(itemStack);
@@ -2236,7 +2258,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
         ItemStack stackInSlot1 = getStackInSlot(1);
         if (stackInSlot1 != null && stackInSlot1.getUnlocalizedName()
             .startsWith("gt.integrated_circuit")) rList.add(stackInSlot1);
-        if (!inputsFromME.isEmpty()) {
+        if (inputsFromME != null) {
             rList.addAll(inputsFromME.values());
         }
         return rList;
@@ -2339,17 +2361,7 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
 
     public void startRecipeProcessing() {
         mDualInputHatches.removeIf(mte -> mte == null || !((MetaTileEntity) mte).isValid());
-
-        for (MTEHatchInputBus hatch : validMTEList(mInputBusses)) {
-            if (hatch instanceof IRecipeProcessingAwareHatch aware) {
-                aware.startRecipeProcessing();
-            }
-        }
-        for (MTEHatchInput hatch : validMTEList(mInputHatches)) {
-            if (hatch instanceof IRecipeProcessingAwareHatch aware) {
-                aware.startRecipeProcessing();
-            }
-        }
+        forEachRecipeHatch(IRecipeProcessingAwareHatch::startRecipeProcessing);
     }
 
     public void setResultIfFailure(CheckRecipeResult result) {
@@ -2359,15 +2371,24 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
     }
 
     public void endRecipeProcessing() {
-        for (MTEHatchInputBus hatch : validMTEList(mInputBusses)) {
-            if (hatch instanceof IRecipeProcessingAwareHatch aware) {
-                setResultIfFailure(aware.endRecipeProcessing(this));
+        forEachRecipeHatch(hatch -> setResultIfFailure(hatch.endRecipeProcessing(this)));
+    }
+
+    private void forEachRecipeHatch(Consumer<IRecipeProcessingAwareHatch> action) {
+        forEachRecipeHatch(mInputBusses, action);
+        forEachRecipeHatch(mInputHatches, action);
+    }
+
+    private static void forEachRecipeHatch(ArrayList<? extends MTEHatch> hatches,
+        Consumer<IRecipeProcessingAwareHatch> action) {
+        for (int i = 0; i < hatches.size();) {
+            MTEHatch hatch = hatches.get(i);
+            if (hatch == null || !hatch.isValid()) {
+                hatches.remove(i);
+                continue;
             }
-        }
-        for (MTEHatchInput hatch : validMTEList(mInputHatches)) {
-            if (hatch instanceof IRecipeProcessingAwareHatch aware) {
-                setResultIfFailure(aware.endRecipeProcessing(this));
-            }
+            if (hatch instanceof IRecipeProcessingAwareHatch aware) action.accept(aware);
+            i++;
         }
     }
 
@@ -3405,12 +3426,19 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
         return ret;
     }
 
+    protected boolean canDumpAnyItemToME() {
+        for (MTEHatchOutputBusME bus : GTUtility.getMTEsOfType(mOutputBusses, MTEHatchOutputBusME.class)) {
+            if (bus.canSkipCapacityCheck() && !bus.isFiltered()) return true;
+        }
+        return false;
+    }
+
     @Override
     public boolean canDumpItemToME(List<GTUtility.ItemId> outputs) {
         List<MTEHatchOutputBusME> busses = GTUtility.getMTEsOfType(mOutputBusses, MTEHatchOutputBusME.class);
         List<MTEHatchOutputBusME> filteredBusses = new ArrayList<>();
         for (MTEHatchOutputBusME bus : busses) {
-            if (!bus.hasPhysicalSpace() || bus.getCheckMode()) continue;
+            if (!bus.canSkipCapacityCheck()) continue;
             if (!bus.isFiltered()) return true;
             filteredBusses.add(bus);
         }
@@ -4377,9 +4405,15 @@ public abstract class MTEMultiBlockBase extends MetaTileEntity
     }
 
     public List<MTEHatch> getExoticAndNormalEnergyHatchList() {
-        List<MTEHatch> tHatches = new ArrayList<>();
-        tHatches.addAll(filterValidMTEs(mExoticEnergyHatches));
-        tHatches.addAll(filterValidMTEs(mEnergyHatches));
-        return tHatches;
+        filterValidMTEs(mExoticEnergyHatches);
+        filterValidMTEs(mEnergyHatches);
+        List<MTEHatch> hatches = new ArrayList<>(mExoticEnergyHatches.size() + mEnergyHatches.size());
+        for (int i = 0; i < mExoticEnergyHatches.size(); i++) {
+            hatches.add(mExoticEnergyHatches.get(i));
+        }
+        for (int i = 0; i < mEnergyHatches.size(); i++) {
+            hatches.add(mEnergyHatches.get(i));
+        }
+        return hatches;
     }
 }

@@ -6,6 +6,7 @@ import static gregtech.api.enums.Mods.ElectroMagicTools;
 import static gregtech.api.enums.Mods.Forestry;
 import static gregtech.api.enums.Mods.StorageDrawers;
 import static gregtech.api.enums.Mods.Thaumcraft;
+import static gregtech.api.enums.Variants.AlteredPricing;
 import static gregtech.api.recipe.RecipeMaps.alloySmelterRecipes;
 import static gregtech.api.recipe.RecipeMaps.amplifierRecipes;
 import static gregtech.api.recipe.RecipeMaps.arcFurnaceRecipes;
@@ -43,11 +44,14 @@ import static gregtech.api.recipe.RecipeMaps.sifterRecipes;
 import static gregtech.api.recipe.RecipeMaps.thermalCentrifugeRecipes;
 import static gregtech.api.recipe.RecipeMaps.wiremillRecipes;
 
+import net.minecraft.item.ItemStack;
+
 import codechicken.nei.api.API;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.MachineType;
 import gregtech.api.enums.MetaTileEntityIDs;
 import gregtech.api.enums.SoundResource;
+import gregtech.api.enums.Variants;
 import gregtech.api.enums.VoltageIndex;
 import gregtech.api.metatileentity.implementations.MTEBasicBatteryBuffer;
 import gregtech.api.metatileentity.implementations.MTEBasicHull;
@@ -79,6 +83,7 @@ import gregtech.api.metatileentity.implementations.MTETransformer;
 import gregtech.api.metatileentity.implementations.MTEWetTransformer;
 import gregtech.api.metatileentity.implementations.MTEWirelessEnergy;
 import gregtech.api.recipe.RecipeMaps;
+import gregtech.common.blocks.BlockEssentiaInputHatch;
 import gregtech.common.tileentities.automation.MTEChestBuffer;
 import gregtech.common.tileentities.automation.MTEFilter;
 import gregtech.common.tileentities.automation.MTEItemDistributor;
@@ -185,6 +190,7 @@ import gregtech.common.tileentities.machines.multi.MTEIndustrialMolecularTransfo
 import gregtech.common.tileentities.machines.multi.MTEIndustrialPackager;
 import gregtech.common.tileentities.machines.multi.MTEIndustrialRockBreaker;
 import gregtech.common.tileentities.machines.multi.MTEIndustrialSifter;
+import gregtech.common.tileentities.machines.multi.MTEIndustrialThaumatorium;
 import gregtech.common.tileentities.machines.multi.MTEIndustrialThermalCentrifuge;
 import gregtech.common.tileentities.machines.multi.MTEIndustrialWireMill;
 import gregtech.common.tileentities.machines.multi.MTEIntegratedOreFactory;
@@ -317,7 +323,9 @@ import kubatech.tileentity.gregtech.multiblock.MTEIndustrialArcFurnace;
 // TODO Some GT MetaTileEntity registrations are done in load/GT_Loader_MetaTileEntities_Recipes.java due to joint
 // registration+recipe methods, they should be split and brought here to register all in preload.
 
-public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT RECIPES AND USAGES
+public final class LoaderMetaTileEntities { // TODO CHECK CIRCUIT RECIPES AND USAGES
+
+    private LoaderMetaTileEntities() {}
 
     private static void registerMultiblockControllers() {
         ItemList.CokeOvenController
@@ -683,6 +691,12 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 "Accelerated Biological Coordinator").getStackForm(1));
 
         if (Thaumcraft.isModLoaded()) {
+            ItemList.EssentiaInputHatch.set(new ItemStack(new BlockEssentiaInputHatch()));
+            ItemList.IndustrialThaumatorium.set(
+                new MTEIndustrialThaumatorium(
+                    IndustrialThaumatorium.ID,
+                    "IndustrialThaumatorium",
+                    "Industrial Thaumatorium").getStackForm(1L));
             ItemList.ResearchCompleter.set(
                 new MTEResearchCompleter(ResearchCompleter.ID, "Research Completer", "Research Completer")
                     .getStackForm(1));
@@ -1091,14 +1105,14 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
     }
 
     private static void registerAssemblingMachine() {
-
+        int inputSlots = Variants.checkIfActive(AlteredPricing) ? 25 : 9;
         ItemList.Machine_LV_Assembler.set(
             MTEBasicMachineWithRecipeBuilder.builder(ASSEMBLER_LV.ID)
                 .setName("basicmachine.assembler.tier.01", "Basic Assembling Machine")
                 .setTier(1)
                 .setDescription(MachineType.ASSEMBLER.tooltipDescription())
                 .setRecipes(assemblerRecipes)
-                .setSlotsCount(6, 1)
+                .setSlotsCount(Variants.checkIfActive(AlteredPricing) ? 25 : 6, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("ASSEMBLER")
                 .setFluidSlots(true, false)
@@ -1111,7 +1125,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(2)
                 .setDescription(MachineType.ASSEMBLER.tooltipDescription())
                 .setRecipes(assemblerRecipes)
-                .setSlotsCount(9, 1)
+                .setSlotsCount(inputSlots, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("ASSEMBLER")
                 .setFluidSlots(true, false)
@@ -1124,7 +1138,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(3)
                 .setDescription(MachineType.ASSEMBLER.tooltipDescription())
                 .setRecipes(assemblerRecipes)
-                .setSlotsCount(9, 1)
+                .setSlotsCount(inputSlots, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("ASSEMBLER")
                 .setFluidSlots(true, false)
@@ -1137,7 +1151,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(4)
                 .setDescription(MachineType.ASSEMBLER.tooltipDescription())
                 .setRecipes(assemblerRecipes)
-                .setSlotsCount(9, 1)
+                .setSlotsCount(inputSlots, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("ASSEMBLER")
                 .setFluidSlots(true, false)
@@ -1150,7 +1164,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(5)
                 .setDescription(MachineType.ASSEMBLER.tooltipDescription())
                 .setRecipes(assemblerRecipes)
-                .setSlotsCount(9, 1)
+                .setSlotsCount(inputSlots, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("ASSEMBLER")
                 .setFluidSlots(true, false)
@@ -1163,7 +1177,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(6)
                 .setDescription(MachineType.ASSEMBLER.tooltipDescription())
                 .setRecipes(assemblerRecipes)
-                .setSlotsCount(9, 1)
+                .setSlotsCount(inputSlots, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("ASSEMBLER")
                 .setFluidSlots(true, false)
@@ -1176,7 +1190,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(7)
                 .setDescription(MachineType.ASSEMBLER.tooltipDescription())
                 .setRecipes(assemblerRecipes)
-                .setSlotsCount(9, 1)
+                .setSlotsCount(inputSlots, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("ASSEMBLER")
                 .setFluidSlots(true, false)
@@ -1189,7 +1203,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(8)
                 .setDescription(MachineType.ASSEMBLER.tooltipDescription())
                 .setRecipes(assemblerRecipes)
-                .setSlotsCount(9, 1)
+                .setSlotsCount(inputSlots, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("ASSEMBLER")
                 .setFluidSlots(true, false)
@@ -1202,7 +1216,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(9)
                 .setDescription(MachineType.ASSEMBLER.tooltipDescription())
                 .setRecipes(assemblerRecipes)
-                .setSlotsCount(9, 1)
+                .setSlotsCount(inputSlots, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("ASSEMBLER")
                 .setFluidSlots(true, false)
@@ -1215,7 +1229,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(10)
                 .setDescription(MachineType.ASSEMBLER.tooltipDescription())
                 .setRecipes(assemblerRecipes)
-                .setSlotsCount(9, 1)
+                .setSlotsCount(inputSlots, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("ASSEMBLER")
                 .setFluidSlots(true, false)
@@ -1228,7 +1242,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(11)
                 .setDescription(MachineType.ASSEMBLER.tooltipDescription())
                 .setRecipes(assemblerRecipes)
-                .setSlotsCount(9, 1)
+                .setSlotsCount(inputSlots, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("ASSEMBLER")
                 .setFluidSlots(true, false)
@@ -1241,7 +1255,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(12)
                 .setDescription(MachineType.ASSEMBLER.tooltipDescription())
                 .setRecipes(assemblerRecipes)
-                .setSlotsCount(9, 1)
+                .setSlotsCount(inputSlots, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("ASSEMBLER")
                 .setFluidSlots(true, false)
@@ -1890,7 +1904,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .getStackForm(1L));
     }
 
-    private void registerWorldAccelerator() {
+    private static void registerWorldAccelerator() {
         ItemList.AcceleratorLV.set(
             new MTEWorldAccelerator(
                 WORLD_ACCELERATOR_LV.ID,
@@ -2291,7 +2305,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
             .set(new MTETransformer(TRANSFORMER_MAX_UXV.ID, "transformer.tier.13", "", 13).getStackForm(1L));
     }
 
-    private void registerChemicalBath() {
+    private static void registerChemicalBath() {
         ItemList.Machine_LV_ChemicalBath.set(
             MTEBasicMachineWithRecipeBuilder.builder(CHEMICAL_BATH_LV.ID)
                 .setName("basicmachine.chemicalbath.tier.01", "Basic Chemical Bath")
@@ -2449,7 +2463,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .getStackForm(1L));
     }
 
-    private void registerChemicalReactor() {
+    private static void registerChemicalReactor() {
         ItemList.Machine_LV_ChemicalReactor.set(
             MTEBasicMachineWithRecipeBuilder.builder(CHEMICAL_REACTOR_LV.ID)
                 .setName("basicmachine.chemicalreactor.tier.01", "Basic Chemical Reactor")
@@ -2608,7 +2622,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
 
     }
 
-    private void registerFermenter() {
+    private static void registerFermenter() {
         ItemList.Machine_LV_Fermenter.set(
             MTEBasicMachineWithRecipeBuilder.builder(FERMENTER_LV.ID)
                 .setName("basicmachine.fermenter.tier.01", "Basic Fermenter")
@@ -2766,7 +2780,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .getStackForm(1L));
     }
 
-    private void registerFluidExtractor() {
+    private static void registerFluidExtractor() {
         ItemList.Machine_LV_FluidExtractor.set(
             MTEBasicMachineWithRecipeBuilder.builder(FLUID_EXTRACTOR_LV.ID)
                 .setName("basicmachine.fluidextractor.tier.01", "Basic Fluid Extractor")
@@ -2924,7 +2938,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .getStackForm(1L));
     }
 
-    private void registerFluidHeater() {
+    private static void registerFluidHeater() {
         ItemList.Machine_LV_FluidHeater.set(
             MTEBasicMachineWithRecipeBuilder.builder(FLUID_HEATER_LV.ID)
                 .setName("basicmachine.fluidheater.tier.01", "Basic Fluid Heater")
@@ -3082,7 +3096,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .getStackForm(1L));
     }
 
-    private void registerMixer() {
+    private static void registerMixer() {
         ItemList.Machine_LV_Mixer.set(
             MTEBasicMachineWithRecipeBuilder.builder(MIXER_LV.ID)
                 .setName("basicmachine.mixer.tier.01", "Basic Mixer")
@@ -3240,7 +3254,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .getStackForm(1L));
     }
 
-    private void registerAutoclave() {
+    private static void registerAutoclave() {
         ItemList.Machine_LV_Autoclave.set(
             MTEBasicMachineWithRecipeBuilder.builder(AUTOCLAVE_LV.ID)
                 .setName("basicmachine.autoclave.tier.01", "Basic Autoclave")
@@ -3399,7 +3413,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
 
     }
 
-    private void registerBendingMachine() {
+    private static void registerBendingMachine() {
         ItemList.Machine_LV_Bender.set(
             MTEBasicMachineWithRecipeBuilder.builder(BENDING_MACHINE_LV.ID)
                 .setName("basicmachine.bender.tier.01", "Basic Bending Machine")
@@ -3545,7 +3559,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .getStackForm(1L));
     }
 
-    private void registerCompressor() {
+    private static void registerCompressor() {
         ItemList.Machine_LV_Compressor.set(
             MTEBasicMachineWithRecipeBuilder.builder(COMPRESSOR_LV.ID)
                 .setName("basicmachine.compressor.tier.01", "Basic Compressor")
@@ -3704,7 +3718,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
 
     }
 
-    private void registerCuttingMachine() {
+    private static void registerCuttingMachine() {
         ItemList.Machine_LV_Cutter.set(
             MTEBasicMachineWithRecipeBuilder.builder(CUTTING_MACHINE_LV.ID)
                 .setName("basicmachine.cutter.tier.01", "Basic Cutting Machine")
@@ -3863,7 +3877,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
 
     }
 
-    private void registerDistillery() {
+    private static void registerDistillery() {
         ItemList.Machine_LV_Distillery.set(
             MTEBasicMachineWithRecipeBuilder.builder(DISTILLERY_LV.ID)
                 .setName("basicmachine.distillery.tier.01", "Basic Distillery")
@@ -4022,7 +4036,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
 
     }
 
-    private void registerElectricFurnace() {
+    private static void registerElectricFurnace() {
         ItemList.Machine_LV_E_Furnace.set(
             MTEBasicMachineWithRecipeBuilder.builder(ELECTRIC_FURNACE_LV.ID)
                 .setName("basicmachine.e_furnace.tier.01", "Basic Electric Furnace")
@@ -4173,7 +4187,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .getStackForm(1L));
     }
 
-    private void registerElectrolyzer() {
+    private static void registerElectrolyzer() {
         ItemList.Machine_LV_Electrolyzer.set(
             MTEBasicMachineWithRecipeBuilder.builder(ELECTROLYSER_LV.ID)
                 .setName("basicmachine.electrolyzer.tier.01", "Basic Electrolyzer")
@@ -4332,7 +4346,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
 
     }
 
-    private void registerElectromagneticSeparator() {
+    private static void registerElectromagneticSeparator() {
         ItemList.Machine_LV_ElectromagneticSeparator.set(
             MTEBasicMachineWithRecipeBuilder.builder(ELECTROMAGNETIC_SEPARATOR_LV.ID)
                 .setName("basicmachine.electromagneticseparator.tier.01", "Basic Electromagnetic Separator")
@@ -4479,7 +4493,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
 
     }
 
-    private void registerExtractor() {
+    private static void registerExtractor() {
         ItemList.Machine_LV_Extractor.set(
             MTEBasicMachineWithRecipeBuilder.builder(EXTRACTOR_LV.ID)
                 .setName("basicmachine.extractor.tier.01", "Basic Extractor")
@@ -4626,7 +4640,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
 
     }
 
-    private void registerExtruder() {
+    private static void registerExtruder() {
         ItemList.Machine_LV_Extruder.set(
             MTEBasicMachineWithRecipeBuilder.builder(EXTRUDER_LV.ID)
                 .setName("basicmachine.extruder.tier.01", "Basic Extruder")
@@ -4773,7 +4787,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
 
     }
 
-    private void registerFluidSolidifier() {
+    private static void registerFluidSolidifier() {
         ItemList.Machine_LV_FluidSolidifier.set(
             MTEBasicMachineWithRecipeBuilder.builder(FLUID_SOLIDIFIER_LV.ID)
                 .setName("basicmachine.fluidsolidifier.tier.01", "Basic Fluid Solidifier")
@@ -4932,7 +4946,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
 
     }
 
-    private void registerFormingPress() {
+    private static void registerFormingPress() {
         ItemList.Machine_LV_Press.set(
             MTEBasicMachineWithRecipeBuilder.builder(FORMING_PRESS_LV.ID)
                 .setName("basicmachine.press.tier.01", "Basic Forming Press")
@@ -5091,7 +5105,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
 
     }
 
-    private void registerForgeHammer() {
+    private static void registerForgeHammer() {
         ItemList.Machine_LV_Hammer.set(
             MTEBasicMachineWithRecipeBuilder.builder(FORGE_HAMMER_LV.ID)
                 .setName("basicmachine.hammer.tier.01", "Basic Forge Hammer")
@@ -5255,7 +5269,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
 
     }
 
-    private void registerLathe() {
+    private static void registerLathe() {
         ItemList.Machine_LV_Lathe.set(
             MTEBasicMachineWithRecipeBuilder.builder(LATHE_LV.ID)
                 .setName("basicmachine.lathe.tier.01", "Basic Lathe")
@@ -5402,7 +5416,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
 
     }
 
-    private void registerPrecisionLaserEngraver() {
+    private static void registerPrecisionLaserEngraver() {
         ItemList.Machine_LV_LaserEngraver.set(
             MTEBasicMachineWithRecipeBuilder.builder(LASER_ENGRAVER_LV.ID)
                 .setName("basicmachine.laserengraver.tier.01", "Basic Precision Laser Engraver")
@@ -5561,7 +5575,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
 
     }
 
-    private void registerMacerator() {
+    private static void registerMacerator() {
         ItemList.Machine_LV_Macerator.set(
             MTEBasicMachineWithRecipeBuilder.builder(MACERATOR_LV.ID)
                 .setName("basicmachine.macerator.tier.01", "Basic Macerator")
@@ -5732,7 +5746,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
 
     }
 
-    private void registerMatterFabricator() {
+    private static void registerMatterFabricator() {
 
         ItemList.MassFabricatorLuV.set(
             new MTEMassfabricator(MATTER_FABRICATOR_LuV.ID, "basicmachine.massfab.tier.06", "Elite Mass Fabricator", 6)
@@ -5775,7 +5789,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 12).getStackForm(1L));
     }
 
-    private void registerMicrowave() {
+    private static void registerMicrowave() {
         ItemList.Machine_LV_Microwave.set(
             MTEBasicMachineWithRecipeBuilder.builder(MICROWAVE_OVEN_LV.ID)
                 .setName("basicmachine.microwave.tier.01", "Basic Microwave")
@@ -5989,7 +6003,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .getStackForm(1L));
     }
 
-    private void registerOreWashingPlant() {
+    private static void registerOreWashingPlant() {
         ItemList.Machine_LV_OreWasher.set(
             MTEBasicMachineWithRecipeBuilder.builder(ORE_WASHER_LV.ID)
                 .setName("basicmachine.orewasher.tier.01", "Basic Ore Washing Plant")
@@ -6148,7 +6162,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
 
     }
 
-    private void registerPolarizer() {
+    private static void registerPolarizer() {
         ItemList.Machine_LV_Polarizer.set(
             MTEBasicMachineWithRecipeBuilder.builder(POLARIZER_LV.ID)
                 .setName("basicmachine.polarizer.tier.01", "Basic Polarizer")
@@ -6409,7 +6423,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .getStackForm(1L));
     }
 
-    private void registerRecycler() {
+    private static void registerRecycler() {
         ItemList.Machine_LV_Recycler.set(
             MTEBasicMachineWithRecipeBuilder.builder(RECYCLER_LV.ID)
                 .setName("basicmachine.recycler.tier.01", "Basic Recycler")
@@ -6556,7 +6570,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
 
     }
 
-    private void registerSiftingMachine() {
+    private static void registerSiftingMachine() {
         ItemList.Machine_LV_Sifter.set(
             MTEBasicMachineWithRecipeBuilder.builder(SIFTER_LV.ID)
                 .setName("basicmachine.sifter.tier.01", "Basic Sifting Machine")
@@ -6715,7 +6729,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
 
     }
 
-    private void registerThermalCentrifuge() {
+    private static void registerThermalCentrifuge() {
         ItemList.Machine_LV_ThermalCentrifuge.set(
             MTEBasicMachineWithRecipeBuilder.builder(THERMAL_CENTRIFUGE_LV.ID)
                 .setName("basicmachine.thermalcentrifuge.tier.01", "Basic Thermal Centrifuge")
@@ -6861,7 +6875,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .getStackForm(1L));
     }
 
-    private void registerWiremill() {
+    private static void registerWiremill() {
         ItemList.Machine_LV_Wiremill.set(
             MTEBasicMachineWithRecipeBuilder.builder(WIREMILL_LV.ID)
                 .setName("basicmachine.wiremill.tier.01", "Basic Wiremill")
@@ -7008,7 +7022,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
 
     }
 
-    private void registerArcFurnace() {
+    private static void registerArcFurnace() {
         ItemList.Machine_LV_ArcFurnace.set(
             MTEBasicMachineWithRecipeBuilder.builder(ARC_FURNACE_LV.ID)
                 .setName("basicmachine.arcfurnace.tier.01", "Basic Arc Furnace")
@@ -7191,7 +7205,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
 
     }
 
-    private void registerCentrifuge() {
+    private static void registerCentrifuge() {
         ItemList.Machine_LV_Centrifuge.set(
             MTEBasicMachineWithRecipeBuilder.builder(CENTRIFUGE_LV.ID)
                 .setName("basicmachine.centrifuge.tier.01", "Basic Centrifuge")
@@ -7350,7 +7364,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
 
     }
 
-    private void registerCanningMachine() {
+    private static void registerCanningMachine() {
         ItemList.Machine_LV_Canner.set(
             MTEBasicMachineWithRecipeBuilder.builder(CANNER_LV.ID)
                 .setName("basicmachine.canner.tier.01", "Basic Canning Machine")
@@ -8309,14 +8323,16 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
             new MTECharger(BATTERY_CHARGER_4_4_UXV.ID, "batterycharger.16.tier.13", "", 13, "", 4).getStackForm(1L));
     }
 
-    private void registerCircuitAssembler() {
+    private static void registerCircuitAssembler() {
+        int inputSlots5x5 = Variants.checkIfActive(AlteredPricing) ? 25 : 6;
+        int inputSlots7x7 = Variants.checkIfActive(AlteredPricing) ? 49 : 6;
         ItemList.Machine_LV_CircuitAssembler.set(
             MTEBasicMachineWithRecipeBuilder.builder(CIRCUIT_ASSEMBLER_LV.ID)
                 .setName("basicmachine.circuitassembler.tier.01", "Basic Circuit Assembler")
                 .setTier(1)
                 .setDescription(MachineType.CIRCUIT_ASSEMBLER.tooltipDescription())
                 .setRecipes(circuitAssemblerRecipes)
-                .setSlotsCount(6, 1)
+                .setSlotsCount(inputSlots5x5, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("CIRCUITASSEMBLER")
                 .setFluidSlots(true, false)
@@ -8329,7 +8345,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(2)
                 .setDescription(MachineType.CIRCUIT_ASSEMBLER.tooltipDescription())
                 .setRecipes(circuitAssemblerRecipes)
-                .setSlotsCount(6, 1)
+                .setSlotsCount(inputSlots5x5, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("CIRCUITASSEMBLER")
                 .setFluidSlots(true, false)
@@ -8342,7 +8358,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(3)
                 .setDescription(MachineType.CIRCUIT_ASSEMBLER.tooltipDescription())
                 .setRecipes(circuitAssemblerRecipes)
-                .setSlotsCount(6, 1)
+                .setSlotsCount(inputSlots5x5, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("CIRCUITASSEMBLER")
                 .setFluidSlots(true, false)
@@ -8355,7 +8371,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(4)
                 .setDescription(MachineType.CIRCUIT_ASSEMBLER.tooltipDescription())
                 .setRecipes(circuitAssemblerRecipes)
-                .setSlotsCount(6, 1)
+                .setSlotsCount(inputSlots5x5, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("CIRCUITASSEMBLER")
                 .setFluidSlots(true, false)
@@ -8368,7 +8384,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(5)
                 .setDescription(MachineType.CIRCUIT_ASSEMBLER.tooltipDescription())
                 .setRecipes(circuitAssemblerRecipes)
-                .setSlotsCount(6, 1)
+                .setSlotsCount(inputSlots7x7, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("CIRCUITASSEMBLER")
                 .setFluidSlots(true, false)
@@ -8381,7 +8397,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(6)
                 .setDescription(MachineType.CIRCUIT_ASSEMBLER.tooltipDescription())
                 .setRecipes(circuitAssemblerRecipes)
-                .setSlotsCount(6, 1)
+                .setSlotsCount(inputSlots7x7, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("CIRCUITASSEMBLER")
                 .setFluidSlots(true, false)
@@ -8394,7 +8410,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(7)
                 .setDescription(MachineType.CIRCUIT_ASSEMBLER.tooltipDescription())
                 .setRecipes(circuitAssemblerRecipes)
-                .setSlotsCount(6, 1)
+                .setSlotsCount(inputSlots7x7, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("CIRCUITASSEMBLER")
                 .setFluidSlots(true, false)
@@ -8407,7 +8423,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(8)
                 .setDescription(MachineType.CIRCUIT_ASSEMBLER.tooltipDescription())
                 .setRecipes(circuitAssemblerRecipes)
-                .setSlotsCount(6, 1)
+                .setSlotsCount(inputSlots7x7, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("CIRCUITASSEMBLER")
                 .setFluidSlots(true, false)
@@ -8420,7 +8436,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(9)
                 .setDescription(MachineType.CIRCUIT_ASSEMBLER.tooltipDescription())
                 .setRecipes(circuitAssemblerRecipes)
-                .setSlotsCount(6, 1)
+                .setSlotsCount(inputSlots7x7, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("CIRCUITASSEMBLER")
                 .setFluidSlots(true, false)
@@ -8433,7 +8449,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(10)
                 .setDescription(MachineType.CIRCUIT_ASSEMBLER.tooltipDescription())
                 .setRecipes(circuitAssemblerRecipes)
-                .setSlotsCount(6, 1)
+                .setSlotsCount(inputSlots7x7, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("CIRCUITASSEMBLER")
                 .setFluidSlots(true, false)
@@ -8446,7 +8462,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(11)
                 .setDescription(MachineType.CIRCUIT_ASSEMBLER.tooltipDescription())
                 .setRecipes(circuitAssemblerRecipes)
-                .setSlotsCount(6, 1)
+                .setSlotsCount(inputSlots7x7, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("CIRCUITASSEMBLER")
                 .setFluidSlots(true, false)
@@ -8459,7 +8475,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(12)
                 .setDescription(MachineType.CIRCUIT_ASSEMBLER.tooltipDescription())
                 .setRecipes(circuitAssemblerRecipes)
-                .setSlotsCount(6, 1)
+                .setSlotsCount(inputSlots7x7, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("CIRCUITASSEMBLER")
                 .setFluidSlots(true, false)
@@ -8472,7 +8488,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(13)
                 .setDescription(MachineType.CIRCUIT_ASSEMBLER.tooltipDescription())
                 .setRecipes(circuitAssemblerRecipes)
-                .setSlotsCount(6, 1)
+                .setSlotsCount(inputSlots7x7, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("CIRCUITASSEMBLER")
                 .setFluidSlots(true, false)
@@ -8485,7 +8501,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .setTier(14)
                 .setDescription(MachineType.CIRCUIT_ASSEMBLER.tooltipDescription())
                 .setRecipes(circuitAssemblerRecipes)
-                .setSlotsCount(6, 1)
+                .setSlotsCount(inputSlots7x7, 1)
                 .setSound(SoundResource.GTCEU_LOOP_ASSEMBLER)
                 .setOverlays("CIRCUITASSEMBLER")
                 .setFluidSlots(true, false)
@@ -8493,7 +8509,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
                 .getStackForm(1L));
     }
 
-    private void registerWetTransformer() {
+    private static void registerWetTransformer() {
         ItemList.WetTransformer_LV_ULV
             .set(new MTEWetTransformer(WET_TRANSFORMER_LV_ULV.ID, "wettransformer.tier.00", "", 0).getStackForm(1L));
 
@@ -8538,7 +8554,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
             .set(new MTEWetTransformer(WET_TRANSFORMER_MAX_UXV.ID, "wettransformer.tier.13", "", 13).getStackForm(1L));
     }
 
-    private void registerHighAmpTransformer() {
+    private static void registerHighAmpTransformer() {
         ItemList.Transformer_HA_UEV_UHV.set(
             new MTETransformerHiAmp(HIGH_AMP_TRANSFORMER_UEV_UHV.ID, "transformer.ha.tier.09", "", 9).getStackForm(1L));
         ItemList.Transformer_HA_UIV_UEV.set(
@@ -8556,7 +8572,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
 
     }
 
-    private void registerTurboCharger4By4() {
+    private static void registerTurboCharger4By4() {
         ItemList.Battery_TurboCharger_4by4_ULV.set(
             new MTETurboCharger(TURBO_CHARGER_ULV.ID, "batteryturbocharger.16.tier.00", "", 0, "", 4).getStackForm(1L));
 
@@ -8923,8 +8939,7 @@ public class LoaderMetaTileEntities implements Runnable { // TODO CHECK CIRCUIT 
             .set(new MTEVacuumConveyorPipe(VACUUM_CONVEYOR_PIPE.ID, "vacuum.pipe").getStackForm(1L));
     }
 
-    @Override
-    public void run() {
+    public static void load() {
         GT_FML_LOGGER.debug("GTMod: Registering MetaTileEntities.");
         registerMachineHull();
         registerTransformer();

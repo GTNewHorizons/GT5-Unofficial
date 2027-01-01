@@ -13,10 +13,11 @@ import gregtech.api.enums.TierEU;
 import gregtech.api.util.GTOreDictUnificator;
 
 @SuppressWarnings({ "PointlessArithmeticExpression" })
-public class CannerRecipes implements Runnable {
+public final class CannerRecipes {
 
-    @Override
-    public void run() {
+    private CannerRecipes() {}
+
+    public static void load() {
 
         GTValues.RA.stdBuilder()
             .itemInputs(

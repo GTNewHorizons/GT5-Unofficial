@@ -9,7 +9,7 @@ import gregtech.client.TetherLineRenderer;
 import gregtech.common.tileentities.machines.basic.MTEMagLevPylon;
 import io.netty.buffer.ByteBuf;
 
-public class GTPacketTether extends GTPacket {
+public class GTPacketTether extends GTPacket implements IClientboundPacket {
 
     private int x;
     private int y;

@@ -31,10 +31,11 @@ import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTOreDictUnificator;
 import gtPlusPlus.core.material.MaterialsElements;
 
-public class FissionFuelLoader implements Runnable {
+public final class FissionFuelLoader {
 
-    @Override
-    public void run() {
+    private FissionFuelLoader() {}
+
+    public static void load() {
         // Remove IC2 recipes
         GTModHandler.removeRecipeByOutputDelayed(GTModHandler.getIC2Item("Uran238", 1L));
         GTModHandler.removeRecipeByOutputDelayed(GTModHandler.getIC2Item("Uran235", 1L));

@@ -17,10 +17,11 @@ import gregtech.api.util.GTOreDictUnificator;
 import gregtech.api.util.GTUtility;
 
 @SuppressWarnings({ "PointlessArithmeticExpression" })
-public class PrinterRecipes implements Runnable {
+public final class PrinterRecipes {
 
-    @Override
-    public void run() {
+    private PrinterRecipes() {}
+
+    public static void load() {
         GTValues.RA.stdBuilder()
             .itemInputs(GTOreDictUnificator.get(OrePrefixes.plateDouble, Materials.Paper, 1L))
             .itemOutputs(ItemList.Paper_Punch_Card_Empty.get(1L))

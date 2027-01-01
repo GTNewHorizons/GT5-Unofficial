@@ -20,10 +20,11 @@ import gregtech.api.util.recipe.Scanning;
 import gtnhlanth.common.register.LanthItemList;
 import tectech.thing.CustomItemList;
 
-public class AssemblyLine implements Runnable {
+public final class AssemblyLine {
 
-    @Override
-    public void run() {
+    private AssemblyLine() {}
+
+    public static void load() {
         // Data Bank
         GTValues.RA.stdBuilder()
             .metadata(RESEARCH_ITEM, ItemList.Hatch_DataAccess_EV.get(1))

@@ -84,8 +84,10 @@ import gregtech.api.structure.error.StructureErrors;
 import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.IGTHatchAdder;
+import gregtech.api.util.ItemEjectionHelper;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.scanner.SyncedChatText;
+import gregtech.api.util.shutdown.ShutDownReason;
 import gregtech.common.blocks.BlockCasings10;
 import gregtech.common.blocks.BlockCasings13;
 import gregtech.common.blocks.BlockCasings2;
@@ -610,27 +612,23 @@ public class MTEHighTempGasCooledReactor extends KubaTechGTMultiBlockBase<MTEHig
         }
         this.fuelsupply = Math.max(0d, this.fuelsupply - toReduce);
 
-        ArrayList<ItemStack> toOutput = new ArrayList<>();
-
+        // Simulate all fuel types together to avoid counting the same output slot twice
+        ItemEjectionHelper outputs = new ItemEjectionHelper(getOutputBusses(), protectsExcessItem(), true);
+        List<ItemStack> toOutput = new ArrayList<>();
         for (Map.Entry<Materials, Double> entry : mStoredBurnedFuels.entrySet()) {
-            if (entry.getValue() >= 1.d) {
-                Materials m = entry.getKey();
-                double output = Math.floor(entry.getValue());
-                ItemStack stack = HTGRItem.createBurnedTRISOFuel(m);
-                stack.stackSize = (int) output;
-                toOutput.add(stack);
-            }
-        }
+            int available = entry.getValue()
+                .intValue();
+            if (available <= 0) continue;
 
-        if (this.canOutputAll(toOutput.toArray(new ItemStack[0]))) {
-            for (ItemStack itemStack : toOutput) {
-                Materials m = HTGRItem.getItemMaterial(itemStack);
-                if (m != null) {
-                    mStoredBurnedFuels.merge(m, (double) -itemStack.stackSize, Double::sum);
-                }
-            }
-            this.mOutputItems = toOutput.toArray(new ItemStack[0]);
+            ItemStack stack = HTGRItem.createBurnedTRISOFuel(entry.getKey());
+            int accepted = outputs.ejectItems(Collections.singletonList(stack), available);
+            if (accepted == 0) continue;
+
+            entry.setValue(entry.getValue() - accepted);
+            stack.stackSize = accepted;
+            toOutput.add(stack);
         }
+        this.mOutputItems = toOutput.toArray(new ItemStack[0]);
 
         /*
          * each fuel ball has 3 values:
@@ -669,13 +667,46 @@ public class MTEHighTempGasCooledReactor extends KubaTechGTMultiBlockBase<MTEHig
     }
 
     @Override
+    public boolean addItemOutputs(@NotNull ItemStack[] outputItems) {
+        // Output space can change between the recipe check and the end of the burn
+        boolean complete = true;
+        for (ItemStack stack : outputItems) {
+            if (GTUtility.isStackInvalid(stack)) continue;
+            ItemStack remaining = stack.copy();
+            addOutputPartial(remaining);
+            if (remaining.stackSize == 0) continue;
+
+            complete = false;
+            returnBurnedFuel(remaining);
+        }
+        return complete;
+    }
+
+    @Override
+    public void stopMachine(@NotNull ShutDownReason reason) {
+        // The pending output was already deducted from the fuel buffer at the start of the burn
+        if (mOutputItems != null) {
+            for (ItemStack stack : mOutputItems) {
+                returnBurnedFuel(stack);
+            }
+        }
+        super.stopMachine(reason);
+    }
+
+    private void returnBurnedFuel(ItemStack stack) {
+        if (stack == null || stack.stackSize <= 0 || stack.getItem() != HTGRItem.BURNED_TRISO) return;
+        Materials material = HTGRItem.getItemMaterial(stack);
+        if (material != null) mStoredBurnedFuels.merge(material, (double) stack.stackSize, Double::sum);
+    }
+
+    @Override
     protected long getActualEnergyUsage() {
         return -lEUt;
     }
 
     @Override
     public boolean onRunningTick(ItemStack aStack) {
-        super.onRunningTick(aStack);
+        if (!super.onRunningTick(aStack)) return false;
 
         if (this.empty) {
             if (this.emptyticksnodiff > 20 && this.emptyticksnodiff % 20 != 0) {

@@ -38,6 +38,7 @@ public enum GTStructureChannels implements IStructureChannels {
     LSC_CAPACITOR("capacitor"),
     STRUCTURE_HEIGHT("height"),
     STRUCTURE_LENGTH("length"),
+    STRUCTURE_WIDTH("width"),
     PIPE_CASING("pipe"),
     ITEM_PIPE_CASING("item_pipe"),
     PSS_CELL("cell"),
@@ -54,7 +55,7 @@ public enum GTStructureChannels implements IStructureChannels {
     SUPER_CHEST("super_chest"),
     MAGNETIC_CHASSIS("chassis"),
     COMPONENT_ASSEMBLYLINE_CASING("component_casing"),
-    LES_ESSENTIA_CELL("essentia_cell"),
+    ESSENTIA_DIFFUSION_CELL("essentia_cell"),
     COKE_OVEN_CASING("coke_oven_casing");
     //
 
