@@ -72,7 +72,7 @@ dependencies {
     compileOnlyApi("com.github.GTNewHorizons:Backhand:1.9.2:dev") { transitive = false }
 
     compileOnly("TGregworks:TGregworks:1.7.10-GTNH-1.0.27:deobf") {transitive = false}
-    compileOnly("com.github.GTNewHorizons:Dashboard:1.0.33:api")
+    compileOnly("com.github.GTNewHorizons:Dashboard:1.0.36:api")
     compileOnly("com.github.GTNewHorizons:ThaumicBases:1.10.2:dev") { transitive = false }
     compileOnly("com.github.GTNewHorizons:EnderCore:0.6.1:dev") { transitive = false }
     compileOnly('com.github.GTNewHorizons:VisualProspecting:1.6.1:dev') { transitive = false }
