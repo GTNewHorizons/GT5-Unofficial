@@ -15,10 +15,11 @@ import gregtech.api.util.GTOreDictUnificator;
 import gregtech.api.util.GTRecipeConstants;
 
 @SuppressWarnings({ "PointlessArithmeticExpression" })
-public class ImplosionCompressorRecipes implements Runnable {
+public final class ImplosionCompressorRecipes {
 
-    @Override
-    public void run() {
+    private ImplosionCompressorRecipes() {}
+
+    public static void load() {
         GTValues.RA.stdBuilder()
             .itemInputs(ItemList.IC2_Compressed_Coal_Chunk.get(1L))
             .itemOutputs(

@@ -12,7 +12,13 @@ import bartworks.system.material.Werkstoff;
 /*
  * Originally authored by botn365 under the MIT License. See BotdustriesLICENSE
  */
-public class BotWerkstoffMaterialPool implements Runnable {
+public final class BotWerkstoffMaterialPool {
+
+    private BotWerkstoffMaterialPool() {}
+
+    public static void init() {
+        // runs static init
+    }
 
     public static final Werkstoff TungsticAcid = new Werkstoff(
         new short[] { 0xf5, 0xf1, 0x16 },
@@ -80,6 +86,4 @@ public class BotWerkstoffMaterialPool implements Runnable {
         29914,
         SET_METALLIC);
 
-    @Override
-    public void run() {}
 }

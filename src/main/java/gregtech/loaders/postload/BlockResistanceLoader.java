@@ -9,11 +9,12 @@ import net.minecraft.item.ItemPickaxe;
 
 import gregtech.api.util.GTUtility;
 
-public class BlockResistanceLoader implements Runnable {
+public final class BlockResistanceLoader {
 
-    @Override
+    private BlockResistanceLoader() {}
+
     @SuppressWarnings("unchecked")
-    public void run() {
+    public static void load() {
         Blocks.stone.setResistance(10.0F);
         Blocks.cobblestone.setResistance(10.0F);
         Blocks.stonebrick.setResistance(10.0F);

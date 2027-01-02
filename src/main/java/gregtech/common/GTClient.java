@@ -146,6 +146,7 @@ import gregtech.common.render.items.MechanicalArmorRenderer;
 import gregtech.common.render.items.MetaGeneratedItemRenderer;
 import gregtech.common.render.items.ToolboxRenderer;
 import gregtech.common.tileentities.debug.MTEDebugStructureWriter;
+import gregtech.common.tileentities.machines.basic.MTEMagLevPylon;
 import gregtech.common.tileentities.machines.multi.nanochip.VacuumConveyorPipeClientStateManager;
 import gregtech.common.tileentities.machines.multi.nanochip.factory.VacuumFactoryGrid;
 import gregtech.common.tileentities.render.RenderingTileEntityBlackhole;
@@ -364,6 +365,7 @@ public class GTClient extends GTProxy {
         mReloadCount++;
         GTMusicSystem.ClientSystem.reset();
         RenderOverlay.reset();
+        MTEMagLevPylon.resetRanges();
     }
 
     @Override

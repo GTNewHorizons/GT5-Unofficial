@@ -11,10 +11,11 @@ import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.TierEU;
 
-public class Autoclave implements Runnable {
+public final class Autoclave {
 
-    @Override
-    public void run() {
+    private Autoclave() {}
+
+    public static void load() {
         Materials[] sterilizers = { Materials.Ammonia, Materials.Chlorine, Materials.Ethanol, Materials.Methanol };
         for (Materials used : sterilizers) {
 

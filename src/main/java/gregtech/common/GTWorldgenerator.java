@@ -207,7 +207,7 @@ public class GTWorldgenerator implements IWorldGenerator {
                     PENDING_TASKS.size(),
                     i);
 
-                task.run();
+                task.generateChunk();
             }
             this.mIsGenerating = false;
         }
@@ -421,7 +421,7 @@ public class GTWorldgenerator implements IWorldGenerator {
         }
     }
 
-    public static class WorldGenContainer implements Runnable {
+    public static class WorldGenContainer {
 
         public final Random mRandom;
         public final int mX;
@@ -686,8 +686,7 @@ public class GTWorldgenerator implements IWorldGenerator {
             }
         }
 
-        @Override
-        public void run() {
+        public void generateChunk() {
             long startTime = System.nanoTime();
             Chunk tChunk = this.mWorld.getChunkFromChunkCoords(this.mX, this.mZ);
 

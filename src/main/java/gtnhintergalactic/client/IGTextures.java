@@ -12,7 +12,9 @@ import gregtech.api.render.TextureFactory;
  * @author minecraft7771
  */
 // TODO: 2.10 potentially move this to the main texture class
-public class IGTextures implements Runnable {
+public final class IGTextures {
+
+    private IGTextures() {}
 
     public static IIconContainer SIPHON_OVERLAY_FRONT_GLOW;
     public static IIconContainer SIPHON_OVERLAY_FRONT_ACTIVE_GLOW;
@@ -32,8 +34,7 @@ public class IGTextures implements Runnable {
     /**
      * Register all used textures
      */
-    @Override
-    public void run() {
+    public static void load() {
         SIPHON_OVERLAY_FRONT = BlockIcons
             .custom(Mods.GregTech.resourceDomain, "iconsets/OVERLAY_FRONT_PLANETARYSIPHON");
         SIPHON_OVERLAY_FRONT_GLOW = BlockIcons

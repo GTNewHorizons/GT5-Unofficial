@@ -299,7 +299,7 @@ public class MTECharcoalPit extends MTETooltipMultiBlockBase implements ICasingT
                     aBaseMetaTileEntity.getOffsetY(ForgeDirection.UP, 1),
                     aBaseMetaTileEntity.getOffsetZ(ForgeDirection.UP, 1) + XSTR_INSTANCE.nextFloat())
                 .setWorld(getBaseMetaTileEntity().getWorld())
-                .run();
+                .spawn();
         }
     }
 

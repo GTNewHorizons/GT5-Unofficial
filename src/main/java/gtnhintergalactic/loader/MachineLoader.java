@@ -33,13 +33,14 @@ import gtnhintergalactic.tile.multi.elevatormodules.TileEntityModuleResearch;
  *
  * @author minecraft7771
  */
-public class MachineLoader implements Runnable {
+public final class MachineLoader {
+
+    private MachineLoader() {}
 
     /**
      * Execute the machine loader
      */
-    @Override
-    public void run() {
+    public static void load() {
 
         ItemStack stack;
 

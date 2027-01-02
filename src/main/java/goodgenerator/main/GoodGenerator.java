@@ -2,7 +2,6 @@ package goodgenerator.main;
 
 import net.minecraft.creativetab.CreativeTabs;
 
-import bartworks.API.WerkstoffAdderRegistry;
 import cpw.mods.fml.common.Mod;
 import cpw.mods.fml.common.SidedProxy;
 import cpw.mods.fml.common.event.FMLInitializationEvent;
@@ -37,16 +36,13 @@ public final class GoodGenerator {
     @SidedProxy(clientSide = "goodgenerator.client.ClientProxy", serverSide = "goodgenerator.common.CommonProxy")
     public static CommonProxy proxy;
 
-    static {}
-
     @Mod.Instance(Mods.ModIDs.GOOD_GENERATOR)
     public static GoodGenerator instance;
 
     @Mod.EventHandler
     public static void preInit(FMLPreInitializationEvent event) {
         GGConfigLoader.run();
-        WerkstoffAdderRegistry.addWerkstoffAdder(new GGMaterial());
-        // WerkstoffAdderRegistry.addWerkstoffAdder(new IsotopeMaterialLoader());
+        GGMaterial.init();
         Loaders.preInitLoad();
         proxy.preInit(event);
     }

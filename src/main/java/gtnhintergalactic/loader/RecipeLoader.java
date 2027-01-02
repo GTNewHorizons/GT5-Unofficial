@@ -9,13 +9,14 @@ import gtnhintergalactic.recipe.SpacePumpingRecipes;
  *
  * @author minecraft7771
  */
-public class RecipeLoader implements Runnable {
+public final class RecipeLoader {
+
+    private RecipeLoader() {}
 
     /**
      * Execute the recipe loader
      */
-    @Override
-    public void run() {
+    public static void load() {
         SpaceMiningRecipes.addAsteroids();
         SpacePumpingRecipes.addPumpingRecipes();
         GasSiphonRecipes.addPumpingRecipes();

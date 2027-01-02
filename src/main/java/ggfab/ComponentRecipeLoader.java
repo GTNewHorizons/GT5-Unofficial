@@ -17,10 +17,11 @@ import gregtech.api.util.GTOreDictUnificator;
 import gregtech.api.util.recipe.Scanning;
 import gtPlusPlus.core.material.MaterialsAlloy;
 
-class ComponentRecipeLoader implements Runnable {
+final class ComponentRecipeLoader {
 
-    @Override
-    public void run() {
+    private ComponentRecipeLoader() {}
+
+    public static void load() {
         // Advanced Assembly Line
         GTValues.RA.stdBuilder()
             .metadata(RESEARCH_ITEM, ItemList.Machine_Multi_Assemblyline.get(1L))

@@ -18,7 +18,7 @@ public class RunnableCableUpdate extends RunnableMachineUpdate {
     }
 
     @Override
-    public void run() {
+    public void processUpdates() {
         int posX, posY, posZ;
         try {
             while (!tQueue.isEmpty()) {

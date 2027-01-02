@@ -21,10 +21,11 @@ import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTOreDictUnificator;
 import gregtech.common.blocks.BlockFrameBox;
 
-public final class LoaderMetaPipeEntities implements Runnable {
+public final class LoaderMetaPipeEntities {
 
-    @Override
-    public void run() {
+    private LoaderMetaPipeEntities() {}
+
+    public static void load() {
         registerFrames();
         registerWiresAndCables();
         registerFluidPipes();
