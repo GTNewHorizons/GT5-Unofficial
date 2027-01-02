@@ -7,6 +7,7 @@ import gregtech.api.enums.GTStones;
 import gregtech.api.enums.OreMixes;
 import gregtech.api.enums.SmallOres;
 import gregtech.common.GTWorldgenerator;
+import gregtech.common.WorldgenDeepDarkOres;
 
 public final class GTWorldgenloader {
 
@@ -25,6 +26,8 @@ public final class GTWorldgenloader {
         for (SmallOres smallOre : SmallOres.values()) {
             smallOre.addGTSmallOre();
         }
+
+        new WorldgenDeepDarkOres();
 
         // GT Veins registration
         for (OreMixes oreMix : OreMixes.VALUES) {
