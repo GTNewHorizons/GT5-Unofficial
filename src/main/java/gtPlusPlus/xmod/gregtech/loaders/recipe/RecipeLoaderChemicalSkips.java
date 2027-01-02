@@ -4,6 +4,7 @@ import static goodgenerator.loader.Loaders.advancedRadiationProtectionPlate;
 import static gregtech.api.enums.Mods.EtFuturumRequiem;
 import static gregtech.api.enums.Mods.GalaxySpace;
 import static gregtech.api.enums.Mods.NewHorizonsCoreMod;
+import static gregtech.api.enums.Variants.RecursionSquared;
 import static gregtech.api.recipe.RecipeMaps.assemblerRecipes;
 import static gregtech.api.recipe.RecipeMaps.fusionRecipes;
 import static gregtech.api.recipe.RecipeMaps.quantumForceTransformerRecipes;
@@ -674,7 +675,9 @@ public class RecipeLoaderChemicalSkips {
                 new FluidStack(MaterialsElements.getInstance().FERMIUM.getPlasma(), 2_500) },
             GregtechItemList.CosmicFabricManipulator.get(1),
             75 * 20,
-            (int) TierEU.RECIPE_UIV);
+            (int) TierEU.RECIPE_UIV,
+            "assemblyLine/qft_manipulator_cosmic",
+            RecursionSquared);
 
         TTRecipeAdder.addResearchableAssemblylineRecipe(
             GregtechItemList.CosmicFabricManipulator.get(1),
@@ -692,7 +695,10 @@ public class RecipeLoaderChemicalSkips {
                 new FluidStack(MaterialsElements.getInstance().FERMIUM.getPlasma(), 10_000) },
             GregtechItemList.InfinityInfusedManipulator.get(1),
             90 * 20,
-            (int) TierEU.RECIPE_UMV);
+            (int) TierEU.RECIPE_UMV,
+            "assemblyLine/qft_manipulator_infinity",
+            RecursionSquared);
+
         TTRecipeAdder.addResearchableAssemblylineRecipe(
             GregtechItemList.InfinityInfusedManipulator.get(1),
             1024 * 30 * 20,
@@ -709,7 +715,9 @@ public class RecipeLoaderChemicalSkips {
                 new FluidStack(MaterialsElements.getInstance().FERMIUM.getPlasma(), 20_000) },
             GregtechItemList.SpaceTimeContinuumRipper.get(1),
             60 * 20,
-            (int) TierEU.RECIPE_UXV);
+            (int) TierEU.RECIPE_UXV,
+            "assemblyLine/qft_manipulator_spacetime",
+            RecursionSquared);
 
         TTRecipeAdder.addResearchableAssemblylineRecipe(
             ItemList.Casing_AdvancedRadiationProof.get(1),
@@ -742,7 +750,9 @@ public class RecipeLoaderChemicalSkips {
             new FluidStack[] { MaterialMisc.MUTATED_LIVING_SOLDER.getFluidStack(20 * INGOTS), },
             GregtechItemList.CosmicFabricShieldingCore.get(1),
             75 * 20,
-            (int) TierEU.RECIPE_UIV);
+            (int) TierEU.RECIPE_UIV,
+            "assemblyLine/qft_shielding_cosmic",
+            RecursionSquared);
 
         TTRecipeAdder.addResearchableAssemblylineRecipe(
             GregtechItemList.CosmicFabricShieldingCore.get(1),
@@ -758,7 +768,9 @@ public class RecipeLoaderChemicalSkips {
             new FluidStack[] { MaterialMisc.MUTATED_LIVING_SOLDER.getFluidStack(40 * INGOTS), },
             GregtechItemList.InfinityInfusedShieldingCore.get(1),
             90 * 20,
-            (int) TierEU.RECIPE_UMV);
+            (int) TierEU.RECIPE_UMV,
+            "assemblyLine/qft_shielding_infinity",
+            RecursionSquared);
 
         TTRecipeAdder.addResearchableAssemblylineRecipe(
             GregtechItemList.InfinityInfusedShieldingCore.get(1),
@@ -774,7 +786,9 @@ public class RecipeLoaderChemicalSkips {
             new FluidStack[] { MaterialMisc.MUTATED_LIVING_SOLDER.getFluidStack(1 * STACKS + 16 * INGOTS), },
             GregtechItemList.SpaceTimeBendingCore.get(1),
             120 * 20,
-            (int) TierEU.RECIPE_UXV);
+            (int) TierEU.RECIPE_UXV,
+            "assemblyLine/qft_shielding_spacetime",
+            RecursionSquared);
 
         GTValues.RA.stdBuilder()
             .itemInputs(
