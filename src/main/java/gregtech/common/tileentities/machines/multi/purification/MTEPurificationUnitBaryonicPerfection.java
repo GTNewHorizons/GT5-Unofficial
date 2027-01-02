@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 
 import net.minecraft.item.ItemStack;
@@ -479,6 +480,11 @@ public class MTEPurificationUnitBaryonicPerfection
         if (meta == IDMetaItem03.Quark_Creation_Catalyst_Bottom.ID) return EnumChatFormatting.AQUA;
         if (meta == IDMetaItem03.Quark_Creation_Catalyst_Top.ID) return EnumChatFormatting.RED;
         return EnumChatFormatting.GRAY;
+    }
+
+    @Override
+    public void addWaterLineData(Map<String, Object> data) {
+        data.put("pairFound", correctStartIndex != -1);
     }
 
     @Override

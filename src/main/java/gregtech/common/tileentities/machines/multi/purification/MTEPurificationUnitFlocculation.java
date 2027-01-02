@@ -19,6 +19,7 @@ import static gregtech.api.util.GTStructureUtility.ofAnyWater;
 import static gregtech.api.util.GTStructureUtility.ofFrame;
 
 import java.util.List;
+import java.util.Map;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
@@ -384,6 +385,11 @@ public class MTEPurificationUnitFlocculation extends MTEPurificationUnitBase<MTE
     @Override
     public RecipeMap<?> getRecipeMap() {
         return RecipeMaps.purificationFlocculationRecipes;
+    }
+
+    @Override
+    public void addWaterLineData(Map<String, Object> data) {
+        data.put("reagentConsumed", inputFluidConsumed);
     }
 
     @Override

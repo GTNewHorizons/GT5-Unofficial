@@ -352,7 +352,11 @@ public class MTEPurificationPlant extends MTEExtendedPowerMultiBlockBase<MTEPuri
                 if (metaTileEntity.doPurificationRecipeCheck()) {
                     unit.setActive(true);
                     metaTileEntity.startCycle(mMaxProgresstime, mProgresstime);
+                } else {
+                    unit.recordRecipeFailure();
                 }
+            } else {
+                unit.recordSkippedUnit(status);
             }
         }
 

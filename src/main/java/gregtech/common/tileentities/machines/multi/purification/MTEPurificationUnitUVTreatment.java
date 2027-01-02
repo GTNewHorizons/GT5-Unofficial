@@ -18,6 +18,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 
 import net.minecraft.item.ItemStack;
@@ -359,6 +360,22 @@ public class MTEPurificationUnitUVTreatment extends MTEPurificationUnitBase<MTEP
     public float calculateFinalSuccessChance() {
         if (removedTooEarly) return 0.0f;
         return numSwapsPerformed * SUCCESS_PER_LENS + currentRecipeChance;
+    }
+
+    @Override
+    public void addWaterLineData(Map<String, Object> data) {
+        data.put("removedTooEarly", removedTooEarly);
+        data.put("lensRequested", lensCycle != null && timeUntilNextSwap == 0);
+        if (lensCycle != null) {
+            ItemStack lens = lensCycle.current();
+            data.put(
+                "lens",
+                Map.of(
+                    "name",
+                    net.minecraft.item.Item.itemRegistry.getNameForObject(lens.getItem()),
+                    "damage",
+                    lens.getItemDamage()));
+        }
     }
 
     @Override
