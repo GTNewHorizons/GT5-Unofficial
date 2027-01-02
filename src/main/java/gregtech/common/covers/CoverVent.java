@@ -12,8 +12,12 @@ import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.IFluidHandler;
 
 import gregtech.api.covers.CoverContext;
+import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICoverable;
+import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.interfaces.tileentity.IMachineProgress;
+import gregtech.api.metatileentity.implementations.MTEBasicTank;
+import gregtech.api.metatileentity.implementations.MTEFluidPipe;
 import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTUtility;
 
@@ -103,11 +107,38 @@ public class CoverVent extends CoverLegacyData {
             return 0; // Vent cover need water or air
         }
         if (chances > XSTR_INSTANCE.nextInt(10000)) {
-            final FluidStack hotFluidStack = fluidHandler.drain(ForgeDirection.UNKNOWN, Integer.MAX_VALUE, true);
-            final FluidStack coldFluidStack = new FluidStack(IC2_COOLANT, hotFluidStack.amount);
-            fluidHandler.fill(ForgeDirection.UNKNOWN, coldFluidStack, true);
-            return hotFluidStack.amount;
+            return coolStoredCoolant(coverable, fluidHandler);
         }
         return 0;
+    }
+
+    private int coolStoredCoolant(ICoverable coverable, IFluidHandler fluidHandler) {
+        final FluidStack allHot = new FluidStack(IC2_HOT_COOLANT, Integer.MAX_VALUE);
+        final FluidStack stored = fluidHandler.drain(ForgeDirection.UNKNOWN, allHot, false);
+        if (stored == null || stored.amount <= 0) return 0;
+
+        final int room = fluidHandler.fill(ForgeDirection.UNKNOWN, new FluidStack(IC2_COOLANT, stored.amount), false);
+        // Room may only appear once the hot coolant has left its tank
+        if (room <= 0 && !canTakeBack(coverable, stored)) return 0;
+
+        final FluidStack drained = fluidHandler
+            .drain(ForgeDirection.UNKNOWN, room > 0 ? new FluidStack(IC2_HOT_COOLANT, room) : allHot, true);
+        if (drained == null) return 0;
+
+        final int cooled = fluidHandler.fill(ForgeDirection.UNKNOWN, new FluidStack(IC2_COOLANT, drained.amount), true);
+        if (cooled < drained.amount) {
+            fluidHandler.fill(ForgeDirection.UNKNOWN, new FluidStack(IC2_HOT_COOLANT, drained.amount - cooled), true);
+        }
+        return cooled;
+    }
+
+    private static boolean canTakeBack(ICoverable coverable, FluidStack fluid) {
+        if (!(coverable instanceof IGregTechTileEntity tile)) return false;
+        final IMetaTileEntity metaTileEntity = tile.getMetaTileEntity();
+        if (metaTileEntity instanceof MTEFluidPipe) return true;
+        // A separate output tank cannot be refilled
+        return metaTileEntity instanceof MTEBasicTank tank && !tank.isDrainableStackSeparate()
+            && tank.canTankBeFilled()
+            && tank.isFluidInputAllowed(fluid);
     }
 }
