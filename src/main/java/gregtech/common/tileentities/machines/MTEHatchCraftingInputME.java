@@ -1315,6 +1315,7 @@ public class MTEHatchCraftingInputME extends MTEHatchInputBus implements IPowerC
             scheduledReason = ScheduledReason.SOMETHING_STUCK;
             return false;
         }
+        markDirty();
         justHadNewItems = true;
         return true;
     }
@@ -1364,6 +1365,7 @@ public class MTEHatchCraftingInputME extends MTEHatchInputBus implements IPowerC
                 slot.refund(getProxy(), getRequest(), shouldDrop);
             } catch (GridAccessException ignored) {}
         }
+        markDirty();
     }
 
     @Override
