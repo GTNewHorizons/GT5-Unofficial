@@ -418,19 +418,23 @@ public class ProcessingLogic {
                     .getRecipe()).checkRecipeResult;
         }
 
+        IDualInputInventoryWithPattern failedCachedInv = null;
+        Set<GTRecipe> failedCachedRecipes = null;
         if (activeDualInv != null) {
             Set<GTRecipe> matchedRecipes = dualInvWithPatternToRecipeCache.get(activeDualInv);
-            for (GTRecipe matchedRecipe : matchedRecipes) {
-                if (matchedRecipe.maxParallelCalculatedByInputs(1, inputFluids, inputItems) == 1) {
-                    CalculationResult foundResult = validateAndCalculateRecipe(matchedRecipe);
-                    return foundResult.checkRecipeResult;
+            if (matchedRecipes != null) {
+                for (GTRecipe matchedRecipe : matchedRecipes) {
+                    if (matchedRecipe.maxParallelCalculatedByInputs(1, inputFluids, inputItems) == 1) {
+                        CalculationResult foundResult = validateAndCalculateRecipe(matchedRecipe);
+                        return foundResult.checkRecipeResult;
+                    }
                 }
             }
 
-            // recipe cache does not match, this might be caused by changes of return value of
-            // prepareCatalyst(ItemStack[]) or changes of Encoded Patterns in the CRIB
-            // so clear the cache and proceed, the new cache will be generated in the next recipe check
-            dualInvWithPatternToRecipeCache.remove(activeDualInv);
+            // Defer eviction until fallback actually finds a different matching recipe,
+            // avoiding thrashing on partial inputs or custom discounted recipe checks (e.g. DTPF).
+            failedCachedInv = activeDualInv;
+            failedCachedRecipes = matchedRecipes;
             activeDualInv = null;
         }
 
@@ -440,6 +444,10 @@ public class ProcessingLogic {
         for (GTRecipe matchedRecipe : recipeIterable) {
             CalculationResult foundResult = validateAndCalculateRecipe(matchedRecipe);
             if (foundResult.successfullyConsumedInputs) {
+                if (failedCachedInv != null
+                    && (failedCachedRecipes == null || !failedCachedRecipes.contains(matchedRecipe))) {
+                    dualInvWithPatternToRecipeCache.remove(failedCachedInv);
+                }
                 // Successfully found and set recipe, so return it
                 return foundResult.checkRecipeResult;
             }
