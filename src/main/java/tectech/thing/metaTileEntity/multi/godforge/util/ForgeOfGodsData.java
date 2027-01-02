@@ -3,6 +3,8 @@ package tectech.thing.metaTileEntity.multi.godforge.util;
 import static tectech.thing.metaTileEntity.multi.godforge.upgrade.ForgeOfGodsUpgrade.END;
 
 import java.math.BigInteger;
+import java.util.Arrays;
+import java.util.Objects;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
@@ -447,7 +449,8 @@ public class ForgeOfGodsData {
         }
 
         // Upgrade window stored items
-        if (force) {
+        if (force || Arrays.stream(storedUpgradeWindowItems)
+            .anyMatch(Objects::nonNull)) {
             NBTTagCompound upgradeWindowStorageNBTTag = new NBTTagCompound();
             int storageIndex = 0;
             for (ItemStack itemStack : storedUpgradeWindowItems) {

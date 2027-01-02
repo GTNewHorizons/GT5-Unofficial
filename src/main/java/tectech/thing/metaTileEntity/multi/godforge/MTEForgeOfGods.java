@@ -24,6 +24,7 @@ import static tectech.thing.metaTileEntity.multi.godforge.upgrade.ForgeOfGodsUpg
 import static tectech.thing.metaTileEntity.multi.godforge.util.GodforgeMath.allowModuleConnection;
 import static tectech.thing.metaTileEntity.multi.godforge.util.GodforgeMath.calculateEnergyDiscountForModules;
 import static tectech.thing.metaTileEntity.multi.godforge.util.GodforgeMath.calculateFuelConsumption;
+import static tectech.thing.metaTileEntity.multi.godforge.util.GodforgeMath.calculateMaxFuelFactor;
 import static tectech.thing.metaTileEntity.multi.godforge.util.GodforgeMath.calculateMaxHeatForModules;
 import static tectech.thing.metaTileEntity.multi.godforge.util.GodforgeMath.calculateMaxParallelForModules;
 import static tectech.thing.metaTileEntity.multi.godforge.util.GodforgeMath.calculateProcessingVoltageForModules;
@@ -92,6 +93,7 @@ import gregtech.api.util.ItemEjectionHelper;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import gregtech.common.gui.modularui.multiblock.godforge.MTEForgeOfGodsGui;
+import gregtech.common.tileentities.machines.IRecipeProcessingAwareHatch;
 import tectech.loader.ConfigHandler;
 import tectech.recipe.TecTechRecipeMaps;
 import tectech.thing.block.BlockGodforgeGlass;
@@ -374,7 +376,8 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
             ticker++;
             // Check and drain fuel
             if (ticker % (5 * SECONDS) == 0) {
-                startRecipeProcessing();
+                // The limit depends on the selected fuel and the unlocked upgrades
+                data.setFuelConsumptionFactor(Math.min(data.getFuelConsumptionFactor(), calculateMaxFuelFactor(data)));
 
                 int maxModuleCount = 8;
                 if (data.isUpgradeActive(CD)) {
@@ -395,18 +398,21 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
 
                         int invLength = inputBus.getSizeInventory();
                         for (int i = 0; i < invLength; i++) {
-                            ItemStack itemStack = inputBus.getStackInSlot(i);
-                            if (itemStack != null && itemStack.isItemEqual(itemToAbsorb)) {
-                                int stacksize = Math
-                                    .min(itemStack.stackSize, Integer.MAX_VALUE - data.getStellarFuelAmount());
-                                inputBus.decrStackSize(i, stacksize);
-                                if (data.getInternalBattery() == 0) {
-                                    data.setStellarFuelAmount(data.getStellarFuelAmount() + stacksize);
-                                } else {
-                                    data.setGravitonShardsAvailable(data.getGravitonShardsAvailable() + stacksize);
-                                    data.setGravitonShardsSpent(data.getGravitonShardsSpent() - stacksize);
-                                }
-                                inputBus.updateSlots();
+                            if (data.getInternalBattery() == 0) {
+                                int absorbed = absorbFromSlot(
+                                    inputBus,
+                                    i,
+                                    itemToAbsorb,
+                                    Integer.MAX_VALUE - data.getStellarFuelAmount());
+                                data.setStellarFuelAmount(data.getStellarFuelAmount() + absorbed);
+                            } else {
+                                int absorbed = absorbFromSlot(
+                                    inputBus,
+                                    i,
+                                    itemToAbsorb,
+                                    Integer.MAX_VALUE - Math.max(data.getGravitonShardsAvailable(), 0));
+                                data.setGravitonShardsAvailable(data.getGravitonShardsAvailable() + absorbed);
+                                data.setGravitonShardsSpent(data.getGravitonShardsSpent() - absorbed);
                             }
                         }
 
@@ -436,36 +442,30 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
                 }
 
                 // Do module calculations and checks
-                if (!moduleHatches.isEmpty() && data.getInternalBattery() > 0
-                    && moduleHatches.size() <= maxModuleCount) {
-                    for (MTEBaseModule module : moduleHatches) {
-                        if (allowModuleConnection(module, data)) {
-                            module.connect();
-                            calculateMaxHeatForModules(module, data);
-                            // parallel depend on heat
-                            calculateMaxParallelForModules(module, data);
-                            // speed bonus depend on max parallel and heat
-                            calculateSpeedBonusForModules(module, data);
-                            calculateEnergyDiscountForModules(module, data);
-                            setMiscModuleParameters(module, data);
-                            queryMilestoneStats(module, data);
-                            if (!data.isUpgradeActive(TBF)) {
-                                calculateProcessingVoltageForModules(module, data);
-                            }
-                            if (factorChangeDuringRecipeAntiCheese(module)) {
-                                module.disconnect();
-                            }
-                        } else {
+                boolean canSupplyModules = mMachine && data.getInternalBattery() > 0
+                    && moduleHatches.size() <= maxModuleCount;
+                for (MTEBaseModule module : moduleHatches) {
+                    if (canSupplyModules && allowModuleConnection(module, data)) {
+                        module.connect();
+                        calculateMaxHeatForModules(module, data);
+                        // parallel depend on heat
+                        calculateMaxParallelForModules(module, data);
+                        // speed bonus depend on max parallel and heat
+                        calculateSpeedBonusForModules(module, data);
+                        calculateEnergyDiscountForModules(module, data);
+                        setMiscModuleParameters(module, data);
+                        queryMilestoneStats(module, data);
+                        if (!data.isUpgradeActive(TBF)) {
+                            calculateProcessingVoltageForModules(module, data);
+                        }
+                        if (factorChangeDuringRecipeAntiCheese(module)) {
                             module.disconnect();
                         }
-                    }
-                } else if (moduleHatches.size() > maxModuleCount) {
-                    for (MTEBaseModule module : moduleHatches) {
+                    } else {
                         module.disconnect();
                     }
                 }
                 if (mEfficiency < 0) mEfficiency = 0;
-                endRecipeProcessing();
             }
 
             if (ticker % SOUND_LOOP_LENGTH == 0 && data.isRenderActive()) {
@@ -474,27 +474,31 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
         }
     }
 
-    private void drainFuel() {
-        int fuelConsumptionFactor = data.getFuelConsumptionFactor();
+    /**
+     * Takes up to {@code limit} matching items out of one slot.
+     *
+     * @return The amount that was removed from the bus
+     */
+    private int absorbFromSlot(MTEHatchInputBus inputBus, int slot, ItemStack itemToAbsorb, int limit) {
+        IRecipeProcessingAwareHatch awareBus = inputBus instanceof IRecipeProcessingAwareHatch aware ? aware : null;
+        if (awareBus != null) awareBus.startRecipeProcessing();
 
-        if (data.getSelectedFuelType() == 0) {
-            if (data.isUpgradeActive(STEM)) {
-                if (fuelConsumptionFactor > ForgeOfGodsData.MAX_RESIDUE_FACTOR_DISCOUNTED) {
-                    data.setFuelConsumptionFactor(ForgeOfGodsData.MAX_RESIDUE_FACTOR_DISCOUNTED);
-                }
-            } else if (fuelConsumptionFactor > ForgeOfGodsData.MAX_RESIDUE_FACTOR) {
-                data.setFuelConsumptionFactor(ForgeOfGodsData.MAX_RESIDUE_FACTOR);
-            }
-        } else if (data.getSelectedFuelType() == 1) {
-            if (data.isUpgradeActive(STEM)) {
-                if (fuelConsumptionFactor > ForgeOfGodsData.MAX_STELLAR_PLASMA_FACTOR_DISCOUNTED) {
-                    data.setFuelConsumptionFactor(ForgeOfGodsData.MAX_STELLAR_PLASMA_FACTOR_DISCOUNTED);
-                }
-            } else if (fuelConsumptionFactor > ForgeOfGodsData.MAX_STELLAR_PLASMA_FACTOR) {
-                data.setFuelConsumptionFactor(ForgeOfGodsData.MAX_STELLAR_PLASMA_FACTOR);
-            }
+        int absorbed = 0;
+        ItemStack itemStack = inputBus.getStackInSlot(slot);
+        if (itemStack != null && itemStack.isItemEqual(itemToAbsorb)) {
+            absorbed = Math.min(itemStack.stackSize, limit);
+            inputBus.decrStackSize(slot, absorbed);
         }
 
+        if (awareBus != null && !awareBus.endRecipeProcessing(this)
+            .wasSuccessful()) {
+            absorbed = 0;
+        }
+        if (absorbed > 0) inputBus.updateSlots();
+        return absorbed;
+    }
+
+    private void drainFuel() {
         int updatedFuelConsumptionFactor = data.getFuelConsumptionFactor();
         data.setFuelConsumption(
             (long) Math.max(calculateFuelConsumption(data) * 5 * (data.isBatteryCharging() ? 2 : 1), 1));
@@ -962,7 +966,7 @@ public class MTEForgeOfGods extends TTMultiblockBase implements ISurvivalConstru
     }
 
     private void ejectGravitonShards() {
-        if (mOutputBusses.size() == 1) {
+        if (mOutputBusses.size() == 1 && data.getGravitonShardsAvailable() > 0) {
             ItemStack shard = GTOreDictUnificator.get(OrePrefixes.gem, Materials.GravitonShard, 1);
 
             shard.stackSize = data.getGravitonShardsAvailable();

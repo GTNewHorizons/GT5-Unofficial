@@ -1,6 +1,7 @@
 package tectech.thing.metaTileEntity.multi.godforge;
 
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
+import static gregtech.api.util.GTRecipeBuilder.SECONDS;
 import static gregtech.common.misc.WirelessNetworkManager.addEUToGlobalEnergyMap;
 import static gregtech.common.misc.WirelessNetworkManager.processInitialSettings;
 import static tectech.thing.casing.TTCasingsContainer.GodforgeCasings;
@@ -47,8 +48,14 @@ import tectech.thing.metaTileEntity.multi.base.TTMultiblockBase;
 
 public abstract class MTEBaseModule extends TTMultiblockBase implements ISurvivalConstructable {
 
+    public static final long MIN_PROCESSING_VOLTAGE = 2_000_000_000;
+    /** The Forge renews the connection every 5 seconds, this allows for one missed renewal. */
+    private static final int CONNECTION_TIMEOUT = 11 * SECONDS;
+
     protected final int tier = getTier();
+    // Not saved: everything the Forge provides with the connection has to be provided again after loading
     protected boolean isConnected = false;
+    private long lastConnectionTime = 0;
     protected double overclockTimeFactor = 2d;
     protected boolean isUpgrade83Unlocked = false;
     protected boolean isMultiStepPlasmaCapable = false;
@@ -62,7 +69,7 @@ public abstract class MTEBaseModule extends TTMultiblockBase implements ISurviva
     protected int plasmaTier = 0;
     protected double processingSpeedBonus = 0;
     protected double energyDiscount = 0;
-    protected long processingVoltage = 2_000_000_000;
+    protected long processingVoltage = MIN_PROCESSING_VOLTAGE;
     protected BigInteger powerTally = BigInteger.ZERO;
     protected long recipeTally = 0;
     private long currentRecipeHeat = 0;
@@ -82,7 +89,12 @@ public abstract class MTEBaseModule extends TTMultiblockBase implements ISurviva
 
     @Override
     public void onPostTick(IGregTechTileEntity aBaseMetaTileEntity, long aTick) {
-        if (aBaseMetaTileEntity.isServerSide() && isConnected) {
+        if (!aBaseMetaTileEntity.isServerSide()) return;
+        if (isConnected && aBaseMetaTileEntity.getWorld()
+            .getTotalWorldTime() - lastConnectionTime > CONNECTION_TIMEOUT) {
+            disconnect();
+        }
+        if (isConnected) {
             super.onPostTick(aBaseMetaTileEntity, aTick);
             if (mEfficiency < 0) mEfficiency = 0;
         }
@@ -108,6 +120,8 @@ public abstract class MTEBaseModule extends TTMultiblockBase implements ISurviva
 
     public void connect() {
         isConnected = true;
+        lastConnectionTime = getBaseMetaTileEntity().getWorld()
+            .getTotalWorldTime();
     }
 
     public void disconnect() {
@@ -387,7 +401,6 @@ public abstract class MTEBaseModule extends TTMultiblockBase implements ISurviva
 
     @Override
     public void saveNBTData(NBTTagCompound NBT) {
-        NBT.setBoolean("isConnected", isConnected);
         NBT.setBoolean("isVoltageConfigUnlocked", isVoltageConfigUnlocked);
         NBT.setLong("processingVoltage", processingVoltage);
         NBT.setLong("recipeTally", recipeTally);
@@ -398,7 +411,6 @@ public abstract class MTEBaseModule extends TTMultiblockBase implements ISurviva
 
     @Override
     public void loadNBTData(final NBTTagCompound NBT) {
-        isConnected = NBT.getBoolean("isConnected");
         isVoltageConfigUnlocked = NBT.getBoolean("isVoltageConfigUnlocked");
         processingVoltage = NBT.getLong("processingVoltage");
         recipeTally = NBT.getLong("recipeTally");

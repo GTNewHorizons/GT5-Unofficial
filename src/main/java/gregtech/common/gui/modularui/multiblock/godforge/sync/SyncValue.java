@@ -12,6 +12,9 @@ import tectech.thing.metaTileEntity.multi.godforge.util.ForgeOfGodsData;
  * Sync handler helper primarily written to solve the issue of multiple panels needing
  * sync handlers for the same data, resulting in issues with sync value ID collisions.
  * Also is just a lot cleaner to use, especially when many are used in multiple panels.
+ * <p>
+ * Values are display-only by default. A setting that is changed from the GUI has to call
+ * {@link ValueSyncHandler#allowC2S()} and check the new value in its setter.
  */
 public abstract class SyncValue<T extends ValueSyncHandler<?, ?>> {
 
@@ -70,9 +73,7 @@ public abstract class SyncValue<T extends ValueSyncHandler<?, ?>> {
                 throw new IllegalStateException("Cannot create SyncValue for inherited syncer! ID: " + syncId);
             }
 
-            T syncValue = syncValueSupplier.apply(hypervisor.getData());
-            syncValue.allowC2S();
-            return syncValue;
+            return syncValueSupplier.apply(hypervisor.getData());
         }
 
         // Shortcuts for convenience
@@ -116,9 +117,7 @@ public abstract class SyncValue<T extends ValueSyncHandler<?, ?>> {
                 throw new IllegalStateException("Cannot create sync value for module with no module present");
             }
 
-            T syncValue = syncValueSupplier.apply(module);
-            syncValue.allowC2S();
-            return syncValue;
+            return syncValueSupplier.apply(module);
         }
     }
 
@@ -145,16 +144,12 @@ public abstract class SyncValue<T extends ValueSyncHandler<?, ?>> {
             }
 
             if (hypervisor.getData() != null && dataSupplier != null) {
-                T syncValue = dataSupplier.apply(hypervisor.getData());
-                syncValue.allowC2S();
-                return syncValue;
+                return dataSupplier.apply(hypervisor.getData());
             }
 
             MTEBaseModule module = hypervisor.getModule(forModule);
             if (module != null && moduleSupplier != null) {
-                T syncValue = moduleSupplier.apply(module);
-                syncValue.allowC2S();
-                return syncValue;
+                return moduleSupplier.apply(module);
             }
 
             throw new IllegalStateException("Cannot create sync value as hypervisor has no applicable state");
