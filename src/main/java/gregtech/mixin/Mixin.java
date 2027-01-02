@@ -78,7 +78,8 @@ public enum Mixin implements IMixins {
         .addCommonMixins(
             "ic2.MixinDamageDropped",
             "ic2.MixinHarvestTool",
-            "ic2.MixinItemDropped")
+            "ic2.MixinItemDropped",
+            "ic2.MixinReactorChamberDrop")
         .addRequiredMod(TargetedMod.IC2)
         .setPhase(Phase.LATE)),
 
