@@ -1369,7 +1369,7 @@ public class ItemComb extends Item implements IGT_ItemWithMaterialRenderer, IIte
                 new ItemStack(ModItems.dice, 0),
                 GTBees.combs.getStackForType(CombType.GAIASPIRIT, 8),
                 new ItemStack(ModItems.manaResource, 8, 8),
-                getModItem(Avaritia.ID, "Resource", 1L, 5),
+                GTModHandler.getModItem(Avaritia.ID, "Resource", 1L, 5),
                 new ItemStack(ModItems.laputaShard, 1))
             .itemOutputs(
                 new ItemStack(ModItems.manaResource, 4, 5),
