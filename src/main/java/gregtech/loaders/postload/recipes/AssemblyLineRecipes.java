@@ -803,6 +803,8 @@ public final class AssemblyLineRecipes {
 
             // ZPM Tier
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assemblyLine/zpm_compressed_input_bus")
                 .metadata(RESEARCH_ITEM, ItemList.Hatch_Input_Bus_ZPM.get(1))
                 .metadata(SCANNING, new Scanning(1 * MINUTES, TierEU.RECIPE_ZPM))
                 .itemInputs(
@@ -820,6 +822,8 @@ public final class AssemblyLineRecipes {
 
             // UV Tier
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assemblyLine/uv_compressed_input_bus")
                 .metadata(RESEARCH_ITEM, ItemList.Hatch_Input_Bus_UV.get(1))
                 .metadata(SCANNING, new Scanning(1 * MINUTES, TierEU.RECIPE_UV))
                 .itemInputs(
@@ -873,6 +877,8 @@ public final class AssemblyLineRecipes {
 
             // ZPM Tier
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assemblyLine/zpm_compressed_output_bus")
                 .metadata(RESEARCH_ITEM, ItemList.Hatch_Output_Bus_ZPM.get(1))
                 .metadata(SCANNING, new Scanning(1 * MINUTES, TierEU.RECIPE_ZPM))
                 .itemInputs(
@@ -890,6 +896,8 @@ public final class AssemblyLineRecipes {
 
             // UV Tier
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assemblyLine/uv_compressed_output_bus")
                 .metadata(RESEARCH_ITEM, ItemList.Hatch_Output_Bus_UV.get(1))
                 .metadata(SCANNING, new Scanning(1 * MINUTES, TierEU.RECIPE_UV))
                 .itemInputs(

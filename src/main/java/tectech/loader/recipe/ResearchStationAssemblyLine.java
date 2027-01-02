@@ -3150,7 +3150,9 @@ public final class ResearchStationAssemblyLine {
                 new FluidStack[] { Materials.Polybenzimidazole.getMolten(128 * INGOTS) },
                 ItemList.CompressedInputBusUHV.get(1),
                 25 * SECONDS,
-                (int) TierEU.UHV);
+                (int) TierEU.UHV,
+                "assemblyLine/uhv_compressed_input_bus",
+                RecursionSquared);
 
             // UEV Tier
             TTRecipeAdder.addResearchableAssemblylineRecipe(
@@ -3166,7 +3168,9 @@ public final class ResearchStationAssemblyLine {
                 new FluidStack[] { Materials.Polybenzimidazole.getMolten(32 * INGOTS) },
                 ItemList.CompressedInputBusUEV.get(1),
                 25 * SECONDS,
-                (int) TierEU.UEV);
+                (int) TierEU.UEV,
+                "assemblyLine/uev_compressed_input_bus",
+                RecursionSquared);
 
             // UIV Tier
             TTRecipeAdder.addResearchableAssemblylineRecipe(
@@ -3183,7 +3187,9 @@ public final class ResearchStationAssemblyLine {
                 new FluidStack[] { Materials.RadoxPolymer.getMolten(64 * INGOTS) },
                 ItemList.CompressedInputBusUIV.get(1),
                 25 * SECONDS,
-                (int) TierEU.UIV);
+                (int) TierEU.UIV,
+                "assemblyLine/uiv_compressed_input_bus",
+                RecursionSquared);
 
             // UMV Tier
             TTRecipeAdder.addResearchableAssemblylineRecipe(
@@ -3200,7 +3206,9 @@ public final class ResearchStationAssemblyLine {
                 new FluidStack[] { Materials.RadoxPolymer.getMolten(128 * INGOTS) },
                 ItemList.CompressedInputBusUMV.get(1),
                 25 * SECONDS,
-                (int) TierEU.UMV);
+                (int) TierEU.UMV,
+                "assemblyLine/umv_compressed_input_bus",
+                RecursionSquared);
 
             // UXV Tier
             TTRecipeAdder.addResearchableAssemblylineRecipe(
@@ -3219,7 +3227,9 @@ public final class ResearchStationAssemblyLine {
                 new FluidStack[] { Materials.RadoxPolymer.getMolten(256 * INGOTS) },
                 ItemList.CompressedInputBusUXV.get(1),
                 25 * SECONDS,
-                (int) TierEU.UXV);
+                (int) TierEU.UXV,
+                "assemblyLine/uxv_compressed_input_bus",
+                RecursionSquared);
         }
 
         // Output
@@ -3238,7 +3248,9 @@ public final class ResearchStationAssemblyLine {
                 new FluidStack[] { Materials.Polybenzimidazole.getMolten(128 * INGOTS) },
                 ItemList.CompressedOutputBusUHV.get(1),
                 25 * SECONDS,
-                (int) TierEU.UHV);
+                (int) TierEU.UHV,
+                "assemblyLine/uhv_compressed_output_bus",
+                RecursionSquared);
 
             // UEV Tier
             TTRecipeAdder.addResearchableAssemblylineRecipe(
@@ -3254,7 +3266,9 @@ public final class ResearchStationAssemblyLine {
                 new FluidStack[] { Materials.Polybenzimidazole.getMolten(32 * INGOTS) },
                 ItemList.CompressedOutputBusUEV.get(1),
                 25 * SECONDS,
-                (int) TierEU.UEV);
+                (int) TierEU.UEV,
+                "assemblyLine/uev_compressed_output_bus",
+                RecursionSquared);
 
             // UIV Tier
             TTRecipeAdder.addResearchableAssemblylineRecipe(
@@ -3271,7 +3285,9 @@ public final class ResearchStationAssemblyLine {
                 new FluidStack[] { Materials.RadoxPolymer.getMolten(64 * INGOTS) },
                 ItemList.CompressedOutputBusUIV.get(1),
                 25 * SECONDS,
-                (int) TierEU.UIV);
+                (int) TierEU.UIV,
+                "assemblyLine/uiv_compressed_output_bus",
+                RecursionSquared);
 
             // UMV Tier
             TTRecipeAdder.addResearchableAssemblylineRecipe(
@@ -3288,7 +3304,9 @@ public final class ResearchStationAssemblyLine {
                 new FluidStack[] { Materials.RadoxPolymer.getMolten(128 * INGOTS) },
                 ItemList.CompressedOutputBusUMV.get(1),
                 25 * SECONDS,
-                (int) TierEU.UMV);
+                (int) TierEU.UMV,
+                "assemblyLine/umv_compressed_output_bus",
+                RecursionSquared);
 
             // UXV Tier
             TTRecipeAdder.addResearchableAssemblylineRecipe(
@@ -3307,7 +3325,9 @@ public final class ResearchStationAssemblyLine {
                 new FluidStack[] { Materials.RadoxPolymer.getMolten(256 * INGOTS) },
                 ItemList.CompressedOutputBusUXV.get(1),
                 25 * SECONDS,
-                (int) TierEU.UXV);
+                (int) TierEU.UXV,
+                "assemblyLine/uxv_compressed_output_bus",
+                RecursionSquared);
         }
     }
 
