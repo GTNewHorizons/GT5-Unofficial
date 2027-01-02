@@ -56,7 +56,6 @@ import java.util.Objects;
 
 import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NBTTagByte;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidContainerRegistry;
 import net.minecraftforge.fluids.FluidStack;
@@ -90,7 +89,10 @@ public class AdditionalRecipes {
     private static void runBWRecipes() {
 
         for (BioCultureEnum culture : BioCultureEnum.VALUES) {
+            if (culture == BioCultureEnum.NullBioCulture) continue;
             BioData DNA = culture.dna.getBioData();
+            if (BioDataEnum.NullBioData.getBioData()
+                .equals(DNA)) continue;
             ItemStack Detergent = ItemList.DetergentPowder.get(1);
             ItemStack DNAFlask = ItemList.EmptyDNAFlask.get(1);
             ItemStack EthanolCell = Materials.Ethanol.getCells(1);
@@ -113,7 +115,8 @@ public class AdditionalRecipes {
         for (ItemStack stack : BioDataEnum.getAllDNASampleFlasks()) {
             BioData DNA = BioData.getBioDataFromNBTTag(stack.getTagCompound());
 
-            if (DNA != null) {
+            if (DNA != null && !BioDataEnum.NullBioData.getBioData()
+                .equals(DNA)) {
                 ItemStack Outp = ItemList.Tool_DataOrb.get(1L);
                 BehaviourDataOrb.setDataTitle(Outp, "DNA Sample");
                 BehaviourDataOrb.setDataName(Outp, DNA.getName());
@@ -139,7 +142,8 @@ public class AdditionalRecipes {
         for (ItemStack stack : BioDataEnum.getAllPlasmidCells()) {
             BioData DNA = BioData.getBioDataFromNBTTag(stack.getTagCompound());
 
-            if (DNA != null) {
+            if (DNA != null && !BioDataEnum.NullBioData.getBioData()
+                .equals(DNA)) {
                 ItemStack inp = ItemList.Tool_DataOrb.get(0L);
                 BehaviourDataOrb.setDataTitle(inp, "DNA Sample");
                 BehaviourDataOrb.setDataName(inp, DNA.getName());
@@ -166,10 +170,14 @@ public class AdditionalRecipes {
 
         long energyUsageWithTransformModule = 1;
         for (BioCultureEnum culture : BioCultureEnum.VALUES) {
+            if (culture == BioCultureEnum.NullBioCulture) continue;
             BioData DNA = culture.dna.getBioData();
             BioData Plasmid = culture.plasmid.getBioData();
             if (BioDataEnum.NullBioData.getBioData()
-                .equals(DNA)) continue;
+                .equals(DNA)
+                || BioDataEnum.NullBioData.getBioData()
+                    .equals(Plasmid))
+                continue;
             if (!Objects.equals(DNA.getName(), Plasmid.getName())) {
                 if ("TCetiEis Fucus Serratus".equals(DNA.getName())) {
                     energyUsageWithTransformModule = TierEU.RECIPE_LuV;
@@ -193,28 +201,36 @@ public class AdditionalRecipes {
             }
         }
 
-        ItemStack Outp = ItemList.Tool_DataOrb.get(1L);
-        BehaviourDataOrb.setDataTitle(Outp, "DNA Sample");
-        BehaviourDataOrb.setDataName(Outp, "Any DNA");
-        ItemStack resulting = ItemList.EmptyPetriDish.get(1)
-            .setStackDisplayName("The Culture made from DNA");
-        resulting.setTagInfo("NEI", new NBTTagByte((byte) 1));
         // Clonal Cellular Synthesis- [Liquid DNA] + Medium Petri Dish + Plasma Membrane + Stem Cells + Genome Data
-        GTValues.RA.stdBuilder()
-            .itemInputs(
-                ItemList.EmptyPetriDish.get(1),
-                ItemList.PlasmaMembrane.get(1),
-                ItemList.Circuit_Chip_Stemcell.get(2L),
-                Outp)
-            .itemOutputs(resulting)
-            .outputChances(75_00)
-            .fluidInputs(GTModHandler.getLiquidDNA(8_000))
-            .special(BioItemList.mBioLabParts[4])
-            .duration(25 * SECONDS)
-            .eut(TierEU.RECIPE_LuV)
-            .ignoreCollision()
-            .fake()
-            .addTo(bioLabRecipes);
+        for (BioDataEnum dnaEntry : BioDataEnum.values()) {
+            if (dnaEntry == BioDataEnum.NullBioData) continue;
+            BioData DNA = dnaEntry.getBioData();
+            BioCulture baseCulture = BioCulture.getBioCulture(DNA);
+            if (baseCulture == null) continue;
+            BioCulture resultCulture = baseCulture.setPlasmid(DNA);
+            if (resultCulture == null || resultCulture == BioCultureEnum.NullBioCulture.bioCulture
+                || !BioCultureEnum.LOOKUPS_BY_BIODATA.containsKey(resultCulture)) {
+                continue;
+            }
+            ItemStack dnaOrb = ItemList.Tool_DataOrb.get(0L);
+            BehaviourDataOrb.setDataTitle(dnaOrb, "DNA Sample");
+            BehaviourDataOrb.setDataName(dnaOrb, DNA.getName());
+            GTValues.RA.stdBuilder()
+                .itemInputs(
+                    ItemList.EmptyPetriDish.get(1),
+                    ItemList.PlasmaMembrane.get(1),
+                    ItemList.Circuit_Chip_Stemcell.get(2L),
+                    dnaOrb)
+                .itemOutputs(BioCultureEnum.getPetriDish(resultCulture))
+                .outputChances(DNA.getChance())
+                .fluidInputs(GTModHandler.getLiquidDNA(8_000))
+                .special(BioItemList.mBioLabParts[4])
+                .duration(25 * SECONDS)
+                .eut(GTValues.VP[DNA.getTier() + 3])
+                .ignoreCollision()
+                .fake()
+                .addTo(bioLabRecipes);
+        }
 
         FluidStack[] easyFluids = { Materials.Water.getFluid(1_000), GTModHandler.getDistilledWater(1_000) };
         for (FluidStack fluidStack : easyFluids) {
