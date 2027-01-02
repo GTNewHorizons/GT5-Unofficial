@@ -1372,10 +1372,10 @@ public class ItemComb extends Item implements IGT_ItemWithMaterialRenderer, IIte
                 GTModHandler.getModItem(Avaritia.ID, "Resource", 1L, 5),
                 new ItemStack(ModItems.laputaShard, 1))
             .itemOutputs(
-                new ItemStack(ModItems.manaResource, 4, 5),
                 new ItemStack(ModItems.manaResource, 8, 5),
-                new ItemStack(ModItems.manaResource, 4, 5))
-            .outputChances(100_00, 75_00, 50_00)
+                new ItemStack(ModItems.manaResource, 16, 5),
+                new ItemStack(ModItems.manaResource, 32, 5))
+            .outputChances(75_00, 50_00, 25_00)
             .duration(33 * SECONDS)
             .eut(TierEU.RECIPE_UV)
             .addTo(multiblockChemicalReactorRecipes);
