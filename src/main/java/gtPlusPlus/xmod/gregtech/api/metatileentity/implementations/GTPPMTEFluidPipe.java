@@ -61,6 +61,11 @@ public class GTPPMTEFluidPipe extends MTEFluidPipe {
     }
 
     @Override
+    protected ITexture getTintedBaseTexture(boolean connected, short[] tint) {
+        return getBaseTexture(getThickness(), mPipeAmount, pipeStats.iconSet, tint, connected, -1);
+    }
+
+    @Override
     public IOreMaterial getMaterial() {
         if (pipeStats == null) {
             return null;
