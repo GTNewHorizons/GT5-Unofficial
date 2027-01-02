@@ -1272,6 +1272,8 @@ public final class AssemblerRecipes {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(RecursionSquared)
+            .recipeID("assembler/iv_quad_hatch")
             .itemInputs(
                 GTOreDictUnificator.get(OrePrefixes.pipeQuadruple, Materials.Titanium, 1L),
                 ItemList.Hull_IV.get(1L))
@@ -1283,6 +1285,8 @@ public final class AssemblerRecipes {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(RecursionSquared)
+            .recipeID("assembler/luv_quad_hatch")
             .itemInputs(
                 GTOreDictUnificator.get(OrePrefixes.pipeQuadruple, Materials.TungstenSteel, 1L),
                 ItemList.Hull_LuV.get(1L))
@@ -1294,6 +1298,8 @@ public final class AssemblerRecipes {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(RecursionSquared)
+            .recipeID("assembler/zpm_quad_hatch")
             .itemInputs(
                 GTOreDictUnificator.get(OrePrefixes.pipeQuadruple, Materials.NiobiumTitanium, 1L),
                 ItemList.Hull_ZPM.get(1L))
@@ -1305,6 +1311,8 @@ public final class AssemblerRecipes {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(RecursionSquared)
+            .recipeID("assembler/uv_quad_hatch")
             .itemInputs(
                 GTOreDictUnificator.get(OrePrefixes.pipeQuadruple, Materials.MysteriousCrystal, 1L),
                 ItemList.Hull_UV.get(1L))
@@ -1316,6 +1324,8 @@ public final class AssemblerRecipes {
             .addTo(assemblerRecipes);
 
         GTValues.RA.stdBuilder()
+            .modifiedByVariant(RecursionSquared)
+            .recipeID("assembler/uhv_quad_hatch")
             .itemInputs(
                 GTOreDictUnificator.get(OrePrefixes.pipeQuadruple, Materials.Neutronium, 1L),
                 ItemList.Hull_UHV.get(1L))
