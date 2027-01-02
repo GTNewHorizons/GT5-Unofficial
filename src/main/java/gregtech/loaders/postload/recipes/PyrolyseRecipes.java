@@ -23,10 +23,11 @@ import mods.railcraft.common.blocks.aesthetics.cube.EnumCube;
 import mods.railcraft.common.items.RailcraftToolItems;
 
 @SuppressWarnings({ "PointlessArithmeticExpression" })
-public class PyrolyseRecipes implements Runnable {
+public final class PyrolyseRecipes {
 
-    @Override
-    public void run() {
+    private PyrolyseRecipes() {}
+
+    public static void load() {
         var logWood16 = new OreDictItemStack("logWood", 16);
 
         GTValues.RA.stdBuilder()

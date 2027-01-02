@@ -26,10 +26,11 @@ import gregtech.api.util.recipe.Scanning;
 import gtPlusPlus.core.material.MaterialsAlloy;
 import kekztech.common.Blocks;
 
-public class AssemblyLine implements Runnable {
+public final class AssemblyLine {
 
-    @Override
-    public void run() {
+    private AssemblyLine() {}
+
+    public static void load() {
 
         // TFFTStorageField6
         GTValues.RA.stdBuilder()

@@ -15,11 +15,12 @@ import gregtech.api.enums.GTValues;
 import gregtech.api.objects.OreDictItemStack;
 import gregtech.api.util.GTRecipeConstants;
 
-public class FuelRecipes implements Runnable {
+public final class FuelRecipes {
+
+    private FuelRecipes() {}
 
     // todo: add an enum for the fuel type, int values are mysterious
-    @Override
-    public void run() {
+    public static void load() {
 
         GTValues.RA.stdBuilder()
             .itemInputs(new ItemStack(Items.golden_apple, 1, 1))

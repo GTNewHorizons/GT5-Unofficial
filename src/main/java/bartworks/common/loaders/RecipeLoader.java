@@ -34,19 +34,19 @@ public class RecipeLoader {
     public static final long BITSD = GTModHandler.RecipeBits.NOT_REMOVABLE | GTModHandler.RecipeBits.REVERSIBLE;
 
     public static void run() {
-        new Assembler().run();
-        new AssemblyLine().run();
-        new Autoclave().run();
-        new Centrifuge().run();
-        new ChemicalReactor().run();
-        new CraftingRecipes().run();
-        new Electrolyzer().run();
-        new Extractor().run();
-        new FluidHeater().run();
-        new FluidSolidifier().run();
-        new FormingPress().run();
-        new LaserEngraver().run();
-        new Mixer().run();
-        new Pulverizer().run();
+        Assembler.load();
+        AssemblyLine.load();
+        Autoclave.load();
+        Centrifuge.load();
+        ChemicalReactor.load();
+        CraftingRecipes.load();
+        Electrolyzer.load();
+        Extractor.load();
+        FluidHeater.load();
+        FluidSolidifier.load();
+        FormingPress.load();
+        LaserEngraver.load();
+        Mixer.load();
+        Pulverizer.load();
     }
 }

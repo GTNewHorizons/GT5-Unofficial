@@ -11,9 +11,15 @@ import goodgenerator.util.CharExchanger;
 import gregtech.api.enums.TextureSet;
 import gregtech.api.enums.TierEU;
 
-public class GGMaterial implements Runnable {
+public final class GGMaterial {
 
-    protected static final int OffsetID = 10001;
+    private GGMaterial() {}
+
+    private static final int OffsetID = 10001;
+
+    public static void init() {
+        // runs static init
+    }
 
     // Uranium Based Fuel Line
     public static final Werkstoff graphiteUraniumMixture = new Werkstoff(
@@ -1603,6 +1609,4 @@ public class GGMaterial implements Runnable {
         TextureSet.SET_METALLIC,
         Pair.of(Naquadria, 1));
 
-    @Override
-    public void run() {}
 }

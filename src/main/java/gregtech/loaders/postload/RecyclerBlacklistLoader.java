@@ -14,10 +14,11 @@ import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Mods;
 import gregtech.api.util.GTModHandler;
 
-public class RecyclerBlacklistLoader implements Runnable {
+public final class RecyclerBlacklistLoader {
 
-    @Override
-    public void run() {
+    private RecyclerBlacklistLoader() {}
+
+    public static void load() {
         GT_FML_LOGGER.debug("GTMod: Adding Stuff to the Recycler Blacklist.");
         addToRecyclerBlackList(new ItemStack(Items.arrow, 1, 0));
         addToRecyclerBlackList(new ItemStack(Items.bone, 1, 0));

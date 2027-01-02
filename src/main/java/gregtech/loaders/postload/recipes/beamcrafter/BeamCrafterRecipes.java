@@ -39,10 +39,11 @@ import gtPlusPlus.core.material.MaterialsOres;
 import gtPlusPlus.xmod.gregtech.api.enums.GregtechItemList;
 import gtPlusPlus.xmod.thermalfoundation.fluid.TFFluids;
 
-public class BeamCrafterRecipes implements Runnable {
+public final class BeamCrafterRecipes {
 
-    @Override
-    public void run() {
+    private BeamCrafterRecipes() {}
+
+    public static void load() {
         GTValues.RA.stdBuilder()
             .fluidInputs(Materials.Hydrogen.getGas(2000L))
             .itemOutputs(ItemList.UnknownParticle.get(1))

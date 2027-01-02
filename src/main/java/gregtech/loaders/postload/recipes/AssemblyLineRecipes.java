@@ -34,16 +34,13 @@ import gtPlusPlus.xmod.thermalfoundation.fluid.TFFluids;
 import tectech.thing.CustomItemList;
 
 @SuppressWarnings({ "PointlessArithmeticExpression" })
-public class AssemblyLineRecipes implements Runnable {
+public final class AssemblyLineRecipes {
 
-    private final Materials LuVMat;
+    private AssemblyLineRecipes() {}
 
-    public AssemblyLineRecipes() {
-        LuVMat = WerkstoffLoader.Ruridit.getGTMaterial();
-    }
+    public static void load() {
+        final Materials LuVMat = WerkstoffLoader.Ruridit.getGTMaterial();
 
-    @Override
-    public void run() {
         // recipe len:
         // LUV 6 72000 600 32k
         // ZPM 9 144000 1200 125k

@@ -188,7 +188,7 @@ public class MTESteamForgeHammerSteel extends MTEBasicMachineSteel {
                     .setPosition(x, y, z)
                     .setWorld(getBaseMetaTileEntity().getWorld());
                 particleEventBuilder.setIdentifier(ParticleFX.LAVA)
-                    .run();
+                    .spawn();
             }
         }
     }

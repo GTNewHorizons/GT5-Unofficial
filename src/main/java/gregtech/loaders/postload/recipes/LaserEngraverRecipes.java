@@ -24,10 +24,11 @@ import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTOreDictUnificator;
 import gregtech.api.util.GTRecipeBuilder;
 
-public class LaserEngraverRecipes implements Runnable {
+public final class LaserEngraverRecipes {
 
-    @Override
-    public void run() {
+    private LaserEngraverRecipes() {}
+
+    public static void load() {
 
         GTValues.RA.stdBuilder()
             .fluidInputs(Materials.DTCC.getFluid(1_000))

@@ -28,15 +28,16 @@ import gregtech.api.util.GTOreDictUnificator;
 import gregtech.common.blocks.BlockFrameBox;
 import gtPlusPlus.core.block.ModBlocks;
 
-public class PosteaTransformers implements Runnable {
+public final class PosteaTransformers {
+
+    private PosteaTransformers() {}
 
     // Offset from WerkstoffMaterialPool
     private static final int OFFSET_ID_3 = 11_300;
     private static final int[] WERKSTOFFS_REMOVED_IN_2_9 = new int[] { OFFSET_ID_3, OFFSET_ID_3 + 2, OFFSET_ID_3 + 6,
         OFFSET_ID_3 + 7, OFFSET_ID_3 + 8, OFFSET_ID_3 + 11, OFFSET_ID_3 + 12 };
 
-    @Override
-    public void run() {
+    public static void load() {
         registerFrameboxTransformers();
         registerPotassiumHydroxideTransformer();
         registerPTMEGTransformers();
@@ -54,7 +55,7 @@ public class PosteaTransformers implements Runnable {
         return tag;
     }
 
-    private void registerBartworksMaterialBlockTransformers() {
+    private static void registerBartworksMaterialBlockTransformers() {
         registerBartworksMaterialBlockTransformer("bw.werkstoffblockTE", WerkstoffLoader.BWBlocks);
         registerBartworksMaterialBlockTransformer("bw.werkstoffblockcasingTE", WerkstoffLoader.BWBlockCasings);
         registerBartworksMaterialBlockTransformer(
@@ -62,7 +63,7 @@ public class PosteaTransformers implements Runnable {
             WerkstoffLoader.BWBlockCasingsAdvanced);
     }
 
-    private void registerBartworksMaterialBlockTransformer(String tileEntityId, Block block) {
+    private static void registerBartworksMaterialBlockTransformer(String tileEntityId, Block block) {
         AtomicInteger originalBlockId = new AtomicInteger(-1);
         BlockReplacementManager.registerIDResolver(Block.blockRegistry.getNameForObject(block), originalBlockId::set);
         TileEntityReplacementManager.tileEntityTransformer(tileEntityId, (tag, world, chunk) -> {
@@ -73,7 +74,7 @@ public class PosteaTransformers implements Runnable {
         });
     }
 
-    private void registerIC2ItemTransformers() {
+    private static void registerIC2ItemTransformers() {
         // These are used to convert ic2 items to their new counterparts.
         // I.e. Uranium235, Uranium238, Plutonium, ect.
 
@@ -135,7 +136,7 @@ public class PosteaTransformers implements Runnable {
         ItemStackReplacementManager.addSimpleReplacement("IC2:itemTinCanFilled", ItemList.TinCan_Spoiled.get(1));
     }
 
-    private void registerIC2BlocksTransformer() {
+    private static void registerIC2BlocksTransformer() {
         // These are used to convert ic2 blocks to their new counterparts.
         // I.e. Reinforced glass, iron fences, etc.
 
@@ -153,7 +154,7 @@ public class PosteaTransformers implements Runnable {
         BlockReplacementManager.addSimpleReplacement("IC2:blockMetal", 5, GregTechAPI.sBlockMetal6, 13);
     }
 
-    private void registerFrameboxTransformers() {
+    private static void registerFrameboxTransformers() {
         // These are used to convert old TileEntity frame boxes into the new system
         // that does not use TEs by default
 
@@ -207,7 +208,7 @@ public class PosteaTransformers implements Runnable {
         });
     }
 
-    private void registerPotassiumHydroxideTransformer() {
+    private static void registerPotassiumHydroxideTransformer() {
         // For players updating from dailies
         ItemStackReplacementManager
             .addSimpleReplacement("dreamcraft:PotassiumHydroxideDust", Materials.PotassiumHydroxide.getDust(1), true);
@@ -218,7 +219,7 @@ public class PosteaTransformers implements Runnable {
             true); // FML Warning suppression in coremod
     }
 
-    private void registerPTMEGTransformers() {
+    private static void registerPTMEGTransformers() {
         removeWerkstoffMetaGeneratedItems();
         removeWerkstoffItems("bartworks:bw.werkstoffblocks.01");
         removeWerkstoffTileEntities();
@@ -448,7 +449,7 @@ public class PosteaTransformers implements Runnable {
             .addSimpleReplacement("gregtech:gt.metaitem.01", 32377, ItemList.Shape_Extruder_Drill.get(1));
     }
 
-    private void registerSolarReflectorTransformers() {
+    private static void registerSolarReflectorTransformers() {
 
         // Convert old Solar Reflectors from TileEntities to simple casings
         TileEntityReplacementManager.tileEntityTransformer("BaseMetaTileEntity", (tag, world, chunk) -> {
@@ -476,7 +477,7 @@ public class PosteaTransformers implements Runnable {
         });
     }
 
-    private void registerLFTRControlCircuitTransformer() {
+    private static void registerLFTRControlCircuitTransformer() {
         ItemStackReplacementManager.addSimpleReplacement(
             "miscutils:itemCircuitLFTR",
             GTOreDictUnificator.get(OrePrefixes.circuit, Materials.LuV, 1L));

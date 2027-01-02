@@ -124,7 +124,7 @@ public class MTEDieselGenerator extends MTEBasicGenerator {
                     .setPosition(x, y, z)
                     .setWorld(getBaseMetaTileEntity().getWorld())
                     .setIdentifier(ParticleFX.SMOKE)
-                    .run();
+                    .spawn();
             }
         }
     }

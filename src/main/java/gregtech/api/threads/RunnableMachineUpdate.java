@@ -21,7 +21,7 @@ import it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 
-public class RunnableMachineUpdate implements Runnable {
+public class RunnableMachineUpdate {
 
     // used by runner thread
     protected final RunnableUpdateManager manager;
@@ -41,8 +41,7 @@ public class RunnableMachineUpdate implements Runnable {
         tQueue.enqueue(coords);
     }
 
-    @Override
-    public void run() {
+    public void processUpdates() {
         int posX, posY, posZ;
         List<BMPEdata> adjacentCableList = new LinkedList<>();
         LongSet adjacentCableKeys = new LongOpenHashSet();

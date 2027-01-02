@@ -171,7 +171,7 @@ public class BlockReinforced extends GTGenericBlock {
                         .setIdentifier(SoundResource.GAME_TNT_PRIMED)
                         .setEntity(primedBarrel)
                         .setWorld(world)
-                        .run();
+                        .spawn();
 
                     dispensedItem.stackSize--;
                     return dispensedItem;
@@ -328,7 +328,7 @@ public class BlockReinforced extends GTGenericBlock {
                 .setIdentifier(SoundResource.GAME_TNT_PRIMED)
                 .setEntity(primedBarrel)
                 .setWorld(world)
-                .run();
+                .spawn();
             world.setBlockToAir(x, y, z);
             return false;
         }

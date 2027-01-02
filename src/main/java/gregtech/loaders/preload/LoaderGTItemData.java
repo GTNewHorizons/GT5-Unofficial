@@ -25,10 +25,11 @@ import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTOreDictUnificator;
 import gregtech.api.util.GTUtility;
 
-public class LoaderGTItemData implements Runnable {
+public final class LoaderGTItemData {
 
-    @Override
-    public void run() {
+    private LoaderGTItemData() {}
+
+    public static void load() {
         GT_FML_LOGGER.debug("GTMod: Loading Item Data Tags");
         GTOreDictUnificator.addItemData(
             GTModHandler.getModItem(TwilightForest.ID, "item.giantPick", 1L, 0),

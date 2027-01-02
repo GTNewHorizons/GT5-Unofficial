@@ -14,10 +14,11 @@ import gregtech.api.enums.GTValues;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.TierEU;
 
-public class Extractor implements Runnable {
+public final class Extractor {
 
-    @Override
-    public void run() {
+    private Extractor() {}
+
+    public static void load() {
         List<ItemStack> oreCropVine = OreDictionary.getOres("cropVine", false);
         if (CropsNH.isModLoaded() && !oreCropVine.isEmpty()) {
             for (ItemStack stack : oreCropVine) {
