@@ -2,7 +2,9 @@ package gregtech.common.items;
 
 import static bartworks.system.material.WerkstoffLoader.AcidicIridiumSolution;
 import static bartworks.system.material.WerkstoffLoader.AcidicOsmiumSolution;
+import static bartworks.system.material.WerkstoffLoader.AquaRegia;
 import static bartworks.system.material.WerkstoffLoader.PTConcentrate;
+import static bartworks.system.material.WerkstoffLoader.PTResidue;
 import static gregtech.api.enums.GTValues.NF;
 import static gregtech.api.enums.GTValues.NI;
 import static gregtech.api.enums.GTValues.V;
@@ -25,6 +27,7 @@ import static gregtech.api.recipe.RecipeMaps.multiblockChemicalReactorRecipes;
 import static gregtech.api.recipe.RecipeMaps.sifterRecipes;
 import static gregtech.api.util.GTRecipeBuilder.EIGHTH_INGOTS;
 import static gregtech.api.util.GTRecipeBuilder.INGOTS;
+import static gregtech.api.util.GTRecipeBuilder.MINUTES;
 import static gregtech.api.util.GTRecipeBuilder.SECONDS;
 import static gregtech.api.util.GTRecipeBuilder.TICKS;
 import static gregtech.api.util.GTRecipeConstants.CLEANROOM;
@@ -1047,13 +1050,25 @@ public class ItemComb extends Item implements IGT_ItemWithMaterialRenderer, IIte
                         requiresCleanroom = volt.compareTo(Voltage.IV) > 0;
                     }
                     case PLATINUM -> {
-                        combInput = GTUtility.copyAmount(4, tComb);
-                        combOutput = Materials.Platinum.getNuggets(1);
-                        fluidInput = volt.getFluidAccordingToCombTier();
-                        fluidOutput = PTConcentrate.getFluidOrGas(2_000);
-                        durationTicks = volt.getComplexTime() * 10;
-                        eut = volt.getChemicalEnergy();
-                        requiresCleanroom = volt.compareTo(Voltage.HV) > 0;
+                        GTValues.RA.stdBuilder()
+                            .itemInputs(GTUtility.copyAmount(4, tComb))
+                            .circuit(1)
+                            .itemOutputs(PTResidue.get(OrePrefixes.dustTiny, 1))
+                            .fluidInputs(AquaRegia.getFluidOrGas(2_000))
+                            .fluidOutputs(PTConcentrate.getFluidOrGas(2_000))
+                            .duration(12 * SECONDS + 10 * TICKS)
+                            .eut(TierEU.RECIPE_LV)
+                            .addTo(UniversalChemical);
+                        GTValues.RA.stdBuilder()
+                            .itemInputs(GTUtility.copyAmount(36, tComb))
+                            .circuit(9)
+                            .itemOutputs(PTResidue.get(OrePrefixes.dust, 1))
+                            .fluidInputs(AquaRegia.getFluidOrGas(18_000))
+                            .fluidOutputs(PTConcentrate.getFluidOrGas(18_000))
+                            .duration(1 * MINUTES + 52 * SECONDS + 10 * TICKS)
+                            .eut(TierEU.RECIPE_LV)
+                            .addTo(UniversalChemical);
+                        continue;
                     }
                     case IRIDIUM -> {
                         combInput = GTUtility.copyAmount(4, tComb);
