@@ -72,6 +72,7 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.metatileentity.implementations.MTEHatchDataAccess;
@@ -96,8 +97,12 @@ import gregtech.api.util.VoidProtectionHelper;
 import gregtech.api.util.shutdown.ShutDownReason;
 import gregtech.api.util.shutdown.ShutDownReasonRegistry;
 import gregtech.common.misc.GTStructureChannels;
+import gregtech.common.tileentities.machines.IRecipeProcessingAwareHatch;
 import gregtech.common.tileentities.machines.MTEHatchInputBusME;
 import gregtech.common.tileentities.machines.MTEHatchInputME;
+import it.unimi.dsi.fastutil.objects.Object2LongOpenHashMap;
+import it.unimi.dsi.fastutil.objects.Object2ReferenceOpenHashMap;
+import it.unimi.dsi.fastutil.objects.Reference2ReferenceOpenHashMap;
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
 
@@ -188,6 +193,9 @@ public class MTEAdvAssLine extends MTEExtendedPowerMultiBlockBase<MTEAdvAssLine>
         .mapToObj(Slice::new)
         .toArray(Slice[]::new);
     private boolean processing;
+    private int startedBusMask;
+    private boolean fluidsStarted;
+    private final Object2LongOpenHashMap<GTUtility.ItemId> reusableMeConsumptions = new Object2LongOpenHashMap<>();
     private long inputVoltage;
     // surely no one is using more EUt than this, no?
     private long inputEUt;
@@ -195,8 +203,8 @@ public class MTEAdvAssLine extends MTEExtendedPowerMultiBlockBase<MTEAdvAssLine>
     private boolean stuck;
 
     private final List<MTEHatchDataAccess> mDataAccessHatches = new ArrayList<>();
-    private Map<GTUtility.ItemId, ItemStack> curBatchItemsFromME;
-    private Map<Fluid, FluidStack> curBatchFluidsFromME;
+    private Map<GTUtility.ItemId, ItemStack> curBatchItemsFromME = new Object2ReferenceOpenHashMap<>();
+    private Map<Fluid, FluidStack> curBatchFluidsFromME = new Reference2ReferenceOpenHashMap<>();
     private int currentInputLength;
     private String lastStopReason = ""; // unused?
     private int currentRecipeParallel = 1;
@@ -514,21 +522,125 @@ public class MTEAdvAssLine extends MTEExtendedPowerMultiBlockBase<MTEAdvAssLine>
         if (inputEUt < 0) inputEUt = Long.MAX_VALUE;
     }
 
+    private void startSingleInputBus(int index) {
+        if (processing) return;
+        if (index < 0 || index >= mInputBusses.size()) return;
+        // the structure allows at most 16 input busses, so the int mask is enough
+        final int bit = 1 << index;
+        if ((startedBusMask & bit) != 0) return;
+
+        final MTEHatchInputBus inputBus = mInputBusses.get(index);
+        if (inputBus == null || !inputBus.isValid()) return;
+
+        startedBusMask |= bit;
+        if (inputBus instanceof IRecipeProcessingAwareHatch aware) {
+            aware.startRecipeProcessing();
+        }
+        if (inputBus instanceof MTEHatchInputBusME meBus) {
+            final int size = meBus.getSizeInventory();
+            for (int i = 0; i < size; i++) {
+                ItemStack itemStack = meBus.getStackInSlot(i);
+                if (itemStack != null) {
+                    curBatchItemsFromME.putIfAbsent(GTUtility.ItemId.createNoCopy(itemStack), itemStack);
+                }
+            }
+        }
+    }
+
+    private boolean hasAllItemsLazy(GTRecipe.RecipeAssemblyLine tRecipe, int parallel) {
+        final int itemCount = tRecipe.mInputs.length;
+        reusableMeConsumptions.clear();
+        for (int i = 0; i < itemCount; i++) {
+            startSingleInputBus(i);
+            final MTEHatchInputBus inputBus = mInputBusses.get(i);
+            if (inputBus == null || !inputBus.isValid()) return false;
+            if (inputBus instanceof MTEHatchInputBusME meBus) {
+                final ItemStack item = meBus.getFirstValidStack(true);
+                if (item == null) return false;
+                final int amount = GTRecipe.RecipeAssemblyLine
+                    .getMatchedIngredientAmount(item, tRecipe.mInputs[i], tRecipe.mOreDictAlt[i]);
+                if (amount < 0) return false;
+                final GTUtility.ItemId id = GTUtility.ItemId.createNoCopy(item);
+                final ItemStack meStack = curBatchItemsFromME.get(id);
+                if (meStack == null) return false;
+                if (amount > 0) {
+                    final long needed = (long) amount * parallel;
+                    final long totalNeeded = reusableMeConsumptions.addTo(id, needed) + needed;
+                    if (meStack.stackSize < totalNeeded) return false;
+                }
+            } else {
+                final ItemStack item = inputBus.getFirstStack();
+                if (item == null) return false;
+                final int amount = GTRecipe.RecipeAssemblyLine
+                    .getMatchedIngredientAmount(item, tRecipe.mInputs[i], tRecipe.mOreDictAlt[i]);
+                if (amount < 0) return false;
+                if (amount > 0 && item.stackSize < (long) amount * parallel) return false;
+            }
+        }
+        return true;
+    }
+
+    private void startInputHatches() {
+        if (fluidsStarted) return;
+        fluidsStarted = true;
+        curBatchFluidsFromME.clear();
+        for (MTEHatchInput hatch : validMTEList(mInputHatches)) {
+            if (hatch instanceof IRecipeProcessingAwareHatch aware) {
+                aware.startRecipeProcessing();
+            }
+            if (hatch instanceof MTEHatchInputME meHatch) {
+                for (FluidStack fluid : meHatch.getStoredFluids()) {
+                    if (fluid != null) {
+                        curBatchFluidsFromME.put(fluid.getFluid(), fluid);
+                    }
+                }
+            }
+        }
+    }
+
     @Override
     public void startRecipeProcessing() {
         if (!processing) {
-            super.startRecipeProcessing();
-            curBatchItemsFromME = getStoredInputsFromME();
-            curBatchFluidsFromME = getStoredFluidsFromME();
+            mDualInputHatches.removeIf(mte -> mte == null || !((MetaTileEntity) mte).isValid());
+            for (int i = 0; i < mInputBusses.size(); i++) {
+                startSingleInputBus(i);
+            }
+            startInputHatches();
             processing = true;
         }
     }
 
     @Override
     public void endRecipeProcessing() {
-        if (!processing) return;
-        super.endRecipeProcessing();
+        if (!processing && startedBusMask == 0 && !fluidsStarted) return;
+        if (processing) {
+            super.endRecipeProcessing();
+        } else {
+            int mask = startedBusMask;
+            final int busCount = mInputBusses.size();
+            while (mask != 0) {
+                int idx = Integer.numberOfTrailingZeros(mask);
+                mask &= mask - 1;
+                if (idx < busCount) {
+                    MTEHatchInputBus hatch = mInputBusses.get(idx);
+                    if (hatch != null && hatch.isValid() && hatch instanceof IRecipeProcessingAwareHatch aware) {
+                        setResultIfFailure(aware.endRecipeProcessing(this));
+                    }
+                }
+            }
+            if (fluidsStarted) {
+                for (MTEHatchInput hatch : validMTEList(mInputHatches)) {
+                    if (hatch instanceof IRecipeProcessingAwareHatch aware) {
+                        setResultIfFailure(aware.endRecipeProcessing(this));
+                    }
+                }
+            }
+        }
+        curBatchItemsFromME.clear();
+        curBatchFluidsFromME.clear();
         processing = false;
+        startedBusMask = 0;
+        fluidsStarted = false;
     }
 
     @Override
@@ -570,12 +682,12 @@ public class MTEAdvAssLine extends MTEExtendedPowerMultiBlockBase<MTEAdvAssLine>
         }
 
         if (getBaseMetaTileEntity().isAllowedToWork() && slices[0].progress < 0) {
-            startRecipeProcessing();
-            if (hasAllItems(currentRecipe, this.currentRecipeParallel)
-                && hasAllFluids(currentRecipe, this.currentRecipeParallel)
-                && slices[0].start()) {
-                drainAllFluids(currentRecipe, this.currentRecipeParallel);
-                mProgresstime = 0;
+            if (hasAllItemsLazy(currentRecipe, this.currentRecipeParallel)) {
+                startInputHatches();
+                if (hasAllFluids(currentRecipe, this.currentRecipeParallel) && slices[0].start()) {
+                    drainAllFluids(currentRecipe, this.currentRecipeParallel);
+                    mProgresstime = 0;
+                }
             }
         }
 
@@ -1014,7 +1126,7 @@ public class MTEAdvAssLine extends MTEExtendedPowerMultiBlockBase<MTEAdvAssLine>
 
         public boolean start() {
             if (progress >= 0) return false;
-            startRecipeProcessing();
+            startSingleInputBus(id);
             ItemStack stack = getInputBusContent(id);
             if (stack == null) return false;
             int size = GTRecipe.RecipeAssemblyLine
