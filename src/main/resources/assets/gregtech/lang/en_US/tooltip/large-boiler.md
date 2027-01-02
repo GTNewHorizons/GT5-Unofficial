@@ -1,4 +1,4 @@
-Produces {color_steam:{var:steam_1_coal}{L}} {color_steam:Steam} per {color_key:Coal} at a rate of {color_steam:{var:steam_per_sec} {L}/s}
+Produces {color_steam:{var:steam_1_coal} {L}} {color_steam:Steam} per {color_key:Coal} at a rate of {color_steam:{var:steam_per_sec} {L}/s}
 Fuels with long burn times last longer
 Burning solid and liquid fuel at the same time gives a {color_speed:{var:multi_fuel_boost}%} speed boost
 {color_note:Fuels with low burn times do not work}
