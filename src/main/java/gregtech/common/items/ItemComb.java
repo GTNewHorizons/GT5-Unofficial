@@ -7,6 +7,7 @@ import static gregtech.api.enums.GTValues.NF;
 import static gregtech.api.enums.GTValues.NI;
 import static gregtech.api.enums.GTValues.V;
 import static gregtech.api.enums.Mods.AE2FluidCraft;
+import static gregtech.api.enums.Mods.Avaritia;
 import static gregtech.api.enums.Mods.Botania;
 import static gregtech.api.enums.Mods.ExtraBees;
 import static gregtech.api.enums.Mods.ExtraUtilities;
@@ -1365,16 +1366,16 @@ public class ItemComb extends Item implements IGT_ItemWithMaterialRenderer, IIte
         // Gaia -> Gaia LCR
         GTValues.RA.stdBuilder()
             .itemInputs(
+                new ItemStack(ModItems.dice, 0),
                 GTBees.combs.getStackForType(CombType.GAIASPIRIT, 8),
                 new ItemStack(ModItems.manaResource, 8, 8),
-                new ItemStack(ModItems.manaResource, 8, 9),
+                getModItem(Avaritia.ID, "Resource", 1L, 5),
                 new ItemStack(ModItems.laputaShard, 1))
             .itemOutputs(
                 new ItemStack(ModItems.manaResource, 4, 5),
                 new ItemStack(ModItems.manaResource, 8, 5),
                 new ItemStack(ModItems.manaResource, 4, 5))
             .outputChances(100_00, 75_00, 50_00)
-            .fluidInputs(Materials.Infinity.getMolten(2 * EIGHTH_INGOTS))
             .duration(33 * SECONDS)
             .eut(TierEU.RECIPE_UV)
             .addTo(multiblockChemicalReactorRecipes);
