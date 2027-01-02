@@ -1,5 +1,6 @@
 package gregtech.api.util;
 
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumberCompact;
 
 import java.util.ArrayList;
@@ -13,10 +14,28 @@ import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.Constants;
 import net.minecraftforge.fluids.FluidStack;
 
+import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.common.config.Client;
 import mcp.mobius.waila.overlay.tooltiprenderers.TTRenderBar;
 
 public abstract class GTWaila {
+
+    public static void writeEnergyBarData(NBTTagCompound tag, IGregTechTileEntity gte) {
+        tag.setLong("Eu", gte.getStoredEU());
+        tag.setLong("MaxEu", gte.getEUCapacity());
+    }
+
+    public static void addEnergyBar(List<String> tooltip, NBTTagCompound tag) {
+        addEnergyBar(tooltip, tag.getLong("Eu"), tag.getLong("MaxEu"));
+    }
+
+    public static void addEnergyBar(List<String> tooltip, Number stored, Number capacity) {
+        if (capacity.doubleValue() <= 0) return;
+        double fill = Math.clamp(stored.doubleValue() / capacity.doubleValue(), 0.0, 1.0);
+        String text = StatCollector
+            .translateToLocalFormatted("GT5U.waila.machine.eu_bar", formatNumber(stored), (int) (fill * 100));
+        tooltip.add(TTRenderBar.create(text, ColorUtils.euBarTop.getColor(), ColorUtils.euBarBottom.getColor(), fill));
+    }
 
     public static List<String> getLockedRecipeOutputLines(NBTTagCompound tag) {
         List<String> lines = new ArrayList<>();

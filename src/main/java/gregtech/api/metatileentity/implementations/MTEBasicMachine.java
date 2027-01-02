@@ -95,7 +95,6 @@ import gregtech.api.objects.overclockdescriber.OverclockDescriber;
 import gregtech.api.recipe.BasicUIProperties;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.render.TextureFactory;
-import gregtech.api.util.ColorUtils;
 import gregtech.api.util.FakeCleanroom;
 import gregtech.api.util.GTClientPreference;
 import gregtech.api.util.GTItemTransfer;
@@ -112,7 +111,6 @@ import gregtech.common.items.ItemIntegratedCircuit;
 import gregtech.crossmod.ae2.PatternTargetKey;
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
-import mcp.mobius.waila.overlay.tooltiprenderers.TTRenderBar;
 import mcp.mobius.waila.overlay.tooltiprenderers.TTRenderStack;
 
 /**
@@ -1246,14 +1244,8 @@ public abstract class MTEBasicMachine extends MTEBasicTank implements RecipeMapW
         IWailaConfigHandler config) {
         final NBTTagCompound tag = accessor.getNBTData();
         final IGregTechTileEntity gte = getBaseMetaTileEntity();
-        long eu = tag.getLong("Eu");
-        long maxEu = tag.getLong("MaxEu");
         int euT = tag.getInteger("eut");
         boolean isActive = tag.getBoolean("isActiveSingleBlock");
-        String euText = StatCollector.translateToLocalFormatted(
-            "GT5U.waila.machine.eu_bar",
-            formatNumber(eu),
-            maxEu > 0 ? Math.clamp((int) ((double) eu / maxEu * 100), 0, 100) : 0);
 
         List<ItemStack> inputItems = new ArrayList<>();
         List<ItemStack> outputItems = new ArrayList<>();
@@ -1281,12 +1273,7 @@ public abstract class MTEBasicMachine extends MTEBasicTank implements RecipeMapW
                 .thenComparingInt(ItemStack::getItemDamage));
 
         if (isElectric() && !isSteampowered()) {
-            currenttip.add(
-                TTRenderBar.create(
-                    euText,
-                    ColorUtils.euBarTop.getColor(),
-                    ColorUtils.euBarBottom.getColor(),
-                    (double) eu / maxEu));
+            GTWaila.addEnergyBar(currenttip, tag);
         }
 
         if (tag.getBoolean("stutteringSingleBlock")) {
@@ -1464,8 +1451,7 @@ public abstract class MTEBasicMachine extends MTEBasicTank implements RecipeMapW
         if (gte != null) {
             tag.setBoolean("isActiveSingleBlock", gte.isActive());
             tag.setBoolean("isAllowedToWorkSingleBlock", gte.isAllowedToWork());
-            tag.setLong("Eu", gte.getStoredEU());
-            tag.setLong("MaxEu", gte.getEUCapacity());
+            GTWaila.writeEnergyBarData(tag, gte);
             tag.setInteger(
                 "outputFacingSingleBlock",
                 gte.getFrontFacing()

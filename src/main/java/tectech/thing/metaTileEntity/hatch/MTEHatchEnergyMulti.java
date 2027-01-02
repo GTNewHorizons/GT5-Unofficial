@@ -27,6 +27,7 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.MetaTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatch;
+import gregtech.api.util.GTWaila;
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
 
@@ -163,6 +164,7 @@ public class MTEHatchEnergyMulti extends MTEHatch implements IHideTooltipEnergyI
     public void getWailaNBTData(EntityPlayerMP player, TileEntity tile, NBTTagCompound tag, World world, int x, int y,
         int z) {
         super.getWailaNBTData(player, tile, tag, world, x, y, z);
+        GTWaila.writeEnergyBarData(tag, getBaseMetaTileEntity());
         tag.setLong("amperage", Amperes);
     }
 
@@ -170,6 +172,7 @@ public class MTEHatchEnergyMulti extends MTEHatch implements IHideTooltipEnergyI
     public void getWailaBody(ItemStack itemStack, List<String> currenttip, IWailaDataAccessor accessor,
         IWailaConfigHandler config) {
         super.getWailaBody(itemStack, currenttip, accessor, config);
+        GTWaila.addEnergyBar(currenttip, accessor.getNBTData());
         currenttip.add(
             StatCollector.translateToLocalFormatted(
                 "gt.tileentity.throughput",
