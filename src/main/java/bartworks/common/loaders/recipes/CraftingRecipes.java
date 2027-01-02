@@ -49,7 +49,7 @@ public final class CraftingRecipes {
         Materials[] cables = { // Cable material used in the acid gen, diode and energy distributor below
             Materials.Lead, // ULV
             Materials.Tin, // LV
-            Materials.AnnealedCopper, // MV
+            Materials.AnyCopper, // MV
             Materials.Gold, // HV
             Materials.Aluminium, // EV
             Materials.Tungsten, // IV
@@ -146,8 +146,8 @@ public final class CraftingRecipes {
                 ItemRegistry.acidGens[i],
                 RecipeLoader.BITSD | GTModHandler.RecipeBits.BUFFERED
                     | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-                new Object[] { "HRH", "HCH", "HKH", 'H', bats[i], 'K',
-                    GTOreDictUnificator.get(OrePrefixes.cableGt01, cable, 1L), 'C', machinehull, 'R', chreac[i] });
+                new Object[] { "HRH", "HCH", "HKH", 'H', bats[i], 'K', OrePrefixes.cableGt01.get(cable), 'C',
+                    machinehull, 'R', chreac[i] });
         }
 
         GTModHandler.addCraftingRecipe(
@@ -169,39 +169,39 @@ public final class CraftingRecipes {
                     ItemRegistry.energyDistributor[i],
                     RecipeLoader.BITSD | GTModHandler.RecipeBits.BUFFERED
                         | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
-                    new Object[] { "PWP", "WCW", "PWP", 'W', GTOreDictUnificator.get(OrePrefixes.wireGt16, cable, 1L),
-                        'P', hull, 'C', machinehull });
+                    new Object[] { "PWP", "WCW", "PWP", 'W', OrePrefixes.wireGt16.get(cable), 'P', hull, 'C',
+                        machinehull });
                 GTModHandler.addCraftingRecipe(
                     ItemRegistry.diode12A[i],
                     RecipeLoader.BITSD | GTModHandler.RecipeBits.BUFFERED
                         | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
                     new Object[] { "WDW", "DCD", "PDP", 'D', OrePrefixes.componentCircuit.get(Materials.Diode), 'W',
-                        GTOreDictUnificator.get(OrePrefixes.cableGt12, cable, 1L), 'P', hull, 'C', machinehull });
+                        OrePrefixes.cableGt12.get(cable), 'P', hull, 'C', machinehull });
                 GTModHandler.addCraftingRecipe(
                     ItemRegistry.diode8A[i],
                     RecipeLoader.BITSD | GTModHandler.RecipeBits.BUFFERED
                         | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
                     new Object[] { "WDW", "DCD", "PDP", 'D', OrePrefixes.componentCircuit.get(Materials.Diode), 'W',
-                        GTOreDictUnificator.get(OrePrefixes.cableGt08, cable, 1L), 'P', hull, 'C', machinehull });
+                        OrePrefixes.cableGt08.get(cable), 'P', hull, 'C', machinehull });
                 GTModHandler.addCraftingRecipe(
                     ItemRegistry.diode4A[i],
                     RecipeLoader.BITSD | GTModHandler.RecipeBits.BUFFERED
                         | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
                     new Object[] { "WDW", "DCD", "PDP", 'D', OrePrefixes.componentCircuit.get(Materials.Diode), 'W',
-                        GTOreDictUnificator.get(OrePrefixes.cableGt04, cable, 1L), 'P', hull, 'C', machinehull });
+                        OrePrefixes.cableGt04.get(cable), 'P', hull, 'C', machinehull });
                 GTModHandler.addCraftingRecipe(
                     ItemRegistry.diode2A[i],
                     RecipeLoader.BITSD | GTModHandler.RecipeBits.BUFFERED
                         | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
                     new Object[] { "WDW", "DCD", "PDP", 'D', OrePrefixes.componentCircuit.get(Materials.Diode), 'W',
-                        GTOreDictUnificator.get(OrePrefixes.cableGt02, cable, 1L), 'P', hull, 'C', machinehull });
+                        OrePrefixes.cableGt02.get(cable), 'P', hull, 'C', machinehull });
                 GTModHandler.addCraftingRecipe(
                     ItemRegistry.diode16A[i],
                     RecipeLoader.BITSD | GTModHandler.RecipeBits.BUFFERED
                         | GTModHandler.RecipeBits.DO_NOT_CHECK_FOR_COLLISIONS,
                     new Object[] { "WHW", "DCD", "PDP", 'H', OrePrefixes.componentCircuit.get(Materials.Inductor), 'D',
-                        OrePrefixes.componentCircuit.get(Materials.Diode), 'W',
-                        GTOreDictUnificator.get(OrePrefixes.wireGt16, cable, 1L), 'P', hull, 'C', machinehull });
+                        OrePrefixes.componentCircuit.get(Materials.Diode), 'W', OrePrefixes.wireGt16.get(cable), 'P',
+                        hull, 'C', machinehull });
 
             } catch (ArrayIndexOutOfBoundsException ignored) {
 
