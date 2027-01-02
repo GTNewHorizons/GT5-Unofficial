@@ -9016,8 +9016,8 @@ GT5U.infodata.pcb_upgrade_base.not_linked=Not linked
 
 GT5U.infodata.critical_info=Critical Information
 GT5U.infodata.critical_info.hdr=§m------------§r §lCritical Information§r §m------------
-GT5U.infodata.plasma_forge.ticks_run_fuel_discount=Ticks run: %s, Fuel Discount: %s (Extra catalyst use: %s)
-GT5U.infodata.plasma_forge.fuel_discount=Fuel Discount: §6%s§r%%
+GT5U.infodata.plasma_forge.ticks_run_fuel_discount=Ticks run: %s, Catalyst Discount: %s (Extra catalyst use: %s)
+GT5U.infodata.plasma_forge.fuel_discount=Catalyst Discount: §6%s§r%%
 GT5U.infodata.plasma_forge.convergence=Convergence: %s
 GT5U.infodata.plasma_forge.convergence.progress=, perfect convergence reached in %s min
 GT5U.infodata.plasma_forge.convergence.achieved=, perfect convergence achieved
