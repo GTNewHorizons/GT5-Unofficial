@@ -10,6 +10,7 @@ import static gregtech.api.enums.Mods.GalacticraftAmunRa;
 import static gregtech.api.enums.Mods.GraviSuite;
 import static gregtech.api.enums.Mods.NewHorizonsCoreMod;
 import static gregtech.api.enums.Mods.SuperSolarPanels;
+import static gregtech.api.enums.Variants.RecursionSquared;
 import static gregtech.api.util.GTModHandler.getModItem;
 import static gregtech.api.util.GTRecipeBuilder.INGOTS;
 import static gregtech.api.util.GTRecipeBuilder.SECONDS;
@@ -31,6 +32,7 @@ import gregtech.api.enums.Materials;
 import gregtech.api.enums.NaniteTier;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.TierEU;
+import gregtech.api.enums.Variants;
 import gregtech.api.util.GTOreDictUnificator;
 import gregtech.api.util.GTUtility;
 import gtPlusPlus.core.material.MaterialsAlloy;
@@ -252,7 +254,9 @@ public final class BECRecipes {
                 CondensateType.Infinity.getEntangled(32 * INGOTS),
                 CondensateType.TranscendentMetal.getEntangled(32 * INGOTS), },
             300 * SECONDS,
-            TierEU.RECIPE_UMV);
+            TierEU.RECIPE_UMV,
+            "bec/gorge_modulator_2",
+            RecursionSquared);
 
         // Graviton Modulator 3
         addBec(
@@ -276,7 +280,9 @@ public final class BECRecipes {
                 CondensateType.BoundlessCosmicSolder.getEntangled(20_000),
                 CondensateType.Eternity.getEntangled(128 * INGOTS) },
             300 * SECONDS,
-            TierEU.RECIPE_UXV);
+            TierEU.RECIPE_UXV,
+            "bec/gorge_modulator_3",
+            RecursionSquared);
 
         // Phonon Transmission Conduit
         addBec(
@@ -564,7 +570,15 @@ public final class BECRecipes {
             FluidStack[] condensates = { cosmicSolder(t), CondensateType.Time.getEntangled(10 * tp1 * INGOTS),
                 CondensateType.SpaceTime.getEntangled(10 * INGOTS),
                 CondensateType.CosmicNeutronium.getEntangled(20 * tp1 * INGOTS) };
-            addBec(outputs[t].get(1), inputs, nanites, condensates, EOH_TIMES[t], TierEU.RECIPE_UMV);
+            addBec(
+                outputs[t].get(1),
+                inputs,
+                nanites,
+                condensates,
+                EOH_TIMES[t],
+                TierEU.RECIPE_UMV,
+                "bec/eoh_dilation_" + t,
+                RecursionSquared);
         }
     }
 
@@ -606,7 +620,15 @@ public final class BECRecipes {
             FluidStack[] condensates = { cosmicSolder(t), CondensateType.Space.getEntangled(10 * tp1 * INGOTS),
                 CondensateType.SpaceTime.getEntangled(10 * INGOTS),
                 CondensateType.Neutronium.getEntangled(20 * tp1 * INGOTS) };
-            addBec(outputs[t].get(1), inputs, nanites, condensates, EOH_TIMES[t], TierEU.RECIPE_UMV);
+            addBec(
+                outputs[t].get(1),
+                inputs,
+                nanites,
+                condensates,
+                EOH_TIMES[t],
+                TierEU.RECIPE_UMV,
+                "bec/eoh_compression_" + t,
+                RecursionSquared);
         }
     }
 
@@ -662,13 +684,35 @@ public final class BECRecipes {
             FluidStack[] condensates = { cosmicSolder(t), CondensateType.Time.getEntangled(10 * tp1 * INGOTS),
                 CondensateType.Space.getEntangled(10 * tp1 * INGOTS),
                 CondensateType.SpaceTime.getEntangled(10 * INGOTS) };
-            addBec(outputs[t].get(1), inputs, nanites, condensates, EOH_TIMES[t], TierEU.RECIPE_UMV);
+            addBec(
+                outputs[t].get(1),
+                inputs,
+                nanites,
+                condensates,
+                EOH_TIMES[t],
+                TierEU.RECIPE_UMV,
+                "bec/eoh_stabilization_" + t,
+                RecursionSquared);
         }
     }
 
     private static void addBec(ItemStack output, ItemStack[] inputs, NaniteTier[] nanites, FluidStack[] condensates,
         int duration, long eut) {
         GTValues.RA.stdBuilder()
+            .itemInputs(inputs)
+            .fluidInputs(condensates)
+            .itemOutputs(output)
+            .metadata(NANITE_TIERS, nanites)
+            .duration(duration)
+            .eut(eut)
+            .addTo(TecTechRecipeMaps.condensateAssemblingRecipes);
+    }
+
+    private static void addBec(ItemStack output, ItemStack[] inputs, NaniteTier[] nanites, FluidStack[] condensates,
+        int duration, long eut, String recipeID, Variants... variants) {
+        GTValues.RA.stdBuilder()
+            .modifiedByVariant(variants)
+            .recipeID(recipeID)
             .itemInputs(inputs)
             .fluidInputs(condensates)
             .itemOutputs(output)
