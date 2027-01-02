@@ -34,6 +34,11 @@ public interface IWorkAreaProvider {
         return true;
     }
 
+    /** Draw overlapping areas of all providers returning true as one shape */
+    default boolean isWorkAreaMerged() {
+        return false;
+    }
+
     default double getWorkAreaNumberY() {
         return 255D;
     }

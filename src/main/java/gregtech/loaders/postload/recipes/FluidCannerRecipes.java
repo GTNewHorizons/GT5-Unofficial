@@ -7,10 +7,11 @@ import gregtech.api.enums.GTValues;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
 
-public class FluidCannerRecipes implements Runnable {
+public final class FluidCannerRecipes {
 
-    @Override
-    public void run() {
+    private FluidCannerRecipes() {}
+
+    public static void load() {
         GTValues.RA.stdBuilder()
             .itemInputs(ItemList.Battery_Hull_LV.get(1))
             .itemOutputs(ItemList.IC2_ReBattery.get(1))

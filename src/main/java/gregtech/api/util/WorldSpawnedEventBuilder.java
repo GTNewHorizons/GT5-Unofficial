@@ -10,7 +10,7 @@ import net.minecraft.util.Vec3;
 import net.minecraft.world.World;
 
 @SuppressWarnings("unused")
-public abstract class WorldSpawnedEventBuilder<This extends WorldSpawnedEventBuilder<This>> implements Runnable {
+public abstract class WorldSpawnedEventBuilder<This extends WorldSpawnedEventBuilder<This>> {
 
     private static final String ILLEGAL_STATE_STR1 = "Position, identifier and world must be set";
     /* Variables */
@@ -31,6 +31,8 @@ public abstract class WorldSpawnedEventBuilder<This extends WorldSpawnedEventBui
     /* Methods */
 
     protected abstract This getThis();
+
+    public abstract void spawn();
 
     public void times(int times, Consumer<? super This> action) {
         Objects.requireNonNull(action);
@@ -175,7 +177,7 @@ public abstract class WorldSpawnedEventBuilder<This extends WorldSpawnedEventBui
         }
 
         @Override
-        public void run() {
+        public void spawn() {
             if (getPosition() == null || getIdentifier() == null || getMotion() == null || getWorld() == null)
                 throw new IllegalStateException("Position, identifier, motion and world must be set");
 
@@ -199,7 +201,7 @@ public abstract class WorldSpawnedEventBuilder<This extends WorldSpawnedEventBui
         }
 
         @Override
-        public void run() {
+        public void spawn() {
             if (getPosition() == null || getIdentifier() == null || getWorld() == null)
                 throw new IllegalStateException(ILLEGAL_STATE_STR1);
 
@@ -233,7 +235,7 @@ public abstract class WorldSpawnedEventBuilder<This extends WorldSpawnedEventBui
         }
 
         @Override
-        public void run() {
+        public void spawn() {
             if (getPosition() == null || getIdentifier() == null || getWorld() == null)
                 throw new IllegalStateException(ILLEGAL_STATE_STR1);
 
@@ -260,7 +262,7 @@ public abstract class WorldSpawnedEventBuilder<This extends WorldSpawnedEventBui
         }
 
         @Override
-        public void run() {
+        public void spawn() {
             if (getPosition() == null || getIdentifier() == null || getWorld() == null)
                 throw new IllegalStateException(ILLEGAL_STATE_STR1);
 
@@ -311,7 +313,7 @@ public abstract class WorldSpawnedEventBuilder<This extends WorldSpawnedEventBui
         }
 
         @Override
-        public void run() {
+        public void spawn() {
             if (getPosition() == null || getWorld() == null)
                 throw new IllegalStateException("Position and world must be set");
 
@@ -359,7 +361,7 @@ public abstract class WorldSpawnedEventBuilder<This extends WorldSpawnedEventBui
         }
 
         @Override
-        public void run() {
+        public void spawn() {
             if (getEntityPlayer() == null || getPosition() == null || getWorld() == null)
                 throw new IllegalStateException("EntityPlayer, position and world must be set");
 
@@ -417,7 +419,7 @@ public abstract class WorldSpawnedEventBuilder<This extends WorldSpawnedEventBui
         }
 
         @Override
-        public void run() {
+        public void spawn() {
             if (getWorld() == null || getIdentifier() == null || getEntity() == null)
                 throw new IllegalStateException("World, Identifier and entity must be set!");
 
@@ -480,7 +482,7 @@ public abstract class WorldSpawnedEventBuilder<This extends WorldSpawnedEventBui
         }
 
         @Override
-        public void run() {
+        public void spawn() {
             if (getWorld() == null || getIdentifier() == null || getEntityPlayer() == null)
                 throw new IllegalStateException("World, Identifier and EntityPlayer must be set!");
 

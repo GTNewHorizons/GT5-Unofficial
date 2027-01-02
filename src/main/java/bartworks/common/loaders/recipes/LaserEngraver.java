@@ -10,10 +10,11 @@ import gregtech.api.enums.GTValues;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.TierEU;
 
-public class LaserEngraver implements Runnable {
+public final class LaserEngraver {
 
-    @Override
-    public void run() {
+    private LaserEngraver() {}
+
+    public static void load() {
 
         GTValues.RA.stdBuilder()
             .itemInputs(new ItemStack(Items.emerald))

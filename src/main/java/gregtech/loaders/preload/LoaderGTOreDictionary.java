@@ -24,10 +24,11 @@ import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTOreDictUnificator;
 import gregtech.api.util.GTUtility;
 
-public class LoaderGTOreDictionary implements Runnable {
+public final class LoaderGTOreDictionary {
 
-    @Override
-    public void run() {
+    private LoaderGTOreDictionary() {}
+
+    public static void load() {
         GT_FML_LOGGER.debug("GTMod: Register OreDict Entries of Non-GT-Items.");
         GTOreDictUnificator.set(OrePrefixes.cell, Materials.Empty, ItemList.Cell_Empty.get(1L));
         GTOreDictUnificator.set(OrePrefixes.cell, Materials.Lava, ItemList.Cell_Lava.get(1L));

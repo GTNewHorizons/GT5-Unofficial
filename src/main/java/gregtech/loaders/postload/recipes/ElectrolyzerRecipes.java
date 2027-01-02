@@ -20,10 +20,11 @@ import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTOreDictUnificator;
 
 @SuppressWarnings({ "PointlessArithmeticExpression" })
-public class ElectrolyzerRecipes implements Runnable {
+public final class ElectrolyzerRecipes {
 
-    @Override
-    public void run() {
+    private ElectrolyzerRecipes() {}
+
+    public static void load() {
         // H2O = 2H + O
 
         GTValues.RA.stdBuilder()

@@ -63,22 +63,23 @@ import gtPlusPlus.core.material.MaterialsElements;
 import tectech.thing.CustomItemList;
 
 @SuppressWarnings({ "PointlessArithmeticExpression" })
-public class AssemblerRecipes implements Runnable {
+public final class AssemblerRecipes {
 
-    @Override
-    public void run() {
+    private AssemblerRecipes() {}
 
-        this.withBartWorks();
-        this.withGalacticraftMars();
-        this.withRailcraft();
-        this.withGTNHLanthAndGTPP();
-        this.loadInputBusesRecipes();
-        this.loadInputHatchesRecipes();
-        this.loadOutputBusesRecipes();
-        this.loadOutputHatchesRecipes();
-        this.loadWirelessEnergyRecipes();
-        this.withIC2NuclearControl();
-        this.withBEC();
+    public static void load() {
+
+        withBartWorks();
+        withGalacticraftMars();
+        withRailcraft();
+        withGTNHLanthAndGTPP();
+        loadInputBusesRecipes();
+        loadInputHatchesRecipes();
+        loadOutputBusesRecipes();
+        loadOutputHatchesRecipes();
+        loadWirelessEnergyRecipes();
+        withIC2NuclearControl();
+        withBEC();
 
         {
             GTValues.RA.stdBuilder()
@@ -3586,7 +3587,7 @@ public class AssemblerRecipes implements Runnable {
     /**
      * Adds recipes for input buses from ULV to UHV
      */
-    public void loadInputBusesRecipes() {
+    public static void loadInputBusesRecipes() {
         // ULV input bus
         {
             GTValues.RA.stdBuilder()
@@ -3866,7 +3867,7 @@ public class AssemblerRecipes implements Runnable {
     /**
      * Adds recipes for output buses from ULV to UHV
      */
-    public void loadOutputBusesRecipes() {
+    public static void loadOutputBusesRecipes() {
 
         /*
          * those early exits prevents further hatches recipes from being registered, but it's probably fine, as that
@@ -4229,7 +4230,7 @@ public class AssemblerRecipes implements Runnable {
     /**
      * Adds recipes for input hatches from ULV to UHV
      */
-    public void loadInputHatchesRecipes() {
+    public static void loadInputHatchesRecipes() {
         // ULV input hatch
         {
             GTValues.RA.stdBuilder()
@@ -4522,7 +4523,7 @@ public class AssemblerRecipes implements Runnable {
     /**
      * Adds recipes for output hatches from ULV to UHV
      */
-    public void loadOutputHatchesRecipes() {
+    public static void loadOutputHatchesRecipes() {
         // ULV output hatch
         {
             GTValues.RA.stdBuilder()
@@ -5099,7 +5100,7 @@ public class AssemblerRecipes implements Runnable {
     /**
      * BEC block assembler recipes.
      */
-    private void withBEC() {
+    private static void withBEC() {
         // Conduit
         GTValues.RA.stdBuilder()
             .itemInputs(CustomItemList.LASERpipe.get(1), ItemList.Naquarite_Universal_Insulator_Foil.get(4))
@@ -5121,7 +5122,7 @@ public class AssemblerRecipes implements Runnable {
     /**
      * Load all Railcraft recipes for GT Machines
      */
-    private void withRailcraft() {
+    private static void withRailcraft() {
         if (!Railcraft.isModLoaded()) return;
 
         GTValues.RA.stdBuilder()
@@ -7111,7 +7112,7 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
     }
 
-    public void withBartWorks() {
+    public static void withBartWorks() {
 
         GTValues.RA.stdBuilder()
             .itemInputs(
@@ -7124,7 +7125,7 @@ public class AssemblerRecipes implements Runnable {
 
     }
 
-    public void withGalacticraftMars() {
+    public static void withGalacticraftMars() {
         if (!GalacticraftMars.isModLoaded()) {
             return;
         }
@@ -7164,7 +7165,7 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
     }
 
-    public void withGTNHLanthAndGTPP() {
+    public static void withGTNHLanthAndGTPP() {
 
         GTValues.RA.stdBuilder()
             .itemInputs(
@@ -7184,7 +7185,7 @@ public class AssemblerRecipes implements Runnable {
             .addTo(assemblerRecipes);
     }
 
-    public void withIC2NuclearControl() {
+    public static void withIC2NuclearControl() {
         if (!IC2NuclearControl.isModLoaded()) { // Card recycling recipes
             return;
         }
@@ -7328,7 +7329,7 @@ public class AssemblerRecipes implements Runnable {
      * ULV - UV wireless energy hatches
      * {@link tectech.loader.recipe.ResearchStationAssemblyLine#addWirelessEnergyRecipes()} for UHV+
      */
-    private void loadWirelessEnergyRecipes() {
+    private static void loadWirelessEnergyRecipes() {
         ItemStack[] hatchBase = { ItemList.Hatch_Energy_ULV.get(1), ItemList.Hatch_Energy_LV.get(1),
             ItemList.Hatch_Energy_MV.get(1), ItemList.Hatch_Energy_HV.get(1), ItemList.Hatch_Energy_EV.get(1),
             ItemList.Hatch_Energy_IV.get(1), ItemList.Hatch_Energy_LuV.get(1), ItemList.Hatch_Energy_ZPM.get(1),

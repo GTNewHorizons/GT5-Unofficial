@@ -12,10 +12,11 @@ import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.TierEU;
 
-public class Pulverizer implements Runnable {
+public final class Pulverizer {
 
-    @Override
-    public void run() {
+    private Pulverizer() {}
+
+    public static void load() {
 
         GTValues.RA.stdBuilder()
             .itemInputs(new ItemStack(ItemRegistry.bw_glasses[0], 1, 1))

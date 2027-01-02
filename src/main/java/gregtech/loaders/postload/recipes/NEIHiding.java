@@ -6,10 +6,11 @@ import static gregtech.api.enums.Mods.NotEnoughItems;
 import codechicken.nei.api.API;
 import gregtech.api.enums.ItemList;
 
-public class NEIHiding implements Runnable {
+public final class NEIHiding {
 
-    @Override
-    public void run() {
+    private NEIHiding() {}
+
+    public static void load() {
         if (!NotEnoughItems.isModLoaded() || !Forestry.isModLoaded()) {
             return;
         }

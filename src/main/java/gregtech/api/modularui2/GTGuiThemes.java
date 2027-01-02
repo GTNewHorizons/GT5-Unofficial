@@ -172,6 +172,8 @@ public final class GTGuiThemes {
 
     public static final GTGuiTheme TECTECH_STANDARD = GTGuiTheme.builder("tectech:standard")
         .parent(STANDARD)
+        .customTextColor(GTWidgetThemes.TRANSFORMER_HISTORY_TITLE.getFullName(), 0x555555)
+        .customTextColor(GTWidgetThemes.TRANSFORMER_HISTORY_TEXT.getFullName(), 0xAAAAAA)
         .themedTexture(GTWidgetThemes.PICTURE_LOGO.getFullName(), GTTextureIds.PICTURE_TECTECH_LOGO)
         .themedTexture(GTWidgetThemes.BACKGROUND_TERMINAL.getFullName(), GTTextureIds.BACKGROUND_TERMINAL_TECTECH)
         .build();

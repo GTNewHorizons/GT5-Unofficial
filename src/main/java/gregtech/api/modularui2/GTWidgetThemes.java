@@ -63,6 +63,17 @@ public final class GTWidgetThemes {
         .defaultHoverTheme(null)
         .register();
 
+    public static final WidgetThemeKey<WidgetTheme> TRANSFORMER_HISTORY_TITLE = themeApi
+        .widgetThemeKeyBuilder("transformerHistoryTitle", WidgetTheme.class)
+        .defaultTheme(new WidgetTheme(0, 0, null, Color.WHITE.main, 0x555555, false, 0))
+        .defaultHoverTheme(null)
+        .register();
+    public static final WidgetThemeKey<WidgetTheme> TRANSFORMER_HISTORY_TEXT = themeApi
+        .widgetThemeKeyBuilder("transformerHistoryText", WidgetTheme.class)
+        .defaultTheme(new WidgetTheme(0, 0, null, Color.WHITE.main, 0xAAAAAA, false, 0))
+        .defaultHoverTheme(null)
+        .register();
+
     public static WidgetThemeKey<WidgetTheme> BACKGROUND_POPUP = registerThemedTexture("backgroundPopup");
     public static WidgetThemeKey<WidgetTheme> BACKGROUND_TITLE = registerThemedTexture("backgroundTitle");
     public static WidgetThemeKey<WidgetTheme> BACKGROUND_COLOR_SWATCH = registerThemedTexture("backgroundColorSwatch");

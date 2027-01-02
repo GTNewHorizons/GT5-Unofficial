@@ -45,7 +45,9 @@ import gtPlusPlus.xmod.gregtech.api.enums.GregtechItemList;
 import kekztech.common.TileEntities;
 import kekztech.util.Util;
 
-public class MTERecipeLoader implements Runnable {
+public final class MTERecipeLoader {
+
+    private MTERecipeLoader() {}
 
     private static final String aTextPlate = "PPP";
     private static final String aTextPlateWrench = "PwP";
@@ -4248,8 +4250,7 @@ public class MTERecipeLoader implements Runnable {
         GTModHandler.addCraftingRecipe(ItemList.Sofc_Mk2.get(1), mk2_recipe);
     }
 
-    @Override
-    public void run() {
+    public static void load() {
         registerShapelessCraftingRecipes();
         registerShapedCraftingRecipes();
         GT_FML_LOGGER.debug("GTMod: Recipes for MetaTileEntities.");

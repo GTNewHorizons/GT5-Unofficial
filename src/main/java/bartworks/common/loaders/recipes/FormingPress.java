@@ -10,10 +10,11 @@ import gregtech.api.enums.GTValues;
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.TierEU;
 
-public class FormingPress implements Runnable {
+public final class FormingPress {
 
-    @Override
-    public void run() {
+    private FormingPress() {}
+
+    public static void load() {
         GTValues.RA.stdBuilder()
             .itemInputs(
                 new ItemStack(MTEThoriumHighTempReactor.THTRMaterials.aTHTR_Materials),

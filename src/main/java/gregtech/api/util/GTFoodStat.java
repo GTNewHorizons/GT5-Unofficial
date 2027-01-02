@@ -83,7 +83,7 @@ public class GTFoodStat implements IFoodStat {
             .setPitch(aPlayer.worldObj.rand.nextFloat() * 0.1F + 0.9F)
             .setEntity(aPlayer)
             .setWorld(aPlayer.worldObj)
-            .run();
+            .spawn();
 
         if (!aPlayer.worldObj.isRemote) {
             if (mMilk) {
@@ -107,7 +107,7 @@ public class GTFoodStat implements IFoodStat {
                     .setPosition(aPlayer.posX, aPlayer.posY, aPlayer.posZ)
                     .setEntity(aPlayer)
                     .setWorld(aPlayer.worldObj)
-                    .run();
+                    .spawn();
                 if (dealDamage) {
                     aPlayer.attackEntityFrom(GTDamageSources.getExplodingDamage(), Float.MAX_VALUE);
                 }

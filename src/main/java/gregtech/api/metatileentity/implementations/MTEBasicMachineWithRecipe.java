@@ -409,7 +409,7 @@ public class MTEBasicMachineWithRecipe extends MTEBasicMachine {
                                 aBaseMetaTileEntity.getYCoord() + 0.9F + XSTR_INSTANCE.nextFloat() * 0.2F,
                                 aBaseMetaTileEntity.getZCoord() + 0.8F - XSTR_INSTANCE.nextFloat() * 0.6F)
                             .setWorld(aBaseMetaTileEntity.getWorld())
-                            .run();
+                            .spawn();
                     }
                 }
                 default -> {}
@@ -475,7 +475,7 @@ public class MTEBasicMachineWithRecipe extends MTEBasicMachine {
                             .setPosition(x, y, z)
                             .setWorld(getBaseMetaTileEntity().getWorld());
                         particleEventBuilder.setIdentifier(ParticleFX.LAVA)
-                            .run();
+                            .spawn();
                     }
                 }
             }

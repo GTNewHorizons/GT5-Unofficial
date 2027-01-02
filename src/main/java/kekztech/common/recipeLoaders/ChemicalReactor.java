@@ -9,10 +9,11 @@ import gregtech.api.enums.TierEU;
 import kekztech.Items;
 import kekztech.common.items.MetaItemCraftingComponent;
 
-public class ChemicalReactor implements Runnable {
+public final class ChemicalReactor {
 
-    @Override
-    public void run() {
+    private ChemicalReactor() {}
+
+    public static void load() {
         final MetaItemCraftingComponent craftingItem = MetaItemCraftingComponent.getInstance();
 
         // Ceria Dust

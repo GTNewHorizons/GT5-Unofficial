@@ -34,10 +34,10 @@ public enum BehaviorName {
     HoloInventory(EnumRarity.uncommon),
     Terrasteel(EnumRarity.uncommon),
     Soulbound(EnumRarity.common),
+    AutoFeeder(EnumRarity.uncommon),
     Levitation(EnumRarity.epic),
     Cloak(EnumRarity.uncommon),
     Magnet(EnumRarity.uncommon)
-
     //
     ;
 

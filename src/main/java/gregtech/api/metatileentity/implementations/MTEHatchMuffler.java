@@ -163,7 +163,7 @@ public class MTEHatchMuffler extends MTEHatch {
                     xPos + ran1 * 0.5F,
                     yPos + XSTR_INSTANCE.nextFloat() * 0.5F,
                     zPos + XSTR_INSTANCE.nextFloat() * 0.5F)
-                .run();
+                .spawn();
         }
         if (chk2) {
             events
@@ -171,7 +171,7 @@ public class MTEHatchMuffler extends MTEHatch {
                     xPos + ran2 * 0.5F,
                     yPos + XSTR_INSTANCE.nextFloat() * 0.5F,
                     zPos + XSTR_INSTANCE.nextFloat() * 0.5F)
-                .run();
+                .spawn();
         }
         if (chk3) {
             events
@@ -179,7 +179,7 @@ public class MTEHatchMuffler extends MTEHatch {
                     xPos + ran3 * 0.5F,
                     yPos + XSTR_INSTANCE.nextFloat() * 0.5F,
                     zPos + XSTR_INSTANCE.nextFloat() * 0.5F)
-                .run();
+                .spawn();
         }
     }
 
