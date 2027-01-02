@@ -7,6 +7,7 @@ import static gregtech.api.enums.GTValues.NF;
 import static gregtech.api.enums.GTValues.NI;
 import static gregtech.api.enums.GTValues.V;
 import static gregtech.api.enums.Mods.AE2FluidCraft;
+import static gregtech.api.enums.Mods.Avaritia;
 import static gregtech.api.enums.Mods.Botania;
 import static gregtech.api.enums.Mods.ExtraBees;
 import static gregtech.api.enums.Mods.ExtraUtilities;
@@ -1355,35 +1356,28 @@ public class ItemComb extends Item implements IGT_ItemWithMaterialRenderer, IIte
                 GTBees.combs.getStackForType(CombType.TERRASTEEL, 4),
                 GTOreDictUnificator.get(OrePrefixes.ingot, Materials.Terrasteel, 1))
             .itemOutputs(GTOreDictUnificator.get(OrePrefixes.nugget, Materials.Terrasteel, 1))
-            .fluidInputs(Materials.ElvenElementium.getMolten(4 * INGOTS))
+            .fluidInputs(Materials.ElvenElementium.getMolten(1 * INGOTS))
             .outputChances(50 * 100)
             .fluidOutputs(Materials.Terrasteel.getMolten(1 * INGOTS))
             .duration(33 * SECONDS)
             .eut(TierEU.RECIPE_EV)
             .addTo(GTRecipeConstants.UniversalChemical);
 
-        // Gaia -> Gaia Spirit LCR w/Elementium
+        // Gaia -> Gaia LCR
         GTValues.RA.stdBuilder()
             .itemInputs(
-                GTBees.combs.getStackForType(CombType.GAIASPIRIT, 4),
-                new ItemStack(ModItems.manaResource, 4, 8),
-                new ItemStack(ModItems.dice, 1))
-            .itemOutputs(new ItemStack(ModItems.manaResource, 4, 5))
-            .fluidInputs(Materials.ElvenElementium.getMolten(4 * INGOTS))
+                new ItemStack(ModItems.dice, 0),
+                GTBees.combs.getStackForType(CombType.GAIASPIRIT, 8),
+                new ItemStack(ModItems.manaResource, 8, 8),
+                GTModHandler.getModItem(Avaritia.ID, "Resource", 1L, 5),
+                new ItemStack(ModItems.laputaShard, 1))
+            .itemOutputs(
+                new ItemStack(ModItems.manaResource, 8, 5),
+                new ItemStack(ModItems.manaResource, 16, 5),
+                new ItemStack(ModItems.manaResource, 32, 5))
+            .outputChances(75_00, 50_00, 25_00)
             .duration(33 * SECONDS)
-            .eut(TierEU.RECIPE_LuV)
-            .addTo(multiblockChemicalReactorRecipes);
-
-        // Gaia -> Gaia Spirit LCR w/Terrasteel
-        GTValues.RA.stdBuilder()
-            .itemInputs(
-                GTBees.combs.getStackForType(CombType.GAIASPIRIT, 4),
-                new ItemStack(ModItems.manaResource, 4, 8),
-                new ItemStack(ModItems.dice, 1))
-            .itemOutputs(new ItemStack(ModItems.manaResource, 6, 5))
-            .fluidInputs(Materials.Terrasteel.getMolten(2 * INGOTS))
-            .duration(33 * SECONDS)
-            .eut(TierEU.RECIPE_LuV)
+            .eut(TierEU.RECIPE_UV)
             .addTo(multiblockChemicalReactorRecipes);
 
         // MMM -> Mana Fly
