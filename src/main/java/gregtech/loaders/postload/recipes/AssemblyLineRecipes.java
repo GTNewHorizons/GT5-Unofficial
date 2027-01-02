@@ -941,6 +941,8 @@ public final class AssemblyLineRecipes {
 
             // mkII
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assemblyLine/fusion_controller_2")
                 .metadata(RESEARCH_ITEM, GTOreDictUnificator.get(OrePrefixes.block, Materials.Europium, 1))
                 .metadata(SCANNING, new Scanning(2 * MINUTES, TierEU.RECIPE_LuV))
                 .itemInputs(
@@ -963,6 +965,8 @@ public final class AssemblyLineRecipes {
 
             // mkIII
             GTValues.RA.stdBuilder()
+                .modifiedByVariant(RecursionSquared)
+                .recipeID("assemblyLine/fusion_controller_3")
                 .metadata(RESEARCH_ITEM, GTOreDictUnificator.get(OrePrefixes.block, Materials.Americium, 1))
                 .metadata(SCANNING, new Scanning(2 * MINUTES, TierEU.RECIPE_ZPM))
                 .itemInputs(

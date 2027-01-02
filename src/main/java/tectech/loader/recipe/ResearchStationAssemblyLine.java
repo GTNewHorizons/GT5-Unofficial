@@ -885,7 +885,9 @@ public final class ResearchStationAssemblyLine {
                 MaterialsElements.STANDALONE.ASTRAL_TITANIUM.getFluidStack(1 * STACKS), },
             GregtechItemList.FusionComputer_UV2.get(1),
             6000,
-            (int) TierEU.RECIPE_UHV);
+            (int) TierEU.RECIPE_UHV,
+            "assemblyLine/fusion_controller_4",
+            RecursionSquared);
 
         // MK4 Coils
         TTRecipeAdder.addResearchableAssemblylineRecipe(
@@ -949,7 +951,9 @@ public final class ResearchStationAssemblyLine {
                 MaterialsElements.STANDALONE.DRAGON_METAL.getFluidStack(1 * STACKS) },
             GregtechItemList.FusionComputer_UV3.get(1),
             6000,
-            (int) TierEU.RECIPE_UEV);
+            (int) TierEU.RECIPE_UEV,
+            "assemblyLine/fusion_controller_5",
+            RecursionSquared);
 
         // MK5 Coils
         TTRecipeAdder.addResearchableAssemblylineRecipe(
