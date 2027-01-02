@@ -151,8 +151,7 @@ public class IndustrialThaumatoriumRecipes {
         CRUCIBLE_RECIPES.clear();
         ItemStack aspectItem = null;
         if (Mods.AspectRecipeIndex.isModLoaded()) {
-            aspectItem = GTModHandler.getModItem(Mods.AspectRecipeIndex.ID, "itemAspect", 1);
-            if (aspectItem == null) aspectItem = GTModHandler.getModItem(Mods.AspectRecipeIndex.ID, "aspect", 1);
+            aspectItem = GTModHandler.getModItem(Mods.AspectRecipeIndex.ID, "aspect", 1);
         }
 
         for (Object obj : ThaumcraftApi.getCraftingRecipes()) {
