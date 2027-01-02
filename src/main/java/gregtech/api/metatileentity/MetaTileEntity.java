@@ -578,6 +578,11 @@ public abstract class MetaTileEntity extends CommonMetaTileEntity
         markDirty();
     }
 
+    /** @return true when this slot must reject item insertion and extraction */
+    public boolean isSlotLocked(int slot) {
+        return false;
+    }
+
     /**
      * Implement {@link #fill(ForgeDirection, FluidStack, boolean)} instead.
      */

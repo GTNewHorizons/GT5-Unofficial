@@ -2092,7 +2092,59 @@ public enum MetaTileEntityIDs {
     Hatch_Air_Intake_Atmospheric(32765),
     GT_Framer_LV(32050),
     GT_Framer_MV(32051),
-    GT_Framer_HV(32052);
+    GT_Framer_HV(32052),
+
+    // Voidcraft uses the free id gap after the GT_Framer block. Ids must stay <= 32765 because
+    // GregTechAPI.METATILEENTITIES has Short.MAX_VALUE - 1 entries. An id of 32766 or higher throws
+    // ArrayIndexOutOfBoundsException in CommonMetaTileEntity. Runtime wire and cable registration uses ids from 32737
+    // through 32760. WireLumiium starts at 32737 and WireSignalium starts at 32749 in CrackRecipeAdder.registerWire.
+    VoidcraftAssembler(32053),
+    VoidcraftGateway(32054),
+    VoidcraftStorageBay(32055),
+    VoidcraftExtractor(32056),
+    UnstableSolarSystem(32057),
+    // Each Voidcraft component has one machine-block MTE in catalog order. Only the controller and frame are placeable
+    // parts. The remaining entries provide cover-only functions for legacy in-flight ship rendering.
+    VoidcraftComponent_Controller(32058),
+    VoidcraftComponent_Engine(32059),
+    VoidcraftComponent_Frame(32060),
+    VoidcraftComponent_CargoBay(32061),
+    VoidcraftComponent_MiningCentre(32062),
+    VoidcraftComponent_StarlifterArray(32063),
+    VoidcraftComponent_SpacetimeScanner(32064),
+    VoidcraftComponent_ConstructionArm(32065),
+    VoidcraftComponent_Reactor(32066),
+    // The Voidbase Assembler has a 15x15x15 scan volume for station blueprints.
+    VoidbaseAssembler(32067),
+    // Meta 10 reserves the cover-only solar panel entry without an MTE. The Voidbase Assembler takes slot 32067 for
+    // meta 9. The repair bay is cover-only too, so this reservation does not register a conflicting MTE.
+    VoidcraftComponent_SolarPanel(32068),
+    // Multiblock components use one machine-block MTE per catalog entry. The renderer contract uses id 32058 plus the
+    // catalog meta for each entry. The Mining Array has a controller and two casing blocks.
+    VoidcraftMiningArrayController(32069),
+    VoidcraftMiningArrayCasing(32070),
+    VoidcraftMiningArrayPanel(32071),
+    // Meta 14 reserves the cover-only Cargo Drone Bay entry without an MTE. The Satellite Rail Launcher is a station
+    // multiblock with a 7x7x12 structure. The launcher has a controller and two casing blocks.
+    VoidcraftSatelliteLauncherController(32073),
+    VoidcraftSatelliteLauncherCasing(32074),
+    VoidcraftSatelliteLauncherPanel(32075),
+    // Frame tiers Mk II and Mk III are placeable full blocks. Frame tier ids are 32058 plus catalog metas 18 and 19.
+    VoidcraftComponent_Frame2(32076),
+    VoidcraftComponent_Frame3(32077),
+    // Meta 20 reserves the unused fourth frame tier slot without an MTE.
+    VoidcraftComponent_Reserved20(32078),
+    // World-only structures are the Stellar Injector, Continuum Stabilizer, and Stellar Lens. The station-only
+    // Stabilization Matrix uses the same controller and casing pattern. Structure ids are 32058 plus catalog metas 27
+    // through 34.
+    VoidcraftStellarInjector(32085),
+    VoidcraftStellarInjectorCasing(32086),
+    VoidcraftContinuumStabilizer(32087),
+    VoidcraftContinuumStabilizerCasing(32088),
+    VoidcraftStellarLens(32089),
+    VoidcraftStellarLensCasing(32090),
+    VoidcraftStabilizationMatrix(32091),
+    VoidcraftStabilizationMatrixCasing(32092);
 
     public final int ID;
 

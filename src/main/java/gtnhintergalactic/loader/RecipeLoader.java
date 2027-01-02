@@ -20,5 +20,6 @@ public final class RecipeLoader {
         SpaceMiningRecipes.addAsteroids();
         SpacePumpingRecipes.addPumpingRecipes();
         GasSiphonRecipes.addPumpingRecipes();
+
     }
 }

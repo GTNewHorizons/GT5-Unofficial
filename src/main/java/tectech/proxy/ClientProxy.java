@@ -12,6 +12,7 @@ import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.ChatComponentText;
 import net.minecraft.world.World;
 import net.minecraftforge.client.MinecraftForgeClient;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import com.gtnewhorizon.structurelib.entity.fx.WeightlessParticleFX;
@@ -22,9 +23,11 @@ import cpw.mods.fml.client.registry.RenderingRegistry;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.common.render.RenderInit;
 import tectech.Reference;
+import tectech.client.USSStarFX;
 import tectech.rendering.EOH.EOHRenderingUtils;
 import tectech.rendering.EOH.EOHTileEntitySR;
 import tectech.rendering.EOH.ItemRenderEOH;
+import tectech.rendering.EOH.USSStarRenderer;
 import tectech.thing.block.BlockGodforgeGlass;
 import tectech.thing.block.BlockQuantumGlass;
 import tectech.thing.block.RenderDoubleSidedGlass;
@@ -32,6 +35,13 @@ import tectech.thing.block.RenderForgeOfGods;
 import tectech.thing.block.TileEntityEyeOfHarmony;
 import tectech.thing.block.TileEntityForgeOfGods;
 import tectech.thing.item.ItemRenderForgeOfGods;
+import tectech.voidcraft.item.ItemVoidbaseBlueprint;
+import tectech.voidcraft.item.ItemVoidcraft;
+import tectech.voidcraft.render.RenderVoidcraftAssembler;
+import tectech.voidcraft.render.RenderVoidcraftBlueprintItem;
+import tectech.voidcraft.render.RenderVoidcraftShip;
+import tectech.voidcraft.render.TileEntityVoidcraftShip;
+import tectech.voidcraft.render.VoidcraftShaders;
 
 public class ClientProxy extends CommonProxy {
 
@@ -43,6 +53,23 @@ public class ClientProxy extends CommonProxy {
         MinecraftForgeClient.registerItemRenderer(Item.getItemFromBlock(eyeOfHarmonyRenderBlock), new ItemRenderEOH());
         ClientRegistry.bindTileEntitySpecialRenderer(TileEntityEyeOfHarmony.class, new EOHTileEntitySR());
 
+        ClientRegistry.bindTileEntitySpecialRenderer(TileEntityVoidcraftShip.class, new RenderVoidcraftShip());
+        // Beam rendering runs in the world-last pass after the EoH space shell writes depth. The tile-entity pass fills
+        // the queue. The world-last handler drains the queue once per frame.
+        MinecraftForge.EVENT_BUS.register(new RenderVoidcraftShip.BeamWorldLastRenderer());
+        // Assembler scan effects use the same world-last pass as the fleet beams.
+        MinecraftForge.EVENT_BUS.register(new RenderVoidcraftAssembler());
+        // Gateway openings use the same world-last pass.
+        MinecraftForge.EVENT_BUS.register(new tectech.voidcraft.render.RenderGatewayPortal());
+        // Supernova and hypernova sparks emit from the client tick. The EoH tile renderer reports which stars are
+        // mid-show.
+        MinecraftForge.EVENT_BUS.register(new USSStarFX());
+
+        // Blueprint items render 3D craft models in inventory, hand, and dropped form.
+        MinecraftForgeClient.registerItemRenderer(ItemVoidcraft.INSTANCE, new RenderVoidcraftBlueprintItem(false));
+        MinecraftForgeClient
+            .registerItemRenderer(ItemVoidbaseBlueprint.INSTANCE, new RenderVoidcraftBlueprintItem(true));
+
         RenderingRegistry.registerBlockHandler(
             new RenderDoubleSidedGlass(() -> BlockGodforgeGlass.Icon, BlockGodforgeGlass.renderID));
 
@@ -52,6 +79,11 @@ public class ClientProxy extends CommonProxy {
 
         RenderInit.onAtlasStitched(RenderForgeOfGods::reload);
         RenderInit.onResourceReload(EOHRenderingUtils::reloadShaders);
+        // Shaded USS stars fall back to the legacy look when their shaders are absent.
+        RenderInit.onResourceReload(USSStarRenderer::reload);
+        // `VoidcraftShaders.reload()` rebakes shaders on resource reload. The reload releases the model cache and baked
+        // VAOs.
+        RenderInit.onResourceReload(VoidcraftShaders::reload);
     }
 
     @Override

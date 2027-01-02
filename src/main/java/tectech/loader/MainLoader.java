@@ -34,6 +34,10 @@ public final class MainLoader {
         ThingsLoader.load();
         LOGGER.info("Block/Item Init Done");
 
+        // load the Voidcraft components and ship item
+        tectech.voidcraft.loader.VoidcraftLoader.preLoad();
+        LOGGER.info("Voidcraft Things Init Done");
+
         ProgressManager.pop(progressBarPreload);
     }
 
@@ -43,6 +47,10 @@ public final class MainLoader {
         progressBarLoad.step("Machine Things");
         MachineLoader.load();
         LOGGER.info("Machine Init Done");
+
+        // load the Voidcraft assembler multiblock
+        tectech.voidcraft.loader.VoidcraftLoader.load();
+        LOGGER.info("Voidcraft Machine Init Done");
 
         progressBarLoad.step("Cover Things");
         CoverLoader.load();
@@ -66,6 +74,10 @@ public final class MainLoader {
     public static void postLoad() {
         BaseRecipeLoader.load();
         TecTech.LOGGER.info("Recipe Init Done");
+
+        // load the Voidcraft fuel fluids after the BartWorks Werkstoff fluids
+        tectech.voidcraft.loader.VoidcraftLoader.postLoad();
+        TecTech.LOGGER.info("Voidcraft Post-Init Done");
     }
 
     public static void onLoadCompleted() {

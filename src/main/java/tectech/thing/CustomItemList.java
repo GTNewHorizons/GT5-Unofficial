@@ -305,6 +305,11 @@ public enum CustomItemList implements IItemContainer {
     Machine_Multi_Decay,
     Machine_Multi_Annihilation,
     Machine_Multi_EyeOfHarmony,
+    Machine_Multi_UnstableSolarSystem,
+    Machine_Multi_VoidcraftAssembler,
+    Machine_Multi_VoidbaseAssembler,
+    Machine_Multi_VoidcraftGateway,
+    Machine_Multi_VoidcraftStorageBay,
     Machine_Multi_ForgeOfGods,
     Machine_Multi_SmeltingModule,
     Machine_Multi_MoltenModule,
@@ -402,6 +407,42 @@ public enum CustomItemList implements IItemContainer {
     Godforge_GravitonFlowModulatorTier3,
     Godforge_HarmonicPhononTransmissionConduit,
     Godforge_FakeItemQGP,
+
+    // Voidcraft (EoH rework, parallel to the legacy Eye of Harmony)
+    Voidcraft,
+    UssController,
+
+    // the Voidbase Assembler outputs this blueprint item for the gateway blueprint slot
+    VoidbaseBlueprint,
+
+    VoidcraftComponent_Controller,
+    VoidcraftComponent_Frame,
+    VoidcraftComponent_Frame2,
+    VoidcraftComponent_Frame3,
+
+    // GT multiblock MTE IDs for one Mining Array controller and two casing blocks are 32058 plus catalog meta
+    VoidcraftMiningArray_Controller,
+    VoidcraftMiningArray_Casing,
+    VoidcraftMiningArray_Panel,
+
+    // The Satellite Rail Launcher is a 7x7x12 station multiblock with one controller and two casing blocks.
+    VoidcraftSatelliteLauncher_Controller,
+    VoidcraftSatelliteLauncher_Casing,
+    VoidcraftSatelliteLauncher_Panel,
+
+    // The star-infrastructure structures (id = 32058 + catalog meta, 27..34): the world-only Stellar Injector,
+    // Continuum Stabilizer and Stellar Lens + the station-only Stabilization Matrix, controller + one casing each.
+    VoidcraftStellarInjector_Controller,
+    VoidcraftStellarInjector_Casing,
+    VoidcraftContinuumStabilizer_Controller,
+    VoidcraftContinuumStabilizer_Casing,
+    VoidcraftStellarLens_Controller,
+    VoidcraftStellarLens_Casing,
+    VoidcraftStabilizationMatrix_Controller,
+    VoidcraftStabilizationMatrix_Casing,
+
+    // A Power Satellite is an infrastructure payload launched by a Satellite Rail Launcher onto a star's Dyson Swarm.
+    PowerSatellite,
 
     astralArrayFabricator;
 

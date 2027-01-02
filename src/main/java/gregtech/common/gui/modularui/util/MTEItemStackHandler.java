@@ -33,6 +33,22 @@ public class MTEItemStackHandler extends ItemStackHandler {
     }
 
     @Override
+    public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
+        if (mte.isSlotLocked(slot)) {
+            return stack;
+        }
+        return super.insertItem(slot, stack, simulate);
+    }
+
+    @Override
+    public ItemStack extractItem(int slot, int amount, boolean simulate) {
+        if (mte.isSlotLocked(slot)) {
+            return null;
+        }
+        return super.extractItem(slot, amount, simulate);
+    }
+
+    @Override
     protected int getStackLimit(int slot, @Nullable ItemStack stack) {
         return mte.getStackSizeLimit(slot, stack);
     }
