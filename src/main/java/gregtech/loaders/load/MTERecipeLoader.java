@@ -38,6 +38,7 @@ import gregtech.api.enums.Variants;
 import gregtech.api.metatileentity.implementations.MTEBasicMachineWithRecipe;
 import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTOreDictUnificator;
+import gregtech.common.config.Gregtech;
 import gregtech.loaders.postload.PCBFactoryMaterialLoader;
 import gtPlusPlus.core.material.MaterialsAlloy;
 import gtPlusPlus.xmod.gregtech.api.enums.GregtechItemList;
@@ -3111,6 +3112,15 @@ public final class MTERecipeLoader {
             new Object[] { "RPR", aTextWireHull, "CSC", 'M', ItemList.Hull_HV, 'E', ItemList.Electric_Motor_HV, 'P',
                 ItemList.Electric_Piston_HV, 'R', ItemList.Robot_Arm_HV, 'C', OrePrefixes.circuit.get(Materials.HV),
                 'W', OrePrefixes.cableGt04.get(Materials.Gold), 'S', ItemList.Sensor_HV });
+
+        if (!Gregtech.machines.disableQuarryRecipe) {
+            GTModHandler.addCraftingRecipe(
+                ItemList.Machine_Quarry.get(1L),
+                GTModHandler.RecipeBits.BITS,
+                new Object[] { "FCF", "VMV", "EDE", 'F', OrePrefixes.frameGt.get(Materials.Steel), 'C',
+                    OrePrefixes.circuit.get(Materials.LV), 'V', ItemList.Conveyor_Module_LV, 'M', ItemList.Hull_LV, 'E',
+                    ItemList.Electric_Motor_LV, 'D', OrePrefixes.toolHeadDrill.get(Materials.Steel) });
+        }
 
         GTModHandler.addCraftingRecipe(
             ItemList.Machine_Multi_BlastFurnace.get(1L),

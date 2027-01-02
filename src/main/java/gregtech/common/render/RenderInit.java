@@ -45,6 +45,7 @@ public final class RenderInit implements IResourceManagerReloadListener {
         ShaderProfile.init();
 
         onResourceReload(NanoForgeRenderer::reload);
+        onResourceReload(QuarryRenderer::reload);
         onResourceReload(DroneRender::reload);
         onResourceReload(WormholeRenderer::reload);
         onResourceReload(BlackholeRenderer::reload);
