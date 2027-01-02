@@ -237,6 +237,12 @@ public class MTEActiveTransformer extends TTMultiblockBase implements ISurvivalC
     }
 
     @Override
+    public void onMachineBlockUpdate() {
+        // Ignored on purpose: only the slow periodic structure check applies, which leaves time to swap hatches
+        // without interrupting power transfer.
+    }
+
+    @Override
     public void onPostTick(IGregTechTileEntity aBaseMetaTileEntity, long aTick) {
         super.onPostTick(aBaseMetaTileEntity, aTick);
 
