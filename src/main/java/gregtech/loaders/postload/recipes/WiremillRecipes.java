@@ -15,10 +15,11 @@ import gregtech.api.enums.TierEU;
 import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTOreDictUnificator;
 
-public class WiremillRecipes implements Runnable {
+public final class WiremillRecipes {
 
-    @Override
-    public void run() {
+    private WiremillRecipes() {}
+
+    public static void load() {
 
         registerWiremillRecipes(Materials.Graphene, 20 * SECONDS, 2, OrePrefixes.dust, OrePrefixes.stick, 1);
 

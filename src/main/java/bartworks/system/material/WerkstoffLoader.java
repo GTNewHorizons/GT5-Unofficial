@@ -83,7 +83,6 @@ import org.apache.logging.log4j.Level;
 import com.falsepattern.endlessids.config.GeneralConfig;
 import com.google.common.collect.HashBiMap;
 
-import bartworks.API.WerkstoffAdderRegistry;
 import bartworks.MainMod;
 import bartworks.system.material.CircuitGeneration.CircuitPartsItem;
 import bartworks.system.material.processingLoaders.AdditionalRecipes;
@@ -1698,7 +1697,6 @@ public class WerkstoffLoader {
     public static void runInit() {
         MainMod.LOGGER.info("Making Meta Items for BW Materials");
         long timepre = System.nanoTime();
-        WerkstoffAdderRegistry.run();
         addSubTags();
         addItemsForGeneration();
         addBridgeSubTags();

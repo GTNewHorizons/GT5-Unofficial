@@ -1394,7 +1394,7 @@ public class MTEEyeOfHarmony extends TTMultiblockBase implements ISurvivalConstr
     public void onPreTick(IGregTechTileEntity aBaseMetaTileEntity, long aTick) {
         super.onPreTick(aBaseMetaTileEntity, aTick);
 
-        if (aTick == 1) {
+        if (aTick == 1 && aBaseMetaTileEntity.isServerSide()) {
             userUUID = getBaseMetaTileEntity().getOwnerUuid();
             strongCheckOrAddUser(userUUID);
         }

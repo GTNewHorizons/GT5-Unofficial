@@ -112,10 +112,11 @@ import gregtech.common.tileentities.render.RenderingTileEntityLaser;
 import gregtech.common.tileentities.render.RenderingTileEntityNanoForge;
 import gregtech.common.tileentities.render.RenderingTileEntityWormhole;
 
-public class LoaderGTBlockFluid implements Runnable {
+public final class LoaderGTBlockFluid {
 
-    @Override
-    public void run() {
+    private LoaderGTBlockFluid() {}
+
+    public static void load() {
         Materials.Water.mFluid = FluidRegistry.getFluid("water");
         Materials.Ice.mFluid = FluidRegistry.getFluid("water");
         Materials.Lava.mFluid = FluidRegistry.getFluid("lava");

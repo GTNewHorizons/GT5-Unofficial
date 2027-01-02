@@ -9,10 +9,11 @@ import gregtech.api.enums.ItemList;
 import gregtech.api.enums.TierEU;
 import gregtech.common.tileentities.machines.multi.beamcrafting.LHCModule;
 
-public class LargeHadronColliderRecipes implements Runnable {
+public final class LargeHadronColliderRecipes {
 
-    @Override
-    public void run() {
+    private LargeHadronColliderRecipes() {}
+
+    public static void load() {
         GTValues.RA.stdBuilder()
             .itemInputs(ItemList.CMSCasing.get(1))
             .metadata(

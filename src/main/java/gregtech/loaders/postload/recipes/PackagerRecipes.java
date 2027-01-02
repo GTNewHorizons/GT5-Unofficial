@@ -11,10 +11,11 @@ import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.TierEU;
 import gregtech.api.util.GTOreDictUnificator;
 
-public class PackagerRecipes implements Runnable {
+public final class PackagerRecipes {
 
-    @Override
-    public void run() {
+    private PackagerRecipes() {}
+
+    public static void load() {
         GTValues.RA.stdBuilder()
             .itemInputs(
                 ItemList.Tool_Matches.get(16L),
@@ -25,8 +26,8 @@ public class PackagerRecipes implements Runnable {
             .addTo(packagerRecipes);
 
         GTValues.RA.stdBuilder()
-            .itemInputs(ItemList.IC2_Scrap.get(9), ItemList.Schematic_3by3.get(0))
-            .itemOutputs(ItemList.IC2_Scrapbox.get(1))
+            .itemInputs(ItemList.Scrap.get(9), ItemList.Schematic_3by3.get(0))
+            .itemOutputs(ItemList.Scrapbox.get(1))
             .duration(16 * TICKS)
             .eut(1)
             .addTo(packagerRecipes);

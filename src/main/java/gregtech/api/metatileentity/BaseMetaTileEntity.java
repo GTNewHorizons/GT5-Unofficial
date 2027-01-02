@@ -390,7 +390,8 @@ public class BaseMetaTileEntity extends CommonBaseMetaTileEntity implements IAct
      * Updates the average EU I/O
      */
     private void updateAvgEUIO() {
-        ensureAverageEUArrays();
+        // Created by the first EU transfer; most tiles never have one
+        if (mAverageEUInput == null) return;
         if (++mAverageEUInputIndex >= mAverageEUInput.length) {
             mAverageEUInputIndex = 0;
         }
@@ -1507,9 +1508,14 @@ public class BaseMetaTileEntity extends CommonBaseMetaTileEntity implements IAct
         }
 
         if (isClientSide()) {
+            // The server handles these items the same regardless of sneaking, so mirror that here too.
+            if (isAlwaysHandledItem(tCurrentItem)) {
+                return true;
+            }
+
             // Place/configure Cover, sneak can also be: screwdriver, wrench, side cutter, soldering iron
             if (aPlayer.isSneaking()) {
-                return (effectiveSideCover.hasCoverGUI());
+                return effectiveSideCover.hasCoverGUI();
             }
 
             if (!getCoverAtSide(side).isGUIClickable()) return false;
@@ -1704,6 +1710,24 @@ public class BaseMetaTileEntity extends CommonBaseMetaTileEntity implements IAct
         }
 
         return false;
+    }
+
+    /**
+     * Client-side prediction of the items the {@code isServerSide()} branch of {@code onRightclick} handles regardless
+     * of {@code isSneaking()}, so callers relying on the return value (e.g. Backhand) don't see a false failure.
+     */
+    private boolean isAlwaysHandledItem(ItemStack tCurrentItem) {
+        if (tCurrentItem == null) return false;
+        if (getColorization() >= 0 && GTUtility.areStacksEqual(new ItemStack(Items.water_bucket, 1), tCurrentItem)) {
+            return true;
+        }
+        return GTUtility.isStackInList(tCurrentItem, GregTechAPI.sWrenchList)
+            || GTUtility.isStackInList(tCurrentItem, GregTechAPI.sScrewdriverList)
+            || GTUtility.isStackInList(tCurrentItem, GregTechAPI.sHardHammerList)
+            || GTUtility.isStackInList(tCurrentItem, GregTechAPI.sJackhammerList)
+            || GTUtility.isStackInList(tCurrentItem, GregTechAPI.sSoftMalletList)
+            || GTUtility.isStackInList(tCurrentItem, GregTechAPI.sSolderingToolList)
+            || GTUtility.isStackInList(tCurrentItem, GregTechAPI.sWireCutterList);
     }
 
     @Override

@@ -1,5 +1,7 @@
 package gregtech.common.items.toolbox.pickblock;
 
+import net.minecraftforge.common.util.ForgeDirection;
+
 import com.google.common.collect.ImmutableList;
 
 import gregtech.api.enums.ToolboxSlot;
@@ -12,11 +14,18 @@ import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
  */
 public class CoverableAction<V extends IMetaTileEntity> extends SimpleAction<V> {
 
-    public CoverableAction(Class<V> targetClass, ToolboxSlot miningTool) {
-        super(
-            targetClass,
-            (metaTileEntity, side) -> metaTileEntity.getBaseMetaTileEntity()
-                .hasCoverAtSide(side) ? ImmutableList.of(ToolboxSlot.CROWBAR, miningTool)
-                    : ImmutableList.of(miningTool));
+    public CoverableAction(Class<V> targetClass, ToolboxSlot... otherTools) {
+        super(targetClass, (metaTileEntity, side) -> addCrowbar(metaTileEntity, side, otherTools));
+    }
+
+    public static ImmutableList<ToolboxSlot> addCrowbar(final IMetaTileEntity metaTileEntity, final ForgeDirection side,
+        final ToolboxSlot[] otherTools) {
+        final ImmutableList.Builder<ToolboxSlot> builder = ImmutableList.builder();
+        if (metaTileEntity.getBaseMetaTileEntity()
+            .hasCoverAtSide(side)) {
+            builder.add(ToolboxSlot.CROWBAR);
+        }
+        builder.add(otherTools);
+        return builder.build();
     }
 }

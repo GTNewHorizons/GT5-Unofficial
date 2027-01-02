@@ -12,10 +12,11 @@ import gregtech.common.redstonecircuits.CircuitRedstoneMeter;
 import gregtech.common.redstonecircuits.CircuitRepeater;
 import gregtech.common.redstonecircuits.CircuitTimer;
 
-public class LoaderCircuitBehaviors implements Runnable {
+public final class LoaderCircuitBehaviors {
 
-    @Override
-    public void run() {
+    private LoaderCircuitBehaviors() {}
+
+    public static void load() {
         GT_FML_LOGGER.debug("GTMod: Register Redstone Circuit behaviours.");
         new CircuitTimer(0);
         new CircuitBasicLogic(1);

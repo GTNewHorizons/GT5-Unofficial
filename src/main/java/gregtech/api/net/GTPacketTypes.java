@@ -22,7 +22,7 @@ public enum GTPacketTypes {
     BLOCK_EVENT(2, new GTPacketBlockEvent()),
     POLLUTION(4, new GTPacketPollution()),
     CLIENT_PREFERENCE(9, new GTPacketClientPreference()),
-    SET_CONFIGURATION_CIRCUIT(12, new GTPacketSetConfigurationCircuit()),
+    // ID 12 unused, was SET_CONFIGURATION_CIRCUIT
     UPDATE_ITEM(13, new GTPacketUpdateItem()),
     SEND_COVER_DATA(16, new GTPacketSendCoverData()),
     REQUEST_COVER_DATA(17, new GTPacketRequestCoverData()),
@@ -39,7 +39,7 @@ public enum GTPacketTypes {
     // ID 28 unused
     NODE_INFO(29, new GTPacketNodeInfo()),
     COIL_STATUS(30, new GTCoilStatus()),
-    PLAYER_TELEPORT(31, new PacketTeleportPlayer()),
+    // ID 31 unused, was PLAYER_TELEPORT(31, new PacketTeleportPlayer()),
     LMA_CRAFTING_FX(32, new GTPacketLMACraftingFX()),
     SEND_WIRELESS_EU(33, new GTPacketUpdatePowerGoggles()),
     OVERWRITE_POWER_GOGGLES_MEASUREMENTS(34, new GTPacketOverwritePowerGogglesMeasurements()),

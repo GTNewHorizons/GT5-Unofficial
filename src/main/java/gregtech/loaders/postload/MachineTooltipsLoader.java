@@ -8,10 +8,11 @@ import gregtech.GTMod;
 import gregtech.api.GregTechAPI;
 import gregtech.common.blocks.ItemMachines;
 
-public class MachineTooltipsLoader implements Runnable {
+public final class MachineTooltipsLoader {
 
-    @Override
-    public void run() {
+    private MachineTooltipsLoader() {}
+
+    public static void load() {
         if (!GTMod.GT.isClientSide()) return;
         GT_FML_LOGGER.debug("GT Mod: Register Block Machine's tooltips");
         for (int i = 0; i < 32768; i++) {

@@ -27,10 +27,11 @@ import gregtech.api.util.GTOreDictUnificator;
 import tectech.thing.CustomItemList;
 import tectech.thing.block.BlockQuantumGlass;
 
-public class Assembler implements Runnable {
+public final class Assembler {
 
-    @Override
-    public void run() {
+    private Assembler() {}
+
+    public static void load() {
 
         cleanroomRecipes();
 
@@ -1564,7 +1565,7 @@ public class Assembler implements Runnable {
                 GTValues.RA.stdBuilder()
                     .itemInputs(
                         ItemList.Hull_UMV.get(1),
-                        GTOreDictUnificator.get(OrePrefixes.lens, Materials.Diamond, 4),
+                        GTOreDictUnificator.get(OrePrefixes.lens, Materials.Diamond, 8),
                         ItemList.Emitter_UMV.get(8),
                         ItemList.Electric_Pump_UMV.get(8),
                         GTOreDictUnificator.get(OrePrefixes.wireGt04, Materials.Quantium, 8))
@@ -1576,7 +1577,7 @@ public class Assembler implements Runnable {
                 GTValues.RA.stdBuilder()
                     .itemInputs(
                         ItemList.Hull_UXV.get(1),
-                        GTOreDictUnificator.get(OrePrefixes.lens, Materials.Diamond, 4),
+                        GTOreDictUnificator.get(OrePrefixes.lens, Materials.Diamond, 8),
                         ItemList.Emitter_UXV.get(8),
                         ItemList.Electric_Pump_UXV.get(8),
                         GTOreDictUnificator.get(OrePrefixes.wireGt04, Materials.BlackPlutonium, 8))
@@ -2651,7 +2652,7 @@ public class Assembler implements Runnable {
             .addTo(assemblerRecipes);
     }
 
-    public void cleanroomRecipes() {
+    private static void cleanroomRecipes() {
         // Data
         GTValues.RA.stdBuilder()
             .itemInputs(

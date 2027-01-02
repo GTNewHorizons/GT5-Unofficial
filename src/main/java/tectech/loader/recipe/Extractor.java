@@ -9,10 +9,11 @@ import gregtech.api.enums.OrePrefixes;
 import gregtech.api.util.GTOreDictUnificator;
 import tectech.thing.CustomItemList;
 
-public class Extractor implements Runnable {
+public final class Extractor {
 
-    @Override
-    public void run() {
+    private Extractor() {}
+
+    public static void load() {
         // LV Tesla Capacitor
         GTValues.RA.stdBuilder()
             .itemInputs(CustomItemList.teslaCapacitor.getWithDamage(1, 0))

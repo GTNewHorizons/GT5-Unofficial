@@ -42,10 +42,11 @@ import gtPlusPlus.core.material.MaterialsElements;
 import mods.railcraft.common.blocks.aesthetics.cube.EnumCube;
 
 @SuppressWarnings({ "PointlessArithmeticExpression" })
-public class MixerRecipes implements Runnable {
+public final class MixerRecipes {
 
-    @Override
-    public void run() {
+    private MixerRecipes() {}
+
+    public static void load() {
 
         registerSingleBlockAndMulti();
 
@@ -496,7 +497,7 @@ public class MixerRecipes implements Runnable {
             .itemInputs(
                 new ItemStack(Items.rotten_flesh, 1, 0),
                 new ItemStack(Items.fermented_spider_eye, 1, 0),
-                ItemList.IC2_Scrap.get(1),
+                ItemList.Scrap.get(1),
                 GTOreDictUnificator.get(OrePrefixes.dust, Materials.MeatRaw, 1))
             .itemOutputs(ItemList.Food_Chum.get(4))
             .fluidInputs(getFluidStack("potion.purpledrink", 750))
@@ -1639,7 +1640,7 @@ public class MixerRecipes implements Runnable {
             .addTo(mixerRecipes);
     }
 
-    public void registerSingleBlockAndMulti() {
+    private static void registerSingleBlockAndMulti() {
         GTValues.RA.stdBuilder()
             .itemInputs(Materials.NaquadahEnriched.getDust(4), Materials.Holmium.getDust(1))
             .circuit(4)

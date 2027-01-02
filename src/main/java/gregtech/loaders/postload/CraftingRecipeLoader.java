@@ -26,7 +26,9 @@ import gregtech.api.util.GTOreDictUnificator;
 import gregtech.api.util.GTUtility;
 import ic2.core.Ic2Items;
 
-public class CraftingRecipeLoader implements Runnable {
+public final class CraftingRecipeLoader {
+
+    private CraftingRecipeLoader() {}
 
     private static final String aTextIron1 = "X X";
     private static final String aTextIron2 = "XXX";
@@ -36,8 +38,7 @@ public class CraftingRecipeLoader implements Runnable {
         | GTModHandler.RecipeBits.BUFFERED;
     private static final String aTextPlateWrench = "PwP";
 
-    @Override
-    public void run() {
+    public static void load() {
         GT_FML_LOGGER.debug("GTMod: Adding nerfed Vanilla Recipes.");
         GTModHandler.addCraftingRecipe(
             new ItemStack(Items.bucket, 1),

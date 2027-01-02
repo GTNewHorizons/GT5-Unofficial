@@ -61,8 +61,7 @@ public class MTELongDistancePipelineItem extends MTELongDistancePipelineBase {
     }
 
     public IInventory getInventory() {
-        final IGregTechTileEntity tTile = mTarget.getBaseMetaTileEntity();
-        TileEntity invTile = tTile.getTileEntityAtSide(tTile.getBackFacing());
+        TileEntity invTile = getTargetTile();
         if (invTile instanceof IInventory) return (IInventory) invTile;
         else return null;
     }

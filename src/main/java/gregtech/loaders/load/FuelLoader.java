@@ -27,10 +27,11 @@ import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTOreDictUnificator;
 import gregtech.api.util.GTRecipeConstants;
 
-public class FuelLoader implements Runnable {
+public final class FuelLoader {
 
-    @Override
-    public void run() {
+    private FuelLoader() {}
+
+    public static void load() {
         GT_FML_LOGGER.debug("GTMod: Initializing various Fuels.");
         ItemList.sBlueVitriol = GTFluidFactory
             .of("solution.bluevitriol", "Blue Vitriol Water Solution", null, FluidState.LIQUID, 295);

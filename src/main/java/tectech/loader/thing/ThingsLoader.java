@@ -31,10 +31,11 @@ import tectech.thing.item.ItemTeslaStaff;
 /**
  * Created by danie_000 on 16.11.2016.
  */
-public class ThingsLoader implements Runnable {
+public final class ThingsLoader {
 
-    @Override
-    public void run() {
+    private ThingsLoader() {}
+
+    public static void load() {
 
         GameRegistry.registerTileEntity(TileEntityEyeOfHarmony.class, Reference.MODID + ":EyeOfHarmonyRenderBlock");
         GameRegistry.registerTileEntity(TileEntityForgeOfGods.class, Reference.MODID + ":ForgeOfGodsRenderBlock");

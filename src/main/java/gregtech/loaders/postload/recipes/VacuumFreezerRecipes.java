@@ -22,10 +22,11 @@ import gregtech.api.util.GTOreDictUnificator;
 import gtPlusPlus.core.material.MaterialsElements;
 
 @SuppressWarnings({ "PointlessArithmeticExpression" })
-public class VacuumFreezerRecipes implements Runnable {
+public final class VacuumFreezerRecipes {
 
-    @Override
-    public void run() {
+    private VacuumFreezerRecipes() {}
+
+    public static void load() {
         // reactor parts vacuum
         {
             // reactor heat switch
@@ -342,23 +343,23 @@ public class VacuumFreezerRecipes implements Runnable {
             .addTo(vacuumFreezerRecipes);
 
         // Proto-Halkonite
-        this.addProtoHalkonitePartRecipe(OrePrefixes.frameGt, 1);
-        this.addProtoHalkonitePartRecipe(OrePrefixes.ingot, 1);
-        this.addProtoHalkonitePartRecipe(OrePrefixes.plate, 1);
-        this.addProtoHalkonitePartRecipe(OrePrefixes.plateDouble, 1);
-        this.addProtoHalkonitePartRecipe(OrePrefixes.plateDense, 1);
-        this.addProtoHalkonitePartRecipe(OrePrefixes.stick, 2);
-        this.addProtoHalkonitePartRecipe(OrePrefixes.round, 8);
-        this.addProtoHalkonitePartRecipe(OrePrefixes.bolt, 8);
-        this.addProtoHalkonitePartRecipe(OrePrefixes.screw, 8);
-        this.addProtoHalkonitePartRecipe(OrePrefixes.ring, 4);
-        this.addProtoHalkonitePartRecipe(OrePrefixes.foil, 8);
-        this.addProtoHalkonitePartRecipe(OrePrefixes.gearGtSmall, 1);
-        this.addProtoHalkonitePartRecipe(OrePrefixes.rotor, 1);
-        this.addProtoHalkonitePartRecipe(OrePrefixes.stickLong, 1);
-        this.addProtoHalkonitePartRecipe(OrePrefixes.gearGt, 1);
-        this.addProtoHalkonitePartRecipe(OrePrefixes.wireFine, 8);
-        this.addProtoHalkonitePartRecipe(OrePrefixes.plateSuperdense, 1);
+        addProtoHalkonitePartRecipe(OrePrefixes.frameGt, 1);
+        addProtoHalkonitePartRecipe(OrePrefixes.ingot, 1);
+        addProtoHalkonitePartRecipe(OrePrefixes.plate, 1);
+        addProtoHalkonitePartRecipe(OrePrefixes.plateDouble, 1);
+        addProtoHalkonitePartRecipe(OrePrefixes.plateDense, 1);
+        addProtoHalkonitePartRecipe(OrePrefixes.stick, 2);
+        addProtoHalkonitePartRecipe(OrePrefixes.round, 8);
+        addProtoHalkonitePartRecipe(OrePrefixes.bolt, 8);
+        addProtoHalkonitePartRecipe(OrePrefixes.screw, 8);
+        addProtoHalkonitePartRecipe(OrePrefixes.ring, 4);
+        addProtoHalkonitePartRecipe(OrePrefixes.foil, 8);
+        addProtoHalkonitePartRecipe(OrePrefixes.gearGtSmall, 1);
+        addProtoHalkonitePartRecipe(OrePrefixes.rotor, 1);
+        addProtoHalkonitePartRecipe(OrePrefixes.stickLong, 1);
+        addProtoHalkonitePartRecipe(OrePrefixes.gearGt, 1);
+        addProtoHalkonitePartRecipe(OrePrefixes.wireFine, 8);
+        addProtoHalkonitePartRecipe(OrePrefixes.plateSuperdense, 1);
 
         GTValues.RA.stdBuilder()
             .itemInputs(ItemList.Harmonic_Compound.get(2))
@@ -377,7 +378,7 @@ public class VacuumFreezerRecipes implements Runnable {
             .addTo(vacuumFreezerRecipes);
     }
 
-    private void addProtoHalkonitePartRecipe(OrePrefixes prefix, final int multiplier) {
+    private static void addProtoHalkonitePartRecipe(OrePrefixes prefix, final int multiplier) {
         final int partFraction = (int) (prefix.getMaterialAmount() * INGOTS / M);
 
         GTValues.RA.stdBuilder()

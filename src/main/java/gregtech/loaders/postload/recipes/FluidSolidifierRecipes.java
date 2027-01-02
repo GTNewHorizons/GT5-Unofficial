@@ -30,10 +30,11 @@ import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTOreDictUnificator;
 
 @SuppressWarnings({ "PointlessArithmeticExpression" })
-public class FluidSolidifierRecipes implements Runnable {
+public final class FluidSolidifierRecipes {
 
-    @Override
-    public void run() {
+    private FluidSolidifierRecipes() {}
+
+    public static void load() {
 
         ItemStack flask = ItemList.VOLUMETRIC_FLASK.get(1);
         NBTTagCompound nbtFlask = new NBTTagCompound();
@@ -320,31 +321,31 @@ public class FluidSolidifierRecipes implements Runnable {
             .eut(TierEU.RECIPE_LV)
             .addTo(fluidSolidifierRecipes);
 
-        this.HexaniteRecipes();
+        HexaniteRecipes();
     }
 
-    private void HexaniteRecipes() {
-        this.addHexanitePartRecipe(OrePrefixes.frameGt, 1);
-        this.addHexanitePartRecipe(OrePrefixes.ingot, 1);
-        this.addHexanitePartRecipe(OrePrefixes.plate, 1);
-        this.addHexanitePartRecipe(OrePrefixes.plateDouble, 1);
-        this.addHexanitePartRecipe(OrePrefixes.plateDense, 1);
-        this.addHexanitePartRecipe(OrePrefixes.stick, 1);
-        this.addHexanitePartRecipe(OrePrefixes.round, 1);
-        this.addHexanitePartRecipe(OrePrefixes.bolt, 1);
-        this.addHexanitePartRecipe(OrePrefixes.screw, 1);
-        this.addHexanitePartRecipe(OrePrefixes.ring, 1);
-        this.addHexanitePartRecipe(OrePrefixes.foil, 1);
-        this.addHexanitePartRecipe(OrePrefixes.gearGtSmall, 1);
-        this.addHexanitePartRecipe(OrePrefixes.rotor, 1);
-        this.addHexanitePartRecipe(OrePrefixes.stickLong, 1);
-        this.addHexanitePartRecipe(OrePrefixes.gearGt, 1);
-        this.addHexanitePartRecipe(OrePrefixes.itemCasing, 1);
-        this.addHexanitePartRecipe(OrePrefixes.plateSuperdense, 1);
-        this.addHexanitePartRecipe(OrePrefixes.block, 1);
+    private static void HexaniteRecipes() {
+        addHexanitePartRecipe(OrePrefixes.frameGt, 1);
+        addHexanitePartRecipe(OrePrefixes.ingot, 1);
+        addHexanitePartRecipe(OrePrefixes.plate, 1);
+        addHexanitePartRecipe(OrePrefixes.plateDouble, 1);
+        addHexanitePartRecipe(OrePrefixes.plateDense, 1);
+        addHexanitePartRecipe(OrePrefixes.stick, 1);
+        addHexanitePartRecipe(OrePrefixes.round, 1);
+        addHexanitePartRecipe(OrePrefixes.bolt, 1);
+        addHexanitePartRecipe(OrePrefixes.screw, 1);
+        addHexanitePartRecipe(OrePrefixes.ring, 1);
+        addHexanitePartRecipe(OrePrefixes.foil, 1);
+        addHexanitePartRecipe(OrePrefixes.gearGtSmall, 1);
+        addHexanitePartRecipe(OrePrefixes.rotor, 1);
+        addHexanitePartRecipe(OrePrefixes.stickLong, 1);
+        addHexanitePartRecipe(OrePrefixes.gearGt, 1);
+        addHexanitePartRecipe(OrePrefixes.itemCasing, 1);
+        addHexanitePartRecipe(OrePrefixes.plateSuperdense, 1);
+        addHexanitePartRecipe(OrePrefixes.block, 1);
     }
 
-    private void addHexanitePartRecipe(OrePrefixes prefix, final int multiplier) {
+    private static void addHexanitePartRecipe(OrePrefixes prefix, final int multiplier) {
 
         final int partFraction = (int) (prefix.getMaterialAmount() * INGOTS / M);
 

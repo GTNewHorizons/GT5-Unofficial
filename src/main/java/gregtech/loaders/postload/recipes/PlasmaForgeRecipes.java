@@ -27,10 +27,11 @@ import gtPlusPlus.core.material.MaterialsElements;
 import gtPlusPlus.xmod.gregtech.api.enums.GregtechItemList;
 
 @SuppressWarnings({ "PointlessArithmeticExpression" })
-public class PlasmaForgeRecipes implements Runnable {
+public final class PlasmaForgeRecipes {
 
-    @Override
-    public void run() {
+    private PlasmaForgeRecipes() {}
+
+    public static void load() {
         // Dimensionally transcendent plasma forge recipes.
         // Ordered so that recipes using higher tier catalysts are prioritized.
 

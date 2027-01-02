@@ -15,10 +15,11 @@ import gregtech.api.objects.OreDictItemStack;
 import gregtech.api.util.GTOreDictUnificator;
 import gtnhlanth.common.register.WerkstoffMaterialPool;
 
-public class LatheRecipes implements Runnable {
+public final class LatheRecipes {
 
-    @Override
-    public void run() {
+    private LatheRecipes() {}
+
+    public static void load() {
         GTValues.RA.stdBuilder()
             .itemInputs(new OreDictItemStack("slabWood", 1))
             .itemOutputs(

@@ -6,19 +6,21 @@ import static gregtech.api.enums.GTValues.VN;
 import static tectech.thing.metaTileEntity.multi.MTEActiveTransformer.formatUIAmperage;
 import static tectech.thing.metaTileEntity.multi.MTEActiveTransformer.formatUIEUt;
 
-import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.StatCollector;
 
 import com.cleanroommc.modularui.api.drawable.IKey;
 import com.cleanroommc.modularui.api.widget.IWidget;
 import com.cleanroommc.modularui.screen.ModularPanel;
+import com.cleanroommc.modularui.utils.Alignment;
 import com.cleanroommc.modularui.value.sync.DoubleSyncValue;
 import com.cleanroommc.modularui.value.sync.IntSyncValue;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
+import com.cleanroommc.modularui.widgets.ButtonWidget;
 import com.cleanroommc.modularui.widgets.ListWidget;
 import com.cleanroommc.modularui.widgets.layout.Flow;
 
+import gregtech.api.modularui2.GTGuiTextures;
 import gregtech.api.modularui2.GTWidgetThemes;
-import gregtech.api.util.GTTextBuilder;
 import gregtech.common.gui.modularui.multiblock.base.TTMultiblockBaseGui;
 import tectech.thing.metaTileEntity.multi.MTEActiveTransformer;
 
@@ -26,6 +28,33 @@ public class MTEActiveTransformerGui extends TTMultiblockBaseGui<MTEActiveTransf
 
     public MTEActiveTransformerGui(MTEActiveTransformer multiblock) {
         super(multiblock);
+    }
+
+    @Override
+    protected boolean shouldDisplayParametersButtonInPanelGap() {
+        return false;
+    }
+
+    @Override
+    protected IWidget createPowerPassButton() {
+        return new ButtonWidget<>().widgetTheme(GTWidgetThemes.BUTTON_DISABLED)
+            .overlay(GTGuiTextures.OVERLAY_BUTTON_POWER_PASS_DISABLED)
+            .tooltipBuilder(t -> {
+                t.addLine(IKey.lang("tt.gui.tooltip.power_pass"));
+                t.addLine(IKey.lang("tt.gui.tooltip.at.power_pass"));
+            });
+    }
+
+    @Override
+    protected Flow createButtonColumn(ModularPanel panel, PanelSyncManager syncManager) {
+        return Flow.column()
+            .width(18)
+            .leftRel(1, -2, 1)
+            .mainAxisAlignment(Alignment.MainAxis.END)
+            .child(createPowerPassButton())
+            .child(createStructureUpdateButton(syncManager))
+            .child(createPowerSwitchButton())
+            .childIf(multiblock.doesBindPlayerInventory(), this::createControllerSlot);
     }
 
     @Override
@@ -43,8 +72,6 @@ public class MTEActiveTransformerGui extends TTMultiblockBaseGui<MTEActiveTransf
         syncManager.syncValue("transferredLast30Secs", transferredLast30Secs);
         syncManager.syncValue("transferredLast1Min", transferredLast1Min);
 
-        IntSyncValue startupCheckSyncer = new IntSyncValue(multiblock::getmStartUpCheck);
-        syncManager.syncValue("startupCheck", startupCheckSyncer);
         IntSyncValue hatchTierSyncer = new IntSyncValue(multiblock::calculateHatchTier);
         syncManager.syncValue("hatchTier", hatchTierSyncer);
 
@@ -67,6 +94,8 @@ public class MTEActiveTransformerGui extends TTMultiblockBaseGui<MTEActiveTransf
         return super.createTerminalTextWidget(syncManager, parent).child(
             IKey.lang("GT5U.gui.text.at_eu_transferred")
                 .asWidget()
+                .widgetTheme(GTWidgetThemes.TRANSFORMER_HISTORY_TITLE)
+                .fullWidth()
                 .marginBottom(2))
             .child(throughputColumn);
     }
@@ -74,22 +103,25 @@ public class MTEActiveTransformerGui extends TTMultiblockBaseGui<MTEActiveTransf
     private Flow createIndividualThroughputColumn(DoubleSyncValue transferSyncer, IntSyncValue hatchTierSyncer,
         String headerLangKey) {
         return Flow.column()
-            .height(18)
+            .coverChildrenHeight()
             .fullWidth()
             .marginBottom(2)
             .child(
                 IKey.lang(headerLangKey)
                     .asWidget()
-                    .anchorLeft(0))
-            .child(
-                IKey.dynamic(
-                    () -> new GTTextBuilder("GT5U.gui.text.at_history.values").setBase(EnumChatFormatting.GRAY)
-                        .addNumber(formatUIEUt(transferSyncer.getDoubleValue()))
-                        .addNumber(formatUIAmperage(transferSyncer.getDoubleValue() / V[hatchTierSyncer.getValue()]))
-                        .add(TIER_COLORS[hatchTierSyncer.getValue()], VN[hatchTierSyncer.getValue()])
-                        .toString())
-                    .asWidget()
-                    .widgetTheme(GTWidgetThemes.DISPLAY_TEXT_WHITE)
-                    .anchorLeft(0));
+                    .widgetTheme(GTWidgetThemes.TRANSFORMER_HISTORY_TEXT)
+                    .fullWidth())
+            .child(IKey.dynamic(() -> {
+                int tier = hatchTierSyncer.getIntValue();
+                double transfer = transferSyncer.getDoubleValue();
+                return StatCollector.translateToLocalFormatted(
+                    "GT5U.gui.text.at_history.values",
+                    formatUIEUt(transfer),
+                    formatUIAmperage(transfer / V[tier]),
+                    TIER_COLORS[tier] + VN[tier]);
+            })
+                .asWidget()
+                .widgetTheme(GTWidgetThemes.TRANSFORMER_HISTORY_TEXT)
+                .fullWidth());
     }
 }

@@ -14,10 +14,11 @@ import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTOreDictUnificator;
 import kekztech.common.Blocks;
 
-public class Unpackager implements Runnable {
+public final class Unpackager {
 
-    @Override
-    public void run() {
+    private Unpackager() {}
+
+    public static void load() {
 
         // TFFT Recycling
         {

@@ -14,10 +14,11 @@ import kekztech.Items;
 import kekztech.common.items.ErrorItem;
 import kekztech.common.items.MetaItemCraftingComponent;
 
-public class Mixer implements Runnable {
+public final class Mixer {
 
-    @Override
-    public void run() {
+    private Mixer() {}
+
+    public static void load() {
         final MetaItemCraftingComponent craftingItem = MetaItemCraftingComponent.getInstance();
 
         // YSZ Ceramic Dust

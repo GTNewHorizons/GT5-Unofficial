@@ -10,10 +10,11 @@ import bartworks.common.loaders.FluidLoader;
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.TierEU;
 
-public class FluidHeater implements Runnable {
+public final class FluidHeater {
 
-    @Override
-    public void run() {
+    private FluidHeater() {}
+
+    public static void load() {
         GTValues.RA.stdBuilder()
             .fluidInputs(new FluidStack(FluidLoader.fulvicAcid, 1000))
             .fluidOutputs(new FluidStack(FluidLoader.heatedfulvicAcid, 1000))

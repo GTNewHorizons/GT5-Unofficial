@@ -27,10 +27,11 @@ import gregtech.api.util.GTUtility;
 import gtPlusPlus.core.material.MaterialsElements;
 
 @SuppressWarnings({ "PointlessArithmeticExpression" })
-public class AutoclaveRecipes implements Runnable {
+public final class AutoclaveRecipes {
 
-    @Override
-    public void run() {
+    private AutoclaveRecipes() {}
+
+    public static void load() {
         GTValues.RA.stdBuilder()
             .itemInputs(ItemList.IC2_Energium_Dust.get(9L))
             .itemOutputs(ItemList.IC2_EnergyCrystal.get(1L))
@@ -265,6 +266,7 @@ public class AutoclaveRecipes implements Runnable {
 
         GTValues.RA.stdBuilder()
             .modifiedByVariant(GardenOfGrind)
+            .recipeID("autoclave/asbestos")
             .itemInputs(GTOreDictUnificator.get(OrePrefixes.dust, Materials.Olivine, 15))
             .itemOutputs(
                 GTOreDictUnificator.get(OrePrefixes.dust, Materials.Asbestos, 18),

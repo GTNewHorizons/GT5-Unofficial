@@ -27,15 +27,16 @@ import gregtech.api.util.GTOreDictUnificator;
 import gtPlusPlus.core.material.MaterialsElements;
 
 @SuppressWarnings({ "PointlessArithmeticExpression" })
-public class BlastFurnaceRecipes implements Runnable {
+public final class BlastFurnaceRecipes {
 
-    @Override
-    public void run() {
-        this.registerBlastFurnaceRecipes();
-        this.registerPrimitiveBlastFurnaceRecipes();
+    private BlastFurnaceRecipes() {}
+
+    public static void load() {
+        registerBlastFurnaceRecipes();
+        registerPrimitiveBlastFurnaceRecipes();
     }
 
-    public void registerBlastFurnaceRecipes() {
+    private static void registerBlastFurnaceRecipes() {
         GTValues.RA.stdBuilder()
             .itemInputs(Materials.Gypsum.getDust(8))
             .itemOutputs(Materials.Quicklime.getDust(1))
@@ -738,7 +739,7 @@ public class BlastFurnaceRecipes implements Runnable {
             .addTo(blastFurnaceRecipes);
     }
 
-    public void registerPrimitiveBlastFurnaceRecipes() {
+    private static void registerPrimitiveBlastFurnaceRecipes() {
         GTValues.RA.stdBuilder()
             .itemInputs(Materials.Iron.getIngots(1))
             .itemOutputs(Materials.Steel.getIngots(1))

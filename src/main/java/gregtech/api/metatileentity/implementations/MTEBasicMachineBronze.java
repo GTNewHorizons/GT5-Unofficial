@@ -231,7 +231,7 @@ public abstract class MTEBasicMachineBronze extends MTEBasicMachine {
                             aX - 0.5 + XSTR_INSTANCE.nextFloat(),
                             aY - 0.5 + XSTR_INSTANCE.nextFloat(),
                             aZ - 0.5 + XSTR_INSTANCE.nextFloat())
-                        .run());
+                        .spawn());
         }
     }
 

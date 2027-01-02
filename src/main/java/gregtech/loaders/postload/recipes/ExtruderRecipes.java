@@ -10,10 +10,11 @@ import gregtech.api.enums.Mods;
 import gregtech.api.enums.TierEU;
 import gregtech.api.util.GTModHandler;
 
-public class ExtruderRecipes implements Runnable {
+public final class ExtruderRecipes {
 
-    @Override
-    public void run() {
+    private ExtruderRecipes() {}
+
+    public static void load() {
         // wax capsule
         GTValues.RA.stdBuilder()
             .itemInputs(ItemList.FR_Wax.get(3L), ItemList.Shape_Extruder_Cell.get(0L))

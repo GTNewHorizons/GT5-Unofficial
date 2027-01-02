@@ -19,14 +19,15 @@ import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTUtility;
 
-class SingleUseToolRecipeLoader implements Runnable {
+final class SingleUseToolRecipeLoader {
+
+    private SingleUseToolRecipeLoader() {}
 
     public static final int SOLIDIFIER_RECIPE_DURATION = 2 * SECONDS;
     public static final int SOLIDIFIER_QUANTITY_MIN = 32;
     public static final int SOLIDIFIER_QUANTITY_MAX = 64;
 
-    @Override
-    public void run() {
+    public static void load() {
         // Hard tool recipes
         addSingleUseToolRecipes(Materials.Steel, SingleUseTool.HARD_TOOLS);
         addSingleUseToolRecipes(Materials.Silver, SingleUseTool.HARD_TOOLS);
@@ -56,7 +57,7 @@ class SingleUseToolRecipeLoader implements Runnable {
         return (double) outputQuantity / (long) SOLIDIFIER_QUANTITY_MAX;
     }
 
-    private void addSingleUseToolRecipes(Materials material, List<SingleUseTool> singleUseTools) {
+    private static void addSingleUseToolRecipes(Materials material, List<SingleUseTool> singleUseTools) {
         if (material.mStandardMoltenFluid == null) {
             throw new IllegalArgumentException("material does not have molten fluid form");
         }
